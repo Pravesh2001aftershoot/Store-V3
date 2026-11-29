@@ -4,6 +4,7 @@ import { useDraft } from '../lib/useDraft'
 import { categories, fileValue, galleryValue, packageById, packages, productById, products } from './catalog'
 import { isChoiceLook, isOptionLook, optionLook } from '../lib/looks'
 import { DEFAULT_CATALOG, getActiveGalleryId, getGallery, subscribeActiveGallery, subscribeGalleries } from './galleries'
+import { MARKUP, labById, labCost, marked } from './labs'
 
 // Store settings: the photographer's catalogs, made in the dashboard's Store section.
 //
@@ -12,6 +13,12 @@ import { DEFAULT_CATALOG, getActiveGalleryId, getGallery, subscribeActiveGallery
 // built themselves. Each gallery sells from one catalog (gallery.catalogId).
 //
 //   { catalogs: [{ id, name, created,
+//       fulfilment   — { by: 'self' | 'lab', lab: labId | null, markup }: who prints and ships orders (data/labs.js).
+//                      With a `lab`, the catalog offers that lab's products (and the digital ones) instead of
+//                      every delivered product, each size and add-on priced at the lab's cost + `markup` (a
+//                      fraction; 1 = 100%) until the photographer sets a price. `by: 'lab'`: the lab fulfils
+//                      every order, so its products can't take added sizes or options and there are no own
+//                      products. `by: 'self'` with a lab: the lab's sheet is only a starting point.
 //       blank?       — true for a catalog started from a blank sheet: it offers none of the delivered products
 //                      or packages (they're left out of its lists, not just hidden), only the photographer's own
 //       products     — { [productId]: { hidden, name, tagline, badge, prices: { [optionId]: { [valueId]: number } }, off: { [optionId]: [valueId] },
@@ -120,7 +127,8 @@ export const original = {
   categories: categories.map(clone),
 }
 
-const blank = (id, name) => ({ id, name, created: Date.now(), blank: false, products: {}, order: null, categoryOrder: null, packages: {}, packageOrder: null, custom: [], customProducts: [], quickBuy: null })
+const SELF = { by: 'self', lab: null, markup: MARKUP.default }
+const blank = (id, name) => ({ id, name, created: Date.now(), fulfilment: SELF, blank: false, products: {}, order: null, categoryOrder: null, packages: {}, packageOrder: null, custom: [], customProducts: [], quickBuy: null })
 
 const num = (v, fallback, min = 0, max = Infinity) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback)
 export const sizeLabel = (w, h) => `${w} × ${h}"`
@@ -191,6 +199,12 @@ const readCustomProduct = (p) => {
   }
 }
 
+/** Sanitises a stored fulfilment: a known lab (or none), and only a lab can fulfil. Missing = self-fulfilled. */
+const readFulfilment = (f) => {
+  const lab = labById[f?.lab] ? f.lab : null
+  return { by: f?.by === 'lab' && lab ? 'lab' : 'self', lab, markup: num(f?.markup, MARKUP.default, MARKUP.min, MARKUP.max) }
+}
+
 const readCatalog = (c) => {
   const customProducts = Array.isArray(c.customProducts) ? c.customProducts.filter((p) => p?.id).map(readCustomProduct) : []
   const known = new Set([...products.map((p) => p.id), ...customProducts.map((p) => p.id)])
@@ -199,6 +213,7 @@ const readCatalog = (c) => {
     id: String(c.id),
     name: typeof c.name === 'string' && c.name.trim() ? c.name : 'Untitled catalog',
     created: c.created ?? 0,
+    fulfilment: readFulfilment(c.fulfilment),
     blank: c.blank === true,
     products: obj(c.products),
     order: Array.isArray(c.order) ? c.order : null,
@@ -335,11 +350,44 @@ const resolveCustom = (def) => {
   return next
 }
 
-/** Every product a catalog can offer: the delivered ones (none on a blank catalog), then its own. */
-const productDefs = (cat) => [...(cat.blank ? [] : original.products), ...cat.customProducts]
+/**
+ * The delivered products a catalog starts from: every one, or with a lab, the lab's products priced at
+ * its cost + the markup (each size value and add-on choice also carries the lab's `cost`), then the
+ * digital ones. Cached per lab and markup, so the same objects come back while neither changes.
+ */
+const sheets = new Map()
+const labSheet = (labId, markup) => {
+  const key = `${labId}:${markup}`
+  if (sheets.has(key)) return sheets.get(key)
+  const lab = labById[labId]
+  const list = original.products.filter((p) => p.digital || lab.products.includes(p.id)).map((p) => {
+    if (p.digital) return p
+    const next = clone(p)
+    next.options = next.options.map((o) => ({
+      ...o,
+      values: o.values.map((v) => {
+        const cost = labCost(lab, o.id === 'size' ? v.price : v.delta ?? 0)
+        return o.id === 'size' ? { ...v, cost, price: marked(cost, markup) } : { ...v, cost, delta: marked(cost, markup) }
+      }),
+    }))
+    return next
+  })
+  const sheet = { products: list, byId: Object.fromEntries(list.map((p) => [p.id, p])) }
+  sheets.set(key, sheet)
+  return sheet
+}
+const baseSheet = { products: original.products, byId: original.productById }
+const sheetOf = (cat) => (cat.blank ? { products: [], byId: {} } : cat.fulfilment?.lab ? labSheet(cat.fulfilment.lab, cat.fulfilment.markup) : baseSheet)
+/** True when a lab prints and ships the catalog's orders. */
+const labFulfilled = (cat) => cat.fulfilment?.by === 'lab' && !!cat.fulfilment.lab
+
+/** Every product a catalog can offer: the delivered ones it starts from (none on a blank catalog), then its own. */
+const productDefs = (cat) => [...sheetOf(cat).products, ...cat.customProducts]
 const resolveDef = (cat, def) => {
   if (def.custom) return resolveCustom(def)
-  const next = resolveProduct(def, cat.products[def.id])
+  const edit = cat.products[def.id]
+  // A lab only makes what's on its sheet: no added sizes, choices or options.
+  const next = resolveProduct(def, labFulfilled(cat) && edit ? { ...edit, added: undefined, extra: undefined } : edit)
   // The Whole Gallery Download sells its source product's versions that have a whole-gallery offer;
   // with none, it isn't offered.
   if (def.galleryOf) {
@@ -361,8 +409,11 @@ const resolvePackage = (orig, edit = {}) => {
   return next
 }
 
-/** Every package a catalog can offer: the delivered ones (none on a blank catalog), then its own. */
-const packageDefs = (cat) => [...(cat.blank ? [] : original.packages), ...cat.custom]
+/** Every package a catalog can offer: the delivered ones made only of products it starts from, then its own. */
+const packageDefs = (cat) => {
+  const { byId } = sheetOf(cat)
+  return [...original.packages.filter((p) => p.slots.every((s) => byId[s.productId])), ...cat.custom]
+}
 
 /** A catalog's categories, in its order (the store's own order when it has none). */
 const categoriesOf = (cat) => byOrder(original.categories, cat.categoryOrder)
@@ -373,8 +424,10 @@ function apply(cat, all) {
   categories.splice(0, categories.length, ...categoriesOf(cat).map((c) => categories.find((x) => x.id === c.id) ?? c))
   // Other catalogs' own products stay resolvable (a cart or package may hold one) but are never listed.
   all.forEach((c) => c.id !== cat.id && c.customProducts.forEach((p) => { productById[p.id] = { ...resolveCustom(p), hidden: true } }))
-  // A blank catalog doesn't offer the delivered products: they stay resolvable for old carts, but hidden.
-  if (cat.blank) original.products.forEach((def) => { productById[def.id] = { ...clone(def), hidden: true } })
+  // Delivered products the catalog doesn't start from (a blank catalog, or not on its lab's sheet) stay
+  // resolvable for old carts, but hidden.
+  const offered = sheetOf(cat).byId
+  original.products.forEach((def) => { if (!offered[def.id]) productById[def.id] = { ...clone(def), hidden: true } })
   productDefs(cat).forEach((def) => {
     const next = resolveDef(cat, def)
     const live = productById[def.id]
@@ -387,7 +440,8 @@ function apply(cat, all) {
 
   // Other catalogs' own packages stay resolvable (a cart may hold one) but are never listed.
   all.forEach((c) => c.id !== cat.id && c.custom.forEach((p) => { packageById[p.id] = resolvePackage(p, { ...c.packages[p.id], hidden: true }) }))
-  if (cat.blank) original.packages.forEach((p) => { packageById[p.id] = resolvePackage(p, { hidden: true }) })
+  const pkgDefs = packageDefs(cat)
+  original.packages.forEach((p) => { if (!pkgDefs.includes(p)) packageById[p.id] = resolvePackage(p, { hidden: true }) })
   packageDefs(cat).forEach((orig) => {
     const next = resolvePackage(orig, cat.packages[orig.id])
     const live = packageById[orig.id]
@@ -474,15 +528,19 @@ export function useCatalogs() {
 
   /**
    * `from`: 'all' (every product offered), 'none' (everything hidden, to switch on), 'blank' (no delivered
-   * products or packages at all, for the photographer to build their own) or a catalog id to copy.
+   * products or packages at all, for the photographer to build their own) or a catalog id to copy (its
+   * fulfilment too). `fulfilment` (not for a copy or a blank sheet): `{ by, lab, markup }`, e.g. WHCC
+   * fulfilling every order at 100% markup is `{ by: 'lab', lab: 'whcc', markup: 1 }`.
    */
-  const create = useCallback((name, from = 'all') => {
+  const create = useCallback((name, from = 'all', fulfilment = SELF) => {
     const c = blank(uid('cat'), name.trim().slice(0, LIMITS.catalog) || 'Untitled catalog')
+    c.fulfilment = readFulfilment(from === 'blank' ? SELF : fulfilment)
     const src = store.get().catalogs.find((x) => x.id === from)
     if (src) Object.assign(c, clone({ products: src.products, order: src.order, categoryOrder: src.categoryOrder ?? null, packages: src.packages, packageOrder: src.packageOrder }), {
       // Copies get their own packages (new ids), so editing one catalog never changes another.
       custom: src.custom.map((p) => ({ ...clone(p), id: uid('pkg') })),
       blank: src.blank,
+      fulfilment: clone(src.fulfilment),
     })
     if (src) {
       const ids = Object.fromEntries(src.custom.map((p, k) => [p.id, c.custom[k].id]))
@@ -497,8 +555,8 @@ export function useCatalogs() {
     }
     if (from === 'blank') c.blank = true
     if (from === 'none') {
-      c.products = Object.fromEntries(original.products.map((p) => [p.id, { hidden: true }]))
-      c.packages = Object.fromEntries(original.packages.map((p) => [p.id, { hidden: true }]))
+      c.products = Object.fromEntries(sheetOf(c).products.map((p) => [p.id, { hidden: true }]))
+      c.packages = Object.fromEntries(packageDefs(c).map((p) => [p.id, { hidden: true }]))
     }
     setState((s) => ({ catalogs: [...s.catalogs, c] }))
     return c
@@ -684,8 +742,10 @@ function useCatalogApi(cfg, setCfg, live) {
   })), [setCfg])
 
   const reset = useCallback(() => setCfg(() => ({ products: {}, order: null, categoryOrder: null, packages: {}, packageOrder: null })), [setCfg])
+  /** The markup on the lab's cost (a fraction). Sizes and add-ons the photographer priced keep their price. */
+  const setMarkup = useCallback((markup) => setCfg((c) => ({ fulfilment: readFulfilment({ ...c.fulfilment, markup }) })), [setCfg])
 
-  const empty = { blank: false, products: {}, packages: {}, custom: [], customProducts: [], order: null, categoryOrder: null, packageOrder: null, quickBuy: null }
+  const empty = { fulfilment: SELF, blank: false, products: {}, packages: {}, custom: [], customProducts: [], order: null, categoryOrder: null, packageOrder: null, quickBuy: null }
   const c = cfg ?? empty
   const allProducts = useMemo(() => byOrder(productDefs(c).map((p) => (live && productById[p.id]) || resolveDef(c, p)), c.order), [c, live, version]) // eslint-disable-line react-hooks/exhaustive-deps
   const allPackages = useMemo(() => byOrder(packageDefs(c).map((p) => (live && packageById[p.id]) || resolvePackage(p, c.packages[p.id])), c.packageOrder), [c, live, version]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -695,8 +755,9 @@ function useCatalogApi(cfg, setCfg, live) {
   const isPackageEdited = (id) => !!c.packages[id] && Object.keys(c.packages[id]).length > 0
   const isCustom = (id) => c.custom.some((p) => p.id === id)
   const isOwnProduct = (id) => c.customProducts.some((p) => p.id === id)
-  /** A product's stored definition: the catalog original, or the photographer's own product. */
-  const productDef = (id) => original.productById[id] ?? c.customProducts.find((p) => p.id === id)
+  /** A product's definition before edits: as the catalog starts from it (lab prices too), or the photographer's own. */
+  const productDef = (id) => sheetOf(c).byId[id] ?? c.customProducts.find((p) => p.id === id)
+  const fulfilment = c.fulfilment ?? SELF
 
   return {
     cfg: c, catalog: cfg, categories: catList, allProducts, allPackages, productDef,
@@ -706,6 +767,7 @@ function useCatalogApi(cfg, setCfg, live) {
     createPackage, editCustom, deletePackage, addSlot, editSlot, removeSlot,
     isEdited, isPackageEdited, isCustom,
     quickBuy: c.quickBuy ?? QUICK_BUY_DEFAULT, quickBuyCustom: c.quickBuy != null, setQuickBuy,
+    fulfilment, lab: labById[fulfilment.lab] ?? null, labFulfilled: labFulfilled(c), setMarkup,
     edited: c.order != null || c.categoryOrder != null || c.packageOrder != null || Object.keys(c.products).length > 0 || Object.keys(c.packages).length > 0,
   }
 }

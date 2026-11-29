@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Reorder, animate, motion, useDragControls, useMotionValue } from 'framer-motion'
-import { ArrowCounterClockwise, ArrowSquareOut, ArrowsDownUp, CaretLeft, Check, DotsSixVertical, Images, Lightning, Package as PackageIcon, Plus, Rows, SquaresFour, Storefront, X } from '@phosphor-icons/react'
+import { ArrowCounterClockwise, ArrowSquareOut, ArrowsDownUp, CaretLeft, Check, DotsSixVertical, HandHeart, Images, Lightning, Package as PackageIcon, Plus, Rows, SquaresFour, Storefront, Truck, X } from '@phosphor-icons/react'
 import { Button } from '../../components/ui'
 import { ProductImage } from '../../components/ProductMockup'
 import { productById } from '../../data/catalog'
 import { cn, money, plural } from '../../lib/utils'
 import { persisted, readJSON } from '../../lib/persisted'
 import { fromPrice, packageItemCount, packagePrice, packageValue } from '../../lib/pricing'
-import { DEFAULT_CATALOG, LIMITS, original, quickBuyEligible, useCatalogs, useStoreConfig } from '../../data/storeConfig'
+import { DEFAULT_CATALOG, LIMITS, quickBuyEligible, useCatalogs, useStoreConfig } from '../../data/storeConfig'
 import { useGalleries } from '../../data/galleries'
 import { notify } from '../../gallery/lib/actions'
 import { Segmented, Switch } from '../../gallery/templates/cover/controls'
@@ -16,6 +16,8 @@ import { BottomCTA, Chip, Empty, IconButton, Menu, PageHeader, Stat, Tag, ease }
 import { usePhone } from '../lib/hooks'
 import { InlineName } from '../components/InlineName'
 import Modal from '../components/Modal'
+import { fulfilmentLabel, markupLabel } from '../../data/labs'
+import { MarkupField } from './LabFields'
 
 const VIEWS = [
   { id: 'products', label: 'Products' },
@@ -55,6 +57,9 @@ function CatalogEditor({ catalogId }) {
   const [layout, setLayout] = layoutPref.use()
   const [cat, setCat] = useState('all')
   const [ordering, setOrdering] = useState(false) // the Reorder categories dialog
+  const [pricing, setPricing] = useState(false) // the Markup dialog
+  // A lab only makes what's on its sheet, so a lab-fulfilled catalog has no products of the photographer's own.
+  const canCreate = !s.labFulfilled
 
   const live = s.allProducts.filter((p) => !p.hidden)
   const prices = live.map(fromPrice)
@@ -116,7 +121,9 @@ function CatalogEditor({ catalogId }) {
         </div>
       )}
 
-      <div className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 rounded-2xl border border-border bg-surface-1 p-4 md:grid-cols-4 md:p-5">
+      <Fulfilment s={s} onEdit={() => setPricing(true)} />
+
+      <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-4 rounded-2xl border border-border bg-surface-1 p-4 md:grid-cols-4 md:p-5">
         <Stat label="Products live" value={`${live.length}/${s.allProducts.length}`} hint={plural(s.categories.length, 'category', 'categories')} />
         <Stat label="Packages live" value={`${s.allPackages.filter((p) => !p.hidden).length}/${s.allPackages.length}`} hint="Bundles at a discount" />
         <Stat label="Prices from" value={prices.length ? money(Math.min(...prices)) : '—'} hint={prices.length ? `up to ${money(Math.max(...prices))} starting` : 'Nothing on sale'} />
@@ -147,7 +154,7 @@ function CatalogEditor({ catalogId }) {
           <Button size="sm" className="shrink-0" onClick={newPackage}>
             <Plus size={14} /> New package
           </Button>
-        ) : (
+        ) : canCreate && (
           <Button size="sm" className="shrink-0" onClick={newProduct}>
             <Plus size={14} /> New product
           </Button>
@@ -177,9 +184,15 @@ function CatalogEditor({ catalogId }) {
         <QuickBuyView s={s} />
       ) : view === 'products' ? (
         products.length === 0 ? (
-          <Empty icon={Storefront} title={cat === 'all' ? 'No products yet' : 'No products in this category'} action={<Button size="sm" onClick={newProduct}><Plus size={14} /> New product</Button>}>
-            Make your own product to sell here.
-          </Empty>
+          canCreate ? (
+            <Empty icon={Storefront} title={cat === 'all' ? 'No products yet' : 'No products in this category'} action={<Button size="sm" onClick={newProduct}><Plus size={14} /> New product</Button>}>
+              Make your own product to sell here.
+            </Empty>
+          ) : (
+            <Empty icon={Storefront} title="No products in this category">
+              {s.lab.name} doesn’t make anything for this category.
+            </Empty>
+          )
         ) : layout === 'grid' ? (
           <Grid ids={products.map((p) => p.id)} onReorder={reorderable ? s.setOrder : null}>
             {(id, handle) => <ProductCard p={s.allProducts.find((p) => p.id === id)} s={s} onOpen={() => open('products', id)} handle={handle} />}
@@ -212,14 +225,80 @@ function CatalogEditor({ catalogId }) {
         counts={catCount}
         onSave={(ids) => { s.setCategoryOrder(ids); setOrdering(false); notify('Category order saved') }}
       />
-      <BottomCTA>
+      <MarkupDialog open={pricing} onClose={() => setPricing(false)} s={s} />
+      {(view !== 'products' || canCreate) && <BottomCTA>
         {view === 'quick-buy' ? <AddQuickBuyCategory s={s} large /> : (
           <Button size="lg" onClick={view === 'packages' ? newPackage : newProduct}>
             <Plus size={18} /> {view === 'packages' ? 'New package' : 'New product'}
           </Button>
         )}
-      </BottomCTA>
+      </BottomCTA>}
     </div>
+  )
+}
+
+// ── Fulfilment ─────────────────────────────────────────────────────────────
+
+/**
+ * Who prints and delivers this catalog's orders, above the stats: a lab (and its turnaround) or the
+ * photographer. With a lab's price sheet, Edit markup changes the markup on its costs.
+ */
+function Fulfilment({ s, onEdit }) {
+  const { lab, labFulfilled, fulfilment } = s
+  const pct = markupLabel(fulfilment.markup)
+  const Icon = labFulfilled ? Truck : HandHeart
+  const body = labFulfilled
+    ? `${lab.name} prints, packs and ships every order straight to your client (${lab.turnaround.toLowerCase()}). Prices are its cost + ${pct} unless you set your own.`
+    : lab
+      ? `You print and deliver orders. Products and starting prices come from ${lab.name}’s price sheet: its cost + ${pct}.`
+      : 'You print and deliver orders, and set every price.'
+  return (
+    <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-border bg-surface-1 p-4 sm:flex-row sm:items-center md:px-5">
+      <div className="flex min-w-0 flex-1 items-start gap-3">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface-2 text-type-1"><Icon size={18} /></span>
+        <div className="min-w-0">
+          <p className="text-14-m text-type-0">{fulfilmentLabel(fulfilment)}</p>
+          <p className="text-12-r-p text-type-2">{body}</p>
+        </div>
+      </div>
+      {lab && (
+        <Button variant="outline" size="sm" className="shrink-0 max-sm:w-full" onClick={onEdit}>
+          Markup {pct} · Edit
+        </Button>
+      )}
+    </div>
+  )
+}
+
+/** Markup on the lab's costs for the whole catalog. Prices the photographer set by hand keep their price. */
+function MarkupDialog({ open, onClose, s }) {
+  const [markup, setMarkup] = useState(s.fulfilment.markup)
+  useEffect(() => { if (open) setMarkup(s.fulfilment.markup) }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+  const own = Object.values(s.cfg.products).reduce((n, e) => n + Object.values(e.prices ?? {}).reduce((k, o) => k + Object.keys(o).length, 0), 0)
+  const save = () => {
+    s.setMarkup(markup)
+    onClose()
+    notify(`Markup set to ${markupLabel(markup)}`)
+  }
+  if (!s.lab) return null
+  return (
+    <Modal
+      open={open}
+      onOpenChange={(o) => !o && onClose()}
+      title="Markup"
+      description={`What you add on top of ${s.lab.name}’s cost for every size and add-on in this catalog.`}
+      footer={
+        <>
+          <Button variant="ghost" size="sm" onClick={onClose}>Cancel</Button>
+          <Button size="sm" onClick={save} disabled={markup === s.fulfilment.markup}>Save markup</Button>
+        </>
+      }
+    >
+      <div className="space-y-3">
+        <MarkupField lab={s.lab} markup={markup} onChange={setMarkup} />
+        {own > 0 && <p className="text-12-r text-type-3">{plural(own, 'price')} you set yourself stay as they are. Reset a price in its product to follow the markup again.</p>}
+      </div>
+    </Modal>
   )
 }
 
@@ -491,7 +570,7 @@ const MODE = { unit: 'One photo per item', set: 'Photo set', book: 'Album / book
 function productInfo(p, s) {
   const own = s.isOwnProduct(p.id)
   const now = fromPrice(p)
-  const was = own ? now : fromPrice(original.productById[p.id])
+  const was = own ? now : fromPrice(s.productDef(p.id))
   const category = s.categories.find((c) => c.id === p.category)?.name
   const sizes = p.options.find((o) => o.id === 'size').values.length
   return {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ArrowCounterClockwise, Info, Plus, Warning, X } from '@phosphor-icons/react'
 import { cn, money } from '../../lib/utils'
-import { original, DISCOUNT, FILE_EDGES, LIMITS } from '../../data/storeConfig'
+import { DISCOUNT, FILE_EDGES, LIMITS } from '../../data/storeConfig'
 import { gallerySale } from '../../data/catalog'
 import { notify } from '../../gallery/lib/actions'
 import EditorScreen from './EditorScreen'
@@ -26,7 +26,8 @@ const MODE_HINT = {
 export default function ProductEditor({ id, s, onClose }) {
   const [tab, setTab] = useState('details')
   useEffect(() => { setTab('details') }, [id])
-  const orig = id && original.productById[id]
+  // As the catalog starts from it: the delivered product, or with a lab, priced at its cost + markup.
+  const orig = id && s.productDef(id)
   if (!orig) return null
 
   const live = s.allProducts.find((p) => p.id === id)
@@ -35,7 +36,8 @@ export default function ProductEditor({ id, s, onClose }) {
   // Digital Download sells several file versions (resolution × watermark), each with its own price.
   const versions = orig.digital && orig.mode === 'unit'
   // Prints and gifts can take sizes, choices and options of the photographer's own on top of the delivered ones.
-  const canAdd = !orig.digital
+  // Not on a lab-fulfilled catalog: the lab only makes what's on its sheet.
+  const canAdd = !orig.digital && !s.labFulfilled
   const tabs = [
     { id: 'details', label: 'Details' },
     { id: 'sizes', label: orig.digital ? 'Files' : 'Sizes' },
@@ -175,6 +177,7 @@ function ValueList({ opt, priceOf, isOff, onToggle, onPrice, prefix }) {
                     was {prefix ? `+${money(was)}` : money(was)} <ArrowCounterClockwise size={11} />
                   </button>
                 ) : off ? 'Not offered' : v.note ?? 'Offered'}
+                {v.cost > 0 && <span className="tabular-nums"> · Lab {money(v.cost)}</span>}
               </p>
             </div>
             <PriceInput value={now} original={was} onChange={(n) => onPrice(opt, v, n)} label={`${v.label} price`} prefix={prefix} className={cn(off && 'opacity-50')} />

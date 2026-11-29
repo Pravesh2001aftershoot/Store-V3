@@ -314,9 +314,9 @@ The photographer's one-page website (`/site`), edited like a gallery's Design st
 | Action | Result |
 |---|---|
 | Click a catalog card | Opens it. |
-| Card ⋯ | Edit catalog, Rename (dialog), Duplicate (opens New catalog as "A copy" of it, named "<name> copy"), Preview store (new tab, `/store?catalog=<id>`), Delete. |
+| Card ⋯ | Edit catalog, Rename (dialog), Duplicate (a **Duplicate catalog** dialog with only the name, "<name> copy", and the note "A copy of <name>: its products, packages, prices and fulfilment (…)"; **Duplicate** creates and opens it), Preview store (new tab, `/store?catalog=<id>`), Delete. |
 | Delete | Asks first, saying how many galleries move to the Main catalog. Disabled for the Main catalog. |
-| **New catalog** | On phones it's the bar fixed to the bottom of the screen and the dashed New catalog card is hidden. Dialog: Name (required) and Start with **Everything**, **Nothing**, **A blank sheet** ("No ready-made products — build your own from scratch") or **A copy** (then a catalog select). Create toasts and opens it. A blank catalog opens on the Products empty state: "No products yet" / "Make your own product to sell here." with **New product** (a single category still says "No products in this category"); its packages start as "No packages yet", and a new package with no products to put in it starts empty (hidden). |
+| **New catalog** | On phones it's the bar fixed to the bottom of the screen and the dashed New catalog card is hidden. Dialog: Name (required), then **Who fulfils orders**: **A print lab** (selected by default; "The lab prints, packs and ships every order. You set a markup.") or **You (self-fulfilled)** ("You print and deliver orders, and set every price."). A print lab shows **Lab** with an ⓘ (hover, focus or tap shows "The lab’s products and costs are already set up. Its products can’t take sizes or options of your own."; tap again or move away hides it), then WHCC or N-Photos as radio cards (products · turnaround), and **Markup on lab cost**, a slider 0–500% in 5% steps whose example line updates as it moves; Create catalog makes a catalog of that lab's products at cost + markup. Self-fulfilled shows Start with **Everything**, **Nothing**, **A blank sheet** ("No ready-made products — build your own from scratch") or **A copy** (then a catalog select and "The copy keeps its fulfilment: …"). Create toasts and opens it. A blank catalog opens on the Products empty state: "No products yet" / "Make your own product to sell here." with **New product** (a single category still says "No products in this category"); its packages start as "No packages yet", and a new package with no products to put in it starts empty (hidden). |
 
 ## Store: one catalog
 
@@ -324,6 +324,7 @@ The photographer's one-page website (`/site`), edited like a gallery's Design st
 - **‹ Catalogs** goes back. The eyebrow says Main catalog or Catalog.
 - Click the name to rename it inline: Enter or clicking away saves (and toasts), Esc cancels, empty keeps the old name.
 - The description says which gallery sells from it (linked), or how many, with chips linking to each when there are several. With none: "No gallery uses this catalog yet".
+- **Fulfilment panel** (under the header): an icon, "Fulfilled by N-Photos" / "Self-fulfilled" and a line on who prints and ships. On a lab catalog **Markup 100% · Edit** (full width on phones) opens the **Markup** dialog: the same slider and example, a note when some prices were set by hand ("3 prices you set yourself stay as they are…"), Cancel / **Save markup** (disabled until it changes), which toasts "Markup set to 120%". On a lab-fulfilled catalog there's no New product (button, bottom bar or empty-state action); an empty category says "No products in this category" / "<Lab> doesn’t make anything for this category."
 - **Preview store** opens the print store using this catalog in a new tab. **Reset** (once edited) asks first and resets catalog products and delivered packages; products and packages you built are kept.
 
 ### Lists
@@ -360,6 +361,7 @@ The photographer's one-page website (`/site`), edited like a gallery's Design st
 - **Details:** the Show in the store switch, then Name, Tagline and Badge (empty name or tagline means the original; an empty badge means no badge). If the product is hidden but sits in a package, an amber note names the packages.
 - **Sizes / Options:**
   - Each choice has a price field and an offered switch. Prices update the live preview as you type and go live on Save.
+  - On a lab catalog the line under each size or add-on ends with the lab's cost ("Offered · Lab $34"), and "was" is the price at the catalog's markup. A lab-fulfilled catalog has no Add a size, Add a choice or Add an option.
   - A changed price shows "was $65 ↺"; clicking it restores the original. Clearing the field and leaving it also restores the original.
   - Switching off the last offered choice of an option is blocked, with a toast.
   - **Add a size** (outline, full width on phones) adds a row under "Your sizes (in)": width × height fields and a price, starting 4" bigger than the last size at 1.4× its price; ✕ removes it. Disabled at 10 sizes in all, with "Up to 10 sizes per product."

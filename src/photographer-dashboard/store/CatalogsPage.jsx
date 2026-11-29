@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowSquareOut, Copy, DotsThree, File as FileIcon, Images, Plus, PencilSimple, SquaresFour, Storefront, Trash } from '@phosphor-icons/react'
+import { ArrowSquareOut, Copy, DotsThree, File as FileIcon, HandHeart, Images, Plus, PencilSimple, SquaresFour, Storefront, Trash, Truck } from '@phosphor-icons/react'
 import { Button } from '../../components/ui'
 import { ProductImage } from '../../components/ProductMockup'
 import { productById } from '../../data/catalog'
 import { cn, money, plural } from '../../lib/utils'
 import { DEFAULT_CATALOG, LIMITS, useCatalogs } from '../../data/storeConfig'
 import { useGalleries } from '../../data/galleries'
+import { LABS, MARKUP, fulfilmentLabel, labById } from '../../data/labs'
+import { InfoTip, LabPicker, MarkupField, RadioCard } from './LabFields'
 import { notify } from '../../gallery/lib/actions'
 import { TextField } from '../../gallery/templates/cover/controls'
 import Modal from '../components/Modal'
@@ -91,7 +93,7 @@ function CatalogCard({ c, sum, usedBy, onRename, onDuplicate, onDelete }) {
             {main && <Tag tone="dark">Main</Tag>}
           </span>
           <span className="mt-0.5 block text-12-r text-type-2">
-            {plural(sum.products, 'product')} · {plural(sum.packages, 'package')}{sum.from != null && ` · from ${money(sum.from)}`}
+            {fulfilmentLabel(c.fulfilment)} · {plural(sum.products, 'product')} · {plural(sum.packages, 'package')}{sum.from != null && ` · from ${money(sum.from)}`}
           </span>
         </Link>
         <Menu
@@ -140,6 +142,11 @@ function CatalogCard({ c, sum, usedBy, onRename, onDuplicate, onDelete }) {
   )
 }
 
+const FULFIL = [
+  { id: 'lab', icon: Truck, title: 'A print lab', body: 'The lab prints, packs and ships every order. You set a markup.' },
+  { id: 'self', icon: HandHeart, title: 'You (self-fulfilled)', body: 'You print and deliver orders, and set every price.' },
+]
+
 const STARTS = [
   { id: 'all', icon: SquaresFour, title: 'Everything', body: 'Every product on, then switch off what you don’t sell' },
   { id: 'none', icon: Storefront, title: 'Nothing', body: 'Everything off, then switch on what you sell' },
@@ -147,72 +154,97 @@ const STARTS = [
   { id: 'copy', icon: Copy, title: 'A copy', body: 'Start from another catalog’s prices and packages' },
 ]
 
+/**
+ * New catalog: a name, who fulfils its orders, and what it starts with. A print lab: pick the lab and a
+ * markup on its costs. Self-fulfilled: everything, nothing, a blank sheet or a copy. Duplicate (preset `{ from: id, name }`) only asks for the name: the copy keeps
+ * everything, its fulfilment too.
+ */
 function NewCatalog({ open, preset, onOpenChange }) {
   const { catalogs, create } = useCatalogs()
   const navigate = useNavigate()
   const [name, setName] = useState('')
+  const [by, setBy] = useState('lab')
   const [start, setStart] = useState('all')
   const [source, setSource] = useState(DEFAULT_CATALOG)
+  const [lab, setLab] = useState(LABS[0].id)
+  const [markup, setMarkup] = useState(MARKUP.default)
   const [seen, setSeen] = useState(null)
-  // Reset the form each time it opens (Duplicate opens it as a copy of that catalog).
+  const duplicate = preset?.from && !['all', 'none', 'blank'].includes(preset.from) ? catalogs.find((c) => c.id === preset.from) : null
+  // Reset the form each time it opens.
   if (open && preset !== seen) {
     setSeen(preset)
-    const copy = preset?.from && !['all', 'none', 'blank'].includes(preset.from)
     setName(preset?.name ?? '')
-    setStart(copy ? 'copy' : 'all')
-    setSource(copy ? preset.from : DEFAULT_CATALOG)
+    setBy('lab')
+    setStart('all')
+    setSource(DEFAULT_CATALOG)
+    setLab(LABS[0].id)
+    setMarkup(MARKUP.default)
   }
 
   const submit = (e) => {
     e?.preventDefault()
     if (!name.trim()) return
-    const c = create(name, start === 'copy' ? source : start)
+    const c = duplicate ? create(name, duplicate.id)
+      : by === 'lab' ? create(name, 'all', { by: 'lab', lab, markup })
+      : create(name, start === 'copy' ? source : start)
     onOpenChange(false)
     notify(`${c.name} created`)
     navigate(`/dashboard/store/${c.id}`)
   }
 
+  const copyOf = catalogs.find((c) => c.id === source)
   return (
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      title="New catalog"
-      description="For a kind of shoot with its own products or prices — weddings, newborns, schools."
+      title={duplicate ? 'Duplicate catalog' : 'New catalog'}
+      description={duplicate
+        ? `A copy of ${duplicate.name}: its products, packages, prices and fulfilment (${fulfilmentLabel(duplicate.fulfilment)}).`
+        : 'For a kind of shoot with its own products or prices — weddings, newborns, schools.'}
       footer={
         <>
           <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button size="sm" onClick={submit} disabled={!name.trim()}>Create catalog</Button>
+          <Button size="sm" onClick={submit} disabled={!name.trim()}>{duplicate ? 'Duplicate' : 'Create catalog'}</Button>
         </>
       }
     >
-      <form onSubmit={submit} className="space-y-4">
+      <form onSubmit={submit} className="space-y-5">
         <TextField label="Name" value={name} onChange={setName} limit={LIMITS.catalog} placeholder="Weddings" />
-        <div>
-          <p className="mb-1.5 text-13-m text-type-0">Start with</p>
-          <div className="space-y-2" role="radiogroup" aria-label="Start with">
-            {STARTS.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                role="radio"
-                aria-checked={start === s.id}
-                onClick={() => setStart(s.id)}
-                className={cn('flex w-full items-center gap-3 rounded-xl border p-3 text-left transition', start === s.id ? 'border-type-0 ring-4 ring-black/5' : 'border-border hover:border-type-3')}
-              >
-                <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-full', start === s.id ? 'bg-primary text-primary-foreground' : 'bg-surface-2 text-type-1')}>
-                  <s.icon size={18} />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-13-m text-type-0">{s.title}</span>
-                  <span className="block text-12-r text-type-2">{s.body}</span>
-                </span>
-              </button>
-            ))}
-          </div>
-          {start === 'copy' && (
-            <Select label="Catalog to copy" value={source} onChange={setSource} options={catalogs.map((c) => ({ value: c.id, label: c.name }))} className="mt-2 w-full" />
-          )}
-        </div>
+        {!duplicate && (
+          <>
+            <div>
+              <p className="mb-1.5 text-13-m text-type-0">Who fulfils orders</p>
+              <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Who fulfils orders">
+                {FULFIL.map((f) => <RadioCard key={f.id} checked={by === f.id} onClick={() => setBy(f.id)} icon={f.icon} title={f.title} body={f.body} />)}
+              </div>
+            </div>
+            {by === 'lab' ? (
+              <>
+                <div>
+                  <p className="mb-1.5 flex items-center gap-1 text-13-m text-type-0">
+                    Lab
+                    <InfoTip label="About lab products">The lab’s products and costs are already set up. Its products can’t take sizes or options of your own.</InfoTip>
+                  </p>
+                  <LabPicker value={lab} onChange={setLab} />
+                </div>
+                <MarkupField lab={labById[lab]} markup={markup} onChange={setMarkup} />
+              </>
+            ) : (
+              <div>
+                <p className="mb-1.5 text-13-m text-type-0">Start with</p>
+                <div className="space-y-2" role="radiogroup" aria-label="Start with">
+                  {STARTS.map((s) => <RadioCard key={s.id} checked={start === s.id} onClick={() => setStart(s.id)} icon={s.icon} title={s.title} body={s.body} />)}
+                </div>
+                {start === 'copy' && (
+                  <>
+                    <Select label="Catalog to copy" value={source} onChange={setSource} options={catalogs.map((c) => ({ value: c.id, label: c.name }))} className="mt-2 w-full" />
+                    {copyOf && <p className="mt-1.5 text-12-r text-type-3">The copy keeps its fulfilment: {fulfilmentLabel(copyOf.fulfilment).toLowerCase()}.</p>}
+                  </>
+                )}
+              </div>
+            )}
+          </>
+        )}
         <button type="submit" hidden />
       </form>
     </Modal>
