@@ -138,6 +138,7 @@ export function Switch({ checked, onChange, label, disabled }) {
     >
       <motion.span
         className="absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,.2)]"
+        initial={false}
         animate={{ x: checked ? 16 : 0 }}
         transition={{ duration: 0.25, ease }}
       />

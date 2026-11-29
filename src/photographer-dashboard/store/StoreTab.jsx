@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Reorder, animate, motion, useDragControls, useMotionValue } from 'framer-motion'
-import { ArrowCounterClockwise, ArrowSquareOut, ArrowsDownUp, CaretLeft, DotsSixVertical, Images, Package as PackageIcon, Plus, Rows, SquaresFour, Storefront } from '@phosphor-icons/react'
+import { ArrowCounterClockwise, ArrowSquareOut, ArrowsDownUp, CaretLeft, Check, DotsSixVertical, Images, Lightning, Package as PackageIcon, Plus, Rows, SquaresFour, Storefront, X } from '@phosphor-icons/react'
 import { Button } from '../../components/ui'
 import { ProductImage } from '../../components/ProductMockup'
 import { productById } from '../../data/catalog'
 import { cn, money, plural } from '../../lib/utils'
 import { persisted, readJSON } from '../../lib/persisted'
 import { fromPrice, packageItemCount, packagePrice, packageValue } from '../../lib/pricing'
-import { DEFAULT_CATALOG, LIMITS, original, useCatalogs, useStoreConfig } from '../../data/storeConfig'
+import { DEFAULT_CATALOG, LIMITS, original, quickBuyEligible, useCatalogs, useStoreConfig } from '../../data/storeConfig'
 import { useGalleries } from '../../data/galleries'
 import { notify } from '../../gallery/lib/actions'
 import { Segmented, Switch } from '../../gallery/templates/cover/controls'
-import { BottomCTA, Chip, Empty, PageHeader, Stat, Tag, ease } from '../components/ui'
+import { BottomCTA, Chip, Empty, IconButton, Menu, PageHeader, Stat, Tag, ease } from '../components/ui'
 import { usePhone } from '../lib/hooks'
 import { InlineName } from '../components/InlineName'
 import Modal from '../components/Modal'
@@ -20,6 +20,7 @@ import Modal from '../components/Modal'
 const VIEWS = [
   { id: 'products', label: 'Products' },
   { id: 'packages', label: 'Packages' },
+  { id: 'quick-buy', label: 'Quick buy' },
 ]
 const LAYOUTS = [
   { id: 'table', label: 'Table', icon: Rows },
@@ -32,7 +33,7 @@ const layoutPref = persisted('store-v3:dash-catalog-layout', (k) => (readJSON(k)
  * One catalog: what the print store sells to the galleries using it, in what order, and at what
  * price. Products (or packages) show as a table, where rows drag to reorder, or as a grid of store
  * cards; both have quick visibility switches. Picking one opens its full-screen editor
- * (`ItemScreen`, one level inside the catalog).
+ * (`ItemScreen`, one level inside the catalog). The Quick buy view picks what the gallery's Buy panel lists.
  */
 export default function StoreTab() {
   const { catalogId } = useParams()
@@ -49,8 +50,8 @@ function CatalogEditor({ catalogId }) {
   const usedBy = galleries.filter((g) => g.catalogId === catalogId)
   const phone = usePhone()
   const [params, setParams] = useSearchParams()
-  const view = params.get('view') === 'packages' ? 'packages' : 'products'
-  const setView = (v) => setParams(v === 'packages' ? { view: v } : {}, { replace: true })
+  const view = VIEWS.some((v) => v.id === params.get('view')) ? params.get('view') : 'products'
+  const setView = (v) => setParams(v === 'products' ? {} : { view: v }, { replace: true })
   const [layout, setLayout] = layoutPref.use()
   const [cat, setCat] = useState('all')
   const [ordering, setOrdering] = useState(false) // the Reorder categories dialog
@@ -73,7 +74,8 @@ function CatalogEditor({ catalogId }) {
     open('packages', pkg.id)
   }
   const reorderable = view === 'packages' || cat === 'all'
-  const hint = !reorderable ? 'Showing one category. Choose All to reorder.'
+  const hint = view === 'quick-buy' ? `When a client taps Buy on a photo in the gallery, they choose from these categories. Up to ${LIMITS.quickBuy}, in this order; only products made from one photo can be listed.`
+    : !reorderable ? 'Showing one category. Choose All to reorder.'
     : layout === 'grid' ? 'Hold the handle at the top left of a card and drag to reorder — clients see them in this order.'
     : 'Drag the handle to reorder — clients see them in this order.'
 
@@ -123,15 +125,25 @@ function CatalogEditor({ catalogId }) {
 
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
-          <div className="min-w-0 flex-1 sm:w-[260px] sm:flex-none">
+          <div className="min-w-0 flex-1 sm:w-[360px] sm:flex-none">
             <Segmented options={VIEWS} value={view} onChange={setView} />
           </div>
-          <div className="w-[88px] shrink-0">
+          {/* Always in the row, so the tabs keep their width (and their pill its path) on every view. */}
+          <motion.div
+            className={cn('w-[88px] shrink-0', view === 'quick-buy' && 'pointer-events-none')}
+            initial={false}
+            animate={{ opacity: view === 'quick-buy' ? 0 : 1 }}
+            transition={{ duration: 0.25, ease }}
+            aria-hidden={view === 'quick-buy' || undefined}
+            inert={view === 'quick-buy'}
+          >
             <Segmented options={LAYOUTS} value={layout} onChange={setLayout} />
-          </div>
+          </motion.div>
         </div>
-        {/* Phones: New product / New package is the BottomCTA instead. */}
-        {!phone && (view === 'packages' ? (
+        {/* Phones: New product / New package / Add category is the BottomCTA instead. */}
+        {!phone && (view === 'quick-buy' ? (
+          <AddQuickBuyCategory s={s} />
+        ) : view === 'packages' ? (
           <Button size="sm" className="shrink-0" onClick={newPackage}>
             <Plus size={14} /> New package
           </Button>
@@ -141,6 +153,12 @@ function CatalogEditor({ catalogId }) {
           </Button>
         ))}
       </div>
+      <motion.div
+        key={view}
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, ease }}
+      >
       {view === 'products' && (
         <div className="no-scrollbar -mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           <Chip active={cat === 'all'} count={s.allProducts.length} onClick={() => setCat('all')}>All</Chip>
@@ -155,7 +173,9 @@ function CatalogEditor({ catalogId }) {
       )}
       <p className="mt-3 text-12-r text-type-3">{hint}</p>
 
-      {view === 'products' ? (
+      {view === 'quick-buy' ? (
+        <QuickBuyView s={s} />
+      ) : view === 'products' ? (
         products.length === 0 ? (
           <Empty icon={Storefront} title="No products in this category" action={<Button size="sm" onClick={newProduct}><Plus size={14} /> New product</Button>}>
             Make your own product to sell here.
@@ -184,6 +204,7 @@ function CatalogEditor({ catalogId }) {
           </Table>
         )
       )}
+      </motion.div>
       <CategoryOrder
         open={ordering}
         onClose={() => setOrdering(false)}
@@ -192,9 +213,11 @@ function CatalogEditor({ catalogId }) {
         onSave={(ids) => { s.setCategoryOrder(ids); setOrdering(false); notify('Category order saved') }}
       />
       <BottomCTA>
-        <Button size="lg" onClick={view === 'packages' ? newPackage : newProduct}>
-          <Plus size={18} /> {view === 'packages' ? 'New package' : 'New product'}
-        </Button>
+        {view === 'quick-buy' ? <AddQuickBuyCategory s={s} large /> : (
+          <Button size="lg" onClick={view === 'packages' ? newPackage : newProduct}>
+            <Plus size={18} /> {view === 'packages' ? 'New package' : 'New product'}
+          </Button>
+        )}
       </BottomCTA>
     </div>
   )
@@ -260,6 +283,163 @@ function CategoryOrder({ open, onClose, categories, counts, onSave }) {
         ))}
       </Reorder.Group>
     </Modal>
+  )
+}
+
+// ── Quick buy ──────────────────────────────────────────────────────────────
+
+const NOT_SINGLE = { set: 'Uses a set of photos', book: 'Album or book', gallery: 'Every photo in the gallery' }
+
+/** The catalog's categories that can join quick buy: not in it yet, with a product made from one photo. */
+const quickBuyAddable = (s) => s.categories.filter((c) => !s.quickBuy.some((e) => e.category === c.id) && s.allProducts.some((p) => p.category === c.id && quickBuyEligible(p)))
+
+/**
+ * Add category: a menu of the categories that can join quick buy (a bottom sheet on phones). A new
+ * category starts with its single-photo products that are on sale ticked (all of them if none is).
+ * Disabled at LIMITS.quickBuy categories or when none is left to add.
+ */
+function AddQuickBuyCategory({ s, large }) {
+  const addable = quickBuyAddable(s)
+  const full = s.quickBuy.length >= LIMITS.quickBuy
+  const add = (c) => {
+    const eligible = s.allProducts.filter((p) => p.category === c.id && quickBuyEligible(p))
+    const live = eligible.filter((p) => !p.hidden)
+    s.setQuickBuy([...s.quickBuy, { category: c.id, products: (live.length ? live : eligible).map((p) => p.id) }])
+    notify(`${c.name} added to quick buy`)
+  }
+  return (
+    <Menu
+      label="Add a category"
+      items={addable.map((c) => ({ label: c.name, onClick: () => add(c) }))}
+      trigger={({ toggle }) => (
+        <Button
+          size={large ? 'lg' : 'sm'}
+          className={cn('shrink-0', large && 'w-full')}
+          disabled={full || !addable.length}
+          title={full ? `Quick buy holds up to ${LIMITS.quickBuy} categories` : !addable.length ? 'Every category with single-photo products is in' : undefined}
+          onClick={toggle}
+        >
+          <Plus size={large ? 18 : 14} /> Add category
+        </Button>
+      )}
+    />
+  )
+}
+
+/**
+ * Quick buy: the categories the gallery's Buy panel shows as chips (drag to reorder, ✕ to remove), and
+ * which products each one lists. Products made from more than one photo show but can't be ticked.
+ * Saves as you go, like the rest of the catalog.
+ */
+function QuickBuyView({ s }) {
+  const list = s.quickBuy
+  const ids = list.map((e) => e.category)
+  const byId = Object.fromEntries(s.categories.map((c) => [c.id, c]))
+  const write = (next) => s.setQuickBuy(next)
+  const toggle = (cid, pid) => write(list.map((e) => (e.category !== cid ? e : {
+    ...e, products: e.products.includes(pid) ? e.products.filter((k) => k !== pid) : [...e.products, pid],
+  })))
+  const remove = (cid) => { write(list.filter((e) => e.category !== cid)); notify(`${byId[cid]?.name ?? 'Category'} removed from quick buy`) }
+  const noSingle = s.categories.filter((c) => !s.allProducts.some((p) => p.category === c.id && quickBuyEligible(p)))
+
+  return (
+    <div className="mt-3">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <p className="text-13-m text-type-1">
+          <span className="tabular-nums text-type-0">{list.length}</span> of {LIMITS.quickBuy} categories
+          {!s.quickBuyCustom && <span className="text-type-3"> · Default</span>}
+        </p>
+        {s.quickBuyCustom && (
+          <Button variant="ghost" size="sm" onClick={() => { s.setQuickBuy(null); notify('Quick buy back to the default') }}>
+            <ArrowCounterClockwise size={14} /> Use default
+          </Button>
+        )}
+      </div>
+      {list.length === 0 ? (
+        <Empty icon={Lightning} title="Quick buy is empty" action={<AddQuickBuyCategory s={s} />}>
+          Clients who tap Buy on a photo only see a link to the full store. Add a category to sell from the gallery.
+        </Empty>
+      ) : (
+        <Reorder.Group axis="y" values={ids} onReorder={(next) => write(next.map((id) => list.find((e) => e.category === id)))} className="overflow-hidden rounded-2xl border border-border">
+          {list.map((e, i) => {
+            const c = byId[e.category]
+            const items = s.allProducts.filter((p) => p.category === e.category)
+            const picked = items.filter((p) => quickBuyEligible(p) && e.products.includes(p.id))
+            const shown = picked.filter((p) => !p.hidden)
+            return (
+              <Sortable key={e.category} id={e.category}>
+                {(handle) => (
+                  <div className="pb-3">
+                    <div className="flex items-center gap-2 py-1.5 pl-1.5 pr-2">
+                      {handle}
+                      <span className="w-5 shrink-0 text-12-r tabular-nums text-type-3">{i + 1}</span>
+                      <div className="min-w-0 flex-1">
+                        <p className="flex min-w-0 items-center gap-1.5">
+                          <span className="truncate text-14-m text-type-0">{c?.name}</span>
+                          {!shown.length && <Tag tone="warn">Not shown</Tag>}
+                        </p>
+                        <p className="truncate text-12-r text-type-2">
+                          {!picked.length ? 'Tick a product to show this category'
+                            : !shown.length ? 'Its ticked products are hidden in the store'
+                            : `${shown.length} of ${plural(items.filter((p) => quickBuyEligible(p) && !p.hidden).length, 'product')}${c?.id === 'digital' ? ' · only in galleries that sell high-res files' : ''}`}
+                        </p>
+                      </div>
+                      <IconButton small label={`Remove ${c?.name} from quick buy`} onClick={() => remove(e.category)}>
+                        <X size={14} />
+                      </IconButton>
+                    </div>
+                    <div className="grid gap-2 px-3 sm:grid-cols-2 lg:grid-cols-3">
+                      {items.map((p) => (
+                        <QuickBuyProduct key={p.id} p={p} checked={e.products.includes(p.id)} onToggle={() => toggle(e.category, p.id)} />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </Sortable>
+            )
+          })}
+        </Reorder.Group>
+      )}
+      {noSingle.length > 0 && (
+        <p className="mt-3 text-12-r text-type-3">
+          {noSingle.map((c) => c.name).join(', ')} can’t be added: every product in {noSingle.length === 1 ? 'it' : 'them'} needs more than one photo.
+        </p>
+      )}
+    </div>
+  )
+}
+
+/** One product in a quick-buy category: tick to list it. Multi-photo products are shown, disabled, with why. */
+function QuickBuyProduct({ p, checked, onToggle }) {
+  const ok = quickBuyEligible(p)
+  const on = ok && checked
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={on}
+      disabled={!ok}
+      onClick={onToggle}
+      title={ok ? undefined : 'Quick buy sells one photo at a time'}
+      className={cn(
+        'flex min-w-0 items-center gap-3 rounded-xl border p-1.5 pr-3 text-left transition',
+        on ? 'border-type-0' : 'border-border hover:border-type-3',
+        !ok && 'cursor-not-allowed opacity-50 hover:border-border'
+      )}
+    >
+      <span className={cn('h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-surface-2', p.hidden && 'opacity-40 grayscale')}>{thumbOf(p)}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-13-m text-type-0">{p.name}</span>
+        <span className="block truncate text-12-r text-type-2">
+          {!ok ? NOT_SINGLE[p.mode] : p.hidden ? 'Hidden in the store' : `From ${money(fromPrice(p))}`}
+        </span>
+      </span>
+      {ok && (
+        <span className={cn('grid h-5 w-5 shrink-0 place-items-center rounded-md border transition', on ? 'border-type-0 bg-type-0 text-white' : 'border-type-3 bg-surface-1')}>
+          {on && <Check size={12} weight="bold" />}
+        </span>
+      )}
+    </button>
   )
 }
 

@@ -13,8 +13,28 @@ const ease = [0.22, 1, 0.36, 1]
 export default function PackageDetail() {
   const { packageId } = useParams()
   const pkg = packageById[packageId]
-  const nav = useNavigate()
   if (!pkg) return <p className="p-20 text-center">Package not found.</p>
+  return <PackageView pkg={pkg} />
+}
+
+/**
+ * The package page for `pkg`. `preview` (the dashboard's live preview, with an unsaved draft): the
+ * button does nothing, and lines whose product isn't in the saved catalog yet are left out (prices
+ * are worked out from it). An empty package says so instead.
+ */
+export function PackageView({ pkg: given, preview = false }) {
+  const nav = useNavigate()
+  const pkg = preview ? { ...given, slots: given.slots.filter((s) => productById[s.productId]) } : given
+  if (preview && !pkg.slots.length) {
+    return (
+      <div className="mx-auto grid min-h-[60vh] max-w-[480px] place-items-center px-4 text-center">
+        <div>
+          <h1 className="text-30-m">{pkg.name || 'Untitled package'}</h1>
+          <p className="mt-2 text-14-r text-type-2">Add a product to this package to see its page. Empty packages stay hidden from clients.</p>
+        </div>
+      </div>
+    )
+  }
   const value = packageValue(pkg)
   const price = packagePrice(pkg)
   const pct = Math.round((1 - price / value) * 100)
@@ -90,7 +110,7 @@ export default function PackageDetail() {
             <Info size={18} className="mt-0.5 shrink-0 text-type-2" />
             <p>Next you’ll choose photos for each piece, then fine-tune every crop. Albums can hold extra photos for a small fee.</p>
           </div>
-          <Button size="lg" className="mt-4 h-14 w-full" onClick={() => nav(`/build/package/${pkg.id}`)} arrow>
+          <Button size="lg" className="mt-4 h-14 w-full" onClick={() => !preview && nav(`/build/package/${pkg.id}`)} arrow>
             <ImagesSquare size={18} /> Choose photos for this package
           </Button>
         </div>

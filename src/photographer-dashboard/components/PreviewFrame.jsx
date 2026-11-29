@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowClockwise, ArrowSquareOut, DesktopTower, DeviceMobile, DeviceTablet } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
-import { PREVIEW_MESSAGE } from '../../lib/embed'
+import { PREVIEW_DATA, PREVIEW_MESSAGE, PREVIEW_READY } from '../../lib/embed'
 import { Segmented } from '../../gallery/templates/cover/controls'
 import { IconButton } from './ui'
 
@@ -16,14 +16,15 @@ const withEmbed = (src) => `${src}${src.includes('?') ? '&' : '?'}embed=1`
 
 /**
  * Live preview of a client page in an iframe. Edits reach it through localStorage `storage` events
- * (see lib/persisted.js), so it updates as you type without reloading.
+ * (see lib/persisted.js), so it updates as you type without reloading. Unsaved edits (a draft) go as
+ * `data` instead: posted to the page when it says it's ready and whenever `data` changes.
  *
- * `src` — the client page (e.g. "/", "/portfolio"); `target` — the part to show, sent to the page
- * (see lib/embed.js) on load and whenever it changes. `fit` (phones) drops the device switch and
+ * `src` — the client page (e.g. "/", "/portfolio"); `href` — what Open loads (defaults to `src`);
+ * `target` — the part to show, sent to the page (see lib/embed.js) on load and whenever it changes. `fit` (phones) drops the device switch and
  * renders at the frame's own width. `heading` replaces the live dot + label on the left of the
  * toolbar (the gallery editor puts its image panel toggle there); `actions` sit after Open.
  */
-export default function PreviewFrame({ src, target, fit = false, label = 'Live preview', heading, actions, className }) {
+export default function PreviewFrame({ src, href = src, target, data, fit = false, label = 'Live preview', heading, actions, className }) {
   const [device, setDevice] = useState('desktop')
   const [box, setBox] = useState({ w: 0, h: 0 })
   const [key, setKey] = useState(0) // bump to reload
@@ -42,6 +43,22 @@ export default function PreviewFrame({ src, target, fit = false, label = 'Live p
     frame.current?.contentWindow?.postMessage({ type: PREVIEW_MESSAGE, target }, window.location.origin)
   }, [target])
   useEffect(() => { send() }, [send])
+
+  const sendData = useCallback(() => {
+    if (data === undefined) return
+    frame.current?.contentWindow?.postMessage({ type: PREVIEW_DATA, data }, window.location.origin)
+  }, [data])
+  useEffect(() => { sendData() }, [sendData])
+  // The page asks for the draft once it's listening (on load, and again if it re-mounts).
+  useEffect(() => {
+    const on = (e) => {
+      if (e.origin !== window.location.origin || e.source !== frame.current?.contentWindow || e.data?.type !== PREVIEW_READY) return
+      sendData()
+      send()
+    }
+    window.addEventListener('message', on)
+    return () => window.removeEventListener('message', on)
+  }, [sendData, send])
 
   const pad = fit ? 0 : 24
   const width = fit ? box.w : DEVICES.find((d) => d.id === device).width
@@ -74,7 +91,7 @@ export default function PreviewFrame({ src, target, fit = false, label = 'Live p
         <IconButton small label="Reload preview" onClick={() => setKey((k) => k + 1)}>
           <ArrowClockwise size={16} />
         </IconButton>
-        <IconButton small label="Open in a new tab" onClick={() => window.open(src, '_blank', 'noopener')}>
+        <IconButton small label="Open in a new tab" onClick={() => window.open(href, '_blank', 'noopener')}>
           <ArrowSquareOut size={16} />
         </IconButton>
         {actions}

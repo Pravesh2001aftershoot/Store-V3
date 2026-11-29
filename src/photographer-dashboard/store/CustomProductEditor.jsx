@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Info, Plus, Star, Trash, UploadSimple, Warning, X } from '@phosphor-icons/react'
-import { cn, money, plural } from '../../lib/utils'
+import { money, plural } from '../../lib/utils'
 import { LIMITS, LOOKS, MODES, STORE_BUDGET, sizeLabel, storeSize } from '../../data/storeConfig'
 import { notify } from '../../gallery/lib/actions'
 import EditorScreen from './EditorScreen'
-import { ProductPreview } from './Preview'
+import { Field, NumberInput, OptionCard, RemoveButton, blankOption, nextId } from './OptionFields'
 import { Section, Switch, TextField } from '../../gallery/templates/cover/controls'
 import { Button } from '../../components/ui'
 import ProductMockup from '../../components/ProductMockup'
@@ -17,20 +17,11 @@ const TABS = [
   { id: 'options', label: 'Options' },
 ]
 
-const OPTION_TYPES = [
-  { value: 'segmented', label: 'Buttons' },
-  { value: 'card', label: 'Cards with a note' },
-  { value: 'swatch', label: 'Colour swatches' },
-]
-
 const MODE_HINT = {
   unit: 'Each photo the client picks makes one item, so more photos means a higher quantity.',
   set: 'Every few photos make one item, like a triptych.',
   book: 'One item holding a range of photos. Photos above the included number cost extra.',
 }
-
-/** Next free id like `z3` in a list of `{ id }`. */
-const nextId = (prefix, list) => `${prefix}${Math.max(0, ...list.map((x) => Number(String(x.id).slice(prefix.length)) || 0)) + 1}`
 
 /**
  * Builds and edits one of the photographer's own products: Details (visibility, name, tagline, badge,
@@ -53,7 +44,7 @@ export default function CustomProductEditor({ id, s, onClose }) {
     <EditorScreen
       title={live.name}
       subtitle={`${live.hidden ? 'Hidden' : 'In the store'} · ${plural(sizes.length, 'size')} · from ${money(Math.min(...sizes.map((v) => v.price)))}`}
-      preview={<ProductPreview product={live} />}
+      preview={live}
       tabs={TABS}
       tab={tab}
       onTab={setTab}
@@ -327,17 +318,8 @@ function Options({ def, extras, edit }) {
   const setOption = (oid, fn) => edit((p) => ({ options: p.options.map((o) => (o.id === oid ? { ...o, ...fn(o) } : o)) }))
   const addOption = () => edit((p) => {
     const id = nextId('o', p.options.filter((o) => o.id !== 'size'))
-    return { options: [...p.options, { id, label: '', type: 'segmented', values: [{ id: 'v1', label: '', delta: 0 }, { id: 'v2', label: '', delta: 0 }] }] }
+    return { options: [...p.options, blankOption(id)] }
   })
-  const setType = (o, type) => setOption(o.id, (opt) => ({
-    type,
-    values: opt.values.map(({ hex, note, ...v }) => ({ ...v, ...(type === 'swatch' ? { hex: hex ?? '#1d1d1d' } : {}), ...(type === 'card' ? { note: note ?? '' } : {}) })),
-  }))
-  const setChoice = (o, vid, patch) => setOption(o.id, (opt) => ({ values: opt.values.map((v) => (v.id === vid ? { ...v, ...patch } : v)) }))
-  const addChoice = (o) => setOption(o.id, (opt) => ({
-    values: [...opt.values, { id: nextId('v', opt.values), label: '', delta: 0, ...(opt.type === 'swatch' ? { hex: '#c8a679' } : {}), ...(opt.type === 'card' ? { note: '' } : {}) }],
-  }))
-
   return (
     <div>
       <Section title="Options" hint="Choices the client makes on top of the size, like finish, wood or colour. Each choice can add to the price; the first is picked by default.">
@@ -345,45 +327,9 @@ function Options({ def, extras, edit }) {
           <p className="rounded-xl bg-surface-2 p-3 text-13-r-p text-type-2">No options yet: clients just pick a size. Add one for things like a finish or a colour.</p>
         )}
         <div className="space-y-3">
-          {extras.map((o) => {
-            const named = o.values.filter((v) => v.label.trim()).length
-            return (
-              <div key={o.id} className="rounded-xl border border-border p-3">
-                <div className="flex items-center gap-2">
-                  <Field value={o.label} onChange={(v) => setOption(o.id, () => ({ label: v }))} limit={LIMITS.optionLabel} placeholder="Option name, e.g. Finish" label="Option name" className="flex-1" />
-                  <RemoveButton label={`Remove ${o.label || 'option'}`} onClick={() => edit((p) => ({ options: p.options.filter((x) => x.id !== o.id) }))} />
-                </div>
-                <div className="mr-11 mt-2">
-                  <Select label="Shown as" value={o.type} options={OPTION_TYPES} onChange={(t) => setType(o, t)} className="w-full" />
-                </div>
-                <ul className="mt-3 space-y-2">
-                  {o.values.map((v, i) => (
-                    <li key={v.id}>
-                      <div className="flex items-center gap-2">
-                        {o.type === 'swatch' && (
-                          <label className="relative h-9 w-9 shrink-0 cursor-pointer overflow-hidden rounded-full ring-1 ring-black/10" style={{ background: v.hex }} title="Pick a colour">
-                            <input type="color" value={v.hex?.startsWith('#') && v.hex.length === 7 ? v.hex : '#1d1d1d'} onChange={(e) => setChoice(o, v.id, { hex: e.target.value })} aria-label={`${v.label || `Choice ${i + 1}`} colour`} className="absolute inset-0 cursor-pointer opacity-0" />
-                          </label>
-                        )}
-                        <Field value={v.label} onChange={(t) => setChoice(o, v.id, { label: t })} limit={LIMITS.choiceLabel} placeholder={`Choice ${i + 1}`} label={`Choice ${i + 1} name`} className="min-w-0 flex-1" />
-                        <PriceInput value={v.delta} onChange={(n) => setChoice(o, v.id, { delta: n ?? 0 })} label={`${v.label || `Choice ${i + 1}`} add-on price`} prefix="+$" className="w-[88px]" />
-                        <RemoveButton label={`Remove ${v.label || `choice ${i + 1}`}`} disabled={o.values.length === 1} onClick={() => setOption(o.id, (opt) => ({ values: opt.values.filter((x) => x.id !== v.id) }))} />
-                      </div>
-                      {o.type === 'card' && (
-                        <Field value={v.note ?? ''} onChange={(t) => setChoice(o, v.id, { note: t })} limit={LIMITS.note} placeholder="A short note, e.g. No glare" label={`${v.label || `Choice ${i + 1}`} note`} className="mt-1.5 w-[calc(100%-2.75rem)]" />
-                      )}
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <Button variant="ghost" size="sm" className="-ml-2 self-start max-sm:ml-0 max-sm:h-10 max-sm:w-full" disabled={o.values.length >= LIMITS.choices} onClick={() => addChoice(o)}>
-                    <Plus size={14} /> Add a choice
-                  </Button>
-                  {named === 0 && <span className="text-12-r text-amber-700">Name a choice to show it</span>}
-                </div>
-              </div>
-            )
-          })}
+          {extras.map((o) => (
+            <OptionCard key={o.id} option={o} onChange={(fn) => setOption(o.id, fn)} onRemove={() => edit((p) => ({ options: p.options.filter((x) => x.id !== o.id) }))} />
+          ))}
         </div>
         <Button variant="outline" size="sm" className="self-start max-sm:h-10 max-sm:w-full" disabled={extras.length >= LIMITS.options} onClick={addOption}>
           <Plus size={14} /> Add an option
@@ -405,60 +351,5 @@ function Row({ label, hint, children }) {
       </div>
       {children}
     </div>
-  )
-}
-
-/** A compact one-line text input (36px), for list rows where a full TextField is too heavy. */
-function Field({ value, onChange, limit, placeholder, label, className }) {
-  return (
-    <input
-      value={value}
-      maxLength={limit}
-      placeholder={placeholder}
-      aria-label={label}
-      onChange={(e) => onChange(e.target.value.slice(0, limit))}
-      className={cn('h-9 min-w-0 rounded-lg border border-input bg-surface-1 px-3 text-13-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-type-0 focus:ring-4 focus:ring-black/5', className)}
-    />
-  )
-}
-
-/** Whole numbers only, clamped to min–max when the field loses focus. */
-function NumberInput({ value, onChange, min, max, label }) {
-  const [text, setText] = useState(String(value))
-  useEffect(() => { setText(String(value)) }, [value])
-  const commit = () => {
-    const n = Math.min(max, Math.max(min, parseInt(text, 10) || min))
-    setText(String(n))
-    if (n !== value) onChange(n)
-  }
-  return (
-    <input
-      inputMode="numeric"
-      aria-label={label}
-      value={text}
-      onChange={(e) => {
-        const t = e.target.value.replace(/\D/g, '').slice(0, 3)
-        setText(t)
-        const n = parseInt(t, 10)
-        if (n >= min && n <= max) onChange(n)
-      }}
-      onBlur={commit}
-      onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-      className="h-9 w-[58px] shrink-0 rounded-lg border border-input bg-surface-1 px-2 text-center text-14-r tabular-nums text-type-0 outline-none transition focus:border-type-0 focus:ring-4 focus:ring-black/5"
-    />
-  )
-}
-
-function RemoveButton({ label, onClick, disabled }) {
-  return (
-    <button
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={label}
-      title={label}
-      className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-type-2 transition hover:bg-surface-2 hover:text-type-0 disabled:pointer-events-none disabled:opacity-30"
-    >
-      <X size={14} />
-    </button>
   )
 }

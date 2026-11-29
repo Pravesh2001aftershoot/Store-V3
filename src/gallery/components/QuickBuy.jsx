@@ -1,4 +1,4 @@
-import { useReducer, useRef } from 'react'
+import { useReducer, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import * as Dialog from '@radix-ui/react-dialog'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -21,6 +21,7 @@ import {
   DownloadSimple,
 } from '@phosphor-icons/react'
 import { productById } from '../../data/catalog'
+import { quickBuyMenu } from '../../data/storeConfig'
 import { gallery } from '../../data/gallery'
 import { cellAspect, defaultOrientation, defaultVariant, frameInches, fromPrice, sizeOf, unitPrice } from '../../lib/pricing'
 import { DEFAULT_CROP, printDpi, quality } from '../../lib/crop'
@@ -31,13 +32,10 @@ import OptionGroup from '../../components/OptionGroup'
 import CropEditor from '../../components/CropEditor'
 import PhotographerLink from '../../components/PhotographerLink'
 import { cn, money } from '../../lib/utils'
-import { DIGITAL, addOrderToCart } from '../lib/downloads'
+import { addOrderToCart } from '../lib/downloads'
 
-// A short list of single-photo products. The full range (sets, albums, packages) lives in the store.
-// Read when the panel renders: the gallery's catalog can hide them.
-const PRINT_IDS = ['framed-print', 'canvas', 'metal', 'fine-art-print']
-const FILE_IDS = [DIGITAL.photo, DIGITAL.gallery]
-const offered = (ids) => ids.map((id) => productById[id]).filter((p) => p && !p.hidden)
+// What the panel lists is the photographer's pick per catalog (Store → catalog → Quick buy): up to 5
+// categories of single-photo products. The full range (sets, albums, packages) lives in the store.
 const STEPS = ['Product', 'Size & finish', 'Crop', 'Added to cart']
 // Files have nothing to size or crop: Product → Details → Added to cart.
 const FILE_STEPS = ['Product', 'Details', null, 'Added to cart']
@@ -47,7 +45,7 @@ const ease = [0.22, 1, 0.36, 1]
 /**
  * Quick buy: a side panel that turns one gallery photo into a print, or a high-res file, without leaving
  * the gallery. Same flow as the store (product → options → crop → cart) with fewer products, and the photo
- * already chosen. Files (Digital Download, Whole Gallery Download) skip size and crop.
+ * already chosen. The first step lists the catalog's quick-buy categories as chips (`quickBuyMenu`). Files (Digital Download, Whole Gallery Download) skip size and crop.
  * `photo` must already be registered with the store (see `registerPhoto`); null closes the panel.
  * `startProduct`: a product id to open on (skipping the list), and `startVariant` its choices (e.g. the
  * Digital Download version picked in Download photo). `digital`: `{ owns(photo), ownsAll }` when
@@ -175,7 +173,12 @@ function Flow({ photo, start, startVariant, digital, onClose }) {
   const file = !!product?.digital
   const total = product ? unitPrice(product, variant) * (file ? 1 : qty) : 0
   const size = product && sizeOf(product, variant)
-  const files = digital ? offered(FILE_IDS) : []
+  // The catalog's quick-buy categories; digital products only when the gallery sells files.
+  const [menu] = useState(() => quickBuyMenu()
+    .map((c) => ({ ...c, products: c.products.filter((p) => !p.digital || digital) }))
+    .filter((c) => c.products.length))
+  // The chosen category outlives the product step, so Back returns to it.
+  const [cat, setCat] = useState(() => (menu.find((c) => c.products.some((p) => p.id === start)) ?? menu[0])?.id)
   // A file already bought, or already in the cart, isn't added again.
   // Per file version: owning the original covers every version; the cart is checked for this one.
   const owned = file && (product.mode === 'gallery' ? digital?.ownsGallery(variant.size) : digital?.owns(photo, variant.size))
@@ -197,7 +200,7 @@ function Flow({ photo, start, startVariant, digital, onClose }) {
             </button>
           ) : null}
           <Dialog.Title className="min-w-0 flex-1 truncate text-16-sb">
-            {step === QB.ADDED ? 'Added to cart' : step === QB.PRODUCT ? (files.length ? 'Buy' : 'Buy a print') : product.name}
+            {step === QB.ADDED ? 'Added to cart' : step === QB.PRODUCT ? 'Buy' : product.name}
           </Dialog.Title>
           <Dialog.Close className="grid h-9 w-9 place-items-center rounded-full bg-surface-2 transition hover:bg-[#ececec]" aria-label="Close">
             <X size={16} />
@@ -242,7 +245,7 @@ function Flow({ photo, start, startVariant, digital, onClose }) {
             transition={{ duration: 0.3, ease }}
             className="p-5"
           >
-            {step === QB.PRODUCT && <ProductStep photo={photo} files={files} digital={digital} onPick={pick} onStore={() => leave('/store')} />}
+            {step === QB.PRODUCT && <ProductStep photo={photo} menu={menu} cat={cat} onCat={setCat} digital={digital} onPick={pick} onStore={() => leave('/store')} />}
             {step === QB.OPTIONS && file && <FileStep product={product} variant={variant} entry={entry} owned={owned} inCart={inCart} onOption={(id, value) => send({ type: 'option', id, value })} />}
             {step === QB.OPTIONS && !file && (
               <OptionsStep
@@ -308,8 +311,8 @@ function Flow({ photo, start, startVariant, digital, onClose }) {
 
 // ---------------------------------------------------------------------------
 
-function ProductStep({ photo, files, digital, onPick, onStore }) {
-  const prints = offered(PRINT_IDS)
+function ProductStep({ photo, menu, cat, onCat, digital, onPick, onStore }) {
+  const current = menu.find((c) => c.id === cat) ?? menu[0]
   return (
     <div>
       <div className="flex items-center gap-3 rounded-xl bg-surface-2 p-2.5">
@@ -320,63 +323,42 @@ function ProductStep({ photo, files, digital, onPick, onStore }) {
         </div>
       </div>
 
-      <p className="mb-3 mt-6 text-13-m text-type-0">What would you like to make?</p>
-      <div className="space-y-2">
-        {prints.map((p) => {
-          const items = [{ photoId: photo.id, crop: DEFAULT_CROP, orientation: defaultOrientation(p, photo) }]
-          return (
-            <button
-              key={p.id}
-              onClick={() => onPick(p)}
-              className="group flex w-full items-center gap-3.5 rounded-xl border border-border bg-surface-1 p-2 pr-3 text-left transition hover:border-type-3"
-            >
-              <ProductMockup product={p} items={items} className="aspect-square w-[84px] shrink-0 rounded-lg" />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <p className="text-14-sb text-type-0">{p.name}</p>
-                  {p.badge && <Badge tone="muted">{p.badge}</Badge>}
-                </div>
-                <p className="mt-0.5 line-clamp-2 text-12-r text-type-2">{p.tagline}</p>
-                <p className="mt-1 text-13-m text-type-0">From {money(fromPrice(p))}</p>
-              </div>
-              <CaretRight size={16} className="shrink-0 text-type-3 transition group-hover:translate-x-0.5 group-hover:text-type-0" />
-            </button>
-          )
-        })}
-      </div>
-
-      {files.length > 0 && (
+      {current ? (
         <>
-          <p className="mb-3 mt-6 text-13-m text-type-0">Or download it in high res</p>
-          <div className="space-y-2">
-            {files.map((p) => {
-              const whole = p.mode === 'gallery'
-              if (whole && digital.ownsAll) return null
-              const mine = whole ? digital.ownsAll : digital.owns(photo)
-              const items = whole ? undefined : [{ photoId: photo.id }]
-              return (
+          <p className="mb-3 mt-6 text-13-m text-type-0">What would you like to make?</p>
+          {menu.length > 1 && (
+            <div role="tablist" aria-label="Categories" className="no-scrollbar -mx-5 mb-3 flex gap-1.5 overflow-x-auto px-5">
+              {menu.map((c) => (
                 <button
-                  key={p.id}
-                  onClick={() => onPick(p)}
-                  className="group flex w-full items-center gap-3.5 rounded-xl border border-border bg-surface-1 p-2 pr-3 text-left transition hover:border-type-3"
+                  key={c.id}
+                  role="tab"
+                  aria-selected={c.id === current.id}
+                  onClick={() => onCat(c.id)}
+                  className={cn(
+                    'flex h-9 shrink-0 items-center rounded-full px-3.5 text-13-m transition',
+                    c.id === current.id ? 'bg-primary text-primary-foreground' : 'bg-surface-2 text-type-1 hover:text-type-0'
+                  )}
                 >
-                  <ProductMockup product={p} items={items} scene={false} className="aspect-square w-[84px] shrink-0 rounded-lg bg-surface-2" />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <p className="text-14-sb text-type-0">{p.name}</p>
-                      {p.badge && <Badge tone="muted">{p.badge}</Badge>}
-                    </div>
-                    <p className="mt-0.5 line-clamp-2 text-12-r text-type-2">{p.tagline}</p>
-                    <p className={cn('mt-1 text-13-m', mine ? 'text-success' : 'text-type-0')}>
-                      {mine ? 'Yours: download it from the photo' : `${p.options[0].values.length > 1 ? 'From ' : ''}${money(fromPrice(p))}${whole ? '' : ' this photo'}`}
-                    </p>
-                  </div>
-                  <CaretRight size={16} className="shrink-0 text-type-3 transition group-hover:translate-x-0.5 group-hover:text-type-0" />
+                  {c.name}
                 </button>
-              )
-            })}
-          </div>
+              ))}
+            </div>
+          )}
+          <motion.div
+            key={current.id}
+            role="tabpanel"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25, ease }}
+            className="space-y-2"
+          >
+            {current.products.map((p) => (p.digital
+              ? <FileRow key={p.id} p={p} photo={photo} mine={digital.owns(photo)} onPick={onPick} />
+              : <PrintRow key={p.id} p={p} photo={photo} onPick={onPick} />))}
+          </motion.div>
         </>
+      ) : (
+        <p className="mt-6 text-13-r text-type-2">Nothing to make from one photo here yet. Prints, albums and packages are in the full store.</p>
       )}
 
       <button
@@ -389,6 +371,46 @@ function ProductStep({ photo, files, digital, onPick, onStore }) {
         <ArrowRight size={14} />
       </button>
     </div>
+  )
+}
+
+const ROW = 'group flex w-full items-center gap-3.5 rounded-xl border border-border bg-surface-1 p-2 pr-3 text-left transition hover:border-type-3'
+
+function PrintRow({ p, photo, onPick }) {
+  const items = [{ photoId: photo.id, crop: DEFAULT_CROP, orientation: defaultOrientation(p, photo) }]
+  return (
+    <button onClick={() => onPick(p)} className={ROW}>
+      <ProductMockup product={p} items={items} className="aspect-square w-[84px] shrink-0 rounded-lg" />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2">
+          <p className="text-14-sb text-type-0">{p.name}</p>
+          {p.badge && <Badge tone="muted">{p.badge}</Badge>}
+        </div>
+        <p className="mt-0.5 line-clamp-2 text-12-r text-type-2">{p.tagline}</p>
+        <p className="mt-1 text-13-m text-type-0">From {money(fromPrice(p))}</p>
+      </div>
+      <CaretRight size={16} className="shrink-0 text-type-3 transition group-hover:translate-x-0.5 group-hover:text-type-0" />
+    </button>
+  )
+}
+
+/** A file for this photo (Digital Download): "Yours" once bought. */
+function FileRow({ p, photo, mine, onPick }) {
+  return (
+    <button onClick={() => onPick(p)} className={ROW}>
+      <ProductMockup product={p} items={[{ photoId: photo.id }]} scene={false} className="aspect-square w-[84px] shrink-0 rounded-lg bg-surface-2" />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2">
+          <p className="text-14-sb text-type-0">{p.name}</p>
+          {p.badge && <Badge tone="muted">{p.badge}</Badge>}
+        </div>
+        <p className="mt-0.5 line-clamp-2 text-12-r text-type-2">{p.tagline}</p>
+        <p className={cn('mt-1 text-13-m', mine ? 'text-success' : 'text-type-0')}>
+          {mine ? 'Yours: download it from the photo' : `${p.options[0].values.length > 1 ? 'From ' : ''}${money(fromPrice(p))} this photo`}
+        </p>
+      </div>
+      <CaretRight size={16} className="shrink-0 text-type-3 transition group-hover:translate-x-0.5 group-hover:text-type-0" />
+    </button>
   )
 }
 

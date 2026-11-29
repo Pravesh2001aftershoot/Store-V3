@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { persisted, readJSON } from '../lib/persisted'
 import { categories, fileValue, galleryValue, packageById, packages, productById, products } from './catalog'
+import { isChoiceLook, isOptionLook, optionLook } from '../lib/looks'
 import { DEFAULT_CATALOG, getActiveGalleryId, getGallery, subscribeActiveGallery, subscribeGalleries } from './galleries'
 
 // Store settings: the photographer's catalogs, made in the dashboard's Store section.
@@ -11,6 +12,13 @@ import { DEFAULT_CATALOG, getActiveGalleryId, getGallery, subscribeActiveGallery
 //
 //   { catalogs: [{ id, name, created,
 //       products     — { [productId]: { hidden, name, tagline, badge, prices: { [optionId]: { [valueId]: number } }, off: { [optionId]: [valueId] },
+//                          added? — { [optionId]: [value] }: choices the photographer added to one of the product's
+//                                   options (a size: { id, w, h, price }; a choice: { id, label, delta, hex?, note? }),
+//                                   after the delivered ones. Ids start with `x`. Not on digital products.
+//                          extra? — [{ id, label, type: 'segmented' | 'card' | 'swatch', look?, values: [{ id, label, delta,
+//                                   hex?, note?, look? }] }]: options the photographer added, after the delivered ones (ids `xo1`…).
+//                                   `look` says what the option changes in the mockup (lib/looks.js); added choices
+//                                   on a delivered option carry `look` too when that option has one.
 //                          files? — Digital Download only: [{ id, edge: px | null (original), watermark, price,
 //                                   gallery: { on, price, discount } }], replacing its file versions. The Whole
 //                                   Gallery Download sells the versions whose `gallery.on` is set } }
@@ -22,6 +30,9 @@ import { DEFAULT_CATALOG, getActiveGalleryId, getGallery, subscribeActiveGallery
 //       customProducts — products made in the dashboard (see `blankProduct`): [{ id, custom: true, hidden,
 //                        name, category, tagline, description, details: [string], badge, style, mode, setSize,
 //                        book: { min, max, perExtra }, allowOrientation, images: [{ src, w, h }], options }]
+//       quickBuy     — the gallery's Buy panel: [{ category, products: [productId] }], up to LIMITS.quickBuy
+//                      categories in panel order (null = QUICK_BUY_DEFAULT). Only single-photo products
+//                      (`quickBuyEligible`) are listed; products show in the catalog's product order.
 //   }] }
 //
 // A custom product has the same shape as a catalog product, so the store pages, the builder, the cart
@@ -43,11 +54,34 @@ const KEY = 'store-v3:store'
 
 export const LIMITS = {
   name: 32, tagline: 80, badge: 16, catalog: 40, qty: 50, slots: 6,
-  // Custom products
+  // Custom products, and sizes / choices / options added to catalog products
   description: 400, detail: 60, details: 6, images: 6, sizes: 10, options: 4, choices: 8, optionLabel: 20, choiceLabel: 24, note: 40,
   inches: 60, setSize: 10, bookPhotos: 200,
   // Digital Download file versions
   files: 8,
+  // Quick buy: categories in the gallery's Buy panel
+  quickBuy: 5,
+}
+
+/**
+ * Quick buy (the gallery's Buy panel) sells one photo at a time, so only products made from one photo
+ * qualify: not photo sets, albums and books, or the Whole Gallery Download.
+ */
+export const quickBuyEligible = (p) => p?.mode === 'unit'
+/** What a catalog's Buy panel lists until the photographer picks their own. */
+export const QUICK_BUY_DEFAULT = [
+  { category: 'wall-art', products: ['framed-print', 'canvas', 'metal'] },
+  { category: 'prints', products: ['fine-art-print'] },
+  { category: 'digital', products: ['digital-download'] },
+]
+/** Sanitises a stored quick-buy list: known categories, each once, up to LIMITS.quickBuy. */
+const readQuickBuy = (v) => {
+  if (!Array.isArray(v)) return null
+  const seen = new Set()
+  return v
+    .filter((e) => e && categories.some((c) => c.id === e.category) && !seen.has(e.category) && seen.add(e.category))
+    .slice(0, LIMITS.quickBuy)
+    .map((e) => ({ category: e.category, products: Array.isArray(e.products) ? [...new Set(e.products.filter((id) => typeof id === 'string'))] : [] }))
 }
 /** Long edges (px) a Digital Download file version can be, besides the original resolution. */
 export const FILE_EDGES = [6000, 5000, 4000, 3600, 3000, 2800, 2400, 2048, 1600, 1200]
@@ -83,7 +117,7 @@ export const original = {
   categories: categories.map(clone),
 }
 
-const blank = (id, name) => ({ id, name, created: Date.now(), products: {}, order: null, categoryOrder: null, packages: {}, packageOrder: null, custom: [], customProducts: [] })
+const blank = (id, name) => ({ id, name, created: Date.now(), products: {}, order: null, categoryOrder: null, packages: {}, packageOrder: null, custom: [], customProducts: [], quickBuy: null })
 
 const num = (v, fallback, min = 0, max = Infinity) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback)
 export const sizeLabel = (w, h) => `${w} × ${h}"`
@@ -118,18 +152,24 @@ const readCustomProduct = (p) => {
     const h = num(v.h, 10, 1, LIMITS.inches)
     return { id: String(v.id), label: sizeLabel(w, h), w, h, price: num(v.price, 0) }
   })
-  const extras = opts.filter((o) => o.id !== 'size').map((o) => ({
-    id: String(o.id),
-    label: typeof o.label === 'string' ? o.label : 'Option',
-    type: ['segmented', 'card', 'swatch'].includes(o.type) ? o.type : 'segmented',
-    values: o.values.filter((v) => v?.id).map((v) => ({
-      id: String(v.id),
-      label: typeof v.label === 'string' ? v.label : '',
-      delta: num(v.delta, 0),
-      ...(o.type === 'swatch' ? { hex: typeof v.hex === 'string' ? v.hex : '#1d1d1d' } : {}),
-      ...(o.type === 'card' ? { note: typeof v.note === 'string' ? v.note : '' } : {}),
-    })),
-  }))
+  const extras = opts.filter((o) => o.id !== 'size').map((o) => {
+    const type = ['segmented', 'card', 'swatch'].includes(o.type) ? o.type : 'segmented'
+    const look = readOptionLook(o, type)
+    return {
+      id: String(o.id),
+      label: typeof o.label === 'string' ? o.label : 'Option',
+      type,
+      ...(look ? { look } : {}),
+      values: o.values.filter((v) => v?.id).map((v) => ({
+        id: String(v.id),
+        label: typeof v.label === 'string' ? v.label : '',
+        delta: num(v.delta, 0),
+        ...(isChoiceLook(look, v.look) ? { look: v.look } : {}),
+        ...(o.type === 'swatch' ? { hex: typeof v.hex === 'string' ? v.hex : '#1d1d1d' } : {}),
+        ...(o.type === 'card' ? { note: typeof v.note === 'string' ? v.note : '' } : {}),
+      })),
+    }
+  })
   return {
     ...base,
     hidden: p.hidden !== false,
@@ -165,6 +205,7 @@ const readCatalog = (c) => {
       ? c.custom.filter((p) => p?.id && Array.isArray(p.slots)).map((p) => ({ ...p, custom: true, slots: p.slots.filter(validSlot) }))
       : [],
     customProducts,
+    quickBuy: readQuickBuy(c.quickBuy),
   }
 }
 
@@ -183,8 +224,37 @@ const byOrder = (list, order) => {
   return [...list].sort((a, b) => rank(a.id) - rank(b.id))
 }
 
+const str = (v) => (typeof v === 'string' ? v : '')
+const OPTION_TYPES = ['segmented', 'card', 'swatch']
+
+/** What an option the photographer built changes in the mockup (`lib/looks.js`); colours need swatches. */
+const readOptionLook = (o, type) => (isOptionLook(o.look) && o.look !== 'none' && (o.look !== 'color' || type === 'swatch') ? o.look : undefined)
+
+/** One choice of an extra option (or one added to a delivered option), as the store sees it; null without a label. */
+const readChoice = (type, v, look) => {
+  const label = str(v?.label).trim()
+  if (!v?.id || !label) return null
+  return {
+    id: String(v.id),
+    label,
+    delta: num(v.delta, 0),
+    ...(isChoiceLook(look, v.look) ? { look: v.look } : {}),
+    ...(type === 'swatch' ? { hex: str(v.hex) || '#1d1d1d' } : {}),
+    ...(type === 'card' ? { note: str(v.note).trim() } : {}),
+  }
+}
+
+/** A size added to a delivered product. A set's label says how many pieces ("3 × 8 × 10\""), like the delivered ones. */
+const readAddedSize = (orig, v) => {
+  if (!v?.id) return null
+  const w = num(v.w, 8, 1, LIMITS.inches)
+  const h = num(v.h, 10, 1, LIMITS.inches)
+  return { id: String(v.id), label: `${orig.mode === 'set' ? `${orig.setSize} × ` : ''}${sizeLabel(w, h)}`, w, h, price: num(v.price, 0) }
+}
+
 const resolveProduct = (orig, edit = {}) => {
   const next = clone(orig)
+  const canAdd = !orig.digital
   if (edit.name?.trim()) next.name = edit.name.trim()
   if (edit.tagline?.trim()) next.tagline = edit.tagline.trim()
   if (typeof edit.badge === 'string') next.badge = edit.badge.trim() || undefined
@@ -192,7 +262,10 @@ const resolveProduct = (orig, edit = {}) => {
   next.options = next.options.map((opt) => {
     const prices = edit.prices?.[opt.id] ?? {}
     const off = new Set(edit.off?.[opt.id] ?? [])
-    let values = opt.values.map((v) => {
+    const added = canAdd && Array.isArray(edit.added?.[opt.id])
+      ? edit.added[opt.id].map((v) => (opt.id === 'size' ? readAddedSize(orig, v) : readChoice(opt.type, v, optionLook(opt)))).filter(Boolean)
+      : []
+    let values = [...opt.values, ...added].map((v) => {
       const p = prices[v.id]
       if (typeof p !== 'number' || !Number.isFinite(p)) return v
       return opt.id === 'size' ? { ...v, price: p } : { ...v, delta: p }
@@ -201,6 +274,16 @@ const resolveProduct = (orig, edit = {}) => {
     values = on.length ? on : values.slice(0, 1) // an option always keeps at least one value
     return { ...opt, values }
   })
+  // Options the photographer added: unnamed choices are left out, and so is an option with none.
+  if (canAdd && Array.isArray(edit.extra)) {
+    edit.extra.forEach((o) => {
+      if (!o?.id || !Array.isArray(o.values)) return
+      const type = OPTION_TYPES.includes(o.type) ? o.type : 'segmented'
+      const look = readOptionLook(o, type)
+      const values = o.values.map((v) => readChoice(type, v, look)).filter(Boolean)
+      if (values.length) next.options.push({ id: String(o.id), label: str(o.label).trim() || 'Option', type, ...(look ? { look } : {}), values })
+    })
+  }
   // Digital Download: the photographer's own list of file versions replaces the delivered one.
   if (orig.digital && orig.mode === 'unit' && Array.isArray(edit.files)) {
     const files = readFiles(edit.files)
@@ -356,6 +439,20 @@ export const catalogProduct = (catalogId, productId) => {
   return def ? resolveDef(c, def) : null
 }
 
+/**
+ * The live catalog's Buy panel, for the gallery: its quick-buy categories in order, each with the
+ * products it lists that are on sale and single-photo, in store order. Categories left with no product
+ * are dropped. Digital products are in the list; the panel leaves them out when the gallery doesn't sell files.
+ */
+export const quickBuyMenu = () => {
+  const cat = findCatalog(activeId()) ?? store.get().catalogs[0]
+  return (cat.quickBuy ?? QUICK_BUY_DEFAULT).map((e) => {
+    const c = categories.find((x) => x.id === e.category)
+    const list = products.filter((p) => p.category === e.category && e.products.includes(p.id) && quickBuyEligible(p))
+    return c && list.length ? { id: c.id, name: c.name, products: list } : null
+  }).filter(Boolean)
+}
+
 /** Changes whenever the live catalog does. The store layout keys its pages on it so they re-read the catalog. */
 export const useCatalogVersion = () => useSyncExternalStore((fn) => { versionSubs.add(fn); return () => versionSubs.delete(fn) }, () => version)
 
@@ -385,6 +482,7 @@ export function useCatalogs() {
       c.customProducts = src.customProducts.map((p) => ({ ...clone(p), id: pids[p.id] }))
       c.order = c.order?.map((k) => pids[k] ?? k) ?? null
       c.custom = c.custom.map((p) => ({ ...p, slots: p.slots.map((s) => ({ ...s, productId: pids[s.productId] ?? s.productId })) }))
+      c.quickBuy = src.quickBuy?.map((e) => ({ category: e.category, products: e.products.map((k) => pids[k] ?? k) })) ?? null
     }
     if (from === 'none') {
       c.products = Object.fromEntries(original.products.map((p) => [p.id, { hidden: true }]))
@@ -525,7 +623,11 @@ function useCatalogApi(cfg, setCfg, live) {
     customProducts: c.customProducts.filter((p) => p.id !== id),
     order: c.order?.filter((k) => k !== id) ?? null,
     custom: c.custom.map((p) => ({ ...p, slots: p.slots.filter((s) => s.productId !== id) })),
+    quickBuy: c.quickBuy?.map((e) => ({ ...e, products: e.products.filter((k) => k !== id) })) ?? null,
   })), [setCfg])
+
+  /** The Buy panel's categories and products: a list (see `quickBuy` above), or null for the default. */
+  const setQuickBuy = useCallback((list) => setCfg(() => ({ quickBuy: list && list.slice(0, LIMITS.quickBuy) })), [setCfg])
 
   // Packages the photographer builds.
   const createPackage = useCallback((name) => {
@@ -577,7 +679,7 @@ function useCatalogApi(cfg, setCfg, live) {
 
   const reset = useCallback(() => setCfg(() => ({ products: {}, order: null, categoryOrder: null, packages: {}, packageOrder: null })), [setCfg])
 
-  const empty = { products: {}, packages: {}, custom: [], customProducts: [], order: null, categoryOrder: null, packageOrder: null }
+  const empty = { products: {}, packages: {}, custom: [], customProducts: [], order: null, categoryOrder: null, packageOrder: null, quickBuy: null }
   const c = cfg ?? empty
   const allProducts = useMemo(() => byOrder(productDefs(c).map((p) => (live && productById[p.id]) || resolveDef(c, p)), c.order), [c, live, version]) // eslint-disable-line react-hooks/exhaustive-deps
   const allPackages = useMemo(() => byOrder(packageDefs(c).map((p) => (live && packageById[p.id]) || resolvePackage(p, c.packages[p.id])), c.packageOrder), [c, live, version]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -597,6 +699,7 @@ function useCatalogApi(cfg, setCfg, live) {
     editPackage, resetPackage, setPackageOrder, setCategoryOrder, reset,
     createPackage, editCustom, deletePackage, addSlot, editSlot, removeSlot,
     isEdited, isPackageEdited, isCustom,
+    quickBuy: c.quickBuy ?? QUICK_BUY_DEFAULT, quickBuyCustom: c.quickBuy != null, setQuickBuy,
     edited: c.order != null || c.categoryOrder != null || c.packageOrder != null || Object.keys(c.products).length > 0 || Object.keys(c.packages).length > 0,
   }
 }

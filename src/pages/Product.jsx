@@ -61,6 +61,16 @@ function HowManyNote({ product, variant }) {
 export default function Product() {
   const { productId } = useParams()
   const product = productById[productId]
+  if (!product) return <p className="p-20 text-center">Product not found.</p>
+  return <ProductView product={product} />
+}
+
+/**
+ * The product page for `product`. `preview` (the dashboard's live preview, with an unsaved draft):
+ * the primary button does nothing, and a choice in the URL that the draft no longer offers falls back
+ * to the first one. Sections carry `preview-options` / `preview-details` ids so the preview can scroll.
+ */
+export function ProductView({ product, preview = false }) {
   const [params, setParams] = useSearchParams()
   const [view, setView] = useState('wall')
   // A photographer's own product can carry images: null shows the mockup, a number shows that image.
@@ -69,11 +79,12 @@ export default function Product() {
   const { lines, dispatch, setDrawer } = useStore()
   const purchases = usePurchases(getActiveGalleryId())
 
-  if (!product) return <p className="p-20 text-center">Product not found.</p>
   const images = product.images ?? []
-  const image = shot != null ? images[shot] : null
+  const image = shot != null ? images[shot] ?? null : null
 
-  const variant = defaultVariant(product, Object.fromEntries(params))
+  // Only choices the product still offers (a size switched off in the dashboard falls back).
+  const chosen = Object.fromEntries([...params].filter(([k, v]) => product.options.find((o) => o.id === k)?.values.some((x) => x.id === v)))
+  const variant = defaultVariant(product, chosen)
   const setOpt = (id, val) => { setShot(null); setParams({ ...variant, [id]: val }, { replace: true, preventScrollReset: true }) }
   const price = unitPrice(product, variant, product.mode === 'book' ? product.book.min : 0)
   const cat = categories.find((c) => c.id === product.category)
@@ -93,6 +104,7 @@ export default function Product() {
   const owned = wholeGallery && purchases.ownsGallery(variant.size)
   // Whole Gallery Download has no photos to pick: it goes straight into the cart.
   const start = () => {
+    if (preview) return
     if (!wholeGallery) return nav(`/build/product/${product.id}?${new URLSearchParams(variant)}`)
     if (!inCart) dispatch({ type: 'add', line: { kind: 'product', productId: product.id, variant, photos: [] } })
     setDrawer(true)
@@ -184,7 +196,7 @@ export default function Product() {
             <span className="text-14-r text-type-2">{wholeGallery ? 'whole gallery' : digital ? 'per photo' : product.mode === 'unit' ? 'per piece' : product.mode === 'set' ? `per set of ${product.setSize}` : `incl. ${product.book.min} photos`}</span>
           </div>
 
-          <div className={cn('mt-8 space-y-7 border-t border-border pt-7', !choices.length && 'hidden')}>
+          <div id="preview-options" className={cn('mt-8 space-y-7 border-t border-border pt-7', !choices.length && 'hidden')}>
             {choices.map((o) => (
               <OptionGroup key={o.id} option={o} value={variant[o.id]} onChange={(v) => setOpt(o.id, v)} />
             ))}
@@ -229,6 +241,7 @@ export default function Product() {
             </div>
           )}
 
+          <div id="preview-details" />
           <Accordion
             className="mt-8"
             defaultOpen={0}

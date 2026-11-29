@@ -36,7 +36,10 @@ function Screen({ kind, catalogId, itemId }) {
   const ctx = useMemo(() => ({
     eyebrow: `${s.catalog?.name ?? 'Catalog'} · ${kind === 'packages' ? 'Package' : 'Product'}`,
     backLabel: s.catalog?.name ?? 'Catalog',
-    previewHref: `/store?catalog=${catalogId}`,
+    // The live preview loads the store's own page for this item; Open shows the saved one in a new tab.
+    previewSrc: `/preview/${kind === 'packages' ? 'package' : 'product'}/${itemId}?catalog=${catalogId}`,
+    previewHref: `/${kind === 'packages' ? 'packages' : 'product'}/${itemId}?catalog=${catalogId}`,
+    previewLabel: kind === 'packages' ? 'Package page' : 'Product page',
     dirty: s.dirty,
     onBack: () => {
       if (s.dirty && !window.confirm(`Leave without saving? Your changes to ${item?.name ?? 'this item'} will be lost.`)) return
@@ -44,7 +47,7 @@ function Screen({ kind, catalogId, itemId }) {
     },
     onSave: () => { s.save(); notify(`${item?.name ?? 'Changes'} saved`) },
     onDismiss: s.dismiss,
-  }), [s, item, kind, catalogId, listUrl, navigate])
+  }), [s, item, kind, catalogId, itemId, listUrl, navigate])
 
   if (!item) return <Navigate to={listUrl} replace />
   // Deleting saves straight away, so leave without asking.

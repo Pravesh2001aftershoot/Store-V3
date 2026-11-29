@@ -5,7 +5,8 @@ import { original, DISCOUNT, FILE_EDGES, LIMITS } from '../../data/storeConfig'
 import { gallerySale } from '../../data/catalog'
 import { notify } from '../../gallery/lib/actions'
 import EditorScreen from './EditorScreen'
-import { ProductPreview } from './Preview'
+import { optionLook } from '../../lib/looks'
+import { ChoiceRow, NumberInput, OptionCard, RemoveButton, blankChoice, blankOption, nextId } from './OptionFields'
 import { Section, Slider, Switch, TextField } from '../../gallery/templates/cover/controls'
 import { Button } from '../../components/ui'
 import { Checkbox, PriceInput, Select } from '../components/ui'
@@ -33,11 +34,15 @@ export default function ProductEditor({ id, s, onClose }) {
   const extras = orig.options.filter((o) => o.id !== 'size')
   // Digital Download sells several file versions (resolution × watermark), each with its own price.
   const versions = orig.digital && orig.mode === 'unit'
+  // Prints and gifts can take sizes, choices and options of the photographer's own on top of the delivered ones.
+  const canAdd = !orig.digital
   const tabs = [
     { id: 'details', label: 'Details' },
     { id: 'sizes', label: orig.digital ? 'Files' : 'Sizes' },
-    ...(extras.length ? [{ id: 'options', label: 'Options' }] : []),
+    ...(extras.length || canAdd ? [{ id: 'options', label: 'Options' }] : []),
   ]
+  const added = edit.added ?? {}
+  const setAdded = (optId, fn) => s.editProduct(id, { added: { ...added, [optId]: fn(added[optId] ?? []) } })
 
   const priceOf = (opt, v) => edit.prices?.[opt.id]?.[v.id] ?? (opt.id === 'size' ? v.price : v.delta ?? 0)
   const isOff = (opt, v) => edit.off?.[opt.id]?.includes(v.id) ?? false
@@ -51,7 +56,7 @@ export default function ProductEditor({ id, s, onClose }) {
     <EditorScreen
       title={live.name}
       subtitle={live.hidden ? 'Hidden from the store' : s.isEdited(id) ? 'Customised' : 'As in the catalog'}
-      preview={<ProductPreview product={live} />}
+      preview={live}
       tabs={tabs}
       tab={tab}
       onTab={setTab}
@@ -97,13 +102,16 @@ export default function ProductEditor({ id, s, onClose }) {
             : 'Base price for each size. Switch a size off to stop offering it.'}
         >
           <ValueList opt={orig.options.find((o) => o.id === 'size')} priceOf={priceOf} isOff={isOff} onToggle={toggle} onPrice={(opt, v, n) => s.setPrice(id, opt.id, v.id, n)} />
+          {canAdd && <AddedSizes orig={orig} list={added.size ?? []} onChange={(fn) => setAdded('size', fn)} />}
         </Section>
       )}
       {tab === 'options' && extras.map((opt) => (
         <Section key={opt.id} title={opt.label} hint="Added to the size price. 0 means included.">
           <ValueList opt={opt} priceOf={priceOf} isOff={isOff} onToggle={toggle} onPrice={(o, v, n) => s.setPrice(id, o.id, v.id, n)} prefix="+$" />
+          {canAdd && <AddedChoices opt={opt} list={added[opt.id] ?? []} onChange={(fn) => setAdded(opt.id, fn)} />}
         </Section>
       ))}
+      {tab === 'options' && canAdd && <ExtraOptions list={edit.extra ?? []} onChange={(fn) => s.editProduct(id, { extra: fn(edit.extra ?? []) })} hasDelivered={extras.length > 0} />}
     </EditorScreen>
   )
 }
@@ -175,6 +183,106 @@ function ValueList({ opt, priceOf, isOff, onToggle, onPrice, prefix }) {
         )
       })}
     </ul>
+  )
+}
+
+/**
+ * Sizes the photographer added to a delivered product, under the delivered ones: width × height in
+ * inches (the shape of the client's crop), a price and ✕. Added sizes are removed, not switched off.
+ */
+function AddedSizes({ orig, list, onChange }) {
+  const all = orig.options.find((o) => o.id === 'size').values
+  const set = (vid, patch) => onChange((l) => l.map((v) => (v.id === vid ? { ...v, ...patch } : v)))
+  const add = () => onChange((l) => {
+    const last = l.at(-1) ?? all.at(-1)
+    const w = Math.min(LIMITS.inches, last.w + 4)
+    const h = Math.min(LIMITS.inches, last.h + 4)
+    return [...l, { id: nextId('x', [...all, ...l]), w, h, price: Math.round(last.price * 1.4) }]
+  })
+  const prefix = orig.mode === 'set' ? `${orig.setSize} × ` : ''
+  return (
+    <>
+      {list.length > 0 && (
+        <div className="space-y-1.5 pt-1">
+          <p className="px-1 text-11-sb uppercase text-type-3">Your sizes (in)</p>
+          <ul className="space-y-1.5">
+            {list.map((v) => {
+              const name = `${prefix}${v.w} × ${v.h}"`
+              return (
+                <li key={v.id} className="flex items-center gap-2 rounded-xl border border-border p-2 pl-3">
+                  {prefix && <span className="shrink-0 text-12-r text-type-3">{prefix}</span>}
+                  <span className="flex shrink-0 items-center gap-1">
+                    <NumberInput value={v.w} onChange={(n) => set(v.id, { w: n })} min={1} max={LIMITS.inches} label={`${name} width`} />
+                    <span className="text-12-r text-type-3">×</span>
+                    <NumberInput value={v.h} onChange={(n) => set(v.id, { h: n })} min={1} max={LIMITS.inches} label={`${name} height`} />
+                  </span>
+                  <span className="flex-1" />
+                  <PriceInput value={v.price} onChange={(n) => set(v.id, { price: n ?? 0 })} label={`${name} price`} />
+                  <RemoveButton label={`Remove ${name}`} onClick={() => onChange((l) => l.filter((x) => x.id !== v.id))} />
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      )}
+      <Button variant="outline" size="sm" className="self-start max-sm:h-10 max-sm:w-full" disabled={all.length + list.length >= LIMITS.sizes} onClick={add}>
+        <Plus size={14} /> Add a size
+      </Button>
+      {all.length + list.length >= LIMITS.sizes && <p className="text-12-r text-type-3">Up to {LIMITS.sizes} sizes per product.</p>}
+    </>
+  )
+}
+
+/** Choices the photographer added to a delivered option (e.g. another frame colour), under its own. */
+function AddedChoices({ opt, list, onChange }) {
+  const look = optionLook(opt)
+  const set = (vid, patch) => onChange((l) => l.map((v) => (v.id === vid ? { ...v, ...patch } : v)))
+  const full = opt.values.length + list.length >= LIMITS.choices
+  return (
+    <>
+      {list.length > 0 && (
+        <div className="space-y-2 pt-1">
+          <p className="px-1 text-11-sb uppercase text-type-3">Your choices</p>
+          <ul className="space-y-2">
+            {list.map((v, i) => (
+              <ChoiceRow key={v.id} type={opt.type} look={look} choice={v} index={opt.values.length + i} onChange={(patch) => set(v.id, patch)} onRemove={() => onChange((l) => l.filter((x) => x.id !== v.id))} />
+            ))}
+          </ul>
+          {list.some((v) => !v.label.trim()) && <p className="px-1 text-12-r text-amber-700">Choices without a name aren’t shown</p>}
+        </div>
+      )}
+      <Button variant="ghost" size="sm" className="-ml-2 self-start max-sm:ml-0 max-sm:h-10 max-sm:w-full" disabled={full} onClick={() => onChange((l) => [...l, blankChoice(opt.type, nextId('x', [...opt.values, ...l]), look)])}>
+        <Plus size={14} /> Add a choice
+      </Button>
+    </>
+  )
+}
+
+/** Options the photographer added to a delivered product, after its own (built like an own product's). */
+function ExtraOptions({ list, onChange, hasDelivered }) {
+  const setOption = (oid, fn) => onChange((l) => l.map((o) => (o.id === oid ? { ...o, ...fn(o) } : o)))
+  return (
+    <Section
+      title={hasDelivered ? 'Your options' : 'Options'}
+      hint="Choices the client makes on top of the size, like a finish or a colour. Each choice can add to the price; the first is picked by default."
+    >
+      {list.length === 0 && !hasDelivered && (
+        <p className="rounded-xl bg-surface-2 p-3 text-13-r-p text-type-2">No options yet: clients just pick a size. Add one for things like a finish or a colour.</p>
+      )}
+      {list.length > 0 && (
+        <div className="space-y-3">
+          {list.map((o) => (
+            <OptionCard key={o.id} option={o} onChange={(fn) => setOption(o.id, fn)} onRemove={() => onChange((l) => l.filter((x) => x.id !== o.id))} />
+          ))}
+        </div>
+      )}
+      <Button variant="outline" size="sm" className="self-start max-sm:h-10 max-sm:w-full" disabled={list.length >= LIMITS.options} onClick={() => onChange((l) => [...l, blankOption(nextId('xo', l))])}>
+        <Plus size={14} /> Add an option
+      </Button>
+      <p className="text-12-r text-type-3">
+        {list.length >= LIMITS.options ? `Up to ${LIMITS.options} options of your own. ` : ''}Pick what each option changes in the product picture with “In the picture”.
+      </p>
+    </Section>
   )
 }
 

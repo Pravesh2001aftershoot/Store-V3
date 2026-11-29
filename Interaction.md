@@ -116,6 +116,7 @@ Esc and backdrop tap also close the sheet. Body scroll is locked while it's open
 |---|---|---|---|---|
 | Scene | `zoom` prop changes (Product page "Detail" view) | Zooms into the piece | `scale → zoom` (1 or 2.1), `0.8s`, `ease`, `transformOrigin: 30% 30%` | framer-motion |
 | Piece | Size, frame or photo changes | Resizes smoothly to its new width and aspect | `layout`, `0.6s`, `ease` | framer-motion `layout` |
+| Frame / edge / cover colour, mat, photo tone, sheen | An option with a look changes (delivered or added by the photographer, see `src/lib/looks.js`) | Repaints at once, no transition | `looksOf(product, variant)` → background / `--photo-filter` / `--photo-sheen` | CSS |
 
 ### `CroppedImage`: [src/components/CroppedImage.jsx](src/components/CroppedImage.jsx)
 
@@ -429,7 +430,7 @@ Shown while multi-selecting. Esc closes the name field if it's open, otherwise l
 
 ### Quick buy panel: [src/gallery/components/QuickBuy.jsx](src/gallery/components/QuickBuy.jsx)
 
-The panel opens from "Buy print" on a tile or in the lightbox, or on Digital Download from "Buy for $15" in Download photo. When the gallery sells High res the title is "Buy" and, under the prints, "Or download it in high res" lists Digital Download ("$15 this photo") and Whole Gallery Download ("$199"), or "Yours: download it from the photo" once owned. A file skips Size & finish and Crop: its steps are **Product → Details → Added to cart** (the Crop bar is left out). Details shows the mockup (its label follows the file), the **File** cards when there are several versions (tap to switch; price and footer follow), what the file includes and a note: "Nothing to ship or crop. Pay at checkout and the download unlocks in this gallery.", "Already in your cart. Pay at checkout and it unlocks here." (with **View cart**), or "You already own this photo in 3,600px long edge. Download it from the photo." (with **Close**). Owned and in-cart are checked for the version picked. **Add to cart** goes to the Added step with Checkout / View cart / Keep browsing.
+The panel opens from "Buy print" on a tile or in the lightbox, or on Digital Download from "Buy for $15" in Download photo. The title is "Buy". Under "What would you like to make?" a row of category chips (the catalog's quick-buy categories, scrolling sideways when they don't fit; left out when there's only one) picks which products list below; tapping a chip swaps the list. Going Back from a product returns to its chip, and opening straight on a product starts on its category. Digital Download (under Digital Downloads, only when the gallery sells High res) reads "$15 this photo", or "Yours: download it from the photo" once owned. With nothing to list it reads "Nothing to make from one photo here yet. Prints, albums and packages are in the full store." A file skips Size & finish and Crop: its steps are **Product → Details → Added to cart** (the Crop bar is left out). Details shows the mockup (its label follows the file), the **File** cards when there are several versions (tap to switch; price and footer follow), what the file includes and a note: "Nothing to ship or crop. Pay at checkout and the download unlocks in this gallery.", "Already in your cart. Pay at checkout and it unlocks here." (with **View cart**), or "You already own this photo in 3,600px long edge. Download it from the photo." (with **Close**). Owned and in-cart are checked for the version picked. **Add to cart** goes to the Added step with Checkout / View cart / Keep browsing.
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
@@ -437,6 +438,7 @@ The panel opens from "Buy print" on a tile or in the lightbox, or on Digital Dow
 | Panel | Open / close | Slides in from the right | `x 100% → 0`, `0.55s`, `ease` | framer-motion + Radix |
 | Step progress bars (3) | Step changes | Each bar fills when reached | `width 0% → 100%`, `0.45s`, `ease`, `initial={false}` | framer-motion |
 | Step body | Step changes | Slides in the direction of travel. The body scrolls to the top once the old step has left | Enter `x dir×24 → 0`, `opacity 0 → 1`. Exit `x → dir×−24`. `0.3s`, `ease`. `mode="wait"` | framer-motion variants |
+| Category chip (step 1) | Tap | Active chip turns `primary`; the product list fades and rises in | List `opacity 0 → 1`, `y 6 → 0`, `0.25s`, `ease` | framer-motion |
 | Product row (step 1) | Hover | Border `→ type-3`. The caret nudges right and darkens | Caret `translateX 0 → 2px`, Tailwind default | Tailwind |
 | Mockup preview (step 2) | Option change | See [ProductMockup](#productmockup-srccomponentsproductmockupjsx) and [OptionGroup](#optiongroup-swatches-sizes-cards-srccomponentsoptiongroupjsx) | n/a | framer-motion + Tailwind |
 | Unit price and total | Option or quantity change | [AnimatedNumber](#animatednumber-prices-srccomponentsuiindexjsx) roll | n/a | framer-motion |
@@ -630,6 +632,7 @@ Applies to `/store`, `/shop`, `/product/:id`, `/packages`, `/packages/:id` and `
 | Related products | Hover | [ProductCard](#productcard-srccomponentsproductcardjsx) | n/a | Tailwind |
 | Image thumbnails (photographer's own products with images) | Click | Shows that image in the preview with the same crossfade; the first thumbnail (the mockup) goes back to it, and changing an option does too. The view switcher hides while an image shows. Selected: 2px `type-0` ring with a 2px offset; others at 70% opacity, 100% on hover | `0.4s` crossfade | framer-motion + Tailwind |
 | Whole Gallery Download button | Click | No Builder: adds the item to the cart and opens the [CartDrawer](#cartdrawer-srccomponentscartdrawerjsx). Its File cards pick the version; the button reads "In your cart" (opens the drawer) once that version is added, and "You own the whole gallery in this file" (disabled) once bought. Digital products show no view switcher | n/a | n/a |
+| In the dashboard's live preview (`/preview/product/:id`, also `/preview/package/:id`) | Editor change / tab switch / click | Re-renders with the unsaved draft on every change (no motion). A tab switch smooth-scrolls to the size and option pickers (`options`) or the top (128px offset). Links and the main button do nothing; pickers, views and thumbnails work as usual | `usePreviewData`, `usePreviewTarget` + `scrollToEl`, `useStayOnPage` | Browser native |
 
 ---
 

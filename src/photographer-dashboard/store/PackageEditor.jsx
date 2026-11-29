@@ -6,7 +6,6 @@ import { productById } from '../../data/catalog'
 import { DISCOUNT, LIMITS, original } from '../../data/storeConfig'
 import { notify } from '../../gallery/lib/actions'
 import EditorScreen from './EditorScreen'
-import { PackagePreview } from './Preview'
 import { Section, Slider, Switch, TextField } from '../../gallery/templates/cover/controls'
 import { Button } from '../../components/ui'
 import { Select } from '../components/ui'
@@ -40,7 +39,7 @@ export default function PackageEditor({ id, s, onClose }) {
     <EditorScreen
       title={live.name}
       subtitle={live.slots.length ? `${money(price)} · ${Math.round(live.discount * 100)}% off${live.hidden ? ' · hidden' : ''}` : 'Add something to sell it'}
-      preview={<PackagePreview pkg={live} />}
+      preview={live}
       tabs={TABS}
       tab={tab}
       onTab={setTab}

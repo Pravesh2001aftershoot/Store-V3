@@ -3,6 +3,7 @@ import CroppedImage from './CroppedImage'
 import { getPhoto, gallery } from '../data/gallery'
 import { cellAspect, defaultOrientation, defaultVariant, getOption, getValue } from '../lib/pricing'
 import { cn } from '../lib/utils'
+import { MAT_HEX, SHEEN, TONE_FILTER, isSolid, looksOf } from '../lib/looks'
 
 const DEFAULT_PHOTOS = {
   'framed-print': ['p1043'],
@@ -22,8 +23,9 @@ const TABLE_STYLES = ['album', 'photobook', 'acrylic', 'print']
 const ease = [0.22, 1, 0.36, 1]
 
 /**
- * CSS-rendered product preview that reacts to the variant (size, frame colour, mat, cover…)
- * and to the client's own photos and crops.
+ * CSS-rendered product preview that reacts to the variant and to the client's own photos and crops.
+ * What each option changes comes from `looksOf` (lib/looks.js): the frame / edge / cover colour, a mat
+ * or border, the photo's tone and its sheen. Options a photographer adds say which, so they show too.
  */
 export default function ProductMockup({ product, variant: v, items, className, scene = true, zoom = 1 }) {
   const variant = v || defaultVariant(product)
@@ -45,9 +47,26 @@ export default function ProductMockup({ product, variant: v, items, className, s
 
   const table = TABLE_STYLES.includes(product.style) || product.category === 'desk-gifts'
 
-  const img = (item, aspect, extra) => (
-    <CroppedImage photo={getPhoto(item.photoId)} crop={item.crop} aspect={aspect} hi className={extra} />
+  const looks = product.digital ? {} : looksOf(product, variant)
+  const mat = looks.mat && looks.mat !== 'none' ? MAT_HEX[looks.mat] : null
+  // Metal draws its own sheen (gloss unless an option says otherwise); other styles only when an option sets one.
+  const sheen = product.style === 'metal' ? SHEEN[looks.finish ?? 'gloss'] : looks.finish ? SHEEN[looks.finish] : 0
+  const photoVars = {
+    ...(looks.tone && TONE_FILTER[looks.tone] ? { '--photo-filter': TONE_FILTER[looks.tone] } : {}),
+    ...(sheen && product.style !== 'metal'
+      ? { '--photo-sheen': `linear-gradient(118deg, rgba(255,255,255,${sheen}) 0%, rgba(255,255,255,0) 38%, rgba(255,255,255,0) 70%, rgba(255,255,255,${sheen / 3}) 100%)` }
+      : {}),
+  }
+  const photoFx = cn(
+    looks.tone && '[filter:var(--photo-filter)]',
+    sheen && product.style !== 'metal' && "after:pointer-events-none after:absolute after:inset-0 after:content-[''] after:[background:var(--photo-sheen)]"
   )
+
+  const img = (item, aspect, extra) => (
+    <CroppedImage photo={getPhoto(item.photoId)} crop={item.crop} aspect={aspect} hi className={cn(photoFx, extra)} />
+  )
+  /** The photo inside a mat or border when an option adds one (styles without a mat of their own). */
+  const matted = (node, pad = '7%') => (mat ? <div style={{ padding: pad, background: mat }}>{node}</div> : node)
 
   // Digital files show the photos uncropped, as files: one, or a fanned stack of up to three.
   if (product.digital) {
@@ -90,16 +109,15 @@ export default function ProductMockup({ product, variant: v, items, className, s
   let piece
   switch (product.style) {
     case 'frame': {
-      // Custom products may have no frame option: they get a black frame.
-      const frame = getValue(product, 'frame', variant.frame) ?? { hex: '#1d1d1d' }
-      const mat = variant.mat === 'white'
+      // Products with no frame colour option get a black frame.
+      const frame = looks.color ?? '#1d1d1d'
       piece = (
         <div
-          style={{ width, background: frame.hex, padding: product.category === 'desk-gifts' ? '6%' : '4.2%' }}
+          style={{ width, background: frame, padding: product.category === 'desk-gifts' ? '6%' : '4.2%' }}
           className="shadow-[0_30px_50px_-18px_rgba(0,0,0,.45),0_2px_4px_rgba(0,0,0,.12),inset_0_0_0_1px_rgba(255,255,255,.12)]"
         >
           <div
-            style={{ padding: mat ? '11%' : 0, background: mat ? '#fbfaf7' : 'transparent' }}
+            style={{ padding: mat ? '11%' : 0, background: mat ?? 'transparent' }}
             className="shadow-[inset_1px_2px_4px_rgba(0,0,0,.25)]"
           >
             {img(first, A, mat ? 'shadow-[inset_0_0_0_1px_rgba(0,0,0,.06)]' : '')}
@@ -109,20 +127,24 @@ export default function ProductMockup({ product, variant: v, items, className, s
       break
     }
     case 'canvas': {
-      const edge = { mirror: '#8a847c', white: '#ededeb', black: '#232323' }[variant.edge] || '#8a847c'
+      // Mirror wrap is a gradient swatch: it shows as the photo's average tone.
+      // A colour from an option added later wins over the delivered edge.
+      const delivered = { mirror: '#8a847c', white: '#ededeb', black: '#232323' }[variant.edge]
+      const own = getValue(product, 'edge', variant.edge)?.hex
+      const edge = isSolid(looks.color) && (looks.color !== own || !delivered) ? looks.color : delivered ?? '#8a847c'
       const d = variant.depth === 'thick' ? 9 : 5
       piece = (
         <div style={{ width, boxShadow: `${d}px ${d}px 0 ${edge}, 0 34px 50px -16px rgba(0,0,0,.4)` }}>
-          {img(first, A)}
+          {matted(img(first, A))}
         </div>
       )
       break
     }
     case 'metal': {
-      const gloss = variant.finish === 'satin' ? 0.12 : 0.38
+      const gloss = sheen
       piece = (
         <div style={{ width }} className="relative rounded-[2px] shadow-[0_40px_60px_-20px_rgba(0,0,0,.45),0_0_0_1px_rgba(255,255,255,.4)]">
-          {img(first, A, 'rounded-[2px]')}
+          {matted(img(first, A, 'rounded-[2px]'))}
           <div
             className="pointer-events-none absolute inset-0 rounded-[2px]"
             style={{ background: `linear-gradient(118deg, rgba(255,255,255,${gloss}) 0%, rgba(255,255,255,0) 38%, rgba(255,255,255,0) 70%, rgba(255,255,255,${gloss / 3}) 100%)` }}
@@ -132,7 +154,7 @@ export default function ProductMockup({ product, variant: v, items, className, s
       break
     }
     case 'triptych': {
-      const frame = getValue(product, 'frame', variant.frame) ?? { hex: '#1d1d1d' }
+      const frame = looks.color ?? '#1d1d1d'
       const three = [0, 1, 2].map((i) => list[i] || { photoId: DEFAULT_PHOTOS.triptych[i] })
       const a = cellAspect(product, variant, 'portrait')
       piece = (
@@ -140,10 +162,10 @@ export default function ProductMockup({ product, variant: v, items, className, s
           {three.map((it, i) => (
             <div
               key={i}
-              style={{ background: frame.hex, padding: '5%' }}
+              style={{ background: frame, padding: '5%' }}
               className="w-[28%] shadow-[0_24px_40px_-16px_rgba(0,0,0,.45)]"
             >
-              <div className="shadow-[inset_1px_2px_4px_rgba(0,0,0,.25)]">{img(it, a)}</div>
+              <div className="shadow-[inset_1px_2px_4px_rgba(0,0,0,.25)]" style={{ padding: mat ? '9%' : 0, background: mat ?? 'transparent' }}>{img(it, a)}</div>
             </div>
           ))}
         </div>
@@ -152,10 +174,8 @@ export default function ProductMockup({ product, variant: v, items, className, s
     }
     case 'album':
     case 'photobook': {
-      const coverOpt = getOption(product, 'cover')
-      const cover = coverOpt && getValue(product, 'cover', variant.cover)
       const photoWrap = product.style === 'photobook' && variant.cover !== 'linen'
-      const hex = photoWrap ? '#ddd' : cover?.hex || '#d6ccbb'
+      const hex = photoWrap ? '#ddd' : (isSolid(looks.color) ? looks.color : '#d6ccbb')
       const dark = ['#3b3b3b', '#151515'].includes(hex)
       piece = (
         <div
@@ -192,17 +212,18 @@ export default function ProductMockup({ product, variant: v, items, className, s
       break
     }
     case 'print': {
-      const border = variant.border === 'white'
+      const border = !!mat
+      const paper = mat ?? '#ffffff'
       const second = list[1] || { photoId: DEFAULT_PHOTOS['fine-art-print'][1] }
       piece = (
         <div className="relative" style={{ width }}>
           <div
-            className="absolute inset-0 translate-x-[14%] translate-y-[-6%] rotate-[7deg] bg-white shadow-[0_14px_30px_-12px_rgba(0,0,0,.35)]"
-            style={{ padding: border ? '5%' : 0 }}
+            className="absolute inset-0 translate-x-[14%] translate-y-[-6%] rotate-[7deg] shadow-[0_14px_30px_-12px_rgba(0,0,0,.35)]"
+            style={{ padding: border ? '5%' : 0, background: paper }}
           >
             {img(second, A)}
           </div>
-          <div className="relative -rotate-2 bg-white shadow-[0_20px_36px_-12px_rgba(0,0,0,.4)]" style={{ padding: border ? '5%' : 0 }}>
+          <div className="relative -rotate-2 shadow-[0_20px_36px_-12px_rgba(0,0,0,.4)]" style={{ padding: border ? '5%' : 0, background: paper }}>
             {img(first, A)}
           </div>
         </div>
@@ -216,18 +237,18 @@ export default function ProductMockup({ product, variant: v, items, className, s
           style={{ width, padding: thick ? '7%' : '5%' }}
           className="relative rounded-[6px] border border-white bg-gradient-to-br from-white/80 via-white/30 to-white/60 shadow-[0_30px_40px_-18px_rgba(0,0,0,.4),inset_0_0_0_1px_rgba(255,255,255,.9),inset_0_-6px_12px_rgba(0,0,0,.06)] backdrop-blur"
         >
-          {img(first, A, 'rounded-[2px]')}
+          {matted(img(first, A, 'rounded-[2px]'))}
           <div className="pointer-events-none absolute inset-0 rounded-[6px] bg-[linear-gradient(120deg,rgba(255,255,255,.55)_0%,rgba(255,255,255,0)_35%)]" />
         </div>
       )
       break
     }
     default:
-      piece = <div style={{ width }}>{img(first, A)}</div>
+      piece = <div style={{ width }}>{matted(img(first, A))}</div>
   }
 
   return (
-    <div className={cn('relative aspect-[4/5] w-full overflow-hidden', scene && 'wall', className)}>
+    <div className={cn('relative aspect-[4/5] w-full overflow-hidden', scene && 'wall', className)} style={photoVars}>
       {scene && table && (
         <div className="absolute inset-x-0 bottom-0 h-[30%] bg-gradient-to-b from-[#e8e6e2] to-[#e1dfda] shadow-[inset_0_1px_0_rgba(255,255,255,.8)]" />
       )}
