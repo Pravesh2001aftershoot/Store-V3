@@ -316,7 +316,7 @@ The photographer's one-page website (`/site`), edited like a gallery's Design st
 | Click a catalog card | Opens it. |
 | Card ⋯ | Edit catalog, Rename (dialog), Duplicate (opens New catalog as "A copy" of it, named "<name> copy"), Preview store (new tab, `/store?catalog=<id>`), Delete. |
 | Delete | Asks first, saying how many galleries move to the Main catalog. Disabled for the Main catalog. |
-| **New catalog** | On phones it's the bar fixed to the bottom of the screen and the dashed New catalog card is hidden. Dialog: Name (required) and Start with **Everything**, **Nothing** or **A copy** (then a catalog select). Create toasts and opens it. |
+| **New catalog** | On phones it's the bar fixed to the bottom of the screen and the dashed New catalog card is hidden. Dialog: Name (required) and Start with **Everything**, **Nothing**, **A blank sheet** ("No ready-made products — build your own from scratch") or **A copy** (then a catalog select). Create toasts and opens it. A blank catalog opens on the Products empty state: "No products yet" / "Make your own product to sell here." with **New product** (a single category still says "No products in this category"); its packages start as "No packages yet", and a new package with no products to put in it starts empty (hidden). |
 
 ## Store: one catalog
 

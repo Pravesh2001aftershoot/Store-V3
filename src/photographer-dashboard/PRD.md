@@ -132,7 +132,7 @@ Follows the Gallery Settings Revamp PRD (Confluence, GA space, 26 Nov 2026), plu
 ### Store: catalogs
 
 - C1. A list of catalogs as cards: name, product and package counts, the lowest price, four product thumbnails, which galleries use it, and a "Customised" tag once edited. The **Main catalog** always exists and can't be deleted; new galleries use it unless another is picked.
-- C2. **New catalog** asks for a name (up to 40 characters) and how to start: **Everything** (every product and package on), **Nothing** (everything off, to switch on what you sell) or **A copy** of another catalog. Creating it opens it.
+- C2. **New catalog** asks for a name (up to 40 characters) and how to start: **Everything** (every product and package on), **Nothing** (everything off, to switch on what you sell), **A blank sheet** (none of the ready-made products or packages, only the ones the photographer builds; the catalog opens on an empty product list) or **A copy** of another catalog (a copy of a blank catalog is blank too). Creating it opens it.
 - C3. A card's menu: Edit catalog, Rename, Duplicate (a copy named "<name> copy"), Preview store, Delete. Deleting a catalog moves the galleries using it to the Main catalog, after a confirmation that says how many.
 - C4. Catalogs are independent: a price, a hidden product, a product or a package in one never changes another. Copies get their own products and packages.
 

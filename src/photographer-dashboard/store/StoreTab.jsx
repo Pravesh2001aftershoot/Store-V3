@@ -177,7 +177,7 @@ function CatalogEditor({ catalogId }) {
         <QuickBuyView s={s} />
       ) : view === 'products' ? (
         products.length === 0 ? (
-          <Empty icon={Storefront} title="No products in this category" action={<Button size="sm" onClick={newProduct}><Plus size={14} /> New product</Button>}>
+          <Empty icon={Storefront} title={cat === 'all' ? 'No products yet' : 'No products in this category'} action={<Button size="sm" onClick={newProduct}><Plus size={14} /> New product</Button>}>
             Make your own product to sell here.
           </Empty>
         ) : layout === 'grid' ? (

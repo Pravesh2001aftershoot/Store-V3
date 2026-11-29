@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowSquareOut, Copy, DotsThree, Images, Plus, PencilSimple, SquaresFour, Storefront, Trash } from '@phosphor-icons/react'
+import { ArrowSquareOut, Copy, DotsThree, File as FileIcon, Images, Plus, PencilSimple, SquaresFour, Storefront, Trash } from '@phosphor-icons/react'
 import { Button } from '../../components/ui'
 import { ProductImage } from '../../components/ProductMockup'
 import { productById } from '../../data/catalog'
@@ -143,6 +143,7 @@ function CatalogCard({ c, sum, usedBy, onRename, onDuplicate, onDelete }) {
 const STARTS = [
   { id: 'all', icon: SquaresFour, title: 'Everything', body: 'Every product on, then switch off what you don’t sell' },
   { id: 'none', icon: Storefront, title: 'Nothing', body: 'Everything off, then switch on what you sell' },
+  { id: 'blank', icon: FileIcon, title: 'A blank sheet', body: 'No ready-made products — build your own from scratch' },
   { id: 'copy', icon: Copy, title: 'A copy', body: 'Start from another catalog’s prices and packages' },
 ]
 
@@ -156,7 +157,7 @@ function NewCatalog({ open, preset, onOpenChange }) {
   // Reset the form each time it opens (Duplicate opens it as a copy of that catalog).
   if (open && preset !== seen) {
     setSeen(preset)
-    const copy = preset?.from && preset.from !== 'all' && preset.from !== 'none'
+    const copy = preset?.from && !['all', 'none', 'blank'].includes(preset.from)
     setName(preset?.name ?? '')
     setStart(copy ? 'copy' : 'all')
     setSource(copy ? preset.from : DEFAULT_CATALOG)
