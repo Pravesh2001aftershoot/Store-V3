@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useReducer, useRef, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowLeft, Check, FileZip, Handbag, Images, Info, LockSimple, X } from '@phosphor-icons/react'
@@ -65,17 +65,46 @@ export default function DownloadPane({ open, onClose, ...props }) {
   )
 }
 
-// step: 'pick' → 'pin' (only with a download PIN, once per visit) → 'preparing' (2+ photos) → 'done'
-//       'pick' → 'added' (High res not bought yet: the order went to the store cart)
+// ---------------------------------------------------------------------------
+// Flow state machine
+//
+//   pick ──pin──▶ pin ──start──▶ preparing ──ready──▶ done
+//    │  └───────────start───────▲  (2+ photos)          ▲
+//    │                          └──start (1 photo)──────┘  (from pick or pin)
+//    └──added──▶ added
+//   back: any step other than pick → pick
+//
+// Each step carries what it shows: `job` ({ photos, sourceIds, sizeLabel, file, paid }) on preparing
+// and done, `order` (the quote put in the cart) on added. Events that don't apply to the current step
+// are ignored. Side effects (saving the files, adding to the cart) run in the handlers, not here.
+
+const FLOW_START = { step: 'pick', dir: 1 }
+
+function flowReducer(s, a) {
+  switch (a.type) {
+    case 'pin':
+      return s.step === 'pick' ? { step: 'pin', dir: 1 } : s
+    case 'start':
+      if (s.step !== 'pick' && s.step !== 'pin') return s
+      return { step: a.job.photos.length === 1 ? 'done' : 'preparing', dir: 1, job: a.job }
+    case 'ready':
+      return s.step === 'preparing' ? { step: 'done', dir: 1, job: s.job } : s
+    case 'added':
+      return s.step === 'pick' ? { step: 'added', dir: 1, order: a.order } : s
+    case 'back':
+      return s.step === 'pick' ? s : { ...FLOW_START, dir: -1 }
+    default:
+      return s
+  }
+}
+
 function Pane({ onClose, sources, initial, initialSize, dl, sizePref, onSizePref, gallery, hiddenCount, onStarted }) {
   const { rules } = dl
-  const [step, setStep] = useState('pick')
-  const [dir, setDir] = useState(1)
+  const [flow, send] = useReducer(flowReducer, FLOW_START)
+  const { step, dir } = flow
   // The sources ticked, in the order chosen. Whole gallery is all-or-nothing: it already has everything.
   const [chosen, setChosen] = useState(() => [sources.some((s) => s.id === initial && s.photos.length) ? initial : 'all'])
   const [size, setSize] = useState(() => [initialSize, sizePref].find((id) => rules.sizes.some((z) => z.id === id)) ?? rules.sizes[0]?.id)
-  const [job, setJob] = useState(null) // { photos, sourceIds, sizeLabel, file }
-  const [added, setAdded] = useState(null) // the order put in the cart
   const store = useStore()
   const nav = useNavigate()
   const bodyRef = useRef(null)
@@ -96,52 +125,42 @@ function Pane({ onClose, sources, initial, initialSize, dl, sizePref, onSizePref
   const overlap = picked.reduce((sum, s) => sum + s.photos.length, 0) - photos.length
   const sizeLabel = rules.sizes.find((z) => z.id === size)?.label ?? rules.sizes[0]?.label
 
-  const go = (s, d = 1) => { setDir(d); setStep(s) }
-
   const deliver = (j) => {
     if (!j.paid) dl.record(j.photos)
     if (j.photos.length <= REAL_FILES_MAX) downloadPhotos(j.photos)
     onStarted?.(j.sourceIds)
   }
 
+  // One photo is delivered straight away; 2+ go through preparing, which delivers when it's ready.
   const run = () => {
     const take = fit.take
-    const one = take.length === 1
-    const j = {
+    const job = {
       photos: take,
       sourceIds: picked.map((s) => s.id),
       sizeLabel,
-      file: one ? take[0].name : `${gallery.title} – ${zipName(picked)}.zip`,
+      file: take.length === 1 ? take[0].name : `${gallery.title} – ${zipName(picked)}.zip`,
       paid: paidSize,
     }
-    setJob(j)
-    proceed(j)
+    if (take.length === 1) deliver(job)
+    send({ type: 'start', job })
   }
 
   // High res not bought yet: the order goes to the store cart instead (no PIN needed to buy).
   const toCart = () => {
     addOrderToCart(store, quote)
-    setAdded(quote)
-    go('added')
+    send({ type: 'added', order: quote })
   }
 
-  const proceed = (j) => {
-    if (j.photos.length === 1) {
-      deliver(j)
-      go('done')
-    } else go('preparing')
-  }
-
-  const start = () => (quote?.count ? toCart() : dl.locked ? go('pin') : run())
+  const start = () => (quote?.count ? toCart() : dl.locked ? send({ type: 'pin' }) : run())
+  const back = () => send({ type: 'back' })
 
   const title = step === 'pin' ? 'Download PIN' : step === 'added' ? 'Added to cart' : 'Download'
-  const back = step === 'pin'
-
+  
   return (
     <>
       <div className="flex items-center gap-2 border-b border-border px-5 pb-3 pt-4">
-        {back && (
-          <button onClick={() => go('pick', -1)} aria-label="Back" className="-ml-1.5 grid h-9 w-9 place-items-center rounded-full transition hover:bg-surface-2">
+        {step === 'pin' && (
+          <button onClick={back} aria-label="Back" className="-ml-1.5 grid h-9 w-9 place-items-center rounded-full transition hover:bg-surface-2">
             <ArrowLeft size={16} />
           </button>
         )}
@@ -188,24 +207,22 @@ function Pane({ onClose, sources, initial, initialSize, dl, sizePref, onSizePref
                 onWholeGallery={() => { setChosen(['all']); if (!dl.isPaid(size)) setSize(rules.paid.full) }}
               />
             )}
-            {step === 'added' && added && (
+            {step === 'added' && (
               <AddedStep
-                order={added}
+                order={flow.order}
                 galleryCount={everything.length}
                 itemCount={store.totals.itemCount}
                 onCheckout={() => { onClose(); nav('/checkout') }}
                 onCart={() => { onClose(); nav('/cart') }}
-                onAgain={() => go('pick', -1)}
+                onAgain={back}
                 onClose={onClose}
               />
             )}
             {step === 'pin' && <PinStep photographer={gallery.photographer} onUnlock={(code) => dl.unlock(code) && (run(), true)} />}
-            {step === 'preparing' && job && (
-              <PreparingStep job={job} onReady={() => { deliver(job); go('done') }} onCancel={() => go('pick', -1)} />
+            {step === 'preparing' && (
+              <PreparingStep job={flow.job} onReady={() => { deliver(flow.job); send({ type: 'ready' }) }} onCancel={back} />
             )}
-            {step === 'done' && job && (
-              <DoneStep job={job} dl={dl} onAgain={() => go('pick', -1)} onClose={onClose} />
-            )}
+            {step === 'done' && <DoneStep job={flow.job} dl={dl} onAgain={back} onClose={onClose} />}
           </motion.div>
         </AnimatePresence>
       </div>

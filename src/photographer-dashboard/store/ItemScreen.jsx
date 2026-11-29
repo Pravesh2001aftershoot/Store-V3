@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useMemo } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { useCatalogs, useStoreDraft } from '../../data/storeConfig'
 import { notify } from '../../gallery/lib/actions'
@@ -24,14 +24,6 @@ function Screen({ kind, catalogId, itemId }) {
   const navigate = useNavigate()
   const listUrl = `/dashboard/store/${catalogId}${kind === 'packages' ? '?view=packages' : ''}`
   const item = kind === 'packages' ? s.allPackages.find((p) => p.id === itemId) : s.allProducts.find((p) => p.id === itemId)
-
-  // Warn before closing the tab with unsaved changes.
-  useEffect(() => {
-    if (!s.dirty) return
-    const warn = (e) => { e.preventDefault(); e.returnValue = '' }
-    window.addEventListener('beforeunload', warn)
-    return () => window.removeEventListener('beforeunload', warn)
-  }, [s.dirty])
 
   const ctx = useMemo(() => ({
     eyebrow: `${s.catalog?.name ?? 'Catalog'} · ${kind === 'packages' ? 'Package' : 'Product'}`,

@@ -8,8 +8,8 @@ import {
 import { Button } from '../../components/ui'
 import { cn, plural, uid } from '../../lib/utils'
 import {
-  BACKGROUNDS, COVERS, LAYOUTS, LIMITS, SIZES, STATUS, autoDesign, spreadRatio, bgClass, emptyFrames, isLocked, newSpread,
-  openComments, relayout, useAlbums,
+  BACKGROUNDS, COVERS, LAYOUTS, LIMITS, SIZES, STATUS, autoDesign, spreadRatio, bgClass, canMove, emptyFrames, isLocked, moveBlocker,
+  newSpread, openComments, relayout, useAlbums,
 } from '../../data/albums'
 import { notify } from '../../gallery/lib/actions'
 import { Section, Segmented } from '../../gallery/templates/cover/controls'
@@ -136,30 +136,29 @@ function Designer({ album, photos, byId, gallery }) {
   }
 
   // ── Status ───────────────────────────────────────────────────────────────
-  const sendForReview = () => {
-    api.sendForReview(album.id)
-    notify(`Sent to ${gallery?.client ?? 'your client'} for review`)
+  // The rules (which move from which status, what blocks it) live in MOVES in data/albums.js.
+  const run = (name, done) => {
+    const blocked = api.move(album.id, name)
+    if (blocked) return notify(blocked)
+    notify(done)
   }
-  const approve = () => {
-    if (open) return notify(`Resolve ${plural(open, 'client comment')} first`)
-    api.approve(album.id)
-    notify('Album approved')
+  const MOVE_UI = {
+    sendForReview: { label: 'Send for review', icon: PaperPlaneTilt, onClick: () => run('sendForReview', `Sent to ${gallery?.client ?? 'your client'} for review`) },
+    approve: { label: 'Mark approved', icon: SealCheck, onClick: () => run('approve', 'Album approved') },
+    sendToLab: { label: 'Send to lab', icon: Truck, onClick: () => {
+      const blocked = moveBlocker(album, 'sendToLab')
+      if (blocked) return notify(blocked)
+      if (!window.confirm(`Send “${album.title}” to the lab? The album is locked once it’s sent.`)) return
+      run('sendToLab', 'Sent to the lab')
+    } },
   }
-  const sendToLab = () => {
-    if (empty) return notify(`Fill ${plural(empty, 'empty frame')} first`)
-    if (!window.confirm(`Send “${album.title}” to the lab? The album is locked once it’s sent.`)) return
-    api.sendToLab(album.id)
-    notify('Sent to the lab')
-  }
-  const primary = {
-    draft: { label: 'Send for review', icon: PaperPlaneTilt, onClick: sendForReview },
-    review: { label: 'Mark approved', icon: SealCheck, onClick: approve },
-    approved: { label: 'Send to lab', icon: Truck, onClick: sendToLab },
-  }[album.status]
+  const next = STATUS[album.status].next
+  const primary = next && MOVE_UI[next]
+  const primaryBlocked = next && moveBlocker(album, next)
 
   const menu = [
     !docked && !locked && { label: 'Auto design', icon: Sparkle, onClick: redesign },
-    (album.status === 'review' || album.status === 'approved') && { label: 'Reopen for edits', icon: ArrowArcLeft, onClick: () => { api.reopen(album.id); notify('Album is a draft again') } },
+    canMove(album, 'reopen') && { label: 'Reopen for edits', icon: ArrowArcLeft, onClick: () => run('reopen', 'Album is a draft again') },
     { label: 'Duplicate album', icon: Copy, onClick: () => { const c = api.duplicate(album.id); if (c) { notify(`${c.title} created`); navigate(`/dashboard/albums/${c.id}`) } } },
     null,
     { label: 'Delete album', icon: Trash, danger: true, onClick: () => {
@@ -200,7 +199,7 @@ function Designer({ album, photos, byId, gallery }) {
       </div>
       {docked && !locked && <Button variant="outline" size="sm" onClick={redesign}><Sparkle size={14} /> Auto design</Button>}
       {!phone && primary && (
-        <Button size="sm" onClick={primary.onClick} title={album.status === 'review' && open ? `Resolve ${plural(open, 'client comment')} first` : undefined}>
+        <Button size="sm" onClick={primary.onClick} title={primaryBlocked || undefined}>
           <primary.icon size={14} /> {primary.label}
         </Button>
       )}

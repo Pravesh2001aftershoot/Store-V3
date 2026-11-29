@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useSyncExternalStore } from 'react'
 import { persisted, readJSON } from '../lib/persisted'
+import { useDraft } from '../lib/useDraft'
 import { categories, fileValue, galleryValue, packageById, packages, productById, products } from './catalog'
 import { isChoiceLook, isOptionLook, optionLook } from '../lib/looks'
 import { DEFAULT_CATALOG, getActiveGalleryId, getGallery, subscribeActiveGallery, subscribeGalleries } from './galleries'
@@ -545,30 +546,22 @@ export function useStoreConfig(catalogId = DEFAULT_CATALOG) {
 /**
  * One catalog's product editor, as a draft: the same API as `useStoreConfig`, but edits stay in
  * memory until `save()` writes them to the catalog (`dismiss()` drops them). `dirty` is true while the
- * draft differs from what's saved. While nothing is unsaved it follows the saved catalog (another tab).
+ * draft differs from what's saved. The draft itself is `useDraft` (src/lib/useDraft.js): while nothing is
+ * unsaved it follows the saved catalog (another tab), and while dirty it warns before the tab closes.
  * Deleting a product or package is never a draft: it saves straight away.
  */
 export function useStoreDraft(catalogId = DEFAULT_CATALOG) {
   const liveApi = useStoreConfig(catalogId)
   const [, setState] = store.use()
   const saved = liveApi.catalog
-  const [draft, setDraft] = useState(saved)
-  const last = useRef(saved)
-  useEffect(() => {
-    setDraft((d) => (same(d, last.current) ? saved : d))
-    last.current = saved
-  }, [saved])
+  const { draft, setDraft, dirty, reset: dismiss } = useDraft(saved)
   const setCfg = useCallback((fn) => setDraft((d) => (d ? { ...d, ...fn(d) } : d)), [])
   const api = useCatalogApi(draft, setCfg, false)
-  const dirty = useMemo(() => !!draft && !same(draft, saved), [draft, saved])
   const save = useCallback(() => {
     setState((s) => ({ catalogs: s.catalogs.map((c) => (c.id === catalogId ? draft : c)) }))
   }, [setState, catalogId, draft])
-  const dismiss = useCallback(() => setDraft(saved), [saved])
   return { ...api, dirty, save, dismiss, deleteProduct: liveApi.deleteProduct, deletePackage: liveApi.deletePackage }
 }
-
-const same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b)
 
 /**
  * The setters and lists shared by `useStoreConfig` (live: writes the saved catalog, reads the applied

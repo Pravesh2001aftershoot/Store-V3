@@ -306,6 +306,7 @@ The photographer's one-page website (`/site`), edited like a gallery's Design st
 | **Send to lab** (Approved) | With empty frames: toast "Fill N empty frames first". Otherwise asks "Send “<title>” to the lab? The album is locked once it’s sent." then status Sent to lab (toast "Sent to the lab"). |
 | Any edit on a locked album | Nothing changes; toast "Approved — reopen the album to make changes" or "Sent to the lab — duplicate the album to make changes". A banner above the spread says the same. |
 | ⋯ | Auto design (below 960px), Reopen for edits (In review or Approved → Draft, toast "Album is a draft again"), Duplicate album (opens the copy), Delete album (asks first, back to the list). |
+| Status action hover (desktop) | While the move is blocked, the button's tooltip gives the reason: "Resolve N client comments first" (In review) or "Fill N empty frames first" (Approved). |
 | Phones | The status action (Send for review / Mark approved / Send to lab) is the `BottomCTA`. Frames' ✕ are always visible, and the hint reads "Tap a frame, then a photo". |
 
 ## Store: catalogs

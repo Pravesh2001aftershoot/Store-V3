@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { persisted, readJSON } from '../lib/persisted'
-import { uid } from '../lib/utils'
+import { plural, uid } from '../lib/utils'
 import { DEFAULT_GALLERY } from './galleries'
 import { photos as samplePhotos } from '../gallery/data/photos'
 
@@ -8,8 +8,7 @@ import { photos as samplePhotos } from '../gallery/data/photos'
 //
 // An album is a list of spreads (two facing pages). Each spread uses one of LAYOUTS: fixed frames
 // laid out across the spread, filled with photo ids from the album's gallery. The album moves
-// through a simple proofing flow: draft → review (client comments on spreads) → approved → ordered
-// (sent to the lab, locked).
+// through a proofing flow (see "Lifecycle" below): draft → review → approved → ordered.
 //
 //   { id, title, galleryId, size, cover, status, spreads, comments, created, updated, sentAt }
 //   spreads  — [{ id, layout, photos: [photoId | null, …one per frame], bg }]
@@ -97,14 +96,43 @@ export const photoIds = (album) => album.spreads.flatMap((s) => s.photos).filter
 export const emptyFrames = (album) => album.spreads.reduce((n, s) => n + s.photos.filter((p) => !p).length, 0)
 export const openComments = (album) => album.comments.filter((c) => !c.resolved && c.author === 'client').length
 
+// ── Lifecycle ───────────────────────────────────────────────────────────────
+// The album's status is a small state machine. STATUS lists the states, MOVES the only ways between
+// them; `useAlbums().move` is the one way to change `status` (`patch` / `update` never do).
+//
+//   draft ──sendForReview──▶ review ──approve──▶ approved ──sendToLab──▶ ordered
+//     ▲                        │                    │
+//     └────────reopen──────────┴────────────────────┘
+//
+// `next` is the status's primary move (the designer's header button); `locked` freezes LOCKED_FIELDS.
+
 export const STATUS = {
-  draft: { label: 'Draft', tone: 'muted' },
-  review: { label: 'In review', tone: 'warn' },
-  approved: { label: 'Approved', tone: 'success' },
-  ordered: { label: 'Sent to lab', tone: 'dark' },
+  draft: { label: 'Draft', tone: 'muted', next: 'sendForReview', locked: false },
+  review: { label: 'In review', tone: 'warn', next: 'approve', locked: false },
+  approved: { label: 'Approved', tone: 'success', next: 'sendToLab', locked: true },
+  ordered: { label: 'Sent to lab', tone: 'dark', next: null, locked: true },
 }
+
+/** `from`: the statuses the move starts from. `check(a)`: why it can't happen yet (or null). `apply(a)`: extra fields to set. */
+export const MOVES = {
+  sendForReview: { from: ['draft'], to: 'review', apply: (a) => ({ comments: a.comments.length ? a.comments : sampleFeedback(a) }) },
+  approve: { from: ['review'], to: 'approved', check: (a) => (openComments(a) ? `Resolve ${plural(openComments(a), 'client comment')} first` : null) },
+  sendToLab: { from: ['approved'], to: 'ordered', check: (a) => (emptyFrames(a) ? `Fill ${plural(emptyFrames(a), 'empty frame')} first` : null), apply: () => ({ sentAt: Date.now() }) },
+  reopen: { from: ['review', 'approved'], to: 'draft' },
+}
+
 /** Approved and ordered albums can't be edited (reopen an approved one; duplicate an ordered one). */
-export const isLocked = (a) => a.status === 'approved' || a.status === 'ordered'
+export const isLocked = (a) => !!STATUS[a.status]?.locked
+/** Fields a locked album keeps as they are. Title and comments stay editable. */
+const LOCKED_FIELDS = ['spreads', 'size', 'cover']
+
+/** Whether `move` starts from the album's current status (whatever its checks say). */
+export const canMove = (a, move) => !!MOVES[move]?.from.includes(a.status)
+/** Why `move` can't happen now, or null when it can. */
+export const moveBlocker = (a, move) => {
+  if (!canMove(a, move)) return `Not available while the album’s status is ${STATUS[a.status].label}`
+  return MOVES[move].check?.(a) ?? null
+}
 
 const SEED = {
   id: 'lexie-taylor-album',
@@ -158,7 +186,14 @@ const sampleFeedback = (album) => {
 export function useAlbums() {
   const [list, setList] = registry.use()
 
-  const patch = useCallback((id, fn) => setList((l) => l.map((a) => (a.id === id ? { ...fn(a), updated: Date.now() } : a))), [setList])
+  // Every content change goes through here. It never changes `status` (only `move` does), and a locked
+  // album keeps its LOCKED_FIELDS.
+  const patch = useCallback((id, fn) => setList((l) => l.map((a) => {
+    if (a.id !== id) return a
+    const n = { ...fn(a), status: a.status }
+    if (isLocked(a)) LOCKED_FIELDS.forEach((k) => { n[k] = a[k] })
+    return { ...n, updated: Date.now() }
+  })), [setList])
 
   const create = useCallback(({ title, galleryId, size, cover, photos, spreads }) => {
     const a = {
@@ -200,11 +235,16 @@ export function useAlbums() {
 
   const remove = useCallback((id) => setList((l) => l.filter((a) => a.id !== id)), [setList])
 
-  /** draft → review. The first time, sample client notes arrive on two spreads. */
-  const sendForReview = useCallback((id) => patch(id, (a) => ({ ...a, status: 'review', comments: a.comments.length ? a.comments : sampleFeedback(a) })), [patch])
-  const approve = useCallback((id) => patch(id, (a) => ({ ...a, status: 'approved' })), [patch])
-  const reopen = useCallback((id) => patch(id, (a) => ({ ...a, status: 'draft' })), [patch])
-  const sendToLab = useCallback((id) => patch(id, (a) => ({ ...a, status: 'ordered', sentAt: Date.now() })), [patch])
+  /** Runs a lifecycle move (see MOVES). Returns null once done, or why it couldn't happen. */
+  const move = useCallback((id, name) => {
+    const a = getAlbum(id)
+    if (!a) return 'Album not found'
+    const blocked = moveBlocker(a, name)
+    if (blocked) return blocked
+    const m = MOVES[name]
+    setList((l) => l.map((x) => (x.id === id && canMove(x, name) ? { ...x, ...m.apply?.(x), status: m.to, updated: Date.now() } : x)))
+    return null
+  }, [setList])
 
-  return { albums: list, create, update, patch, duplicate, remove, sendForReview, approve, reopen, sendToLab }
+  return { albums: list, create, update, patch, duplicate, remove, move }
 }

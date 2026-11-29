@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowsClockwise, CaretDown, ChatCircleDots, Check, CopySimple, DownloadSimple, EnvelopeSimple, EyeSlash, FolderSimple,
@@ -14,6 +14,7 @@ import { Checkbox, Chip, IconButton, PageHeader, PriceInput, Select, Tag, ease }
 import Modal from '../components/Modal'
 import SaveBar from '../components/SaveBar'
 import { usePhone } from '../lib/hooks'
+import { useDraft } from '../../lib/useDraft'
 import {
   WEB_EDGES, IMAGE_SIZES, LIMIT_MAX, LINK_HOST, MIN_ROLES, ROLES, changeSummary, emailSignIn, filterForced, initials, linkEnding,
   normalize, pinReason, randomPin, roleLabel, rolePlural, saveBlocker, slugify, slugOf, useGalleryAccess,
@@ -38,7 +39,6 @@ const GROUPS = [
   { id: 'engagement', title: 'Engagement' },
   { id: 'privacy', title: 'Privacy' },
 ]
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 const SIGN_IN_TERMS = 'sign-in method no sign-in needed collect email on sign-up approved only password only'
 
 /**
@@ -48,30 +48,16 @@ const SIGN_IN_TERMS = 'sign-in method no sign-in needed collect email on sign-up
  */
 export default function SettingsStep({ ws }) {
   const [saved, setSaved] = useGalleryAccess()
-  const [draft, setDraft] = useState(saved)
+  // Edits are a draft until Save (useDraft: follows saves from another tab while clean, warns before closing while dirty).
+  const { draft, setDraft, dirty, reset } = useDraft(saved)
   const [role, setRole] = useState(saved.roles[0])
   const [query, setQuery] = useState('')
   const [closed, setClosed] = useState({}) // group id → collapsed
   const [adding, setAdding] = useState(false)
   const [tried, setTried] = useState(false) // Save was pressed while blocked: show the problem in red
   const [summary, setSummary] = useState(null) // the Save summary's changes while it's open
-  const dirty = !same(draft, saved)
   const blocker = saveBlocker(draft)
   const title = ws.gallery.title
-
-  // Saved somewhere else (another tab) while there's nothing unsaved here: follow it.
-  const last = useRef(saved)
-  useEffect(() => {
-    setDraft((d) => (same(d, last.current) ? saved : d))
-    last.current = saved
-  }, [saved])
-  // Warn before closing the tab with unsaved changes.
-  useEffect(() => {
-    if (!dirty) return
-    const warn = (e) => { e.preventDefault(); e.returnValue = '' }
-    window.addEventListener('beforeunload', warn)
-    return () => window.removeEventListener('beforeunload', warn)
-  }, [dirty])
 
   const roles = draft.mode === 'roles'
   const activeRole = draft.roles.includes(role) ? role : draft.roles[0]
@@ -132,7 +118,7 @@ export default function SettingsStep({ ws }) {
     setTried(false)
     notify('Settings saved')
   }
-  const dismiss = () => { setDraft(saved); setTried(false) }
+  const dismiss = () => { reset(); setTried(false) }
   const showError = (field) => tried && blocker?.field === field && (blocker.aud === null || blocker.aud === aud)
 
   const slug = slugOf(draft, title)

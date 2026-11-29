@@ -117,16 +117,29 @@ function ClientGallery({ data }) {
   const [sets, createSet, deleteSet] = useSets(data.clientKey)
   const [view, setView] = useState('all') // 'all' | 'favs' | 'hidden' | 'faces' | 'set:<id>'
   const [faceFilter, setFaceFilter] = useState({ ids: [], mode: 'any' }) // the people shown in the 'faces' view
-  const [facesOpen, setFacesOpen] = useState(false) // the Find people pane
   const inBucket = view !== 'all' // a flat list (favourites / hidden / a set), not the sectioned gallery
   const [selecting, setSelecting] = useState(false) // multi-select mode
   const [selected, setSelected] = useState(() => new Set()) // selected photo ids
   const anchor = useRef(null) // id of the last photo toggled — the start of a Shift-click range
-  const [lightboxId, setLightboxId] = useState(null) // id of the photo open in the lightbox
-  const [buying, setBuying] = useState(null) // { photo, product?, variant? } open in the quick-buy panel (product: start on it)
+  // ── Overlays ──────────────────────────────────────────────────────────────
+  // Two layers. The lightbox (`lightboxId`, the id of the photo open) is the photo viewer. `panel` is
+  // the one panel or dialog open above the page:
+  //   { kind: 'buy', photo, product?, variant? }        QuickBuy (product / variant: start on them)
+  //   { kind: 'download', initial, pick?, size? }       DownloadPane
+  //   { kind: 'size', mode, photo, size, remember? }    SizePrompt ('download' | 'change')
+  //   { kind: 'faces' }                                 FacePane (Find people)
+  //   { kind: 'heading', collection }                   SectionEditor
+  // Opening a panel replaces the one open. Only SizePrompt opens over the lightbox; every other panel
+  // closes it. `closePanel(kind)` only closes that kind, so a panel closing late can't close the next.
+  const [lightboxId, setLightboxId] = useState(null)
+  const [panel, setPanel] = useState(null)
+  const openPanel = useCallback((p) => {
+    if (p.kind !== 'size') setLightboxId(null)
+    setPanel(p)
+  }, [])
+  const closePanel = useCallback((kind) => setPanel((cur) => (cur?.kind === kind ? null : cur)), [])
+  const panelOf = (kind) => (panel?.kind === kind ? panel : null)
   const dl = useDownloads(data.clientKey) // the photographer's download rules + what this visitor has downloaded
-  const [downloading, setDownloading] = useState(null) // the download pane: { initial, pick?, size? } while open
-  const [sizePrompt, setSizePrompt] = useState(null) // SizePrompt: { mode: 'download' | 'change', photo, size, remember? } while open
   const [minCount, setMinCount] = useState(0)
   const [jump, setJump] = useState(null)
   const gridRef = useRef(null)
@@ -151,7 +164,6 @@ function ClientGallery({ data }) {
   const coverText = useMemo(() => coverDefaults(gallery, photos.length), [gallery, photos.length])
   const cover = useCoverConfig(coverText)
   const headings = useSectionConfig(cover.config)
-  const [editingHeading, setEditingHeading] = useState(null) // collection whose heading is being edited
 
   // All photos in collection (tab order) — the cover and footer use the full set, hidden or not.
   const everything = useMemo(() => COLLECTIONS.flatMap((title) => measured.filter((p) => p.collection === title)), [measured, COLLECTIONS])
@@ -195,7 +207,7 @@ function ClientGallery({ data }) {
   // Show the people chosen in the Find people pane.
   const applyFaces = (ids, mode) => {
     setFaceFilter({ ids, mode })
-    setFacesOpen(false)
+    closePanel('faces')
     setView('faces')
     toGrid()
   }
@@ -269,7 +281,7 @@ function ClientGallery({ data }) {
       exitSelect()
     },
     // Goes through the download pane, so the PIN, sizes and limit apply. Selection ends once it starts.
-    download: () => setDownloading({ initial: 'pick', pick: selectedPhotos }),
+    download: () => openPanel({ kind: 'download', initial: 'pick', pick: selectedPhotos }),
     createSet: (name) => {
       const made = createSet(name, selectedPhotos.map((p) => p.id))
       if (!made) return notify(`You can keep up to ${MAX_SETS} sets — delete one to make another`)
@@ -302,9 +314,7 @@ function ClientGallery({ data }) {
   // `productId` starts the panel on that product, and `variant` on that choice (e.g. the Digital
   // Download in 3,600px from "Buy for $12").
   const buy = (photo, productId, variant) => {
-    setLightboxId(null)
-    setSizePrompt(null)
-    setBuying({ photo: registerPhoto(photo), product: productId ?? null, variant: variant ?? null })
+    openPanel({ kind: 'buy', photo: registerPhoto(photo), product: productId ?? null, variant: variant ?? null })
   }
 
   // ── Download ──────────────────────────────────────────────────────────────
@@ -322,7 +332,7 @@ function ClientGallery({ data }) {
   const saveOne = useCallback((photo, sizeId, remembered) => {
     const size = dl.rules.sizes.find((z) => z.id === sizeId) ?? dl.rules.sizes[0]
     const action = remembered && dl.rules.sizes.length > 1
-      ? { label: 'Change', onClick: () => setSizePrompt({ mode: 'change', photo, size: sizeId }) }
+      ? { label: 'Change', onClick: () => openPanel({ kind: 'size', mode: 'change', photo, size: sizeId }) }
       : undefined
     // High res bought: outside the free allowance.
     const paid = dl.isPaid(size?.id)
@@ -333,28 +343,27 @@ function ClientGallery({ data }) {
       : after ? `${after.toLocaleString()} download${after === 1 ? '' : 's'} left` : 'No downloads left'
     downloadPhoto(photo, { label: size?.label, note, action })
     if (!paid) dl.record([photo])
-  }, [dl])
+  }, [dl, openPanel])
   const downloadOne = useCallback((photo) => {
     const selling = !!dl.rules.paid
     if (dl.locked || (!selling && dl.isNew(photo) && dl.left < 1)) {
-      setLightboxId(null)
-      setDownloading({ initial: 'pick', pick: [photo] })
+      openPanel({ kind: 'download', initial: 'pick', pick: [photo] })
       return
     }
     const size = sizePref ?? (dl.rules.sizes.length === 1 ? dl.rules.sizes[0]?.id : null)
     const mustBuy = dl.isPaid(size) && !dl.ownsSize(photo, size)
     const freeOut = selling && !dl.isPaid(size) && dl.isNew(photo) && dl.left < 1
     if (!size || mustBuy || freeOut || !termsAgreed) {
-      setSizePrompt({ mode: 'download', photo, size: freeOut ? dl.rules.paid.full : size, remember: !!sizePref })
+      openPanel({ kind: 'size', mode: 'download', photo, size: freeOut ? dl.rules.paid.full : size, remember: !!sizePref })
       return
     }
     saveOne(photo, size, !!sizePref)
-  }, [dl, sizePref, termsAgreed, saveOne])
+  }, [dl, sizePref, termsAgreed, saveOne, openPanel])
   // "Download photo" answers with (size, remember) and downloads. "Download size" (the toast's Change)
   // only saves the size — null is Ask every time — and downloads the photo again only if asked to.
   const answerSize = (sizeId, flag) => {
-    const { photo, mode } = sizePrompt
-    setSizePrompt(null)
+    const { photo, mode } = panelOf('size')
+    closePanel('size')
     if (mode === 'change') {
       setSizePref(sizeId)
       if (sizeId && flag) saveOne(photo, sizeId, true)
@@ -367,9 +376,7 @@ function ClientGallery({ data }) {
   }
   // "Whole gallery in …" from the size prompt: the pane, on the whole gallery in that file version.
   const buyGallery = (sizeId) => {
-    setSizePrompt(null)
-    setLightboxId(null)
-    setDownloading({ initial: 'all', size: sizeId ?? dl.rules.paid?.full })
+    openPanel({ kind: 'download', initial: 'all', size: sizeId ?? dl.rules.paid?.full })
   }
   // `left`: downloads left with a limit (badge on the tile and lightbox buttons), else null.
   const downloadLeft = dl.rules.limit != null ? dl.left : null
@@ -379,6 +386,7 @@ function ClientGallery({ data }) {
   )
 
   // What the pane offers, in order. The view you're in is chosen on open (see NavBar onDownload).
+  const downloading = panelOf('download')
   const downloadSources = useMemo(() => {
     if (!downloading) return []
     const list = []
@@ -514,15 +522,15 @@ function ClientGallery({ data }) {
           onView={(v) => { setView((cur) => (cur === v ? 'all' : v)); toGrid() }}
           onClearFavs={() => { clearFavs(); setView('all') }}
           onUnhideAll={() => { clearHidden(); setView('all') }}
-          onFaces={perms.faces && data.meta.sample && people.length ? () => setFacesOpen(true) : undefined}
+          onFaces={perms.faces && data.meta.sample && people.length ? () => openPanel({ kind: 'faces' }) : undefined}
           canFavorite={perms.favorites.on}
           canHide={perms.hide.on}
           account={visitor.signedIn ? { email: session?.email, role: visitor.mode === 'roles' ? visitor.aud : null, onSignOut: signOut } : null}
-          facesOpen={facesOpen}
+          facesOpen={panel?.kind === 'faces'}
           faceFilter={faceFilter}
           faceCount={facePhotos.length}
           onClearFaces={clearFaces}
-          onDownload={dl.rules.on ? () => setDownloading({ initial: view === 'favs' || view === 'faces' || view.startsWith('set:') ? view : 'all' }) : undefined}
+          onDownload={dl.rules.on ? () => openPanel({ kind: 'download', initial: view === 'favs' || view === 'faces' || view.startsWith('set:') ? view : 'all' }) : undefined}
           downloadOpen={!!downloading}
         />
         <GalleryGrid
@@ -539,7 +547,7 @@ function ClientGallery({ data }) {
           selected={selected}
           onSelect={openSet ? undefined : select} // no multi-select inside a client's own set
           headings={headings}
-          onEditHeading={selecting || embedded ? undefined : setEditingHeading}
+          onEditHeading={selecting || embedded ? undefined : (collection) => openPanel({ kind: 'heading', collection })}
           resetKey={view}
           minCount={inBucket ? 0 : minCount}
           emptyMessage={
@@ -566,10 +574,10 @@ function ClientGallery({ data }) {
         onBuy={buy}
       />
       <SectionEditor
-        open={editingHeading != null}
-        onClose={() => setEditingHeading(null)}
-        collection={editingHeading ?? sections[0]?.title}
-        onCollection={setEditingHeading}
+        open={panel?.kind === 'heading'}
+        onClose={() => closePanel('heading')}
+        collection={panelOf('heading')?.collection ?? sections[0]?.title}
+        onCollection={(collection) => setPanel({ kind: 'heading', collection })}
         sections={sections}
         headings={headings}
         photos={ordered}
@@ -577,7 +585,7 @@ function ClientGallery({ data }) {
       />
       <DownloadPane
         open={!!downloading}
-        onClose={() => setDownloading(null)}
+        onClose={() => closePanel('download')}
         sources={downloadSources}
         initial={downloading?.initial}
         initialSize={downloading?.size}
@@ -589,7 +597,7 @@ function ClientGallery({ data }) {
         onStarted={(ids) => ids.includes('pick') && selecting && exitSelect()}
       />
       <SizePrompt
-        prompt={sizePrompt}
+        prompt={panelOf('size')}
         sizes={dl.rules.sizes}
         dl={dl}
         photographer={gallery.photographer}
@@ -597,16 +605,16 @@ function ClientGallery({ data }) {
         galleryPhotos={ordered}
         onBuy={(photo, sizeId) => buy(photo, 'digital-download', { size: versionOf(sizeId) })}
         onBuyGallery={buyGallery}
-        onClose={() => setSizePrompt(null)}
+        onClose={() => closePanel('size')}
         onDone={answerSize}
       />
-      <FacePane open={facesOpen} onClose={() => setFacesOpen(false)} photos={ordered} filter={faceFilter} onApply={applyFaces} />
+      <FacePane open={panel?.kind === 'faces'} onClose={() => closePanel('faces')} photos={ordered} filter={faceFilter} onApply={applyFaces} />
       <QuickBuy
-        photo={buying?.photo ?? null}
-        startProduct={buying?.product}
-        startVariant={buying?.variant}
+        photo={panelOf('buy')?.photo ?? null}
+        startProduct={panelOf('buy')?.product}
+        startVariant={panelOf('buy')?.variant}
         digital={dl.rules.paid ? { owns: dl.owns, ownsAll: dl.ownsAll, ownsGallery: dl.ownsGallery } : null}
-        onClose={() => setBuying(null)}
+        onClose={() => closePanel('buy')}
       />
       <SelectionBar
         open={selecting}
