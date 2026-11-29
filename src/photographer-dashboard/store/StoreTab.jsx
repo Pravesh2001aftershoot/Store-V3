@@ -559,8 +559,9 @@ function Row({ cols, hidden, onOpen, handle, thumb, title, tags, meta, cells, to
       <button onClick={onOpen} role="cell" className="flex min-w-0 flex-1 items-center gap-3 text-left">
         <span className={cn('h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-surface-2 transition', hidden && 'opacity-40 grayscale')}>{thumb}</span>
         <span className="min-w-0 flex-1">
-          <span className="flex min-w-0 items-center gap-1.5">
-            <span className={cn('truncate text-14-m', hidden ? 'text-type-2' : 'text-type-0')}>{title}</span>
+          {/* Tags that don't fit beside the name wrap under it, so the name isn't cut short. */}
+          <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
+            <span className={cn('max-w-full truncate text-14-m', hidden ? 'text-type-2' : 'text-type-0')}>{title}</span>
             {tags}
           </span>
           <span className="block truncate text-12-r text-type-2">{meta}</span>

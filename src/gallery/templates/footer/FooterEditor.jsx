@@ -50,7 +50,6 @@ function TemplatesTab({ footer, gallery, photo }) {
   const { config } = footer
   return (
     <div>
-      <p className="mb-4 text-12-r text-type-2">Pick a layout, then fine-tune it under Content, Socials and Style. Your words and links are kept.</p>
       <div className="space-y-4">
         {TEMPLATES.map((t) => {
           const active = config.layout.template === t.id

@@ -74,7 +74,6 @@ function TemplatesTab({ cover, photo, slots, gallery }) {
   }
   return (
     <div>
-      <p className="mb-4 text-12-r text-type-2">Start from a template, then fine-tune it under Layout and Text. Your words are kept.</p>
       <div className="grid grid-cols-2 gap-3">
         {TEMPLATES.map((t) => card(t, <FullBleedThumb template={t} photo={photo} gallery={gallery} content={cover.config.content} />))}
         {COMPOSED_TEMPLATES.map((t) => card(t, <ComposedThumb template={t} slots={slots} gallery={gallery} content={cover.config.content} />))}
