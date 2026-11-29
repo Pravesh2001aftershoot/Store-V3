@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, matchPath, useLocation, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowSquareOut, Globe, Images, List, Storefront, UserCircle, X } from '@phosphor-icons/react'
+import { ArrowSquareOut, BookOpen, Globe, Images, List, Storefront, UserCircle, X } from '@phosphor-icons/react'
 import { gallery as brand } from '../data/gallery'
 import { DEFAULT_GALLERY, useGalleries } from '../data/galleries'
 import { useCatalogs } from '../data/storeConfig'
+import { useAlbums } from '../data/albums'
 import { cn } from '../lib/utils'
 import Toaster from '../gallery/components/Toaster'
 import { usePortfolio } from '../portfolio/data/config'
@@ -17,6 +18,8 @@ import PortfolioTab from './portfolio/PortfolioTab'
 import CatalogsPage from './store/CatalogsPage'
 import StoreTab from './store/StoreTab'
 import WebsiteTab from './website/WebsiteTab'
+import AlbumsPage from './albums/AlbumsPage'
+import AlbumDesigner from './albums/AlbumDesigner'
 
 const RECENT = 5
 
@@ -26,11 +29,12 @@ const RECENT = 5
  *   Portfolio — profile, intro, which work is shown, contact
  *   Website   — a static site (/site): hero, about, portfolio teaser, pricing, FAQ, contact
  *   Store     — catalogs of products, packages and prices; each gallery sells from one
+ *   Album designer — albums laid out spread by spread from a gallery's photos, proofed by the client, sent to the lab
  * Every change saves as it's made and shows on the client pages straight away.
  *
  * Layout: a sidebar on the left (full from 1024px, an icon rail from 640px); on phones a top bar
  * with a menu that opens the same sidebar as a drawer. Inside a gallery the sidebar is hidden so the
- * editor gets the full width; its breadcrumb leads back to Galleries.
+ * editor gets the full width; its breadcrumb leads back to Galleries. The album designer does the same.
  */
 export default function PhotographerDashboard() {
   const phone = usePhone()
@@ -38,7 +42,7 @@ export default function PhotographerDashboard() {
   const [drawer, setDrawer] = useState(false)
   const { pathname } = useLocation()
   useEffect(() => { setDrawer(false) }, [pathname])
-  const inGallery = !!matchPath('/dashboard/galleries/:galleryId/*', pathname)
+  const inGallery = !!matchPath('/dashboard/galleries/:galleryId/*', pathname) || !!matchPath('/dashboard/albums/:albumId', pathname)
 
   const nav = (full) => <Sidebar full={full} />
 
@@ -60,6 +64,8 @@ export default function PhotographerDashboard() {
           <Route path="website" element={<WebsiteTab />} />
           <Route path="store" element={<CatalogsPage />} />
           <Route path="store/:catalogId" element={<StoreTab />} />
+          <Route path="albums" element={<AlbumsPage />} />
+          <Route path="albums/:albumId" element={<AlbumDesigner />} />
           {/* Before galleries: the one gallery lived at /dashboard/gallery. */}
           <Route path="gallery/:step?" element={<LegacyGallery />} />
           <Route path="*" element={<Navigate to="galleries" replace />} />
@@ -121,14 +127,16 @@ const SECTIONS = [
   { to: '/dashboard/portfolio', label: 'Portfolio', icon: UserCircle },
   { to: '/dashboard/website', label: 'Website', icon: Globe },
   { to: '/dashboard/store', label: 'Store', icon: Storefront },
+  { to: '/dashboard/albums', label: 'Album designer', icon: BookOpen },
 ]
 
-/** Logo, the four sections (with counts), recent galleries and the profile. */
+/** Logo, the five sections (with counts), recent galleries and the profile. */
 function Sidebar({ full }) {
   const { galleries } = useGalleries()
   const { catalogs } = useCatalogs()
+  const { albums } = useAlbums()
   const { profile } = usePortfolio()
-  const counts = { '/dashboard/galleries': galleries.length, '/dashboard/store': catalogs.length }
+  const counts = { '/dashboard/galleries': galleries.length, '/dashboard/store': catalogs.length, '/dashboard/albums': albums.length }
   const initials = profile.name.split(' ').map((w) => w[0]).slice(0, 2).join('')
 
   return (

@@ -55,12 +55,13 @@ src/
 │       ├── actions.js    Toasts pub/sub, download / share (single and bulk), usePersistedIds, useFavorites, useHidden, useSets
 │       ├── downloads.js  Download rules for the visitor's audience, useDownloads (allowance + PIN), useSizePref (saved size for one photo), `quote` + `addOrderToCart` for paid high res, fitAllowance, DownloadContext
 │       └── visitor.js    Sign-in session, resolveVisitor (audience + sign-in steps), permissionsFor, VisitorContext / usePermissions
-├── photographer-dashboard/  /dashboard: sidebar app — galleries (many), Portfolio, Website, Store catalogs (many).
+├── photographer-dashboard/  /dashboard: sidebar app — galleries (many), Portfolio, Website, Store catalogs (many), Album designer (albums, many).
 │                         Has its own Architecture.md, PRD.md, DesignSystem.md and Interactions.md.
 ├── lib/persisted.js      Shared localStorage value, synced across components and documents (all settings hooks)
 ├── lib/embed.js          ?embed=1 preview mode and dashboard → preview messages
 ├── data/galleries.js     Gallery registry (incl. status 'draft' | 'published' and publishedAt; publish / unpublish, canShare), GalleryProvider / useGalleryId, galleryKey(), active gallery
 ├── data/storeConfig.js   Store catalogs; the active one is applied to the catalog in place
+├── data/albums.js        Albums for the dashboard's Album designer (`store-v3:albums`): sizes, covers, spread LAYOUTS, autoDesign, review → approved → sent-to-lab status; photos referenced by gallery photo id
 ├── website/              Photographer website (/site), built in the dashboard's Website tab
 │   ├── WebsitePage.jsx   Header, the sections in page order (Hero, About, Portfolio, Pricing, FAQ, Contact), footer; preview targets
 │   └── data/config.js    useWebsite(): settings under `store-v3:website`, defaults, LIMITS, formatPrice
@@ -90,7 +91,7 @@ Defined in `src/App.jsx`.
 | `/portfolio/:slug` | `ProjectPage` | Own layout (`PortfolioHeader` + `Contact` footer) |
 | `/g/:galleryId` | `GalleryPage` for that gallery | Own layout (cover + sticky nav). The client's link; the sample is `/g/lexie-taylor`. Unknown ids show "This gallery isn't available". With access settings saved, the sign-in screen shows first (see Sign-in and permissions). `?role=client|guest|vendor` picks the role on a per-role link |
 | `/site` | `WebsitePage` | Own layout (sticky header + footer). The photographer's one-page website; sections and order come from `store-v3:website` |
-| `/dashboard/*` | `PhotographerDashboard` (galleries, galleries/:id/:step, portfolio, website, store, store/:catalogId) | Own layout; see `src/photographer-dashboard/Architecture.md` |
+| `/dashboard/*` | `PhotographerDashboard` (galleries, galleries/:id/:step, portfolio, website, store, store/:catalogId, albums, albums/:albumId) | Own layout; see `src/photographer-dashboard/Architecture.md` |
 | `/store` | `Home` | `Layout` (header, footer, cart drawer) |
 | `/shop`, `/shop/:categoryId` | `Shop` | `Layout` |
 | `/product/:productId` | `Product` | `Layout` |
@@ -111,7 +112,7 @@ The portfolio is reached from the photographer's name in the gallery `NavBar`, w
 
 ## State
 
-> **Photographer dashboard.** Gallery photos and collections (`gallery/lib/library.js`, uploads in IndexedDB), grid defaults, portfolio settings (`portfolio/data/config.js`) and store edits (`data/storeConfig.js`) are now editable from `/dashboard`. Every settings hook is built on `lib/persisted.js`. There can be many galleries (`data/galleries.js`): per-gallery settings are keyed by `galleryKey(id, name)` and read the gallery from `GalleryProvider`; the sample gallery keeps the keys listed below. The store sells from the catalog of the gallery the client came from. Details in `src/photographer-dashboard/Architecture.md`.
+> **Photographer dashboard.** Gallery photos and collections (`gallery/lib/library.js`, uploads in IndexedDB), grid defaults, portfolio settings (`portfolio/data/config.js`) and store edits (`data/storeConfig.js`) are now editable from `/dashboard`, and albums (`data/albums.js`, `store-v3:albums`) are designed there from a gallery's photos. Every settings hook is built on `lib/persisted.js`. There can be many galleries (`data/galleries.js`): per-gallery settings are keyed by `galleryKey(id, name)` and read the gallery from `GalleryProvider`; the sample gallery keeps the keys listed below. The store sells from the catalog of the gallery the client came from. Details in `src/photographer-dashboard/Architecture.md`.
 
 ### Store state (`src/state/store.jsx`)
 

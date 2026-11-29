@@ -9,7 +9,7 @@ Breakpoints: **phone** under 640px, **rail** 640–1023px, **full sidebar** from
 | Action | Result |
 |---|---|
 | Open `/dashboard` | Redirects to Galleries. |
-| Click a section in the sidebar | Goes to it. The highlight slides to it and its icon fills. Galleries and Store show their counts. |
+| Click a section in the sidebar | Goes to it. The highlight slides to it and its icon fills. Galleries, Store and Album designer show their counts. |
 | Open a gallery (640px and up) | The sidebar is hidden while you're inside the gallery; the editor fills the width. The rail's Back goes back to the list and brings the sidebar back. On phones the top bar and ☰ stay. |
 | Hover the rail (640–1023px) | Each icon has a tooltip with its name. The rail shows no recent galleries. |
 | Phone: tap ☰ in the top bar | The sidebar slides in from the left as a drawer over a dimmed page. Tapping the page, ✕ or any link closes it. |
@@ -268,6 +268,46 @@ The photographer's one-page website (`/site`), edited like a gallery's Design st
 - The contact form checks name, email format and message on **Send**, showing the error under each field; once valid it shows "Thanks, <first name>!" with **Send another**. Nothing is sent.
 - With every section off, the page says "This site has no sections switched on yet."
 
+## Album designer
+
+### Albums list
+
+| Action | Result |
+|---|---|
+| Status chips | Filter by All, Draft, In review, Approved or Sent to lab. A filter with no albums shows "No <status> albums" with **Show all albums**. |
+| Click an album card | Opens the designer. |
+| Card ⋯ (bottom sheet on phones) | Open designer; Duplicate (a draft copy titled "<title> (copy)", no comments; toast "<title> created"); Delete (asks first: "Its spreads and client comments are removed for good."; toast "<title> deleted"). |
+| **New album** | Header button (desktop and tablet), the dashed card, or the `BottomCTA` on phones. Opens the New album dialog. |
+| New album dialog | Gallery `Select` (with "N photos to design with", or a note when the gallery is empty), title (placeholder "<gallery> — Album"), Page size cards, Cover, Auto design switch and Spreads to start with. **Design album** (auto design on and photos) or **Create album** creates it, toasts "<title> designed — N spreads" / "<title> created" and opens the designer. |
+
+### Designer
+
+| Action | Result |
+|---|---|
+| ← in the header | Back to the albums list (the sidebar comes back). |
+| Click the title | Renames it inline (Enter or click away saves, Esc cancels). |
+| Drag a photo from the tray onto a frame | Places it (replacing what was there). The frame shows a ring and dims while dragged over. Mouse only. |
+| Tap / click a frame | Picks it (ring). Tap it again to unpick. The hint reads "Frame picked — choose a photo, or press Delete to clear it". |
+| Tap / click a tray photo | Fills the picked frame, or the spread's first empty frame. If neither exists: toast "Pick a frame to replace, or add a spread". |
+| Drag a frame onto another frame | Swaps their photos. |
+| Frame ✕ | Empties the frame. |
+| ‹ › / a spread in the strip | Shows that spread (the picked frame is cleared). |
+| **Add spread** (strip) | Adds an empty Pair spread at the end and shows it. Over 40 spreads: toast "Albums can have up to 40 spreads". |
+| Layout | Switches the current spread's layout; photos that fit are kept in order, the rest are taken out. |
+| Background | White, Stone or Black for the current spread. |
+| Add after / Duplicate / Move left / Move right | Act on the current spread and show the result. |
+| Delete spread | Removes it with toast "Spread N deleted" and **Undo**. Disabled with one spread. |
+| Page size / Cover | Change the whole album; the spread reshapes to the new ratio. |
+| **Auto design** (header from 960px; ⋯ below) | Asks "Auto design all N spreads? Your layouts and photo choices are replaced." then re-lays every spread from the gallery (toast "Album redesigned"). Comments stay on their spreads. |
+| Photo tray: All photos / Unused | Shows every gallery photo, or only the ones not in the album. |
+| **Send for review** (Draft) | Status In review; toast "Sent to <client> for review". The first time, two client comments arrive on spreads 2 and 4. |
+| Comments tab | The current spread's comments. Resolve / Reopen a client comment; add your own note (Enter or **Add**, 280 characters). "Other spreads to check" jumps to spreads with open comments. |
+| **Mark approved** (In review) | With open client comments: toast "Resolve N client comments first". Otherwise status Approved and the album locks (toast "Album approved"). |
+| **Send to lab** (Approved) | With empty frames: toast "Fill N empty frames first". Otherwise asks "Send “<title>” to the lab? The album is locked once it’s sent." then status Sent to lab (toast "Sent to the lab"). |
+| Any edit on a locked album | Nothing changes; toast "Approved — reopen the album to make changes" or "Sent to the lab — duplicate the album to make changes". A banner above the spread says the same. |
+| ⋯ | Auto design (below 960px), Reopen for edits (In review or Approved → Draft, toast "Album is a draft again"), Duplicate album (opens the copy), Delete album (asks first, back to the list). |
+| Phones | The status action (Send for review / Mark approved / Send to lab) is the `BottomCTA`. Frames' ✕ are always visible, and the hint reads "Tap a frame, then a photo". |
+
 ## Store: catalogs
 
 | Action | Result |
@@ -334,4 +374,7 @@ The photographer's one-page website (`/site`), edited like a gallery's Design st
 | ⌘/Ctrl+A | Photos | Selects everything in view. |
 | Shift-click | Photos | Selects a range. |
 | Space / Enter | Photo tile | Toggles selection. |
+| ← / → | Album designer | Previous / next spread (not while typing). |
+| Delete / Backspace | Album designer | Empties the picked frame. |
+| Enter / Space | Album frame | Picks it. |
 | Arrow keys | Cover focal point (Photo tab) | Moves the point; Shift moves it further (as in the gallery). |

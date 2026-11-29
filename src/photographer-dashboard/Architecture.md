@@ -39,6 +39,10 @@ src/photographer-dashboard/
 ├── website/
 │   ├── WebsiteTab.jsx         /dashboard/website: /site preview + docked editor column + right-hand `PartsRail` (Site settings, divider, sections in page order); chips + sheet below 960px; `?part=` in the URL
 │   └── WebsiteEditor.jsx      One `EditorPane` per part (`PART_META`: title, tooltip detail, preview target): Site settings, Hero, About, Portfolio, Pricing, FAQ, Contact
+├── albums/
+│   ├── AlbumsPage.jsx         /dashboard/albums: album cards (first spread), status chips, card menu; exports `AlbumForm` (New album modal: gallery, title, size, cover, auto design, spread count)
+│   ├── AlbumDesigner.jsx      /dashboard/albums/:albumId: header (rename, status, Auto design, status action, ⋯), photo tray, spread canvas, `SpreadStrip`, Design / Comments panels; stacked tabs below 960px
+│   └── Spread.jsx             `Spread` (one spread: pages, fold, layout frames; static or interactive with drop / swap / clear), `LayoutThumb`, `WithAlbumPhotos` (a gallery's photos + `byId` inside its provider)
 ├── store/
 │   ├── CatalogsPage.jsx       Catalog cards, New catalog (everything / nothing / copy), rename, duplicate, delete
 │   ├── StoreTab.jsx           One catalog (/store/:catalogId): summary, product and package lists, New product, New package
@@ -60,6 +64,7 @@ Settings modules (outside this folder, owned by their module):
 | Footer | `src/gallery/templates/footer/config.js` | `galleryKey(id, 'footer')` |
 | Portfolio | `src/portfolio/data/config.js` (`usePortfolio`) | `store-v3:portfolio` |
 | Website | `src/website/data/config.js` (`useWebsite`) | `store-v3:website` |
+| Albums | `src/data/albums.js` (`useAlbums`) | `store-v3:albums` |
 | Store catalogs | `src/data/storeConfig.js` (`useCatalogs`, `useStoreConfig`) | `store-v3:store` |
 | Saved email templates | `photographer-dashboard/gallery/share.js` (`useEmailTemplates`) | `store-v3:email-templates` |
 
@@ -78,6 +83,8 @@ Settings modules (outside this folder, owned by their module):
 | `/dashboard/website` | `WebsiteTab`; `?part=site|hero|about|portfolio|pricing|faq|contact` picks the open editor (docked default: Hero) |
 | `/dashboard/store` | `CatalogsPage` |
 | `/dashboard/store/:catalogId` | `StoreTab`; an unknown catalog redirects to the list |
+| `/dashboard/albums` | `AlbumsPage` |
+| `/dashboard/albums/:albumId` | `AlbumDesigner`; an unknown album redirects to the list. The sidebar is hidden from 640px, like inside a gallery. |
 | `/dashboard/gallery/:step?` | Old URL: redirects to the sample gallery |
 
 Client routes in `App.jsx`: `/` redirects to `/dashboard` (the app's entry point), `/g/:galleryId` renders `GalleryPage` for that gallery, and `/site` renders `WebsitePage` (the photographer's website). The store's "Back to gallery" and the portfolio's "Gallery" link go to the active gallery's `/g/<id>`.
@@ -248,6 +255,15 @@ So `lib/pricing.js`, the store pages, the builder and the cart work unchanged:
 
 `Layout` keys its outlet on `useCatalogVersion()`, so store pages re-mount and re-read the catalog after a change.
 
+## Album designer: `data/albums.js`
+
+- **Album.** `{ id, title, galleryId, size, cover, status, spreads, comments, created, updated, sentAt }`. `size` is one of `SIZES` (`8x8`, `10x10`, `12x12`, `14x11`; page inches, a spread is two pages, `spreadRatio(size)` = 2w ÷ h). `cover` is `linen | leather | photo`. `status` is `draft | review | approved | ordered` (`STATUS` has the labels and tag tones); `isLocked(a)` is true for approved and ordered.
+- **Spread.** `{ id, layout, photos, bg }`. `layout` is a `LAYOUTS` id; each layout lists its frames as `[x, y, w, h]` in % of the spread (the fold is at x = 50) and an `orient` hint per frame. `photos` holds one photo id or `null` per frame. `bg` is `white | stone | black` (`bgClass` maps to `bg-white`, `bg-surface-2`, `bg-type-0`). `relayout(spread, id)` keeps the photos that fit; `newSpread()` is an empty Pair.
+- **Comments.** `{ id, spreadId, author: 'client' | 'you', text, at, resolved }`. `openComments(a)` counts unresolved client comments; `emptyFrames(a)` counts empty frames.
+- **`autoDesign(photos, count)`** walks a fixed layout rhythm and fills each frame with the next photo of the frame's orientation (looking up to six photos ahead), each photo once.
+- **`useAlbums()`** returns `albums` plus `create`, `update`, `patch(id, fn)` (stamps `updated`), `duplicate`, `remove`, `sendForReview` (adds two sample client comments the first time), `approve`, `reopen` and `sendToLab` (stamps `sentAt`). The guards (open comments, empty frames, confirm) live in `AlbumDesigner`.
+- **Photos** come from the album's gallery: `WithAlbumPhotos` renders inside `GalleryProvider` and reads `useGalleryLibrary`, so uploads and removals in the gallery show in the tray. A frame whose photo is no longer in the library shows "Photo removed". The sample album is built from the bundled sample photos (`src/gallery/data/photos.js`).
+
 ## Production shape
 
 | Prototype | Production |
@@ -263,6 +279,7 @@ So `lib/pricing.js`, the store pages, the builder and the cart work unchanged:
 | **Send** only toasts (`EmailComposer` `send`) | Send from the platform (templates, tracking, per-recipient links or tokens) |
 | Gallery settings saved to `localStorage` and enforced in the browser by the client gallery (`src/gallery/lib/visitor.js`) | The gallery API applies access (sign-in, password, approved list, role links, expiry) and permissions server-side; the client gallery reads them to show or hide favorites, comments, downloads and sharing |
 | Website settings in localStorage, enquiry form sends nothing | A site resource per photographer, published to their domain; enquiries posted to the API and delivered to the photographer |
+| Albums in localStorage; sample client comments; Send to lab only sets a status | Album records per photographer referencing gallery photo ids; a client proof link with real comments and approval; lab integration that renders print-ready spreads and places the order |
 | Everyone can open `/dashboard` | Photographer auth; client pages hide every edit affordance |
 
 ## Known gaps
@@ -278,6 +295,10 @@ So `lib/pricing.js`, the store pages, the builder and the cart work unchanged:
 - **Website enquiries aren't delivered.** The `/site` contact form validates and shows a thank-you, nothing more.
 - **Website photos come only from the portfolio.** There's no upload for the hero or About photo, and no focal point.
 - **Website pricing packages don't link to store packages or catalogs.**
+- **Album proofing is simulated.** There's no client proof page: **Send for review** adds two sample client comments, and the photographer marks the album approved. **Send to lab** only changes the status.
+- **Album frames always crop to fill.** There's no crop, zoom or focal point inside a frame, no text, and the cover choice is a label (no cover design). Albums aren't priced or linked to store products.
+- **Album drag and drop is mouse only.** HTML5 drag doesn't fire on touch, so phones and tablets place photos by tapping a frame and then a photo, and can't swap two frames by dragging (empty one and place again).
+- **Deleting a gallery leaves its albums.** Their frames show "Photo removed" and the card says "Deleted gallery".
 - **Per device.** All settings are local to the browser. Opening the gallery on another device shows the defaults.
 - **No drafts.** Every edit is live immediately (see the PRD's open questions).
 - **No touch reorder for photos.** HTML5 drag-and-drop doesn't fire on touch screens, so phones can move photos between collections but can't reorder them (keyboard reorder needs a hardware keyboard). Products, packages and portfolio categories do reorder on touch.

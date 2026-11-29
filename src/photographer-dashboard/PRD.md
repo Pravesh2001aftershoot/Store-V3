@@ -2,13 +2,14 @@
 
 ## Summary
 
-The client-facing side of Store V3 (the gallery, portfolio and print store) is built. Until now every setting was edited on the client page itself: the cover, heading and footer editors open from pencil buttons in the gallery, and the portfolio and store couldn't be edited at all. The Photographer Dashboard (`/dashboard`) moves that work into one place built for the photographer. It's laid out like a working dashboard: a sidebar on the left and four sections.
+The client-facing side of Store V3 (the gallery, portfolio and print store) is built. Until now every setting was edited on the client page itself: the cover, heading and footer editors open from pencil buttons in the gallery, and the portfolio and store couldn't be edited at all. The Photographer Dashboard (`/dashboard`) moves that work into one place built for the photographer. It's laid out like a working dashboard: a sidebar on the left and five sections.
 
 | Section | The photographer can… |
 |---|---|
 | **Galleries** | Create a gallery per client. In each one: add photos, sort them into collections, set the order and the cover, design the cover, grid, collection headings and footer against a live preview, choose who can open it and what visitors can do in it, share the link, and see who visited and what they downloaded, shared, favourited, commented on and bought. Each gallery picks the store catalog its clients buy from. |
 | **Portfolio** | Edit their profile, portrait, intro, which galleries and categories appear, and the contact section. |
 | **Website** | Build a one-page website at `/site` from ready-made sections — Hero, About, Portfolio (a few galleries, then a link to the full portfolio), Pricing, FAQ and Contact — against a live preview, the same way a gallery is designed. Reorder or hide sections and edit their text, photos, packages and questions. |
+| **Album designer** | Design a printed album from a gallery's photos, spread by spread: auto design a first draft, change layouts and backgrounds, drag photos into frames, send it to the client for review, resolve their comments, mark it approved and send it to the lab. Modelled on the album designer in Fundy Designer (fundydesigner.com): design → client review on spreads → resolve comments → send to print. |
 | **Store** | Create catalogs (for example Weddings, Newborns). In each one: show or hide products and packages, put them in order, rename them, set sizes, prices, option add-ons and package discounts, and build their own packages. |
 
 Every change saves as it's made and shows on the client pages straight away. There is no draft or publish step, except in a gallery's Settings step, which has an explicit Save.
@@ -28,6 +29,7 @@ Every change saves as it's made and shows on the client pages straight away. The
 - Actually delivering the Share step's email (**Send** is simulated in the prototype), a client list, order management and fulfilment.
 - Real event tracking. Gallery analytics show sample data (see Gallery: Analytics).
 - Delivering the website's enquiry form (it shows a thank-you but sends nothing), custom domains, more than one page, and free-form page building (the website is made of fixed section types).
+- Album designer: a client-facing proof page (the client's comments are sample notes added on **Send for review**), real lab ordering or print-ready file export, per-photo crop / zoom inside a frame, text on spreads, cover design, and album pricing (albums aren't linked to store products yet).
 - New categories, and products that aren't made from the client's photos (every product takes at least one gallery photo). Photographers can create products and packages, but only in the delivered categories.
 
 ## Users
@@ -38,8 +40,8 @@ Every change saves as it's made and shows on the client pages straight away. The
 
 ### Shell
 
-- R1. A left sidebar with the logo, the four sections — Galleries, Portfolio, Website, Store (Galleries and Store show counts), the five most recent galleries, and the photographer's profile, which opens their portfolio. From 1024px it's 248px wide; from 640px it collapses to a 72px icon rail; on phones it's a drawer opened from a 56px top bar that names the section. Inside a gallery (`/dashboard/galleries/<id>`) the sidebar is hidden from 640px up so the gallery editor gets the full width; the step rail's **Back** button leads back. Phones keep the top bar.
-- R2. Every page has its own URL: `/dashboard/galleries`, `/dashboard/galleries/<id>/<step>`, `/dashboard/portfolio` and `/dashboard/website` (`?part=` names the open part in both), `/dashboard/store` and `/dashboard/store/<catalog>`. The old `/dashboard/gallery/<step>` redirects to the sample gallery.
+- R1. A left sidebar with the logo, the five sections — Galleries, Portfolio, Website, Store, Album designer (Galleries, Store and Album designer show counts), the five most recent galleries, and the photographer's profile, which opens their portfolio. From 1024px it's 248px wide; from 640px it collapses to a 72px icon rail; on phones it's a drawer opened from a 56px top bar that names the section. Inside a gallery (`/dashboard/galleries/<id>`) the sidebar is hidden from 640px up so the gallery editor gets the full width; the step rail's **Back** button leads back. The same goes for an album (`/dashboard/albums/<id>`), whose header ← leads back to the albums. Phones keep the top bar.
+- R2. Every page has its own URL: `/dashboard/galleries`, `/dashboard/galleries/<id>/<step>`, `/dashboard/portfolio` and `/dashboard/website` (`?part=` names the open part in both), `/dashboard/store`, `/dashboard/store/<catalog>`, `/dashboard/albums` and `/dashboard/albums/<album>`. The old `/dashboard/gallery/<step>` redirects to the sample gallery.
 - R3. Each gallery has **View** (its client link), and each catalog has **Preview store** (the print store with that catalog), both in a new tab.
 
 ### Galleries
@@ -154,14 +156,26 @@ Follows the Gallery Settings Revamp PRD (Confluence, GA space, 26 Nov 2026), plu
 - R27a. **New package** creates a package in this catalog (tagged "Yours") with one item, and opens it. Its contents are editable: up to 6 lines, each a product, a size and a quantity (1–50; books are always one), with the line's price. An empty package stays hidden from the store. It can be deleted from its Details tab.
 - R28. Changes apply to the live store of every gallery using the catalog: lists, product pages, the builder, cart prices and package prices.
 
+### Album designer
+
+- R29. **Albums list** (`/dashboard/albums`, titled "Album designer"): album cards, newest first, each showing its first spread, status tag (Draft, In review, Approved, Sent to lab), a "N comments" tag while client comments are open, the title, page size · spread count, and the source gallery. Status filter chips (All, Draft, In review, Approved, Sent to lab) with counts. The card menu has Open designer, Duplicate (a draft copy with no comments) and Delete (confirmed). A sample 12-spread album of the sample gallery is there to start.
+- R30. **New album** (modal): Gallery (with its photo count), Album title (60 characters; empty uses "<gallery> — Album"), Page size (8 × 8, 10 × 10, 12 × 12, 14 × 11 in), Cover (Linen, Leather, Photo wrap), Auto design (on by default) and Spreads to start with (6, 10, 15, 20, 30; default 15). With auto design and photos, the button reads **Design album** and the album opens laid out; otherwise it opens with empty Pair spreads.
+- R31. **Auto design** lays the gallery's photos out in order over the album's spreads using a rhythm of layouts, matching frames to landscape or portrait photos (looking up to six photos ahead). Each photo is used once. From the designer it re-designs every spread after a confirm, and keeps each spread's id so client comments stay put.
+- R32. **Designer** (`/dashboard/albums/<id>`): the current spread large, ‹ › to page, a strip of every spread (with an amber dot for open comments) and **Add spread**. Photos are placed by dragging from the photo tray onto a frame, or by tapping a frame and then a photo (with no frame picked, the photo fills the spread's first empty frame). Dragging one frame onto another swaps them; a frame's ✕ empties it. The tray shows "N of M used", All photos / Unused, and a ✓ (with a count when used more than once) on used photos.
+- R33. **Design panel**: 8 layouts (Feature, Panorama, Pair, Matted pair, Hero + two, Hero + three, Grid of four, Filmstrip; switching keeps the photos that fit, in order), background (White, Stone, Black), spread actions (Add after, Duplicate, Move left, Move right, Delete spread with Undo), and the album's Page size and Cover. An album has 1–40 spreads.
+- R34. **Proofing**: **Send for review** (Draft → In review). The first time, two sample client comments arrive on spreads 2 and 4 so the flow can be tried. The Comments panel lists the current spread's comments with Resolve / Reopen, lets the photographer add a note (280 characters), and links to other spreads with open comments. **Mark approved** needs every client comment resolved.
+- R35. **Send to lab** (Approved → Sent to lab) needs every frame filled, then a confirm. Approved and sent albums are locked: editing shows a toast and a banner explains why. **Reopen for edits** (⋯) takes an In review or Approved album back to Draft; a sent album can only be duplicated.
+- R36. Albums save as they're edited (`store-v3:albums`), and the album title is renamed inline in the designer header.
+
 ## Success criteria (prototype)
 
 - A photographer can take the mock gallery from as delivered to customised (new photos, a new collection, a cover, a footer) without leaving `/dashboard`.
 - A photographer can create a second gallery from their own photos, give it a Weddings catalog with different prices, a product and a package of their own, and its client sees those prices while the first gallery's client doesn't.
 - Every edit shows in the preview in under a second, with no reload.
 - A photographer can turn on a website with their packages, three FAQs and a featured set of galleries, and send a visitor from it to the full portfolio, without leaving `/dashboard`.
+- A photographer can auto design an album from a gallery, swap a few photos and layouts, send it for review, resolve the client's comments, approve it and send it to the lab without leaving `/dashboard`.
 - Every tab is usable at 390px wide.
-- On phones a page's primary action is always within thumb reach: it sits in a bar fixed to the bottom of the screen (New gallery, New catalog, New product / New package, Create Set + Add Images, Send, Save + Dismiss for settings). Two actions stack, primary on top.
+- On phones a page's primary action is always within thumb reach: it sits in a bar fixed to the bottom of the screen (New gallery, New catalog, New product / New package, Create Set + Add Images, Send, Save + Dismiss for settings, New album, and the album's Send for review / Mark approved / Send to lab). Two actions stack, primary on top.
 
 ## Open questions
 
@@ -177,4 +191,7 @@ Follows the Gallery Settings Revamp PRD (Confluence, GA space, 26 Nov 2026), plu
 - **Website: where do enquiries go?** The form validates and thanks the visitor but sends nothing. Production needs delivery to the photographer (email, an inbox in the dashboard, or a CRM), spam protection and a record of enquiries.
 - **Website: one page or several?** Today it's one page with fixed section types. Do photographers need separate pages (a full About, a Pricing page per service), custom sections, their own domain, and should the website replace `/portfolio` as the public home?
 - **Website pricing vs store packages.** Website packages are services (wedding coverage), separate from store packages (prints). Should they link, e.g. a collection that includes an album from the catalog?
+- **Album proofing for real.** Today the client comments are sample notes and the photographer marks the album approved. Production needs a client proof page (a link like the gallery's) where the client pages through spreads, comments on a spread and approves; and maybe revision rounds (v1, v2) with what changed.
+- **Albums and the store.** Should an album be sold as a store product (the Album or book products already price included and extra photos), so the client's approval and payment happen together? And which labs, sizes and covers does the lab integration offer?
+- **Album designer depth.** Not researched in detail (Fundy's manual wasn't readable): crop and zoom within a frame, text and captions, cover design, a free-form layout editor, saved layout templates, and exporting print-ready spreads. Which of these does v1 need?
 - **Should clients still see edit pencils?** The gallery's own pencils remain for now, but are hidden in the dashboard preview. Once there's a photographer login they should only show to the photographer.
