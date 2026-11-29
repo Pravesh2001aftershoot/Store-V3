@@ -197,7 +197,6 @@ function FormBody({ f, set, gallery, galleries, open, onOpenChange }) {
       open={open}
       onOpenChange={onOpenChange}
       title="New album"
-      description="Choose the gallery it’s made from. You can change the size and cover later."
       footer={
         <>
           <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)}>Cancel</Button>

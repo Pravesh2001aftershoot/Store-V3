@@ -55,7 +55,7 @@ Prices and counts always use `tabular-nums`.
 
 | Component | Look | Use |
 |---|---|---|
-| `Modal` (`Modal.jsx`) | Centred `surface-1` card, 520px max, `rounded-2xl`, deep shadow, over `black/40`; on phones a bottom sheet with `rounded-t-3xl`. `20-M` title, `13-R-P` description, ✕, scrolling body, footer actions right above a `border-t` (on phones they stack full width, 48px each, primary on top) | New gallery, Gallery settings, New catalog, Rename |
+| `Modal` (`Modal.jsx`) | Centred `surface-1` card, 520px max, `rounded-2xl`, deep shadow, over `black/40`; on phones a bottom sheet with `rounded-t-3xl`. `20-M` title (no sub-text), ✕, scrolling body, footer actions right above a `border-t` (on phones they stack full width, 48px each, primary on top) | New gallery, Gallery settings, New catalog, Rename |
 | `InlineName` | Text that shows a pencil on hover (always on phones); click swaps it for a field on `surface-2` with a soft ring | Catalog name in its header |
 | `Select` | 36px field, `rounded-lg`, `border-input`, caret icon right. Native select on tablet and desktop; on phones a button that opens a bottom sheet (titled with its `label`) of 48px `16-R` options with a ✓ on the current one | Catalog choice, package lines (product, size) |
 | `PageHeader` | Eyebrow, title, description; actions right. On phones the actions sit under the text and stack full width (48px, primary on top). A page's primary action is passed only when `!phone` and goes in `BottomCTA` instead | Top of Photos, Settings, Analytics, Store |

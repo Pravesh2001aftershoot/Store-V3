@@ -66,7 +66,6 @@ export default function GalleryForm({ open, onOpenChange, gallery }) {
       open={open}
       onOpenChange={onOpenChange}
       title={editing ? 'Gallery settings' : 'New gallery'}
-      description={editing ? 'Details your client sees, and the store they buy prints from.' : 'You can change all of this later.'}
       footer={
         <>
           <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)}>Cancel</Button>

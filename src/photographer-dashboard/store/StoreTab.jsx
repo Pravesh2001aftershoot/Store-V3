@@ -286,7 +286,6 @@ function MarkupDialog({ open, onClose, s }) {
       open={open}
       onOpenChange={(o) => !o && onClose()}
       title="Markup"
-      description={`What you add on top of ${s.lab.name}’s cost for every size and add-on in this catalog.`}
       footer={
         <>
           <Button variant="ghost" size="sm" onClick={onClose}>Cancel</Button>
@@ -339,7 +338,6 @@ function CategoryOrder({ open, onClose, categories, counts, onSave }) {
       open={open}
       onOpenChange={(o) => !o && onClose()}
       title="Reorder categories"
-      description="Drag the handle to change the order clients see categories in the store’s menu and Shop tabs."
       footer={(
         <>
           <Button variant="outline" size="md" onClick={onClose}>Cancel</Button>

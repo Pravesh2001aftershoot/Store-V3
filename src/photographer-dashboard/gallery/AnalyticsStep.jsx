@@ -261,7 +261,6 @@ function PersonSheet({ person, photoById, onClose }) {
       open={!!person}
       onOpenChange={(o) => !o && onClose()}
       title={p?.email ?? ''}
-      description={p && `${p.name}${p.isClient ? ' (client)' : ''} · ${plural(p.visits, 'visit')} · First visit ${shortDate(p.firstVisit)} · Active ${ago(p.lastActive).toLowerCase()}${p.spent ? ` · Spent ${money(p.spent)}` : ''}`}
       footer={p && (
         <>
           <Button variant="outline" size="sm" onClick={copy}><CopySimple size={14} /> Copy email</Button>

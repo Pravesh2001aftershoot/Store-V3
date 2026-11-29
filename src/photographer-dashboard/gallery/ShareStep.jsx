@@ -583,7 +583,6 @@ function SaveTemplate({ open, onClose, onSave, taken }) {
       open={open}
       onOpenChange={(o) => !o && onClose()}
       title="Save as template"
-      description="Saves this subject and message. It’s ready to pick in every gallery’s Share step."
       footer={
         <>
           <Button variant="ghost" size="sm" onClick={onClose}>Cancel</Button>

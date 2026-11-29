@@ -584,7 +584,6 @@ function PersonModal({ open, onOpenChange, title, onAdd }) {
       open={open}
       onOpenChange={onOpenChange}
       title={title}
-      description="They’ll be able to open the gallery with this email."
       footer={(
         <>
           <Button variant="outline" size="md" onClick={() => onOpenChange(false)}>Cancel</Button>
@@ -624,7 +623,6 @@ function SaveSummary({ changes, onCancel, onSave }) {
       open={!!changes}
       onOpenChange={(o) => { if (!o) onCancel() }}
       title="Save changes?"
-      description={breaking.length ? 'Some changes affect people who already have the link.' : 'Here’s what will change.'}
       footer={(
         <>
           <Button variant="outline" size="md" onClick={onCancel}>Keep editing</Button>

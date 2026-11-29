@@ -198,9 +198,6 @@ function NewCatalog({ open, preset, onOpenChange }) {
       open={open}
       onOpenChange={onOpenChange}
       title={duplicate ? 'Duplicate catalog' : 'New catalog'}
-      description={duplicate
-        ? `A copy of ${duplicate.name}: its products, packages, prices and fulfilment (${fulfilmentLabel(duplicate.fulfilment)}).`
-        : 'For a kind of shoot with its own products or prices — weddings, newborns, schools.'}
       footer={
         <>
           <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)}>Cancel</Button>

@@ -9,7 +9,7 @@ import { usePhone } from '../lib/hooks'
  * A focused dialog for short forms (new gallery, gallery settings, new catalog): a centred card,
  * or a sheet from the bottom on phones. `footer` holds the actions.
  */
-export default function Modal({ open, onOpenChange, title, description, children, footer }) {
+export default function Modal({ open, onOpenChange, title, children, footer }) {
   const phone = usePhone()
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -19,7 +19,7 @@ export default function Modal({ open, onOpenChange, title, description, children
             <Dialog.Overlay asChild forceMount>
               <motion.div className="fixed inset-0 z-[70] bg-black/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} />
             </Dialog.Overlay>
-            <Dialog.Content asChild forceMount {...(description ? {} : { 'aria-describedby': undefined })}>
+            <Dialog.Content asChild forceMount aria-describedby={undefined}>
               <motion.div
                 initial={phone ? { y: '100%' } : { opacity: 0, y: 12, scale: 0.98 }}
                 animate={phone ? { y: 0 } : { opacity: 1, y: 0, scale: 1 }}
@@ -34,7 +34,6 @@ export default function Modal({ open, onOpenChange, title, description, children
                 <div className="flex items-start gap-3 px-5 pb-2 pt-5">
                   <div className="min-w-0 flex-1">
                     <Dialog.Title className="text-20-m text-type-0">{title}</Dialog.Title>
-                    {description && <Dialog.Description className="mt-1 text-13-r-p text-type-2">{description}</Dialog.Description>}
                   </div>
                   <Dialog.Close className="-mr-1 -mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full text-type-1 transition hover:bg-surface-2" aria-label="Close">
                     <X size={16} />
