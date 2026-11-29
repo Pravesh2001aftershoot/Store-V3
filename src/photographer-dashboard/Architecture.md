@@ -64,7 +64,7 @@ Settings modules (outside this folder, owned by their module):
 |---|---|---|
 | Gallery registry | `src/data/galleries.js` (`useGalleries`) | `store-v3:galleries` |
 | Photo library | `src/gallery/lib/library.js` | `galleryKey(id, 'library')` (+ IndexedDB `store-v3-media` / `gallery-uploads`) |
-| Grid defaults | `src/gallery/lib/settings.js` (`useGridDefaults`) | `galleryKey(id, 'grid')` |
+| Grid defaults | `src/gallery/lib/settings.js` (`useGridDefaults`): `{ spacing, orientation, size, hover, corners }` | `galleryKey(id, 'grid')` |
 | Cover / cover photo | `src/gallery/templates/cover/config.js`, `photo.js` | `galleryKey(id, 'cover')`, `galleryKey(id, 'cover-photo')` |
 | Collection headings | `src/gallery/templates/set-header/config.js` | `galleryKey(id, 'sections')` |
 | Footer | `src/gallery/templates/footer/config.js` | `galleryKey(id, 'footer')` |

@@ -70,7 +70,7 @@ Every change saves as it's made and shows on the client pages straight away. The
 - R10. Five parts: Gallery info (title, client, date, print store catalog, Delete; saves as you type), then Cover, Grid, Collection headings and Footer. On screens 960px and wider they're in their own icon rail on the right edge (the step rail is on the left); on narrower screens they're chips above the preview.
 - R11. Picking a part opens its editor. On screens 960px and wider the parts are in the right-hand parts rail, the editor docks in a right-hand column beside the preview, and one editor is always open (Cover first, or the part in `?part=`), and the editor column can be hidden from the preview toolbar to see a wider preview; on narrower screens it opens as the gallery's bottom sheet over a full-width preview.
 - R12. Cover, heading and footer editing use the gallery's own editors, with the same tabs, controls, limits and templates.
-- R13. Grid sets the default layout clients start with: arrangement (masonry or justified rows), photo size and spacing. Clients can still change their own view.
+- R13. Grid sets the default layout clients start with: arrangement (masonry or justified rows), photo size and spacing. Clients can still change their own view. It also sets the photos' **corners** (Edgy by default, or Rounded) and whether the **hover effect** (a slight zoom and a dark gradient under the pointer) is on (default on); clients can't change these.
 - R14. The preview is the real client gallery. It scrolls to the part being edited, updates as settings change, and can render at desktop (1280), tablet (820) or phone (390) width, scaled to fit.
 
 ### Gallery: Settings (step 3)

@@ -163,6 +163,13 @@ Product mockups use tiny literal radii such as `rounded-[2px]` to imitate physic
 | `medium` (default) | 2 / 3 / 3 |
 | `large` | 1 / 2 / 2 |
 
+| Corners | Tile |
+|---|---|
+| `edgy` (default) | Square corners |
+| `rounded` | `rounded-lg` (12px) on the tile; the image clips to it |
+
+Hover effect (`hover`, on by default): the tile image zooms to 1.02 and a `black/35 → transparent` bottom gradient fades in. Off, neither happens; the action buttons still fade in.
+
 ### Portfolio grids (`src/portfolio/`)
 
 | Grid | Columns (mobile / tablet / desktop) | Gap |

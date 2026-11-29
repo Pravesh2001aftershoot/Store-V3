@@ -21,7 +21,14 @@ export const SIZE = [
   { id: 'large', label: 'Large', hint: '2 per row' },
 ]
 
-export const DEFAULTS = { spacing: 'thin', orientation: 'vertical', size: 'medium' }
+/** Photo corners: square (the default) or rounded (`rounded-lg`, 12px). */
+export const CORNERS = [
+  { id: 'edgy', label: 'Edgy' },
+  { id: 'rounded', label: 'Rounded' },
+]
+
+// `hover`: whether a photo zooms slightly and darkens at the bottom under the pointer (its action buttons show either way).
+export const DEFAULTS = { spacing: 'thin', orientation: 'vertical', size: 'medium', hover: true, corners: 'edgy' }
 
 /** Items per row/column, by breakpoint. Desktop matches the spec; smaller screens step down. */
 export const COLUMNS = {
@@ -52,6 +59,8 @@ const loadDefaults = (key) => {
     spacing: valid(SPACING, saved.spacing, DEFAULTS.spacing),
     orientation: valid(ORIENTATION, saved.orientation, DEFAULTS.orientation),
     size: valid(SIZE, saved.size, DEFAULTS.size),
+    hover: typeof saved.hover === 'boolean' ? saved.hover : DEFAULTS.hover,
+    corners: valid(CORNERS, saved.corners, DEFAULTS.corners),
   }
 }
 const gridDefaults = forGallery('grid', loadDefaults)
@@ -67,6 +76,7 @@ export function useGridDefaults() {
 /**
  * Grid settings the client sees: the photographer's defaults, overridden by the URL
  * (?spacing=airy&orientation=horizontal&size=large), so a layout can still be shared by link.
+ * `hover` and `corners` are the photographer's look, so they always come from the defaults.
  */
 export function useGridSettings() {
   const [params, setParams] = useSearchParams()
@@ -76,6 +86,8 @@ export function useGridSettings() {
     spacing: valid(SPACING, params.get('spacing'), base.spacing),
     orientation: valid(ORIENTATION, params.get('orientation'), base.orientation),
     size: valid(SIZE, params.get('size'), base.size),
+    hover: base.hover,
+    corners: base.corners,
   }
   const set = useCallback(
     (key, value) =>

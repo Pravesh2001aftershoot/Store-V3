@@ -124,7 +124,7 @@ Hovering a photo shows its check outline and, in All or Removed, its collection 
 
 ### Editors
 - **Cover, Collection headings, Footer** behave exactly as in the client gallery: same tabs, templates, limits and Reset all. See the app-wide [Interaction.md](../../Interaction.md).
-- **Grid:** arrangement cards (Vertical masonry or Horizontal rows), Photo size (Small, Medium, Large) and Spacing (Airy, Thin, None). Reset all goes back to Vertical · Medium · Thin. A note explains that clients can still change their own view.
+- **Grid:** arrangement cards (Vertical masonry or Horizontal rows), Photo size (Small, Medium, Large), Spacing (Airy, Thin, None), **Corners** ("The shape of each photo.": Edgy, Rounded) and a **Hover effect** switch ("Photos zoom in slightly and darken under the pointer."). Each change shows in the preview straight away. Reset all goes back to Vertical · Medium · Thin, Edgy corners, hover effect on. A note explains that clients can still change their own view.
 - In Headings, picking a collection in the Text tab scrolls the preview to that collection.
 
 ### Preview frame

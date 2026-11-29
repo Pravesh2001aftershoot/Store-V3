@@ -376,8 +376,9 @@ Opens from the People button in the nav, or "Change" in the People view. A modal
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
 | Tile image | Finishes loading | Fade in | `opacity 0 → 1`, `700ms`, `ease-out` | Tailwind |
-| Tile image | Hover | Slight zoom | `scale 1 → 1.02`, `700ms`, `ease-out` | Tailwind |
-| Bottom gradient | Hover (hidden on touch screens) | Fades in | `opacity 0 → 1`, `duration-300` | Tailwind |
+| Tile image | Hover (only with the grid's Hover effect on, the default) | Slight zoom | `scale 1 → 1.02`, `700ms`, `ease-out` | Tailwind |
+| Bottom gradient | Hover (only with Hover effect on; hidden on touch screens) | Fades in | `opacity 0 → 1`, `duration-300` | Tailwind |
+| Tile | Grid Corners set to Rounded | 12px corners (`rounded-lg`) on every tile; Edgy (default) is square | n/a | n/a |
 | Action buttons (heart, download, share, buy; heart, download and share only when allowed for the visitor) | Hover or keyboard focus (hidden on touch) | Fade in. With a download limit the download button carries a count of downloads left | `opacity 0 → 1`, `duration-300` | Tailwind |
 | Each action button | Hover | Background `surface-1/90 → surface-1` | Tailwind default | Tailwind |
 | Favourite heart badge (top left) | Tile hover | Hides so it doesn't double up with the action row | Instant `opacity 0` | Tailwind |

@@ -10,12 +10,14 @@ import { cn } from '../../lib/utils'
  * `selecting` switches the tile into multi-select: a tap toggles it (`onSelect(event)`, so the
  * parent can read Shift for range selection) instead of opening the loupe, and the hover actions step aside.
  * On touch screens a long press selects the photo, which is how multi-select starts there.
+ * `hoverEffect` (the grid's Hover effect setting) zooms the photo slightly and darkens its bottom under the
+ * pointer; the action buttons show on hover either way. `rounded` gives the tile 12px corners (`rounded-lg`; square otherwise).
  */
 // Images that have already loaded once. Changing the grid's orientation or size moves every tile to a
 // new column or row, which remounts it; without this each one would blank and fade in again.
 const seen = new Set()
 
-export default function Photo({ photo, favorite, onFavorite, hidden, onHide, onOpen, onBuy, selecting, selected, onSelect, style, className }) {
+export default function Photo({ photo, favorite, onFavorite, hidden, onHide, onOpen, onBuy, selecting, selected, onSelect, hoverEffect = true, rounded = false, style, className }) {
   const [loaded, setLoaded] = useState(() => seen.has(photo.thumb))
   const press = useLongPress(onSelect)
   const dl = useDownloadAction() // null outside the gallery: download straight away
@@ -23,7 +25,7 @@ export default function Photo({ photo, favorite, onFavorite, hidden, onHide, onO
   return (
     <figure
       style={{ aspectRatio: `${photo.w} / ${photo.h}`, ...style }}
-      className={cn('group relative overflow-hidden bg-surface-2', className)}
+      className={cn('group relative overflow-hidden bg-surface-2', rounded && 'rounded-lg', className)}
     >
       <button
         onClick={(e) => { if (!press.consumeClick()) (selecting ? onSelect : onOpen)(e) }}
@@ -41,7 +43,7 @@ export default function Photo({ photo, favorite, onFavorite, hidden, onHide, onO
           onLoad={() => { seen.add(photo.thumb); setLoaded(true) }}
           className={cn(
             'h-full w-full select-none object-cover [-webkit-touch-callout:none] transition-[opacity,transform,border-radius] duration-500 ease-out',
-            !selecting && 'group-hover:scale-[1.02]',
+            !selecting && hoverEffect && 'group-hover:scale-[1.02]',
             selected && 'scale-[0.9] rounded-[4px]',
             loaded ? 'opacity-100' : 'opacity-0'
           )}
@@ -51,7 +53,7 @@ export default function Photo({ photo, favorite, onFavorite, hidden, onHide, onO
       {/* Hover actions. Hidden on touch screens: tapping opens the loupe, which carries the same actions. */}
       {!selecting && (
         <>
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 [@media(hover:none)]:hidden" />
+          {hoverEffect && <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 [@media(hover:none)]:hidden" />}
           {can.hide.on && (
           <button
             onClick={onHide}

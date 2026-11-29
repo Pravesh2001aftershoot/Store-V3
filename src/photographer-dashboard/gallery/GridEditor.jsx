@@ -1,5 +1,5 @@
-import { ORIENTATION, SIZE, SPACING } from '../../gallery/lib/settings'
-import { Section, Segmented } from '../../gallery/templates/cover/controls'
+import { CORNERS, ORIENTATION, SIZE, SPACING } from '../../gallery/lib/settings'
+import { Section, Segmented, Switch } from '../../gallery/templates/cover/controls'
 import EditorPane from '../../gallery/templates/editor/EditorPane'
 import { cn } from '../../lib/utils'
 
@@ -46,6 +46,18 @@ export default function GridEditor({ open, onClose, phone, peek, onPeek, inline,
       </Section>
       <Section title="Spacing" hint="The gap between photos and the page edge.">
         <Segmented options={SPACING} value={grid.spacing} onChange={(v) => setGrid('spacing', v)} />
+      </Section>
+      <Section title="Corners" hint="The shape of each photo.">
+        <Segmented options={CORNERS} value={grid.corners} onChange={(v) => setGrid('corners', v)} />
+      </Section>
+      <Section>
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-13-m text-type-0">Hover effect</p>
+            <p className="text-12-r text-type-3">Photos zoom in slightly and darken under the pointer.</p>
+          </div>
+          <Switch checked={grid.hover} onChange={(on) => setGrid('hover', on)} label="Hover effect" />
+        </div>
       </Section>
       <p className="mt-4 rounded-xl bg-surface-2 px-4 py-3 text-12-r-p text-type-2">
         This is the layout clients start with. They can still change their own view from the gallery’s Layout menu — that only changes it for them.

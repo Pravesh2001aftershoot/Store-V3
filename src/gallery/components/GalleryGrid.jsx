@@ -45,6 +45,8 @@ export default function GalleryGrid({ photos, sections, settings, favorites, onF
       selecting={selecting}
       selected={selected?.has(item.id)}
       onSelect={onSelect ? (e) => onSelect(offset + index, e) : undefined}
+      hoverEffect={settings.hover !== false}
+      rounded={settings.corners === 'rounded'}
     />
   )
 
