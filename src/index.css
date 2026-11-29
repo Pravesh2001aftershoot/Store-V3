@@ -23,6 +23,7 @@
   --ring: #181818;
   --success: #15803d;
   --success-bg: #ecfdf3;
+  --info: #2563eb;
   --destructive: #dc2626;
   --radius: 0.75rem;
 }
@@ -48,6 +49,7 @@
   --color-ring: var(--ring);
   --color-success: var(--success);
   --color-success-bg: var(--success-bg);
+  --color-info: var(--info);
   --color-destructive: var(--destructive);
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);

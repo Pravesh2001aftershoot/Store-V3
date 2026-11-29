@@ -5,7 +5,7 @@ import Shop from './pages/Shop'
 import Product from './pages/Product'
 import Packages from './pages/Packages'
 import PackageDetail from './pages/PackageDetail'
-import StorePreview from './pages/StorePreview'
+import StorePreview, { StoreHomePreview } from './pages/StorePreview'
 import Builder from './pages/Builder'
 import Cart from './pages/Cart'
 import Checkout from './pages/Checkout'
@@ -40,6 +40,8 @@ export default function App() {
         <Route path="cart" element={<Cart />} />
         {/* The dashboard's product / package editor shows this in its live preview, with the unsaved draft. */}
         <Route path="preview/:kind/:id" element={<StorePreview />} />
+        {/* …and the store page editor shows the home page with its unsaved words. */}
+        <Route path="preview/store" element={<StoreHomePreview />} />
       </Route>
       <Route path="build/:kind/:id" element={<Builder />} />
       <Route path="checkout" element={<Checkout />} />

@@ -62,8 +62,8 @@ src/
 ├── lib/useDraft.js       `useDraft(saved)`: unsaved edits over a saved value (`{ draft, setDraft, dirty, reset }`): follows saves from another tab while clean, warns before closing while dirty; `same` (JSON compare). Used by the dashboard's Settings step and `useStoreDraft`
 ├── lib/embed.js          ?embed=1 preview mode, dashboard → preview messages (`usePreviewTarget`), unsaved drafts (`usePreviewData`, `PREVIEW_DATA` / `PREVIEW_READY`), `useStayOnPage`
 ├── data/galleries.js     Gallery registry (incl. status 'draft' | 'published' and publishedAt; publish / unpublish, canShare), GalleryProvider / useGalleryId, galleryKey(), active gallery
-├── data/storeConfig.js   Store catalogs; the active one is applied to the catalog in place (a `blank` catalog offers none of the delivered products or packages, only its own; a catalog with a `fulfilment.lab` offers that lab's products and the digital ones, priced at the lab's cost + `fulfilment.markup`). per-catalog product, package and category order (`categoryOrder`, applied in place to `categories`), and the gallery Buy panel's categories (`quickBuy`, read with `quickBuyMenu()`). `useStoreConfig` (live) and `useStoreDraft` (draft + save / dismiss, for the dashboard's product screens)
-├── data/labs.js          Print labs with a ready-made price sheet (`LABS`: WHCC, N-Photos; each a `rate` of the delivered price as its cost and the product ids it makes), `MARKUP` (0–5, default 1), `labCost`, `marked` (cost × (1 + markup), whole dollars, never below cost), `markupLabel`, `fulfilmentLabel`
+├── data/storeConfig.js   Store catalogs; the active one is applied to the catalog in place (a `blank` catalog offers none of the delivered products or packages, only its own; a catalog with a `fulfilment.lab` offers that lab's products and the digital ones, priced at the lab's cost + `fulfilment.markup`; a self-fulfilled catalog with no lab prices its printed products at the suggested price + `fulfilment.priceMarkup`). per-catalog product, package and category order (`categoryOrder`, applied in place to `categories`), and the gallery Buy panel's categories (`quickBuy`, read with `quickBuyMenu()`). `useStoreConfig` (live) and `useStoreDraft` (draft + save / dismiss, for the dashboard's product screens)
+├── data/labs.js          Print labs with a ready-made price sheet (`LABS`: WHCC, N-Photos; each a `rate` of the delivered price as its cost and the product ids it makes), `MARKUP` (0–5, default 1), `RETAIL_MARKUP` (0–2, default 0: markup on the suggested prices of a self-fulfilled catalog with no lab), `labCost`, `marked` (cost × (1 + markup), whole dollars, never below cost), `retailMarked` (price × (1 + markup), whole dollars), `markupLabel`, `fulfilmentLabel`
 ├── data/albums.js        Albums for the dashboard's Album designer (`store-v3:albums`): sizes, covers, spread LAYOUTS, autoDesign, the status lifecycle (`STATUS` / `MOVES`, changed only through `move`); photos referenced by gallery photo id
 ├── website/              Photographer website (/site), built in the dashboard's Website tab
 │   ├── WebsitePage.jsx   Header, the sections in page order (Hero, About, Portfolio, Pricing, FAQ, Contact), footer; preview targets
@@ -100,6 +100,7 @@ Defined in `src/App.jsx`.
 | `/product/:productId` | `Product` | `Layout` |
 | `/packages`, `/packages/:packageId` | `Packages`, `PackageDetail` | `Layout` |
 | `/preview/product/:id`, `/preview/package/:id` | `StorePreview`: the product / package page with the dashboard editor's unsaved draft (`?embed=1&catalog=<id>`); links stay on the page, the main button does nothing | `Layout` |
+| `/preview/store` | `StoreHomePreview` (in `StorePreview.jsx`): `Home` with the store page editor's unsaved words (`{ item: copy }`, `?embed=1&catalog=<id>`); targets scroll to `preview-<section>` | `Layout` |
 | `/cart` | `Cart` | `Layout` |
 | `/build/:kind/:id` | `Builder` | Full screen, no Layout |
 | `/checkout` | `Checkout` | `CheckoutShell` |
@@ -236,7 +237,7 @@ CSS-only mockups keyed on `product.style`. They render the client's actual photo
   - `tone` sets `--photo-filter` on the scene (`TONE_FILTER`: grayscale, sepia, warm, cool), applied to the photos only, not the frame.
   - `finish` sets `--photo-sheen`, a 118° white gradient at `SHEEN` matte 0 / satin .12 / gloss .38 drawn as an `::after` over the photo; metal keeps its own sheen overlay (gloss by default).
 
-`frame` and `triptych` fall back to a black frame when no option gives a colour. `ProductImage` (same file) shows a custom product's first image when it has one, otherwise the mockup; `ProductCard`, the dashboard's catalog rows and catalog cards use it.
+`frame` and `triptych` fall back to a black frame when no option gives a colour. `ProductImage` (same file) shows a custom product's first image when it has one, otherwise the mockup; `ProductCard`, and the dashboard's catalog product rows and cards use it.
 
 ### Client gallery (`src/gallery/`)
 
@@ -339,7 +340,7 @@ CSS-only mockups keyed on `product.style`. They render the client's actual photo
 
 ## Design system
 
-- **Colour tokens** are defined in `src/index.css` as CSS variables: `surface-0/1/2`, `type-0…3`, `primary`, `border`, `success`, `destructive` and others. They are exposed to Tailwind through `@theme inline`. The app is light theme only.
+- **Colour tokens** are defined in `src/index.css` as CSS variables: `surface-0/1/2`, `type-0…3`, `primary`, `border`, `success`, `info` (#2563eb, the Lab fulfilment dot), `destructive` and others. They are exposed to Tailwind through `@theme inline`. The app is light theme only.
 - **Type tokens** are defined in `src/tokens/typography.js`.
   - Names follow `<size>-<weight>` (R/M/SB), for example `48-SB`, which becomes the class `text-48-sb`.
   - Each class sets size, weight, line height and letter spacing together.

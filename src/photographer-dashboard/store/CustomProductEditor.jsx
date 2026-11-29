@@ -132,7 +132,7 @@ function Highlights({ def, edit }) {
 // ── Images ─────────────────────────────────────────────────────────────────
 
 /** Downscales an upload to a JPEG small enough to keep a few per product in localStorage (~100KB). */
-function readImage(file) {
+export function readImage(file) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file)
     const img = new Image()

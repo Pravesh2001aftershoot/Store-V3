@@ -48,6 +48,7 @@ Colours are defined as CSS variables on `:root` and exposed as Tailwind colours,
 | `input` | `#e4e4e7` | Input and outline-button borders |
 | `ring` | `#181818` | Focus rings |
 | `success` / `success-bg` | `#15803d` / `#ecfdf3` | Savings, "Great quality", confirmations |
+| `info` | `#2563eb` | Lab fulfilment dot on the dashboard's catalog list |
 | `destructive` | `#dc2626` | Remove actions, errors, the favourite heart |
 
 **Known exception.** A few hover shades are hard-coded: `#2c2c2c` is the primary hover colour, and `#ececec` and `#ededed` are surface hovers. These are candidates for new `primary-hover` and `surface-3` tokens.

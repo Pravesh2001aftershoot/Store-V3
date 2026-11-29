@@ -108,7 +108,7 @@ Why: composed covers place the text and logo themselves and sit on a solid backg
 
 | # | Requirement | Status |
 |---|---|---|
-| S1 | Store home has a hero, a category grid, "How it works", bestsellers, a packages teaser and an FAQ | ✅ |
+| S1 | Store home has a hero, a category grid, "How it works" (built, not shown), bestsellers, a packages teaser and an FAQ. Its words come from the gallery's catalog: the photographer can change the hero headline, intro, button labels, its three images (a gallery photo, an upload or a product mockup), badge and price card, each section's eyebrow, heading, visibility and order (the hero stays first), and the FAQ questions (dashboard Store page editor, dashboard PRD R27b); anything left empty uses the delivered words | ✅ |
 | S2 | Store header has the photographer's branding, a promo banner showing the gallery being ordered from and a discount code, navigation, and a cart button with an item count | ✅ |
 | S3 | Shop lists products, filters by category and sorts by price | ✅ |
 | S4 | Packages list and package detail pages show what's included, the bundle price, the compare-at price and the savings | ✅ |

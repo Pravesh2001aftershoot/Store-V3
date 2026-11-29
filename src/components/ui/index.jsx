@@ -84,12 +84,16 @@ export function Reveal({ children, delay = 0, y = 28, className, as = 'div', ...
 export function SplitText({ text, className, delay = 0, as = 'h1' }) {
   const C = motion[as]
   const words = text.split(' ')
+  // Once the words start rising in, words added later (the dashboard's live preview, as someone types)
+  // show straight away instead of waiting for an entrance that already started.
+  const [shown, setShown] = useState(false)
   return (
-    <C className={className} initial="hidden" whileInView="show" viewport={{ once: true }} transition={{ staggerChildren: 0.06, delayChildren: delay }}>
+    <C className={className} initial="hidden" whileInView="show" viewport={{ once: true }} onViewportEnter={() => setShown(true)} transition={{ staggerChildren: 0.06, delayChildren: delay }}>
       {words.map((w, i) => (
         <span key={i} className="inline-block overflow-hidden pb-[0.08em] align-bottom">
           <motion.span
             className="inline-block"
+            {...(shown ? { initial: false, animate: 'show' } : {})}
             variants={{ hidden: { y: '110%' }, show: { y: 0, transition: { duration: 0.9, ease } } }}
           >
             {w}
@@ -125,7 +129,7 @@ export function Accordion({ items, className, defaultOpen = -1 }) {
   return (
     <div className={cn('divide-y divide-border border-y border-border', className)}>
       {items.map((it, i) => (
-        <div key={it.q}>
+        <div key={it.id ?? it.q}>
           <button
             onClick={() => setOpen(open === i ? -1 : i)}
             className="flex w-full items-center justify-between gap-4 py-5 text-left text-16-m text-type-0"

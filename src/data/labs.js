@@ -31,6 +31,15 @@ export const labById = Object.fromEntries(LABS.map((l) => [l.id, l]))
 /** Markup range, as a fraction of the lab's cost (1 = 100%: the client pays twice the lab's cost). */
 export const MARKUP = { min: 0, max: 5, step: 0.05, default: 1 }
 
+/**
+ * Markup range for a self-fulfilled catalog with no lab, as a fraction of the store's suggested prices
+ * (0.2 = 20%: an $80 size sells for $96).
+ */
+export const RETAIL_MARKUP = { min: 0, max: 2, step: 0.05, default: 0 }
+
+/** A suggested price (or add-on delta) at a markup: whole dollars. */
+export const retailMarked = (price, markup) => (price ? Math.round(price * (1 + markup)) : 0)
+
 /** The lab's cost for a delivered price (a size price or an add-on's delta). */
 export const labCost = (lab, retail) => Math.round(retail * lab.rate * 100) / 100
 

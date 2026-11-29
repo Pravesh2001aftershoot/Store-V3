@@ -27,9 +27,10 @@ const TARGETS = { sizes: 'options', options: 'options' }
  * every change, so the page follows each keystroke before anything is saved.
  *
  * Narrower than 960px: one column with an Edit / Preview switch in the header. Phones keep Save in
- * the bottom `SaveBar`; wider screens have it in the header. ⌘S / Ctrl+S saves.
+ * the bottom `SaveBar`; wider screens have it in the header. ⌘S / Ctrl+S saves. `target` (optional)
+ * overrides the part of the page the preview shows, which otherwise follows the tab.
  */
-export default function EditorScreen({ title, subtitle, tabs, tab, onTab, onReset, resetLabel = 'Reset', preview, children }) {
+export default function EditorScreen({ title, subtitle, tabs, tab, onTab, onReset, resetLabel = 'Reset', preview, target: show, children }) {
   const ctx = useContext(ScreenContext)
   const docked = useDocked()
   const phone = usePhone()
@@ -37,7 +38,7 @@ export default function EditorScreen({ title, subtitle, tabs, tab, onTab, onRese
   const [panel, setPanel] = useState(true)
   const [mode, setMode] = useState('edit') // below 960px: 'edit' | 'preview'
   const data = useMemo(() => (preview ? { item: preview } : undefined), [preview])
-  const target = TARGETS[tab] ?? 'top'
+  const target = show ?? TARGETS[tab] ?? 'top'
 
   // ⌘S / Ctrl+S saves the draft.
   const { dirty, onSave } = ctx

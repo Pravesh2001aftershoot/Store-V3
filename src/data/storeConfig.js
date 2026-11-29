@@ -4,7 +4,7 @@ import { useDraft } from '../lib/useDraft'
 import { categories, fileValue, galleryValue, packageById, packages, productById, products } from './catalog'
 import { isChoiceLook, isOptionLook, optionLook } from '../lib/looks'
 import { DEFAULT_CATALOG, getActiveGalleryId, getGallery, subscribeActiveGallery, subscribeGalleries } from './galleries'
-import { MARKUP, labById, labCost, marked } from './labs'
+import { MARKUP, RETAIL_MARKUP, labById, labCost, marked, retailMarked } from './labs'
 
 // Store settings: the photographer's catalogs, made in the dashboard's Store section.
 //
@@ -13,12 +13,14 @@ import { MARKUP, labById, labCost, marked } from './labs'
 // built themselves. Each gallery sells from one catalog (gallery.catalogId).
 //
 //   { catalogs: [{ id, name, created,
-//       fulfilment   — { by: 'self' | 'lab', lab: labId | null, markup }: who prints and ships orders (data/labs.js).
+//       fulfilment   — { by: 'self' | 'lab', lab: labId | null, markup, priceMarkup }: who prints and ships orders (data/labs.js).
 //                      With a `lab`, the catalog offers that lab's products (and the digital ones) instead of
 //                      every delivered product, each size and add-on priced at the lab's cost + `markup` (a
 //                      fraction; 1 = 100%) until the photographer sets a price. `by: 'lab'`: the lab fulfils
 //                      every order, so its products can't take added sizes or options and there are no own
 //                      products. `by: 'self'` with a lab: the lab's sheet is only a starting point.
+//                      `priceMarkup` (self-fulfilled with no lab only; a fraction, 0 = none): every printed
+//                      product's sizes and add-ons start at the store's suggested price + this markup.
 //       blank?       — true for a catalog started from a blank sheet: it offers none of the delivered products
 //                      or packages (they're left out of its lists, not just hidden), only the photographer's own
 //       products     — { [productId]: { hidden, name, tagline, badge, prices: { [optionId]: { [valueId]: number } }, off: { [optionId]: [valueId] },
@@ -43,6 +45,13 @@ import { MARKUP, labById, labCost, marked } from './labs'
 //       quickBuy     — the gallery's Buy panel: [{ category, products: [productId] }], up to LIMITS.quickBuy
 //                      categories in panel order (null = QUICK_BUY_DEFAULT). Only single-photo products
 //                      (`quickBuyEligible`) are listed; products show in the catalog's product order.
+//       copy         — the store home page's words (null = STORE_COPY): { hero: { badge, title, body, primary,
+//                      secondary, showSecondary, priceCard, images: [slot | null] × 3 }, sections: { [categories|bestsellers|packages|faq]:
+//                      { show, eyebrow, title } }, order: [sectionId] | null (below the hero; null = COPY_SECTIONS),
+//                      faq: [{ id, q, a }] | null }. Every key is optional; empty text
+//                      falls back to STORE_COPY (see `resolveCopy`). A hero image slot (null = HERO_IMAGES) is
+//                      { kind: 'photo' | 'product', photo: photoId | null, upload: { src, w, h } | null (a JPEG data
+//                      URL, photo slots only), product: productId | null } (see `heroImage`).
 //   }] }
 //
 // A custom product has the same shape as a catalog product, so the store pages, the builder, the cart
@@ -71,6 +80,141 @@ export const LIMITS = {
   files: 8,
   // Quick buy: categories in the gallery's Buy panel
   quickBuy: 5,
+  // The store home page's words (copy)
+  headline: 60, intro: 200, cta: 24, eyebrow: 24, heading: 60, faq: 8, question: 100, answer: 400,
+}
+
+/**
+ * The store home page's words as delivered. A catalog's `copy` changes any of them; empty text falls
+ * back to these. `{photographer}` in the hero intro shows the photographer's name as a link to their
+ * portfolio, and `{save}` in the packages heading is the biggest package saving in percent.
+ */
+export const STORE_COPY = {
+  hero: {
+    badge: true,
+    title: 'Your favourite moments, made to hold.',
+    body: 'Archival prints, hand-bound albums and wall art — curated by {photographer} and made from the photos in your gallery.',
+    primary: 'Shop the collection',
+    secondary: 'View packages',
+    showSecondary: true,
+    priceCard: true,
+    images: [null, null, null],
+  },
+  sections: {
+    categories: { show: true, eyebrow: 'Shop by category', title: 'Something for every wall, shelf and story.' },
+    bestsellers: { show: true, eyebrow: 'Client favourites', title: 'Most ordered this season' },
+    packages: { show: true, eyebrow: '', title: 'Bundle your favourites and save up to {save}%.' },
+    faq: { show: true, eyebrow: 'FAQ', title: 'Good to know' },
+  },
+  faq: [
+    { id: 'f1', q: 'What happens if I select several photos for one product?', a: 'For single-photo products like framed prints, each photo you select becomes its own item in the same size and finish — so choosing 4 photos gives you 4 framed prints. Albums and books hold all selected photos in one item.' },
+    { id: 'f2', q: 'Can I adjust how my photos are cropped?', a: 'Yes. After choosing photos you can drag, zoom and rotate the orientation of each one. We also flag photos that may print at a lower resolution.' },
+    { id: 'f3', q: 'How do packages work?', a: 'Packages bundle several products at a lower price. You pick the photos for each item in the package, crop them, and the discount is applied automatically in your cart.' },
+    { id: 'f4', q: 'When will my order arrive?', a: 'Most prints ship in 5–7 business days. Albums are hand-bound and take 3–4 weeks. Express shipping is available at checkout.' },
+    { id: 'f5', q: 'Do you print the photos exactly as they appear in the gallery?', a: 'Your photographer colour-corrects every image for print and reviews your crops before sending them to the lab.' },
+  ],
+}
+export const COPY_SECTIONS = ['categories', 'bestsellers', 'packages', 'faq']
+
+/** A section order with every known section once: unknown ids dropped, missing ones added at the end. */
+const readOrder = (list) => {
+  const known = Array.isArray(list) ? [...new Set(list.filter((k) => COPY_SECTIONS.includes(k)))] : []
+  return [...known, ...COPY_SECTIONS.filter((k) => !known.includes(k))]
+}
+
+/**
+ * The hero's three pictures as delivered: a big photo on the left, then two product mockups (the
+ * catalog's 1st and 5th products on sale). `photo` is what a slot shows when switched to a photo.
+ */
+export const HERO_IMAGES = [
+  { label: 'Left', kind: 'photo', photo: 'p1027', pick: 0 },
+  { label: 'Top right', kind: 'product', photo: 'p1011', pick: 0 },
+  { label: 'Bottom right', kind: 'product', photo: 'p64', pick: 4 },
+]
+
+/**
+ * Hero image `i` as the store shows it, from its stored slot (or null) and the products on sale
+ * (`list`). A product that isn't on sale falls back to the default one; with no product at all the
+ * slot shows its photo. Returns `{ kind, photo, upload, product, custom }`: `photo` is a photo id (in a
+ * product slot, null means the product's own sample photo) and `product` the product object.
+ */
+export const heroImage = (i, slot, list) => {
+  const d = HERO_IMAGES[i]
+  const s = slot ?? {}
+  const product = list.find((p) => p.id === s.product) ?? list[d.pick] ?? list[0] ?? null
+  const kind = (s.kind ?? d.kind) === 'product' && product ? 'product' : 'photo'
+  return {
+    kind,
+    photo: kind === 'photo' ? s.photo ?? d.photo : s.photo ?? null,
+    upload: kind === 'photo' ? s.upload ?? null : null,
+    product: kind === 'product' ? product : null,
+    custom: !!slot,
+  }
+}
+
+const readSlot = (v) => {
+  if (!v || typeof v !== 'object') return null
+  const u = v.upload
+  return {
+    kind: v.kind === 'product' ? 'product' : 'photo',
+    photo: typeof v.photo === 'string' ? v.photo : null,
+    upload: u && typeof u.src === 'string' && u.src.startsWith('data:image/') ? { src: u.src, w: num(u.w, 1, 1), h: num(u.h, 1, 1) } : null,
+    product: typeof v.product === 'string' ? v.product : null,
+  }
+}
+
+/** Sanitises a stored `copy`: known keys only, text cut to its limit, booleans kept. Null when there's nothing. */
+const readCopy = (c) => {
+  if (!c || typeof c !== 'object') return null
+  const text = (v, limit) => (typeof v === 'string' ? v.slice(0, limit) : undefined)
+  const bool = (v) => (typeof v === 'boolean' ? v : undefined)
+  const pick = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined))
+  const h = obj(c.hero)
+  const hero = pick({
+    badge: bool(h.badge), title: text(h.title, LIMITS.headline), body: text(h.body, LIMITS.intro),
+    primary: text(h.primary, LIMITS.cta), secondary: text(h.secondary, LIMITS.cta),
+    showSecondary: bool(h.showSecondary), priceCard: bool(h.priceCard),
+    images: Array.isArray(h.images) ? HERO_IMAGES.map((_, i) => readSlot(h.images[i])) : undefined,
+  })
+  const sec = obj(c.sections)
+  const sections = Object.fromEntries(COPY_SECTIONS.map((k) => {
+    const o = obj(sec[k])
+    return [k, pick({ show: bool(o.show), eyebrow: text(o.eyebrow, LIMITS.eyebrow), title: text(o.title, LIMITS.heading) })]
+  }))
+  const faq = Array.isArray(c.faq)
+    ? c.faq.filter((f) => f && typeof f.id === 'string').slice(0, LIMITS.faq).map((f) => ({ id: f.id, q: text(f.q, LIMITS.question) ?? '', a: text(f.a, LIMITS.answer) ?? '' }))
+    : null
+  return { hero, sections, order: Array.isArray(c.order) ? readOrder(c.order) : null, faq }
+}
+
+/**
+ * A catalog's `copy` as the store shows it: every key filled in from STORE_COPY, empty text replaced
+ * by the delivered words, and FAQ entries without a question left out.
+ */
+export const resolveCopy = (copy) => {
+  const words = (v, fallback) => (typeof v === 'string' && v.trim() ? v.trim() : fallback)
+  const h = copy?.hero ?? {}
+  const D = STORE_COPY
+  return {
+    hero: {
+      badge: h.badge ?? D.hero.badge,
+      title: words(h.title, D.hero.title),
+      body: words(h.body, D.hero.body),
+      primary: words(h.primary, D.hero.primary),
+      secondary: words(h.secondary, D.hero.secondary),
+      showSecondary: h.showSecondary ?? D.hero.showSecondary,
+      priceCard: h.priceCard ?? D.hero.priceCard,
+      images: h.images ?? D.hero.images,
+    },
+    sections: Object.fromEntries(COPY_SECTIONS.map((k) => {
+      const o = copy?.sections?.[k] ?? {}
+      const d = D.sections[k]
+      // An eyebrow can be cleared on purpose: only a missing one uses the delivered words.
+      return [k, { show: o.show ?? d.show, eyebrow: typeof o.eyebrow === 'string' ? o.eyebrow.trim() : d.eyebrow, title: words(o.title, d.title) }]
+    })),
+    order: readOrder(copy?.order),
+    faq: (copy?.faq ?? D.faq).filter((f) => f.q.trim()).map((f) => ({ id: f.id, q: f.q.trim(), a: f.a.trim() })),
+  }
 }
 
 /**
@@ -127,8 +271,8 @@ export const original = {
   categories: categories.map(clone),
 }
 
-const SELF = { by: 'self', lab: null, markup: MARKUP.default }
-const blank = (id, name) => ({ id, name, created: Date.now(), fulfilment: SELF, blank: false, products: {}, order: null, categoryOrder: null, packages: {}, packageOrder: null, custom: [], customProducts: [], quickBuy: null })
+const SELF = { by: 'self', lab: null, markup: MARKUP.default, priceMarkup: RETAIL_MARKUP.default }
+const blank = (id, name) => ({ id, name, created: Date.now(), fulfilment: SELF, blank: false, products: {}, order: null, categoryOrder: null, packages: {}, packageOrder: null, custom: [], customProducts: [], quickBuy: null, copy: null })
 
 const num = (v, fallback, min = 0, max = Infinity) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback)
 export const sizeLabel = (w, h) => `${w} × ${h}"`
@@ -202,7 +346,12 @@ const readCustomProduct = (p) => {
 /** Sanitises a stored fulfilment: a known lab (or none), and only a lab can fulfil. Missing = self-fulfilled. */
 const readFulfilment = (f) => {
   const lab = labById[f?.lab] ? f.lab : null
-  return { by: f?.by === 'lab' && lab ? 'lab' : 'self', lab, markup: num(f?.markup, MARKUP.default, MARKUP.min, MARKUP.max) }
+  return {
+    by: f?.by === 'lab' && lab ? 'lab' : 'self',
+    lab,
+    markup: num(f?.markup, MARKUP.default, MARKUP.min, MARKUP.max),
+    priceMarkup: num(f?.priceMarkup, RETAIL_MARKUP.default, RETAIL_MARKUP.min, RETAIL_MARKUP.max),
+  }
 }
 
 const readCatalog = (c) => {
@@ -225,6 +374,7 @@ const readCatalog = (c) => {
       : [],
     customProducts,
     quickBuy: readQuickBuy(c.quickBuy),
+    copy: readCopy(c.copy),
   }
 }
 
@@ -377,7 +527,31 @@ const labSheet = (labId, markup) => {
   return sheet
 }
 const baseSheet = { products: original.products, byId: original.productById }
-const sheetOf = (cat) => (cat.blank ? { products: [], byId: {} } : cat.fulfilment?.lab ? labSheet(cat.fulfilment.lab, cat.fulfilment.markup) : baseSheet)
+/**
+ * A self-fulfilled catalog with no lab: the delivered products, each printed product's sizes and add-ons
+ * at the suggested price + `markup` (each also carries its `suggested` price). Digital products keep
+ * their prices. Cached per markup; no markup is the delivered sheet itself.
+ */
+const retailSheet = (markup) => {
+  if (!markup) return baseSheet
+  const key = `retail:${markup}`
+  if (sheets.has(key)) return sheets.get(key)
+  const list = original.products.map((p) => {
+    if (p.digital) return p
+    const next = clone(p)
+    next.options = next.options.map((o) => ({
+      ...o,
+      values: o.values.map((v) => (o.id === 'size'
+        ? { ...v, suggested: v.price, price: retailMarked(v.price, markup) }
+        : { ...v, suggested: v.delta ?? 0, delta: retailMarked(v.delta ?? 0, markup) })),
+    }))
+    return next
+  })
+  const sheet = { products: list, byId: Object.fromEntries(list.map((p) => [p.id, p])) }
+  sheets.set(key, sheet)
+  return sheet
+}
+const sheetOf = (cat) => (cat.blank ? { products: [], byId: {} } : cat.fulfilment?.lab ? labSheet(cat.fulfilment.lab, cat.fulfilment.markup) : retailSheet(cat.fulfilment?.priceMarkup))
 /** True when a lab prints and ships the catalog's orders. */
 const labFulfilled = (cat) => cat.fulfilment?.by === 'lab' && !!cat.fulfilment.lab
 
@@ -514,6 +688,13 @@ export const quickBuyMenu = () => {
   }).filter(Boolean)
 }
 
+/** The live catalog's home page words (`resolveCopy`), for the store's Home. */
+export function useStoreCopy() {
+  useCatalogVersion()
+  const cat = findCatalog(activeId()) ?? store.get().catalogs[0]
+  return useMemo(() => resolveCopy(cat.copy), [cat.copy])
+}
+
 /** Changes whenever the live catalog does. The store layout keys its pages on it so they re-read the catalog. */
 export const useCatalogVersion = () => useSyncExternalStore((fn) => { versionSubs.add(fn); return () => versionSubs.delete(fn) }, () => version)
 
@@ -529,8 +710,9 @@ export function useCatalogs() {
   /**
    * `from`: 'all' (every product offered), 'none' (everything hidden, to switch on), 'blank' (no delivered
    * products or packages at all, for the photographer to build their own) or a catalog id to copy (its
-   * fulfilment too). `fulfilment` (not for a copy or a blank sheet): `{ by, lab, markup }`, e.g. WHCC
-   * fulfilling every order at 100% markup is `{ by: 'lab', lab: 'whcc', markup: 1 }`.
+   * fulfilment too). `fulfilment` (not for a copy or a blank sheet): `{ by, lab, markup, priceMarkup }`, e.g. WHCC
+   * fulfilling every order at 100% markup is `{ by: 'lab', lab: 'whcc', markup: 1 }`; self-fulfilled at
+   * the suggested prices + 20% is `{ by: 'self', lab: null, priceMarkup: 0.2 }`.
    */
   const create = useCallback((name, from = 'all', fulfilment = SELF) => {
     const c = blank(uid('cat'), name.trim().slice(0, LIMITS.catalog) || 'Untitled catalog')
@@ -541,6 +723,7 @@ export function useCatalogs() {
       custom: src.custom.map((p) => ({ ...clone(p), id: uid('pkg') })),
       blank: src.blank,
       fulfilment: clone(src.fulfilment),
+      copy: src.copy ? clone(src.copy) : null,
     })
     if (src) {
       const ids = Object.fromEntries(src.custom.map((p, k) => [p.id, c.custom[k].id]))
@@ -742,10 +925,19 @@ function useCatalogApi(cfg, setCfg, live) {
   })), [setCfg])
 
   const reset = useCallback(() => setCfg(() => ({ products: {}, order: null, categoryOrder: null, packages: {}, packageOrder: null })), [setCfg])
-  /** The markup on the lab's cost (a fraction). Sizes and add-ons the photographer priced keep their price. */
-  const setMarkup = useCallback((markup) => setCfg((c) => ({ fulfilment: readFulfilment({ ...c.fulfilment, markup }) })), [setCfg])
+  /** The home page's words: `fn(copy)` returns the next stored copy (see `copy` above). */
+  const setCopy = useCallback((fn) => setCfg((c) => ({ copy: fn(c.copy ?? { hero: {}, sections: {}, faq: null }) })), [setCfg])
+  const resetCopy = useCallback(() => setCfg(() => ({ copy: null })), [setCfg])
 
-  const empty = { fulfilment: SELF, blank: false, products: {}, packages: {}, custom: [], customProducts: [], order: null, categoryOrder: null, packageOrder: null, quickBuy: null }
+  /**
+   * The catalog's markup (a fraction): on the lab's cost with a lab sheet, otherwise on the store's
+   * suggested prices. Sizes and add-ons the photographer priced keep their price.
+   */
+  const setMarkup = useCallback((markup) => setCfg((c) => ({
+    fulfilment: readFulfilment(c.fulfilment?.lab ? { ...c.fulfilment, markup } : { ...c.fulfilment, priceMarkup: markup }),
+  })), [setCfg])
+
+  const empty = { fulfilment: SELF, blank: false, products: {}, packages: {}, custom: [], customProducts: [], order: null, categoryOrder: null, packageOrder: null, quickBuy: null, copy: null }
   const c = cfg ?? empty
   const allProducts = useMemo(() => byOrder(productDefs(c).map((p) => (live && productById[p.id]) || resolveDef(c, p)), c.order), [c, live, version]) // eslint-disable-line react-hooks/exhaustive-deps
   const allPackages = useMemo(() => byOrder(packageDefs(c).map((p) => (live && packageById[p.id]) || resolvePackage(p, c.packages[p.id])), c.packageOrder), [c, live, version]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -768,6 +960,9 @@ function useCatalogApi(cfg, setCfg, live) {
     isEdited, isPackageEdited, isCustom,
     quickBuy: c.quickBuy ?? QUICK_BUY_DEFAULT, quickBuyCustom: c.quickBuy != null, setQuickBuy,
     fulfilment, lab: labById[fulfilment.lab] ?? null, labFulfilled: labFulfilled(c), setMarkup,
+    /** The markup in force: on the lab's cost, or (no lab) on the suggested prices. */
+    markup: fulfilment.lab ? fulfilment.markup : fulfilment.priceMarkup ?? 0,
+    copy: c.copy, setCopy, resetCopy,
     edited: c.order != null || c.categoryOrder != null || c.packageOrder != null || Object.keys(c.products).length > 0 || Object.keys(c.packages).length > 0,
   }
 }

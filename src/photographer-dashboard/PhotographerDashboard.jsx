@@ -18,6 +18,7 @@ import PortfolioTab from './portfolio/PortfolioTab'
 import CatalogsPage from './store/CatalogsPage'
 import StoreTab from './store/StoreTab'
 import ItemScreen from './store/ItemScreen'
+import StorePageScreen from './store/StorePageScreen'
 import WebsiteTab from './website/WebsiteTab'
 import AlbumsPage from './albums/AlbumsPage'
 import AlbumDesigner from './albums/AlbumDesigner'
@@ -44,7 +45,7 @@ export default function PhotographerDashboard() {
   const [drawer, setDrawer] = useState(false)
   const { pathname } = useLocation()
   useEffect(() => { setDrawer(false) }, [pathname])
-  const inGallery = !!matchPath('/dashboard/galleries/:galleryId/*', pathname) || !!matchPath('/dashboard/albums/:albumId', pathname) || !!matchPath('/dashboard/store/:catalogId/:kind/:itemId', pathname)
+  const inGallery = !!matchPath('/dashboard/galleries/:galleryId/*', pathname) || !!matchPath('/dashboard/albums/:albumId', pathname) || !!matchPath('/dashboard/store/:catalogId/:kind/:itemId', pathname) || !!matchPath('/dashboard/store/:catalogId/page', pathname)
 
   const nav = (full) => <Sidebar full={full} />
 
@@ -68,6 +69,7 @@ export default function PhotographerDashboard() {
           <Route path="store/:catalogId" element={<StoreTab />} />
           <Route path="store/:catalogId/products/:itemId" element={<ItemScreen kind="products" />} />
           <Route path="store/:catalogId/packages/:itemId" element={<ItemScreen kind="packages" />} />
+          <Route path="store/:catalogId/page" element={<StorePageScreen />} />
           <Route path="albums" element={<AlbumsPage />} />
           <Route path="albums/:albumId" element={<AlbumDesigner />} />
           {/* Before galleries: the one gallery lived at /dashboard/gallery. */}

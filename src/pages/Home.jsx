@@ -10,22 +10,41 @@ import PhotographerLink from '../components/PhotographerLink'
 import ProductCard from '../components/ProductCard'
 import PackageCard from '../components/PackageCard'
 import { packagePrice, packageValue } from '../lib/pricing'
+import { heroImage, useStoreCopy } from '../data/storeConfig'
 
 const ease = [0.22, 1, 0.36, 1]
 
-function Hero() {
+/**
+ * One of the hero's pictures: a photo (from the gallery, or the photographer's upload) or a product
+ * mockup showing the chosen photo. `aspect` is the slot's shape for photos; `variant` dresses the
+ * default framed print.
+ */
+function HeroPicture({ img, aspect, variant }) {
+  if (img.kind === 'product') {
+    return <ProductMockup product={img.product} variant={variant} items={img.photo ? [{ photoId: img.photo }] : undefined} className={aspect === 'aspect-[2/3]' || aspect === 'aspect-square' ? aspect : undefined} />
+  }
+  return <img src={img.upload?.src ?? getPhoto(img.photo).src} alt="" className={`${aspect} w-full object-cover`} />
+}
+
+/** Text with `{photographer}` shown as the photographer's name, linking to their portfolio. */
+const withName = (text) => text.split('{photographer}').flatMap((part, i) => (i ? [<PhotographerLink key={i} className="hover:text-type-0" />, part] : [part]))
+
+function Hero({ copy }) {
   const ref = useRef(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const y1 = useTransform(scrollYProgress, [0, 1], [0, -120])
   const y2 = useTransform(scrollYProgress, [0, 1], [0, -40])
   const y3 = useTransform(scrollYProgress, [0, 1], [0, -200])
   const pics = [getPhoto('p1027'), getPhoto('p1011'), getPhoto('p64')]
+  const imgs = [0, 1, 2].map((i) => heroImage(i, copy.images[i], products))
+  // The delivered top-right mockup is a dressed 16×20 framed print.
+  const dressed = !imgs[1].custom && imgs[1].product?.id === products[0]?.id ? { size: '16x20', frame: 'natural-oak', mat: 'white', glazing: 'acrylic' } : undefined
 
   return (
-    <section ref={ref} className="mx-auto max-w-[1360px] px-4 pb-5 pt-10 md:px-8 md:pb-16 md:pt-16">
+    <section ref={ref} id="preview-hero" className="mx-auto max-w-[1360px] px-4 pb-5 pt-10 md:px-8 md:pb-16 md:pt-16">
       <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_1fr]">
         <div>
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease }}>
+          {copy.badge && <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease }} className="mb-6">
             <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface-1 py-1 pl-1 pr-3 text-12-r text-type-1">
               <span className="flex -space-x-1.5">
                 {pics.map((p) => (
@@ -34,10 +53,10 @@ function Hero() {
               </span>
               {photos.length} photos from {gallery.title}
             </span>
-          </motion.div>
+          </motion.div>}
           <SplitText
-            text="Your favourite moments, made to hold."
-            className="mt-6 max-w-[640px] text-48-sb text-type-0 sm:text-60-sb lg:text-72-sb"
+            text={copy.title}
+            className="max-w-[640px] break-words text-48-sb text-type-0 sm:text-60-sb lg:text-72-sb"
             delay={0.1}
           />
           <motion.p
@@ -46,8 +65,7 @@ function Hero() {
             transition={{ duration: 0.9, ease, delay: 0.5 }}
             className="mt-6 max-w-[460px] text-16-r text-type-2"
           >
-            Archival prints, hand-bound albums and wall art — curated by <PhotographerLink className="hover:text-type-0" /> and made from the photos in your
-            gallery.
+            {withName(copy.body)}
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -56,11 +74,13 @@ function Hero() {
             className="mt-8 flex flex-wrap gap-3"
           >
             <Button as={Link} to="/shop" size="lg" arrow className="w-full sm:w-auto">
-              Shop the collection
+              {copy.primary}
             </Button>
-            <Button as={Link} to="/packages" size="lg" variant="outline" className="w-full sm:w-auto">
-              View packages
-            </Button>
+            {copy.showSecondary && (
+              <Button as={Link} to="/packages" size="lg" variant="outline" className="w-full sm:w-auto">
+                {copy.secondary}
+              </Button>
+            )}
           </motion.div>
         </div>
 
@@ -72,7 +92,7 @@ function Hero() {
             transition={{ duration: 1.2, ease, delay: 0.2 }}
             className="absolute left-0 top-6 w-[54%] overflow-hidden rounded-2xl shadow-[0_30px_60px_-25px_rgba(0,0,0,.35)]"
           >
-            <img src={pics[0].src} alt="" className="aspect-[2/3] w-full object-cover" />
+            <HeroPicture img={imgs[0]} aspect="aspect-[2/3]" />
           </motion.div>
           <motion.div
             style={{ y: y2 }}
@@ -81,7 +101,7 @@ function Hero() {
             transition={{ duration: 1.2, ease, delay: 0.35 }}
             className="absolute right-0 top-0 w-[52%] overflow-hidden rounded-2xl"
           >
-            <ProductMockup product={products[0]} variant={{ size: '16x20', frame: 'natural-oak', mat: 'white', glazing: 'acrylic' }} />
+            <HeroPicture img={imgs[1]} aspect="aspect-[4/5]" variant={dressed} />
           </motion.div>
           <motion.div
             style={{ y: y3 }}
@@ -90,9 +110,9 @@ function Hero() {
             transition={{ duration: 1.2, ease, delay: 0.5 }}
             className="absolute bottom-0 right-[12%] w-[46%] overflow-hidden rounded-2xl border-4 border-surface-0"
           >
-            <ProductMockup product={products[4]} className="aspect-square" />
+            <HeroPicture img={imgs[2]} aspect="aspect-square" />
           </motion.div>
-          <motion.div
+          {copy.priceCard && packages.length > 0 && <motion.div
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, ease, delay: 0.9 }}
@@ -101,7 +121,7 @@ function Hero() {
             <p className="text-11-sb uppercase text-type-3">Packages from</p>
             <p className="text-24-m">${Math.min(...packages.map(packagePrice))}</p>
             <p className="text-12-r text-success">Save up to 22%</p>
-          </motion.div>
+          </motion.div>}
         </div>
       </div>
     </section>
@@ -129,13 +149,13 @@ function Marquee() {
   )
 }
 
-function Categories() {
+function Categories({ copy }) {
   return (
-    <section className="mx-auto max-w-[1360px] px-4 py-5 md:px-8 md:py-20">
+    <section id="preview-categories" className="mx-auto max-w-[1360px] px-4 py-5 md:px-8 md:py-20">
       <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
-          <Eyebrow>Shop by category</Eyebrow>
-          <SplitText as="h2" text="Something for every wall, shelf and story." className="mt-4 max-w-[620px] text-36-sb md:text-48-sb" />
+          {copy.eyebrow && <Eyebrow className="mb-4">{copy.eyebrow}</Eyebrow>}
+          <SplitText as="h2" text={copy.title} className="max-w-[620px] break-words text-36-sb md:text-48-sb" />
         </div>
         <Button as={Link} to="/shop" variant="outline" arrow>
           Shop all
@@ -219,18 +239,18 @@ function useIsDesktop() {
   return match
 }
 
-function Bestsellers() {
+function Bestsellers({ copy }) {
   const ref = useRef(null)
   const isDesktop = useIsDesktop()
   return (
-    <section className="pb-5 md:pb-24">
+    <section id="preview-bestsellers" className="pb-5 md:pb-24">
       <div className="mx-auto max-w-[1360px] px-4 md:px-8">
         <div className="border-t-[0.5px] border-border" />
       </div>
       <div className="mx-auto mb-10 mt-5 flex md:mt-24 max-w-[1360px] items-end justify-between gap-4 px-4 md:px-8">
         <div>
-          <Eyebrow>Client favourites</Eyebrow>
-          <SplitText as="h2" text="Most ordered this season" className="mt-4 text-36-sb md:text-48-sb" />
+          {copy.eyebrow && <Eyebrow className="mb-4">{copy.eyebrow}</Eyebrow>}
+          <SplitText as="h2" text={copy.title} className="break-words text-36-sb md:text-48-sb" />
         </div>
         <p className="hidden text-13-r text-type-3 md:block">Drag to explore →</p>
       </div>
@@ -261,14 +281,15 @@ function Bestsellers() {
   )
 }
 
-function PackagesTeaser() {
+function PackagesTeaser({ copy }) {
   const maxSave = Math.max(...packages.map((p) => Math.round((1 - packagePrice(p) / packageValue(p)) * 100)))
   return (
-    <section className="mx-2 rounded-[28px] bg-type-0 py-4 text-white md:py-20 md:mx-4">
+    <section id="preview-packages" className="mx-2 rounded-[28px] bg-type-0 py-4 text-white md:py-20 md:mx-4">
       <div className="mx-auto max-w-[1360px] px-4 md:px-8">
         <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
-            <SplitText as="h2" text={`Bundle your favourites and save up to ${maxSave}%.`} className="max-w-[640px] text-36-sb md:text-48-sb" />
+            {copy.eyebrow && <Eyebrow className="mb-4 text-white/70">{copy.eyebrow}</Eyebrow>}
+            <SplitText as="h2" text={copy.title.replaceAll('{save}', maxSave)} className="max-w-[640px] break-words text-36-sb md:text-48-sb" />
           </div>
           <Button as={Link} to="/packages" variant="light" arrow>
             All packages
@@ -286,37 +307,39 @@ function PackagesTeaser() {
   )
 }
 
-function Faq() {
+function Faq({ copy, items }) {
   return (
-    <section className="mx-auto grid max-w-[1360px] gap-10 px-4 pt-12 md:px-8 md:pt-24 lg:grid-cols-[1fr_1.4fr]">
+    <section id="preview-faq" className="mx-auto grid max-w-[1360px] gap-10 px-4 pt-12 md:px-8 md:pt-24 lg:grid-cols-[1fr_1.4fr]">
       <div>
-        <Eyebrow>FAQ</Eyebrow>
-        <h2 className="mt-4 text-36-sb md:text-48-sb">Good to know</h2>
+        {copy.eyebrow && <Eyebrow className="mb-4">{copy.eyebrow}</Eyebrow>}
+        <h2 className="break-words text-36-sb md:text-48-sb">{copy.title}</h2>
       </div>
-      <Accordion
-        defaultOpen={0}
-        items={[
-          { q: 'What happens if I select several photos for one product?', a: 'For single-photo products like framed prints, each photo you select becomes its own item in the same size and finish — so choosing 4 photos gives you 4 framed prints. Albums and books hold all selected photos in one item.' },
-          { q: 'Can I adjust how my photos are cropped?', a: 'Yes. After choosing photos you can drag, zoom and rotate the orientation of each one. We also flag photos that may print at a lower resolution.' },
-          { q: 'How do packages work?', a: 'Packages bundle several products at a lower price. You pick the photos for each item in the package, crop them, and the discount is applied automatically in your cart.' },
-          { q: 'When will my order arrive?', a: 'Most prints ship in 5–7 business days. Albums are hand-bound and take 3–4 weeks. Express shipping is available at checkout.' },
-          { q: 'Do you print the photos exactly as they appear in the gallery?', a: 'Your photographer colour-corrects every image for print and reviews your crops before sending them to the lab.' },
-        ]}
-      />
+      <Accordion defaultOpen={0} items={items} />
     </section>
   )
 }
 
-export default function Home() {
+/**
+ * The store's home page. Its words come from the live catalog (`useStoreCopy`); the dashboard's store
+ * page editor passes its unsaved draft as `copy` instead (src/pages/StorePreview.jsx).
+ */
+export default function Home({ copy: draft }) {
+  const live = useStoreCopy()
+  const copy = draft ?? live
+  const { sections: sec } = copy
   return (
     <>
-      <Hero />
+      <Hero copy={copy.hero} />
       {/* <Marquee /> */}
-      <Categories />
       {/* <HowItWorks /> */}
-      <Bestsellers />
-      <PackagesTeaser />
-      <Faq />
+      {/* The sections below the hero, in the catalog's order. */}
+      {copy.order.map((id) => {
+        if (!sec[id].show) return null
+        if (id === 'categories') return <Categories key={id} copy={sec[id]} />
+        if (id === 'bestsellers') return <Bestsellers key={id} copy={sec[id]} />
+        if (id === 'packages') return packages.length > 0 && <PackagesTeaser key={id} copy={sec[id]} />
+        return copy.faq.length > 0 && <Faq key={id} copy={sec[id]} items={copy.faq} />
+      })}
     </>
   )
 }

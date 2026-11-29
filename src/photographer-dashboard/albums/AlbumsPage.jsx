@@ -44,7 +44,6 @@ export default function AlbumsPage() {
     <div className="mx-auto max-w-[1400px] px-4 pb-6 pt-6 sm:pb-24 md:px-8 md:pt-10">
       <PageHeader
         title="Album designer"
-        description="Design heirloom albums from a gallery’s photos, send them to your client for review, then on to the lab."
         actions={!phone && <Button size="md" onClick={() => setForm(true)}><Plus size={16} /> New album</Button>}
       />
 

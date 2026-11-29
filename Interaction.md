@@ -54,6 +54,7 @@ These appear on several screens. The screen sections below refer back here inste
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
 | Each word of a heading | Scrolls into view (once) | Word rises out of a mask (`overflow-hidden` wrapper) | `y 110% → 0`, `0.9s`, `ease`. Stagger `0.06s` per word. `delayChildren` = `delay` prop | framer-motion variants (`hidden` / `show`) |
+| Words added after it's in view (the text changes, e.g. typing in the dashboard's store page editor) | Text change | None: new words appear in place at once | `initial={false}`, `animate="show"` | framer-motion |
 
 ### `AnimatedNumber` (prices): [src/components/ui/index.jsx](src/components/ui/index.jsx)
 
@@ -574,7 +575,7 @@ Applies to `/store`, `/shop`, `/product/:id`, `/packages`, `/packages/:id` and `
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
-| "N photos from…" pill | Page load | Fade up | `opacity 0 → 1`, `y 10 → 0`, `0.8s`, `ease` | framer-motion |
+| "N photos from…" pill (when the catalog's Photo count badge is on) | Page load | Fade up | `opacity 0 → 1`, `y 10 → 0`, `0.8s`, `ease` | framer-motion |
 | Hero headline | In view | [SplitText](#splittext-srccomponentsuiindexjsx), delay `0.1s` | n/a | framer-motion |
 | Hero paragraph | Page load | Fade up | `y 16 → 0`, `0.9s`, `ease`, delay `0.5s` | framer-motion |
 | Hero CTAs | Page load | Fade up | `y 16 → 0`, `0.9s`, `ease`, delay `0.62s` | framer-motion |
@@ -582,7 +583,7 @@ Applies to `/store`, `/shop`, `/product/:id`, `/packages`, `/packages/:id` and `
 | Hero image 1 | Scroll | Parallax up | `y 0 → -120px` across hero `scrollYProgress 0 → 1` | framer-motion `useScroll` + `useTransform` |
 | Hero image 2 (framed-print mockup) | Page load / scroll | Scale in, then parallax | `scale 0.94 → 1`, `1.2s`, delay `0.35s`. Scroll `y 0 → -40px` | framer-motion |
 | Hero image 3 (album mockup) | Page load / scroll | Rise in, then parallax | `y 40 → 0`, `opacity 0 → 1`, `1.2s`, delay `0.5s`. Scroll `y 0 → -200px`. Both drive `y` on the same element | framer-motion |
-| "Packages from" price card | Page load | Pop in | `scale 0.8 → 1`, `opacity 0 → 1`, `0.8s`, `ease`, delay `0.9s` | framer-motion |
+| "Packages from" price card (when the Packages price card is on and a package is on sale) | Page load | Pop in | `scale 0.8 → 1`, `opacity 0 → 1`, `0.8s`, `ease`, delay `0.9s` | framer-motion |
 | Section headings | In view | [SplitText](#splittext-srccomponentsuiindexjsx) | n/a | framer-motion |
 | Category cards | In view | [Reveal](#reveal-srccomponentsuiindexjsx), delay `(i % 2) × 0.1s` | n/a | framer-motion |
 | Category card mockup | Hover | Zoom | `scale 1 → 1.04`, `1100ms`, `cubic-bezier(.22,1,.36,1)` | Tailwind |
@@ -592,6 +593,8 @@ Applies to `/store`, `/shop`, `/product/:id`, `/packages`, `/packages/:id` and `
 | Product cards | Hover | See [ProductCard](#productcard-srccomponentsproductcardjsx) | n/a | Tailwind |
 | Package cards (dark section) | In view / hover | [Reveal](#reveal-srccomponentsuiindexjsx) delay `i × 0.08s`, plus [PackageCard](#packagecard-srccomponentspackagecardjsx) hover | n/a | framer-motion + Tailwind |
 | FAQ | Click | [Accordion](#accordion-srccomponentsuiindexjsx). The first item is open by default | n/a | framer-motion |
+
+The words, the hero's three images (photo or product mockup; the motion above is the same whichever it is), the second hero button, the badge, the price card and each section below the hero (and their order) come from the catalog's store page settings (`useStoreCopy()`); a hidden section, or an FAQ with no questions, isn't rendered. Embedded as the store page editor's preview (`/preview/store`), the page shows the unsaved words and scrolls to the section being edited.
 
 **Built but not rendered** (commented out in `Home()`):
 

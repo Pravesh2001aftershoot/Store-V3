@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Reorder, animate, motion, useDragControls, useMotionValue } from 'framer-motion'
-import { ArrowCounterClockwise, ArrowSquareOut, ArrowsDownUp, CaretLeft, Check, DotsSixVertical, HandHeart, Images, Lightning, Package as PackageIcon, Plus, Rows, SquaresFour, Storefront, Truck, X } from '@phosphor-icons/react'
+import { ArrowCounterClockwise, ArrowSquareOut, ArrowsDownUp, CaretLeft, PencilSimpleLine, Check, DotsSixVertical, HandHeart, Images, Lightning, Package as PackageIcon, Plus, Rows, SquaresFour, Storefront, Truck, X } from '@phosphor-icons/react'
 import { Button } from '../../components/ui'
 import { ProductImage } from '../../components/ProductMockup'
 import { productById } from '../../data/catalog'
 import { cn, money, plural } from '../../lib/utils'
 import { persisted, readJSON } from '../../lib/persisted'
 import { fromPrice, packageItemCount, packagePrice, packageValue } from '../../lib/pricing'
-import { DEFAULT_CATALOG, LIMITS, quickBuyEligible, useCatalogs, useStoreConfig } from '../../data/storeConfig'
+import { LIMITS, quickBuyEligible, useCatalogs, useStoreConfig } from '../../data/storeConfig'
 import { useGalleries } from '../../data/galleries'
 import { notify } from '../../gallery/lib/actions'
 import { Segmented, Switch } from '../../gallery/templates/cover/controls'
@@ -91,13 +91,7 @@ function CatalogEditor({ catalogId }) {
       </Link>
       <PageHeader
         className="mt-3"
-        eyebrow={catalogId === DEFAULT_CATALOG ? 'Main catalog' : 'Catalog'}
         title={<InlineName value={s.catalog.name} onSave={(v) => { rename(catalogId, v); notify('Catalog renamed') }} limit={LIMITS.catalog} label="Catalog name" />}
-        description={
-          usedBy.length
-            ? <>Sold in {usedBy.length === 1 ? <Link to={`/dashboard/galleries/${usedBy[0].id}`} className="text-type-0 underline-offset-2 hover:underline">{usedBy[0].title}</Link> : `${usedBy.length} galleries`}. Changes go live in their print store straight away.</>
-            : 'No gallery uses this catalog yet. Pick it in a gallery’s settings to sell from it.'
-        }
         actions={
           <>
             {s.edited && (
@@ -105,6 +99,9 @@ function CatalogEditor({ catalogId }) {
                 <ArrowCounterClockwise size={14} /> Reset
               </Button>
             )}
+            <Button as={Link} to={`/dashboard/store/${catalogId}/page`} variant="outline" size="sm">
+              <PencilSimpleLine size={14} /> Edit store page
+            </Button>
             <Button as="a" href={`/store?catalog=${catalogId}`} target="_blank" rel="noreferrer" variant="outline" size="sm">
               Preview store <ArrowSquareOut size={14} />
             </Button>
@@ -121,13 +118,15 @@ function CatalogEditor({ catalogId }) {
         </div>
       )}
 
+      {/* One card: who fulfils orders, a hairline, then the summary. */}
+      <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-surface-1">
       <Fulfilment s={s} onEdit={() => setPricing(true)} />
-
-      <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-4 rounded-2xl border border-border bg-surface-1 p-4 md:grid-cols-4 md:p-5">
+      <div className="grid grid-cols-2 gap-x-6 gap-y-4 border-t border-border p-4 md:grid-cols-4 md:p-5">
         <Stat label="Products live" value={`${live.length}/${s.allProducts.length}`} hint={plural(s.categories.length, 'category', 'categories')} />
         <Stat label="Packages live" value={`${s.allPackages.filter((p) => !p.hidden).length}/${s.allPackages.length}`} hint="Bundles at a discount" />
         <Stat label="Prices from" value={prices.length ? money(Math.min(...prices)) : '—'} hint={prices.length ? `up to ${money(Math.max(...prices))} starting` : 'Nothing on sale'} />
         <Stat label="Customised" value={s.allProducts.filter((p) => s.isEdited(p.id)).length + s.allPackages.filter((p) => s.isPackageEdited(p.id)).length} hint="Products and packages" />
+      </div>
       </div>
 
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -240,20 +239,27 @@ function CatalogEditor({ catalogId }) {
 // ── Fulfilment ─────────────────────────────────────────────────────────────
 
 /**
- * Who prints and delivers this catalog's orders, above the stats: a lab (and its turnaround) or the
- * photographer. With a lab's price sheet, Edit markup changes the markup on its costs.
+ * Who prints and delivers this catalog's orders, the top row of the summary card (the stats sit under a hairline): a lab (and its turnaround) or the
+ * photographer. Edit changes the catalog's markup: on the lab's costs with a lab's price sheet, or on the
+ * store's suggested prices when self-fulfilled without one. A blank catalog has only the photographer's
+ * own products, priced by hand, so it has no markup.
  */
 function Fulfilment({ s, onEdit }) {
   const { lab, labFulfilled, fulfilment } = s
-  const pct = markupLabel(fulfilment.markup)
+  const pct = markupLabel(s.markup)
+  const hasMarkup = !!lab || !s.cfg.blank
   const Icon = labFulfilled ? Truck : HandHeart
   const body = labFulfilled
     ? `${lab.name} prints, packs and ships every order straight to your client (${lab.turnaround.toLowerCase()}). Prices are its cost + ${pct} unless you set your own.`
     : lab
       ? `You print and deliver orders. Products and starting prices come from ${lab.name}’s price sheet: its cost + ${pct}.`
-      : 'You print and deliver orders, and set every price.'
+      : s.cfg.blank
+        ? 'You print and deliver orders, and set every price.'
+        : s.markup > 0
+          ? `You print and deliver orders. Prices start at the store’s suggested prices + ${pct}; set your own on any product.`
+          : 'You print and deliver orders. Prices start at the store’s suggested prices; add a markup or set your own on any product.'
   return (
-    <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-border bg-surface-1 p-4 sm:flex-row sm:items-center md:px-5">
+    <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center md:px-5">
       <div className="flex min-w-0 flex-1 items-start gap-3">
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface-2 text-type-1"><Icon size={18} /></span>
         <div className="min-w-0">
@@ -261,7 +267,7 @@ function Fulfilment({ s, onEdit }) {
           <p className="text-12-r-p text-type-2">{body}</p>
         </div>
       </div>
-      {lab && (
+      {hasMarkup && (
         <Button variant="outline" size="sm" className="shrink-0 max-sm:w-full" onClick={onEdit}>
           Markup {pct} · Edit
         </Button>
@@ -270,17 +276,20 @@ function Fulfilment({ s, onEdit }) {
   )
 }
 
-/** Markup on the lab's costs for the whole catalog. Prices the photographer set by hand keep their price. */
+/**
+ * Markup for the whole catalog: on the lab's costs, or (self-fulfilled, no lab) on the store's suggested
+ * prices of its printed products. Prices the photographer set by hand keep their price.
+ */
 function MarkupDialog({ open, onClose, s }) {
-  const [markup, setMarkup] = useState(s.fulfilment.markup)
-  useEffect(() => { if (open) setMarkup(s.fulfilment.markup) }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+  const [markup, setMarkup] = useState(s.markup)
+  useEffect(() => { if (open) setMarkup(s.markup) }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
   const own = Object.values(s.cfg.products).reduce((n, e) => n + Object.values(e.prices ?? {}).reduce((k, o) => k + Object.keys(o).length, 0), 0)
   const save = () => {
     s.setMarkup(markup)
     onClose()
     notify(`Markup set to ${markupLabel(markup)}`)
   }
-  if (!s.lab) return null
+  if (!s.lab && s.cfg.blank) return null
   return (
     <Modal
       open={open}
@@ -289,12 +298,13 @@ function MarkupDialog({ open, onClose, s }) {
       footer={
         <>
           <Button variant="ghost" size="sm" onClick={onClose}>Cancel</Button>
-          <Button size="sm" onClick={save} disabled={markup === s.fulfilment.markup}>Save markup</Button>
+          <Button size="sm" onClick={save} disabled={markup === s.markup}>Save markup</Button>
         </>
       }
     >
       <div className="space-y-3">
         <MarkupField lab={s.lab} markup={markup} onChange={setMarkup} />
+        {!s.lab && <p className="text-12-r text-type-3">Applies to every printed product’s sizes and add-ons. Digital downloads and products you made yourself keep their prices.</p>}
         {own > 0 && <p className="text-12-r text-type-3">{plural(own, 'price')} you set yourself stay as they are. Reset a price in its product to follow the markup again.</p>}
       </div>
     </Modal>
@@ -304,9 +314,11 @@ function MarkupDialog({ open, onClose, s }) {
 // ── Table ──────────────────────────────────────────────────────────────────
 
 // Columns from 768px: handle, item (thumbnail, name, tags), the item's own columns, price, visible.
-// Narrower, a row is the thumbnail, name, one line of detail and the switch.
-const PRODUCT_COLS = { cols: 'md:grid-cols-[28px_minmax(0,1fr)_130px_130px_110px_52px]', labels: ['Product', 'Category', 'Sizes', 'From', 'Live'] }
-const PACKAGE_COLS = { cols: 'md:grid-cols-[28px_minmax(0,1fr)_130px_130px_110px_52px]', labels: ['Package', 'Items', 'Discount', 'Price', 'Live'] }
+// Compact (110 / 76 / 88px) until 1280px so the name keeps room on tablets and small laptops, then 130 / 130 / 110px.
+// Narrower than 768px, a row is the thumbnail, name, one line of detail and the switch.
+const COLS = 'md:grid-cols-[28px_minmax(0,1fr)_110px_76px_88px_52px] xl:grid-cols-[28px_minmax(0,1fr)_130px_130px_110px_52px]'
+const PRODUCT_COLS = { cols: COLS, labels: ['Product', 'Category', 'Sizes', 'From', 'Live'] }
+const PACKAGE_COLS = { cols: COLS, labels: ['Package', 'Items', 'Discount', 'Price', 'Live'] }
 
 /** The list as a table. `onReorder` (or null for a fixed order) turns on each row's drag handle. */
 function Table({ head, ids, onReorder, children }) {

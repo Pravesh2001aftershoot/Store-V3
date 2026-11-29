@@ -289,7 +289,6 @@ export default function PhotosStep({ ws }) {
     <div {...dropZone} className="relative mx-auto max-w-[1800px] px-4 pb-40 pt-6 md:px-6 md:pt-8">
       <PageHeader
         title="Photos"
-        description="Add photos, sort them into collections and choose what your client sees. Everything saves as you go."
         actions={!phone && headerActions}
       />
       <input ref={input} type="file" accept="image/*" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = '' }} />

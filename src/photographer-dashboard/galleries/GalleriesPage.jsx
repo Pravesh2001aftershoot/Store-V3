@@ -41,7 +41,6 @@ export default function GalleriesPage() {
     <div className="mx-auto max-w-[1400px] px-4 pb-6 pt-6 sm:pb-24 md:px-8 md:pt-10">
       <PageHeader
         title="Galleries"
-        description="Each client gets their own gallery, with its own photos, design and print store."
         actions={!phone && <Button size="md" onClick={() => setForm('new')}><Plus size={16} /> New gallery</Button>}
       />
 

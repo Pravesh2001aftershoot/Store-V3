@@ -11,14 +11,12 @@ import { usePhone } from '../lib/hooks'
 
 export const ease = [0.22, 1, 0.36, 1]
 
-/** Page title block: optional eyebrow, title, description and actions on the right. */
-export function PageHeader({ eyebrow, title, description, actions, className }) {
+/** Page title block: the title, and actions on the right. */
+export function PageHeader({ title, actions, className }) {
   return (
     <div className={cn('flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between', className)}>
-      <div className="min-w-0">
-        {eyebrow && <p className="text-12-sb uppercase text-type-3">{eyebrow}</p>}
-        <h1 className="mt-1 truncate text-30-m text-type-0 max-sm:text-24-m">{title}</h1>
-        {description && <p className="mt-1.5 max-w-[620px] text-14-r-p text-type-2">{description}</p>}
+      <div className="min-w-0 flex-1">
+        <h1 className="truncate text-30-m text-type-0 max-sm:text-24-m">{title}</h1>
       </div>
       {/* Phones: actions stack full width (primary on top). A page's primary action belongs in `BottomCTA` instead. */}
       {actions && <div className={cn('flex shrink-0 items-center gap-2 sm:flex-wrap', PHONE_STACK)}>{actions}</div>}

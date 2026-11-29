@@ -26,7 +26,7 @@ const MODE_HINT = {
 export default function ProductEditor({ id, s, onClose }) {
   const [tab, setTab] = useState('details')
   useEffect(() => { setTab('details') }, [id])
-  // As the catalog starts from it: the delivered product, or with a lab, priced at its cost + markup.
+  // As the catalog starts from it: the delivered product (at the suggested price + the catalog's markup), or with a lab, priced at its cost + markup.
   const orig = id && s.productDef(id)
   if (!orig) return null
 
@@ -178,6 +178,7 @@ function ValueList({ opt, priceOf, isOff, onToggle, onPrice, prefix }) {
                   </button>
                 ) : off ? 'Not offered' : v.note ?? 'Offered'}
                 {v.cost > 0 && <span className="tabular-nums"> · Lab {money(v.cost)}</span>}
+                {v.suggested > 0 && <span className="tabular-nums"> · Suggested {money(v.suggested)}</span>}
               </p>
             </div>
             <PriceInput value={now} original={was} onChange={(n) => onPrice(opt, v, n)} label={`${v.label} price`} prefix={prefix} className={cn(off && 'opacity-50')} />

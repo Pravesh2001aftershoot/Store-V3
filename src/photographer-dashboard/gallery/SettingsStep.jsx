@@ -130,7 +130,7 @@ export default function SettingsStep({ ws }) {
 
   return (
     <div className="mx-auto max-w-[760px] px-4 pb-40 pt-6 max-sm:pb-56 md:px-6 md:pt-10">
-      <PageHeader title="Gallery settings" description="Who can open this gallery and what visitors can do in it." />
+      <PageHeader title="Gallery settings" />
 
       {/* Who can open it */}
       <div className="mt-8 rounded-2xl border border-border bg-surface-1 p-4 md:p-5">

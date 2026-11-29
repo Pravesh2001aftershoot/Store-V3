@@ -43,7 +43,7 @@ export default function AnalyticsStep({ ws }) {
   if (!data) {
     return (
       <div className="mx-auto max-w-[1200px] px-4 pb-40 pt-6 md:px-6 md:pt-10">
-        <PageHeader title="Analytics" description="Who opened this gallery and what they did with your photos." />
+        <PageHeader title="Analytics" />
         <div className="mt-8">
           <Empty icon={ChartBar} title="No activity yet" action={<Button as={Link} to={`${ws.base}/photos`} size="sm">Add photos</Button>}>
             Visits, downloads and orders show here once the gallery has photos and your client opens the link.
@@ -70,7 +70,6 @@ export default function AnalyticsStep({ ws }) {
     <div className="mx-auto max-w-[1200px] px-4 pb-40 pt-6 md:px-6 md:pt-10">
       <PageHeader
         title="Analytics"
-        description="Who opened this gallery and what they did with your photos. Showing sample activity: the prototype doesn’t record real visits."
         actions={<Button variant="outline" size="md" onClick={exportCSV}><DownloadSimple size={16} /> Export CSV</Button>}
       />
 
