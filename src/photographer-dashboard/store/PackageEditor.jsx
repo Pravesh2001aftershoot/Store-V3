@@ -5,7 +5,8 @@ import { packagePrice, packageValue, slotValue, variantLabel } from '../../lib/p
 import { productById } from '../../data/catalog'
 import { DISCOUNT, LIMITS, original } from '../../data/storeConfig'
 import { notify } from '../../gallery/lib/actions'
-import EditorPane from '../../gallery/templates/editor/EditorPane'
+import EditorScreen from './EditorScreen'
+import { PackagePreview } from './Preview'
 import { Section, Slider, Switch, TextField } from '../../gallery/templates/cover/controls'
 import { Button } from '../../components/ui'
 import { Select } from '../components/ui'
@@ -20,13 +21,13 @@ const TABS = [
  * with the live price, value and saving). Contents of the catalog's own packages are fixed; packages
  * the photographer built (custom) also edit their contents and can be deleted.
  */
-export default function PackageEditor({ id, s, ...pane }) {
+export default function PackageEditor({ id, s, onClose }) {
   const [tab, setTab] = useState('details')
   useEffect(() => { setTab('details') }, [id])
   const custom = id ? s.cfg.custom.find((p) => p.id === id) : null
   const orig = id && (original.packageById[id] ?? custom)
   const live = orig && s.allPackages.find((p) => p.id === id)
-  if (!orig || !live) return <EditorPane {...pane} open={false} tabs={[]} />
+  if (!orig || !live) return null
 
   const edit = s.cfg.packages[id] ?? {}
   // Custom packages edit their own name and tagline; catalog packages keep the original as a fallback.
@@ -36,12 +37,10 @@ export default function PackageEditor({ id, s, ...pane }) {
   const value = packageValue(live)
 
   return (
-    <EditorPane
-      {...pane}
-      modal={false}
+    <EditorScreen
       title={live.name}
       subtitle={live.slots.length ? `${money(price)} · ${Math.round(live.discount * 100)}% off${live.hidden ? ' · hidden' : ''}` : 'Add something to sell it'}
-      previewLabel="See the list"
+      preview={<PackagePreview pkg={live} />}
       tabs={TABS}
       tab={tab}
       onTab={setTab}
@@ -71,7 +70,7 @@ export default function PackageEditor({ id, s, ...pane }) {
                 className="self-start text-destructive max-sm:h-10 max-sm:w-full"
                 onClick={() => {
                   if (!window.confirm(`Delete “${live.name}”? Clients can no longer order it.`)) return
-                  pane.onClose()
+                  onClose()
                   s.deletePackage(id)
                   notify(`${live.name} deleted`)
                 }}
@@ -104,7 +103,7 @@ export default function PackageEditor({ id, s, ...pane }) {
           <Contents live={live} prices />
         </div>
       )}
-    </EditorPane>
+    </EditorScreen>
   )
 }
 

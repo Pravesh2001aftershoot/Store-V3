@@ -2,7 +2,7 @@
 
 How each part of the dashboard behaves, step by step. On phones, every ⋯ menu, **Move to** and select opens as a bottom sheet (drag down, tap outside, ✕ or Esc to close; picking an option closes it), and action buttons span the full width.
 
-Breakpoints: **phone** under 640px, **rail** 640–1023px, **full sidebar** from 1024px, **docked** editors from 960px (the store docks its editor from 1100px).
+Breakpoints: **phone** under 640px, **rail** 640–1023px, **full sidebar** from 1024px, **docked** editors from 960px.
 
 ## Shell
 
@@ -326,28 +326,40 @@ The photographer's one-page website (`/site`), edited like a gallery's Design st
 - **Preview store** opens the print store using this catalog in a new tab. **Reset** (once edited) asks first and resets catalog products and delivered packages; products and packages you built are kept.
 
 ### Lists
-- The **Products / Packages** switch changes the list and closes the editor. A **New product** or **New package** button sits beside it. On phones it's the bar fixed to the bottom of the screen instead, and hides while an editor sheet is open.
-- **New product** adds a hidden product to the category being shown (Wall Art under All), opens its editor and toasts "Product added — it stays hidden until you switch it on". An empty category shows the same action.
+- The **Products / Packages** switch changes the list (`?view=packages` in the URL, replacing the history entry, so Back from a package returns to Packages). A **New product** or **New package** button sits on the right. On phones it's the bar fixed to the bottom of the screen instead.
+- The **Table / Grid** toggle (two icons beside the switch) changes the layout; the choice is remembered in this browser.
+- **New product** adds a hidden product to the category being shown (Wall Art under All), opens its full-screen editor and toasts "Product added — it stays hidden until you switch it on". An empty category shows the same action.
 - Products you made are tagged **Yours**; their thumbnail is their cover image when they have one.
-- **Category chips** filter products. Reordering only works under **All**, and a hint says so.
-- **Reorder:** drag a row by its ⋮⋮ handle (mouse or touch). The rest of the row stays clickable and scrollable. The new order is the client's shop order.
+- **Reorder** (outline chip after the category chips, past a divider) opens **Reorder categories**: drag a row by its ⋮⋮ handle (mouse or touch); the numbers update as you drag. **Save order** (disabled until the order changes) saves, closes and toasts "Category order saved"; the chips, and the store's menu, footer and Shop tabs for galleries on this catalog, follow straight away. **Cancel**, ✕, Esc or tapping outside drops the change. On phones it's a bottom sheet with Save order over Cancel, full width.
+- **Category chips** filter products. Reordering only works under **All**, and the hint under the chips says so ("Showing one category. Choose All to reorder."; in Grid: "Hold the handle at the top left of a card and drag to reorder — clients see them in this order.").
+- **Reorder (Table):** drag a row by its ⋮⋮ handle (mouse or touch). The rest of the row stays clickable and scrollable. The new order is the client's shop order and saves straight away.
+- **Reorder (Grid):** hovering a card shows a round ⋮⋮ handle at its top left (always shown on touch screens). Press and hold it, then drag: the card lifts (scale 1.03, shadow) and follows the pointer, and the other cards slide out of the way as it passes over them (0.35s). Releasing drops it into the slot and saves the order; **Esc** while dragging puts everything back. Clicking the handle without dragging doesn't open the card.
 - **Visibility switch** on a row: hides or shows the product or package immediately and toasts ("Framed Print hidden from the store").
-- **Click a row** to open its editor. The row gets a dark border. Docked, the editor fills the right column; otherwise it opens as a bottom sheet.
+- **Click a row or card** to open its editor as its own full-screen page (`/dashboard/store/:catalogId/products/:id` or `…/packages/:id`); the sidebar hides, like inside a gallery.
+
+### Product and package screens
+- **Back** ("‹ <catalog name>", top left) returns to the list. With unsaved changes it asks first: "Leave without saving? Your changes to <name> will be lost." Cancel stays.
+- Tabs sit under the header and stick under the top bar while scrolling; switching crossfades the form.
+- Every edit is a draft. The **Save bar** appears with the first change: "Unsaved changes", **Dismiss** (back to the saved values) and **Save** (writes them to the catalog, so they go live, and toasts "<name> saved"). On phones it's the bar fixed to the bottom: Save over Dismiss, full width.
+- The **Store card** on the right (1024px and up) shows the draft: image, name, badge, tagline and price (packages: contents, price with the full price struck through, item count). Hidden items show greyed with "Hidden: clients can’t see it."
+- **Reset product / Reset package** (header) resets the draft; Save to keep it. **Preview store** opens the saved store in a new tab.
+- Closing or reloading the tab with unsaved changes asks first.
+- **Delete product / Delete package** asks, deletes straight away (not a draft) and goes back to the list.
 - **Reset store** (shown once anything has changed) asks first, then resets every product and package.
 
 ### Product editor
 - **Details:** the Show in the store switch, then Name, Tagline and Badge (empty name or tagline means the original; an empty badge means no badge). If the product is hidden but sits in a package, an amber note names the packages.
 - **Sizes / Options:**
-  - Each choice has a price field and an offered switch. Typing updates prices across the store as you type.
+  - Each choice has a price field and an offered switch. Prices update the Store card as you type and go live on Save.
   - A changed price shows "was $65 ↺"; clicking it restores the original. Clearing the field and leaving it also restores the original.
   - Switching off the last offered choice of an option is blocked, with a toast.
-- **Digital Download → Files:** one bordered row per file version: a resolution `Select` (Original resolution or a px long edge; a bottom sheet on phones), a price field, ✕ (disabled on the last file) and a **Watermark** checkbox. Changes apply to the store and galleries as you type. **Add a file** (outline, full width on phones; disabled at 8) adds the next resolution not yet used without a watermark, at the lowest current price (if every one is used, a watermarked 1,200px). Two rows with the same resolution and watermark show "Same as another file" in amber. **Reset product** restores the three default files.
+- **Digital Download → Files:** one bordered row per file version: a resolution `Select` (Original resolution or a px long edge; a bottom sheet on phones), a price field, ✕ (disabled on the last file) and a **Watermark** checkbox. Changes go to the store and galleries on Save. **Add a file** (outline, full width on phones; disabled at 8) adds the next resolution not yet used without a watermark, at the lowest current price (if every one is used, a watermarked 1,200px). Two rows with the same resolution and watermark show "Same as another file" in amber. **Reset product** restores the three default files.
   - **Sell the whole gallery in this file** (checkbox under Watermark): ticking it shows **Whole-gallery price** (suggests 10× the per-photo price if empty) and the **Discount** slider (0–40%, arrow keys step 1%, "None" at 0). The line below updates as you drag: "Clients pay $119 ~~$149~~ · save $30 for every photo, including ones added later". Unticking keeps the price for next time. As the price, discount or per-photo price changes, an amber warning appears under that line when the sale price would take over an order of 3 photos or fewer (`RISKY_PHOTOS`): "Cheaper than one photo ($9): buying any single photo will get the whole gallery for $5 instead." / "Clients buying just 3 photos would get the whole gallery for $25 instead of paying $27." It disappears once the price is above 3 photos' worth; it never blocks.
 - **Whole Gallery Download → Files:** read-only rows of the versions it sells (label, note, "20% off", sale price with the full price struck through). Edit them in Digital Download → Files. Switching Digital Download off in the store stops every gallery on this catalog selling High res.
 - **Reset product** restores the catalog values and toasts.
 
 ### Your own product editor
-- **Details:** the Show in the store switch toasts ("Wooden Photo Block is in the store"). Name, Tagline, Badge, a Category select (a bottom sheet on phones), Description and Highlights save as you type. An empty name shows a red note and the store calls it "Untitled product". **Add a highlight** adds a line, up to 6; ✕ removes one.
+- **Details:** the Show in the store switch toasts ("Wooden Photo Block is in the store"). Name, Tagline, Badge, a Category select (a bottom sheet on phones), Description and Highlights are part of the draft until Save. An empty name shows a red note and the store calls it "Untitled product". **Add a highlight** adds a line, up to 6; ✕ removes one.
 - **Delete product** asks first (mentioning packages when it's in any; an amber note above names them), closes the editor and toasts.
 - **Images:** **Add images** opens the file picker (several at once). Each is resized and added, with a toast ("2 images added"). Picking more than fit adds what fits and says so; going past the storage budget stops with "No room for more images — remove some from your products first". On a tile: ★ makes it the cover (toast), ← → move it, ✕ removes it. **Look** changes the mockup beside it straight away.
 - **Sizes:** changing How photos work shows its own fields (photos per set; or photos included, most photos and price per extra). Count and inch fields take whole numbers and snap into range when you leave them (Enter leaves too). **Add a size** adds one 4" bigger each way at 1.4× the last price, up to 10. The last size's ✕ is disabled.

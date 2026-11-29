@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useMemo, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { persisted, readJSON } from '../lib/persisted'
 import { categories, fileValue, galleryValue, packageById, packages, productById, products } from './catalog'
 import { DEFAULT_CATALOG, getActiveGalleryId, getGallery, subscribeActiveGallery, subscribeGalleries } from './galleries'
@@ -15,6 +15,7 @@ import { DEFAULT_CATALOG, getActiveGalleryId, getGallery, subscribeActiveGallery
 //                                   gallery: { on, price, discount } }], replacing its file versions. The Whole
 //                                   Gallery Download sells the versions whose `gallery.on` is set } }
 //       order        — product ids in shop order (null = catalog order)
+//       categoryOrder — category ids in the order the store lists them (null = catalog order)
 //       packages     — { [packageId]: { hidden, name, tagline, discount, popular } }
 //       packageOrder — package ids in order (null = catalog order)
 //       custom       — packages made in the dashboard: [{ id, name, tagline, discount, hero, slots, custom: true }]
@@ -79,9 +80,10 @@ export const original = {
   packages: packages.map(clone),
   productById: Object.fromEntries(products.map((p) => [p.id, clone(p)])),
   packageById: Object.fromEntries(packages.map((p) => [p.id, clone(p)])),
+  categories: categories.map(clone),
 }
 
-const blank = (id, name) => ({ id, name, created: Date.now(), products: {}, order: null, packages: {}, packageOrder: null, custom: [], customProducts: [] })
+const blank = (id, name) => ({ id, name, created: Date.now(), products: {}, order: null, categoryOrder: null, packages: {}, packageOrder: null, custom: [], customProducts: [] })
 
 const num = (v, fallback, min = 0, max = Infinity) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback)
 export const sizeLabel = (w, h) => `${w} × ${h}"`
@@ -156,6 +158,7 @@ const readCatalog = (c) => {
     created: c.created ?? 0,
     products: obj(c.products),
     order: Array.isArray(c.order) ? c.order : null,
+    categoryOrder: Array.isArray(c.categoryOrder) ? c.categoryOrder.filter((id) => categories.some((x) => x.id === id)) : null,
     packages: obj(c.packages),
     packageOrder: Array.isArray(c.packageOrder) ? c.packageOrder : null,
     custom: Array.isArray(c.custom)
@@ -274,8 +277,13 @@ const resolvePackage = (orig, edit = {}) => {
 /** Every package a catalog can offer: the delivered ones, then its own. */
 const packageDefs = (cat) => [...original.packages, ...cat.custom]
 
+/** A catalog's categories, in its order (the store's own order when it has none). */
+const categoriesOf = (cat) => byOrder(original.categories, cat.categoryOrder)
+
 /** Writes catalog `cat` onto the live catalog objects (in place). */
 function apply(cat, all) {
+  // The store's nav, Shop tabs and Home read `categories` directly, so its order is the catalog's.
+  categories.splice(0, categories.length, ...categoriesOf(cat).map((c) => categories.find((x) => x.id === c.id) ?? c))
   // Other catalogs' own products stay resolvable (a cart or package may hold one) but are never listed.
   all.forEach((c) => c.id !== cat.id && c.customProducts.forEach((p) => { productById[p.id] = { ...resolveCustom(p), hidden: true } }))
   productDefs(cat).forEach((def) => {
@@ -364,7 +372,7 @@ export function useCatalogs() {
   const create = useCallback((name, from = 'all') => {
     const c = blank(uid('cat'), name.trim().slice(0, LIMITS.catalog) || 'Untitled catalog')
     const src = store.get().catalogs.find((x) => x.id === from)
-    if (src) Object.assign(c, clone({ products: src.products, order: src.order, packages: src.packages, packageOrder: src.packageOrder }), {
+    if (src) Object.assign(c, clone({ products: src.products, order: src.order, categoryOrder: src.categoryOrder ?? null, packages: src.packages, packageOrder: src.packageOrder }), {
       // Copies get their own packages (new ids), so editing one catalog never changes another.
       custom: src.custom.map((p) => ({ ...clone(p), id: uid('pkg') })),
     })
@@ -433,6 +441,42 @@ export function useStoreConfig(catalogId = DEFAULT_CATALOG) {
   const setCfg = useCallback((fn) => setState((s) => ({
     catalogs: s.catalogs.map((c) => (c.id === catalogId ? { ...c, ...fn(c) } : c)),
   })), [setState, catalogId])
+  return useCatalogApi(cfg, setCfg, true)
+}
+
+/**
+ * One catalog's product editor, as a draft: the same API as `useStoreConfig`, but edits stay in
+ * memory until `save()` writes them to the catalog (`dismiss()` drops them). `dirty` is true while the
+ * draft differs from what's saved. While nothing is unsaved it follows the saved catalog (another tab).
+ * Deleting a product or package is never a draft: it saves straight away.
+ */
+export function useStoreDraft(catalogId = DEFAULT_CATALOG) {
+  const liveApi = useStoreConfig(catalogId)
+  const [, setState] = store.use()
+  const saved = liveApi.catalog
+  const [draft, setDraft] = useState(saved)
+  const last = useRef(saved)
+  useEffect(() => {
+    setDraft((d) => (same(d, last.current) ? saved : d))
+    last.current = saved
+  }, [saved])
+  const setCfg = useCallback((fn) => setDraft((d) => (d ? { ...d, ...fn(d) } : d)), [])
+  const api = useCatalogApi(draft, setCfg, false)
+  const dirty = useMemo(() => !!draft && !same(draft, saved), [draft, saved])
+  const save = useCallback(() => {
+    setState((s) => ({ catalogs: s.catalogs.map((c) => (c.id === catalogId ? draft : c)) }))
+  }, [setState, catalogId, draft])
+  const dismiss = useCallback(() => setDraft(saved), [saved])
+  return { ...api, dirty, save, dismiss, deleteProduct: liveApi.deleteProduct, deletePackage: liveApi.deletePackage }
+}
+
+const same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b)
+
+/**
+ * The setters and lists shared by `useStoreConfig` (live: writes the saved catalog, reads the applied
+ * live catalog) and `useStoreDraft` (writes a draft, resolves every product from it).
+ */
+function useCatalogApi(cfg, setCfg, live) {
 
   // Catalog products store edits on top of the original; the photographer's own products are edited in place.
   const editProduct = useCallback((id, patch) => setCfg((c) => (c.customProducts.some((p) => p.id === id)
@@ -463,6 +507,8 @@ export function useStoreConfig(catalogId = DEFAULT_CATALOG) {
     return { packages: rest }
   }), [setCfg])
   const setPackageOrder = useCallback((ids) => setCfg(() => ({ packageOrder: ids })), [setCfg])
+  /** Category ids in the order the store lists them (its nav, Shop tabs, Home and the dashboard's chips). */
+  const setCategoryOrder = useCallback((ids) => setCfg(() => ({ categoryOrder: ids })), [setCfg])
 
   // Products the photographer builds.
   const createProduct = useCallback((category = categories[0].id) => {
@@ -529,13 +575,14 @@ export function useStoreConfig(catalogId = DEFAULT_CATALOG) {
     custom: c.custom.map((p) => (p.id === pkgId ? { ...p, slots: p.slots.filter((s) => s.id !== slotId) } : p)),
   })), [setCfg])
 
-  const reset = useCallback(() => setCfg(() => ({ products: {}, order: null, packages: {}, packageOrder: null })), [setCfg])
+  const reset = useCallback(() => setCfg(() => ({ products: {}, order: null, categoryOrder: null, packages: {}, packageOrder: null })), [setCfg])
 
-  const empty = { products: {}, packages: {}, custom: [], customProducts: [], order: null, packageOrder: null }
+  const empty = { products: {}, packages: {}, custom: [], customProducts: [], order: null, categoryOrder: null, packageOrder: null }
   const c = cfg ?? empty
-  const allProducts = useMemo(() => byOrder(productDefs(c).map((p) => productById[p.id] ?? resolveDef(c, p)), c.order), [c, version]) // eslint-disable-line react-hooks/exhaustive-deps
-  const allPackages = useMemo(() => byOrder(packageDefs(c).map((p) => packageById[p.id] ?? resolvePackage(p, c.packages[p.id])), c.packageOrder), [c, version]) // eslint-disable-line react-hooks/exhaustive-deps
+  const allProducts = useMemo(() => byOrder(productDefs(c).map((p) => (live && productById[p.id]) || resolveDef(c, p)), c.order), [c, live, version]) // eslint-disable-line react-hooks/exhaustive-deps
+  const allPackages = useMemo(() => byOrder(packageDefs(c).map((p) => (live && packageById[p.id]) || resolvePackage(p, c.packages[p.id])), c.packageOrder), [c, live, version]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const catList = useMemo(() => categoriesOf(c), [c.categoryOrder]) // eslint-disable-line react-hooks/exhaustive-deps
   const isEdited = (id) => !!c.products[id] && Object.keys(c.products[id]).length > 0
   const isPackageEdited = (id) => !!c.packages[id] && Object.keys(c.packages[id]).length > 0
   const isCustom = (id) => c.custom.some((p) => p.id === id)
@@ -544,13 +591,13 @@ export function useStoreConfig(catalogId = DEFAULT_CATALOG) {
   const productDef = (id) => original.productById[id] ?? c.customProducts.find((p) => p.id === id)
 
   return {
-    cfg: c, catalog: cfg, categories, allProducts, allPackages, productDef,
+    cfg: c, catalog: cfg, categories: catList, allProducts, allPackages, productDef,
     editProduct, setPrice, toggleValue, resetProduct, setOrder,
     createProduct, editOwnProduct, deleteProduct, isOwnProduct,
-    editPackage, resetPackage, setPackageOrder, reset,
+    editPackage, resetPackage, setPackageOrder, setCategoryOrder, reset,
     createPackage, editCustom, deletePackage, addSlot, editSlot, removeSlot,
     isEdited, isPackageEdited, isCustom,
-    edited: c.order != null || c.packageOrder != null || Object.keys(c.products).length > 0 || Object.keys(c.packages).length > 0,
+    edited: c.order != null || c.categoryOrder != null || c.packageOrder != null || Object.keys(c.products).length > 0 || Object.keys(c.packages).length > 0,
   }
 }
 

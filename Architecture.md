@@ -60,7 +60,7 @@ src/
 ├── lib/persisted.js      Shared localStorage value, synced across components and documents (all settings hooks)
 ├── lib/embed.js          ?embed=1 preview mode and dashboard → preview messages
 ├── data/galleries.js     Gallery registry (incl. status 'draft' | 'published' and publishedAt; publish / unpublish, canShare), GalleryProvider / useGalleryId, galleryKey(), active gallery
-├── data/storeConfig.js   Store catalogs; the active one is applied to the catalog in place
+├── data/storeConfig.js   Store catalogs; the active one is applied to the catalog in place. per-catalog product, package and category order (`categoryOrder`, applied in place to `categories`). `useStoreConfig` (live) and `useStoreDraft` (draft + save / dismiss, for the dashboard's product screens)
 ├── data/albums.js        Albums for the dashboard's Album designer (`store-v3:albums`): sizes, covers, spread LAYOUTS, autoDesign, review → approved → sent-to-lab status; photos referenced by gallery photo id
 ├── website/              Photographer website (/site), built in the dashboard's Website tab
 │   ├── WebsitePage.jsx   Header, the sections in page order (Hero, About, Portfolio, Pricing, FAQ, Contact), footer; preview targets
@@ -91,7 +91,7 @@ Defined in `src/App.jsx`.
 | `/portfolio/:slug` | `ProjectPage` | Own layout (`PortfolioHeader` + `Contact` footer) |
 | `/g/:galleryId` | `GalleryPage` for that gallery | Own layout (cover + sticky nav). The client's link; the sample is `/g/lexie-taylor`. Unknown ids show "This gallery isn't available". With access settings saved, the sign-in screen shows first (see Sign-in and permissions). `?role=client|guest|vendor` picks the role on a per-role link |
 | `/site` | `WebsitePage` | Own layout (sticky header + footer). The photographer's one-page website; sections and order come from `store-v3:website` |
-| `/dashboard/*` | `PhotographerDashboard` (galleries, galleries/:id/:step, portfolio, website, store, store/:catalogId, albums, albums/:albumId) | Own layout; see `src/photographer-dashboard/Architecture.md` |
+| `/dashboard/*` | `PhotographerDashboard` (galleries, galleries/:id/:step, portfolio, website, store, store/:catalogId, store/:catalogId/products|packages/:itemId, albums, albums/:albumId) | Own layout; see `src/photographer-dashboard/Architecture.md` |
 | `/store` | `Home` | `Layout` (header, footer, cart drawer) |
 | `/shop`, `/shop/:categoryId` | `Shop` | `Layout` |
 | `/product/:productId` | `Product` | `Layout` |

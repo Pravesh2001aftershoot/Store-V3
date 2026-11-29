@@ -4,7 +4,8 @@ import { cn, money } from '../../lib/utils'
 import { original, DISCOUNT, FILE_EDGES, LIMITS } from '../../data/storeConfig'
 import { gallerySale } from '../../data/catalog'
 import { notify } from '../../gallery/lib/actions'
-import EditorPane from '../../gallery/templates/editor/EditorPane'
+import EditorScreen from './EditorScreen'
+import { ProductPreview } from './Preview'
 import { Section, Slider, Switch, TextField } from '../../gallery/templates/cover/controls'
 import { Button } from '../../components/ui'
 import { Checkbox, PriceInput, Select } from '../components/ui'
@@ -21,11 +22,11 @@ const MODE_HINT = {
  * are offered) and Options (add-on price per choice, which choices are offered). Values the
  * photographer hasn't touched show the catalog's own.
  */
-export default function ProductEditor({ id, s, ...pane }) {
+export default function ProductEditor({ id, s, onClose }) {
   const [tab, setTab] = useState('details')
   useEffect(() => { setTab('details') }, [id])
   const orig = id && original.productById[id]
-  if (!orig) return <EditorPane {...pane} open={false} tabs={[]} />
+  if (!orig) return null
 
   const live = s.allProducts.find((p) => p.id === id)
   const edit = s.cfg.products[id] ?? {}
@@ -47,12 +48,10 @@ export default function ProductEditor({ id, s, ...pane }) {
   }
 
   return (
-    <EditorPane
-      {...pane}
-      modal={false}
+    <EditorScreen
       title={live.name}
       subtitle={live.hidden ? 'Hidden from the store' : s.isEdited(id) ? 'Customised' : 'As in the catalog'}
-      previewLabel="See the list"
+      preview={<ProductPreview product={live} />}
       tabs={tabs}
       tab={tab}
       onTab={setTab}
@@ -105,7 +104,7 @@ export default function ProductEditor({ id, s, ...pane }) {
           <ValueList opt={opt} priceOf={priceOf} isOff={isOff} onToggle={toggle} onPrice={(o, v, n) => s.setPrice(id, o.id, v.id, n)} prefix="+$" />
         </Section>
       ))}
-    </EditorPane>
+    </EditorScreen>
   )
 }
 

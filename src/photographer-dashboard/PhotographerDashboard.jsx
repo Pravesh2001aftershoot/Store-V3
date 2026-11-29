@@ -17,6 +17,7 @@ import GalleryTab from './gallery/GalleryTab'
 import PortfolioTab from './portfolio/PortfolioTab'
 import CatalogsPage from './store/CatalogsPage'
 import StoreTab from './store/StoreTab'
+import ItemScreen from './store/ItemScreen'
 import WebsiteTab from './website/WebsiteTab'
 import AlbumsPage from './albums/AlbumsPage'
 import AlbumDesigner from './albums/AlbumDesigner'
@@ -34,7 +35,8 @@ const RECENT = 5
  *
  * Layout: a sidebar on the left (full from 1024px, an icon rail from 640px); on phones a top bar
  * with a menu that opens the same sidebar as a drawer. Inside a gallery the sidebar is hidden so the
- * editor gets the full width; its breadcrumb leads back to Galleries. The album designer does the same.
+ * editor gets the full width; its breadcrumb leads back to Galleries. The album designer and a
+ * catalog's product / package screens do the same.
  */
 export default function PhotographerDashboard() {
   const phone = usePhone()
@@ -42,7 +44,7 @@ export default function PhotographerDashboard() {
   const [drawer, setDrawer] = useState(false)
   const { pathname } = useLocation()
   useEffect(() => { setDrawer(false) }, [pathname])
-  const inGallery = !!matchPath('/dashboard/galleries/:galleryId/*', pathname) || !!matchPath('/dashboard/albums/:albumId', pathname)
+  const inGallery = !!matchPath('/dashboard/galleries/:galleryId/*', pathname) || !!matchPath('/dashboard/albums/:albumId', pathname) || !!matchPath('/dashboard/store/:catalogId/:kind/:itemId', pathname)
 
   const nav = (full) => <Sidebar full={full} />
 
@@ -64,6 +66,8 @@ export default function PhotographerDashboard() {
           <Route path="website" element={<WebsiteTab />} />
           <Route path="store" element={<CatalogsPage />} />
           <Route path="store/:catalogId" element={<StoreTab />} />
+          <Route path="store/:catalogId/products/:itemId" element={<ItemScreen kind="products" />} />
+          <Route path="store/:catalogId/packages/:itemId" element={<ItemScreen kind="packages" />} />
           <Route path="albums" element={<AlbumsPage />} />
           <Route path="albums/:albumId" element={<AlbumDesigner />} />
           {/* Before galleries: the one gallery lived at /dashboard/gallery. */}

@@ -1,31 +1,38 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, Navigate, useParams } from 'react-router-dom'
-import { Reorder, useDragControls } from 'framer-motion'
-import { ArrowCounterClockwise, ArrowSquareOut, CaretLeft, CaretRight, DotsSixVertical, Images, Package as PackageIcon, Plus, Storefront } from '@phosphor-icons/react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Reorder, animate, motion, useDragControls, useMotionValue } from 'framer-motion'
+import { ArrowCounterClockwise, ArrowSquareOut, ArrowsDownUp, CaretLeft, DotsSixVertical, Images, Package as PackageIcon, Plus, Rows, SquaresFour, Storefront } from '@phosphor-icons/react'
 import { Button } from '../../components/ui'
 import { ProductImage } from '../../components/ProductMockup'
+import { productById } from '../../data/catalog'
 import { cn, money, plural } from '../../lib/utils'
+import { persisted, readJSON } from '../../lib/persisted'
 import { fromPrice, packageItemCount, packagePrice, packageValue } from '../../lib/pricing'
 import { DEFAULT_CATALOG, LIMITS, original, useCatalogs, useStoreConfig } from '../../data/storeConfig'
 import { useGalleries } from '../../data/galleries'
 import { notify } from '../../gallery/lib/actions'
 import { Segmented, Switch } from '../../gallery/templates/cover/controls'
-import { BottomCTA, Chip, Empty, PageHeader, Stat, Tag } from '../components/ui'
-import { useMedia, usePhone, useTopOffset } from '../lib/hooks'
+import { BottomCTA, Chip, Empty, PageHeader, Stat, Tag, ease } from '../components/ui'
+import { usePhone } from '../lib/hooks'
 import { InlineName } from '../components/InlineName'
-import ProductEditor from './ProductEditor'
-import CustomProductEditor from './CustomProductEditor'
-import PackageEditor from './PackageEditor'
+import Modal from '../components/Modal'
 
 const VIEWS = [
   { id: 'products', label: 'Products' },
   { id: 'packages', label: 'Packages' },
 ]
+const LAYOUTS = [
+  { id: 'table', label: 'Table', icon: Rows },
+  { id: 'grid', label: 'Grid', icon: SquaresFour },
+]
+// Per viewer: which layout the catalog list shows. Not part of the catalog.
+const layoutPref = persisted('store-v3:dash-catalog-layout', (k) => (readJSON(k) === 'grid' ? 'grid' : 'table'))
 
 /**
  * One catalog: what the print store sells to the galleries using it, in what order, and at what
- * price. A list of products (or packages) with quick visibility switches and drag-to-reorder;
- * picking one opens its editor — docked on the right on wide screens, a bottom sheet otherwise.
+ * price. Products (or packages) show as a table, where rows drag to reorder, or as a grid of store
+ * cards; both have quick visibility switches. Picking one opens its full-screen editor
+ * (`ItemScreen`, one level inside the catalog).
  */
 export default function StoreTab() {
   const { catalogId } = useParams()
@@ -38,41 +45,40 @@ function CatalogEditor({ catalogId }) {
   const s = useStoreConfig(catalogId)
   const { rename } = useCatalogs()
   const { galleries } = useGalleries()
+  const navigate = useNavigate()
   const usedBy = galleries.filter((g) => g.catalogId === catalogId)
-  const docked = useMedia('(min-width: 1100px)')
   const phone = usePhone()
-  const top = useTopOffset()
-  const [view, setView] = useState('products')
+  const [params, setParams] = useSearchParams()
+  const view = params.get('view') === 'packages' ? 'packages' : 'products'
+  const setView = (v) => setParams(v === 'packages' ? { view: v } : {}, { replace: true })
+  const [layout, setLayout] = layoutPref.use()
   const [cat, setCat] = useState('all')
-  const [openId, setOpenId] = useState(null)
-  const [peek, setPeek] = useState(false)
-  useEffect(() => { setOpenId(null) }, [view])
-  useEffect(() => { setPeek(false) }, [openId])
+  const [ordering, setOrdering] = useState(false) // the Reorder categories dialog
 
   const live = s.allProducts.filter((p) => !p.hidden)
   const prices = live.map(fromPrice)
   const products = cat === 'all' ? s.allProducts : s.allProducts.filter((p) => p.category === cat)
   const catCount = useMemo(() => Object.fromEntries(s.categories.map((c) => [c.id, s.allProducts.filter((p) => p.category === c.id).length])), [s.allProducts, s.categories])
 
-  // Keep the last one mounted while its sheet slides away.
-  const last = useRef(null)
-  if (openId) last.current = openId
-  const pane = { onClose: () => setOpenId(null), inline: docked, phone: !docked, peek, onPeek: setPeek, open: !!openId, id: openId ?? last.current, s }
-  const editor = view === 'packages' ? <PackageEditor {...pane} /> : s.isOwnProduct(pane.id) ? <CustomProductEditor {...pane} /> : <ProductEditor {...pane} />
+  const open = (kind, id) => navigate(`/dashboard/store/${catalogId}/${kind}/${id}`)
   const newProduct = () => {
     // The photographer's own products are printed: a new one in Digital Downloads goes to the first category.
     const p = s.createProduct(cat === 'all' || cat === 'digital' ? s.categories[0].id : cat)
-    setOpenId(p.id)
     notify('Product added — it stays hidden until you switch it on')
+    open('products', p.id)
   }
   const newPackage = () => {
     const pkg = s.createPackage('New package')
-    setOpenId(pkg.id)
     notify('Package added — choose what’s in it')
+    open('packages', pkg.id)
   }
+  const reorderable = view === 'packages' || cat === 'all'
+  const hint = !reorderable ? 'Showing one category. Choose All to reorder.'
+    : layout === 'grid' ? 'Hold the handle at the top left of a card and drag to reorder — clients see them in this order.'
+    : 'Drag the handle to reorder — clients see them in this order.'
 
-  const list = (
-    <div className="mx-auto max-w-[1100px] px-4 pb-40 pt-6 md:px-6 md:pt-8">
+  return (
+    <div className="mx-auto max-w-[1200px] px-4 pb-40 pt-6 md:px-8 md:pt-8">
       <Link to="/dashboard/store" className="-ml-1 inline-flex items-center gap-1 rounded-full px-1 text-13-m text-type-2 transition hover:text-type-0">
         <CaretLeft size={13} /> Catalogs
       </Link>
@@ -88,7 +94,7 @@ function CatalogEditor({ catalogId }) {
         actions={
           <>
             {s.edited && (
-              <Button variant="ghost" size="sm" onClick={() => window.confirm('Reset every product and package in this catalog to the original? Packages you built stay.') && (s.reset(), setOpenId(null), notify('Catalog reset'))}>
+              <Button variant="ghost" size="sm" onClick={() => window.confirm('Reset every product and package in this catalog to the original? Packages you built stay.') && (s.reset(), notify('Catalog reset'))}>
                 <ArrowCounterClockwise size={14} /> Reset
               </Button>
             )}
@@ -116,102 +122,144 @@ function CatalogEditor({ catalogId }) {
       </div>
 
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <div className="w-full sm:w-[260px]">
+        <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1 sm:w-[260px] sm:flex-none">
             <Segmented options={VIEWS} value={view} onChange={setView} />
           </div>
-          {/* Phones: New product / New package is the BottomCTA instead. */}
-          {!phone && (view === 'packages' ? (
-            <Button size="sm" className="shrink-0" onClick={newPackage}>
-              <Plus size={14} /> New package
-            </Button>
-          ) : (
-            <Button size="sm" className="shrink-0" onClick={newProduct}>
-              <Plus size={14} /> New product
-            </Button>
-          ))}
-        </div>
-        {view === 'products' && (
-          <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-            <Chip active={cat === 'all'} count={s.allProducts.length} onClick={() => setCat('all')}>All</Chip>
-            {s.categories.map((c) => (
-              <Chip key={c.id} active={cat === c.id} count={catCount[c.id]} onClick={() => setCat(c.id)}>{c.name}</Chip>
-            ))}
+          <div className="w-[88px] shrink-0">
+            <Segmented options={LAYOUTS} value={layout} onChange={setLayout} />
           </div>
-        )}
+        </div>
+        {/* Phones: New product / New package is the BottomCTA instead. */}
+        {!phone && (view === 'packages' ? (
+          <Button size="sm" className="shrink-0" onClick={newPackage}>
+            <Plus size={14} /> New package
+          </Button>
+        ) : (
+          <Button size="sm" className="shrink-0" onClick={newProduct}>
+            <Plus size={14} /> New product
+          </Button>
+        ))}
       </div>
-      <p className="mt-3 text-12-r text-type-3">
-        {view === 'packages' || cat === 'all' ? 'Drag the handle to reorder — clients see them in this order.' : 'Showing one category. Choose All to reorder.'}
-      </p>
+      {view === 'products' && (
+        <div className="no-scrollbar -mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+          <Chip active={cat === 'all'} count={s.allProducts.length} onClick={() => setCat('all')}>All</Chip>
+          {s.categories.map((c) => (
+            <Chip key={c.id} active={cat === c.id} count={catCount[c.id]} onClick={() => setCat(c.id)}>{c.name}</Chip>
+          ))}
+          <span aria-hidden className="mx-0.5 h-9 w-px shrink-0 self-center bg-border" />
+          <Chip onClick={() => setOrdering(true)} title="Change the order categories show in the store" className="bg-transparent ring-1 ring-inset ring-border">
+            <ArrowsDownUp size={14} /> Reorder
+          </Chip>
+        </div>
+      )}
+      <p className="mt-3 text-12-r text-type-3">{hint}</p>
 
       {view === 'products' ? (
         products.length === 0 ? (
           <Empty icon={Storefront} title="No products in this category" action={<Button size="sm" onClick={newProduct}><Plus size={14} /> New product</Button>}>
             Make your own product to sell here.
           </Empty>
-        ) : cat === 'all' ? (
-          <Reorder.Group axis="y" values={products.map((p) => p.id)} onReorder={s.setOrder} className="mt-3 space-y-2">
-            {products.map((p) => (
-              <Sortable key={p.id} id={p.id}>
-                {(handle) => <ProductRow p={p} s={s} active={openId === p.id} onOpen={() => setOpenId(p.id)} handle={handle} />}
-              </Sortable>
-            ))}
-          </Reorder.Group>
+        ) : layout === 'grid' ? (
+          <Grid ids={products.map((p) => p.id)} onReorder={reorderable ? s.setOrder : null}>
+            {(id, handle) => <ProductCard p={s.allProducts.find((p) => p.id === id)} s={s} onOpen={() => open('products', id)} handle={handle} />}
+          </Grid>
         ) : (
-          <div className="mt-3 space-y-2">
-            {products.map((p) => <ProductRow key={p.id} p={p} s={s} active={openId === p.id} onOpen={() => setOpenId(p.id)} />)}
-          </div>
+          <Table head={PRODUCT_COLS} ids={products.map((p) => p.id)} onReorder={reorderable ? s.setOrder : null}>
+            {(id, handle) => <ProductRow p={s.allProducts.find((p) => p.id === id)} s={s} onOpen={() => open('products', id)} handle={handle} />}
+          </Table>
         )
       ) : (
         s.allPackages.length === 0 ? (
-          <Empty icon={PackageIcon} title="No packages yet" action={<Button size="sm" onClick={() => setOpenId(s.createPackage('New package').id)}><Plus size={14} /> New package</Button>}>
+          <Empty icon={PackageIcon} title="No packages yet" action={<Button size="sm" onClick={newPackage}><Plus size={14} /> New package</Button>}>
             Bundle a few products at a discount.
           </Empty>
-        ) : (<Reorder.Group axis="y" values={s.allPackages.map((p) => p.id)} onReorder={s.setPackageOrder} className="mt-3 space-y-2">
-          {s.allPackages.map((p) => (
-            <Sortable key={p.id} id={p.id}>
-              {(handle) => <PackageRow p={p} s={s} active={openId === p.id} onOpen={() => setOpenId(p.id)} handle={handle} />}
-            </Sortable>
-          ))}
-        </Reorder.Group>
+        ) : layout === 'grid' ? (
+          <Grid ids={s.allPackages.map((p) => p.id)} onReorder={s.setPackageOrder}>
+            {(id, handle) => <PackageCard p={s.allPackages.find((p) => p.id === id)} s={s} onOpen={() => open('packages', id)} handle={handle} />}
+          </Grid>
+        ) : (
+          <Table head={PACKAGE_COLS} ids={s.allPackages.map((p) => p.id)} onReorder={s.setPackageOrder}>
+            {(id, handle) => <PackageRow p={s.allPackages.find((p) => p.id === id)} s={s} onOpen={() => open('packages', id)} handle={handle} />}
+          </Table>
         )
       )}
-      {!openId && (
-        <BottomCTA>
-          <Button size="lg" onClick={view === 'packages' ? newPackage : newProduct}>
-            <Plus size={18} /> {view === 'packages' ? 'New package' : 'New product'}
-          </Button>
-        </BottomCTA>
-      )}
+      <CategoryOrder
+        open={ordering}
+        onClose={() => setOrdering(false)}
+        categories={s.categories}
+        counts={catCount}
+        onSave={(ids) => { s.setCategoryOrder(ids); setOrdering(false); notify('Category order saved') }}
+      />
+      <BottomCTA>
+        <Button size="lg" onClick={view === 'packages' ? newPackage : newProduct}>
+          <Plus size={18} /> {view === 'packages' ? 'New package' : 'New product'}
+        </Button>
+      </BottomCTA>
     </div>
   )
+}
 
-  if (docked) {
-    return (
-      <div className="flex" style={{ height: `calc(100svh - ${top}px)` }}>
-        <div className="min-w-0 flex-1 overflow-y-auto">{list}</div>
-        <aside className="flex w-[420px] shrink-0 flex-col border-l border-border bg-surface-1">
-          {openId ? editor : (
-            <div className="grid flex-1 place-items-center p-8 text-center">
-              <div>
-                <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-surface-2 text-type-1">
-                  {view === 'products' ? <Storefront size={22} /> : <PackageIcon size={22} />}
-                </span>
-                <p className="mt-4 text-16-m text-type-0">Pick a {view === 'products' ? 'product' : 'package'}</p>
-                <p className="mt-1 text-14-r-p text-type-2">Edit its name, {view === 'products' ? 'sizes, prices and options' : 'discount and contents'} here{view === 'products' ? ', or make your own with New product' : ''}.</p>
-              </div>
-            </div>
-          )}
-        </aside>
-      </div>
-    )
-  }
+// ── Table ──────────────────────────────────────────────────────────────────
 
+// Columns from 768px: handle, item (thumbnail, name, tags), the item's own columns, price, visible.
+// Narrower, a row is the thumbnail, name, one line of detail and the switch.
+const PRODUCT_COLS = { cols: 'md:grid-cols-[28px_minmax(0,1fr)_130px_130px_110px_52px]', labels: ['Product', 'Category', 'Sizes', 'From', 'Live'] }
+const PACKAGE_COLS = { cols: 'md:grid-cols-[28px_minmax(0,1fr)_130px_130px_110px_52px]', labels: ['Package', 'Items', 'Discount', 'Price', 'Live'] }
+
+/** The list as a table. `onReorder` (or null for a fixed order) turns on each row's drag handle. */
+function Table({ head, ids, onReorder, children }) {
+  const rows = ids.map((id) => (onReorder
+    ? <Sortable key={id} id={id}>{(handle) => children(id, handle)}</Sortable>
+    : <div key={id} className="border-b border-border last:border-b-0">{children(id, <span className="hidden w-7 md:block" />)}</div>))
   return (
-    <div>
-      {list}
-      {editor}
+    <div role="table" className="mt-3 overflow-hidden rounded-2xl border border-border bg-surface-1">
+      <div role="row" className={cn('hidden h-10 items-center gap-3 border-b border-border bg-surface-2/60 px-3 text-11-sb uppercase text-type-3 md:grid', head.cols)}>
+        <span />
+        {head.labels.map((l, i) => <span key={l} role="columnheader" className={cn(i === 3 && 'text-right', i === 4 && 'text-center')}>{l}</span>)}
+      </div>
+      {onReorder ? <Reorder.Group axis="y" values={ids} onReorder={onReorder} role="rowgroup">{rows}</Reorder.Group> : <div role="rowgroup">{rows}</div>}
     </div>
+  )
+}
+
+/**
+ * Reorder categories: the catalog's categories as a list to drag by the handle. The order is what the
+ * store's menu, Shop tabs and Home use for galleries on this catalog, and the chips here. Saved on Save.
+ */
+function CategoryOrder({ open, onClose, categories, counts, onSave }) {
+  const [ids, setIds] = useState(() => categories.map((c) => c.id))
+  useEffect(() => { if (open) setIds(categories.map((c) => c.id)) }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+  const byId = Object.fromEntries(categories.map((c) => [c.id, c]))
+  const changed = ids.join() !== categories.map((c) => c.id).join()
+  return (
+    <Modal
+      open={open}
+      onOpenChange={(o) => !o && onClose()}
+      title="Reorder categories"
+      description="Drag the handle to change the order clients see categories in the store’s menu and Shop tabs."
+      footer={(
+        <>
+          <Button variant="outline" size="md" onClick={onClose}>Cancel</Button>
+          <Button size="md" disabled={!changed} onClick={() => onSave(ids)}>Save order</Button>
+        </>
+      )}
+    >
+      <Reorder.Group axis="y" values={ids} onReorder={setIds} className="overflow-hidden rounded-2xl border border-border">
+        {ids.map((id, i) => (
+          <Sortable key={id} id={id}>
+            {(handle) => (
+              <div className="flex items-center gap-2 py-1.5 pl-1.5 pr-3">
+                {handle}
+                <span className="w-5 shrink-0 text-12-r tabular-nums text-type-3">{i + 1}</span>
+                <span className="min-w-0 flex-1 truncate text-14-m text-type-0">{byId[id].name}</span>
+                <span className="shrink-0 text-12-r text-type-3">{plural(counts[id] ?? 0, 'product')}</span>
+              </div>
+            )}
+          </Sortable>
+        ))}
+      </Reorder.Group>
+    </Modal>
   )
 }
 
@@ -219,7 +267,7 @@ function CatalogEditor({ catalogId }) {
 function Sortable({ id, children }) {
   const controls = useDragControls()
   return (
-    <Reorder.Item value={id} dragListener={false} dragControls={controls} className="relative" whileDrag={{ scale: 1.01, boxShadow: '0 20px 40px -20px rgba(0,0,0,.35)', zIndex: 10 }}>
+    <Reorder.Item value={id} dragListener={false} dragControls={controls} className="relative border-b border-border bg-surface-1 last:border-b-0" whileDrag={{ scale: 1.01, boxShadow: '0 20px 40px -20px rgba(0,0,0,.35)', zIndex: 10 }}>
       {children(
         <button
           onPointerDown={(e) => controls.start(e)}
@@ -234,12 +282,13 @@ function Sortable({ id, children }) {
   )
 }
 
-function Row({ active, hidden, onOpen, handle, thumb, title, tags, meta, price, toggle }) {
+/** A table row: the whole row opens the item; the handle and the switch don't. */
+function Row({ cols, hidden, onOpen, handle, thumb, title, tags, meta, cells, toggle }) {
   return (
-    <div className={cn('flex items-center gap-2 rounded-2xl border bg-surface-1 p-2 pr-3 transition sm:gap-3', active ? 'border-type-0 ring-4 ring-black/5' : 'border-border hover:border-type-3')}>
-      {handle ?? <span className="w-1" />}
-      <button onClick={onOpen} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-        <span className={cn('h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-surface-2 transition', hidden && 'opacity-40 grayscale')}>{thumb}</span>
+    <div role="row" className={cn('group flex items-center gap-2 px-2 py-2 transition hover:bg-surface-2/50 md:grid md:gap-3 md:px-3', cols)}>
+      {handle}
+      <button onClick={onOpen} role="cell" className="flex min-w-0 flex-1 items-center gap-3 text-left">
+        <span className={cn('h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-surface-2 transition', hidden && 'opacity-40 grayscale')}>{thumb}</span>
         <span className="min-w-0 flex-1">
           <span className="flex min-w-0 items-center gap-1.5">
             <span className={cn('truncate text-14-m', hidden ? 'text-type-2' : 'text-type-0')}>{title}</span>
@@ -247,64 +296,279 @@ function Row({ active, hidden, onOpen, handle, thumb, title, tags, meta, price, 
           </span>
           <span className="block truncate text-12-r text-type-2">{meta}</span>
         </span>
-        <span className="hidden shrink-0 text-right sm:block">{price}</span>
-        <CaretRight size={14} className="shrink-0 text-type-3" />
       </button>
-      {toggle}
+      {cells.map((c, i) => (
+        <button key={i} onClick={onOpen} tabIndex={-1} role="cell" className={cn('hidden min-w-0 truncate text-13-r text-type-1 md:block', i === 2 ? 'text-right' : 'text-left')}>{c}</button>
+      ))}
+      <span role="cell" className="flex justify-center">{toggle}</span>
     </div>
   )
 }
 
 const MODE = { unit: 'One photo per item', set: 'Photo set', book: 'Album / book', gallery: 'Whole gallery' }
 
-function ProductRow({ p, s, active, onOpen, handle }) {
+/** What every view shows about a product: tags, the detail line, price now and as delivered, the switch. */
+function productInfo(p, s) {
   const own = s.isOwnProduct(p.id)
   const now = fromPrice(p)
   const was = own ? now : fromPrice(original.productById[p.id])
   const category = s.categories.find((c) => c.id === p.category)?.name
+  const sizes = p.options.find((o) => o.id === 'size').values.length
+  return {
+    own, now, was, category,
+    sizes: plural(sizes, p.digital ? 'file' : 'size'),
+    kind: p.digital ? (p.mode === 'gallery' ? 'Every photo' : 'Unlocks High res') : MODE[p.mode],
+    tags: <>{p.hidden && <Tag>Hidden</Tag>}{own && !p.hidden && <Tag tone="dark">Yours</Tag>}{s.isEdited(p.id) && !p.hidden && <Tag tone="success">Edited</Tag>}{p.badge && !p.hidden && <Tag className="max-sm:hidden">{p.badge}</Tag>}</>,
+    price: <><span className="tabular-nums text-type-0">{money(now)}</span>{now !== was && <s className="ml-1 text-12-r tabular-nums text-type-3">{money(was)}</s>}</>,
+    toggle: <Switch checked={!p.hidden} onChange={(on) => { s.editProduct(p.id, { hidden: !on }); notify(on ? `${p.name} is back in the store` : `${p.name} hidden from the store`) }} label={`Show ${p.name} in the store`} />,
+  }
+}
+
+function packageInfo(p, s) {
+  const price = packagePrice(p)
+  const value = packageValue(p)
+  return {
+    price, value,
+    tags: <>{p.hidden && <Tag>{p.slots.length ? 'Hidden' : 'Empty'}</Tag>}{s.isCustom(p.id) && !p.hidden && <Tag tone="dark">Yours</Tag>}{s.isPackageEdited(p.id) && !p.hidden && !s.isCustom(p.id) && <Tag tone="success">Edited</Tag>}{p.popular && !p.hidden && <Tag tone="dark" className="max-sm:hidden">Popular</Tag>}</>,
+    toggle: <Switch checked={!p.hidden} onChange={(on) => { s.editPackage(p.id, { hidden: !on }); notify(on ? `${p.name} is back in the store` : `${p.name} hidden from the store`) }} label={`Show ${p.name} in the store`} />,
+  }
+}
+
+// The store's own mockup, scaled down: rendered at card size, then fitted to the thumbnail.
+const thumbOf = (p) => <span className="block h-[224px] w-[224px] origin-top-left scale-[0.2143]"><ProductImage product={p} className="h-full" /></span>
+
+function ProductRow({ p, s, onOpen, handle }) {
+  const i = productInfo(p, s)
   return (
     <Row
-      active={active}
+      cols={PRODUCT_COLS.cols}
       hidden={p.hidden}
       onOpen={onOpen}
       handle={handle}
-      // The store's own mockup, scaled down: rendered at card size, then fitted to the thumbnail.
-      thumb={<span className="block h-[224px] w-[224px] origin-top-left scale-[0.25]"><ProductImage product={p} className="h-full" /></span>}
+      thumb={thumbOf(p)}
       title={p.name}
-      tags={<>{p.hidden && <Tag>Hidden</Tag>}{own && !p.hidden && <Tag tone="dark">Yours</Tag>}{s.isEdited(p.id) && !p.hidden && <Tag tone="success">Edited</Tag>}{p.badge && !p.hidden && <Tag className="max-sm:hidden">{p.badge}</Tag>}</>}
-      meta={p.digital ? `${category} · ${p.mode === 'gallery' ? `Every photo · ${plural(p.options.find((o) => o.id === 'size').values.length, 'file')}` : plural(p.options.find((o) => o.id === 'size').values.length, 'file')} · Unlocks High res in the gallery` : `${category} · ${MODE[p.mode]} · ${plural(p.options.find((o) => o.id === 'size').values.length, 'size')}`}
-      price={
-        <>
-          <span className="block text-11-r text-type-3">from</span>
-          <span className="text-14-m tabular-nums text-type-0">{money(now)}</span>
-          {now !== was && <span className="ml-1 text-12-r tabular-nums text-type-3 line-through">{money(was)}</span>}
-        </>
-      }
-      toggle={<Switch checked={!p.hidden} onChange={(on) => { s.editProduct(p.id, { hidden: !on }); notify(on ? `${p.name} is back in the store` : `${p.name} hidden from the store`) }} label={`Show ${p.name} in the store`} />}
+      tags={i.tags}
+      meta={<><span className="md:hidden">{i.category} · {i.sizes} · from {money(i.now)}</span><span className="max-md:hidden">{i.kind}</span></>}
+      cells={[i.category, i.sizes, i.price]}
+      toggle={i.toggle}
     />
   )
 }
 
-function PackageRow({ p, s, active, onOpen, handle }) {
-  const price = packagePrice(p)
-  const value = packageValue(p)
+function PackageRow({ p, s, onOpen, handle }) {
+  const i = packageInfo(p, s)
+  const items = plural(packageItemCount(p), 'item')
+  const off = `${Math.round(p.discount * 100)}% off`
   return (
     <Row
-      active={active}
+      cols={PACKAGE_COLS.cols}
       hidden={p.hidden}
       onOpen={onOpen}
       handle={handle}
-      thumb={<span className="grid h-full w-full place-items-center text-type-1"><PackageIcon size={24} /></span>}
+      thumb={<span className="grid h-full w-full place-items-center text-type-1"><PackageIcon size={22} /></span>}
       title={p.name}
-      tags={<>{p.hidden && <Tag>{p.slots.length ? 'Hidden' : 'Empty'}</Tag>}{s.isCustom(p.id) && !p.hidden && <Tag tone="dark">Yours</Tag>}{s.isPackageEdited(p.id) && !p.hidden && !s.isCustom(p.id) && <Tag tone="success">Edited</Tag>}{p.popular && !p.hidden && <Tag tone="dark" className="max-sm:hidden">Popular</Tag>}</>}
+      tags={i.tags}
+      meta={<><span className="md:hidden">{items} · {off} · {money(i.price)}</span><span className="max-md:hidden">{p.tagline || (p.slots.length ? 'Bundle' : 'Nothing in it yet')}</span></>}
+      cells={[items, off, <><span className="tabular-nums text-type-0">{money(i.price)}</span>{i.value > i.price && <s className="ml-1 text-12-r tabular-nums text-type-3">{money(i.value)}</s>}</>]}
+      toggle={i.toggle}
+    />
+  )
+}
+
+// ── Grid ───────────────────────────────────────────────────────────────────
+
+/**
+ * The list as a grid of store cards. With `onReorder`, each card gets a drag handle (top left, shown on
+ * hover; always on touch screens): hold it and drag, the card follows the pointer and the others slide
+ * out of the way (Framer's `Reorder` only sorts along one axis, so this does its own hit testing).
+ * Release saves the order; Esc puts it back.
+ */
+function Grid({ ids, onReorder, children }) {
+  const [drag, setDrag] = useState(null) // { id, order } while dragging
+  const items = useRef(new Map()) // id → { el, x, y }
+  const d = useRef(null) // pointer start, the card's slot at the start, last pointer
+  const order = drag?.order ?? ids
+  const latest = useRef(order)
+  latest.current = order
+
+  // Keep the dragged card under the pointer: its offset is the pointer's travel minus how far its slot moved.
+  const follow = useCallback(() => {
+    const it = d.current && items.current.get(d.current.id)
+    if (!it) return
+    it.x.set(d.current.px - d.current.sx - (it.el.offsetLeft - d.current.left))
+    it.y.set(d.current.py - d.current.sy - (it.el.offsetTop - d.current.top))
+  }, [])
+  useLayoutEffect(follow, [order, follow])
+
+  const start = (id, e) => {
+    if (e.button !== 0) return
+    e.preventDefault()
+    const el = items.current.get(id).el
+    d.current = { id, sx: e.clientX, sy: e.clientY, px: e.clientX, py: e.clientY, left: el.offsetLeft, top: el.offsetTop }
+    setDrag({ id, order: ids })
+  }
+
+  useEffect(() => {
+    if (!drag) return
+    const id = drag.id
+    const move = (e) => {
+      d.current.px = e.clientX
+      d.current.py = e.clientY
+      follow()
+      // The card under the pointer (not the one being dragged) takes its place.
+      let over = null
+      items.current.forEach((it, k) => {
+        if (k === id) return
+        const r = it.el.getBoundingClientRect()
+        if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) over = k
+      })
+      if (!over) return
+      setDrag((cur) => {
+        const next = cur.order.filter((k) => k !== id)
+        next.splice(cur.order.indexOf(over), 0, id)
+        return next.join() === cur.order.join() ? cur : { ...cur, order: next }
+      })
+    }
+    const end = (save) => {
+      const it = items.current.get(id)
+      if (it) { animate(it.x, 0, { duration: 0.35, ease }); animate(it.y, 0, { duration: 0.35, ease }) }
+      if (save && latest.current.join() !== ids.join()) onReorder(latest.current)
+      setDrag(null)
+      d.current = null
+    }
+    const up = () => end(true)
+    const key = (e) => { if (e.key === 'Escape') end(false) }
+    document.body.style.cursor = 'grabbing'
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
+    window.addEventListener('keydown', key)
+    return () => {
+      document.body.style.cursor = ''
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
+      window.removeEventListener('keydown', key)
+    }
+  }, [drag?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <ul className={cn('mt-3 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-4', drag && 'select-none')}>
+      {order.map((id) => (
+        <GridItem key={id} id={id} items={items} dragging={drag?.id === id}>
+          {children(id, onReorder && (
+            <button
+              onPointerDown={(e) => start(id, e)}
+              onClick={(e) => e.preventDefault()}
+              aria-label="Hold and drag to reorder"
+              title="Hold and drag to reorder"
+              className={cn(
+                'absolute left-2 top-2 z-10 grid h-8 w-8 cursor-grab touch-none place-items-center rounded-full bg-surface-1/90 text-type-1 shadow-[0_1px_3px_rgba(0,0,0,.12)] backdrop-blur-sm transition hover:text-type-0 active:cursor-grabbing',
+                'opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100',
+                drag?.id === id && 'opacity-100'
+              )}
+            >
+              <DotsSixVertical size={16} weight="bold" />
+            </button>
+          ))}
+        </GridItem>
+      ))}
+    </ul>
+  )
+}
+
+/** One grid slot: slides to its new place when the order changes; the dragged one follows the pointer instead. */
+function GridItem({ id, items, dragging, children }) {
+  const ref = useRef(null)
+  const x = useMotionValue(0)
+  const y = useMotionValue(0)
+  useLayoutEffect(() => {
+    const map = items.current
+    map.set(id, { el: ref.current, x, y })
+    return () => map.delete(id)
+  }, [id, items, x, y])
+  return (
+    <motion.li
+      ref={ref}
+      layout={dragging ? false : 'position'}
+      transition={{ layout: { duration: 0.35, ease } }}
+      style={{ x, y, zIndex: dragging ? 20 : undefined }}
+      animate={{ scale: dragging ? 1.03 : 1, boxShadow: dragging ? '0 24px 48px -20px rgba(0,0,0,.35)' : '0 0 0 rgba(0,0,0,0)' }}
+      className="relative rounded-2xl"
+    >
+      {children}
+    </motion.li>
+  )
+}
+
+/**
+ * A store card, price first: the image (or contents) with the tags floating at its top right (the
+ * drag handle takes the top left), then the price large with the switch beside it, then the name and
+ * its properties (category, sizes / items, discount).
+ */
+function Card({ hidden, onOpen, handle, media, title, tags, meta, price, toggle }) {
+  return (
+    <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface-1 transition hover:border-type-3">
+      {handle}
+      {/* Pills over the image: the muted ones turn white so they read on the light mockup backdrop. */}
+      <div className="pointer-events-none absolute right-2 top-2 z-[5] flex max-w-[calc(100%-56px)] flex-wrap justify-end gap-1 [&>span]:shadow-[0_1px_3px_rgba(0,0,0,.12)] [&>span.bg-surface-2]:bg-surface-1/90 [&>span.bg-surface-2]:text-type-1 [&>span.bg-surface-2]:backdrop-blur-sm">
+        {tags}
+      </div>
+      <button onClick={onOpen} className="flex flex-1 flex-col text-left">
+        <span className={cn('block overflow-hidden bg-surface-2 transition', hidden && 'opacity-40 grayscale')}>{media}</span>
+      </button>
+      <div className="flex items-center justify-between gap-2 px-3 pt-3">
+        <button onClick={onOpen} tabIndex={-1} className={cn('min-w-0 truncate text-left text-20-m', hidden ? 'text-type-2' : 'text-type-0')}>{price}</button>
+        {toggle}
+      </div>
+      <button onClick={onOpen} tabIndex={-1} className="block min-w-0 px-3 pb-3 pt-1 text-left">
+        <span className={cn('block truncate text-14-m', hidden ? 'text-type-2' : 'text-type-0')}>{title}</span>
+        <span className="mt-0.5 block truncate text-12-r text-type-2">{meta}</span>
+      </button>
+    </div>
+  )
+}
+
+function ProductCard({ p, s, onOpen, handle }) {
+  const i = productInfo(p, s)
+  return (
+    <Card
+      hidden={p.hidden}
+      onOpen={onOpen}
+      handle={handle}
+      media={<ProductImage product={p} className="transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]" />}
+      title={p.name}
+      tags={i.tags}
+      meta={`${i.category} · ${i.sizes}`}
+      price={<><span className="mr-1 text-12-r text-type-3">from</span>{i.price}</>}
+      toggle={i.toggle}
+    />
+  )
+}
+
+function PackageCard({ p, s, onOpen, handle }) {
+  const i = packageInfo(p, s)
+  return (
+    <Card
+      hidden={p.hidden}
+      onOpen={onOpen}
+      handle={handle}
+      media={(
+        <span className="flex aspect-[4/5] flex-col justify-center gap-1.5 p-3">
+          {p.slots.length ? p.slots.slice(0, 4).map((x) => (
+            <span key={x.id} className="flex items-center gap-2 rounded-lg bg-surface-1 px-2.5 py-1.5 text-12-m text-type-1">
+              <span className="tabular-nums text-type-3">{x.qty}×</span>
+              <span className="truncate">{productById[x.productId]?.name}</span>
+            </span>
+          )) : <span className="grid place-items-center text-type-3"><PackageIcon size={28} /></span>}
+          {p.slots.length > 4 && <span className="px-2.5 text-12-r text-type-3">+{p.slots.length - 4} more</span>}
+        </span>
+      )}
+      title={p.name}
+      tags={i.tags}
       meta={`${plural(packageItemCount(p), 'item')} · ${Math.round(p.discount * 100)}% off`}
-      price={
-        <>
-          <span className="text-14-m tabular-nums text-type-0">{money(price)}</span>
-          <span className="block text-12-r tabular-nums text-type-3 line-through">{money(value)}</span>
-        </>
-      }
-      toggle={<Switch checked={!p.hidden} onChange={(on) => { s.editPackage(p.id, { hidden: !on }); notify(on ? `${p.name} is back in the store` : `${p.name} hidden from the store`) }} label={`Show ${p.name} in the store`} />}
+      price={<><span className="tabular-nums text-type-0">{money(i.price)}</span>{i.value > i.price && <s className="ml-1 text-12-r tabular-nums text-type-3">{money(i.value)}</s>}</>}
+      toggle={i.toggle}
     />
   )
 }

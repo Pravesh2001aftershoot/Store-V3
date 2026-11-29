@@ -6,11 +6,12 @@ The dashboard is an admin UI over settings that the client modules already own. 
 
 ```
 src/photographer-dashboard/
-├── PhotographerDashboard.jsx  Shell: sidebar (full / rail / phone drawer; hidden inside a gallery via `matchPath`), phone top bar, nested routes, Toaster
+├── PhotographerDashboard.jsx  Shell: sidebar (full / rail / phone drawer; hidden via `matchPath` inside a gallery, an album and a store product / package screen), phone top bar, nested routes, Toaster
 ├── components/
 │   ├── PreviewFrame.jsx       Live preview: client page in an iframe, device widths, scaled to fit; optional toolbar `heading` + `actions`
 │   ├── Modal.jsx              Short-form dialog (centred card; bottom sheet on phones)
 │   ├── InlineName.jsx         Click-to-rename title
+│   ├── SaveBar.jsx            "Unsaved changes" bar with Dismiss / Save (dark pill; bottom CTA bar on phones), used by Settings and the store item screens
 │   └── ui.jsx                 PageHeader, BottomCTA, PHONE_STACK, Stat, Chip, Tag, Empty, IconButton, Menu, PriceInput, Select
 ├── lib/hooks.js               useMedia, useDocked (≥960px), usePhone (<640px), useWideNav (≥1024px), useTopOffset
 ├── galleries/
@@ -45,7 +46,10 @@ src/photographer-dashboard/
 │   └── Spread.jsx             `Spread` (one spread: pages, fold, layout frames; static or interactive with drop / swap / clear), `LayoutThumb`, `WithAlbumPhotos` (a gallery's photos + `byId` inside its provider)
 ├── store/
 │   ├── CatalogsPage.jsx       Catalog cards, New catalog (everything / nothing / copy), rename, duplicate, delete
-│   ├── StoreTab.jsx           One catalog (/store/:catalogId): summary, product and package lists, New product, New package
+│   ├── StoreTab.jsx           One catalog (/store/:catalogId): summary, Products / Packages (`?view=packages`), Table (Framer `Reorder`) or Grid (own pointer drag: `Grid` / `GridItem` hit-test the cards' rects; the dragged card's `x`/`y` motion values keep it under the pointer) layouts, both drag to reorder; New product, New package
+│   ├── ItemScreen.jsx         /store/:catalogId/products/:itemId and …/packages/:itemId: `useStoreDraft`, leave / unload guards, picks the editor, provides `ScreenContext`
+│   ├── EditorScreen.jsx       Full-screen editor shell: back link, title, Reset / Preview store, sticky tabs, form + Store card column, `SaveBar`
+│   ├── Preview.jsx            `ProductPreview`, `PackagePreview`: the Store card beside the form
 │   ├── ProductEditor.jsx      Catalog products: Details, Sizes (Price for digital products), Options
 │   ├── CustomProductEditor.jsx The photographer's own products: Details, Images, Sizes, Options
 │   └── PackageEditor.jsx      Details (+ editable contents for custom packages), Pricing
@@ -82,7 +86,8 @@ Settings modules (outside this folder, owned by their module):
 | `/dashboard/portfolio` | `PortfolioTab`; `?part=profile|intro|work|contact` picks the open editor (docked default: Profile) |
 | `/dashboard/website` | `WebsiteTab`; `?part=site|hero|about|portfolio|pricing|faq|contact` picks the open editor (docked default: Hero) |
 | `/dashboard/store` | `CatalogsPage` |
-| `/dashboard/store/:catalogId` | `StoreTab`; an unknown catalog redirects to the list |
+| `/dashboard/store/:catalogId` | `StoreTab`; `?view=packages` shows packages; an unknown catalog redirects to the list |
+| `/dashboard/store/:catalogId/products/:itemId`, `…/packages/:itemId` | `ItemScreen` (`kind` prop); an unknown item redirects to the catalog. The sidebar is hidden from 640px. |
 | `/dashboard/albums` | `AlbumsPage` |
 | `/dashboard/albums/:albumId` | `AlbumDesigner`; an unknown album redirects to the list. The sidebar is hidden from 640px, like inside a gallery. |
 | `/dashboard/gallery/:step?` | Old URL: redirects to the sample gallery |
@@ -236,14 +241,14 @@ and the emails sent, `useShareHistory()` = `forGallery('share-history', loadHist
 
 ## Store: catalogs
 
-`data/storeConfig.js` is imported for its side effect in `main.jsx`, before anything reads the catalog. It stores `{ catalogs: [{ id, name, created, products, order, packages, packageOrder, custom, customProducts }] }` under `store-v3:store`; the single set of edits saved before catalogs existed is migrated into the Main catalog (`id: 'default'`).
+`data/storeConfig.js` is imported for its side effect in `main.jsx`, before anything reads the catalog. It stores `{ catalogs: [{ id, name, created, products, order, categoryOrder, packages, packageOrder, custom, customProducts }] }` under `store-v3:store`; the single set of edits saved before catalogs existed is migrated into the Main catalog (`id: 'default'`).
 
 1. It snapshots the catalog as delivered (`original`).
 2. It picks the **active catalog** for this document, first match wins: the dashboard's override (set by `useStoreConfig(id)` while a catalog is open), `?catalog=<id>` (Preview store; kept in `sessionStorage` for that tab until the client opens a gallery), the active gallery's `catalogId`, then the Main catalog.
 3. `apply(catalog)` rebuilds each product and package from the snapshot plus that catalog's edits, and writes the result into the **same objects** that `productById` and `packageById` hold. It then refills the `products` and `packages` arrays with the visible ones, in the catalog's order. A catalog's `customProducts` and `custom` packages are added to `productById` / `packageById`; other catalogs' are registered too (hidden), so a cart line holding one still prices.
 4. It re-applies whenever the stored catalogs, the gallery registry, the active gallery or the override change, in this document or another, and bumps the version `useCatalogVersion()` reports.
 
-`useCatalogs()` lists catalogs with `create(name, 'all' | 'none' | <id to copy>)`, `rename`, `remove` (not Main) and `summary(c)` (counts, lowest price, thumbnails, edit count). `useStoreConfig(id)` returns one catalog with the old setters plus `createPackage`, `editCustom`, `deletePackage`, `addSlot`, `editSlot`, `removeSlot`, and for the photographer's own products `createProduct(category)`, `editOwnProduct(id, patch | fn)`, `deleteProduct(id)` (also drops it from custom packages), `isOwnProduct(id)` and `productDef(id)`. `editProduct(id, { hidden })` works for both kinds, so the list's switch needs no special case. `allProducts` includes custom products (hidden ones too) in the catalog's order. A copied catalog gets new ids for its custom products and packages (with package lines and the product order remapped), so catalogs never share one.
+`useCatalogs()` lists catalogs with `create(name, 'all' | 'none' | <id to copy>)`, `rename`, `remove` (not Main) and `summary(c)` (counts, lowest price, thumbnails, edit count). `useStoreConfig(id)` returns one catalog with the old setters plus `createPackage`, `editCustom`, `deletePackage`, `addSlot`, `editSlot`, `removeSlot`, and for the photographer's own products `createProduct(category)`, `editOwnProduct(id, patch | fn)`, `deleteProduct(id)` (also drops it from custom packages), `isOwnProduct(id)` and `productDef(id)`. `editProduct(id, { hidden })` works for both kinds, so the list's switch needs no special case. `useStoreDraft(id)` returns the same API over an in-memory copy of the catalog (both build it with the internal `useCatalogApi(cfg, setCfg, live)`; a draft resolves every product from the draft with `resolveDef` instead of reading `productById`), plus `dirty` (JSON compare with the saved catalog, memoised), `save()` (replaces the catalog in `store-v3:store` with the draft) and `dismiss()`. While not dirty it follows the saved catalog. `deleteProduct` / `deletePackage` stay live. `ItemScreen` uses it; the list (`StoreTab`) stays live, so its switches and reordering save straight away. `setCategoryOrder(ids)` saves `categoryOrder` (category ids; `null` = the delivered order, sanitised to known ids on load, copied with the catalog, cleared by `reset`, counted in `edited`); the hook's `categories` is the catalog's order (`categoriesOf(cat)`), and `apply()` splices the shared `categories` array from `catalog.js` into that order in place, so the store's `Layout`, `Shop` and `Home` follow without changes. `CategoryOrder` in `StoreTab.jsx` keeps a local draft and saves on Save order. The list's Table / Grid choice is a per-browser preference under `store-v3:dash-catalog-layout` (`'table'` | `'grid'`). `allProducts` includes custom products (hidden ones too) in the catalog's order. A copied catalog gets new ids for its custom products and packages (with package lines and the product order remapped), so catalogs never share one.
 
 **Custom products** have the same shape as a catalog product (`src/data/catalog.js`), plus `custom: true`, `hidden` and `images: [{ src, w, h }]` (JPEG data URLs, 1000px, quality 0.8). `blankProduct(id, category)` is the starting point; `readCustomProduct` sanitises stored ones on load (known category, `size` option first with labels rebuilt from `w × h`, numbers clamped to `LIMITS`); `resolveCustom` makes the store-facing copy (empty name → "Untitled product", unnamed choices and empty options dropped, book max ≥ min). `style` is one of `LOOKS` and picks the `ProductMockup` branch; `mode` is one of `MODES`. Their edits live in the definition itself, so **Reset** leaves them alone. `storeSize()` and `STORE_BUDGET` (3.5M characters) stop image uploads before localStorage fills up. `src/state/store.jsx` drops saved cart lines whose product or package no longer exists.
 
@@ -300,8 +305,10 @@ So `lib/pricing.js`, the store pages, the builder and the cart work unchanged:
 - **Album drag and drop is mouse only.** HTML5 drag doesn't fire on touch, so phones and tablets place photos by tapping a frame and then a photo, and can't swap two frames by dragging (empty one and place again).
 - **Deleting a gallery leaves its albums.** Their frames show "Photo removed" and the card says "Deleted gallery".
 - **Per device.** All settings are local to the browser. Opening the gallery on another device shows the defaults.
-- **No drafts.** Every edit is live immediately (see the PRD's open questions).
-- **No touch reorder for photos.** HTML5 drag-and-drop doesn't fire on touch screens, so phones can move photos between collections but can't reorder them (keyboard reorder needs a hardware keyboard). Products, packages and portfolio categories do reorder on touch.
+- **Few drafts.** Most edits are live immediately (see the PRD's open questions). Gallery Settings and the store's product / package screens are the exceptions: drafts until Save.
+- **Leaving a store item screen** with unsaved changes asks only through its Back link and on tab close or reload; the sidebar is hidden there, but the browser Back button and the phone menu drop the draft without asking.
+- **Saving a store item writes the whole catalog** from the draft, so a change made to the same catalog in another tab while the draft was dirty is overwritten.
+- **No touch reorder for photos.** HTML5 drag-and-drop doesn't fire on touch screens, so phones can move photos between collections but can't reorder them (keyboard reorder needs a hardware keyboard). Products and packages (Table and Grid) and portfolio categories do reorder on touch.
 - **Uploads aren't in the print store's photo list.** The store builder still uses the 28 store photos (an existing gap). Quick buy from the gallery does register uploads.
 - **Collection rename loses heading words** (they're keyed by collection name).
 - **The heading editor below 960px** shows its own full-screen stage rather than the dashboard's preview.

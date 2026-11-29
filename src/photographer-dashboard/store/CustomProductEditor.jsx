@@ -3,7 +3,8 @@ import { ArrowLeft, ArrowRight, Info, Plus, Star, Trash, UploadSimple, Warning, 
 import { cn, money, plural } from '../../lib/utils'
 import { LIMITS, LOOKS, MODES, STORE_BUDGET, sizeLabel, storeSize } from '../../data/storeConfig'
 import { notify } from '../../gallery/lib/actions'
-import EditorPane from '../../gallery/templates/editor/EditorPane'
+import EditorScreen from './EditorScreen'
+import { ProductPreview } from './Preview'
 import { Section, Switch, TextField } from '../../gallery/templates/cover/controls'
 import { Button } from '../../components/ui'
 import ProductMockup from '../../components/ProductMockup'
@@ -37,33 +38,31 @@ const nextId = (prefix, list) => `${prefix}${Math.max(0, ...list.map((x) => Numb
  * photos work, and each size with its price) and Options (choices like finish or colour, each with an
  * add-on price). Everything saves as it's typed; there's nothing to reset to.
  */
-export default function CustomProductEditor({ id, s, ...pane }) {
+export default function CustomProductEditor({ id, s, onClose }) {
   const [tab, setTab] = useState('details')
   useEffect(() => { setTab('details') }, [id])
   const def = id ? s.cfg.customProducts.find((p) => p.id === id) : null
   const live = def && s.allProducts.find((p) => p.id === id)
-  if (!def || !live) return <EditorPane {...pane} open={false} tabs={[]} />
+  if (!def || !live) return null
 
   const edit = (patch) => s.editOwnProduct(id, patch)
   const sizes = def.options.find((o) => o.id === 'size').values
   const extras = def.options.filter((o) => o.id !== 'size')
 
   return (
-    <EditorPane
-      {...pane}
-      modal={false}
+    <EditorScreen
       title={live.name}
       subtitle={`${live.hidden ? 'Hidden' : 'In the store'} · ${plural(sizes.length, 'size')} · from ${money(Math.min(...sizes.map((v) => v.price)))}`}
-      previewLabel="See the list"
+      preview={<ProductPreview product={live} />}
       tabs={TABS}
       tab={tab}
       onTab={setTab}
     >
-      {tab === 'details' && <Details def={def} live={live} s={s} edit={edit} onClose={pane.onClose} />}
+      {tab === 'details' && <Details def={def} live={live} s={s} edit={edit} onClose={onClose} />}
       {tab === 'images' && <Images def={def} live={live} edit={edit} />}
       {tab === 'sizes' && <Sizes def={def} sizes={sizes} edit={edit} />}
       {tab === 'options' && <Options def={def} extras={extras} edit={edit} />}
-    </EditorPane>
+    </EditorScreen>
   )
 }
 
