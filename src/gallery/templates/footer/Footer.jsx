@@ -3,7 +3,7 @@ import { ArrowUp, ArrowUpRight, PencilSimple } from '@phosphor-icons/react'
 import { Button, Eyebrow } from '../../../components/ui'
 import PhotographerLink from '../../../components/PhotographerLink'
 import { cn } from '../../../lib/utils'
-import { SURFACES, isEmail, platform, socialUrl } from './config'
+import { LEGAL, SURFACES, isEmail, linkUrl, platform, socialUrl } from './config'
 
 // Gallery footer, laid out from `config` (see ./config.js). Six templates, each its own structure,
 // all built from the design system: `surface-*` / `type-*` / `border` colours, type tokens, `Button`.
@@ -48,6 +48,8 @@ function resolve(gallery, config, photo) {
     location: text('location'),
     cta: show.cta && C.cta?.trim() ? { label: C.cta.trim(), href: email ? `mailto:${email}` : null } : null,
     wordmark: show.wordmark ? C.wordmark?.trim() || gallery.studio : null,
+    // Terms of use / Privacy policy: shown when switched on and given a web address.
+    legal: LEGAL.map((l) => ({ ...l, href: show[l.id] ? linkUrl(C[l.id]) : null })).filter((l) => l.href),
     socials: show.socials
       ? socials.map((s) => ({ ...s, href: socialUrl(s), meta: platform(s.platform) })).filter((s) => s.href && s.meta)
       : [],
@@ -142,6 +144,18 @@ function Credit({ d, gallery }) {
   )
 }
 
+/** Terms of use and Privacy policy, as small-print links that open in a new tab. Nothing when neither is set. */
+function Legal({ d, className }) {
+  if (!d.legal.length) return null
+  return (
+    <span className={cn('flex flex-wrap gap-x-4 gap-y-1', className)}>
+      {d.legal.map((l) => (
+        <a key={l.id} href={l.href} target="_blank" rel="noreferrer" className="underline-offset-2 transition hover:text-type-0 hover:underline">{l.label}</a>
+      ))}
+    </span>
+  )
+}
+
 function BackToTop({ d, className }) {
   if (!d.show.backToTop) return null
   return (
@@ -151,11 +165,14 @@ function BackToTop({ d, className }) {
   )
 }
 
-/** The last line of most templates: credit on one side, back to top on the other. */
+/** The last line of most templates: credit and the legal links on one side, back to top on the other. */
 function SmallPrint({ d, gallery, className }) {
   return (
     <div className={cn('flex flex-col gap-2 @xl:flex-row @xl:items-center @xl:justify-between', SMALL, className)}>
-      <Credit d={d} gallery={gallery} />
+      <div className="flex flex-col gap-2 @xl:flex-row @xl:items-center @xl:gap-6">
+        <Credit d={d} gallery={gallery} />
+        <Legal d={d} />
+      </div>
       <BackToTop d={d} className="self-start @xl:self-auto" />
     </div>
   )
@@ -226,6 +243,7 @@ function Simple({ d, gallery, onGallery }) {
       {d.show.links && <NavLinks onGallery={onGallery} className="flex flex-wrap justify-center gap-x-6 gap-y-2" itemClassName={LINK_SM} />}
       <div className={cn('flex flex-col items-center gap-2', SMALL)}>
         <Credit d={d} gallery={gallery} />
+        <Legal d={d} className="justify-center" />
         <BackToTop d={d} />
       </div>
     </div>
@@ -294,12 +312,17 @@ function Talk({ d, gallery, onGallery }) {
         </div>
         <div className={cn('flex flex-col gap-2 @xl:flex-row @xl:items-center @xl:gap-6', SMALL)}>
           <Credit d={d} gallery={gallery} />
+          <Legal d={d} />
           <BackToTop d={d} className="self-start @xl:self-auto" />
         </div>
       </div>
     </div>
   )
 }
+
+const PHOTO_MAX_H = 560
+/** A photo's width over height, from its size (4:3 when it isn't known). */
+const photoRatio = (photo) => (photo.w && photo.h ? photo.w / photo.h : 4 / 3)
 
 /** Text and links beside a photo, with a short call to action under it. */
 function Card({ d, gallery, onGallery }) {
@@ -315,8 +338,13 @@ function Card({ d, gallery, onGallery }) {
       </div>
       <SmallPrint d={d} gallery={gallery} className="order-last self-end @4xl:order-none @4xl:col-start-1 @4xl:row-start-2" />
       {d.photo && (
-        <figure className="min-w-0 @4xl:col-start-2 @4xl:row-span-2 @4xl:row-start-1">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-surface-2 @4xl:aspect-[5/4]">
+        // The frame takes the photo's own aspect ratio, so it's never cropped (4:3 when its size isn't known).
+        // It's at most PHOTO_MAX_H tall: a portrait photo narrows (the caption with it) instead of growing, and sits to the right when wide.
+        <figure
+          className="min-w-0 @4xl:col-start-2 @4xl:row-span-2 @4xl:row-start-1 @4xl:justify-self-end"
+          style={{ width: `min(100%, ${Math.round(PHOTO_MAX_H * photoRatio(d.photo))}px)` }}
+        >
+          <div className="relative overflow-hidden rounded-2xl bg-surface-2" style={{ aspectRatio: photoRatio(d.photo) }}>
             <img
               src={d.photo.src}
               alt=""
@@ -374,8 +402,9 @@ function Grid({ d, gallery, onGallery }) {
           </div>
         )}
         <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-px">
-          <div className={cn(cell, 'flex items-end', SMALL)}>
+          <div className={cn(cell, 'flex flex-col items-start justify-end gap-2 @xl:flex-row @xl:items-end @xl:gap-6', SMALL)}>
             <Credit d={d} gallery={gallery} />
+            <Legal d={d} />
           </div>
           {d.show.backToTop && (
             <div className={cn(cell, 'flex items-end', SMALL)}>
@@ -432,8 +461,11 @@ function WordmarkTemplate({ d, gallery, onGallery }) {
       </div>
       {d.wordmark && <Wordmark text={d.wordmark} className={cn('mt-14 @3xl:mt-20', PAD)} />}
       <div className={cn('flex items-center justify-between gap-4 py-6', SMALL, PAD)}>
-        <span>© {YEAR} {gallery.studio}</span>
-        <BackToTop d={d} />
+        <div className="flex flex-col gap-2 @xl:flex-row @xl:items-center @xl:gap-6">
+          <span>© {YEAR} {gallery.studio}</span>
+          <Legal d={d} />
+        </div>
+        <BackToTop d={d} className="self-start @xl:self-auto" />
       </div>
     </div>
   )

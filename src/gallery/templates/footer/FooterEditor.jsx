@@ -4,7 +4,7 @@ import { cn } from '../../../lib/utils'
 import EditorPane from '../editor/EditorPane'
 import FitThumb from '../editor/FitThumb'
 import { Label, Section, Segmented, Swatches, Switch, TextField } from '../cover/controls'
-import { LIMITS, PLATFORMS, SOCIAL_STYLE, SURFACES, TEMPLATES, isEmail, platform, socialUrl, supports } from './config'
+import { LEGAL, LIMITS, PLATFORMS, SOCIAL_STYLE, SURFACES, TEMPLATES, isEmail, isUrl, platform, socialUrl, supports } from './config'
 import Footer from './Footer'
 
 const TABS = [
@@ -73,7 +73,6 @@ function TemplatesTab({ footer, gallery, photo }) {
                 )}
               </div>
               <p className="mt-2 text-13-m text-type-0">{t.name}</p>
-              <p className="text-12-r text-type-2">{t.description}</p>
             </div>
           )
         })}
@@ -124,6 +123,18 @@ function ContentTab({ footer }) {
         <Toggle label="Quick links" hint="View gallery · Print store · Portfolio" {...flag('links')} />
         <Toggle label="Photographer credit" hint="Your name, linked to your portfolio" {...flag('credit')} />
         <Toggle label="Back to top" {...flag('backToTop')} />
+        {LEGAL.map((l) => (
+          <TextField
+            key={l.id}
+            label={l.label}
+            type="url"
+            placeholder={`yourstudio.com/${l.id}`}
+            hint="A link to your page, opens in a new tab"
+            error={C[l.id]?.trim() && !isUrl(C[l.id]) ? 'Enter a web address, like yourstudio.com/' + l.id : null}
+            {...text(l.id)}
+            {...toggle(l.id)}
+          />
+        ))}
       </Section>
     </div>
   )

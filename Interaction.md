@@ -212,6 +212,7 @@ Opens from "Edit footer". The editor uses the cover editor's shell ([EditorPane.
 | Footer (page and stage) | Template, text, social or background change | Updates instantly; no transition between templates. Dark swaps colour tokens, no motion | n/a | n/a |
 | Switch / Segmented (Content, Socials) | Toggle / option chosen | Same as the cover editor controls | See Cover editor | framer-motion |
 | Email field | Invalid address | Border and hint turn `destructive`; the email disappears from the footer until it's valid | Tailwind default | Tailwind |
+| Terms of use / Privacy policy fields (Content › Links & small print) | Typing / switch | Placeholder "yourstudio.com/terms" (or /privacy), hint "A link to your page, opens in a new tab". The link appears in the footer's small print as soon as the address is valid; one that isn't shows "Enter a web address, like yourstudio.com/terms" in `destructive` and stays out of the footer. The switch hides the link without clearing the address | Tailwind default | Tailwind |
 | Social profile row | Focus | Border `→ type-0`, `ring-4 black/5`. The resolved link shows under the input | Tailwind default | Tailwind |
 | "Add a profile" chip | Hover | Fill `surface-2 → #ececec` | Tailwind default | Tailwind |
 | "Add a profile" chip / trash button | Click | The row appears or disappears instantly; the chip moves between the list and the chips | n/a | n/a |
@@ -221,6 +222,7 @@ Opens from "Edit footer". The editor uses the cover editor's shell ([EditorPane.
 | Social icon buttons, "Book a session" | Hover / press | Outline [Button](#button-srccomponentsuiindexjsx); the Let's talk button has the sliding arrow | Tailwind default | Tailwind |
 | Wordmark template email | Hover | Underline `border → type-0`, arrow nudges up-right | `translate 0.5`, Tailwind default | Tailwind |
 | "Back to top" | Click | Smooth-scrolls to the top of the page | `scrollTo({ behavior: 'smooth' })` | Browser native |
+| "Terms of use" / "Privacy policy" | Hover / click | Text `type-3 → type-0` and underlined on hover; opens the photographer's page in a new tab | Tailwind default | Tailwind + browser |
 
 ### Collection headings and heading editor: [src/gallery/templates/set-header/SectionHeader.jsx](src/gallery/templates/set-header/SectionHeader.jsx), [SectionEditor.jsx](src/gallery/templates/set-header/SectionEditor.jsx)
 

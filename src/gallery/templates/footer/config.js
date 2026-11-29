@@ -8,7 +8,8 @@ import {
 //
 //   layout  — template (the structure), background, how socials look, the photo on the card template
 //   show    — which optional pieces are visible
-//   content — the words. Only edited fields are stored; the rest fall back to the gallery's own data.
+//   content — the words, plus `terms` / `privacy`: web addresses for the small-print legal links (empty = not
+//             shown). Only edited fields are stored; the rest fall back to the gallery's own data.
 //   socials — ordered list of { platform, value }. `value` is a handle or a full URL.
 //
 // Templates are preset `layout` + `show` combinations. Choosing one never touches `content` or `socials`.
@@ -27,7 +28,7 @@ export const SURFACES = [
 // Backgrounds from the first version of the footer, mapped to the closest surface.
 const LEGACY_SURFACE = { paper: 'grey', linen: 'grey', ink: 'dark' }
 
-export const LIMITS = { tagline: 90, email: 60, location: 40, cta: 24, wordmark: 16 }
+export const LIMITS = { tagline: 90, email: 60, location: 40, cta: 24, wordmark: 16, terms: 200, privacy: 200 }
 
 export const SOCIAL_STYLE = [
   { id: 'icons', label: 'Icons' },
@@ -64,7 +65,18 @@ export function socialUrl({ platform: id, value }) {
 
 export const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())
 
-const SHOW = { logo: true, tagline: true, email: true, location: true, socials: true, links: true, cta: true, wordmark: true, credit: true, backToTop: true }
+/** True for a web address with a domain ("yourstudio.com/terms" or a full https:// link). */
+export const isUrl = (v) => /^(https?:\/\/)?[^\s/.]+\.[^\s]{2,}$/i.test(v.trim())
+/** A web address as a link: `https://` is added when it's missing. Null when it isn't one. */
+export const linkUrl = (v) => (v && isUrl(v) ? (/^https?:\/\//i.test(v.trim()) ? v.trim() : `https://${v.trim()}`) : null)
+
+/** The small-print legal links, in order. Each shows once it has a web address (`content[id]`). */
+export const LEGAL = [
+  { id: 'terms', label: 'Terms of use' },
+  { id: 'privacy', label: 'Privacy policy' },
+]
+
+const SHOW = { logo: true, tagline: true, email: true, location: true, socials: true, links: true, cta: true, wordmark: true, credit: true, backToTop: true, terms: true, privacy: true }
 
 const t = (id, name, description, layout, show = {}) => ({
   id,
@@ -87,12 +99,12 @@ export const TEMPLATES = [
 
 /** Which optional pieces each template actually draws, so the editor only offers those. */
 export const SUPPORTS = {
-  simple: ['logo', 'tagline', 'email', 'location', 'socials', 'links', 'credit', 'backToTop'],
-  statement: ['logo', 'tagline', 'email', 'location', 'socials', 'links', 'wordmark', 'credit', 'backToTop'],
-  talk: ['logo', 'tagline', 'email', 'location', 'socials', 'links', 'cta', 'credit', 'backToTop'],
-  card: ['logo', 'tagline', 'email', 'location', 'socials', 'links', 'cta', 'credit', 'backToTop'],
-  grid: ['logo', 'tagline', 'email', 'location', 'socials', 'links', 'credit', 'backToTop'],
-  wordmark: ['logo', 'tagline', 'email', 'location', 'socials', 'links', 'wordmark', 'credit', 'backToTop'],
+  simple: ['logo', 'tagline', 'email', 'location', 'socials', 'links', 'credit', 'backToTop', 'terms', 'privacy'],
+  statement: ['logo', 'tagline', 'email', 'location', 'socials', 'links', 'wordmark', 'credit', 'backToTop', 'terms', 'privacy'],
+  talk: ['logo', 'tagline', 'email', 'location', 'socials', 'links', 'cta', 'credit', 'backToTop', 'terms', 'privacy'],
+  card: ['logo', 'tagline', 'email', 'location', 'socials', 'links', 'cta', 'credit', 'backToTop', 'terms', 'privacy'],
+  grid: ['logo', 'tagline', 'email', 'location', 'socials', 'links', 'credit', 'backToTop', 'terms', 'privacy'],
+  wordmark: ['logo', 'tagline', 'email', 'location', 'socials', 'links', 'wordmark', 'credit', 'backToTop', 'terms', 'privacy'],
 }
 export const supports = (layout, key) => SUPPORTS[layout.template]?.includes(key) ?? false
 
@@ -110,6 +122,8 @@ export const defaultContent = (gallery, profile) => ({
   location: profile.location,
   cta: 'Book a session',
   wordmark: gallery.studio,
+  terms: '',
+  privacy: '',
 })
 
 /** Default social handles, from the photographer's profile. */
