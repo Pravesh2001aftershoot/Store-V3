@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { packageById, productById } from '../data/catalog'
 import { scrollToEl, usePreviewData, usePreviewTarget, useStayOnPage } from '../lib/embed'
@@ -9,16 +10,26 @@ import Home from './Home'
  * /preview/product/:id and /preview/package/:id — the store's product or package page, as the
  * dashboard's item editor shows it (loaded with `?embed=1&catalog=<id>`). It renders the unsaved
  * draft the editor posts (`usePreviewData`, `{ item }`), or the saved item until the draft arrives.
- * Links stay on the page, and targets `top`, `options` and `details` scroll to that part.
+ * Links stay on the page, and targets `top`, `options` and `details` scroll to that part
+ * (`details` also opens every section of the product page's accordion).
  */
 export default function StorePreview() {
   const { kind, id } = useParams()
   const data = usePreviewData()
   useStayOnPage()
+  const [focus, setFocus] = useState('top')
+  const last = useRef('top')
   usePreviewTarget((t) => {
-    const el = t !== 'top' && document.getElementById(`preview-${t}`)
-    if (el && el.offsetParent) scrollToEl(el, 128)
-    else window.scrollTo({ top: 0, behavior: 'smooth' })
+    // `details` opens every accordion section (and leaving it closes them). That height change cuts a
+    // smooth scroll short, so the scroll waits for the accordion (0.4s).
+    const resize = (t === 'details') !== (last.current === 'details')
+    last.current = t
+    setFocus(t)
+    setTimeout(() => {
+      const el = t !== 'top' && document.getElementById(`preview-${t}`)
+      if (el && el.offsetParent) scrollToEl(el, 128)
+      else window.scrollTo({ top: 0, behavior: 'smooth' })
+    }, resize ? 450 : 0)
   })
 
   const draft = data?.item?.id === id ? data.item : null
@@ -27,7 +38,7 @@ export default function StorePreview() {
     return pkg ? <PackageView pkg={pkg} preview /> : <Missing />
   }
   const product = draft ?? productById[id]
-  return product ? <ProductView product={product} preview /> : <Missing />
+  return product ? <ProductView product={product} preview focus={focus} /> : <Missing />
 }
 
 /**

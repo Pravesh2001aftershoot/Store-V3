@@ -126,7 +126,7 @@ Why: composed covers place the text and logo themselves and sit on a solid backg
 | P1 | Live mockup that updates as options change | ✅ |
 | P2 | Option controls by type: size, colour swatch, segmented control, descriptive card. The price updates live as options change. | ✅ |
 | P3 | Explains how photo count maps to quantity for the product's mode | ✅ |
-| P4 | Details list, related packages and "You may also like" | ✅ |
+| P4 | Details list, related packages and "You may also like". Printed products also have Shipping & production and Care sections; the photographer can change the description, highlights, care and shipping text per product in the dashboard, except on a lab-fulfilled catalog, where it's the lab's (Shipping gives the lab's turnaround) | ✅ |
 | P4a | A photographer's own product shows its images as a thumbnail row under the preview (the first thumbnail is the live mockup); its tagline, description and highlights come from the dashboard, and the photo-count note and price unit use its set size | ✅ |
 | P5 | The call to action opens the Builder with the chosen variant | ✅ |
 | P6 | **Digital products:** no view pills or single-value options; the price reads "per photo" or "whole gallery"; the note explains "Each photo is one high-res file"; the delivery line reads "Download instantly after payment, from your gallery", and the accordion has Delivery and Licence sections. Whole Gallery Download skips the Builder: its button adds it straight to the cart and opens the drawer, reads "In your cart" once that version is added and "You own the whole gallery in this file" (disabled) once bought | ✅ |

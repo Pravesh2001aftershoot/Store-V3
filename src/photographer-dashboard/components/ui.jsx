@@ -242,17 +242,30 @@ export function Menu({ trigger, items, align = 'right', side = 'bottom', label }
   )
 }
 
-/** Money input: a $ prefix, whole or cents. Empty clears the override (`onChange(null)`). */
-export function PriceInput({ value, onChange, original, label, prefix = '$', className }) {
-  const [text, setText] = useState(String(value))
-  useEffect(() => { setText(String(value)) }, [value])
+/**
+ * Money input: a $ prefix, whole or cents. Empty clears the override (`onChange(null)`).
+ * `pill`: the rounded, filled look of the store editors' side panel. `blankZero`: 0 shows as an
+ * empty field (its `placeholder`, no prefix) rather than "0".
+ */
+export function PriceInput({ value, onChange, original, label, prefix = '$', placeholder, blankZero = false, pill = false, className }) {
+  const show = (n) => (blankZero && !n ? '' : String(n))
+  const [text, setText] = useState(show(value))
+  useEffect(() => { setText(show(value)) }, [value]) // eslint-disable-line react-hooks/exhaustive-deps
   const changed = original != null && value !== original
   return (
-    <label className={cn('relative flex h-9 w-[104px] shrink-0 items-center rounded-lg border bg-surface-1 transition focus-within:border-type-0 focus-within:ring-4 focus-within:ring-black/5', changed ? 'border-type-2' : 'border-input', className)}>
-      <span className="pl-2.5 text-13-r text-type-3">{prefix}</span>
+    <label
+      className={cn(
+        'relative flex h-9 w-[104px] shrink-0 items-center border transition focus-within:border-type-0 focus-within:ring-4 focus-within:ring-black/5',
+        pill ? 'rounded-full bg-surface-2' : 'rounded-lg bg-surface-1',
+        changed ? 'border-type-2' : pill ? 'border-border' : 'border-input',
+        className
+      )}
+    >
+      {(!blankZero || text !== '') && <span className={cn('shrink-0 text-13-r text-type-3', pill ? 'pl-3.5' : 'pl-2.5')}>{prefix}</span>}
       <input
         inputMode="decimal"
         aria-label={label}
+        placeholder={placeholder}
         value={text}
         onChange={(e) => {
           const t = e.target.value.replace(/[^\d.]/g, '').slice(0, 7)
@@ -262,7 +275,7 @@ export function PriceInput({ value, onChange, original, label, prefix = '$', cla
           if (Number.isFinite(n)) onChange(n)
         }}
         onBlur={() => { if (text === '') onChange(null) }}
-        className="h-full w-full min-w-0 bg-transparent pl-1 pr-2.5 text-14-r tabular-nums text-type-0 outline-none"
+        className={cn('h-full w-full min-w-0 bg-transparent pr-2.5 text-14-r tabular-nums text-type-0 outline-none placeholder:text-type-3', blankZero && text === '' ? (pill ? 'pl-3.5' : 'pl-2.5') : 'pl-1')}
       />
     </label>
   )
@@ -272,10 +285,14 @@ export function PriceInput({ value, onChange, original, label, prefix = '$', cla
  * A select styled like the dashboard's fields: native on tablet and desktop, a bottom sheet of
  * options on phones (never the OS picker). options: [{ value, label, disabled }].
  */
-export function Select({ value, onChange, options, label, className }) {
+export function Select({ value, onChange, options, label, pill = false, className }) {
   const phone = usePhone()
   const [open, setOpen] = useState(false)
-  const field = 'h-9 w-full min-w-0 truncate rounded-lg border border-input bg-surface-0 pl-3 pr-8 text-13-r text-type-0 outline-none transition hover:border-type-3 focus-visible:border-type-0'
+  // `pill`: the rounded, filled look of the store editors' side panel.
+  const field = cn(
+    'h-9 w-full min-w-0 truncate border pr-8 text-13-r text-type-0 outline-none transition hover:border-type-3 focus-visible:border-type-0',
+    pill ? 'rounded-full border-border bg-surface-2 pl-3.5' : 'rounded-lg border-input bg-surface-0 pl-3'
+  )
   const current = options.find((o) => o.value === value)
   return (
     <span className={cn('relative inline-flex', className)}>

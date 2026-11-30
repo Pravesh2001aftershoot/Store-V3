@@ -23,7 +23,9 @@ import { MARKUP, RETAIL_MARKUP, labById, labCost, marked, retailMarked } from '.
 //                      product's sizes and add-ons start at the store's suggested price + this markup.
 //       blank?       — true for a catalog started from a blank sheet: it offers none of the delivered products
 //                      or packages (they're left out of its lists, not just hidden), only the photographer's own
-//       products     — { [productId]: { hidden, name, tagline, badge, prices: { [optionId]: { [valueId]: number } }, off: { [optionId]: [valueId] },
+//       products     — { [productId]: { hidden, name, tagline, badge, description, details: [string] (null = the
+//                          delivered list), care, shipping (empty text = the delivered text; ignored on a
+//                          lab-fulfilled catalog, whose page content is the lab's), prices: { [optionId]: { [valueId]: number } }, off: { [optionId]: [valueId] },
 //                          added? — { [optionId]: [value] }: choices the photographer added to one of the product's
 //                                   options (a size: { id, w, h, price }; a choice: { id, label, delta, hex?, note? }),
 //                                   after the delivered ones. Ids start with `x`. Not on digital products.
@@ -40,7 +42,7 @@ import { MARKUP, RETAIL_MARKUP, labById, labCost, marked, retailMarked } from '.
 //       packageOrder — package ids in order (null = catalog order)
 //       custom       — packages made in the dashboard: [{ id, name, tagline, discount, hero, slots, custom: true }]
 //       customProducts — products made in the dashboard (see `blankProduct`): [{ id, custom: true, hidden,
-//                        name, category, tagline, description, details: [string], badge, style, mode, setSize,
+//                        name, category, tagline, description, details: [string], care, shipping, badge, style, mode, setSize,
 //                        book: { min, max, perExtra }, allowOrientation, images: [{ src, w, h }], options }]
 //       quickBuy     — the gallery's Buy panel: [{ category, products: [productId] }], up to LIMITS.quickBuy
 //                      categories in panel order (null = QUICK_BUY_DEFAULT). Only single-photo products
@@ -74,7 +76,7 @@ const KEY = 'store-v3:store'
 export const LIMITS = {
   name: 32, tagline: 80, badge: 16, catalog: 40, qty: 50, slots: 6,
   // Custom products, and sizes / choices / options added to catalog products
-  description: 400, detail: 60, details: 6, images: 6, sizes: 10, options: 4, choices: 8, optionLabel: 20, choiceLabel: 24, note: 40,
+  description: 400, detail: 60, details: 6, care: 300, shipping: 300, images: 6, sizes: 10, options: 4, choices: 8, optionLabel: 20, choiceLabel: 24, note: 40,
   inches: 60, setSize: 10, bookPhotos: 200,
   // Digital Download file versions
   files: 8,
@@ -287,6 +289,8 @@ export const blankProduct = (id, category) => ({
   tagline: '',
   description: '',
   details: [],
+  care: '',
+  shipping: '',
   badge: '',
   style: 'print',
   mode: 'unit',
@@ -332,6 +336,8 @@ const readCustomProduct = (p) => {
     tagline: typeof p.tagline === 'string' ? p.tagline : '',
     description: typeof p.description === 'string' ? p.description : '',
     details: Array.isArray(p.details) ? p.details.filter((d) => typeof d === 'string').slice(0, LIMITS.details) : [],
+    care: typeof p.care === 'string' ? p.care.slice(0, LIMITS.care) : '',
+    shipping: typeof p.shipping === 'string' ? p.shipping.slice(0, LIMITS.shipping) : '',
     badge: typeof p.badge === 'string' ? p.badge : '',
     style: LOOKS.some((l) => l.id === p.style) ? p.style : base.style,
     mode: MODES.some((m) => m.id === p.mode) ? p.mode : 'unit',
@@ -427,6 +433,9 @@ const resolveProduct = (orig, edit = {}) => {
   if (edit.name?.trim()) next.name = edit.name.trim()
   if (edit.tagline?.trim()) next.tagline = edit.tagline.trim()
   if (typeof edit.badge === 'string') next.badge = edit.badge.trim() || undefined
+  // Page content: empty text keeps the delivered words; a details list replaces the delivered one.
+  for (const k of ['description', 'care', 'shipping']) if (typeof edit[k] === 'string' && edit[k].trim()) next[k] = edit[k].trim().slice(0, LIMITS[k])
+  if (Array.isArray(edit.details)) next.details = edit.details.filter((d) => typeof d === 'string').map((d) => d.trim().slice(0, LIMITS.detail)).filter(Boolean).slice(0, LIMITS.details)
   next.hidden = !!edit.hidden
   next.options = next.options.map((opt) => {
     const prices = edit.prices?.[opt.id] ?? {}
@@ -491,6 +500,8 @@ const resolveCustom = (def) => {
   next.tagline = def.tagline.trim()
   next.badge = def.badge.trim() || undefined
   next.details = def.details.map((d) => d.trim()).filter(Boolean)
+  next.care = def.care.trim() || undefined
+  next.shipping = def.shipping.trim() || undefined
   next.hidden = !!def.hidden
   next.setSize = Math.round(def.setSize)
   next.book = { ...def.book, max: Math.max(def.book.min, def.book.max) }
@@ -552,6 +563,10 @@ const retailSheet = (markup) => {
   return sheet
 }
 const sheetOf = (cat) => (cat.blank ? { products: [], byId: {} } : cat.fulfilment?.lab ? labSheet(cat.fulfilment.lab, cat.fulfilment.markup) : retailSheet(cat.fulfilment?.priceMarkup))
+/** Product edits a lab-fulfilled catalog ignores: the lab decides what it makes and what its page says. */
+const LAB_LOCKED = { added: undefined, extra: undefined, description: undefined, details: undefined, care: undefined, shipping: undefined }
+/** A lab-fulfilled product's Shipping & production text. */
+export const labShipping = (lab) => `Printed by a professional lab and shipped tracked and insured. ${lab.turnaround}.`
 /** True when a lab prints and ships the catalog's orders. */
 const labFulfilled = (cat) => cat.fulfilment?.by === 'lab' && !!cat.fulfilment.lab
 
@@ -560,8 +575,11 @@ const productDefs = (cat) => [...sheetOf(cat).products, ...cat.customProducts]
 const resolveDef = (cat, def) => {
   if (def.custom) return resolveCustom(def)
   const edit = cat.products[def.id]
-  // A lab only makes what's on its sheet: no added sizes, choices or options.
-  const next = resolveProduct(def, labFulfilled(cat) && edit ? { ...edit, added: undefined, extra: undefined } : edit)
+  // A lab only makes what's on its sheet: no added sizes, choices or options. Its product page content
+  // (details, care, shipping) is the lab's too, with shipping from its turnaround.
+  const lab = labFulfilled(cat) && labById[cat.fulfilment.lab]
+  const next = resolveProduct(def, lab && edit ? { ...edit, ...LAB_LOCKED } : edit)
+  if (lab && !def.digital) next.shipping = labShipping(lab)
   // The Whole Gallery Download sells its source product's versions that have a whole-gallery offer;
   // with none, it isn't offered.
   if (def.galleryOf) {

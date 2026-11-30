@@ -53,7 +53,6 @@ function Screen({ catalogId }) {
   const copy = useMemo(() => resolveCopy(s.copy), [s.copy])
 
   const ctx = useMemo(() => ({
-    eyebrow: `${name} · Store page`,
     backLabel: name,
     previewSrc: `/preview/store?catalog=${catalogId}`,
     previewHref: `/store?catalog=${catalogId}`,
@@ -85,7 +84,6 @@ function Screen({ catalogId }) {
     <ScreenContext.Provider value={ctx}>
       <EditorScreen
         title="Store page"
-        subtitle={name}
         tabs={TABS}
         tab={tab}
         onTab={setTab}

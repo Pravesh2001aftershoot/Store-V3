@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Plus, X } from '@phosphor-icons/react'
+import { useEffect, useId, useState } from 'react'
+import { Plus, Trash, X } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import { LIMITS } from '../../data/storeConfig'
 import { CHOICE_LOOKS, OPTION_LOOKS, defaultChoiceLook } from '../../lib/looks'
@@ -18,10 +18,14 @@ export const OPTION_TYPES = [
 /** Next free id like `z3` in a list of `{ id }`. */
 export const nextId = (prefix, list) => `${prefix}${Math.max(0, ...list.map((x) => (String(x.id).startsWith(prefix) ? Number(String(x.id).slice(prefix.length)) || 0 : 0))) + 1}`
 
+/** Colours a new swatch choice starts from, picked at random so a list of new swatches isn't one colour. */
+const SWATCH_COLOURS = ['#1d1d1d', '#c8a679', '#efece6', '#5a3a25', '#8a9a8b', '#b4544a', '#3f5873', '#d9b44a', '#7d6b91', '#c98b6b']
+export const randomSwatch = () => SWATCH_COLOURS[Math.floor(Math.random() * SWATCH_COLOURS.length)]
+
 /** An empty choice for an option shown as `type` that changes `look` in the picture. */
 export const blankChoice = (type, id, look) => ({
   id, label: '', delta: 0,
-  ...(type === 'swatch' ? { hex: '#c8a679' } : {}),
+  ...(type === 'swatch' ? { hex: randomSwatch() } : {}),
   ...(type === 'card' ? { note: '' } : {}),
   ...(defaultChoiceLook(look) ? { look: defaultChoiceLook(look) } : {}),
 })
@@ -30,7 +34,7 @@ export const blankChoice = (type, id, look) => ({
 export const blankOption = (id) => ({ id, label: '', type: 'segmented', values: [blankChoice('segmented', 'v1'), blankChoice('segmented', 'v2')] })
 
 /**
- * One choice being edited: colour (swatches), name, add-on price, ✕, a note under it (cards), and how
+ * One choice being edited: colour (swatches), name, add-on price, 🗑, a note under it (cards), and how
  * it looks in the product picture when its option changes a mat, tone or sheen (`look`). `onChange(patch)`.
  */
 export function ChoiceRow({ type, look, choice, index, onChange, onRemove, canRemove = true }) {
@@ -44,28 +48,32 @@ export function ChoiceRow({ type, look, choice, index, onChange, onRemove, canRe
           </label>
         )}
         <Field value={choice.label} onChange={(t) => onChange({ label: t })} limit={LIMITS.choiceLabel} placeholder={`Choice ${index + 1}`} label={`Choice ${index + 1} name`} className="min-w-0 flex-1" />
-        <PriceInput value={choice.delta} onChange={(n) => onChange({ delta: n ?? 0 })} label={`${name} add-on price`} prefix="+$" className="w-[88px]" />
-        <RemoveButton label={`Remove ${choice.label || `choice ${index + 1}`}`} disabled={!canRemove} onClick={onRemove} />
+        <PriceInput pill blankZero value={choice.delta} onChange={(n) => onChange({ delta: n ?? 0 })} label={`${name} add-on price`} prefix="+$" placeholder="Price" className="w-auto min-w-0 flex-1" />
+        <RemoveButton trash label={`Remove ${choice.label || `choice ${index + 1}`}`} disabled={!canRemove} onClick={onRemove} />
       </div>
       {type === 'card' && (
-        <Field value={choice.note ?? ''} onChange={(t) => onChange({ note: t })} limit={LIMITS.note} placeholder="A short note, e.g. No glare" label={`${name} note`} className="mt-1.5 w-[calc(100%-2.75rem)]" />
+        <Field value={choice.note ?? ''} onChange={(t) => onChange({ note: t })} limit={LIMITS.note} placeholder="A short note, e.g. No glare" label={`${name} note`} className="mt-2 w-[calc(100%-2.75rem)]" />
       )}
       {CHOICE_LOOKS[look] && (
-        <div className="mt-1.5 w-[calc(100%-2.75rem)]">
-          <Select label={`${name}: in the picture`} value={choice.look ?? CHOICE_LOOKS[look][0].value} options={CHOICE_LOOKS[look]} onChange={(v) => onChange({ look: v })} className="w-full" />
+        <div className="mt-2 w-[calc(100%-2.75rem)]">
+          <Select pill label={`${name}: in the picture`} value={choice.look ?? CHOICE_LOOKS[look][0].value} options={CHOICE_LOOKS[look]} onChange={(v) => onChange({ look: v })} className="w-full" />
         </div>
       )}
     </li>
   )
 }
 
+/** Picture options under "Picture": what the option changes in the product picture. */
+const PICTURE_OPTIONS = OPTION_LOOKS.map((l) => ({ ...l, label: l.value === 'none' ? 'No change' : l.label }))
+
 /**
- * One option being built: its name, how it's shown, and its choices (add, edit, remove; at least one
- * stays). `onChange(fn)` gets the option and returns the fields to change.
+ * One option being built, as a filled card: its name (✕ in the field removes the option), Style (how
+ * it's shown) and Picture (what it changes in the product picture), then its choices (add, edit,
+ * remove; at least one stays). `onChange(fn)` gets the option and returns the fields to change.
  */
 export function OptionCard({ option: o, onChange, onRemove }) {
   const look = o.look ?? 'none'
-  const retype = (opt, type) => opt.values.map(({ hex, note, ...v }) => ({ ...v, ...(type === 'swatch' ? { hex: hex ?? '#1d1d1d' } : {}), ...(type === 'card' ? { note: note ?? '' } : {}) }))
+  const retype = (opt, type) => opt.values.map(({ hex, note, ...v }) => ({ ...v, ...(type === 'swatch' ? { hex: hex ?? randomSwatch() } : {}), ...(type === 'card' ? { note: note ?? '' } : {}) }))
   // Leaving swatches drops a colour look (there's no colour to paint with).
   const setType = (type) => onChange((opt) => ({ type, values: retype(opt, type), ...(opt.look === 'color' && type !== 'swatch' ? { look: 'none' } : {}) }))
   // A colour look needs swatches, so it switches to them; other looks give each choice its first look.
@@ -81,17 +89,28 @@ export function OptionCard({ option: o, onChange, onRemove }) {
   const setChoice = (vid, patch) => onChange((opt) => ({ values: opt.values.map((v) => (v.id === vid ? { ...v, ...patch } : v)) }))
   const named = o.values.filter((v) => v.label.trim()).length
   return (
-    <div className="rounded-xl border border-border p-3">
-      <div className="flex items-center gap-2">
-        <Field value={o.label} onChange={(v) => onChange(() => ({ label: v }))} limit={LIMITS.optionLabel} placeholder="Option name, e.g. Finish" label="Option name" className="flex-1" />
-        <RemoveButton label={`Remove ${o.label || 'option'}`} onClick={onRemove} />
+    <div className="rounded-2xl border border-border bg-surface-0 p-4">
+      <Field
+        value={o.label}
+        onChange={(v) => onChange(() => ({ label: v }))}
+        limit={LIMITS.optionLabel}
+        placeholder="Option name e.g. Finish"
+        label="Option name"
+        onRemove={onRemove}
+        removeLabel={`Remove ${o.label || 'option'}`}
+      />
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        <div className="min-w-0">
+          <p className="mb-1.5 text-12-m text-type-1">Style*</p>
+          <Select pill label="Style" value={o.type} options={OPTION_TYPES} onChange={setType} className="w-full" />
+        </div>
+        <div className="min-w-0">
+          <p className="mb-1.5 text-12-m text-type-1">Picture*</p>
+          <Select pill label="Picture" value={look} options={PICTURE_OPTIONS} onChange={setLook} className="w-full" />
+        </div>
       </div>
-      <div className="mr-11 mt-2 grid gap-2 sm:grid-cols-2">
-        <Select label="Shown as" value={o.type} options={OPTION_TYPES} onChange={setType} className="w-full" />
-        <Select label="In the picture" value={look} options={OPTION_LOOKS.map((l) => ({ ...l, label: l.value === 'none' ? 'Picture: no change' : `Picture: ${l.label.toLowerCase()}` }))} onChange={setLook} className="w-full" />
-      </div>
-      {look === 'none' && <p className="mr-11 mt-1.5 text-12-r text-type-3">The product picture stays the same whichever choice the client picks.</p>}
-      <ul className="mt-3 space-y-2">
+      {look === 'none' && <p className="mt-3 text-13-r text-type-2">The product picture stays the same whichever choice the client picks</p>}
+      <ul className="mt-4 space-y-3">
         {o.values.map((v, i) => (
           <ChoiceRow
             key={v.id}
@@ -105,31 +124,101 @@ export function OptionCard({ option: o, onChange, onRemove }) {
           />
         ))}
       </ul>
-      <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <Button variant="ghost" size="sm" className="-ml-2 self-start max-sm:ml-0 max-sm:h-10 max-sm:w-full" disabled={o.values.length >= LIMITS.choices} onClick={() => onChange((opt) => ({ values: [...opt.values, blankChoice(opt.type, nextId('v', opt.values), opt.look)] }))}>
-          <Plus size={14} /> Add a choice
-        </Button>
+      <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <AddChoiceButton disabled={o.values.length >= LIMITS.choices} onClick={() => onChange((opt) => ({ values: [...opt.values, blankChoice(opt.type, nextId('v', opt.values), opt.look)] }))} />
         {named === 0 && <span className="text-12-r text-amber-700">Name a choice to show it</span>}
       </div>
     </div>
   )
 }
 
-/** A compact one-line text input (36px), for list rows where a full TextField is too heavy. */
-export function Field({ value, onChange, limit, placeholder, label, className }) {
+/** "+ Add a choice": a quiet text button under a list of choices. */
+export function AddChoiceButton({ disabled, onClick }) {
   return (
+    <Button variant="ghost" size="sm" className="self-start max-sm:h-10 max-sm:w-full" disabled={disabled} onClick={onClick}>
+      <Plus size={14} /> Add a choice
+    </Button>
+  )
+}
+
+/** A full-width outlined pill button that adds a row ("+ Add a highlight", "+ Add Option"). */
+export function AddButton({ disabled, onClick, children, className }) {
+  return (
+    <Button variant="outline" className={cn('h-10 w-full rounded-full text-14-m', className)} disabled={disabled} onClick={onClick}>
+      <Plus size={16} /> {children}
+    </Button>
+  )
+}
+
+/**
+ * A labelled text box in the side panel's filled look: the text, the character count under it inside
+ * the box, and an optional hint under the box. The limit is enforced; the count turns amber in the
+ * last 10%. `multiline` makes it a two-line textarea. `error` turns the border red and shows in red
+ * in place of the hint.
+ */
+export function FilledField({ label, hint, value, onChange, limit, multiline, placeholder, error }) {
+  const id = useId()
+  const n = value.length
+  const Input = multiline ? 'textarea' : 'input'
+  return (
+    <div>
+      {label && <label htmlFor={id} className="mb-2 block text-14-r text-type-1">{label}</label>}
+      <div className={cn('rounded-lg border bg-surface-2 px-3 pt-2.5 pb-2 transition focus-within:ring-4 focus-within:ring-black/5', error ? 'border-destructive' : 'border-border focus-within:border-type-0')}>
+        <Input
+          id={id}
+          value={value}
+          maxLength={limit}
+          placeholder={placeholder}
+          rows={multiline ? 2 : undefined}
+          onChange={(e) => onChange(e.target.value.slice(0, limit))}
+          className="block w-full resize-none bg-transparent text-14-r text-type-0 outline-none placeholder:text-type-3"
+        />
+        <p className={cn('mt-2 text-12-r tabular-nums', n >= limit ? 'text-destructive' : n >= limit * 0.9 ? 'text-amber-600' : 'text-type-3')} aria-live="polite">
+          {n}/{limit}
+        </p>
+      </div>
+      {(error || hint) && <p className={cn('mt-1.5 text-11-r', error ? 'text-destructive' : 'text-type-2')}>{error || hint}</p>}
+    </div>
+  )
+}
+
+/**
+ * A compact one-line text input (36px pill, filled), for list rows where a full field is too heavy.
+ * `onRemove` puts a ✕ inside the pill, on the right.
+ */
+export function Field({ value, onChange, limit, placeholder, label, className, onRemove, removeLabel }) {
+  const input = (
     <input
       value={value}
       maxLength={limit}
       placeholder={placeholder}
       aria-label={label}
       onChange={(e) => onChange(e.target.value.slice(0, limit))}
-      className={cn('h-9 min-w-0 rounded-lg border border-input bg-surface-1 px-3 text-13-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-type-0 focus:ring-4 focus:ring-black/5', className)}
+      className={cn(
+        'h-9 min-w-0 bg-transparent text-14-r text-type-0 outline-none placeholder:text-type-3',
+        onRemove ? 'flex-1 pl-3.5' : 'rounded-full border border-border bg-surface-2 px-3.5 transition focus:border-type-0 focus:ring-4 focus:ring-black/5',
+        !onRemove && className
+      )}
     />
+  )
+  if (!onRemove) return input
+  return (
+    <div className={cn('flex min-w-0 items-center rounded-full border border-border bg-surface-2 transition focus-within:border-type-0 focus-within:ring-4 focus-within:ring-black/5', className)}>
+      {input}
+      <button
+        type="button"
+        onClick={onRemove}
+        aria-label={removeLabel}
+        title={removeLabel}
+        className="mr-1 grid h-7 w-7 shrink-0 place-items-center rounded-full text-type-1 transition hover:bg-surface-1 hover:text-type-0"
+      >
+        <X size={16} />
+      </button>
+    </div>
   )
 }
 
-/** Whole numbers only, clamped to min–max when the field loses focus. */
+/** Whole numbers only (a 36px filled pill), clamped to min–max when the field loses focus. */
 export function NumberInput({ value, onChange, min, max, label }) {
   const [text, setText] = useState(String(value))
   useEffect(() => { setText(String(value)) }, [value])
@@ -151,12 +240,13 @@ export function NumberInput({ value, onChange, min, max, label }) {
       }}
       onBlur={commit}
       onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-      className="h-9 w-[58px] shrink-0 rounded-lg border border-input bg-surface-1 px-2 text-center text-14-r tabular-nums text-type-0 outline-none transition focus:border-type-0 focus:ring-4 focus:ring-black/5"
+      className="h-9 w-[58px] shrink-0 rounded-full border border-border bg-surface-2 px-2 text-center text-14-r tabular-nums text-type-0 outline-none transition focus:border-type-0 focus:ring-4 focus:ring-black/5"
     />
   )
 }
 
-export function RemoveButton({ label, onClick, disabled }) {
+/** ✕ (or 🗑 with `trash`) beside a row. */
+export function RemoveButton({ label, onClick, disabled, trash = false }) {
   return (
     <button
       onClick={onClick}
@@ -165,7 +255,7 @@ export function RemoveButton({ label, onClick, disabled }) {
       title={label}
       className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-type-2 transition hover:bg-surface-2 hover:text-type-0 disabled:pointer-events-none disabled:opacity-30"
     >
-      <X size={14} />
+      {trash ? <Trash size={18} /> : <X size={14} />}
     </button>
   )
 }

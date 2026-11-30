@@ -1,19 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Info, Plus, Star, Trash, UploadSimple, Warning, X } from '@phosphor-icons/react'
-import { money, plural } from '../../lib/utils'
 import { LIMITS, LOOKS, MODES, STORE_BUDGET, sizeLabel, storeSize } from '../../data/storeConfig'
 import { notify } from '../../gallery/lib/actions'
 import EditorScreen from './EditorScreen'
-import { Field, NumberInput, OptionCard, RemoveButton, blankOption, nextId } from './OptionFields'
-import { Section, Switch, TextField } from '../../gallery/templates/cover/controls'
+import ContentFields from './ContentFields'
+import { AddButton, FilledField, NumberInput, OptionCard, RemoveButton, blankOption, nextId } from './OptionFields'
+import { Section, Switch } from '../../gallery/templates/cover/controls'
 import { Button } from '../../components/ui'
 import ProductMockup from '../../components/ProductMockup'
 import { PriceInput, Select } from '../components/ui'
 
 const TABS = [
   { id: 'details', label: 'Details' },
+  { id: 'content', label: 'Content' },
   { id: 'images', label: 'Images' },
-  { id: 'sizes', label: 'Sizes' },
   { id: 'options', label: 'Options' },
 ]
 
@@ -25,9 +25,9 @@ const MODE_HINT = {
 
 /**
  * Builds and edits one of the photographer's own products: Details (visibility, name, tagline, badge,
- * category, description, highlights, delete), Images (product shots and the preview look), Sizes (how
- * photos work, and each size with its price) and Options (choices like finish or colour, each with an
- * add-on price). Everything saves as it's typed; there's nothing to reset to.
+ * category, delete), Content (description, highlights, care and shipping text), Images (product shots and the preview look) and
+ * Options: how photos work and each size with its price first, then options (choices like finish or
+ * colour, each with an add-on price). Everything saves as it's typed; there's nothing to reset to.
  */
 export default function CustomProductEditor({ id, s, onClose }) {
   const [tab, setTab] = useState('details')
@@ -43,16 +43,26 @@ export default function CustomProductEditor({ id, s, onClose }) {
   return (
     <EditorScreen
       title={live.name}
-      subtitle={`${live.hidden ? 'Hidden' : 'In the store'} · ${plural(sizes.length, 'size')} · from ${money(Math.min(...sizes.map((v) => v.price)))}`}
+      panelTitle="Customize Product"
       preview={live}
       tabs={TABS}
       tab={tab}
       onTab={setTab}
     >
       {tab === 'details' && <Details def={def} live={live} s={s} edit={edit} onClose={onClose} />}
+      {tab === 'content' && (
+        <ContentFields
+          value={{ description: def.description, details: def.details, care: def.care ?? '', shipping: def.shipping ?? '' }}
+          onChange={edit}
+        />
+      )}
       {tab === 'images' && <Images def={def} live={live} edit={edit} />}
-      {tab === 'sizes' && <Sizes def={def} sizes={sizes} edit={edit} />}
-      {tab === 'options' && <Options def={def} extras={extras} edit={edit} />}
+      {tab === 'options' && (
+        <>
+          <Sizes def={def} sizes={sizes} edit={edit} />
+          <Options def={def} extras={extras} edit={edit} />
+        </>
+      )}
     </EditorScreen>
   )
 }
@@ -63,24 +73,21 @@ function Details({ def, live, s, edit, onClose }) {
   const usedIn = s.allPackages.filter((p) => p.slots.some((x) => x.productId === def.id))
   return (
     <div>
-      <Section title="In the store">
-        <Row label="Show in the store" hint={live.hidden ? 'Clients can’t see or order it yet' : 'Clients can order it'}>
-          <Switch checked={!live.hidden} onChange={(on) => { edit({ hidden: !on }); notify(on ? `${live.name} is in the store` : `${live.name} hidden from the store`) }} label="Show in the store" />
-        </Row>
-      </Section>
-      <Section title="How it’s listed">
-        <TextField label="Name" value={def.name} onChange={(v) => edit({ name: v })} limit={LIMITS.name} placeholder="e.g. Wooden Photo Block" error={!def.name.trim() ? 'Give it a name — it shows as “Untitled product”' : null} />
-        <TextField label="Tagline" value={def.tagline} onChange={(v) => edit({ tagline: v })} limit={LIMITS.tagline} placeholder="One line under the name" multiline />
-        <TextField label="Badge" value={def.badge} onChange={(v) => edit({ badge: v })} limit={LIMITS.badge} placeholder="e.g. New" hint="A small label on the product card. Empty for none." />
-        <div>
-          <p className="mb-1.5 text-13-m text-type-0">Category</p>
-          <Select label="Category" value={def.category} options={s.categories.filter((c) => c.id !== 'digital').map((c) => ({ value: c.id, label: c.name }))} onChange={(v) => edit({ category: v })} className="w-full" />
-          <p className="mt-1.5 text-12-r text-type-3">Where it’s listed in the store.</p>
+      <Section>
+        <div className="flex items-center justify-between gap-4">
+          <p className="text-14-r text-type-0">Show on store</p>
+          <Switch checked={!live.hidden} onChange={(on) => { edit({ hidden: !on }); notify(on ? `${live.name} is in the store` : `${live.name} hidden from the store`) }} label="Show on store" />
         </div>
       </Section>
-      <Section title="Description" hint="Shown under Details on the product page.">
-        <TextField label="Description" value={def.description} onChange={(v) => edit({ description: v })} limit={LIMITS.description} placeholder="What it’s made of, how it’s finished, what makes it special" multiline />
-        <Highlights def={def} edit={edit} />
+      <Section title="How it’s listed">
+        <FilledField label="Name" value={def.name} onChange={(v) => edit({ name: v })} limit={LIMITS.name} placeholder="Eg. Wooden Photo Block" error={!def.name.trim() ? 'Give it a name — it shows as “Untitled product”' : null} />
+        <FilledField label="Tagline" value={def.tagline} onChange={(v) => edit({ tagline: v })} limit={LIMITS.tagline} placeholder="One line under the name" hint="Small text with the title" multiline />
+        <FilledField label="Badge" value={def.badge} onChange={(v) => edit({ badge: v })} limit={LIMITS.badge} placeholder="Eg. New" hint="A small label on the product card. Empty for none" />
+        <div>
+          <p className="mb-2 text-14-r text-type-1">Category</p>
+          <Select pill label="Category" value={def.category} options={s.categories.filter((c) => c.id !== 'digital').map((c) => ({ value: c.id, label: c.name }))} onChange={(v) => edit({ category: v })} className="w-full" />
+          <p className="mt-1.5 text-11-r text-type-2">Where it’s listed in the store</p>
+        </div>
       </Section>
       <Section title="Delete">
         {usedIn.length > 0 && (
@@ -103,28 +110,6 @@ function Details({ def, live, s, edit, onClose }) {
           <Trash size={14} /> Delete product
         </Button>
       </Section>
-    </div>
-  )
-}
-
-/** The checklist under the description: one line each, up to LIMITS.details. */
-function Highlights({ def, edit }) {
-  const set = (i, v) => edit((p) => ({ details: p.details.map((d, k) => (k === i ? v : d)) }))
-  return (
-    <div>
-      <p className="mb-1.5 text-13-m text-type-0">Highlights</p>
-      <div className="space-y-2">
-        {def.details.map((d, i) => (
-          <div key={i} className="flex items-center gap-2">
-            <Field value={d} onChange={(v) => set(i, v)} limit={LIMITS.detail} placeholder="e.g. Solid oak, hand finished" label={`Highlight ${i + 1}`} className="flex-1" />
-            <RemoveButton label={`Remove highlight ${i + 1}`} onClick={() => edit((p) => ({ details: p.details.filter((_, k) => k !== i) }))} />
-          </div>
-        ))}
-      </div>
-      <Button variant="outline" size="sm" className="mt-2 max-sm:h-10 max-sm:w-full" disabled={def.details.length >= LIMITS.details} onClick={() => edit((p) => ({ details: [...p.details, ''] }))}>
-        <Plus size={14} /> Add a highlight
-      </Button>
-      <p className="mt-1.5 text-12-r text-type-3">A short checklist, up to {LIMITS.details} lines.</p>
     </div>
   )
 }
@@ -259,9 +244,9 @@ function Sizes({ def, sizes, edit }) {
   const setBook = (patch) => edit((p) => ({ book: { ...p.book, ...patch } }))
 
   return (
-    <div>
+    <>
       <Section title="How photos work">
-        <Select label="How photos work" value={def.mode} options={MODES.map((m) => ({ value: m.id, label: m.label }))} onChange={(v) => edit({ mode: v })} className="w-full" />
+        <Select pill label="How photos work" value={def.mode} options={MODES.map((m) => ({ value: m.id, label: m.label }))} onChange={(v) => edit({ mode: v })} className="w-full" />
         {def.mode === 'set' && (
           <Row label="Photos per item" hint="The client picks photos in multiples of this">
             <NumberInput value={def.setSize} onChange={(n) => edit({ setSize: n })} min={2} max={LIMITS.setSize} label="Photos per item" />
@@ -276,7 +261,7 @@ function Sizes({ def, sizes, edit }) {
               <NumberInput value={def.book.max} onChange={(n) => setBook({ max: n })} min={1} max={LIMITS.bookPhotos} label="Most photos" />
             </Row>
             <Row label="Each extra photo" hint="Above the included photos">
-              <PriceInput value={def.book.perExtra} onChange={(n) => setBook({ perExtra: n ?? 0 })} label="Price per extra photo" />
+              <PriceInput pill value={def.book.perExtra} onChange={(n) => setBook({ perExtra: n ?? 0 })} label="Price per extra photo" className="w-24 sm:w-28" />
             </Row>
           </>
         )}
@@ -285,21 +270,19 @@ function Sizes({ def, sizes, edit }) {
           {MODE_HINT[def.mode]}
         </p>
       </Section>
-      <Section title="Sizes" hint={`Width × height in inches sets the shape of the client’s crop. The price is per item. Up to ${LIMITS.sizes}.`}>
-        <div className="flex items-center gap-2 px-1 text-11-sb uppercase text-type-3">
-          <span className="w-[132px] shrink-0">Size (in)</span>
-          <span className="flex-1">Price</span>
-        </div>
-        <ul className="space-y-1.5">
+      <Section title="Sizes" hint="Width × height in inches sets the shape of the client’s crop">
+        <ul className="space-y-4 rounded-2xl border border-border bg-surface-0 p-4">
           {sizes.map((v) => (
             <li key={v.id} className="flex items-center gap-2">
-              <span className="flex w-[132px] shrink-0 items-center gap-1">
+              <span className="flex shrink-0 items-center gap-1">
                 <NumberInput value={v.w} onChange={(n) => setSize(v.id, { w: n })} min={1} max={LIMITS.inches} label={`${v.label} width`} />
                 <span className="text-12-r text-type-3">×</span>
                 <NumberInput value={v.h} onChange={(n) => setSize(v.id, { h: n })} min={1} max={LIMITS.inches} label={`${v.label} height`} />
+                <span className="text-12-r text-type-3">in</span>
               </span>
-              <PriceInput value={v.price} onChange={(n) => setSize(v.id, { price: n ?? 0 })} label={`${v.label} price`} className="min-w-0 flex-1" />
-              <RemoveButton label={`Remove ${v.label}`} disabled={sizes.length === 1} onClick={() => setSizes((vals) => vals.filter((x) => x.id !== v.id))} />
+              <span className="flex-1" />
+              <PriceInput pill value={v.price} onChange={(n) => setSize(v.id, { price: n ?? 0 })} label={`${v.label} price`} className="w-24 sm:w-28" />
+              <RemoveButton trash label={`Remove ${v.label}`} disabled={sizes.length === 1} onClick={() => setSizes((vals) => vals.filter((x) => x.id !== v.id))} />
             </li>
           ))}
         </ul>
@@ -307,8 +290,9 @@ function Sizes({ def, sizes, edit }) {
           <Plus size={14} /> Add a size
         </Button>
         {sizes.length === 1 && <p className="text-12-r text-type-3">A product needs at least one size.</p>}
+        {sizes.length >= LIMITS.sizes && <p className="text-12-r text-type-3">Up to {LIMITS.sizes} sizes per product.</p>}
       </Section>
-    </div>
+    </>
   )
 }
 
@@ -321,22 +305,20 @@ function Options({ def, extras, edit }) {
     return { options: [...p.options, blankOption(id)] }
   })
   return (
-    <div>
-      <Section title="Options" hint="Choices the client makes on top of the size, like finish, wood or colour. Each choice can add to the price; the first is picked by default.">
+    <>
+      <Section title="Options">
         {extras.length === 0 && (
           <p className="rounded-xl bg-surface-2 p-3 text-13-r-p text-type-2">No options yet: clients just pick a size. Add one for things like a finish or a colour.</p>
         )}
-        <div className="space-y-3">
+        <div className="space-y-4">
           {extras.map((o) => (
             <OptionCard key={o.id} option={o} onChange={(fn) => setOption(o.id, fn)} onRemove={() => edit((p) => ({ options: p.options.filter((x) => x.id !== o.id) }))} />
           ))}
         </div>
-        <Button variant="outline" size="sm" className="self-start max-sm:h-10 max-sm:w-full" disabled={extras.length >= LIMITS.options} onClick={addOption}>
-          <Plus size={14} /> Add an option
-        </Button>
+        <AddButton disabled={extras.length >= LIMITS.options} onClick={addOption}>Add Option</AddButton>
         {extras.length >= LIMITS.options && <p className="text-12-r text-type-3">Up to {LIMITS.options} options per product.</p>}
       </Section>
-    </div>
+    </>
   )
 }
 
@@ -346,7 +328,7 @@ function Row({ label, hint, children }) {
   return (
     <div className="flex items-center justify-between gap-4">
       <div className="min-w-0">
-        <p className="text-13-m text-type-0">{label}</p>
+        <p className="text-14-r text-type-0">{label}</p>
         {hint && <p className="text-12-r text-type-2">{hint}</p>}
       </div>
       {children}

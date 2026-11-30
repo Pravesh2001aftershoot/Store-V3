@@ -26,7 +26,6 @@ function Screen({ kind, catalogId, itemId }) {
   const item = kind === 'packages' ? s.allPackages.find((p) => p.id === itemId) : s.allProducts.find((p) => p.id === itemId)
 
   const ctx = useMemo(() => ({
-    eyebrow: `${s.catalog?.name ?? 'Catalog'} · ${kind === 'packages' ? 'Package' : 'Product'}`,
     backLabel: s.catalog?.name ?? 'Catalog',
     // The live preview loads the store's own page for this item; Open shows the saved one in a new tab.
     previewSrc: `/preview/${kind === 'packages' ? 'package' : 'product'}/${itemId}?catalog=${catalogId}`,

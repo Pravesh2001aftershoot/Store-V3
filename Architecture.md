@@ -37,7 +37,7 @@ src/
 │   └── utils.js          cn(), money(), plural(), uid()
 ├── components/           Store UI (Layout, CartDrawer, ProductMockup, CropEditor, OptionGroup…)
 ├── lib/looks.js          What each product option changes in the mockup: `OPTION_LOOKS`, `CHOICE_LOOKS`, `optionLook`, `choiceLook`, `looksOf`, `MAT_HEX`, `TONE_FILTER`, `SHEEN`
-│   └── ui/index.jsx      Primitives: Button, Badge, Reveal, SplitText, AnimatedNumber, Accordion, Field
+│   └── ui/index.jsx      Primitives: Button, Badge, Reveal, SplitText, AnimatedNumber, Accordion (`expanded` opens every item), Field
 ├── pages/                Store routes (Home, Shop, Product, Packages, PackageDetail, Builder, Cart, Checkout, Payment, StorePreview). Product and PackageDetail export `ProductView({ product, preview })` / `PackageView({ pkg, preview })`, the page for a given item, which StorePreview reuses
 ├── gallery/              Client gallery module (/g/:galleryId), kept self-contained
     ├── GalleryPage.jsx   Page composition, scroll-spy, tab jumps, views (favourites / hidden / people / sets), multi-select
@@ -99,7 +99,7 @@ Defined in `src/App.jsx`.
 | `/shop`, `/shop/:categoryId` | `Shop` | `Layout` |
 | `/product/:productId` | `Product` | `Layout` |
 | `/packages`, `/packages/:packageId` | `Packages`, `PackageDetail` | `Layout` |
-| `/preview/product/:id`, `/preview/package/:id` | `StorePreview`: the product / package page with the dashboard editor's unsaved draft (`?embed=1&catalog=<id>`); links stay on the page, the main button does nothing | `Layout` |
+| `/preview/product/:id`, `/preview/package/:id` | `StorePreview`: the product / package page with the dashboard editor's unsaved draft (`?embed=1&catalog=<id>`); links stay on the page, the main button does nothing. It passes the last target to `ProductView` as `focus`; `details` opens the whole accordion, and the scroll waits 450ms when that changes the page height | `Layout` |
 | `/preview/store` | `StoreHomePreview` (in `StorePreview.jsx`): `Home` with the store page editor's unsaved words (`{ item: copy }`, `?embed=1&catalog=<id>`); targets scroll to `preview-<section>` | `Layout` |
 | `/cart` | `Cart` | `Layout` |
 | `/build/:kind/:id` | `Builder` | Full screen, no Layout |
@@ -181,6 +181,10 @@ Local to the portfolio pages; nothing is persisted and the store context is not 
   setSize?,                    // set: photos per item (triptych = 3)
   book?: { min, max, perExtra },
   allowOrientation?,           // the client may flip portrait/landscape per photo
+  tagline, description, details: [string],   // the product page's Details section
+  shipping?, care?,            // Shipping & production and Care text (printed products; defaults in catalog.js).
+                               // A catalog can replace description, details, care and shipping per product,
+                               // except on a lab-fulfilled one (the lab's text, shipping from its turnaround)
   options: [{ id, label, type: 'size'|'swatch'|'segmented'|'card', values: [{ id, label, price | delta, w, h, hex, note }] }],
   custom?, hidden?, images?    // products the photographer made in the dashboard (data/storeConfig.js `customProducts`)
 }

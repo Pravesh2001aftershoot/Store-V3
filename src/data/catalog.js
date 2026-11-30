@@ -490,6 +490,22 @@ export const products = [
   },
 ]
 
+// Shipping and care text on a printed product's page (Shipping & production, Care). The photographer can
+// replace both per product in the dashboard, except on a lab-fulfilled catalog (see storeConfig.js).
+const SHIPPING = {
+  albums: 'Designed with you, then handmade by a professional lab in 3–4 weeks and shipped tracked and insured.',
+  default: 'Produced by a professional lab within 5–7 business days, then shipped tracked and insured.',
+}
+const CARE = {
+  albums: 'Store flat, away from heat and damp. Turn pages by the edges with clean, dry hands.',
+  default: 'Display out of direct sunlight. Dust with a soft dry cloth. Avoid household cleaners on glazing and prints.',
+}
+products.forEach((p) => {
+  if (p.digital) return
+  p.shipping ??= SHIPPING[p.category] ?? SHIPPING.default
+  p.care ??= CARE[p.category] ?? CARE.default
+})
+
 export const productById = Object.fromEntries(products.map((p) => [p.id, p]))
 
 export const isDigital = (product) => !!product?.digital

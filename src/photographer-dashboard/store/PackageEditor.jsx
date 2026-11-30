@@ -38,7 +38,6 @@ export default function PackageEditor({ id, s, onClose }) {
   return (
     <EditorScreen
       title={live.name}
-      subtitle={live.slots.length ? `${money(price)} · ${Math.round(live.discount * 100)}% off${live.hidden ? ' · hidden' : ''}` : 'Add something to sell it'}
       preview={live}
       tabs={TABS}
       tab={tab}

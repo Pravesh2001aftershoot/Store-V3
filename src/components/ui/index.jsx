@@ -124,27 +124,29 @@ export function AnimatedNumber({ value, format = (n) => n }) {
   )
 }
 
-export function Accordion({ items, className, defaultOpen = -1 }) {
-  const [open, setOpen] = useState(defaultOpen)
+/** `expanded` opens every item (the dashboard preview uses it while you edit their text). */
+export function Accordion({ items, className, defaultOpen = -1, expanded = false }) {
+  const [state, setOpen] = useState(defaultOpen)
+  const open = (i) => expanded || state === i
   return (
     <div className={cn('divide-y divide-border border-y border-border', className)}>
       {items.map((it, i) => (
         <div key={it.id ?? it.q}>
           <button
-            onClick={() => setOpen(open === i ? -1 : i)}
+            onClick={() => setOpen(state === i ? -1 : i)}
             className="flex w-full items-center justify-between gap-4 py-5 text-left text-16-m text-type-0"
-            aria-expanded={open === i}
+            aria-expanded={open(i)}
           >
             {it.q}
             <span className="relative grid h-7 w-7 shrink-0 place-items-center rounded-full bg-surface-2">
-              <motion.span animate={{ rotate: open === i ? 90 : 0, opacity: open === i ? 0 : 1 }} className="absolute">
+              <motion.span animate={{ rotate: open(i) ? 90 : 0, opacity: open(i) ? 0 : 1 }} className="absolute">
                 <Plus size={14} weight="bold" />
               </motion.span>
-              <Minus size={14} weight="bold" className={cn('transition-opacity', open === i ? 'opacity-100' : 'opacity-0')} />
+              <Minus size={14} weight="bold" className={cn('transition-opacity', open(i) ? 'opacity-100' : 'opacity-0')} />
             </span>
           </button>
           <AnimatePresence initial={false}>
-            {open === i && (
+            {open(i) && (
               <motion.div
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: 'auto', opacity: 1 }}

@@ -68,9 +68,10 @@ export default function Product() {
 /**
  * The product page for `product`. `preview` (the dashboard's live preview, with an unsaved draft):
  * the primary button does nothing, and a choice in the URL that the draft no longer offers falls back
- * to the first one. Sections carry `preview-options` / `preview-details` ids so the preview can scroll.
+ * to the first one. Sections carry `preview-options` / `preview-details` ids so the preview can scroll;
+ * `focus` is the part the preview shows, and `details` opens every section of the accordion under it.
  */
-export function ProductView({ product, preview = false }) {
+export function ProductView({ product, preview = false, focus }) {
   const [params, setParams] = useSearchParams()
   const [view, setView] = useState('wall')
   // A photographer's own product can carry images: null shows the mockup, a number shows that image.
@@ -245,6 +246,7 @@ export function ProductView({ product, preview = false }) {
           <Accordion
             className="mt-8"
             defaultOpen={0}
+            expanded={focus === 'details'}
             items={[
               {
                 q: 'Details',
@@ -267,8 +269,8 @@ export function ProductView({ product, preview = false }) {
                     { q: 'Licence', a: 'For personal use: print them anywhere, share them with family and friends and post them online with credit. Ask your photographer about commercial use.' },
                   ]
                 : [
-                    { q: 'Shipping & production', a: 'Produced by a professional lab within 5–7 business days (albums 3–4 weeks), then shipped tracked and insured.' },
-                    { q: 'Care', a: 'Display out of direct sunlight. Dust with a soft dry cloth. Avoid household cleaners on glazing and prints.' },
+                    ...(product.shipping ? [{ q: 'Shipping & production', a: <p className="whitespace-pre-line">{product.shipping}</p> }] : []),
+                    ...(product.care ? [{ q: 'Care', a: <p className="whitespace-pre-line">{product.care}</p> }] : []),
                   ]),
             ]}
           />

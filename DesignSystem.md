@@ -237,7 +237,7 @@ Portfolio cards and photos are square-cornered: work is shown edge to edge, like
 | `Reveal` | `delay`, `y`, `as` | Fades and slides up once when it enters the viewport |
 | `SplitText` | `text`, `as`, `delay` | Masked word-by-word heading reveal |
 | `AnimatedNumber` | `value`, `format` | Rolling number, used with `money()` for prices |
-| `Accordion` | `items: [{q, a}]`, `defaultOpen` | FAQ list with a plus/minus toggle |
+| `Accordion` | `items: [{q, a}]`, `defaultOpen`, `expanded` (every item open) | FAQ list with a plus/minus toggle |
 | `Field` | `label`, `error`, plus any input props | Labelled input, 44px high, with a focus ring and error state |
 
 ### Composite components
