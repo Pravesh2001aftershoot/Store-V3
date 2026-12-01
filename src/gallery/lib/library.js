@@ -13,7 +13,9 @@ import { forGallery, useGalleryId } from '../../data/galleries'
 //   assign      — { [photoId]: collection } for photos moved out of their original collection
 //   order       — photo ids in display order (null = original order). Unknown ids sort after known ones.
 //   removed     — photo ids taken out of the client gallery (restorable)
-//   uploads     — [{ id, name, w, h, collection, added }] — the image data itself lives in IndexedDB
+//   uploads     — [{ id, name, w, h, collection, added, src?, thumb?, ow?, oh? }] — photos added in the
+//                 dashboard. Files uploaded here keep their image data in IndexedDB (under `id`); photos
+//                 copied or moved in from another gallery that have a URL carry `src` / `thumb` instead.
 //
 // Storage: the manifest above in localStorage (small, synced to other tabs and the dashboard
 // preview), image blobs in IndexedDB (localStorage's ~5MB can't hold photos).
@@ -98,6 +100,7 @@ async function encode(file) {
 
 // Object URLs for uploaded blobs, shared by every hook instance in this document.
 const urls = new Map() // id → { src, thumb }
+const linked = (u) => !!u.src // a photo with its own URL: no blobs to resolve
 async function resolveUploads(ids) {
   await Promise.all(
     ids.filter((id) => !urls.has(id)).map(async (id) => {
@@ -124,8 +127,8 @@ const unique = (name, taken) => {
 export function useGalleryLibrary(base, baseCollections) {
   const [state, setState] = family(useGalleryId()).use()
   const [tick, setTick] = useState(0) // bumps when upload URLs resolve
-  const uploadIds = state.uploads.map((u) => u.id).join('|')
-  const [ready, setReady] = useState(state.uploads.every((u) => urls.has(u.id)))
+  const uploadIds = state.uploads.filter((u) => !linked(u)).map((u) => u.id).join('|')
+  const [ready, setReady] = useState(state.uploads.every((u) => linked(u) || urls.has(u.id)))
 
   useEffect(() => {
     let alive = true
@@ -143,8 +146,11 @@ export function useGalleryLibrary(base, baseCollections) {
   // Every photo with its current collection, in display order (removed ones included, flagged).
   const all = useMemo(() => {
     const uploads = state.uploads
-      .filter((u) => urls.has(u.id))
-      .map((u) => ({ id: u.id, name: u.name, ...urls.get(u.id), w: u.w, h: u.h, ow: u.w * 2, oh: u.h * 2, collection: u.collection, uploaded: true }))
+      .filter((u) => linked(u) || urls.has(u.id))
+      .map((u) => ({
+        id: u.id, name: u.name, ...(linked(u) ? { src: u.src, thumb: u.thumb || u.src } : urls.get(u.id)),
+        w: u.w, h: u.h, ow: u.ow ?? u.w * 2, oh: u.oh ?? u.h * 2, collection: u.collection, uploaded: true,
+      }))
     const list = [...base, ...uploads].map((p, i) => ({ ...p, collection: state.assign[p.id] ?? p.collection, i }))
     const pos = state.order ? new Map(state.order.map((id, k) => [id, k])) : null
     const removed = new Set(state.removed)
@@ -253,6 +259,27 @@ export function useGalleryLibrary(base, baseCollections) {
     setState((s) => ({ ...s, removed: s.removed.filter((id) => !set.has(id)) }))
   }, [setState])
 
+  /**
+   * Takes photos out of this gallery after they've been moved to another one (`sendToGallery`).
+   * Uploaded photos leave entirely (their image data now belongs to the other gallery); the
+   * gallery's own photos can't be deleted, so they're removed (restorable under Removed).
+   */
+  const transferOut = useCallback((ids) => {
+    const set = new Set(ids)
+    setState((s) => {
+      const own = new Set(s.uploads.map((u) => u.id))
+      const assign = { ...s.assign }
+      ids.forEach((id) => { if (own.has(id)) delete assign[id] })
+      return {
+        ...s,
+        assign,
+        order: s.order && s.order.filter((id) => !(set.has(id) && own.has(id))),
+        uploads: s.uploads.filter((u) => !set.has(u.id)),
+        removed: [...new Set([...s.removed.filter((id) => !own.has(id) || !set.has(id)), ...ids.filter((id) => !own.has(id))])],
+      }
+    })
+  }, [setState])
+
   /** Deletes uploaded photos for good (gallery photos can only be removed, not deleted). */
   const deleteUploads = useCallback(async (ids) => {
     const set = new Set(ids)
@@ -299,7 +326,7 @@ export function useGalleryLibrary(base, baseCollections) {
   return {
     photos, removed, all, collections, ready, edited, uploads: state.uploads.length,
     addCollection, renameCollection, deleteCollection, reorderCollections,
-    moveTo, reorder, place, remove, restore, deleteUploads, addFiles, reset,
+    moveTo, reorder, place, remove, restore, transferOut, deleteUploads, addFiles, reset,
   }
 }
 
@@ -308,4 +335,36 @@ export async function purgeUploads(key) {
   const ids = (readJSON(key, {}).uploads ?? []).map((u) => u?.id).filter(Boolean)
   ids.forEach((id) => { const u = urls.get(id); if (u) { URL.revokeObjectURL(u.src); URL.revokeObjectURL(u.thumb); urls.delete(id) } })
   if (ids.length) await deleteBlobs(ids).catch(() => {})
+}
+
+/** A gallery's sets as the photographer has arranged them (`fallback`: the gallery's own list). */
+export const collectionsOf = (galleryId, fallback) => family(galleryId).get().collections ?? fallback
+
+/**
+ * Adds photos to another gallery's set `collection`, at its end. Resolves to how many were added.
+ * `copy`: each gets a new id (uploaded image data is duplicated, so either copy can be deleted on its
+ * own). Otherwise (a move) uploaded photos keep their id and image data; call the source gallery's
+ * `transferOut` with the same ids afterwards. Photos with a URL (the sample photos) are linked by URL.
+ */
+export async function sendToGallery(galleryId, photos, collection, { copy }) {
+  const now = Date.now()
+  const entries = []
+  for (const p of photos) {
+    const entry = { name: p.name ?? 'Photo', w: p.w, h: p.h, collection, added: now }
+    const own = p.uploaded && p.src?.startsWith('blob:')
+    if (own && !copy) {
+      entries.push({ ...entry, id: p.id })
+    } else if (own) {
+      const rec = await getBlobs(p.id).catch(() => null)
+      if (!rec) continue
+      const id = uid()
+      await putBlobs(id, rec)
+      urls.set(id, { src: URL.createObjectURL(rec.full), thumb: URL.createObjectURL(rec.thumb) })
+      entries.push({ ...entry, id })
+    } else {
+      entries.push({ ...entry, id: uid(), src: p.src, thumb: p.thumb ?? p.src, ow: p.ow, oh: p.oh })
+    }
+  }
+  if (entries.length) family(galleryId).set((s) => ({ ...s, uploads: [...s.uploads, ...entries] }))
+  return entries.length
 }

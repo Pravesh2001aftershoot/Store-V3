@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import { Minus, Plus, Trash, Warning, X } from '@phosphor-icons/react'
 import { money } from '../../lib/utils'
 import { packagePrice, packageValue, slotValue, variantLabel } from '../../lib/pricing'
@@ -6,23 +5,22 @@ import { productById } from '../../data/catalog'
 import { DISCOUNT, LIMITS, original } from '../../data/storeConfig'
 import { notify } from '../../gallery/lib/actions'
 import EditorScreen from './EditorScreen'
-import { Section, Slider, Switch, TextField } from '../../gallery/templates/cover/controls'
+import { Section, Segmented, Slider, Switch, TextField } from '../../gallery/templates/cover/controls'
 import { Button } from '../../components/ui'
-import { Select } from '../components/ui'
+import { PriceInput, Select } from '../components/ui'
 
-const TABS = [
-  { id: 'details', label: 'Details' },
-  { id: 'pricing', label: 'Pricing' },
+const PRICE_MODES = [
+  { id: 'discount', label: 'Discount' },
+  { id: 'fixed', label: 'Set price' },
 ]
 
 /**
- * Edits one package: Details (visibility, name, tagline, Most popular) and Pricing (the discount,
- * with the live price, value and saving). Contents of the catalog's own packages are fixed; packages
- * the photographer built (custom) also edit their contents and can be deleted.
+ * Edits one package in a single panel: visibility and Most popular, name and tagline, the price (a
+ * discount off the separate prices, or a price the photographer sets, with the live price, value and
+ * saving), then the contents. Contents of the catalog's own packages are fixed; packages the
+ * photographer built (custom) also edit their contents and can be deleted.
  */
 export default function PackageEditor({ id, s, onClose }) {
-  const [tab, setTab] = useState('details')
-  useEffect(() => { setTab('details') }, [id])
   const custom = id ? s.cfg.custom.find((p) => p.id === id) : null
   const orig = id && (original.packageById[id] ?? custom)
   const live = orig && s.allPackages.find((p) => p.id === id)
@@ -34,54 +32,46 @@ export default function PackageEditor({ id, s, onClose }) {
   const text = (k) => (custom ? custom[k] : edit[k] ?? orig[k])
   const price = packagePrice(live)
   const value = packageValue(live)
+  const fixed = typeof live.price === 'number'
 
   return (
     <EditorScreen
       title={live.name}
       preview={live}
-      tabs={TABS}
-      tab={tab}
-      onTab={setTab}
+      tabs={[]}
+      tab="details"
       resetLabel="Reset package"
       onReset={() => { s.resetPackage(id); notify(`${orig.name} reset`) }}
     >
-      {tab === 'details' && (
-        <div>
-          <Section title="In the store">
-            <Row label="Show in the store" hint={live.hidden ? 'Clients can’t order it right now' : 'Clients can order it'}>
-              <Switch checked={!live.hidden} onChange={(on) => s.editPackage(id, { hidden: !on })} label="Show in the store" />
-            </Row>
-            <Row label="Most popular" hint="Highlights it among the packages">
-              <Switch checked={!!live.popular} onChange={(on) => s.editPackage(id, { popular: on })} label="Most popular" />
-            </Row>
-          </Section>
-          <Section title="How it’s listed">
-            <TextField label="Name" value={text('name')} onChange={(v) => setText({ name: v })} limit={LIMITS.name} placeholder={custom ? 'Package name' : orig.name} hint={custom ? undefined : 'Empty uses the original name'} />
-            <TextField label="Tagline" value={text('tagline') ?? ''} onChange={(v) => setText({ tagline: v })} limit={LIMITS.tagline} placeholder={custom ? 'One line on what it’s for' : orig.tagline} multiline />
-          </Section>
-          {custom ? <EditContents pkg={custom} s={s} /> : <Contents live={live} />}
-          {custom && (
-            <Section title="Delete">
-              <Button
-                variant="outline"
-                size="sm"
-                className="self-start text-destructive max-sm:h-10 max-sm:w-full"
-                onClick={() => {
-                  if (!window.confirm(`Delete “${live.name}”? Clients can no longer order it.`)) return
-                  onClose()
-                  s.deletePackage(id)
-                  notify(`${live.name} deleted`)
-                }}
-              >
-                <Trash size={14} /> Delete package
-              </Button>
-            </Section>
-          )}
-        </div>
-      )}
-      {tab === 'pricing' && (
-        <div>
-          <Section title="Discount" hint="Off the price of buying each piece on its own, rounded to the nearest $5.">
+      <div>
+        <Section title="In the store">
+          <Row label="Show in the store" hint={live.hidden ? 'Clients can’t order it right now' : 'Clients can order it'}>
+            <Switch checked={!live.hidden} onChange={(on) => s.editPackage(id, { hidden: !on })} label="Show in the store" />
+          </Row>
+          <Row label="Most popular" hint="Highlights it among the packages">
+            <Switch checked={!!live.popular} onChange={(on) => s.editPackage(id, { popular: on })} label="Most popular" />
+          </Row>
+        </Section>
+        <Section title="How it’s listed">
+          <TextField label="Name" value={text('name')} onChange={(v) => setText({ name: v })} limit={LIMITS.name} placeholder={custom ? 'Package name' : orig.name} hint={custom ? undefined : 'Empty uses the original name'} />
+          <TextField label="Tagline" value={text('tagline') ?? ''} onChange={(v) => setText({ tagline: v })} limit={LIMITS.tagline} placeholder={custom ? 'One line on what it’s for' : orig.tagline} multiline />
+        </Section>
+        <Section title="Price">
+          <Segmented
+            options={PRICE_MODES}
+            value={fixed ? 'fixed' : 'discount'}
+            onChange={(m) => s.editPackage(id, { price: m === 'fixed' ? price : undefined })}
+          />
+          {fixed ? (
+            <div>
+              <Row label="Package price" hint={`${money(value)} if bought separately`}>
+                <PriceInput value={live.price} onChange={(n) => s.editPackage(id, { price: n ?? 0 })} label="Package price" />
+              </Row>
+              {live.price > value && (
+                <p className="mt-2 flex items-center gap-1.5 text-12-r text-amber-600"><Warning size={13} /> More than buying separately, so clients pay {money(value)}</p>
+              )}
+            </div>
+          ) : (
             <Slider
               label="Package discount"
               value={Math.round(live.discount * 100)}
@@ -91,16 +81,37 @@ export default function PackageEditor({ id, s, onClose }) {
               step={DISCOUNT.step * 100}
               format={(n) => `${n}%`}
             />
-            <div className="grid grid-cols-3 gap-2 rounded-xl bg-surface-2 p-3 text-center">
-              <Figure label="Separately" value={money(value)} muted />
-              <Figure label="Package" value={money(price)} />
-              <Figure label="Client saves" value={money(value - price)} good />
-            </div>
-            <p className="text-12-r-p text-type-3">The package price follows your product prices too — change a size’s price and it updates here.</p>
+          )}
+          <div className="grid grid-cols-3 gap-2 rounded-xl bg-surface-2 p-3 text-center">
+            <Figure label="Separately" value={money(value)} muted />
+            <Figure label="Package" value={money(price)} />
+            <Figure label="Client saves" value={money(value - price)} good />
+          </div>
+          <p className="text-12-r-p text-type-3">
+            {fixed
+              ? 'Your price stays the same when you change product prices.'
+              : 'Off the price of buying each piece on its own, rounded to the nearest $5. It follows your product prices too — change a size’s price and it updates here.'}
+          </p>
+        </Section>
+        {custom ? <EditContents pkg={custom} s={s} /> : <Contents live={live} />}
+        {custom && (
+          <Section title="Delete">
+            <Button
+              variant="outline"
+              size="sm"
+              className="self-start text-destructive max-sm:h-10 max-sm:w-full"
+              onClick={() => {
+                if (!window.confirm(`Delete “${live.name}”? Clients can no longer order it.`)) return
+                onClose()
+                s.deletePackage(id)
+                notify(`${live.name} deleted`)
+              }}
+            >
+              <Trash size={14} /> Delete package
+            </Button>
           </Section>
-          <Contents live={live} prices />
-        </div>
-      )}
+        )}
+      </div>
     </EditorScreen>
   )
 }
@@ -127,7 +138,7 @@ function Figure({ label, value, muted, good }) {
 }
 
 /** What's in the package, flagging products that are hidden from the store. */
-function Contents({ live, prices }) {
+function Contents({ live }) {
   return (
     <Section title="In this package" hint="Contents come from the catalog.">
       <ul className="divide-y divide-border rounded-xl border border-border">
@@ -143,7 +154,6 @@ function Contents({ live, prices }) {
               {product.hidden && (
                 <span title="Hidden from the store, but still sold in this package" className="text-amber-600"><Warning size={16} /></span>
               )}
-              {prices && <span className="text-13-r tabular-nums text-type-1">{money(slotValue(slot))}</span>}
             </li>
           )
         })}

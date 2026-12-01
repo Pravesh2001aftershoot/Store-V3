@@ -2,7 +2,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ImagesSquare, Tag, Info } from '@phosphor-icons/react'
 import { packageById, packages, productById } from '../data/catalog'
-import { defaultVariant, packagePrice, packageValue, requirementText, slotValue, variantLabel } from '../lib/pricing'
+import { defaultVariant, packagePrice, packageSavePct, packageValue, requirementText, slotValue, variantLabel } from '../lib/pricing'
 import { Badge, Button, Reveal } from '../components/ui'
 import ProductMockup from '../components/ProductMockup'
 import PackageCard from '../components/PackageCard'
@@ -37,7 +37,7 @@ export function PackageView({ pkg: given, preview = false }) {
   }
   const value = packageValue(pkg)
   const price = packagePrice(pkg)
-  const pct = Math.round((1 - price / value) * 100)
+  const pct = packageSavePct(pkg)
   const others = packages.filter((p) => p.id !== pkg.id).slice(0, 2)
 
   return (
@@ -75,10 +75,14 @@ export function PackageView({ pkg: given, preview = false }) {
           <p className="mt-2 text-16-r text-type-2">{pkg.tagline}</p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <span className="text-30-m">{money(price)}</span>
-            <span className="text-16-r text-type-3 line-through">{money(value)}</span>
-            <Badge tone="success" className="text-12-m">
-              <Tag size={12} /> Save {money(value - price)} ({pct}%)
-            </Badge>
+            {value > price && (
+              <>
+                <span className="text-16-r text-type-3 line-through">{money(value)}</span>
+                <Badge tone="success" className="text-12-m">
+                  <Tag size={12} /> Save {money(value - price)} ({pct}%)
+                </Badge>
+              </>
+            )}
           </div>
 
           <div className="mt-8 border-t border-border pt-6">

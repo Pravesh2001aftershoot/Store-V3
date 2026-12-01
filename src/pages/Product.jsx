@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Check, Info, ImagesSquare, Package as PackageIcon, ArrowRight, Truck, ArrowsOut, Image as ImageIcon, FrameCorners, DownloadSimple, Handbag } from '@phosphor-icons/react'
 import { categories, packages, productById, products } from '../data/catalog'
 import { getPhoto } from '../data/gallery'
-import { defaultVariant, sizeOf, unitPrice, packagePrice, packageValue } from '../lib/pricing'
+import { defaultVariant, sizeOf, unitPrice, packageSavePct } from '../lib/pricing'
 import { Accordion, AnimatedNumber, Badge, Button } from '../components/ui'
 import ProductMockup from '../components/ProductMockup'
 import ProductCard from '../components/ProductCard'
@@ -233,7 +233,7 @@ export function ProductView({ product, preview = false, focus }) {
                   <Link key={p.id} to={`/packages/${p.id}`} className="group flex items-center justify-between rounded-lg px-2 py-2 text-14-r transition hover:bg-surface-2">
                     <span>{p.name}</span>
                     <span className="flex items-center gap-2 text-type-2">
-                      <Badge tone="success">Save {Math.round((1 - packagePrice(p) / packageValue(p)) * 100)}%</Badge>
+                      {packageSavePct(p) > 0 && <Badge tone="success">Save {packageSavePct(p)}%</Badge>}
                       <ArrowRight size={14} className="transition group-hover:translate-x-1" />
                     </span>
                   </Link>

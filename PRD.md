@@ -209,7 +209,7 @@ A one-page website the photographer builds in the dashboard's Website tab (see [
 
 **Pricing**
 - **Item price.** The size price plus the deltas of the other options. Books also charge `perExtra` for each photo above `min`.
-- **Package price.** The sum of the slot values, minus the package discount, rounded to $5. The un-discounted value is shown as the compare-at price.
+- **Package price.** The photographer's set price when there is one (never more than the sum of the slot values); otherwise the sum of the slot values minus the package discount, rounded to $5. The sum is shown as the compare-at price, and the strikethrough and "Save" badges are hidden when the package saves nothing.
 - **Promo.** `LEXIE10` takes 10% off the subtotal. One code per order.
 - **Tax.** A flat 8.25% on the subtotal after the promo (placeholder rate).
 - **Shipping.** Charged per order. No charge when the cart is empty.

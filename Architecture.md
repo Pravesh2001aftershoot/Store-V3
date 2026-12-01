@@ -117,7 +117,7 @@ The portfolio is reached from the photographer's name in the gallery `NavBar`, w
 
 ## State
 
-> **Photographer dashboard.** Gallery photos and collections (`gallery/lib/library.js`, uploads in IndexedDB), grid defaults, portfolio settings (`portfolio/data/config.js`) and store edits (`data/storeConfig.js`) are now editable from `/dashboard`, and albums (`data/albums.js`, `store-v3:albums`) are designed there from a gallery's photos. Every settings hook is built on `lib/persisted.js`. There can be many galleries (`data/galleries.js`): per-gallery settings are keyed by `galleryKey(id, name)` and read the gallery from `GalleryProvider`; the sample gallery keeps the keys listed below. The store sells from the catalog of the gallery the client came from. Details in `src/photographer-dashboard/Architecture.md`.
+> **Photographer dashboard.** Gallery photos and collections (`gallery/lib/library.js`, uploads in IndexedDB; photos copied or moved in from another gallery are uploads too, linked by URL when they have one), grid defaults, portfolio settings (`portfolio/data/config.js`) and store edits (`data/storeConfig.js`) are now editable from `/dashboard`, and albums (`data/albums.js`, `store-v3:albums`) are designed there from a gallery's photos. Every settings hook is built on `lib/persisted.js`. There can be many galleries (`data/galleries.js`): per-gallery settings are keyed by `galleryKey(id, name)` and read the gallery from `GalleryProvider`; the sample gallery keeps the keys listed below. The store sells from the catalog of the gallery the client came from. Details in `src/photographer-dashboard/Architecture.md`.
 
 ### Store state (`src/state/store.jsx`)
 
@@ -208,10 +208,10 @@ The `size` option carries the base `price` and the physical `w`/`h` in inches. E
 ### Packages
 
 ```js
-{ id, name, discount, slots: [{ id, productId, qty, variant }] }
+{ id, name, discount, price?, slots: [{ id, productId, qty, variant }] }
 ```
 
-`packagePrice` is the sum of the slot values minus `discount`, rounded to the nearest $5. The un-discounted value is shown as the compare-at price. Package variants are fixed, so the client can only choose photos and crops. The one extra charge is book overage, which is added on top of the package price.
+`packagePrice` (`src/lib/pricing.js`) is `price` when the photographer set one (`packages[id].price` in the catalog edits, applied by `resolvePackage` in `src/data/storeConfig.js`), capped at the sum of the slot values; otherwise the sum minus `discount`, rounded to the nearest $5. `packageSavePct` is the whole-percent saving (0 when none). The sum (`packageValue`) is the compare-at price; `lineCompareAt` returns `null` and `PackageCard`, `PackageDetail`, `Product` and `Builder` hide the strikethrough and "Save" badges when the package saves nothing. Package variants are fixed, so the client can only choose photos and crops. The one extra charge is book overage, which is added on top of the package price.
 
 ## Key subsystems
 

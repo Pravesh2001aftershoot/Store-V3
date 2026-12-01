@@ -38,7 +38,8 @@ import { MARKUP, RETAIL_MARKUP, labById, labCost, marked, retailMarked } from '.
 //                                   Gallery Download sells the versions whose `gallery.on` is set } }
 //       order        — product ids in shop order (null = catalog order)
 //       categoryOrder — category ids in the order the store lists them (null = catalog order)
-//       packages     — { [packageId]: { hidden, name, tagline, discount, popular } }
+//       packages     — { [packageId]: { hidden, name, tagline, discount, price, popular } }; `price` (dollars)
+//                      is a fixed package price that replaces the discount
 //       packageOrder — package ids in order (null = catalog order)
 //       custom       — packages made in the dashboard: [{ id, name, tagline, discount, hero, slots, custom: true }]
 //       customProducts — products made in the dashboard (see `blankProduct`): [{ id, custom: true, hidden,
@@ -596,6 +597,8 @@ const resolvePackage = (orig, edit = {}) => {
   if (edit.name?.trim()) next.name = edit.name.trim()
   if (edit.tagline?.trim()) next.tagline = edit.tagline.trim()
   if (typeof edit.discount === 'number') next.discount = Math.min(DISCOUNT.max, Math.max(DISCOUNT.min, edit.discount))
+  // A price the photographer set replaces the discount.
+  if (typeof edit.price === 'number' && Number.isFinite(edit.price) && edit.price >= 0) next.price = Math.round(edit.price * 100) / 100
   if (typeof edit.popular === 'boolean') next.popular = edit.popular || undefined
   next.hidden = !!edit.hidden || !next.slots.length
   return next
@@ -862,7 +865,12 @@ function useCatalogApi(cfg, setCfg, live) {
   }), [setCfg])
   const setOrder = useCallback((ids) => setCfg(() => ({ order: ids })), [setCfg])
 
-  const editPackage = useCallback((id, patch) => setCfg((c) => ({ packages: { ...c.packages, [id]: { ...c.packages[id], ...patch } } })), [setCfg])
+  // A key patched to undefined is dropped (e.g. `price: undefined` goes back to the discount).
+  const editPackage = useCallback((id, patch) => setCfg((c) => {
+    const next = { ...c.packages[id], ...patch }
+    Object.keys(next).forEach((k) => next[k] === undefined && delete next[k])
+    return { packages: { ...c.packages, [id]: next } }
+  }), [setCfg])
   const resetPackage = useCallback((id) => setCfg((c) => {
     const { [id]: _, ...rest } = c.packages
     return { packages: rest }

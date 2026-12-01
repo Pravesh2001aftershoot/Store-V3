@@ -669,12 +669,14 @@ function ReviewStep({ state, slots, goCrop, total, compareAt, noCrop }) {
             <p className="text-20-m">{pkg.name}</p>
           </div>
           <div className="text-right">
-            <p className="text-13-r text-white/50 line-through">{money(compareAt)}</p>
+            {compareAt && <p className="text-13-r text-white/50 line-through">{money(compareAt)}</p>}
             <p className="text-24-m">{money(total)}</p>
           </div>
-          <Badge tone="success" className="w-full justify-center border-0 py-1 sm:w-auto">
-            <Tag size={12} /> You save {money(compareAt - total)}
-          </Badge>
+          {compareAt && (
+            <Badge tone="success" className="w-full justify-center border-0 py-1 sm:w-auto">
+              <Tag size={12} /> You save {money(compareAt - total)}
+            </Badge>
+          )}
         </div>
       )}
 
@@ -774,7 +776,7 @@ export default function Builder() {
   const pkg = state.packageId && packageById[state.packageId]
   const extras = slots.reduce((s, x) => s + bookExtras(x.product, x.photos.length), 0)
   const total = pkg ? packagePrice(pkg) + extras : slots.reduce((s, x) => s + slotTotal(x), 0)
-  const compareAt = pkg ? packageValue(pkg) + extras : null
+  const compareAt = pkg && packageValue(pkg) > packagePrice(pkg) ? packageValue(pkg) + extras : null
   const allValid = slots.every((s) => validate(s.product, s.photos.length, s.qty).ok)
   const slot = slots[Math.min(active, slots.length - 1)]
   const multi = !!pkg || slots.length > 1

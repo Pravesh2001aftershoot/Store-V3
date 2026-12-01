@@ -9,7 +9,7 @@ import ProductMockup from '../components/ProductMockup'
 import PhotographerLink from '../components/PhotographerLink'
 import ProductCard from '../components/ProductCard'
 import PackageCard from '../components/PackageCard'
-import { packagePrice, packageValue } from '../lib/pricing'
+import { packagePrice, packageSavePct } from '../lib/pricing'
 import { heroImage, useStoreCopy } from '../data/storeConfig'
 
 const ease = [0.22, 1, 0.36, 1]
@@ -282,7 +282,7 @@ function Bestsellers({ copy }) {
 }
 
 function PackagesTeaser({ copy }) {
-  const maxSave = Math.max(...packages.map((p) => Math.round((1 - packagePrice(p) / packageValue(p)) * 100)))
+  const maxSave = Math.max(...packages.map(packageSavePct))
   return (
     <section id="preview-packages" className="mx-2 rounded-[28px] bg-type-0 py-4 text-white md:py-20 md:mx-4">
       <div className="mx-auto max-w-[1360px] px-4 md:px-8">

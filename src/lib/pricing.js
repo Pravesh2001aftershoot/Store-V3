@@ -109,7 +109,20 @@ export const slotValue = (slot) => {
 }
 
 export const packageValue = (pkg) => pkg.slots.reduce((s, slot) => s + slotValue(slot), 0)
-export const packagePrice = (pkg) => Math.round((packageValue(pkg) * (1 - pkg.discount)) / 5) * 5
+/**
+ * What the client pays for a package: the photographer's own price when they set one (never more
+ * than buying each piece separately), otherwise the separate price less the discount, rounded to $5.
+ */
+export const packagePrice = (pkg) => {
+  const value = packageValue(pkg)
+  if (typeof pkg.price === 'number') return Math.min(pkg.price, value)
+  return Math.round((value * (1 - pkg.discount)) / 5) * 5
+}
+/** Whole-percent saving against buying separately (0 when there's none). */
+export const packageSavePct = (pkg) => {
+  const value = packageValue(pkg)
+  return value > 0 ? Math.max(0, Math.round((1 - packagePrice(pkg) / value) * 100)) : 0
+}
 export const packageItemCount = (pkg) => pkg.slots.reduce((s, x) => s + x.qty, 0)
 
 // ---- Cart lines -----------------------------------------------------------
@@ -126,6 +139,7 @@ export const lineSubtotal = (line) => {
 export const lineCompareAt = (line) => {
   if (line.kind !== 'package') return null
   const pkg = packageById[line.packageId]
+  if (packageValue(pkg) <= packagePrice(pkg)) return null
   const extras = line.slots.reduce((s, slot) => s + bookExtras(productById[slot.productId], slot.photos.length), 0)
   return packageValue(pkg) + extras
 }

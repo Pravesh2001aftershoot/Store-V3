@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Check, ArrowUpRight } from '@phosphor-icons/react'
 import { productById } from '../data/catalog'
-import { defaultVariant, packagePrice, packageValue, sizeOf } from '../lib/pricing'
+import { defaultVariant, packagePrice, packageSavePct, packageValue, sizeOf } from '../lib/pricing'
 import { cn, money } from '../lib/utils'
 import ProductMockup from './ProductMockup'
 import { Badge } from './ui'
@@ -38,9 +38,11 @@ export default function PackageCard({ pkg, dark = false }) {
         <div className="transition-transform duration-[900ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.04]">
           <PackageCollage pkg={pkg} />
         </div>
-        <Badge tone="success" className="absolute right-3 top-3 border-0">
-          Save {Math.round((1 - price / value) * 100)}%
-        </Badge>
+        {packageSavePct(pkg) > 0 && (
+          <Badge tone="success" className="absolute right-3 top-3 border-0">
+            Save {packageSavePct(pkg)}%
+          </Badge>
+        )}
         {pkg.popular && (
           <Badge tone="dark" className="absolute left-3 top-3">
             Most loved
@@ -75,7 +77,7 @@ export default function PackageCard({ pkg, dark = false }) {
         </ul>
         <div className="mt-auto flex items-baseline gap-2 pt-5">
           <span className={cn('text-24-m', dark ? 'text-white' : 'text-type-0')}>{money(price)}</span>
-          <span className={cn('text-14-r line-through', dark ? 'text-white/35' : 'text-type-3')}>{money(value)}</span>
+          {value > price && <span className={cn('text-14-r line-through', dark ? 'text-white/35' : 'text-type-3')}>{money(value)}</span>}
         </div>
       </div>
     </Link>

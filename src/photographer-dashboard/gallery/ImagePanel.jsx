@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { CaretDown, Check, CornersOut, DotsThree, DotsThreeVertical, EyeSlash, FolderSimple, Image as ImageIcon, PencilSimple, Plus, Star, Trash, X } from '@phosphor-icons/react'
+import { CaretDown, Check, CopySimple, CornersOut, DotsThree, DotsThreeVertical, EyeSlash, FolderSimple, Image as ImageIcon, PencilSimple, Plus, Star, Trash, X } from '@phosphor-icons/react'
 import { Button } from '../../components/ui'
 import { LIMITS, useGalleries } from '../../data/galleries'
 import { notify } from '../../gallery/lib/actions'
@@ -10,6 +10,7 @@ import { cn, plural } from '../../lib/utils'
 import { IconButton, Menu, Tag, ease } from '../components/ui'
 import { InlineName } from '../components/InlineName'
 import { usePhone } from '../lib/hooks'
+import SendToGallery from './SendToGallery'
 
 const TABS = [{ id: 'images', label: 'Images' }, { id: 'videos', label: 'Videos' }]
 const WIDTH = 280 // docked width; photos sit two to a row
@@ -19,7 +20,8 @@ const MIME = 'application/x-store-v3-photos' // photo ids being dragged inside t
  * Image management panel: a compact view of the gallery's photos, opened from the toggle at the left of
  * Design's preview toolbar and docked beside the step rail (an overlay on phones). Design only. Album name, Images / Videos,
  * each set as a collapsible justified grid, and + New Set. Full view (CornersOut) opens the Photos step.
- * Photos can be multi-selected (check, ⌘/Ctrl or Shift-click) for bulk Move to / Remove, and dragged
+ * Photos can be multi-selected (check, ⌘/Ctrl or Shift-click) for bulk Move to (a set, or copy / move
+ * to another gallery) / Remove, and dragged
  * (desktop) onto another photo or a set header to rearrange them.
  */
 export default function ImagePanel({ open, onClose, ws, top }) {
@@ -121,6 +123,14 @@ function Panel({ ws, onClose }) {
     notify(`Moved ${plural(ids.length, 'photo')} to ${to}`)
     clear()
   }
+  // ── Another gallery: copy or move photos there (SendToGallery). Moved photos leave this one.
+  const [sending, setSending] = useState(null) // photos in the dialog
+  const moveOut = (gone) => {
+    if (gone.includes(media.photo.id)) media.choose(undefined)
+    library.transferOut(gone)
+    setSelected((s) => new Set([...s].filter((id) => !gone.includes(id))))
+  }
+
   const removeSelected = () => {
     if (ids.includes(media.photo.id)) media.choose(undefined)
     library.remove(ids)
@@ -281,6 +291,7 @@ function Panel({ ws, onClose }) {
                               drop={photoDrop(p)}
                               moveTargets={library.collections.filter((x) => x !== c)}
                               onMove={(to) => { library.moveTo([p.id], to); notify(`Moved to ${to}`) }}
+                              onSend={() => setSending([p])}
                               onCover={() => setCover(p)}
                               onRemove={() => remove(p)}
                             />
@@ -318,20 +329,24 @@ function Panel({ ws, onClose }) {
             <div className="flex gap-2 max-sm:flex-col">
               <div className="flex-1 [&>div]:w-full">
                 <Menu
-                  label="Move to set"
+                  label="Move to"
                   align="left"
                   side="top"
                   trigger={({ toggle: open }) => (
-                    <Button variant="secondary" size="md" className="w-full px-3" onClick={open} disabled={library.collections.length < 2}>
+                    <Button variant="secondary" size="md" className="w-full px-3" onClick={open}>
                       <FolderSimple size={16} /> Move to
                     </Button>
                   )}
-                  items={library.collections.map((c) => ({
-                    label: c,
-                    icon: FolderSimple,
-                    onClick: () => moveSelected(c),
-                    disabled: selectedList.every((p) => p.collection === c),
-                  }))}
+                  items={[
+                    ...library.collections.map((c) => ({
+                      label: c,
+                      icon: FolderSimple,
+                      onClick: () => moveSelected(c),
+                      disabled: selectedList.every((p) => p.collection === c),
+                    })),
+                    null,
+                    { label: 'Another gallery…', icon: CopySimple, onClick: () => setSending(selectedList) },
+                  ]}
                 />
               </div>
               <Button variant="secondary" size="md" className="flex-1 px-3" onClick={removeSelected}>
@@ -345,6 +360,7 @@ function Panel({ ws, onClose }) {
           </Button>
         )}
       </div>
+      <SendToGallery photos={sending} galleryId={ws.gallery.id} onClose={() => setSending(null)} onMoved={moveOut} />
       <input ref={input} type="file" accept="image/*" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = '' }} />
     </div>
   )
@@ -356,7 +372,7 @@ function Panel({ ws, onClose }) {
  */
 function PanelTile({
   photo: p, cover, selected, selecting, draggable, dragging, over, drop,
-  onToggle, onKeyDown, onDragStart, onDragEnd, moveTargets, onMove, onCover, onRemove,
+  onToggle, onKeyDown, onDragStart, onDragEnd, moveTargets, onMove, onSend, onCover, onRemove,
 }) {
   const ratio = ratioOf(p)
   const click = (e) => { if (selecting || e.metaKey || e.ctrlKey || e.shiftKey) onToggle(e) }
@@ -411,7 +427,8 @@ function PanelTile({
               )}
               items={[
                 ...moveTargets.map((c) => ({ label: `Move to ${c}`, icon: FolderSimple, onClick: () => onMove(c) })),
-                ...(moveTargets.length ? [null] : []),
+                { label: 'Copy or move to gallery…', icon: CopySimple, onClick: onSend },
+                null,
                 { label: 'Remove from gallery', icon: EyeSlash, danger: true, onClick: onRemove },
               ]}
             />

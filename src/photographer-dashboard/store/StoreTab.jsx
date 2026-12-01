@@ -559,6 +559,9 @@ function productInfo(p, s) {
   }
 }
 
+/** The list's Discount cell: the discount, or "Set price" when the photographer fixed the price. */
+const offLabel = (p) => (typeof p.price === 'number' ? 'Set price' : `${Math.round(p.discount * 100)}% off`)
+
 function packageInfo(p, s) {
   const price = packagePrice(p)
   const value = packageValue(p)
@@ -593,7 +596,7 @@ function ProductRow({ p, s, onOpen, handle }) {
 function PackageRow({ p, s, onOpen, handle }) {
   const i = packageInfo(p, s)
   const items = plural(packageItemCount(p), 'item')
-  const off = `${Math.round(p.discount * 100)}% off`
+  const off = offLabel(p)
   return (
     <Row
       cols={PACKAGE_COLS.cols}
@@ -801,7 +804,7 @@ function PackageCard({ p, s, onOpen, handle }) {
       )}
       title={p.name}
       tags={i.tags}
-      meta={`${plural(packageItemCount(p), 'item')} · ${Math.round(p.discount * 100)}% off`}
+      meta={`${plural(packageItemCount(p), 'item')} · ${offLabel(p)}`}
       price={<><span className="tabular-nums text-type-0">{money(i.price)}</span>{i.value > i.price && <s className="ml-1 text-12-r tabular-nums text-type-3">{money(i.value)}</s>}</>}
       toggle={i.toggle}
     />
