@@ -10,6 +10,7 @@ import { useStore } from '../state/store'
 import { cn } from '../lib/utils'
 import CartDrawer from './CartDrawer'
 import PhotographerLink from './PhotographerLink'
+import { IconButton } from './ui'
 
 const ease = [0.22, 1, 0.36, 1]
 
@@ -125,13 +126,13 @@ function Header() {
                 <ArrowLeft size={15} /> Back to gallery
               </Link>
               <CartButton />
-              <button
+              <IconButton
                 onClick={() => setMenu((m) => !m)}
-                className="grid h-10 w-10 place-items-center rounded-full bg-surface-2 lg:hidden"
+                size="lg" className="lg:hidden"
                 aria-label="Menu"
               >
                 {menu ? <X size={18} /> : <List size={18} />}
-              </button>
+              </IconButton>
             </div>
           </div>
         </div>

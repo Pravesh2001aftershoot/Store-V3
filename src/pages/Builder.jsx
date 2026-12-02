@@ -14,7 +14,7 @@ import {
 } from '../lib/pricing'
 import { DEFAULT_CROP, printDpi, quality } from '../lib/crop'
 import { useStore } from '../state/store'
-import { AnimatedNumber, Badge, Button } from '../components/ui'
+import { AnimatedNumber, Badge, Button, IconButton } from '../components/ui'
 import CropEditor from '../components/CropEditor'
 import OptionGroup from '../components/OptionGroup'
 import CroppedImage from '../components/CroppedImage'
@@ -159,9 +159,9 @@ function TopBar({ title, step, goTo, canGo, total, compareAt, onClose, noCrop })
     <header className="sticky top-0 z-30 border-b border-border bg-surface-0/90 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-3 px-3 md:px-6">
         <div className="flex min-w-0 items-center gap-3">
-          <button onClick={onClose} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface-2 transition hover:bg-[#ececec]" aria-label="Close">
+          <IconButton onClick={onClose} aria-label="Close">
             <X size={16} />
-          </button>
+          </IconButton>
           <p className="hidden truncate text-14-sb md:block">{title}</p>
         </div>
         <nav className="flex items-center gap-1">

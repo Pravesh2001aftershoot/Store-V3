@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react'
 import { PencilSimple } from '@phosphor-icons/react'
 import { cn } from '../../../lib/utils'
 import { font } from './config'
+import { IconButton } from '../../../components/ui'
 
 // The heading above each collection in the grid, drawn from `style` (layout · show · type, shared by
 // every collection) and `words` (this collection's eyebrow, title and description). See ./config.js.
@@ -73,19 +74,20 @@ export default function SectionHeader({ id, style, words, index = 0, onEdit, cla
         </PieceType.Provider>
       </div>
       {onEdit && (
-        <button
+        <IconButton
+          variant="outline"
           onClick={onEdit}
           aria-label={`Edit the ${words.title} heading`}
           title="Edit heading"
           className={cn(
-            'absolute top-2 grid h-9 w-9 place-items-center rounded-full border border-input bg-surface-1 text-type-1 shadow-[0_1px_2px_rgba(0,0,0,.06)] transition hover:bg-surface-2 hover:text-type-0',
+            'absolute top-2',
             // Keep it on the side the text isn't, so it never sits on the title.
             L.template !== 'split' && L.align === 'right' ? 'left-1' : L.template === 'split' && L.flip ? 'left-1' : 'right-1',
             'opacity-0 focus-visible:opacity-100 group-hover/heading:opacity-100 [@media(hover:none)]:opacity-100'
           )}
         >
           <PencilSimple size={15} />
-        </button>
+        </IconButton>
       )}
     </header>
   )

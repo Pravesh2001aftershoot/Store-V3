@@ -6,6 +6,7 @@ import FitThumb from '../editor/FitThumb'
 import { Label, Section, Segmented, Swatches, Switch, TextField } from '../cover/controls'
 import { LEGAL, LIMITS, PLATFORMS, SOCIAL_STYLE, SURFACES, TEMPLATES, isEmail, isUrl, platform, socialUrl, supports } from './config'
 import Footer from './Footer'
+import { IconButton } from '../../../components/ui'
 
 const TABS = [
   { id: 'templates', label: 'Templates' },
@@ -209,9 +210,9 @@ function SocialRow({ entry, onChange, onRemove }) {
           spellCheck={false}
           className="h-10 min-w-0 flex-1 bg-transparent text-14-r text-type-0 outline-none placeholder:text-type-3"
         />
-        <button onClick={onRemove} className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-type-2 transition hover:bg-surface-2 hover:text-type-0" aria-label={`Remove ${p.label}`}>
+        <IconButton onClick={onRemove} variant="ghost" size="sm" aria-label={`Remove ${p.label}`}>
           <Trash size={15} />
-        </button>
+        </IconButton>
       </div>
       <p className="-mt-1 truncate pb-1.5 pl-9.5 pr-3 text-11-r text-type-3">
         {url ? url.replace(/^https?:\/\//, '') : `${p.label} · hidden until filled in`}

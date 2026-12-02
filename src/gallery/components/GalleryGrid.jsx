@@ -4,6 +4,7 @@ import { useBreakpoint, useInfinite } from '../lib/hooks'
 import { justifiedRows, masonry } from '../lib/layout'
 import Photo from './Photo'
 import SectionHeader from '../templates/set-header/SectionHeader'
+import { Spinner } from '../../components/ui'
 
 /** DOM id of a collection's section heading (used for jumping and scroll-spy). */
 export const sectionId = (name) => `collection-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
@@ -92,7 +93,7 @@ export default function GalleryGrid({ photos, sections, settings, favorites, onF
       ))}
 
       <div ref={ref} className="flex h-28 items-center justify-center text-13-r text-type-3">
-        {loading && <span className="h-5 w-5 animate-spin rounded-full border-2 border-type-3/30 border-t-type-2" aria-label="Loading more photos" />}
+        {loading && <Spinner label="Loading more photos" />}
         {done && photos.length > 0 && <span>You’ve seen all {photos.length} photos</span>}
         {photos.length === 0 && <span>{emptyMessage}</span>}
       </div>

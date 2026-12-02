@@ -7,7 +7,7 @@ import { cn } from '../../lib/utils'
 import { ORIENTATION, SIZE, SPACING } from '../lib/settings'
 import { useBreakpoint } from '../lib/hooks'
 import { FaceStack, MATCH } from './FacePane'
-import { BottomSheet } from '../../components/ui'
+import { BottomSheet, IconButton, CountBadge, Tab } from '../../components/ui'
 import { roleLabel } from '../../photographer-dashboard/gallery/access'
 
 const ease = [0.22, 1, 0.36, 1]
@@ -101,9 +101,9 @@ function LayoutSheet({ open, onClose, settings, onChange }) {
             </div>
             <div className="mb-5 flex items-center justify-between">
               <p className="text-16-sb text-type-0">Grid layout</p>
-              <button onClick={onClose} aria-label="Close" className="grid h-8 w-8 place-items-center rounded-full text-type-2 hover:bg-surface-2">
+              <IconButton variant="ghost" size="sm" onClick={onClose} aria-label="Close">
                 <X size={16} />
-              </button>
+              </IconButton>
             </div>
             <div className="space-y-5">
               <LayoutControls settings={settings} onChange={onChange} />
@@ -224,16 +224,18 @@ function AccountMenu({ account }) {
 
   return (
     <div ref={ref} className="relative">
-      <button
+      <IconButton
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-label="Your account"
         title={who}
-        className={cn('grid h-10 w-10 place-items-center rounded-full text-type-1 transition hover:bg-surface-2 hover:text-type-0', open && 'bg-surface-2 text-type-0')}
+        variant="ghost"
+        size="lg"
+        className={cn('text-type-1', open && 'bg-surface-2 text-type-0')}
       >
         <UserCircle size={20} />
-      </button>
+      </IconButton>
       {isPhone ? (
         <BottomSheet open={open} onClose={() => setOpen(false)} title="Your account">
           <div className="pt-4">{body}</div>
@@ -273,9 +275,7 @@ function DockButton({ icon, label, count, active, className, ...props }) {
       <span className="relative">
         {icon}
         {count > 0 && (
-          <span className="absolute -right-2.5 -top-1.5 min-w-[18px] rounded-full bg-type-0 px-1 text-center text-[10px] font-semibold leading-[18px] text-surface-0 tabular-nums">
-            {count > 99 ? '99+' : count}
-          </span>
+          <CountBadge count={count} max={99} size="md" className="absolute -right-2.5 -top-1.5" />
         )}
       </span>
       <span className="max-w-full truncate px-0.5">{label}</span>
@@ -393,22 +393,9 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
     ) : (
       <nav ref={tabsRef} aria-label="Collections" className="no-scrollbar flex h-full min-w-0 gap-6 overflow-x-auto">
         {collections.map((c) => (
-          <button
-            key={c}
-            onClick={() => onCollection(c)}
-            aria-current={collection === c && !bucket}
-            className={cn(
-              'relative h-full shrink-0 text-14-r text-type-2 transition hover:text-type-0',
-              collection === c && !bucket && 'text-type-0'
-            )}
-          >
-            {collection === c && !bucket && (
-              <motion.span layoutId="collection-underline" className="absolute inset-x-0 bottom-0 h-0.5 bg-type-0" transition={{ duration: 0.4, ease }} />
-            )}
-            <span className="relative">
-              {c}
-            </span>
-          </button>
+          <Tab key={c} group="collection-underline" selected={collection === c && !bucket} aria-current={collection === c && !bucket} onClick={() => onCollection(c)}>
+            {c}
+          </Tab>
         ))}
         {sets.length > 0 && <span aria-hidden className="my-auto h-4 w-px shrink-0 bg-border" />}
         {sets.map((x) => (

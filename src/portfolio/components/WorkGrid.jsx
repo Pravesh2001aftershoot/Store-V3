@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ListBullets, MagnifyingGlass, SquaresFour, X } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
-import { Select } from '../../components/ui'
+import { Select, Tab } from '../../components/ui'
 import { useInfinite } from '../../gallery/lib/hooks'
 import { usePortfolio } from '../data/config'
 import { ProjectCard, ProjectRow } from './ProjectCard'
@@ -95,17 +95,9 @@ export default function WorkGrid() {
           {/* Bottom-stroke tabs, same pattern as the gallery's collection tabs. The stroke sits on the toolbar's bottom border. */}
           <nav aria-label="Genres" className="no-scrollbar -mx-4 flex h-12 min-w-0 flex-1 gap-6 overflow-x-auto border-b border-border px-4 md:-mx-8 md:px-8 lg:mx-0 lg:h-14 lg:border-0 lg:px-0">
             {tabs.map((t) => (
-              <button
-                key={t.id}
-                onClick={() => change('genre', t.id)}
-                aria-current={genre === t.id}
-                className={cn('relative h-full shrink-0 text-14-r text-type-2 transition hover:text-type-0', genre === t.id && 'text-type-0')}
-              >
-                {genre === t.id && <motion.span layoutId="genre-underline" className="absolute inset-x-0 bottom-0 h-0.5 bg-type-0" transition={{ duration: 0.4, ease }} />}
-                <span className="relative">
-                  {t.label} <span className="tabular-nums text-type-3">{t.count}</span>
-                </span>
-              </button>
+              <Tab key={t.id} group="genre-underline" selected={genre === t.id} aria-current={genre === t.id} count={t.count} onClick={() => change('genre', t.id)}>
+                {t.label}
+              </Tab>
             ))}
           </nav>
 

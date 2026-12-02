@@ -4,6 +4,7 @@ import { downloadPhoto, sharePhoto } from '../lib/actions'
 import { useDownloadAction } from '../lib/downloads'
 import { usePermissions } from '../lib/visitor'
 import { cn } from '../../lib/utils'
+import { IconButton, CountBadge } from '../../components/ui'
 
 /**
  * One gallery tile. Keeps its aspect ratio; the parent decides its width.
@@ -55,57 +56,64 @@ export default function Photo({ photo, favorite, onFavorite, hidden, onHide, onO
         <>
           {hoverEffect && <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 [@media(hover:none)]:hidden" />}
           {can.hide.on && (
-          <button
+          <IconButton
             onClick={onHide}
             aria-label={hidden ? 'Unhide photo' : 'Hide photo'}
             aria-pressed={hidden}
             title={hidden ? 'Unhide' : 'Hide'}
-            className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-surface-1/90 text-type-0 opacity-0 backdrop-blur transition hover:bg-surface-1 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:hidden"
+            variant="photo"
+            size="sm"
+            className="absolute right-2 top-2 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:hidden"
           >
             {hidden ? <Eye size={15} /> : <EyeSlash size={15} />}
-          </button>
+          </IconButton>
           )}
           <div className="absolute bottom-2 right-2 flex gap-1.5 opacity-0 transition-opacity duration-300 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:hidden">
             {can.favorites.on && (
-            <button
+            <IconButton
               onClick={onFavorite}
               aria-label={favorite ? 'Remove from favourites' : 'Add to favourites'}
               aria-pressed={favorite}
               title={favorite ? 'Remove from favourites' : 'Add to favourites'}
-              className="grid h-8 w-8 place-items-center rounded-full bg-surface-1/90 text-type-0 backdrop-blur transition hover:bg-surface-1"
+              variant="photo"
+              size="sm"
             >
               <Heart size={15} weight={favorite ? 'fill' : 'regular'} className={favorite ? 'text-destructive' : undefined} />
-            </button>
+            </IconButton>
             )}
             {(!dl || dl.allowed) && (
-              <button
+              <IconButton
                 onClick={() => (dl ? dl.one(photo) : downloadPhoto(photo))}
                 aria-label={downloadLabel(dl?.left)}
                 title={downloadLabel(dl?.left, 'Download')}
-                className="relative grid h-8 w-8 place-items-center rounded-full bg-surface-1/90 text-type-0 backdrop-blur transition hover:bg-surface-1"
+                variant="photo"
+                size="sm"
+                className="relative"
               >
                 <DownloadSimple size={15} />
                 <LeftBadge left={dl?.left} />
-              </button>
+              </IconButton>
             )}
             {can.share && (
-            <button
+            <IconButton
               onClick={() => sharePhoto(photo)}
               aria-label="Share photo"
               title="Share"
-              className="grid h-8 w-8 place-items-center rounded-full bg-surface-1/90 text-type-0 backdrop-blur transition hover:bg-surface-1"
+              variant="photo"
+              size="sm"
             >
               <ShareNetwork size={15} />
-            </button>
+            </IconButton>
             )}
-            <button
+            <IconButton
               onClick={onBuy}
               aria-label="Buy a print of this photo"
               title="Buy a print"
-              className="grid h-8 w-8 place-items-center rounded-full bg-surface-1/90 text-type-0 backdrop-blur transition hover:bg-surface-1"
+              variant="photo"
+              size="sm"
             >
               <Handbag size={15} />
-            </button>
+            </IconButton>
           </div>
         </>
       )}
@@ -203,12 +211,5 @@ export const downloadLabel = (left, label = 'Download photo') =>
  */
 export function LeftBadge({ left, dark = false }) {
   if (left == null) return null
-  return (
-    <span
-      aria-hidden
-      className={`absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full px-1 text-11-sb tabular-nums leading-none ${dark ? 'bg-white text-type-0' : 'bg-type-0 text-white'}`}
-    >
-      {left > 999 ? '999+' : left}
-    </span>
-  )
+  return <CountBadge count={left} tone={dark ? 'light' : 'dark'} className="absolute -right-1 -top-1" />
 }

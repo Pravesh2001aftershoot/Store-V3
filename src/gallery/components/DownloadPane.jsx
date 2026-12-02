@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowLeft, Check, FileZip, Handbag, Images, Info, LockSimple, X } from '@phosphor-icons/react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../../state/store'
-import { Button } from '../../components/ui'
+import { Button, IconButton, Radio, Checkbox } from '../../components/ui'
 import { cn, money } from '../../lib/utils'
 import { downloadPhotos } from '../lib/actions'
 import { addOrderToCart, fitAllowance } from '../lib/downloads'
@@ -160,16 +160,16 @@ function Pane({ onClose, sources, initial, initialSize, dl, sizePref, onSizePref
     <>
       <div className="flex items-center gap-2 border-b border-border px-5 pb-3 pt-4">
         {step === 'pin' && (
-          <button onClick={back} aria-label="Back" className="-ml-1.5 grid h-9 w-9 place-items-center rounded-full transition hover:bg-surface-2">
+          <IconButton variant="ghost" onClick={back} aria-label="Back" className="-ml-1.5 text-type-0">
             <ArrowLeft size={16} />
-          </button>
+          </IconButton>
         )}
         <div className="min-w-0 flex-1">
           <Dialog.Title className="truncate text-16-sb">{title}</Dialog.Title>
           {step === 'pick' && <p className="truncate text-12-r text-type-2">Choose one or more to download</p>}
         </div>
-        <Dialog.Close className="grid h-9 w-9 place-items-center rounded-full bg-surface-2 transition hover:bg-[#ececec]" aria-label="Close">
-          <X size={16} />
+        <Dialog.Close asChild>
+          <IconButton aria-label="Close"><X size={16} /></IconButton>
         </Dialog.Close>
       </div>
 
@@ -378,9 +378,7 @@ function FileChoices({ sizes, value, onPick, notes, price, className }) {
             value === z.id ? 'border-type-0 bg-surface-2' : 'border-border hover:bg-surface-2'
           )}
         >
-          <span className={cn('grid h-4 w-4 shrink-0 place-items-center rounded-full border', value === z.id ? 'border-type-0' : 'border-type-3')}>
-            {value === z.id && <span className="h-2 w-2 rounded-full bg-type-0" />}
-          </span>
+          <Radio size="sm" checked={value === z.id} />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-13-m text-type-0">{z.label}</span>
             <span className="block truncate text-12-r text-type-3">{notes.find((v) => v.id === z.version)?.note}</span>
@@ -483,15 +481,7 @@ function SourceRow({ source, on, onPick, isNew }) {
           {before > 0 && <span className="text-type-3"> · {before === n ? 'all' : before.toLocaleString()} downloaded before</span>}
         </span>
       </span>
-      <span className={cn('grid h-5 w-5 shrink-0 place-items-center rounded-sm border transition', on ? 'border-type-0 bg-type-0 text-surface-1' : 'border-type-3 bg-surface-1')}>
-        <AnimatePresence>
-          {on && (
-            <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={{ duration: 0.2, ease }}>
-              <Check size={12} weight="bold" />
-            </motion.span>
-          )}
-        </AnimatePresence>
-      </span>
+      <Checkbox checked={on} />
     </button>
   )
 }

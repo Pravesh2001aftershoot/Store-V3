@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowClockwise, ArrowLeft, Camera, CameraSlash, Check, ScanSmiley, UploadSimple, X } from '@phosphor-icons/react'
-import { Button } from '../../components/ui'
+import { Button, IconButton } from '../../components/ui'
 import { cn } from '../../lib/utils'
 import { SCAN_MATCH, people, personById, withFaces } from '../data/faces'
 
@@ -120,16 +120,16 @@ function Pane({ photos, filter, onApply }) {
     <>
       <div className="flex items-center gap-2 border-b border-border px-5 pb-3 pt-4">
         {step !== 'pick' && (
-          <button onClick={() => go('pick', -1)} aria-label="Back" className="-ml-1.5 grid h-9 w-9 place-items-center rounded-full transition hover:bg-surface-2">
+          <IconButton variant="ghost" onClick={() => go('pick', -1)} aria-label="Back" className="-ml-1.5 text-type-0">
             <ArrowLeft size={16} />
-          </button>
+          </IconButton>
         )}
         <div className="min-w-0 flex-1">
           <Dialog.Title className="truncate text-16-sb">{title}</Dialog.Title>
           {step === 'pick' && <p className="truncate text-12-r text-type-2">Show only the photos of the people you choose</p>}
         </div>
-        <Dialog.Close className="grid h-9 w-9 place-items-center rounded-full bg-surface-2 transition hover:bg-[#ececec]" aria-label="Close">
-          <X size={16} />
+        <Dialog.Close asChild>
+          <IconButton aria-label="Close"><X size={16} /></IconButton>
         </Dialog.Close>
       </div>
 

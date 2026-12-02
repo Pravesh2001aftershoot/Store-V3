@@ -5,7 +5,7 @@ import { X, Handbag, Trash, Tag, PencilSimple } from '@phosphor-icons/react'
 import { useStore } from '../state/store'
 import { lineSubtotal, lineCompareAt } from '../lib/pricing'
 import { money } from '../lib/utils'
-import { Button } from './ui'
+import { Button, IconButton } from './ui'
 import { LineThumb, lineEditable, lineParts, lineTitle, PartSummary } from './CartBits'
 
 const ease = [0.22, 1, 0.36, 1]
@@ -43,8 +43,8 @@ export default function CartDrawer() {
                   <Dialog.Title className="text-16-sb">
                     Your cart <span className="text-type-3">({totals.itemCount})</span>
                   </Dialog.Title>
-                  <Dialog.Close className="grid h-9 w-9 place-items-center rounded-full bg-surface-2 transition hover:bg-[#ececec]">
-                    <X size={16} />
+                  <Dialog.Close asChild>
+                    <IconButton aria-label="Close"><X size={16} /></IconButton>
                   </Dialog.Close>
                 </div>
 

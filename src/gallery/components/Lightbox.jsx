@@ -5,6 +5,7 @@ import { downloadPhoto, sharePhoto } from '../lib/actions'
 import { useDownloadAction } from '../lib/downloads'
 import { LeftBadge, downloadLabel } from './Photo'
 import { usePermissions } from '../lib/visitor'
+import { IconButton } from '../../components/ui'
 
 const SWIPE_DISTANCE = 60 // px dragged before release counts as a swipe
 const SWIPE_VELOCITY = 400 // px/s flick counts as a swipe even if short
@@ -67,8 +68,6 @@ export default function Lightbox({ photos, index, onIndex, onClose, favorites, o
     }
   }, [open, index, photos.length, onIndex, onClose])
 
-  const btn = 'grid h-10 w-10 place-items-center rounded-full text-white/80 transition hover:bg-white/10 hover:text-white'
-
   return (
     <AnimatePresence>
       {photo && (
@@ -87,40 +86,40 @@ export default function Lightbox({ photos, index, onIndex, onClose, favorites, o
               {index + 1} / {photos.length} <span className="ml-2 max-sm:hidden">{photo.name}</span>
             </p>
             <div className="flex items-center gap-1">
-              {can.favorites.on && <button onClick={() => onFavorite(photo.id)} className={btn} aria-label="Favourite" title="Favourite" aria-pressed={favorites.has(photo.id)}>
+              {can.favorites.on && <IconButton onClick={() => onFavorite(photo.id)} variant="dark" size="lg" aria-label="Favourite" title="Favourite" aria-pressed={favorites.has(photo.id)}>
                 <Heart size={20} weight={favorites.has(photo.id) ? 'fill' : 'regular'} className={favorites.has(photo.id) ? 'text-destructive' : undefined} />
-              </button>}
-              {can.hide.on && <button
+              </IconButton>}
+              {can.hide.on && <IconButton
                 onClick={() => onHide(photo.id)}
-                className={btn}
+                variant="dark" size="lg"
                 aria-label={hidden.has(photo.id) ? 'Unhide photo' : 'Hide photo'}
                 title={hidden.has(photo.id) ? 'Unhide' : 'Hide'}
                 aria-pressed={hidden.has(photo.id)}
               >
                 {hidden.has(photo.id) ? <Eye size={20} /> : <EyeSlash size={20} />}
-              </button>}
+              </IconButton>}
               {(!dl || dl.allowed) && (
-                <button
+                <IconButton
                   onClick={() => (dl ? dl.one(photo) : downloadPhoto(photo))}
-                  className={`relative ${btn}`}
+                  variant="dark" size="lg" className="relative"
                   aria-label={downloadLabel(dl?.left)}
                   title={downloadLabel(dl?.left, 'Download')}
                 >
                   <DownloadSimple size={20} />
                   <LeftBadge left={dl?.left} dark />
-                </button>
+                </IconButton>
               )}
               {can.share && (
-                <button onClick={() => sharePhoto(photo)} className={btn} aria-label="Share photo" title="Share">
+                <IconButton onClick={() => sharePhoto(photo)} variant="dark" size="lg" aria-label="Share photo" title="Share">
                   <ShareNetwork size={20} />
-                </button>
+                </IconButton>
               )}
               <button onClick={() => onBuy(photo)} className="mx-1 flex h-10 items-center gap-2 rounded-full bg-white px-4 text-14-m text-type-0 transition hover:bg-white/90">
                 <Handbag size={16} /> <span className="max-sm:hidden">Buy print</span>
               </button>
-              <button onClick={onClose} className={btn} aria-label="Close">
+              <IconButton onClick={onClose} variant="dark" size="lg" aria-label="Close">
                 <X size={20} />
-              </button>
+              </IconButton>
             </div>
           </div>
 
@@ -146,12 +145,12 @@ export default function Lightbox({ photos, index, onIndex, onClose, favorites, o
                 draggable={false}
               />
             </AnimatePresence>
-            <button onClick={() => go(-1)} className={`${btn} absolute left-2 top-1/2 -translate-y-1/2 md:left-6`} aria-label="Previous photo">
+            <IconButton onClick={() => go(-1)} variant="dark" size="lg" className="absolute left-2 top-1/2 -translate-y-1/2 md:left-6" aria-label="Previous photo">
               <CaretLeft size={22} />
-            </button>
-            <button onClick={() => go(1)} className={`${btn} absolute right-2 top-1/2 -translate-y-1/2 md:right-6`} aria-label="Next photo">
+            </IconButton>
+            <IconButton onClick={() => go(1)} variant="dark" size="lg" className="absolute right-2 top-1/2 -translate-y-1/2 md:right-6" aria-label="Next photo">
               <CaretRight size={22} />
-            </button>
+            </IconButton>
           </div>
           <FilmStrip photos={photos} index={index} onIndex={jump} />
           </div>

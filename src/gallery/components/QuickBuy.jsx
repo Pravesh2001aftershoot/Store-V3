@@ -26,7 +26,7 @@ import { gallery } from '../../data/gallery'
 import { cellAspect, defaultOrientation, defaultVariant, frameInches, fromPrice, sizeOf, unitPrice } from '../../lib/pricing'
 import { DEFAULT_CROP, printDpi, quality } from '../../lib/crop'
 import { useStore } from '../../state/store'
-import { AnimatedNumber, Badge, Button } from '../../components/ui'
+import { AnimatedNumber, Badge, Button, IconButton, Chip } from '../../components/ui'
 import ProductMockup from '../../components/ProductMockup'
 import OptionGroup from '../../components/OptionGroup'
 import CropEditor from '../../components/CropEditor'
@@ -191,19 +191,15 @@ function Flow({ photo, start, startVariant, digital, onClose }) {
       <div className="border-b border-border px-5 pb-3 pt-4">
         <div className="flex items-center gap-2">
           {step === QB.OPTIONS || step === QB.CROP ? (
-            <button
-              onClick={() => send({ type: 'back' })}
-              aria-label="Back"
-              className="-ml-1.5 grid h-9 w-9 place-items-center rounded-full transition hover:bg-surface-2"
-            >
+            <IconButton variant="ghost" onClick={() => send({ type: 'back' })} aria-label="Back" className="-ml-1.5 text-type-0">
               <ArrowLeft size={16} />
-            </button>
+            </IconButton>
           ) : null}
           <Dialog.Title className="min-w-0 flex-1 truncate text-16-sb">
             {step === QB.ADDED ? 'Added to cart' : step === QB.PRODUCT ? 'Buy' : product.name}
           </Dialog.Title>
-          <Dialog.Close className="grid h-9 w-9 place-items-center rounded-full bg-surface-2 transition hover:bg-[#ececec]" aria-label="Close">
-            <X size={16} />
+          <Dialog.Close asChild>
+            <IconButton aria-label="Close"><X size={16} /></IconButton>
           </Dialog.Close>
         </div>
         <div
@@ -329,18 +325,16 @@ function ProductStep({ photo, menu, cat, onCat, digital, onPick, onStore }) {
           {menu.length > 1 && (
             <div role="tablist" aria-label="Categories" className="no-scrollbar -mx-5 mb-3 flex gap-1.5 overflow-x-auto px-5">
               {menu.map((c) => (
-                <button
+                <Chip
                   key={c.id}
                   role="tab"
                   aria-selected={c.id === current.id}
                   onClick={() => onCat(c.id)}
-                  className={cn(
-                    'flex h-9 shrink-0 items-center rounded-full px-3.5 text-13-m transition',
-                    c.id === current.id ? 'bg-primary text-primary-foreground' : 'bg-surface-2 text-type-1 hover:text-type-0'
-                  )}
+                  aria-pressed={undefined}
+                  selected={c.id === current.id}
                 >
                   {c.name}
-                </button>
+                </Chip>
               ))}
             </div>
           )}
@@ -479,23 +473,27 @@ function OptionsStep({ product, variant, entry, qty, setQty, onOption }) {
             <p className="text-12-r text-type-2">Copies of this photo</p>
           </div>
           <div className="flex items-center gap-1 rounded-full border border-border p-1">
-            <button
+            <IconButton
               onClick={() => setQty((q) => Math.max(1, q - 1))}
               disabled={qty <= 1}
               aria-label="Fewer"
-              className="grid h-8 w-8 place-items-center rounded-full transition hover:bg-surface-2 disabled:opacity-40"
+              variant="ghost"
+              size="sm"
+              className="text-type-0"
             >
               <Minus size={14} />
-            </button>
+            </IconButton>
             <span className="w-7 text-center text-14-m tabular-nums" aria-live="polite">{qty}</span>
-            <button
+            <IconButton
               onClick={() => setQty((q) => Math.min(MAX_QTY, q + 1))}
               disabled={qty >= MAX_QTY}
               aria-label="More"
-              className="grid h-8 w-8 place-items-center rounded-full transition hover:bg-surface-2 disabled:opacity-40"
+              variant="ghost"
+              size="sm"
+              className="text-type-0"
             >
               <Plus size={14} />
-            </button>
+            </IconButton>
           </div>
         </div>
       </div>

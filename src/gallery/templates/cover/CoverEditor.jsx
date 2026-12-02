@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowCounterClockwise, CaretLeft, CaretRight, Check, CircleNotch, Crosshair, Trash, UploadSimple } from '@phosphor-icons/react'
-import { Button } from '../../../components/ui'
+import { Button, IconButton, Chip } from '../../../components/ui'
 import { cn } from '../../../lib/utils'
 import {
   COMPOSED_TEMPLATES, COMPOSITIONS, CTA_LAYOUT, CTA_SIZE, LIMITS, LOGO_ALIGN, LOGO_PLACEMENT, MARGIN_X, MARGIN_Y, OVERLAY, PHOTO_SIZE,
@@ -351,13 +351,15 @@ function PhotoTab({ cover, media, photos, collections }) {
 function StepHeader({ step, title, onBack }) {
   return (
     <div className="mb-1 flex items-start gap-2 border-b border-border pb-4">
-      <button
+      <IconButton
         onClick={onBack}
-        className="-ml-2 grid h-8 w-8 shrink-0 place-items-center rounded-full text-type-1 transition hover:bg-surface-2 hover:text-type-0"
+        variant="ghost"
+        size="sm"
+        className="-ml-2 text-type-1"
         aria-label={`Back to ${STEPS[step - 1].toLowerCase()}`}
       >
         <CaretLeft size={16} />
-      </button>
+      </IconButton>
       <div className="min-w-0 flex-1 pt-0.5">
         <p className="text-11-sb uppercase text-type-2">Step {step + 1} of {STEPS.length} · {title}</p>
         <p className="text-16-sb text-type-0">{STEPS[step]}</p>
@@ -390,14 +392,15 @@ function PhotoOverview({ count, slots, composed, onChange, onFocus }) {
                 <span className="mt-0.5 block text-12-m text-type-3 transition group-hover:text-type-1">Change photo</span>
               </span>
             </button>
-            <button
+            <IconButton
               onClick={() => onFocus(i)}
-              className="mr-2 grid h-9 w-9 shrink-0 place-items-center rounded-full text-type-2 transition hover:bg-surface-2 hover:text-type-0"
+              variant="ghost"
+              className="mr-2"
               aria-label={`Set focal point for ${spotName(i, count).toLowerCase()}`}
               title="Focal point"
             >
               <Crosshair size={17} />
-            </button>
+            </IconButton>
           </div>
         ))}
       </div>
@@ -451,17 +454,14 @@ function PhotoSource({ media, slot, count, photos, collections, composed, onChos
         <Section title="From this gallery" hint={`${list.length} photos · tap one to use it`} className="border-b-0">
           <div className="-mx-5 flex gap-1.5 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
             {['All', ...collections].map((c) => (
-              <button
+              <Chip
                 key={c}
                 onClick={() => { setFilter(c); setLimit(PAGE) }}
-                aria-pressed={filter === c}
-                className={cn(
-                  'h-8 shrink-0 rounded-full px-3 text-12-m transition',
-                  filter === c ? 'bg-type-0 text-white' : 'bg-surface-2 text-type-1 hover:bg-[#ececec]'
-                )}
+                size="sm"
+                selected={filter === c}
               >
                 {c}
-              </button>
+              </Chip>
             ))}
           </div>
           <div className="grid grid-cols-3 gap-1.5">
@@ -539,13 +539,14 @@ function PhotoSource({ media, slot, count, photos, collections, composed, onChos
                   {photo.id === UPLOAD_ID ? 'In this spot' : usedIn(UPLOAD_ID) >= 0 ? `In spot ${usedIn(UPLOAD_ID) + 1} · tap to use here` : 'Uploaded · tap to use'}
                 </p>
               </div>
-              <button
+              <IconButton
                 onClick={media.removeUpload}
-                className="grid h-8 w-8 place-items-center rounded-full text-type-2 transition hover:bg-surface-2 hover:text-type-0"
+                variant="ghost"
+                size="sm"
                 aria-label="Remove uploaded photo"
               >
                 <Trash size={15} />
-              </button>
+              </IconButton>
             </div>
           )}
         </Section>

@@ -4,7 +4,7 @@ import { DownloadSimple, EyeSlash, Heart, ShareNetwork, StackPlus, X } from '@ph
 import { cn } from '../../lib/utils'
 import { MAX_SETS } from '../lib/actions'
 import { useBreakpoint } from '../lib/hooks'
-import { BottomSheet } from '../../components/ui'
+import { BottomSheet, IconButton } from '../../components/ui'
 
 const ease = [0.22, 1, 0.36, 1]
 
@@ -148,9 +148,9 @@ export default function SelectionBar({ open, count, total, allFavorite, setCount
             aria-label="Selected photos"
             className="pointer-events-auto flex max-w-full items-center gap-0.5 rounded-full bg-type-0 p-1 text-white shadow-[0_20px_50px_-15px_rgba(0,0,0,.5)] md:gap-1"
           >
-            <button onClick={onExit} aria-label="Cancel selection" title="Cancel (Esc)" className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-white/80 transition hover:bg-white/10 hover:text-white">
+            <IconButton onClick={onExit} aria-label="Cancel selection" title="Cancel (Esc)" variant="dark" size="lg">
               <X size={18} />
-            </button>
+            </IconButton>
             <div className="flex min-w-0 flex-col pl-1 pr-2 leading-tight md:flex-row md:items-baseline md:gap-3 md:pr-3">
               <span aria-live="polite" className="whitespace-nowrap text-14-m tabular-nums">
                 {count} selected

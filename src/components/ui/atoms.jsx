@@ -21,6 +21,8 @@ const ICON_VARIANTS = {
   outline: 'border border-input bg-surface-1 text-type-1 shadow-[0_1px_2px_rgba(0,0,0,.06)] hover:bg-surface-2 hover:text-type-0',
   // Over a photo (tile actions).
   photo: 'bg-surface-1/90 text-type-0 backdrop-blur hover:bg-surface-1',
+  // On a dark surface (lightbox header and arrows, selection bar).
+  dark: 'text-white/80 hover:bg-white/10 hover:text-white',
 }
 const ICON_SIZES = { sm: 'h-8 w-8', md: 'h-9 w-9', lg: 'h-10 w-10' }
 
@@ -48,33 +50,39 @@ const TAB_SIZES = {
 }
 
 /**
+ * One underline tab. Fills its row's height. Tabs that share a `group` slide one underline between them.
+ * Use it on its own inside a `<nav>` (pass `aria-current`), or through `Tabs` for a tablist.
+ */
+export const Tab = forwardRef(function Tab({ selected = false, group, size = 'md', count, className, children, ...props }, ref) {
+  return (
+    <button
+      ref={ref}
+      type="button"
+      className={cn('relative h-full shrink-0 text-type-2 transition hover:text-type-0 outline-none focus-visible:text-type-0 focus-visible:underline', TAB_SIZES[size].tab, selected && 'text-type-0', className)}
+      {...props}
+    >
+      {selected && <motion.span layoutId={group} className="absolute inset-x-0 bottom-0 h-0.5 bg-type-0" transition={{ duration: 0.4, ease }} />}
+      <span className="relative">
+        {children}
+        {count != null && <span className="tabular-nums text-type-3"> {count}</span>}
+      </span>
+    </button>
+  )
+})
+
+/**
  * Text tabs with a 2px `type-0` underline that slides between tabs.
  * `items`: [{ id, label, count? }]. The row is a tablist; put it on a bottom border so the line sits on it.
  */
 export function Tabs({ items, value, onChange, size = 'md', label, className }) {
   const id = useId()
-  const s = TAB_SIZES[size]
   return (
-    <div role="tablist" aria-label={label} className={cn('no-scrollbar flex gap-6 overflow-x-auto', s.row, className)}>
-      {items.map((t) => {
-        const on = t.id === value
-        return (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            aria-selected={on}
-            onClick={() => onChange(t.id)}
-            className={cn('relative h-full shrink-0 text-type-2 transition hover:text-type-0 outline-none focus-visible:text-type-0 focus-visible:underline', s.tab, on && 'text-type-0')}
-          >
-            {on && <motion.span layoutId={`tabs-${id}`} className="absolute inset-x-0 bottom-0 h-0.5 bg-type-0" transition={{ duration: 0.4, ease }} />}
-            <span className="relative">
-              {t.label}
-              {t.count != null && <span className="tabular-nums text-type-3"> {t.count}</span>}
-            </span>
-          </button>
-        )
-      })}
+    <div role="tablist" aria-label={label} className={cn('no-scrollbar flex gap-6 overflow-x-auto', TAB_SIZES[size].row, className)}>
+      {items.map((t) => (
+        <Tab key={t.id} role="tab" aria-selected={t.id === value} selected={t.id === value} group={`tabs-${id}`} size={size} count={t.count} onClick={() => onChange(t.id)}>
+          {t.label}
+        </Tab>
+      ))}
     </div>
   )
 }
@@ -99,7 +107,8 @@ export const Chip = forwardRef(function Chip({ selected = false, size = 'md', cl
         'inline-flex shrink-0 items-center gap-1.5 rounded-full transition disabled:pointer-events-none disabled:opacity-40',
         focus,
         CHIP_SIZES[size],
-        selected ? 'bg-primary text-primary-foreground' : 'bg-surface-2 text-type-1 hover:text-type-0'
+        selected ? 'bg-primary text-primary-foreground' : 'bg-surface-2 text-type-1 hover:text-type-0',
+        className
       )}
       {...props}
     >
@@ -169,13 +178,21 @@ export function Checkbox({ checked, className }) {
   )
 }
 
-/** The 20px radio ring with a 10px dot (SizePrompt cards). Visual only, like `Checkbox`: the card carries `role="radio"`. */
-export function Radio({ checked, className }) {
+const RADIO_SIZES = {
+  // Compact lists (DownloadPane High res versions).
+  sm: { ring: 'h-4 w-4', dot: 'h-2 w-2' },
+  // Cards (SizePrompt).
+  md: { ring: 'h-5 w-5', dot: 'h-2.5 w-2.5' },
+}
+
+/** The radio ring and dot (SizePrompt cards). Visual only, like `Checkbox`: the card carries `role="radio"`. */
+export function Radio({ checked, size = 'md', className }) {
+  const s = RADIO_SIZES[size]
   return (
-    <span aria-hidden className={cn('grid h-5 w-5 shrink-0 place-items-center rounded-full border transition', checked ? 'border-type-0' : 'border-type-3', className)}>
+    <span aria-hidden className={cn('grid shrink-0 place-items-center rounded-full border transition', s.ring, checked ? 'border-type-0' : 'border-type-3', className)}>
       <AnimatePresence>
         {checked && (
-          <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={{ duration: 0.2, ease }} className="h-2.5 w-2.5 rounded-full bg-type-0" />
+          <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={{ duration: 0.2, ease }} className={cn('rounded-full bg-type-0', s.dot)} />
         )}
       </AnimatePresence>
     </span>

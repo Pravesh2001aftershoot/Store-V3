@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowLeft, Check, X } from '@phosphor-icons/react'
-import { BottomSheet, Button } from '../../components/ui'
+import { ArrowLeft, X } from '@phosphor-icons/react'
+import { BottomSheet, Button, IconButton, Tag, Radio, Checkbox } from '../../components/ui'
 import { cn, money } from '../../lib/utils'
 import { usePortfolio } from '../../portfolio/data/config'
 import { Allowance } from './DownloadPane'
@@ -108,8 +108,8 @@ export default function SizePrompt({ prompt, sizes, dl, photographer, termsAgree
                 >
                   <div className="mb-4 flex items-center gap-2">
                     <Dialog.Title className="flex-1 text-16-sb text-type-0">{title}</Dialog.Title>
-                    <Dialog.Close className="grid h-9 w-9 place-items-center rounded-full bg-surface-2 transition hover:bg-[#ececec]" aria-label="Close">
-                      <X size={16} />
+                    <Dialog.Close asChild>
+                      <IconButton aria-label="Close"><X size={16} /></IconButton>
                     </Dialog.Close>
                   </div>
                   {body}
@@ -190,14 +190,13 @@ function Body({ prompt, sizes, dl, photographer, termsAgreed, galleryPhotos, onB
     return (
       <Step key="files">
         <div className="flex items-center gap-3">
-          <button
-            type="button"
+          <IconButton
+            size="sm"
             onClick={() => setStep('size')}
             aria-label="Back"
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-surface-2 outline-none transition hover:bg-[#ececec] focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ArrowLeft size={14} />
-          </button>
+          </IconButton>
           <div className="min-w-0">
             <p className="text-14-m text-type-0">High res</p>
             <p className="text-12-r text-type-2">{changing ? 'Choose a file size.' : 'Choose a file size. Pay once, download any time.'}</p>
@@ -364,31 +363,12 @@ function SizeCard({ size, on, onPick, price, disabled, hint }) {
         <span className="flex items-center gap-2">
           <span className="text-14-m text-type-0">{size.label}</span>
           {price && (
-            <span
-              className={cn(
-                'rounded-full px-2 py-0.5 text-11-sb tabular-nums',
-                price.tone === 'paid' ? 'bg-type-0 text-surface-1' : price.tone === 'owned' ? 'bg-success-bg text-success' : 'bg-surface-1 text-type-1 ring-1 ring-border'
-              )}
-            >
-              {price.text}
-            </span>
+            <Tag tone={price.tone === 'paid' ? 'dark' : price.tone === 'owned' ? 'success' : 'neutral'}>{price.text}</Tag>
           )}
         </span>
         <span className="block text-12-r text-type-2">{hint ?? size.hint}</span>
       </span>
-      <span className={cn('grid h-5 w-5 shrink-0 place-items-center rounded-full border transition', on ? 'border-type-0' : 'border-type-3')}>
-        <AnimatePresence>
-          {on && (
-            <motion.span
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0 }}
-              transition={{ duration: 0.2, ease }}
-              className="h-2.5 w-2.5 rounded-full bg-type-0"
-            />
-          )}
-        </AnimatePresence>
-      </span>
+      <Radio checked={on} />
     </button>
   )
 }
@@ -401,15 +381,7 @@ function CheckRow({ on, onToggle, label, hint, thumb }) {
       onClick={onToggle}
       className="-mx-2 mt-3 flex w-[calc(100%+16px)] items-start gap-3 rounded-xl px-2 py-2 text-left outline-none transition hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span className={cn('mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-sm border transition', on ? 'border-type-0 bg-type-0 text-surface-1' : 'border-type-3 bg-surface-1')}>
-        <AnimatePresence>
-          {on && (
-            <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={{ duration: 0.2, ease }}>
-              <Check size={12} weight="bold" />
-            </motion.span>
-          )}
-        </AnimatePresence>
-      </span>
+      <Checkbox checked={on} className="mt-0.5" />
       <span className="min-w-0 flex-1">
         <span className="block text-14-m text-type-0">{label}</span>
         <span className="block truncate text-12-r text-type-2">{hint}</span>

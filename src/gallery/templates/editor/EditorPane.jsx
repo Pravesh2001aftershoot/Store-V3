@@ -1,7 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowCounterClockwise, CaretDown, CaretUp, Check, X } from '@phosphor-icons/react'
-import { Button } from '../../../components/ui'
+import { Button, IconButton, Tabs } from '../../../components/ui'
 import { cn } from '../../../lib/utils'
 
 const ease = [0.22, 1, 0.36, 1]
@@ -138,27 +138,14 @@ function Header({ phone, peek, onPeek, title, previewLabel, tabs, tab, onTab, cl
           </button>
         )}
         {closable && (
-          <Dialog.Close className="grid h-9 w-9 place-items-center rounded-full bg-surface-2 transition hover:bg-[#ececec]" aria-label="Close">
-            <X size={16} />
+          <Dialog.Close asChild>
+            <IconButton aria-label="Close"><X size={16} /></IconButton>
           </Dialog.Close>
         )}
       </div>
       {!(phone && peek) && tabs.length > 1 && (
         // Underlined tabs sitting on the header's bottom border, like the gallery's collection nav.
-        <div role="tablist" className="-mb-px mt-2 flex gap-6">
-          {tabs.map((t) => (
-            <button
-              key={t.id}
-              role="tab"
-              aria-selected={tab === t.id}
-              onClick={() => onTab(t.id)}
-              className={cn('relative h-10 text-13-m text-type-2 transition hover:text-type-0', tab === t.id && 'text-type-0')}
-            >
-              {tab === t.id && <motion.span layoutId={`editor-tab-${title}`} className="absolute inset-x-0 bottom-0 h-0.5 bg-type-0" transition={{ duration: 0.4, ease }} />}
-              <span className="relative">{t.label}</span>
-            </button>
-          ))}
-        </div>
+        <Tabs items={tabs} value={tab} onChange={onTab} size="sm" label={title} className="-mb-px mt-2" />
       )}
     </div>
   )
