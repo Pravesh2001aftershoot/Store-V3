@@ -15,7 +15,7 @@ function Row({ size, items = categories }) {
 }
 
 export default {
-  title: 'Primitives/Chip',
+  title: 'Foundations/Chip',
   component: Chip,
   parameters: specDocs(spec),
   args: { children: 'Prints', selected: false, size: 'md', disabled: false },

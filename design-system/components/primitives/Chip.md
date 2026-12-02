@@ -5,7 +5,7 @@ A pill you pick from a row of options: categories and filters.
 | | |
 |---|---|
 | Source | `src/components/ui/atoms.jsx` (`export const Chip`) |
-| Used in | Storybook only so far. Hand-written as the QuickBuy category chips (M) and the cover photo picker's collection filters (S). |
+| Used in | QuickBuy category chips (M, inside a `role="tablist"` with `role="tab"` and `aria-selected`) and the cover photo picker's collection filters (S, `aria-pressed`). |
 | Built on | `forwardRef`, `cn()` |
 
 ## Anatomy
@@ -71,5 +71,4 @@ One or two words: "Prints", "Golden Hour".
 
 ## Known gaps
 
-- The cover picker's chips used `type-0` + white text when chosen and hovered to `#ececec`; the shared chip uses the `primary` tokens and a text-colour hover, matching QuickBuy.
-- Screens still hand-write their chips.
+- QuickBuy passes `aria-pressed={undefined}` to drop the pressed state, because its chips are tabs.

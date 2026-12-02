@@ -233,7 +233,7 @@ Portfolio cards and photos are square-cornered: work is shown edge to edge, like
 
 Each client-side component has its own spec. A spec covers anatomy, API, variants, sizes (on an XS / S / M / L scale), every state with its colour and spacing changes, layout, responsive behaviour, motion, accessibility, copy and known gaps. New specs start from [`_TEMPLATE.md`](design-system/components/_TEMPLATE.md). When a component changes, update its spec in the same change as the code, and its story if it has one. The tables below this list are the short summary.
 
-**Storybook.** Every Vercel deploy serves the live components at `/storybook/` (production and each preview deploy). Locally, `npm run storybook` opens them at http://localhost:6006. It loads the same `index.css`, type tokens and Geist font as the app. Foundations has pages for Colours, Typography, Radius, Elevation, Motion and Iconography. Each component's Docs page shows its stories with controls, then its spec from this folder. The toolbar switches between the Phone 390, Tablet 820 and Desktop 1440 viewports and the `surface-0/1/2` and `type-0` backgrounds. Every component in the specs list has stories.
+**Storybook.** Every Vercel deploy serves the live components at `/storybook/` (production and each preview deploy). Locally, `npm run storybook` opens them at http://localhost:6006. It loads the same `index.css`, type tokens and Geist font as the app. Foundations has pages for Colours, Typography, Radius, Elevation, Motion and Iconography, followed by the atomic components: Button, IconButton, Badge, CountBadge, Tag, Chip, Tabs, Field, Select, Checkbox, Radio, Accordion, Eyebrow and Spinner. Primitives holds the rest of `src/components/ui`: Reveal, SplitText, AnimatedNumber and BottomSheet. Each component's Docs page shows its stories with controls, then its spec from this folder. The toolbar switches between the Phone 390, Tablet 820 and Desktop 1440 viewports and the `surface-0/1/2` and `type-0` backgrounds. Every component in the specs list has stories.
 
 | Area | Specs |
 |---|---|
@@ -256,15 +256,15 @@ Each client-side component has its own spec. A spec covers anatomy, API, variant
 | `AnimatedNumber` | `value`, `format` | Rolling number, used with `money()` for prices |
 | `Accordion` | `items: [{q, a}]`, `defaultOpen`, `expanded` (every item open) | FAQ list with a plus/minus toggle |
 | `Field` | `label`, `error`, plus any input props | Labelled input, 44px high, with a focus ring and error state |
-| `IconButton` (`atoms.jsx`) | `variant`: `muted` · `ghost` · `outline` · `photo`<br>`size`: `sm` (32) · `md` (36) · `lg` (40) | Round icon-only button; needs `aria-label` |
-| `Tabs` (`atoms.jsx`) | `items: [{id, label, count?}]`, `value`, `onChange`, `size`: `sm` (40, `13-M`) · `md` (48, `14-R`) | Underline tabs with a sliding 2px `type-0` line |
+| `IconButton` (`atoms.jsx`) | `variant`: `muted` · `ghost` · `outline` · `photo` · `dark`<br>`size`: `sm` (32) · `md` (36) · `lg` (40) | Round icon-only button; needs `aria-label` |
+| `Tabs` / `Tab` (`atoms.jsx`) | `Tabs`: `items: [{id, label, count?}]`, `value`, `onChange`, `size`: `sm` (40, `13-M`) · `md` (48, `14-R`)<br>`Tab`: `selected`, `group` (shared `layoutId`), `size`, `count` | Underline tabs with a sliding 2px `type-0` line. `Tab` on its own for a `<nav>` with `aria-current` |
 | `Chip` (`atoms.jsx`) | `selected`, `size`: `sm` (32, `12-M`) · `md` (36, `13-M`) | Pill picked from a row; `primary` when selected |
 | `Tag` (`atoms.jsx`) | `tone`: `neutral` · `dark` · `success` | Price or ownership label, `11-SB tabular-nums` ("Free", "$15", "Yours") |
 | `CountBadge` (`atoms.jsx`) | `count`, `max` (999), `size`: `sm` (16) · `md` (18), `tone`: `dark` · `light` | Number on an icon's corner |
-| `Checkbox` / `Radio` (`atoms.jsx`) | `checked` | The 20px box / ring drawn inside a `role="checkbox"` / `role="radio"` row or card (visual only) |
+| `Checkbox` / `Radio` (`atoms.jsx`) | `checked`; Radio `size`: `sm` (16) · `md` (20) | The 20px box / ring drawn inside a `role="checkbox"` / `role="radio"` row or card (visual only) |
 | `Spinner` (`atoms.jsx`) | `size`: `sm` (16) · `md` (20) · `lg` (24), `label` | Ring spinner with `role="status"` |
 
-The atoms copy patterns that screens still write by hand (pane close buttons, collection and genre tabs, QuickBuy chips, SizePrompt price tags, the dock and download counts, DownloadPane and SizePrompt checkboxes and radios, the grid's loading spinner). Use them for new UI; the existing screens haven't been moved over yet.
+The screens use these atoms instead of writing the patterns by hand: pane close and back buttons, tile, lightbox and selection bar buttons, the heading pencil, collection, genre and editor tabs, QuickBuy and cover picker chips, SizePrompt price tags, the dock and download counts, DownloadPane and SizePrompt checkboxes and radios, and the grid's loading spinner. Use them for new UI too. Round buttons that aren't one of these patterns (Builder arrows, `ProjectCard` and `PackageCard` discs) stay hand-written.
 
 ### Composite components
 
@@ -374,7 +374,7 @@ The atoms copy patterns that screens still write by hand (pane close buttons, co
 - Add `primary-hover` and `surface-3` tokens to replace the hard-coded hover hex values.
 - Get the proposed type tokens (display, `24-M`, paragraph, `16-M`) reviewed and added to Figma.
 - Add a dark theme. Tokens are already CSS variables, so this means adding a second set of values. The gallery footer's Dark background already does this locally (`DARK_TOKENS` in `src/gallery/templates/footer/Footer.jsx`) and could seed the global set.
-- Move the screens onto the shared atoms (`Tabs`, `Chip`, `IconButton`, `Tag`, `CountBadge`, `Checkbox`, `Radio`, `Spinner`) that now copy their hand-written patterns: NavBar, WorkGrid and EditorPane tabs; QuickBuy and cover picker chips; pane close buttons; SizePrompt and DownloadPane checkboxes, radios and price tags; LeftBadge and the dock counts. The segmented control is still written separately in OptionGroup, the Builder, NavBar's layout menu and the editor `Segmented`.
+- Pull the segmented control into a shared atom. It is still written separately in OptionGroup, the Builder, NavBar's layout menu, DownloadPane's Size and Single photos pills, and the editor `Segmented`.
 - Replace `window.confirm` for "Delete set", "Clear all" and "Unhide all" with a designed confirmation dialog.
 - The selection bar's "Create set" button and the store link use a hard-coded `hover:bg-[#2c2c2c]`, more cases for a `primary-hover` token.
 - Decide whether the heading typefaces (Fraunces, Cormorant Garamond, Geist Mono) and their sizes should become tokens, or stay a photographer-only branding choice. All four load on every gallery page today.

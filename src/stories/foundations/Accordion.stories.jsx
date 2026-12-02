@@ -9,7 +9,7 @@ const items = [
 ]
 
 export default {
-  title: 'Primitives/Accordion',
+  title: 'Foundations/Accordion',
   component: Accordion,
   parameters: specDocs(spec),
   args: { items, defaultOpen: -1, expanded: false },

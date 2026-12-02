@@ -75,8 +75,8 @@ Fixed size; one row.
 
 | Control | Default | Hover | Focus-visible | Other |
 |---|---|---|---|---|
-| Back (36px circle) | transparent, `ArrowLeft` 16px | `surface-2` (#f6f6f6) | Browser default outline | Shown only on Options and Crop steps. Pulls 6px left (`-ml-1.5`). |
-| Close (36px circle) | `surface-2`, `X` 16px | `#ececec` (hard-coded) | Browser default outline | Always shown. |
+| Back (36px circle, `IconButton` `ghost`) | transparent, `ArrowLeft` 16px | `surface-2` (#f6f6f6) | 2px `ring`, 2px offset | Shown only on Options and Crop steps. Pulls 6px left (`-ml-1.5`). |
+| Close (36px circle, `IconButton` `muted`) | `surface-2`, `X` 16px | `#ececec` (hard-coded) | 2px `ring`, 2px offset | Always shown. |
 | Progress bar | Track `surface-2`, 4px tall | — | — | Reached or current step: fill `type-0` (#181818) at 100% width. Later steps: 0% width. |
 | Step label | `11-M` (11/12, 500) `type-3` (#919191) | — | — | Current step `type-0`. Hidden when the viewport is 480px tall or less (`[@media(max-height:480px)]:hidden`). |
 
@@ -280,7 +280,7 @@ All eased transitions use the app curve `ease = [0.22, 1, 0.36, 1]`.
 - The overlay fade sets no `transition`, so it uses framer's default rather than the app curve.
 - On phones the action bar button is auto width beside the price, not full width as CLAUDE.md phone rule 1 asks.
 - The action bar buttons put `ArrowRight` in `children` instead of using `Button`'s `arrow` prop, so the arrow doesn't slide on hover; Checkout in the Added step does use `arrow`.
-- Header Back / Close, category chips, product rows and the store link have no focus-visible ring of their own.
+- Product rows and the store link have no focus-visible ring of their own. Header Back / Close (`IconButton`), category chips (`Chip size="md"`) and the quantity steppers (`IconButton` `ghost` `sm`) use the 2px `ring`.
 - `FileRow` checks `digital.owns(photo)` with no version, while `FileStep` checks the picked version (`owns(photo, size)`). A photo owned in a smaller version can read "Yours" on the row and not on Details.
 - The whole-gallery branches (`mode === 'gallery'`) are only reachable through `startProduct`; `quickBuyEligible` keeps the Whole Gallery Download out of the list and no caller starts on it today.
 - `digital.ownsAll` is passed in by `GalleryPage` but never read.

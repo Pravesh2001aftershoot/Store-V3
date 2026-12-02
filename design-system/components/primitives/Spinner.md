@@ -5,7 +5,7 @@ A small ring that spins while something loads.
 | | |
 |---|---|
 | Source | `src/components/ui/atoms.jsx` (`export function Spinner`) |
-| Used in | Storybook only so far. Hand-written under `GalleryGrid` ("Loading more photos"). The cover upload box uses Phosphor's `CircleNotch` with `animate-spin` instead. |
+| Used in | Under `GalleryGrid` (`md`, "Loading more photos"). The cover upload box uses Phosphor's `CircleNotch` with `animate-spin` instead. |
 | Built on | Tailwind `animate-spin` |
 
 ## Anatomy

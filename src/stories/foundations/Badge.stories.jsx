@@ -6,7 +6,7 @@ import spec from '../../../design-system/components/primitives/Badge.md?raw'
 const TONES = ['default', 'dark', 'success', 'muted']
 
 export default {
-  title: 'Primitives/Badge',
+  title: 'Foundations/Badge',
   component: Badge,
   parameters: specDocs(spec),
   args: { children: 'Bestseller', tone: 'default' },

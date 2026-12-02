@@ -101,7 +101,7 @@ All are 40px `rounded-full` pills with an 8px gap and `px-3` (12px); Account is 
 | Part | Spec |
 |---|---|
 | Popover (tablet / desktop) | `surface-1` (#ffffff), 1px `border`, `rounded-lg` (12px), 16px padding, 20px between blocks (`space-y-5`), shadow `0 20px 50px -20px rgba(0,0,0,.25)`. Width `min(320px, 100vw − 32px)`. Opens 48px below the trigger's top (`top-12`), right-aligned. |
-| Popover header | "Grid layout" `text-14-sb` (14/20, 600) `type-0`, and a 28px close circle (14px `X`, `type-2`). |
+| Popover header | "Grid layout" `text-14-sb` (14/20, 600) `type-0`, and a 32px close circle (`IconButton` `ghost` `sm`, 16px `X`, `type-2`; hover `surface-2` with a `type-0` icon). |
 | Sheet (phone) | Own sheet, not `BottomSheet`: `black/40` backdrop, `surface-1` panel `rounded-t-2xl` (16px top corners), max 85vh, `px-4`, bottom padding `24px + safe area`, shadow `0 -20px 50px -20px rgba(0,0,0,.25)`. A 40×4px `border` handle, then "Grid layout" `text-16-sb` and a 32px close circle (16px `X`), 20px below the header. |
 | Segmented control | Label `text-11-sb` (11/12, 600, +0.5% tracking) uppercase `type-2`, 8px above. Track: `surface-2` (#f6f6f6) `rounded-full`, 4px padding, 4px gap, equal columns. Pill: `surface-1` with `0 1px 2px rgba(0,0,0,.08)`. Options 32px tall, `text-13-m` (13/20, 500) `type-1`, chosen `type-0`. The chosen option's hint follows 6px below in `text-12-r type-3`. |
 
@@ -120,7 +120,7 @@ All are 40px `rounded-full` pills with an 8px gap and `px-3` (12px); Account is 
 |---|---|
 | Dock | `rounded-full`, `surface-1/95` with `backdrop-blur-xl`, 1px `border`, 6px padding (`p-1.5`), 2px gap, shadow `0 20px 50px -15px rgba(0,0,0,.3)`. |
 | Dock button | Equal share of the width, 56px tall (`h-14`), `rounded-full`, a 22px icon over the label with a 4px gap, `text-11-m` (11/12, 500) `type-2`. Labels truncate. |
-| Count badge (Favourites, Hidden) | On the icon's top right (`-right-2.5 -top-1.5`, 10 / 6px out): an 18px `type-0` pill, min 18px wide, `px-1`, `surface-0` text at a hard-coded 10px semibold, `tabular-nums`. Shown above 0, `99+` past 99. |
+| Count badge (Favourites, Hidden) | On the icon's top right (`-right-2.5 -top-1.5`, 10 / 6px out): `CountBadge size="md" max={99}`: an 18px `type-0` pill, min 18px wide, `px-1`, `surface-0` text in `10-SB`, `tabular-nums`. Shown above 0, `99+` past 99. |
 | Icons | People `UserFocus` (bold in the People view), Favourites `Heart` (filled `destructive` with any favourite), Hidden `EyeSlash` (bold in the view), Layout `SlidersHorizontal`, Select `CheckCircle`. |
 
 ## Sizes
@@ -237,9 +237,8 @@ CLAUDE.md phone rules:
 ## Known gaps
 
 - Shop's hover is a hard-coded `hover:bg-[#2c2c2c]` (candidate `primary-hover` token).
-- The dock count badge uses raw `text-[10px] font-semibold leading-[18px]` and `min-w-[18px]` instead of a type token (`10-SB` exists).
 - `LayoutSheet` duplicates `BottomSheet` but sits at `z-[60]` (`BottomSheet` is `z-[80]`) and has no Esc handler of its own (the parent `LayoutMenu` adds one).
-- No focus-visible style on any control; popovers don't trap focus or return it to the trigger.
+- No focus-visible style on most controls (the Grid layout close and the account button are `IconButton`s with the 2px `ring`; collection tabs underline their text); popovers don't trap focus or return it to the trigger.
 - The `counts` prop is accepted but unused.
 - Size hints ("4 per row", "3 per row", "2 per row") describe desktop. Phones and tablets show fewer per row (see `GalleryGrid`).
 - The dock's Select has `aria-pressed={selecting}`, but the dock is hidden while selecting, so it never shows pressed.

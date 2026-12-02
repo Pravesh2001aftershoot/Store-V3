@@ -1,11 +1,11 @@
 # Tabs
 
-Text tabs with a 2px underline that slides to the chosen tab.
+Text tabs with a 2px underline that slides to the chosen tab. Two exports: `Tabs` (a whole tablist from `items`) and `Tab` (one tab, for a row you build yourself, such as a `<nav>`).
 
 | | |
 |---|---|
-| Source | `src/components/ui/atoms.jsx` (`export function Tabs`) |
-| Used in | Storybook only so far. The same pattern is hand-written three times: gallery collection tabs (`NavBar`), portfolio genre tabs (`WorkGrid`) and editor tabs (`EditorPane`). |
+| Source | `src/components/ui/atoms.jsx` (`export function Tabs`, `export const Tab`) |
+| Used in | `Tabs size="sm"`: editor tabs (`EditorPane`). `Tab` inside a `<nav>` with `aria-current`: gallery collection tabs (`NavBar`, `group="collection-underline"`) and portfolio genre tabs (`WorkGrid`, `group="genre-underline"`, with counts). |
 | Built on | framer-motion `layoutId` (one per instance via `useId`), `cn()` |
 
 ## Anatomy
@@ -25,6 +25,16 @@ Text tabs with a 2px underline that slides to the chosen tab.
 | `size` | `sm` · `md` | `md` | Row height and type token. |
 | `label` | string | | `aria-label` for the tablist. |
 | `className` | string | | Merged onto the row. |
+
+`Tab` props:
+
+| Prop | Type | Default | What it does |
+|---|---|---|---|
+| `selected` | boolean | `false` | Shows the underline and `type-0` text. |
+| `group` | string | | framer-motion `layoutId` for the underline. Tabs that share it slide one line between them. |
+| `size` | `sm` · `md` | `md` | Type token (`13-M` / `14-R`). The tab fills its row's height. |
+| `count` | number | | Shown after the label in `type-3`. |
+| `...props` | | | `onClick`, `role`, `aria-selected`, `aria-current`. Renders `type="button"`. |
 
 ## Variants
 
@@ -71,7 +81,7 @@ There is no disabled state.
 
 - `role="tablist"` with `aria-label`; each tab `role="tab"` with `aria-selected`.
 - Arrow-key movement between tabs isn't built in (Tab moves between them).
-- When the tabs are page navigation rather than panels, the gallery and portfolio use `<nav>` with `aria-current`; adopt `Tabs` there only after deciding which semantics to keep.
+- When the tabs are page navigation rather than panels, use `Tab` inside a `<nav>` and pass `aria-current` instead of `role="tab"`, as the gallery collections and portfolio genres do.
 
 ## Content
 
@@ -85,4 +95,3 @@ Short nouns: "Golden Hour", "Weddings 18", "Layout".
 ## Known gaps
 
 - No arrow-key navigation.
-- `NavBar`, `WorkGrid` and `EditorPane` still hand-write this pattern.

@@ -59,7 +59,8 @@ Width: full width, capped at 440px (`max-w-[440px]`).
 | Hover: Edit | Pointer over Edit | | `type-3` (#919191) → `type-1` (#474747) | | |
 | Hover: Remove | Pointer over Remove | | `type-3` → `destructive` (#dc2626) | | |
 | Hover / press / focus: buttons | | | | | From `Button` (see Button.md) |
-| Focus-visible: close, Edit, Remove | Keyboard | | | Browser default outline | No custom ring |
+| Focus-visible: close | Keyboard | | | 2px `ring`, 2px offset (`IconButton`) | |
+| Focus-visible: Edit, Remove | Keyboard | | | Browser default outline | No custom ring |
 | Empty | No lines | | | | Empty state replaces list and footer |
 | Savings | `totals.savings > 0` | `success-bg` (#ecfdf3) strip | `success` (#15803d) | | Strip appears above Subtotal |
 | Removing a line | Remove | | | | Row fades and slides 40px right; others close the gap (`layout`) |

@@ -200,7 +200,7 @@ All eased transitions use the app curve `ease = [0.22, 1, 0.36, 1]`.
 - Size and file cards are `<button role="radio" aria-checked>` inside `role="radiogroup"` (`aria-label="Size"` / `"File size"`). Each card is a tab stop; arrow keys don't move between them. Disabled cards use `disabled`.
 - Checkbox rows are `<button role="checkbox" aria-checked>`; the label and hint are inside the button, so they are its name.
 - Close (`aria-label="Close"`) and the High res ← (`aria-label="Back"`) are icon-only and labelled.
-- Focus-visible: cards, checkbox rows and the ← show a 2px `ring`; the dialog ✕ shows the browser default outline.
+- Focus-visible: cards, checkbox rows, the ← and the dialog ✕ (`IconButton`) show a 2px `ring`.
 - Thumbs are `alt=""` and `draggable={false}`.
 - "Contact {photographer}" is a real `mailto:` link.
 

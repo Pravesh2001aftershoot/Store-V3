@@ -15,7 +15,7 @@ function Row({ label, hint, start = false, disabled }) {
 }
 
 export default {
-  title: 'Primitives/Checkbox',
+  title: 'Foundations/Checkbox',
   component: Checkbox,
   parameters: specDocs(spec),
   args: { checked: true },

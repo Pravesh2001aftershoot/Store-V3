@@ -3,7 +3,7 @@ import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Spinner.md?raw'
 
 export default {
-  title: 'Primitives/Spinner',
+  title: 'Foundations/Spinner',
   component: Spinner,
   parameters: specDocs(spec),
   args: { size: 'md', label: 'Loading more photos' },

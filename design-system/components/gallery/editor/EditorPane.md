@@ -77,7 +77,7 @@ Inner parts:
 | Hover (pill, ✕) | Pointer over | `surface-2` (#f6f6f6) → `#ececec` (hard-coded) | | | `transition` (CSS default 150ms) |
 | Hover (tab) | Pointer over | | `type-2` (#71717a) → `type-0` | | |
 | Selected tab | `tab === t.id` | | `type-0` | 2px `type-0` underline at the bottom (`h-0.5`), sitting on the header border (`-mb-px`) | `aria-selected="true"` |
-| Focus-visible | Keyboard | | | Browser default outline on the pills, ✕ and tabs. No custom ring. Buttons in the footer use the `Button` ring (2px `ring` #181818, 2px offset). | |
+| Focus-visible | Keyboard | | | Browser default outline on the pills. The ✕ (`IconButton`) shows a 2px `ring` with a 2px offset; the tabs (`Tabs size="sm"`) turn `type-0` and underline their text. Buttons in the footer use the `Button` ring (2px `ring` #181818, 2px offset). | |
 | Pressed | `:active` | | | | Reset and Done scale to 0.98 (from `Button`) |
 | Collapsed / peek (phone) | `peek` true | | Pill reads "Edit" with `CaretUp` | Header loses its bottom border | Height 64px. Tab bar hidden. Body `invisible`. Footer not rendered. |
 | Expanded (phone) | `peek` false | | Pill reads "Preview" with `CaretDown` | | Height `58svh` |

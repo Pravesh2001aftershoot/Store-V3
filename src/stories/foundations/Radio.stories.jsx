@@ -4,10 +4,11 @@ import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Radio.md?raw'
 
 export default {
-  title: 'Primitives/Radio',
+  title: 'Foundations/Radio',
   component: Radio,
   parameters: specDocs(spec),
-  args: { checked: true },
+  args: { checked: true, size: 'md' },
+  argTypes: { size: { control: 'inline-radio', options: ['sm', 'md'] } },
 }
 
 export const Playground = {}
@@ -16,6 +17,16 @@ export const States = {
     <div className="flex items-center gap-4">
       <Radio checked={false} /><Radio checked /><span className="opacity-50"><Radio checked={false} /></span>
       <span className="text-12-r text-type-2">off · on · disabled (card at 50%)</span>
+    </div>
+  ),
+}
+
+export const Sizes = {
+  name: 'Sizes (S · M)',
+  render: () => (
+    <div className="flex items-center gap-4">
+      <Radio size="sm" checked /><Radio size="md" checked />
+      <span className="text-12-r text-type-2">16px with an 8px dot · 20px with a 10px dot</span>
     </div>
   ),
 }

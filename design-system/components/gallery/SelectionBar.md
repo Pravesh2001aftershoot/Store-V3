@@ -70,7 +70,7 @@ Fixed size: the bar has one size; its width follows its contents up to the scree
 | Hover (Create set) | Pointer over | `#2c2c2c` (hard-coded) | | | |
 | Hover (Cancel in panel) | Pointer over | `surface-2` (#f6f6f6) | `type-0` | | |
 | Focus (name field) | Focus | | | `type-0` border | No ring. Name is pre-selected on open. |
-| Focus-visible (buttons) | Keyboard focus | | | | No custom style: browser default outline. |
+| Focus-visible (buttons) | Keyboard focus | | | | Cancel (`IconButton variant="dark" size="lg"`): 2px `ring` with a 2px offset. Other buttons: browser default outline. |
 | Pressed | | | | | None. |
 | Active (Unfavourite) | `allFavorite && count > 0` | | White label, filled `destructive` heart | | |
 | Disabled | `count === 0` | | | | Every action at 35% opacity, `pointer-events: none`. The name form closes. Cancel and Select all stay active. |
@@ -138,5 +138,5 @@ CLAUDE.md phone rules:
 - The count block's `leading-tight` overrides the type tokens' line heights.
 - Labels appear at `md` (768), not at the gallery's tablet tier (640), so 640–767 is icon only.
 - `aria-label` on New set includes the counter ("New set 0/2").
-- No focus-visible style on the bar's buttons; the name field has no focus ring (only a border colour change).
+- No focus-visible style on the bar's buttons except Cancel; the name field has no focus ring (only a border colour change).
 - No drag-select.

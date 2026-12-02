@@ -3,11 +3,11 @@ import { IconButton } from '../../components/ui'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/IconButton.md?raw'
 
-const VARIANTS = ['muted', 'ghost', 'outline', 'photo']
+const VARIANTS = ['muted', 'ghost', 'outline', 'photo', 'dark']
 const SIZES = ['sm', 'md', 'lg']
 
 export default {
-  title: 'Primitives/IconButton',
+  title: 'Foundations/IconButton',
   component: IconButton,
   parameters: specDocs(spec),
   args: { variant: 'muted', size: 'md', disabled: false, 'aria-label': 'Close' },
@@ -30,6 +30,10 @@ export const Variants = {
           <IconButton {...args} variant="photo" size="sm" aria-label="Download"><DownloadSimple size={15} /></IconButton>
         </div>
       </div>
+      <div className="flex gap-1 rounded-full bg-type-0 p-1">
+        <IconButton {...args} variant="dark" size="lg" aria-label="Favourite"><Heart size={20} /></IconButton>
+        <IconButton {...args} variant="dark" size="lg" aria-label="Close"><X size={20} /></IconButton>
+      </div>
     </div>
   ),
 }
@@ -38,7 +42,7 @@ export const Sizes = {
   name: 'Sizes (S · M · L)',
   render: (args) => (
     <div className="space-y-4">
-      {VARIANTS.filter((v) => v !== 'photo').map((v) => (
+      {VARIANTS.filter((v) => v !== 'photo' && v !== 'dark').map((v) => (
         <div key={v} className="flex items-center gap-4">
           {SIZES.map((s) => <IconButton key={s} {...args} variant={v} size={s} aria-label="Back"><ArrowLeft size={s === 'sm' ? 15 : 16} /></IconButton>)}
           <span className="text-12-r text-type-2">{v} · 32 / 36 / 40px</span>

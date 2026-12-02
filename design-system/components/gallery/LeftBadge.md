@@ -6,7 +6,7 @@ A small count of downloads left, pinned to the corner of a download button when 
 |---|---|
 | Source | `src/gallery/components/Photo.jsx` (`export function LeftBadge`; companion `export const downloadLabel`) |
 | Used in | `Photo` (tile Download button) and `Lightbox` (header Download button, `dark`) |
-| Built on | A plain `<span>`; classes joined with a template string, not `cn()` |
+| Built on | `CountBadge` (`size="sm"`, `tone` `dark` or `light`) from `src/components/ui/atoms.jsx`, positioned with `absolute -right-1 -top-1` |
 
 ## Anatomy
 
@@ -26,7 +26,7 @@ The parent button must be `relative`.
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Light (default) | `type-0` (#181818) | white | none | none | Tile download button (`surface-1/90` circle) |
+| Light (default) | `type-0` (#181818) | `surface-0` (#fafafa) | none | none | Tile download button (`surface-1/90` circle) |
 | `dark` | white | `type-0` | none | none | Lightbox download button (on `type-0`) |
 
 ## Sizes
@@ -81,11 +81,10 @@ None. The number changes instantly.
 
 - **Do:** use `dark` on the lightbox and any dark surface.
 - **Do:** pass `left` straight from `useDownloadAction()` so it hides when there's no limit.
-- **Don't:** use it for other counts (favourites, hidden); the dock has its own badge.
+- **Don't:** use it for other counts (favourites, hidden); use `CountBadge` directly, as the dock does.
 
 ## Known gaps
 
 - `leading-none` overrides the `11-SB` token's 12px line height.
-- Classes are joined with a template string, not `cn()`, so a caller can't override them.
 - No warning colour at `0`.
-- The dock's count badge (`NavBar`) is a separate implementation with different size (18px) and type (raw 10px semibold).
+- The dock's count badge (`NavBar`) is the same `CountBadge` at `md` (18px), capped at `99+`.

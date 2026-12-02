@@ -38,7 +38,7 @@ src/
 │   └── utils.js          cn(), money(), plural(), uid()
 ├── components/           Store UI (Layout, CartDrawer, ProductMockup, CropEditor, OptionGroup…)
 ├── lib/looks.js          What each product option changes in the mockup: `OPTION_LOOKS`, `CHOICE_LOOKS`, `optionLook`, `choiceLook`, `looksOf`, `MAT_HEX`, `TONE_FILTER`, `SHEEN`
-│   └── ui/index.jsx      Primitives: Button, Badge, Reveal, SplitText, AnimatedNumber, Accordion (`expanded` opens every item), Field; re-exports Select / BottomSheet (`ui/Select.jsx`) and the atoms in `ui/atoms.jsx`: IconButton, Tabs, Chip, Tag, CountBadge, Checkbox, Radio, Spinner
+│   └── ui/index.jsx      Primitives: Button, Badge, Reveal, SplitText, AnimatedNumber, Accordion (`expanded` opens every item), Field; re-exports Select / BottomSheet (`ui/Select.jsx`) and the atoms in `ui/atoms.jsx`: IconButton, Tab, Tabs, Chip, Tag, CountBadge, Checkbox, Radio, Spinner
 ├── pages/                Store routes (Home, Shop, Product, Packages, PackageDetail, Builder, Cart, Checkout, Payment, StorePreview). Product and PackageDetail export `ProductView({ product, preview })` / `PackageView({ pkg, preview })`, the page for a given item, which StorePreview reuses
 ├── gallery/              Client gallery module (/g/:galleryId), kept self-contained
     ├── GalleryPage.jsx   Page composition, scroll-spy, tab jumps, views (favourites / hidden / people / sets), multi-select
@@ -86,8 +86,8 @@ design-system/components/  One spec per client component (primitives/, store/, g
 └── specDocs.jsx          specDocs(md): a component's Docs page = stories, then its spec .md (imported with ?raw)
 
 src/stories/              Storybook stories (not imported by the app), one file per component
-├── foundations/          Colours, Typography (read from tokens/typography.js), Radius, Elevation, Motion, Iconography
-├── primitives/           src/components/ui: Button, Badge, Eyebrow, Field, Select, BottomSheet, Accordion, motion primitives, and the atoms
+├── foundations/          Colours, Typography (read from tokens/typography.js), Radius, Elevation, Motion, Iconography, and the atomic components from src/components/ui: Button, IconButton, Badge, CountBadge, Tag, Chip, Tabs, Field, Select, Checkbox, Radio, Accordion, Eyebrow, Spinner
+├── primitives/           The rest of src/components/ui: Reveal, SplitText, AnimatedNumber, BottomSheet
 ├── store/                src/components (+ fixtures.js cart lines, CartSeed.jsx `withCart` decorator that resets and seeds the cart)
 ├── gallery/              src/gallery/components (+ fixtures.jsx: sample gallery, `withGallery` providers, per-story download ledgers and purchases)
 ├── editor/               EditorPane, FitThumb, the cover controls, CoverEditor, FooterEditor, SectionEditor

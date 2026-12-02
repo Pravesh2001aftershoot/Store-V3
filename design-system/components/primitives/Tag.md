@@ -5,7 +5,7 @@ A short status or price label next to a title. Not interactive.
 | | |
 |---|---|
 | Source | `src/components/ui/atoms.jsx` (`export function Tag`) |
-| Used in | Storybook only so far. Hand-written as the price tags on `SizePrompt` size cards ("Free", "$15", "from $9", "Yours"). |
+| Used in | The price tags on `SizePrompt` size cards ("Free", "$15", "from $9", "Yours"). |
 | Built on | `cn()` |
 
 ## Anatomy

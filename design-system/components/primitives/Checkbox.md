@@ -5,7 +5,7 @@ The 20px tick box used in checkbox rows.
 | | |
 |---|---|
 | Source | `src/components/ui/atoms.jsx` (`export function Checkbox`) |
-| Used in | Storybook only so far. Hand-written in `DownloadPane` source rows and `SizePrompt` ("Remember my choice", personal use). |
+| Used in | `DownloadPane` source rows and `SizePrompt` check rows ("Remember my choice", personal use). |
 | Built on | framer-motion, Phosphor `Check` |
 
 ## Anatomy

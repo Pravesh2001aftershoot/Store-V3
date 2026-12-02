@@ -72,7 +72,7 @@ The tile itself has no size prop: its width comes from the grid and its height f
 | Hover (tile) | Pointer over | | | | Image scales to 1.02 and the gradient fades in (only with `hoverEffect`). Action row, hide button and check fade in. Favourite badge hides. |
 | Hover (action / hide button) | Pointer over | `surface-1` (solid) | | | |
 | Hover (select check, off) | Pointer over | `black/30` | | | |
-| Focus-visible | Keyboard focus | | | | The action row shows when focus is inside it (`focus-within`); hide and check show on their own `focus-visible`. No focus ring on any button: browser default outline only. |
+| Focus-visible | Keyboard focus | | | | The action row shows when focus is inside it (`focus-within`); hide and check show on their own `focus-visible`. The hide button and the action row are `IconButton`s (`photo`, `sm`) with a 2px `ring` (#181818) and 2px offset; the open button and check have the browser default outline. |
 | Pressed | | | | | No pressed style. |
 | Favourited | `favorite` | | Button heart filled `destructive`; badge shows top left | | |
 | Hidden view | `hidden` | | Hide icon becomes `Eye` ("Unhide") | | |
@@ -141,7 +141,7 @@ The tile's layout doesn't change with width; only the input type matters. Its bu
 
 ## Known gaps
 
-- No focus-visible ring on the open button, actions, hide or check.
+- No focus-visible ring on the open button or the check.
 - The hide button fades at 150ms while the action row fades at 300ms, so they don't appear together.
 - Image transitions are 500ms; Interaction.md says 700ms.
 - Motion uses `ease-out` and Tailwind's default curve, not the app curve `[0.22, 1, 0.36, 1]`.

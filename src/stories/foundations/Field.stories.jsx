@@ -3,7 +3,7 @@ import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Field.md?raw'
 
 export default {
-  title: 'Primitives/Field',
+  title: 'Foundations/Field',
   component: Field,
   parameters: specDocs(spec),
   args: { label: 'Email', placeholder: 'you@example.com', type: 'email', error: '', disabled: false },

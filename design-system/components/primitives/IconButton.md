@@ -5,7 +5,7 @@ A round, icon-only button for close, back, edit, more and tile actions.
 | | |
 |---|---|
 | Source | `src/components/ui/atoms.jsx` (`export const IconButton`) |
-| Used in | Storybook only so far. The same pattern is hand-written in about 30 places (pane headers in `QuickBuy`, `FacePane`, `DownloadPane`, `SizePrompt`, `EditorPane`; tile actions in `Photo`; the heading pencil in `SectionHeader`; `BottomSheet` close). Those screens can switch to it with no visual change. |
+| Used in | `muted`: close / back in `CartDrawer`, `QuickBuy`, `FacePane`, `DownloadPane`, `SizePrompt`, `EditorPane`, the `Builder` close and the store `Layout` menu button (`lg`). `ghost`: back buttons in those panes, the NavBar Grid layout close (`sm`) and account button (`lg`), `CoverEditor` (step back, focal point, remove upload), `FooterEditor` remove profile, `QuickBuy` quantity steppers. `outline`: the collection heading pencil (`SectionHeader`). `photo`: tile actions in `Photo`. `dark`: the `Lightbox` header buttons and arrows, and the `SelectionBar` cancel. |
 | Built on | `forwardRef`, `cn()` |
 
 ## Anatomy
@@ -17,7 +17,7 @@ A round, icon-only button for close, back, edit, more and tile actions.
 
 | Prop | Type | Default | What it does |
 |---|---|---|---|
-| `variant` | `muted` · `ghost` · `outline` · `photo` | `muted` | Colour treatment. |
+| `variant` | `muted` · `ghost` · `outline` · `photo` · `dark` | `muted` | Colour treatment. |
 | `size` | `sm` · `md` · `lg` | `md` | 32, 36 or 40px square. |
 | `aria-label` | string | | **Required.** The button has no visible text. |
 | `className` | string | | Merged last (positioning). |
@@ -31,6 +31,7 @@ A round, icon-only button for close, back, edit, more and tile actions.
 | `ghost` | transparent | `type-2` (#71717a) | none | bg `surface-2`, icon `type-0` | Toolbars, nav rows, sheet close |
 | `outline` | `surface-1` (#ffffff) | `type-1` (#474747) | 1px `input` (#e4e4e7), `0 1px 2px rgba(0,0,0,.06)` | bg `surface-2`, icon `type-0` | On a light surface that needs an edge (heading pencil) |
 | `photo` | `surface-1/90` + `backdrop-blur` | `type-0` | none | bg `surface-1` | Over a photo (tile favourite, download, hide) |
+| `dark` | transparent | white at 80% | none | bg white at 10%, icon white | On a dark surface (lightbox header and arrows, selection bar cancel) |
 
 ## Sizes
 
@@ -77,10 +78,10 @@ No visible text. Labels are verbs: "Close", "Back", "Edit the Golden Hour headin
 
 ## Usage
 
-- **Do:** use `muted` `md` for pane close/back, `photo` `sm` on tiles, `ghost` in toolbars.
+- **Do:** use `muted` `md` for pane close/back, `photo` `sm` on tiles, `ghost` in toolbars, `dark` `lg` on the lightbox and selection bar.
 - **Don't:** use it for an action that needs a word to be understood; use `Button` with an icon and label instead.
 
 ## Known gaps
 
 - `muted` hovers to the hard-coded `#ececec` (a `surface-3` token candidate), as the screens it was taken from do.
-- Existing screens still hand-write this pattern; they haven't been moved to the component yet.
+- Round buttons that aren't this pattern stay hand-written: the Builder's `bg-white/10` and white-shadow arrows and `bg-black/35` tile button, the `ProjectCard` and `PackageCard` arrow discs.

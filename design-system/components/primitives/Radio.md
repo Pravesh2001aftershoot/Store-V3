@@ -1,11 +1,11 @@
 # Radio
 
-The 20px ring with a 10px dot used in radio cards.
+The ring and dot used in radio cards and radio rows: 20px with a 10px dot, or 16px with an 8px dot.
 
 | | |
 |---|---|
 | Source | `src/components/ui/atoms.jsx` (`export function Radio`) |
-| Used in | Storybook only so far. Hand-written in `SizePrompt` size cards (and a 16px version in the `DownloadPane` High res list). |
+| Used in | `SizePrompt` size cards (`md`) and the `DownloadPane` High res version list (`sm`). |
 | Built on | framer-motion |
 
 ## Anatomy
@@ -18,6 +18,7 @@ The 20px ring with a 10px dot used in radio cards.
 | Prop | Type | Default | What it does |
 |---|---|---|---|
 | `checked` | boolean | | Picked or not. |
+| `size` | `sm` · `md` | `md` | 16px ring with an 8px dot, or 20px with a 10px dot. |
 | `className` | string | | Merged last. |
 
 Visual only (`aria-hidden`); the card carries `role="radio"` and `aria-checked`, inside a `role="radiogroup"`.
@@ -28,14 +29,17 @@ One.
 
 ## Sizes
 
-One size: 20px. The DownloadPane High res list draws a 16px ring with an 8px dot by hand; there is no `sm` size yet.
+| Scale | Prop value | Ring | Dot | Use |
+|---|---|---|---|---|
+| S | `sm` | 16px (`h-4 w-4`) | 8px | Compact rows (DownloadPane versions) |
+| M | `md` (default) | 20px (`h-5 w-5`) | 10px | Cards (SizePrompt) |
 
 ## States
 
 | State | Ring | Dot |
 |---|---|---|
 | Off | `type-3` (#919191) | none |
-| On | `type-0` (#181818) | 10px `type-0` |
+| On | `type-0` (#181818) | `type-0` (10px, or 8px at `sm`) |
 | Disabled | The card fades to 50% | |
 
 A picked card also turns `border-type-0 bg-surface-2`.
@@ -69,5 +73,4 @@ None of its own.
 
 ## Known gaps
 
-- No 16px size for the DownloadPane list.
 - Radio cards have no arrow-key navigation.

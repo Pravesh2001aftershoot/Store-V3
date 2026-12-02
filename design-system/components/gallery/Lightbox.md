@@ -60,7 +60,7 @@ Fixed size: the viewer always fills the screen. Thumbs keep each photo's aspect 
 | Hover (icon buttons, prev / next) | Pointer over | `white/10` | white | | |
 | Hover (Buy print) | Pointer over | `white/90` | | | |
 | Hover (film-strip thumb) | Pointer over | | | | Opacity 50% → 80%. |
-| Focus-visible | Keyboard focus | | | | No custom style: browser default outline. |
+| Focus-visible | Keyboard focus | | | | Icon buttons (`IconButton variant="dark" size="lg"`): 2px `ring` with a 2px offset. Buy print: browser default outline. |
 | Pressed | | | | | None. |
 | Selected / on: favourited | Photo in `favorites` | | Filled `destructive` heart | | `aria-pressed="true"`. |
 | Selected / on: hidden | Photo in `hidden` | | `Eye` icon (Unhide) instead of `EyeSlash` | | `aria-pressed="true"`. |

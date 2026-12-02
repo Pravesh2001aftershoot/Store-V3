@@ -76,7 +76,7 @@ Only with more than one paid version and the High res tab chosen. Opens under th
 |---|---|
 | Group | `role="radiogroup"` `aria-label="File"`, rows 6px apart (`space-y-1.5`) |
 | Row | Full width, `rounded-xl` (12px), 1px border, 12px / 8px padding (`px-3 py-2`), 12px gap |
-| Radio | 16px circle, 1px border: `type-3` off, `type-0` on with an 8px `type-0` dot |
+| Radio | `Radio size="sm"`: 16px circle, 1px border: `type-3` off, `type-0` on with an 8px `type-0` dot that scales in (0.2s, app curve) |
 | Text | Label `13-M type-0` over the version note `12-R type-3`, both truncated |
 | Price | `13-M tabular-nums type-0`, right |
 
@@ -124,7 +124,7 @@ Other fixed heights: header icon buttons 36px (`h-9 w-9`), source rows 60px (44p
 |---|---|---|
 | Default | Opens | Pick step. The `initial` source is ticked; size is `initialSize`, then `sizePref`, then the first allowed size. |
 | Hover | Pointer over | Segmented tab text `type-2 → type-0`. Source row and unselected version row fill `surface-2`. Back arrow fills `surface-2`. Close circle `surface-2 → #ececec`. Footer and step buttons per Button. |
-| Focus-visible | Keyboard | Source rows and version rows: 2px `ring` (#181818), no outline. Segmented tabs and the header buttons have no custom ring (browser default outline). PIN field: border `→ type-0` on focus. |
+| Focus-visible | Keyboard | Source rows and version rows: 2px `ring` (#181818), no outline. Header back / close (`IconButton`): 2px `ring` with a 2px offset. Segmented tabs have no custom ring (browser default outline). PIN field: border `→ type-0` on focus. |
 | Pressed | `:active` | Buttons scale to 0.98 (Button). Rows and tabs have no press state. |
 | Selected / checked | Tab or row chosen | Tab: `type-0` text on the sliding `surface-1` pill. Version row: `border-type-0 bg-surface-2`, dot shows. Source row: `surface-2` fill, checkbox fills `type-0`, check pops in. Whole gallery is exclusive: ticking it clears the rest; ticking anything else unticks it. |
 | Disabled | Source with no photos; footer with nothing to download; PIN under 4 digits | Source row 40% opacity, no pointer events. Footer button 40% opacity with "Choose what to download", "Nothing to download" or "No downloads left". Unlock button 40% opacity. |
@@ -209,8 +209,8 @@ All easing is the app curve `[0.22, 1, 0.36, 1]` unless noted.
 
 - Hard-coded values: close hover `#ececec`; selected tab shadow `0_1px_2px_rgba(0,0,0,.08)`; `text-white` on the success circles.
 - The pane shell (overlay, pane, header, step slide) is copied from `FacePane` rather than shared.
-- Segmented tabs and the header back / close buttons have no `focus-visible` ring; radiogroups have no arrow-key support.
-- `FileChoices` takes a `price` prop ("Yours") that nothing in this file passes. Its radio dot doesn't animate, while the source check does.
+- Segmented tabs have no `focus-visible` ring; radiogroups have no arrow-key support.
+- `FileChoices` takes a `price` prop ("Yours") that nothing in this file passes. 
 - Step actions (PIN, preparing, done, added) sit inline in the scrolling body, not in the fixed footer, so on a short phone screen they can scroll out of view. The footer exists on the pick step only.
 - Mixed button heights in the done and added stacks: `lg` (48px) primary and outline, `md` (40px) ghost.
 - Preparing is simulated, and jobs over 10 photos (`REAL_FILES_MAX`) save no files.

@@ -146,6 +146,7 @@ const COUNT_SIZES = {
 export function CountBadge({ count, max = 999, size = 'sm', tone = 'dark', className }) {
   return (
     <span
+      aria-hidden
       className={cn(
         'inline-grid place-items-center rounded-full leading-none tabular-nums',
         COUNT_SIZES[size],

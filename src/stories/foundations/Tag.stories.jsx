@@ -3,7 +3,7 @@ import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Tag.md?raw'
 
 export default {
-  title: 'Primitives/Tag',
+  title: 'Foundations/Tag',
   component: Tag,
   parameters: specDocs(spec),
   args: { children: 'Free', tone: 'neutral' },

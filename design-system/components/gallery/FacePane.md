@@ -94,7 +94,7 @@ Face cells are about 91px at the 440px pane and about 78px at 390px wide ((pane 
 |---|---|---|
 | Default | Opens | Picker, with the applied filter chosen. |
 | Hover | Pointer over | Unchosen face ring `border → type-3`. Pill tab text `type-2 → type-0`. Back arrow fills `surface-2`; close circle `surface-2 → #ececec`. Buttons per Button. |
-| Focus-visible | Keyboard | Face buttons: 2px `ring` (#181818) round the whole cell (`rounded-xl`), no outline. Pill tabs and the header buttons have no custom ring (browser default outline). |
+| Focus-visible | Keyboard | Face buttons: 2px `ring` (#181818) round the whole cell (`rounded-xl`), no outline. Header back / close (`IconButton`): 2px `ring` with a 2px offset. Pill tabs have no custom ring (browser default outline). |
 | Pressed | `:active` | Buttons scale to 0.98. Faces and tabs have no press state. |
 | Selected / on | Face tapped | 2px `type-0` ring, check badge pops in, count text `type-2 → type-0`. Heading reads "N chosen". Two or more: the "Show photos with" pill opens. |
 | Disabled | Nobody chosen, or no photos with them all together | Footer button 40% opacity, "Choose people" / "No photos together". |

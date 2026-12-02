@@ -7,7 +7,7 @@ const VARIANTS = ['default', 'outline', 'secondary', 'ghost', 'light', 'link']
 const SIZES = ['sm', 'md', 'lg']
 
 export default {
-  title: 'Primitives/Button',
+  title: 'Foundations/Button',
   component: Button,
   parameters: specDocs(spec),
   args: { children: 'Add to cart', variant: 'default', size: 'md', arrow: false, disabled: false },

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Tabs } from '../../components/ui'
+import { Tab, Tabs } from '../../components/ui'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Tabs.md?raw'
 
@@ -18,7 +18,7 @@ function Controlled(args) {
 }
 
 export default {
-  title: 'Primitives/Tabs',
+  title: 'Foundations/Tabs',
   component: Tabs,
   parameters: specDocs(spec),
   args: { items: collections, value: 'Golden Hour', size: 'md', label: 'Collections' },
@@ -37,4 +37,21 @@ export const Overflow = {
   name: 'Phone (scrolls sideways)',
   globals: { viewport: { value: 'phone' } },
   args: { items: genres },
+}
+
+/** `Tab` on its own inside a `<nav>`, as the gallery collections and portfolio genres use it (`aria-current`, no tablist). */
+export const SingleTab = {
+  name: 'Tab in a <nav>',
+  render: function NavDemo() {
+    const [value, setValue] = useState('wedding')
+    return (
+      <nav aria-label="Genres" className="no-scrollbar flex h-12 gap-6 overflow-x-auto border-b border-border">
+        {genres.map((g) => (
+          <Tab key={g.id} group="story-nav-underline" selected={value === g.id} aria-current={value === g.id} count={g.count} onClick={() => setValue(g.id)}>
+            {g.label}
+          </Tab>
+        ))}
+      </nav>
+    )
+  },
 }

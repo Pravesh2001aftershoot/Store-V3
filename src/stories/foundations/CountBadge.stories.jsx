@@ -4,7 +4,7 @@ import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/CountBadge.md?raw'
 
 export default {
-  title: 'Primitives/CountBadge',
+  title: 'Foundations/CountBadge',
   component: CountBadge,
   parameters: specDocs(spec),
   args: { count: 4, size: 'sm', tone: 'dark', max: 999 },

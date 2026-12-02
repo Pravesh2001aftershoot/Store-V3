@@ -129,7 +129,7 @@ Three steps, the same for every template. Each step change scrolls the pane body
 
 - An unlabelled `Segmented` (16px above, `pt-4`): From gallery · Upload. Opens on Upload when the spot holds the upload.
 - **From gallery** (`Section` "From this gallery", hint "{n} photos · tap one to use it", no bottom border):
-  - **Collection chips:** "All" plus each collection, a sideways-scrolling row that bleeds to the pane edges (`-mx-5 px-5`, hidden scrollbar, 4px bottom padding), 6px apart. Chip: 32px (`h-8`), `rounded-full`, 12px x padding, `12-M`. Default `surface-2` / `type-1`, hover `#ececec` (hard-coded); chosen `type-0` with white text. `aria-pressed`. Switching resets the page size.
+  - **Collection chips:** "All" plus each collection, a sideways-scrolling row that bleeds to the pane edges (`-mx-5 px-5`, hidden scrollbar, 4px bottom padding), 6px apart. `Chip size="sm"`: 32px (`h-8`), `rounded-full`, 12px x padding, `12-M`. Default `surface-2` / `type-1`, hover text `type-0`; chosen `primary` with `primary-foreground` text. `aria-pressed`. Switching resets the page size.
   - **Grid:** 3 columns, 6px gap (`gap-1.5`). Square thumbnails, `rounded-lg`, `surface-2`, lazy-loaded. Hover 85% opacity. Chosen: `ring-2 ring-type-0 ring-offset-2` and a 20px white check badge 6px from the top right. A photo used in another spot (Triptych) shows a 20px `black/55` badge with that spot's number (`11-SB` white). `aria-label` "Use {name}", `aria-pressed`.
   - **Show more:** `Button` `secondary` `sm` full width, "Show more ({remaining})", adds 36 more.
   - Picking a photo moves on to step 3.
@@ -168,7 +168,7 @@ Three steps, the same for every template. Each step change scrolls the pane body
 | Drag over / uploading / upload error | Photo › Upload | See the drop zone table. |
 | Spot removed | Template change drops the spot being edited | The Photo tab falls back to step 1. |
 | Focal centred | Point at 50 / 50 | "Center" disabled. |
-| Hover, focus | | See each control's spec. Custom buttons here (chips, step back, crosshair, trash) have no focus-visible style of their own. |
+| Hover, focus | | See each control's spec. Chips (`Chip`) and the step back, focal point and remove-upload buttons (`IconButton` `ghost`) show a 2px `ring` with a 2px offset. |
 
 ## Spacing and layout
 
@@ -222,7 +222,7 @@ Three steps, the same for every template. Each step change scrolls the pane body
 
 ## Known gaps
 
-- Hard-coded values: chip hover `#ececec`; cover backgrounds `#ebebea`, `#eee7dc`, `#fbfbfa`, `#141414`; thumbnail type sizes `text-[16px]`, `text-[84px]`, `text-[22px]`, `text-[20px]` (drawn at 1200px, then scaled); the gradient `rgba(0,0,0,.35/.1/.65)`; `rounded-[10px]` thumbnails.
+- Hard-coded values: cover backgrounds `#ebebea`, `#eee7dc`, `#fbfbfa`, `#141414`; thumbnail type sizes `text-[16px]`, `text-[84px]`, `text-[22px]`, `text-[20px]` (drawn at 1200px, then scaled); the gradient `rgba(0,0,0,.35/.1/.65)`; `rounded-[10px]` thumbnails.
 - `ScaledThumb` duplicates `FitThumb` with a different render width (1200 vs 1280) and a fixed 4:3 frame.
 - Template cards are selected only while the layout matches exactly; after any tweak no card shows as current (the footer editor keeps its card selected).
 - The step-3 "Done" duplicates the pane's "Done" label but only returns to step 1.

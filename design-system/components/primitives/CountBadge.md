@@ -5,7 +5,7 @@ A number pinned to an icon's corner: downloads left, favourites, hidden photos.
 | | |
 |---|---|
 | Source | `src/components/ui/atoms.jsx` (`export function CountBadge`) |
-| Used in | Storybook only so far. Hand-written as `LeftBadge` (S, on download buttons) and the phone dock counts in `NavBar` (M). |
+| Used in | `LeftBadge` (S, on download buttons; `light` in the lightbox) and the phone dock counts in `NavBar` (M, `max={99}`). |
 | Built on | `cn()` |
 
 ## Anatomy
@@ -57,7 +57,7 @@ None.
 
 ## Accessibility
 
-Decorative next to a label that already has the number ("Favourites, 3"). Put the count in the button's `aria-label`.
+`aria-hidden`: decorative next to a label that already has the number ("Favourites, 3"). Put the count in the button's `aria-label`.
 
 ## Content
 
@@ -70,5 +70,4 @@ Digits only.
 
 ## Known gaps
 
-- The phone dock wrote its badge as a raw `text-[10px] font-semibold leading-[18px]`; the shared `md` uses the `10-SB` token, which has the same size and weight.
-- `LeftBadge` and the dock still hand-write theirs.
+- The dark tone's text is `surface-0` (#fafafa), not pure white.

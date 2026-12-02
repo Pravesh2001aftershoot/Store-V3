@@ -4,7 +4,7 @@ import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Eyebrow.md?raw'
 
 export default {
-  title: 'Primitives/Eyebrow',
+  title: 'Foundations/Eyebrow',
   component: Eyebrow,
   parameters: specDocs(spec),
   args: { children: 'Get in touch' },

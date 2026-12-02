@@ -16,7 +16,7 @@ function Controlled(args) {
 }
 
 export default {
-  title: 'Primitives/Select',
+  title: 'Foundations/Select',
   component: Select,
   parameters: specDocs(selectSpec),
   args: { options, value: 'featured', title: 'Sort by' },
