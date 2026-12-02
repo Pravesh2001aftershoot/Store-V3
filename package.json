@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "photos:dims": "sh scripts/photo-dims.sh",
     "photos:faces": ".venv-faces/bin/python scripts/faces.py",
-    "portfolio:photos": "sh scripts/portfolio-photos.sh"
+    "portfolio:photos": "sh scripts/portfolio-photos.sh",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build"
   },
   "dependencies": {
     "@fontsource-variable/cormorant-garamond": "^5.3.0",
@@ -32,9 +34,13 @@
     "@locator/babel-jsx": "^2.0.0",
     "@locator/runtime": "^2.0.0",
     "@rolldown/plugin-babel": "^0.3.1",
+    "@storybook/addon-docs": "^11.0.0",
+    "@storybook/react-vite": "^11.0.0",
     "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-react": "^6.3.0",
+    "storybook": "^11.0.0",
     "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
     "vite": "^8.3.8"
   }
 }

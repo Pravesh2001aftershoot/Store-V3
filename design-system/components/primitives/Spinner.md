@@ -1,0 +1,69 @@
+# Spinner
+
+A small ring that spins while something loads.
+
+| | |
+|---|---|
+| Source | `src/components/ui/atoms.jsx` (`export function Spinner`) |
+| Used in | Storybook only so far. Hand-written under `GalleryGrid` ("Loading more photos"). The cover upload box uses Phosphor's `CircleNotch` with `animate-spin` instead. |
+| Built on | Tailwind `animate-spin` |
+
+## Anatomy
+
+A circle with a 2px border: `type-3/30` all round and `type-2` on top, rotating.
+
+## API
+
+| Prop | Type | Default | What it does |
+|---|---|---|---|
+| `size` | `sm` · `md` · `lg` | `md` | 16, 20 or 24px. |
+| `label` | string | `'Loading'` | Accessible name. |
+| `className` | string | | Merged last. |
+
+## Variants
+
+One.
+
+## Sizes
+
+| Scale | Prop value | Size |
+|---|---|---|
+| S | `sm` | 16px (`h-4 w-4`) |
+| M | `md` (default) | 20px (`h-5 w-5`) |
+| L | `lg` | 24px (`h-6 w-6`) |
+
+## States
+
+Always spinning while shown. Remove it when loading ends.
+
+## Spacing and layout
+
+Inline-block. Centre it in its own row (`flex justify-center py-8`) under a list.
+
+## Responsive behaviour
+
+Same at every width.
+
+## Motion
+
+| What moves | Property | Duration | Easing | Trigger |
+|---|---|---|---|---|
+| Ring | rotate 360° | 1s, infinite | linear (Tailwind `animate-spin`) | While shown |
+
+## Accessibility
+
+`role="status"` with `aria-label`. Pass a specific label ("Loading more photos").
+
+## Content
+
+None visible.
+
+## Usage
+
+- **Do:** use for waits under a few seconds where there's nothing to show yet.
+- **Don't:** use inside a button in place of its label; keep the label and add the spinner beside it.
+
+## Known gaps
+
+- Doesn't respect `prefers-reduced-motion`.
+- The cover upload box uses a different spinner (`CircleNotch`).

@@ -1,0 +1,180 @@
+import { useEffect, useState } from 'react'
+import { within, userEvent } from 'storybook/test'
+import QuickBuy from '../../gallery/components/QuickBuy'
+import { Button } from '../../components/ui'
+import { useStore } from '../../state/store'
+import { addOrderToCart } from '../../gallery/lib/downloads'
+import { registerPhoto } from '../../data/gallery'
+import { BUY_GALLERY, BuyProviders, WithDownloads, buyPhoto, photos } from './fixtures'
+import { specDocs } from '../../../.storybook/specDocs'
+import spec from '../../../design-system/components/gallery/QuickBuy.md?raw'
+
+/** A gallery photo behind the panel, as in the gallery. */
+const Backdrop = ({ onOpen }) => (
+  <div className="relative h-screen w-full overflow-hidden bg-surface-0">
+    <div className="grid grid-cols-3 gap-1 p-1">
+      {photos.slice(0, 9).map((p) => <img key={p.id} src={p.thumb} alt="" className="aspect-square w-full object-cover" />)}
+    </div>
+    <div className="fixed left-4 top-4">
+      <Button onClick={onOpen}>Buy</Button>
+    </div>
+  </div>
+)
+
+/** QuickBuy with the props GalleryPage passes: `digital` from useDownloads when the gallery sells High res. */
+function Demo({ photo = buyPhoto, startProduct, startVariant, sellsFiles = true }) {
+  const [open, setOpen] = useState(true)
+  return (
+    <WithDownloads>
+      {(dl) => (
+        <>
+          <Backdrop onOpen={() => setOpen(true)} />
+          <QuickBuy
+            photo={open ? photo : null}
+            startProduct={startProduct}
+            startVariant={startVariant}
+            digital={sellsFiles && dl.rules.paid ? { owns: dl.owns, ownsAll: dl.ownsAll, ownsGallery: dl.ownsGallery } : null}
+            onClose={() => setOpen(false)}
+          />
+        </>
+      )}
+    </WithDownloads>
+  )
+}
+
+/** Puts this photo's file in the cart first (the real addOrderToCart), so Details opens on "In cart". */
+function InCartDemo({ photo, version }) {
+  const store = useStore()
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    addOrderToCart(store, { whole: false, photos: [photo], version })
+    setReady(true)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  return ready ? <Demo photo={photo} startProduct="digital-download" startVariant={{ size: version }} /> : null
+}
+
+const body = (canvas) => within(canvas.ownerDocument.body)
+
+export default {
+  title: 'Gallery/QuickBuy',
+  component: QuickBuy,
+  parameters: { ...specDocs(spec), layout: 'fullscreen', docs: { ...specDocs(spec).docs, story: { inline: false, height: '720px' } } },
+  argTypes: {
+    photo: { control: false }, onClose: { control: false }, digital: { control: false },
+    startProduct: { control: false }, startVariant: { control: false },
+  },
+  render: (args) => (
+    <BuyProviders galleryId={args.galleryId}>
+      <Demo startProduct={args.startProduct} startVariant={args.startVariant} sellsFiles={args.sellsFiles} />
+    </BuyProviders>
+  ),
+  args: { galleryId: BUY_GALLERY.none, sellsFiles: true },
+}
+
+// ── Product step ─────────────────────────────────────────────────────────────
+
+export const ProductStep = { name: 'Product step' }
+
+export const ProductFiles = {
+  name: 'Product step, files',
+  play: async ({ canvasElement }) => {
+    await userEvent.click(await body(canvasElement).findByRole('tab', { name: 'Digital Downloads' }))
+  },
+}
+
+export const ProductOwned = {
+  name: 'Product step, file yours',
+  args: { galleryId: BUY_GALLERY.photo },
+  play: ProductFiles.play,
+}
+
+export const ProductNoFiles = {
+  name: 'Product step, files not sold',
+  args: { sellsFiles: false },
+}
+
+// ── Print flow ───────────────────────────────────────────────────────────────
+
+export const SizeAndFinish = {
+  name: 'Size and finish',
+  args: { startProduct: 'framed-print' },
+}
+
+export const Crop = {
+  name: 'Crop',
+  args: { startProduct: 'framed-print' },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(await body(canvasElement).findByRole('button', { name: /Continue/ }))
+  },
+}
+
+export const CropLowResolution = {
+  name: 'Crop, low resolution',
+  args: { startProduct: 'framed-print' },
+  play: async ({ canvasElement }) => {
+    const b = body(canvasElement)
+    await userEvent.click(await b.findByRole('button', { name: /Continue/ }))
+    const zoomIn = await b.findByRole('button', { name: 'Zoom in' })
+    for (let i = 0; i < 20; i++) await userEvent.click(zoomIn)
+  },
+}
+
+export const AddedPrint = {
+  name: 'Added to cart, print',
+  args: { startProduct: 'framed-print' },
+  play: async ({ canvasElement }) => {
+    const b = body(canvasElement)
+    await userEvent.click(await b.findByRole('button', { name: /Continue/ }))
+    await userEvent.click(await b.findByRole('button', { name: /Add to cart/ }))
+  },
+}
+
+// ── File flow ────────────────────────────────────────────────────────────────
+
+export const FileDetails = {
+  name: 'File details',
+  args: { startProduct: 'digital-download' },
+}
+
+export const FileSmallerVersion = {
+  name: 'File details, smaller version',
+  args: { startProduct: 'digital-download', startVariant: { size: 'px3600' } },
+}
+
+export const FileOwned = {
+  name: 'File details, yours',
+  args: { startProduct: 'digital-download', galleryId: BUY_GALLERY.photo },
+}
+
+export const FileInCart = {
+  name: 'File details, in cart',
+  render: () => (
+    <BuyProviders>
+      <InCartDemo photo={registerPhoto(photos[6])} version="px2800" />
+    </BuyProviders>
+  ),
+}
+
+export const WholeGallery = {
+  name: 'Whole gallery',
+  args: { startProduct: 'digital-gallery' },
+}
+
+export const WholeGalleryOwned = {
+  name: 'Whole gallery, yours',
+  args: { startProduct: 'digital-gallery', galleryId: BUY_GALLERY.all },
+}
+
+// ── Phone: the panel fills the screen ────────────────────────────────────────
+
+const phone = { globals: { viewport: { value: 'phone' } } }
+
+export const PhoneProduct = { ...phone, name: 'Phone, product step' }
+
+export const PhoneSizeAndFinish = { ...phone, name: 'Phone, size and finish', args: { startProduct: 'framed-print' } }
+
+export const PhoneCrop = { ...phone, name: 'Phone, crop', args: { startProduct: 'framed-print' }, play: Crop.play }
+
+export const PhoneFileDetails = { ...phone, name: 'Phone, file details', args: { startProduct: 'digital-download' } }
+
+export const PhoneAdded = { ...phone, name: 'Phone, added to cart', args: { startProduct: 'framed-print' }, play: AddedPrint.play }

@@ -1,0 +1,51 @@
+import { X, ArrowLeft, PencilSimple, Heart, DownloadSimple, DotsThree } from '@phosphor-icons/react'
+import { IconButton } from '../../components/ui'
+import { specDocs } from '../../../.storybook/specDocs'
+import spec from '../../../design-system/components/primitives/IconButton.md?raw'
+
+const VARIANTS = ['muted', 'ghost', 'outline', 'photo']
+const SIZES = ['sm', 'md', 'lg']
+
+export default {
+  title: 'Primitives/IconButton',
+  component: IconButton,
+  parameters: specDocs(spec),
+  args: { variant: 'muted', size: 'md', disabled: false, 'aria-label': 'Close' },
+  argTypes: { variant: { control: 'inline-radio', options: VARIANTS }, size: { control: 'inline-radio', options: SIZES } },
+  render: (args) => <IconButton {...args}><X size={16} /></IconButton>,
+}
+
+export const Playground = {}
+
+export const Variants = {
+  render: (args) => (
+    <div className="flex flex-wrap items-center gap-4">
+      <IconButton {...args} variant="muted" aria-label="Close"><X size={16} /></IconButton>
+      <IconButton {...args} variant="ghost" aria-label="More"><DotsThree size={18} /></IconButton>
+      <IconButton {...args} variant="outline" aria-label="Edit heading"><PencilSimple size={16} /></IconButton>
+      <div className="relative h-20 w-28 overflow-hidden rounded-lg">
+        <img src="https://picsum.photos/id/1011/300/200" alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <div className="absolute right-2 top-2 flex gap-1.5">
+          <IconButton {...args} variant="photo" size="sm" aria-label="Favourite"><Heart size={15} /></IconButton>
+          <IconButton {...args} variant="photo" size="sm" aria-label="Download"><DownloadSimple size={15} /></IconButton>
+        </div>
+      </div>
+    </div>
+  ),
+}
+
+export const Sizes = {
+  name: 'Sizes (S · M · L)',
+  render: (args) => (
+    <div className="space-y-4">
+      {VARIANTS.filter((v) => v !== 'photo').map((v) => (
+        <div key={v} className="flex items-center gap-4">
+          {SIZES.map((s) => <IconButton key={s} {...args} variant={v} size={s} aria-label="Back"><ArrowLeft size={s === 'sm' ? 15 : 16} /></IconButton>)}
+          <span className="text-12-r text-type-2">{v} · 32 / 36 / 40px</span>
+        </div>
+      ))}
+    </div>
+  ),
+}
+
+export const Disabled = { args: { disabled: true } }

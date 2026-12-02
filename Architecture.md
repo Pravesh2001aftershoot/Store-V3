@@ -17,6 +17,7 @@ This is a front-end-only prototype: a React single-page app with no backend. All
 | Font | Geist Variable (weights 100–900) from `@fontsource-variable/geist`, bundled with the app and imported in `src/main.jsx`. Used as `'Geist Variable'` in `--font-sans` (`src/index.css`) and the share-card canvas (`photographer-dashboard/gallery/share.js`). Collection headings can also use Fraunces, Cormorant Garamond and Geist Mono (`@fontsource-variable/fraunces`, `/cormorant-garamond`, `/geist-mono`), imported by `gallery/templates/set-header/config.js` |
 | Class utils | `clsx` + `tailwind-merge` (`cn()`), `class-variance-authority` |
 | Dev tooling | Locator (`@locator/babel-jsx` + runtime): alt-click a component to jump to its source. Dev server only. |
+| Component workshop | Storybook 11 (`@storybook/react-vite`, `@storybook/addon-docs`): `npm run storybook` (port 6006), `npm run build-storybook` (→ `storybook-static/`, git-ignored). Reuses `vite.config.js`. `typescript@6` is a dev dependency only so Storybook's prop tables work (Storybook 11 pulls in TypeScript 7, which its docgen can't use); the app has no TypeScript. |
 
 ## Directory map
 
@@ -37,7 +38,7 @@ src/
 │   └── utils.js          cn(), money(), plural(), uid()
 ├── components/           Store UI (Layout, CartDrawer, ProductMockup, CropEditor, OptionGroup…)
 ├── lib/looks.js          What each product option changes in the mockup: `OPTION_LOOKS`, `CHOICE_LOOKS`, `optionLook`, `choiceLook`, `looksOf`, `MAT_HEX`, `TONE_FILTER`, `SHEEN`
-│   └── ui/index.jsx      Primitives: Button, Badge, Reveal, SplitText, AnimatedNumber, Accordion (`expanded` opens every item), Field
+│   └── ui/index.jsx      Primitives: Button, Badge, Reveal, SplitText, AnimatedNumber, Accordion (`expanded` opens every item), Field; re-exports Select / BottomSheet (`ui/Select.jsx`) and the atoms in `ui/atoms.jsx`: IconButton, Tabs, Chip, Tag, CountBadge, Checkbox, Radio, Spinner
 ├── pages/                Store routes (Home, Shop, Product, Packages, PackageDetail, Builder, Cart, Checkout, Payment, StorePreview). Product and PackageDetail export `ProductView({ product, preview })` / `PackageView({ pkg, preview })`, the page for a given item, which StorePreview reuses
 ├── gallery/              Client gallery module (/g/:galleryId), kept self-contained
     ├── GalleryPage.jsx   Page composition, scroll-spy, tab jumps, views (favourites / hidden / people / sets), multi-select
@@ -76,6 +77,22 @@ src/
     └── assets/
         ├── profile.jpg   Photographer portrait
         └── work/         One folder per genre (wedding, couple, family, portraits) + dims.json
+
+design-system/components/  One spec per client component (primitives/, store/, gallery/, gallery/editor/, gallery/templates/, portfolio/), indexed in DesignSystem.md; _TEMPLATE.md for new ones
+
+.storybook/
+├── main.js               Story glob (src/stories/**/*.stories.jsx), addon-docs, react-vite framework, public/ as static dir
+├── preview.jsx           Loads Geist + src/index.css + data/storeConfig; wraps every story in MemoryRouter → StoreProvider; viewports Phone 390 / Tablet 820 / Desktop 1440; backgrounds surface-0/1/2 and type-0
+└── specDocs.jsx          specDocs(md): a component's Docs page = stories, then its spec .md (imported with ?raw)
+
+src/stories/              Storybook stories (not imported by the app), one file per component
+├── foundations/          Colours, Typography (read from tokens/typography.js), Radius, Elevation, Motion, Iconography
+├── primitives/           src/components/ui: Button, Badge, Eyebrow, Field, Select, BottomSheet, Accordion, motion primitives, and the atoms
+├── store/                src/components (+ fixtures.js cart lines, CartSeed.jsx `withCart` decorator that resets and seeds the cart)
+├── gallery/              src/gallery/components (+ fixtures.jsx: sample gallery, `withGallery` providers, per-story download ledgers and purchases)
+├── editor/               EditorPane, FitThumb, the cover controls, CoverEditor, FooterEditor, SectionEditor
+├── templates/            Cover, Composed, CoverSection, Footer, FooterSection, SectionHeader (+ fixtures.jsx: a GalleryProvider per story, seed hooks for saved settings)
+└── portfolio/            Hero, PortfolioHeader, ProjectCard, ProjectRow, WorkGrid, Contact
 
 scripts/
 ├── photo-dims.sh         `npm run photos:dims`: measures the gallery photos
@@ -353,6 +370,7 @@ CSS-only mockups keyed on `product.style`. They render the client's actual photo
   - Tokens with `status: 'proposed'` are not in the Figma design system yet.
 - **Primitives** live in `components/ui/index.jsx`.
   - Motion primitives (`Reveal`, `SplitText`, `AnimatedNumber`) handle on-scroll reveals and animated price changes.
+- **Component specs** live in `design-system/components/` (one `.md` per client component). **Storybook** (`src/stories/`) renders the foundations, the primitives and the gallery editor controls, each with its spec on its Docs page. Story files write Tailwind classes out in full (no `text-${x}`), because Tailwind only generates classes it finds in the source. Stories that need saved state (cart, downloads, cover / footer / heading settings) seed it per story so stories don't leak into each other; a few stories reach inner steps with a `play` function.
 
 ## Mock data and boundaries
 

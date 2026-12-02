@@ -375,8 +375,8 @@ Opens from the People button in the nav, or "Change" in the People view. A modal
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
-| Tile image | Finishes loading | Fade in | `opacity 0 → 1`, `700ms`, `ease-out` | Tailwind |
-| Tile image | Hover (only with the grid's Hover effect on, the default) | Slight zoom | `scale 1 → 1.02`, `700ms`, `ease-out` | Tailwind |
+| Tile image | Finishes loading | Fade in | `opacity 0 → 1`, `500ms`, `ease-out` | Tailwind |
+| Tile image | Hover (only with the grid's Hover effect on, the default) | Slight zoom | `scale 1 → 1.02`, `500ms`, `ease-out` | Tailwind |
 | Bottom gradient | Hover (only with Hover effect on; hidden on touch screens) | Fades in | `opacity 0 → 1`, `duration-300` | Tailwind |
 | Tile | Grid Corners set to Rounded | 12px corners (`rounded-lg`) on every tile; Edgy (default) is square | n/a | n/a |
 | Action buttons (heart, download, share, buy; heart, download and share only when allowed for the visitor) | Hover or keyboard focus (hidden on touch) | Fade in. With a download limit the download button carries a count of downloads left | `opacity 0 → 1`, `duration-300` | Tailwind |
@@ -492,7 +492,7 @@ Shared by both portfolio pages. It is sticky at `top-0` and does not hide on scr
 | Search field | Typing | Results filter on every keystroke. No scroll jump | n/a | n/a |
 | Search field | Focus | Border `input → type-0` | Tailwind default | Tailwind |
 | Clear search (✕) | Hover | Background `→ surface-2` | Instant (no transition) | Tailwind |
-| Sort select | Hover | Background `→ surface-2`. Native `<select>` at every breakpoint | Tailwind default | Tailwind |
+| Sort select | Hover | Background `→ surface-2`. The shared `Select`: native `<select>` from 768px, a `BottomSheet` below that | Tailwind default | Tailwind |
 | Grid / list toggle | Click | The white chip and shadow jump to the chosen icon (no sliding pill) | Tailwind default | Tailwind |
 | Gallery card (grid view) | Mounts (first batch, each new batch, filter change) | Fade up | `opacity 0 → 1`, `y 16 → 0`, `0.6s`, `ease`. No stagger. Cards that stay mounted across a filter change don't replay | framer-motion |
 | Gallery card / row | Hover | See [ProjectCard and ProjectRow](#projectcard-and-projectrow-srcportfoliocomponentsprojectcardjsx) | n/a | Tailwind |
@@ -761,7 +761,7 @@ These are observations, not changes. They are useful when tidying up motion.
 5. **Some animations use framer defaults.** The cart and Quick buy overlays, the Builder flash, the bottom-bar photo chips, the checkout radio check, the Accordion plus icon and the Payment "prototype ends" note set no `transition`. They use framer's spring/tween defaults instead of the shared `ease`.
 6. **The Home hero image 3** has both an entrance `y` (`40 → 0`) and a scroll-linked `y` (`0 → -200px`) on the same element.
 7. **Portfolio hover scrub is mouse-only.** Touch visitors see only the cover, and there is no keyboard equivalent.
-8. **Portfolio photos don't fade in.** Gallery tiles fade in over `700ms` when loaded; portfolio covers and gallery-page photos appear abruptly over the grey placeholder.
+8. **Portfolio photos don't fade in.** Gallery tiles fade in over `500ms` when loaded; portfolio covers and gallery-page photos appear abruptly over the grey placeholder.
 9. **Two toggle styles.** The portfolio grid/list toggle jumps between options, while the gallery layout menu's segmented control slides a pill with `layoutId`.
 10. **Portfolio header is always visible.** The store header hides on scroll down; the portfolio header stays put, and the work toolbar stacks under it, so about 170px of the viewport is chrome while browsing work on mobile (120px on desktop).
 11. **Cover editor collection chips don't slide.** They switch instantly, while the editor's tab bar and segmented controls slide a pill with `layoutId`.

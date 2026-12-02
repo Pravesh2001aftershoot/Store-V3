@@ -1,0 +1,192 @@
+import { forwardRef, useId } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { Check } from '@phosphor-icons/react'
+import { cn } from '../../lib/utils'
+
+// Small shared atoms. Each one is the pattern already hand-written in the gallery, store and portfolio,
+// pulled into one component with the same classes, so screens can adopt it without a visual change.
+// Specs: design-system/components/primitives/<Name>.md
+
+const ease = [0.22, 1, 0.36, 1]
+const focus = 'outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+
+/* ── IconButton ───────────────────────────────────────────────────────────── */
+
+const ICON_VARIANTS = {
+  // Pane headers: close / back (QuickBuy, FacePane, DownloadPane, SizePrompt, EditorPane).
+  muted: 'bg-surface-2 text-type-0 hover:bg-[#ececec]',
+  // Toolbars and nav rows.
+  ghost: 'text-type-2 hover:bg-surface-2 hover:text-type-0',
+  // On a light surface, needs an edge (collection heading pencil).
+  outline: 'border border-input bg-surface-1 text-type-1 shadow-[0_1px_2px_rgba(0,0,0,.06)] hover:bg-surface-2 hover:text-type-0',
+  // Over a photo (tile actions).
+  photo: 'bg-surface-1/90 text-type-0 backdrop-blur hover:bg-surface-1',
+}
+const ICON_SIZES = { sm: 'h-8 w-8', md: 'h-9 w-9', lg: 'h-10 w-10' }
+
+/** Round icon-only button. Always pass `aria-label`. */
+export const IconButton = forwardRef(function IconButton({ variant = 'muted', size = 'md', className, children, ...props }, ref) {
+  return (
+    <button
+      ref={ref}
+      type="button"
+      className={cn('grid shrink-0 place-items-center rounded-full transition disabled:pointer-events-none disabled:opacity-40', focus, ICON_VARIANTS[variant], ICON_SIZES[size], className)}
+      {...props}
+    >
+      {children}
+    </button>
+  )
+})
+
+/* ── Tabs (underline) ─────────────────────────────────────────────────────── */
+
+const TAB_SIZES = {
+  // Editor panes (EditorPane): 40px rows.
+  sm: { row: 'h-10', tab: 'text-13-m' },
+  // Page nav (gallery collections, portfolio genres): fills the bar's height.
+  md: { row: 'h-12', tab: 'text-14-r' },
+}
+
+/**
+ * Text tabs with a 2px `type-0` underline that slides between tabs.
+ * `items`: [{ id, label, count? }]. The row is a tablist; put it on a bottom border so the line sits on it.
+ */
+export function Tabs({ items, value, onChange, size = 'md', label, className }) {
+  const id = useId()
+  const s = TAB_SIZES[size]
+  return (
+    <div role="tablist" aria-label={label} className={cn('no-scrollbar flex gap-6 overflow-x-auto', s.row, className)}>
+      {items.map((t) => {
+        const on = t.id === value
+        return (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={on}
+            onClick={() => onChange(t.id)}
+            className={cn('relative h-full shrink-0 text-type-2 transition hover:text-type-0 outline-none focus-visible:text-type-0 focus-visible:underline', s.tab, on && 'text-type-0')}
+          >
+            {on && <motion.span layoutId={`tabs-${id}`} className="absolute inset-x-0 bottom-0 h-0.5 bg-type-0" transition={{ duration: 0.4, ease }} />}
+            <span className="relative">
+              {t.label}
+              {t.count != null && <span className="tabular-nums text-type-3"> {t.count}</span>}
+            </span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/* ── Chip ─────────────────────────────────────────────────────────────────── */
+
+const CHIP_SIZES = {
+  // Filters in editor panes (cover photo picker collections).
+  sm: 'h-8 px-3 text-12-m',
+  // Category chips (QuickBuy).
+  md: 'h-9 px-3.5 text-13-m',
+}
+
+/** Pill you pick from a row of options (filters, categories). Use `selected` and put the row in a `role="tablist"` or group. */
+export const Chip = forwardRef(function Chip({ selected = false, size = 'md', className, children, ...props }, ref) {
+  return (
+    <button
+      ref={ref}
+      type="button"
+      aria-pressed={selected}
+      className={cn(
+        'inline-flex shrink-0 items-center gap-1.5 rounded-full transition disabled:pointer-events-none disabled:opacity-40',
+        focus,
+        CHIP_SIZES[size],
+        selected ? 'bg-primary text-primary-foreground' : 'bg-surface-2 text-type-1 hover:text-type-0'
+      )}
+      {...props}
+    >
+      {children}
+    </button>
+  )
+})
+
+/* ── Tag ──────────────────────────────────────────────────────────────────── */
+
+const TAG_TONES = {
+  // "Free"
+  neutral: 'bg-surface-1 text-type-1 ring-1 ring-border',
+  // A price: "$15", "from $9"
+  dark: 'bg-type-0 text-surface-1',
+  // "Yours"
+  success: 'bg-success-bg text-success',
+}
+
+/** Short status or price label next to a title (SizePrompt price tags). Not interactive. */
+export function Tag({ tone = 'neutral', className, children }) {
+  return <span className={cn('inline-flex items-center rounded-full px-2 py-0.5 text-11-sb tabular-nums', TAG_TONES[tone], className)}>{children}</span>
+}
+
+/* ── CountBadge ───────────────────────────────────────────────────────────── */
+
+const COUNT_SIZES = {
+  // On a download button (LeftBadge).
+  sm: 'h-4 min-w-4 px-1 text-11-sb',
+  // On a dock icon (phone dock favourites / hidden).
+  md: 'h-[18px] min-w-[18px] px-1 text-10-sb',
+}
+
+/** Number pinned to an icon's corner. Caps at `max` ("999+"). Position it with `className` (e.g. `absolute -right-1 -top-1`). */
+export function CountBadge({ count, max = 999, size = 'sm', tone = 'dark', className }) {
+  return (
+    <span
+      className={cn(
+        'inline-grid place-items-center rounded-full leading-none tabular-nums',
+        COUNT_SIZES[size],
+        tone === 'dark' ? 'bg-type-0 text-surface-0' : 'bg-white text-type-0',
+        className
+      )}
+    >
+      {count > max ? `${max}+` : count}
+    </span>
+  )
+}
+
+/* ── Checkbox and Radio ───────────────────────────────────────────────────── */
+
+/**
+ * The 20px box drawn in DownloadPane and SizePrompt. Visual only: put it inside the element that has
+ * `role="checkbox"` / `aria-checked` (a row or card), as those screens do.
+ */
+export function Checkbox({ checked, className }) {
+  return (
+    <span aria-hidden className={cn('grid h-5 w-5 shrink-0 place-items-center rounded-sm border transition', checked ? 'border-type-0 bg-type-0 text-surface-1' : 'border-type-3 bg-surface-1', className)}>
+      <AnimatePresence>
+        {checked && (
+          <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={{ duration: 0.2, ease }}>
+            <Check size={12} weight="bold" />
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </span>
+  )
+}
+
+/** The 20px radio ring with a 10px dot (SizePrompt cards). Visual only, like `Checkbox`: the card carries `role="radio"`. */
+export function Radio({ checked, className }) {
+  return (
+    <span aria-hidden className={cn('grid h-5 w-5 shrink-0 place-items-center rounded-full border transition', checked ? 'border-type-0' : 'border-type-3', className)}>
+      <AnimatePresence>
+        {checked && (
+          <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={{ duration: 0.2, ease }} className="h-2.5 w-2.5 rounded-full bg-type-0" />
+        )}
+      </AnimatePresence>
+    </span>
+  )
+}
+
+/* ── Spinner ──────────────────────────────────────────────────────────────── */
+
+const SPINNER_SIZES = { sm: 'h-4 w-4', md: 'h-5 w-5', lg: 'h-6 w-6' }
+
+/** Ring spinner (GalleryGrid "loading more"). Pass `label` for screen readers. */
+export function Spinner({ size = 'md', label = 'Loading', className }) {
+  return <span role="status" aria-label={label} className={cn('inline-block animate-spin rounded-full border-2 border-type-3/30 border-t-type-2', SPINNER_SIZES[size], className)} />
+}
