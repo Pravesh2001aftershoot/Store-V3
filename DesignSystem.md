@@ -10,7 +10,7 @@ This doc describes the tokens, primitives and conventions the UI is built with. 
 | Class merging | `src/lib/utils.js` (`cn()`) |
 | Primitives | `src/components/ui/index.jsx` |
 | Per-component specs | `design-system/components/` (see Component specs below) |
-| Live components | Storybook: `npm run storybook` → http://localhost:6006 (`src/stories/`) |
+| Live components | Storybook: `/storybook/` on the deployed site (built by `npm run build`), or `npm run storybook` → http://localhost:6006 locally (`src/stories/`) |
 
 ## Principles
 
@@ -233,7 +233,7 @@ Portfolio cards and photos are square-cornered: work is shown edge to edge, like
 
 Each client-side component has its own spec. A spec covers anatomy, API, variants, sizes (on an XS / S / M / L scale), every state with its colour and spacing changes, layout, responsive behaviour, motion, accessibility, copy and known gaps. New specs start from [`_TEMPLATE.md`](design-system/components/_TEMPLATE.md). When a component changes, update its spec in the same change as the code, and its story if it has one. The tables below this list are the short summary.
 
-**Storybook.** `npm run storybook` opens the live components at http://localhost:6006. It loads the same `index.css`, type tokens and Geist font as the app. Foundations has pages for Colours, Typography, Radius, Elevation, Motion and Iconography. Each component's Docs page shows its stories with controls, then its spec from this folder. The toolbar switches between the Phone 390, Tablet 820 and Desktop 1440 viewports and the `surface-0/1/2` and `type-0` backgrounds. Every component in the specs list has stories.
+**Storybook.** Every Vercel deploy serves the live components at `/storybook/` (production and each preview deploy). Locally, `npm run storybook` opens them at http://localhost:6006. It loads the same `index.css`, type tokens and Geist font as the app. Foundations has pages for Colours, Typography, Radius, Elevation, Motion and Iconography. Each component's Docs page shows its stories with controls, then its spec from this folder. The toolbar switches between the Phone 390, Tablet 820 and Desktop 1440 viewports and the `surface-0/1/2` and `type-0` backgrounds. Every component in the specs list has stories.
 
 | Area | Specs |
 |---|---|

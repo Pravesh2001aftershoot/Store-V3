@@ -7,7 +7,7 @@ This is a front-end-only prototype: a React single-page app with no backend. All
 | Concern | Choice |
 |---|---|
 | UI | React 19, JSX (no TypeScript) |
-| Build / dev server | Vite 8 (`npm run dev`, `npm run build`) |
+| Build / dev server | Vite 8 (`npm run dev`, `npm run build`). `npm run build` also builds Storybook into `dist/storybook/`, so every Vercel deploy serves it at `/storybook/`. |
 | Routing | react-router-dom 7 (`BrowserRouter`) |
 | Styling | Tailwind CSS v4 via `@tailwindcss/vite`, with shadcn-style CSS variables |
 | Motion | framer-motion |
@@ -17,7 +17,7 @@ This is a front-end-only prototype: a React single-page app with no backend. All
 | Font | Geist Variable (weights 100–900) from `@fontsource-variable/geist`, bundled with the app and imported in `src/main.jsx`. Used as `'Geist Variable'` in `--font-sans` (`src/index.css`) and the share-card canvas (`photographer-dashboard/gallery/share.js`). Collection headings can also use Fraunces, Cormorant Garamond and Geist Mono (`@fontsource-variable/fraunces`, `/cormorant-garamond`, `/geist-mono`), imported by `gallery/templates/set-header/config.js` |
 | Class utils | `clsx` + `tailwind-merge` (`cn()`), `class-variance-authority` |
 | Dev tooling | Locator (`@locator/babel-jsx` + runtime): alt-click a component to jump to its source. Dev server only. |
-| Component workshop | Storybook 11 (`@storybook/react-vite`, `@storybook/addon-docs`): `npm run storybook` (port 6006), `npm run build-storybook` (→ `storybook-static/`, git-ignored). Reuses `vite.config.js`. `typescript@6` is a dev dependency only so Storybook's prop tables work (Storybook 11 pulls in TypeScript 7, which its docgen can't use); the app has no TypeScript. |
+| Component workshop | Storybook 11 (`@storybook/react-vite`, `@storybook/addon-docs`): `npm run storybook` (port 6006), `npm run build-storybook` (→ `storybook-static/`, git-ignored). Deployed with the app: `npm run build` runs `storybook build -o dist/storybook`, and `vercel.json` redirects `/storybook` to `/storybook/` and keeps `/storybook/…` out of the app's catch-all rewrite to `index.html`. Reuses `vite.config.js`. `typescript@6` is a dev dependency only so Storybook's prop tables work (Storybook 11 pulls in TypeScript 7, which its docgen can't use); the app has no TypeScript. |
 
 ## Directory map
 

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && storybook build -o dist/storybook --quiet",
     "preview": "vite preview",
     "photos:dims": "sh scripts/photo-dims.sh",
     "photos:faces": ".venv-faces/bin/python scripts/faces.py",
