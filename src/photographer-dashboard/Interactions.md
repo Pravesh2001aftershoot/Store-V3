@@ -9,7 +9,7 @@ Breakpoints: **phone** under 640px, **rail** 640–1023px, **full sidebar** from
 | Action | Result |
 |---|---|
 | Open `/dashboard` | Redirects to Galleries. |
-| Click a section in the sidebar | Goes to it. The highlight slides to it and its icon fills. Galleries, Store and Album designer show their counts. |
+| Click a section in the sidebar | Goes to it. The highlight slides to it and its icon fills. Galleries, Store, Album designer and Contacts show their counts. |
 | Open a gallery (640px and up) | The sidebar is hidden while you're inside the gallery; the editor fills the width. The rail's Back goes back to the list and brings the sidebar back. On phones the top bar and ☰ stay. |
 | Hover the rail (640–1023px) | Each icon has a tooltip with its name. The rail shows no recent galleries. |
 | Phone: tap ☰ in the top bar | The sidebar slides in from the left as a drawer over a dimmed page. Tapping the page, ✕ or any link closes it. |
@@ -309,6 +309,25 @@ The photographer's one-page website (`/site`), edited like a gallery's Design st
 | ⋯ | Auto design (below 960px), Reopen for edits (In review or Approved → Draft, toast "Album is a draft again"), Duplicate album (opens the copy), Delete album (asks first, back to the list). |
 | Status action hover (desktop) | While the move is blocked, the button's tooltip gives the reason: "Resolve N client comments first" (In review) or "Fill N empty frames first" (Approved). |
 | Phones | The status action (Send for review / Mark approved / Send to lab) is the `BottomCTA`. Frames' ✕ are always visible, and the hint reads "Tap a frame, then a photo". |
+
+## Contacts
+
+| Action | Result |
+|---|---|
+| Open Contacts with no contacts | A full-height upload zone: drag a CSV onto it, **Download template** or **Browse files**. Under it, "Clients you add to a gallery’s approved list show up here too." and **Add a contact** (desktop and tablet; on phones **New contact** is the `BottomCTA`). |
+| **Download template** | Saves `contacts-template.csv`: headers `Contact Type*, Name*, Email*, Phone Number*, Company` and one example row. |
+| Drop a file on the zone, or **Browse files** | Opens Import contacts on the review step for that file. Only `.csv` is offered in the file picker. |
+| **Import contacts** | Header button (desktop and tablet) or the `BottomCTA` on phones (under **New contact**). Opens the dialog with the upload zone. |
+| "What goes in the file?" | Shows the columns and what goes in each, and that rows already in Contacts are skipped. "Hide format" closes it. |
+| Import: review | "N contacts ready to import" with "1 client · 2 guests · …", and "N rows skipped" listing each row number, name and reason. **Change file** goes back to the zone. **Import N contacts** adds them, toasts "N contacts imported" and closes; it's disabled when nothing is ready. |
+| Import: file can't be used | A red message instead of the review: Excel workbook ("This is an Excel workbook. In Excel, choose File → Save As → CSV, then upload the CSV."), not a CSV, over 2 MB, empty, missing a required column ("Missing Email column. Use the template’s headers in the first row."), no rows, or over 2,000 rows. |
+| **New contact** | Header button, or the `BottomCTA` on phones. Opens Add contact: Contact type (`Select`; a bottom sheet on phones), Name, Email, Phone number, Company (optional). **Add contact** checks every field; errors show under each ("Enter a name", "Enter a valid email", "Already in your contacts", "Enter a valid phone number"). A typed email or phone shows its error straight away. Toast "<name> added". |
+| Search | Filters by name, email or company as you type; ✕ clears. No match: "No contacts match “…”" with **Show all contacts**. |
+| Type chips | All / Clients / Guests / Vendors with counts. An empty type shows "No guests yet" with **Show all contacts**. |
+| Click a name (table) | Opens Edit contact. |
+| Row ⋯ (bottom sheet on phones) | **Edit** (Edit contact, **Save**, toast "Contact saved"; a gallery contact also shows "On the approved list of … Changes here don’t change who can open that gallery."); **Email** (opens the mail app); **Delete** (asks "Delete <name>? This can’t be undone.") or, for someone on a gallery's list, **Remove from contacts** (asks "Remove <name> from Contacts? They stay on the approved list of <galleries>."). Toast "<name> removed". |
+| Gallery note in a row | Opens that gallery's Settings step. |
+| Add someone to a gallery's approved list (Settings) | They appear in Contacts as that role, with the gallery shown in their row. |
 
 ## Store: catalogs
 

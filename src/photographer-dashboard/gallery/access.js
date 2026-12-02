@@ -116,6 +116,9 @@ const family = forGallery('access', load)
 /** This gallery's saved settings: `[settings, set]`. */
 export const useGalleryAccess = () => family(useGalleryId()).use()
 
+/** Any gallery's saved settings store (`get`, `subscribe`), outside a gallery: used by Contacts. */
+export const galleryAccessStore = (id) => family(id)
+
 // ---- Rules ----
 
 /** Roles on the one shared link that let visitors in without an approved list. */

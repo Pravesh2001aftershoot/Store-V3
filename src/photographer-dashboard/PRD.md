@@ -2,7 +2,7 @@
 
 ## Summary
 
-The client-facing side of Store V3 (the gallery, portfolio and print store) is built. Until now every setting was edited on the client page itself: the cover, heading and footer editors open from pencil buttons in the gallery, and the portfolio and store couldn't be edited at all. The Photographer Dashboard (`/dashboard`) moves that work into one place built for the photographer. It's laid out like a working dashboard: a sidebar on the left and five sections.
+The client-facing side of Store V3 (the gallery, portfolio and print store) is built. Until now every setting was edited on the client page itself: the cover, heading and footer editors open from pencil buttons in the gallery, and the portfolio and store couldn't be edited at all. The Photographer Dashboard (`/dashboard`) moves that work into one place built for the photographer. It's laid out like a working dashboard: a sidebar on the left and six sections.
 
 | Section | The photographer can… |
 |---|---|
@@ -10,6 +10,7 @@ The client-facing side of Store V3 (the gallery, portfolio and print store) is b
 | **Portfolio** | Edit their profile, portrait, intro, which galleries and categories appear, and the contact section. |
 | **Website** | Build a one-page website at `/site` from ready-made sections — Hero, About, Portfolio (a few galleries, then a link to the full portfolio), Pricing, FAQ and Contact — against a live preview, the same way a gallery is designed. Reorder or hide sections and edit their text, photos, packages and questions. |
 | **Album designer** | Design a printed album from a gallery's photos, spread by spread: auto design a first draft, change layouts and backgrounds, drag photos into frames, send it to the client for review, resolve their comments, mark it approved and send it to the lab. Modelled on the album designer in Fundy Designer (fundydesigner.com): design → client review on spreads → resolve comments → send to print. |
+| **Contacts** | Keep every client, guest and vendor in one list: bring them over from another platform with a CSV made from the template, add them one at a time, and see everyone on a gallery's approved list there automatically. |
 | **Store** | Create catalogs (for example Weddings, Newborns). In each one: show or hide products and packages, put them in order, rename them, set sizes, prices, option add-ons and package prices (a discount or a set price), and build their own packages. |
 
 Every change saves as it's made and shows on the client pages straight away. There is no draft or publish step, except in a gallery's Settings step, which has an explicit Save.
@@ -24,7 +25,7 @@ Every change saves as it's made and shows on the client pages straight away. The
 
 ## Non-goals (prototype)
 
-- Accounts, sign-in, or a client list. A gallery's "client" is just a name on the gallery.
+- Accounts and sign-in. A gallery's "client" is still just a name on the gallery; Contacts isn't linked to it yet (see Open questions).
 - A server. Settings live in this browser (see [Architecture.md](Architecture.md)).
 - Actually delivering the Share step's email (**Send** is simulated in the prototype), a client list, order management and fulfilment.
 - Real event tracking. Gallery analytics show sample data (see Gallery: Analytics).
@@ -40,8 +41,8 @@ Every change saves as it's made and shows on the client pages straight away. The
 
 ### Shell
 
-- R1. A left sidebar with the logo, the five sections — Galleries, Portfolio, Website, Store, Album designer (Galleries, Store and Album designer show counts), the five most recent galleries, and the photographer's profile, which opens their portfolio. From 1024px it's 248px wide; from 640px it collapses to a 72px icon rail; on phones it's a drawer opened from a 56px top bar that names the section. Inside a gallery (`/dashboard/galleries/<id>`) the sidebar is hidden from 640px up so the gallery editor gets the full width; the step rail's **Back** button leads back. The same goes for an album (`/dashboard/albums/<id>`), whose header ← leads back to the albums. Phones keep the top bar.
-- R2. Every page has its own URL: `/dashboard/galleries`, `/dashboard/galleries/<id>/<step>`, `/dashboard/portfolio` and `/dashboard/website` (`?part=` names the open part in both), `/dashboard/store`, `/dashboard/store/<catalog>`, `/dashboard/albums` and `/dashboard/albums/<album>`. The old `/dashboard/gallery/<step>` redirects to the sample gallery.
+- R1. A left sidebar with the logo, the six sections — Galleries, Portfolio, Website, Store, Album designer, Contacts (Galleries, Store, Album designer and Contacts show counts), the five most recent galleries, and the photographer's profile, which opens their portfolio. From 1024px it's 248px wide; from 640px it collapses to a 72px icon rail; on phones it's a drawer opened from a 56px top bar that names the section. Inside a gallery (`/dashboard/galleries/<id>`) the sidebar is hidden from 640px up so the gallery editor gets the full width; the step rail's **Back** button leads back. The same goes for an album (`/dashboard/albums/<id>`), whose header ← leads back to the albums. Phones keep the top bar.
+- R2. Every page has its own URL: `/dashboard/galleries`, `/dashboard/galleries/<id>/<step>`, `/dashboard/portfolio` and `/dashboard/website` (`?part=` names the open part in both), `/dashboard/store`, `/dashboard/store/<catalog>`, `/dashboard/albums`, `/dashboard/albums/<album>` and `/dashboard/contacts`. The old `/dashboard/gallery/<step>` redirects to the sample gallery.
 - R3. Each gallery has **View** (its client link), and each catalog has **Preview store** (the print store with that catalog), both in a new tab.
 
 ### Galleries
@@ -179,6 +180,15 @@ Follows the Gallery Settings Revamp PRD (Confluence, GA space, 26 Nov 2026), plu
 - R35. **Send to lab** (Approved → Sent to lab) needs every frame filled, then a confirm. Approved and sent albums are locked: their spreads, page size and cover can't change (the title and comments still can), editing shows a toast and a banner explains why. **Reopen for edits** (⋯) takes an In review or Approved album back to Draft; a sent album can only be duplicated.
 - R36. Albums save as they're edited (`store-v3:albums`), and the album title is renamed inline in the designer header.
 
+### Contacts
+
+- C1. **Contacts** (`/dashboard/contacts`) is one list of everyone the photographer works with. Each contact has a **type** (Client, Guest or Vendor), a **name** (60 characters), an **email** (unique across Contacts, case-insensitive), a **phone number** (at least 7 digits; digits, spaces and `+ - ( )`, 18 characters) and an optional **company** (60 characters).
+- C2. **Three sources.** Contacts added by hand (**New contact**), contacts imported from a CSV (**Import contacts**), and the people on every gallery's **approved lists** (Settings → sign-in → Approved … only, for the audiences the gallery uses; *Anyone with the link* counts as Client, roles keep their role). Gallery contacts are read live, not copied: adding someone to a gallery's approved list adds them to Contacts, and the row shows which galleries they're on. Someone added by hand and also on an approved list appears once (matched by email), with the saved details.
+- C3. **Empty state.** With no contacts, the page is a full-height upload area: "Drag your CSV here to upload", **Download template** and **Browse files**, plus "Clients you add to a gallery’s approved list show up here too." and **Add a contact**.
+- C4. **The list.** Search by name, email or company; filter chips All / Clients / Guests / Vendors with counts; a table with Name (with type and initials), Email, Phone no., Business (from 1024px) and Galleries (from 1280px); on phones, a list of rows. Saved contacts come first, newest first, then gallery contacts by name. Each row's ⋯: Edit, Email (opens the mail app), and Delete (or **Remove from contacts** for someone on a gallery's list, who stays on that list).
+- C5. **Import.** The template is a CSV (`contacts-template.csv`; opens in Excel, Numbers and Google Sheets) with the headers `Contact Type*, Name*, Email*, Phone Number*, Company` and one example row. Headers are matched loosely (case, spacing, `*`, and common names such as Phone, Business, Role). Comma, semicolon and tab separated files are read; up to 2 MB and 2,000 rows. Before anything is added, the dialog shows "N contacts ready to import" (with the split by type) and each skipped row with its row number and why: no name, missing or invalid email, missing or invalid phone, a type that isn't Client / Guest / Vendor (plurals accepted), the same email as an earlier row, or already in Contacts. An Excel workbook (.xls / .xlsx) is refused with how to save it as CSV.
+- C6. Contacts save to this browser (`store-v3:contacts`) as they're made.
+
 ## Success criteria (prototype)
 
 - A photographer can take the mock gallery from as delivered to customised (new photos, a new collection, a cover, a footer) without leaving `/dashboard`.
@@ -186,8 +196,9 @@ Follows the Gallery Settings Revamp PRD (Confluence, GA space, 26 Nov 2026), plu
 - Every edit shows in the preview in under a second, with no reload.
 - A photographer can turn on a website with their packages, three FAQs and a featured set of galleries, and send a visitor from it to the full portfolio, without leaving `/dashboard`.
 - A photographer can auto design an album from a gallery, swap a few photos and layouts, send it for review, resolve the client's comments, approve it and send it to the lab without leaving `/dashboard`.
+- A photographer moving from another platform can download the template, fill it in Excel, import it, and see which rows were skipped and why, without leaving `/dashboard`.
 - Every tab is usable at 390px wide.
-- On phones a page's primary action is always within thumb reach: it sits in a bar fixed to the bottom of the screen (New gallery, New catalog, New product / New package, Create Set + Add Images, Send, Save + Dismiss for settings, New album, and the album's Send for review / Mark approved / Send to lab). Two actions stack, primary on top.
+- On phones a page's primary action is always within thumb reach: it sits in a bar fixed to the bottom of the screen (New gallery, New catalog, New product / New package, Create Set + Add Images, Send, Save + Dismiss for settings, New album, New contact + Import contacts, and the album's Send for review / Mark approved / Send to lab). Two actions stack, primary on top.
 
 ## Open questions
 
@@ -207,4 +218,7 @@ Follows the Gallery Settings Revamp PRD (Confluence, GA space, 26 Nov 2026), plu
 - **Album proofing for real.** Today the client comments are sample notes and the photographer marks the album approved. Production needs a client proof page (a link like the gallery's) where the client pages through spreads, comments on a spread and approves; and maybe revision rounds (v1, v2) with what changed.
 - **Albums and the store.** Should an album be sold as a store product (the Album or book products already price included and extra photos), so the client's approval and payment happen together? And which labs, sizes and covers does the lab integration offer?
 - **Album designer depth.** Not researched in detail (Fundy's manual wasn't readable): crop and zoom within a frame, text and captions, cover design, a free-form layout editor, saved layout templates, and exporting print-ready spreads. Which of these does v1 need?
+- **Contacts and galleries, two-way.** Gallery approved lists flow into Contacts, but not back: should a gallery's approved list be picked from Contacts, should editing a contact update the lists it's on, and should a gallery's "client" be a contact (filling `{client_email}` in the Share email)?
+- **Excel files directly.** Import reads CSV only (the template is a CSV that Excel opens). Do photographers need .xlsx upload, and imports from specific platforms (Pixieset, ShootProof, HoneyBook) with their own column names?
+- **Duplicates on import.** Rows whose email is already in Contacts are skipped. Should import offer to update those contacts instead?
 - **Should clients still see edit pencils?** The gallery's own pencils remain for now, but are hidden in the dashboard preview. Once there's a photographer login they should only show to the photographer.

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, matchPath, useLocation, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowSquareOut, BookOpen, Globe, Images, List, Storefront, UserCircle, X } from '@phosphor-icons/react'
+import { AddressBook, ArrowSquareOut, BookOpen, Globe, Images, List, Storefront, UserCircle, X } from '@phosphor-icons/react'
 import { gallery as brand } from '../data/gallery'
 import { DEFAULT_GALLERY, useGalleries } from '../data/galleries'
 import { useCatalogs } from '../data/storeConfig'
@@ -22,6 +22,8 @@ import StorePageScreen from './store/StorePageScreen'
 import WebsiteTab from './website/WebsiteTab'
 import AlbumsPage from './albums/AlbumsPage'
 import AlbumDesigner from './albums/AlbumDesigner'
+import ContactsPage from './contacts/ContactsPage'
+import { useContacts } from './contacts/contacts'
 
 const RECENT = 5
 
@@ -32,6 +34,7 @@ const RECENT = 5
  *   Website   — a static site (/site): hero, about, portfolio teaser, pricing, FAQ, contact
  *   Store     — catalogs of products, packages and prices; each gallery sells from one
  *   Album designer — albums laid out spread by spread from a gallery's photos, proofed by the client, sent to the lab
+ *   Contacts  — everyone the photographer works with: added, imported from a CSV, or on a gallery's approved list
  * Every change saves as it's made and shows on the client pages straight away.
  *
  * Layout: a sidebar on the left (full from 1024px, an icon rail from 640px); on phones a top bar
@@ -72,6 +75,7 @@ export default function PhotographerDashboard() {
           <Route path="store/:catalogId/page" element={<StorePageScreen />} />
           <Route path="albums" element={<AlbumsPage />} />
           <Route path="albums/:albumId" element={<AlbumDesigner />} />
+          <Route path="contacts" element={<ContactsPage />} />
           {/* Before galleries: the one gallery lived at /dashboard/gallery. */}
           <Route path="gallery/:step?" element={<LegacyGallery />} />
           <Route path="*" element={<Navigate to="galleries" replace />} />
@@ -134,15 +138,17 @@ const SECTIONS = [
   { to: '/dashboard/website', label: 'Website', icon: Globe },
   { to: '/dashboard/store', label: 'Store', icon: Storefront },
   { to: '/dashboard/albums', label: 'Album designer', icon: BookOpen },
+  { to: '/dashboard/contacts', label: 'Contacts', icon: AddressBook },
 ]
 
-/** Logo, the five sections (with counts), recent galleries and the profile. */
+/** Logo, the six sections (with counts), recent galleries and the profile. */
 function Sidebar({ full }) {
   const { galleries } = useGalleries()
   const { catalogs } = useCatalogs()
   const { albums } = useAlbums()
+  const { contacts } = useContacts()
   const { profile } = usePortfolio()
-  const counts = { '/dashboard/galleries': galleries.length, '/dashboard/store': catalogs.length, '/dashboard/albums': albums.length }
+  const counts = { '/dashboard/galleries': galleries.length, '/dashboard/store': catalogs.length, '/dashboard/albums': albums.length, '/dashboard/contacts': contacts.length }
   const initials = profile.name.split(' ').map((w) => w[0]).slice(0, 2).join('')
 
   return (

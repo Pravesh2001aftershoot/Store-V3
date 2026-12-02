@@ -28,7 +28,7 @@ src/photographer-dashboard/
 │   ├── GalleryInfoEditor.jsx  Design part "Gallery info": title, client, date, catalog, Delete in the EditorPane shell; saves live via `useGalleries().update`
 │   ├── GridEditor.jsx         Default grid layout (new; in the gallery's EditorPane shell)
 │   ├── SettingsStep.jsx       Access type, roles and links, then Access / Engagement / Privacy settings; draft + Save bar
-│   ├── access.js              Settings model: defaults, load/normalize, rules (pinRequired, filterIncluded, saveBlocker), useGalleryAccess
+│   ├── access.js              Settings model: defaults, load/normalize, rules (pinRequired, filterIncluded, saveBlocker), useGalleryAccess; `galleryAccessStore(id)` for reading any gallery's settings outside its provider (Contacts)
 │   ├── Publish.jsx            usePublishing(meta) → { status, published, everPublished, publish, unpublish } (with toasts); PublishControl (Design toolbar: Publish button, then a status pill + Menu); StatusDot
 │   ├── ShareStep.jsx          PublishFirst empty state until the first publish, DraftNote while back in draft, then the one-column share page (no PageHeader): "Share your gallery" card with Links (LinksPanel: cover + AccessOverview: links, passwords, PINs) / Email (EmailComposer) / QR code (QrPanel with QrCard tiles) tabs; EmailHistory is hidden for now
 │   ├── share.js               Share settings (email template, wording, includes, QR options), email templates (BUILT_IN_TEMPLATES + useEmailTemplates), VARIABLES + fillVariables, allCodes, galleryExpiry, composeEmail, qrCards, qrFor (uqr), qrCardPNG
@@ -45,6 +45,9 @@ src/photographer-dashboard/
 │   ├── AlbumsPage.jsx         /dashboard/albums: album cards (first spread), status chips, card menu; exports `AlbumForm` (New album modal: gallery, title, size, cover, auto design, spread count)
 │   ├── AlbumDesigner.jsx      /dashboard/albums/:albumId: header (rename, status, Auto design, status action, ⋯), photo tray, spread canvas, `SpreadStrip`, Design / Comments panels; stacked tabs below 960px
 │   └── Spread.jsx             `Spread` (one spread: pages, fold, layout frames; static or interactive with drop / swap / clear), `LayoutThumb`, `WithAlbumPhotos` (a gallery's photos + `byId` inside its provider)
+├── contacts/
+│   ├── contacts.js            Contacts model: saved contacts (`store-v3:contacts`), live gallery contacts from every gallery's approved lists (`galleryAccessStore(id)`), merged by email in `useContacts()`; `TYPES`, `LIMITS`, validation, CSV template (`downloadTemplate`, `COLUMNS`) and import (`parseCsv`)
+│   └── ContactsPage.jsx       /dashboard/contacts: empty-state `UploadZone`, search + type `Chip`s, table (phones: a list), row `Menu`; `ContactForm` (Add / Edit contact `Modal`) and `ImportModal` (pick → review → import)
 ├── store/
 │   ├── CatalogsPage.jsx       Catalog list as Grid (`CatalogCard`) or Table (`CatalogTable`), toolbar (view switch, fulfilment filter, name search), shared ⋮ `CatalogMenu`, New catalog (who fulfils orders: a print lab → lab + markup, or self-fulfilled → everything / nothing / blank sheet / copy, with a markup on suggested prices for everything / nothing), Duplicate (name only), rename, delete
 │   ├── LabFields.jsx          `InfoTip` (ⓘ with a tooltip bubble), `RadioCard` (the choice card), `LabPicker` (the labs as radio cards), `MarkupField` (markup slider + worked example: on a lab's cost with `lab`, on the suggested prices without)
@@ -73,6 +76,7 @@ Settings modules (outside this folder, owned by their module):
 | Portfolio | `src/portfolio/data/config.js` (`usePortfolio`) | `store-v3:portfolio` |
 | Website | `src/website/data/config.js` (`useWebsite`) | `store-v3:website` |
 | Albums | `src/data/albums.js` (`useAlbums`) | `store-v3:albums` |
+| Contacts | `photographer-dashboard/contacts/contacts.js` (`useContacts`) | `store-v3:contacts` |
 | Store catalogs | `src/data/storeConfig.js` (`useCatalogs`, `useStoreConfig`) | `store-v3:store` |
 | Saved email templates | `photographer-dashboard/gallery/share.js` (`useEmailTemplates`) | `store-v3:email-templates` |
 
@@ -95,6 +99,7 @@ Settings modules (outside this folder, owned by their module):
 | `/dashboard/store/:catalogId/page` | `StorePageScreen`; an unknown catalog redirects to the list. The sidebar is hidden from 640px. |
 | `/dashboard/albums` | `AlbumsPage` |
 | `/dashboard/albums/:albumId` | `AlbumDesigner`; an unknown album redirects to the list. The sidebar is hidden from 640px, like inside a gallery. |
+| `/dashboard/contacts` | `ContactsPage` |
 | `/dashboard/gallery/:step?` | Old URL: redirects to the sample gallery |
 
 Client routes in `App.jsx`: `/` redirects to `/dashboard` (the app's entry point), `/g/:galleryId` renders `GalleryPage` for that gallery, and `/site` renders `WebsitePage` (the photographer's website). The store's "Back to gallery" and the portfolio's "Gallery" link go to the active gallery's `/g/<id>`.
@@ -296,6 +301,13 @@ So `lib/pricing.js`, the store pages, the builder and the cart work unchanged:
 - **`useAlbums()`** returns `albums` plus `create`, `update`, `patch(id, fn)`, `duplicate`, `remove` and `move(id, name)`. `move` is the only way to change `status`: it re-checks `moveBlocker` and returns null once done or the reason it refused. `patch` (and `update`, built on it) stamps `updated`, always keeps the current `status`, and on a locked album keeps `spreads`, `size` and `cover` as they are (title and comments stay editable). `AlbumDesigner` maps each move to its button label, icon and toast (`MOVE_UI`), takes the header button from `STATUS[status].next`, shows Reopen for edits when `canMove(album, 'reopen')`, and keeps only the Send to lab confirm and the lock toast (`guard()`) itself.
 - **Photos** come from the album's gallery: `WithAlbumPhotos` renders inside `GalleryProvider` and reads `useGalleryLibrary`, so uploads and removals in the gallery show in the tray. A frame whose photo is no longer in the library shows "Photo removed". The sample album is built from the bundled sample photos (`src/gallery/data/photos.js`).
 
+## Contacts: `contacts/contacts.js`
+
+- **Saved contacts.** `store-v3:contacts` holds `{ contacts, hidden }`. Each contact is `{ id, type, name, email, phone, company, source, created }`: `type` is `client | guest | vendor` (`TYPES`), `source` is `manual` (New contact), `import` (CSV) or `gallery` (a gallery contact the photographer edited, which saves it). `hidden` lists lowercased emails of gallery contacts the photographer removed.
+- **Gallery contacts.** Never stored. For every gallery, `galleryAccessStore(id).get()` gives its access settings; the people in `data[aud].approved.people` for the audiences it uses (`anyone` when `mode` is `anyone`, else each of `roles`) become contacts with `type` = the role (`anyone` → `client`), `source: 'gallery'`, and the gallery ids they're on. A module-level snapshot (`getSynced`) is read through `useSyncExternalStore` and rebuilt when the gallery list or any gallery's access store changes, so a person added in Settings shows straight away.
+- **Merge (`useContacts`).** By lowercased email. Saved contacts win on every field and come first, newest first; they still get `galleries` from the gallery side. Remaining gallery contacts follow by name, minus `hidden` emails and galleries that no longer exist. Each merged contact has `saved` (true for stored ones). Actions: `add`, `update(contact, fields)` (a gallery contact becomes a saved one with `source: 'gallery'`), `remove(contact)` (also adds the email to `hidden` when the contact is on a gallery's list), `importRows(rows)` and `emailTaken(email, exceptId)`. `add` and `importRows` take emails back out of `hidden`.
+- **CSV.** `downloadTemplate()` builds the template from `COLUMNS` (with a UTF-8 BOM so Excel reads accents). `parseCsv(text, taken)` handles quotes, `""`, CRLF / LF and a BOM, picks `,`, `;` or tab from the header row, matches headers through `ALIASES`, and returns `{ error }` or `{ ready, skipped: [{ line, name, reason }] }`. Limits: `MAX_IMPORT_BYTES` (2 MB), `MAX_IMPORT_ROWS` (2,000).
+
 ## Production shape
 
 | Prototype | Production |
@@ -313,6 +325,7 @@ So `lib/pricing.js`, the store pages, the builder and the cart work unchanged:
 | Website settings in localStorage, enquiry form sends nothing | A site resource per photographer, published to their domain; enquiries posted to the API and delivered to the photographer |
 | Lab price sheets in `data/labs.js` (a rate of the delivered price) | Each lab's price sheet synced from the lab, orders on lab-fulfilled catalogs submitted to the lab with the client's shipping address, lab shipping and tax passed through |
 | Albums in localStorage; sample client comments; Send to lab only sets a status | Album records per photographer referencing gallery photo ids; a client proof link with real comments and approval; lab integration that renders print-ready spreads and places the order |
+| Contacts in localStorage; gallery contacts derived in the browser from each gallery's settings | A contacts resource per photographer; approved lists reference contact ids; server-side import (CSV and .xlsx, platform presets) with a job and an error report |
 | Everyone can open `/dashboard` | Photographer auth; client pages hide every edit affordance |
 
 ## Known gaps
@@ -333,6 +346,8 @@ So `lib/pricing.js`, the store pages, the builder and the cart work unchanged:
 - **Album frames always crop to fill.** There's no crop, zoom or focal point inside a frame, no text, and the cover choice is a label (no cover design). Albums aren't priced or linked to store products.
 - **Album drag and drop is mouse only.** HTML5 drag doesn't fire on touch, so phones and tablets place photos by tapping a frame and then a photo, and can't swap two frames by dragging (empty one and place again).
 - **Deleting a gallery leaves its albums.** Their frames show "Photo removed" and the card says "Deleted gallery".
+- **Contacts are one-way from galleries.** Approved lists flow into Contacts, but editing or removing a contact doesn't change any gallery's list, and a gallery's approved list can't be picked from Contacts yet. A gallery contact the photographer edits is saved as a copy, so later edits to the person in the gallery's Settings don't show over it.
+- **Import is CSV only.** No .xlsx reader is bundled; an Excel workbook gets a "Save As → CSV" message. Rows already in Contacts are skipped, not updated.
 - **Per device.** All settings are local to the browser. Opening the gallery on another device shows the defaults.
 - **Few drafts.** Most edits are live immediately (see the PRD's open questions). Gallery Settings and the store's product / package / store page screens are the exceptions: drafts until Save.
 - **Store page: partial.** The store page editor changes the words, the hero's three images, which sections show and in what order, and the FAQ; adding new sections, the badge's avatars, the price card's "Save up to 22%" line and the header / footer aren't editable yet. Hero photos come from the active gallery's photos, so a catalog used by several galleries shows the same photo id resolved in each (placeholder ids map to each gallery's photos).
