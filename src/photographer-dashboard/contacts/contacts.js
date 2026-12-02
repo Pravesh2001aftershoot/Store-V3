@@ -7,11 +7,14 @@ import { galleryAccessStore } from '../gallery/access'
 //
 // Two sources, merged by email (case-insensitive):
 //   1. Saved contacts — added by hand or imported from a CSV, under `store-v3:contacts`:
-//      { contacts: [{ id, type, name, email, phone, company, source, created }], hidden: [email] }
+//      { contacts: [{ id, type, name, email, phone, company, source, created, linked }], hidden: [email] }
 //      `source`: 'manual' | 'import' | 'gallery' (a gallery contact the photographer edited).
+//      `linked`: gallery ids the photographer attached the contact to (Add to gallery). Optional;
+//      attaching doesn't change who can open the gallery.
 //   2. Gallery contacts — read live from every gallery's approved lists (Settings → sign-in →
 //      Approved … only), for the audiences the gallery uses. Never copied; they follow the gallery.
-// A saved contact with the same email wins on its fields; the galleries it's on are still shown.
+// A saved contact with the same email wins on its fields. Its galleries are the ones it's attached
+// to plus the ones whose approved list it's on.
 // Deleting a gallery contact adds its email to `hidden`, so it stays off this list (it stays on the
 // gallery's approved list). Adding or importing that email again un-hides it.
 
@@ -41,6 +44,7 @@ const clean = (c) => ({
   company: String(c.company ?? '').slice(0, LIMITS.company),
   source: ['manual', 'import', 'gallery'].includes(c.source) ? c.source : 'manual',
   created: typeof c.created === 'number' ? c.created : Date.now(),
+  linked: Array.isArray(c.linked) ? [...new Set(c.linked.filter((g) => typeof g === 'string'))] : [],
 })
 
 const load = (k) => {
@@ -104,7 +108,9 @@ function subscribeSynced(fn) {
 
 /**
  * Every contact (saved + gallery), newest saved first then gallery contacts by name, plus actions.
- * Each contact: { id, type, name, email, phone, company, source, galleries: [galleryId], saved }.
+ * Each contact: { id, type, name, email, phone, company, source, saved,
+ *   linked: [galleryId] (attached by the photographer), approved: [galleryId] (on its approved list),
+ *   galleries: [galleryId] (both, attached first) }.
  */
 export function useContacts() {
   const [data, set] = store.use()
@@ -117,12 +123,16 @@ export function useContacts() {
     const hidden = new Set(data.hidden)
     const saved = [...data.contacts]
       .sort((a, b) => b.created - a.created)
-      .map((c) => ({ ...c, galleries: fromGallery.get(key(c.email))?.galleries ?? [], saved: true }))
+      .map((c) => {
+        const linked = c.linked.filter((g) => live.has(g))
+        const approved = fromGallery.get(key(c.email))?.galleries ?? []
+        return { ...c, linked, approved, galleries: [...new Set([...linked, ...approved])], saved: true }
+      })
     const savedEmails = new Set(saved.map((c) => key(c.email)))
     const rest = [...fromGallery.values()]
       .filter((c) => c.galleries.length && !savedEmails.has(key(c.email)) && !hidden.has(key(c.email)))
       .sort((a, b) => a.name.localeCompare(b.name))
-      .map((c) => ({ ...c, saved: false }))
+      .map((c) => ({ ...c, linked: [], approved: c.galleries, saved: false }))
     return [...saved, ...rest]
   }, [data, synced, galleries])
 
@@ -150,8 +160,22 @@ export function useContacts() {
   const remove = useCallback((contact) => {
     set((d) => ({
       contacts: d.contacts.filter((c) => c.id !== contact.id),
-      hidden: contact.galleries.length && !d.hidden.includes(key(contact.email)) ? [...d.hidden, key(contact.email)] : d.hidden,
+      hidden: contact.approved.length && !d.hidden.includes(key(contact.email)) ? [...d.hidden, key(contact.email)] : d.hidden,
     }))
+  }, [set])
+
+  /**
+   * Sets the galleries a contact is attached to (`ids`; galleries it's on the approved list of are
+   * shown anyway). A gallery contact becomes a saved one. Returns the ids newly attached.
+   */
+  const link = useCallback((contact, ids) => {
+    const next = [...new Set(ids)]
+    set((d) => {
+      if (contact.saved) return { ...d, contacts: d.contacts.map((c) => (c.id === contact.id ? { ...c, linked: next } : c)) }
+      const c = clean({ ...contact, id: id(), source: 'gallery', created: Date.now(), linked: next })
+      return { ...d, contacts: [c, ...d.contacts] }
+    })
+    return next.filter((g) => !(contact.linked ?? []).includes(g))
   }, [set])
 
   /** Adds parsed rows (see `parseCsv`); rows whose email is already a contact are skipped by the caller. */
@@ -162,7 +186,7 @@ export function useContacts() {
     return added.length
   }, [set])
 
-  return { contacts, emailTaken, add, update, remove, importRows }
+  return { contacts, emailTaken, add, update, remove, link, importRows }
 }
 
 // ---- CSV import ----

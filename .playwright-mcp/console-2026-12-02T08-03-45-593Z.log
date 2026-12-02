@@ -1,0 +1,54 @@
+[ 1759721ms] [ERROR] React has detected a change in the order of Hooks called by %s. This will lead to bugs and errors if not fixed. For more information, read the Rules of Hooks: https://react.dev/link/rules-of-hooks
+
+   Previous render            Next render
+   ------------------------------------------------------
+%s   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ ContactsPage 1. useSyncExternalStore       useSyncExternalStore
+2. useSyncExternalStore       useSyncExternalStore
+3. useSyncExternalStore       useSyncExternalStore
+4. useCallback                useCallback
+5. useCallback                useCallback
+6. useCallback                useCallback
+7. useCallback                useCallback
+8. useCallback                useCallback
+9. useCallback                useCallback
+10. useMemo                   useMemo
+11. useCallback               useCallback
+12. useCallback               useCallback
+13. useCallback               useCallback
+14. useCallback               useCallback
+15. useCallback               useCallback
+16. useSyncExternalStore      useCallback
+ @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=1b7e04ea:4364
+[ 1759733ms] TypeError: Cannot read properties of null (reading 'getSnapshot')
+    at updateSyncExternalStore (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=1b7e04ea:4730:21)
+    at Object.useSyncExternalStore (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=1b7e04ea:14595:12)
+    at exports.useSyncExternalStore (http://localhost:5173/node_modules/.vite/deps/react-D57lpOvP.js?v=1b7e04ea:802:31)
+    at Object.use (http://localhost:5173/src/lib/persisted.js:40:21)
+    at useGalleries (http://localhost:5173/src/data/galleries.js:81:35)
+    at ContactsPage (http://localhost:5173/src/photographer-dashboard/contacts/ContactsPage.jsx?t=1796200385031:25:24)
+    at Object.react_stack_bottom_frame (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=1b7e04ea:14139:12)
+    at renderWithHooks (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=1b7e04ea:4397:19)
+    at updateFunctionComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=1b7e04ea:5772:16)
+    at beginWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=1b7e04ea:6388:20)
+[ 1759732ms] [WARNING] %s
+
+%s
+ An error occurred in the <ContactsPage> component. Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://react.dev/link/error-boundaries to learn more about error boundaries. @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=1b7e04ea:5448
+[ 1770516ms] ReferenceError: LinkModal is not defined
+    at ContactsPage (http://localhost:5173/src/photographer-dashboard/contacts/ContactsPage.jsx?t=1796200396001:595:28)
+    at Object.react_stack_bottom_frame (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=1b7e04ea:14139:12)
+    at renderWithHooks (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=1b7e04ea:4397:19)
+    at updateFunctionComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=1b7e04ea:5772:16)
+    at beginWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=1b7e04ea:6388:20)
+    at runWithFiberInDEV (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=1b7e04ea:941:66)
+    at performUnitOfWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=1b7e04ea:9145:92)
+    at workLoopSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=1b7e04ea:9041:37)
+    at renderRootSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=1b7e04ea:9025:6)
+    at performWorkOnRoot (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=1b7e04ea:8712:27)
+[ 1770517ms] [WARNING] %s
+
+%s
+ An error occurred in the <ContactsPage> component. Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://react.dev/link/error-boundaries to learn more about error boundaries. @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=1b7e04ea:5448

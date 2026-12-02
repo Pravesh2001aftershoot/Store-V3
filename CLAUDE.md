@@ -30,9 +30,18 @@ How to write them:
 2. **Primary actions are a bottom fixed CTA on phones.** A screen's critical or primary action (create, send, save, add) sits in a bar fixed to the bottom of the screen, not in the page header or inline in the content. Two actions in the bar stack vertically, full width, primary on top. On the dashboard use `BottomCTA` from `src/photographer-dashboard/components/ui.jsx`: it renders only on phones, so pass the same buttons to `PageHeader` only when `!phone`. Hide it while another bottom bar or sheet is showing (selection bar, editor sheet). Utility actions (Export CSV, Preview store, Reset) stay where they are. Dialogs, sheets and editor panes already keep their actions at the bottom in their footer.
 3. **Dropdowns open as a bottom sheet on phones.** Any list of options (selects, menus such as ⋯ and "Move to", pickers) opens as a bottom sheet. Don't use a floating popover or the native `<select>` picker on phones. Reuse what exists rather than building a new sheet: `BottomSheet` / `Select` from `src/components/ui/` (client pages), and `Select` / `Menu` from `src/photographer-dashboard/components/ui.jsx` (dashboard). Both switch to a sheet on phones by themselves. Desktop and tablet keep the popover.
 
+## Build only from Storybook components
+
+Storybook (`src/stories/`, served at `/storybook`) is the component library. Every screen, on the client side and in the photographer dashboard, is built from the components that have a story there, so a UI pattern looks and behaves the same on every screen.
+
+1. **Use the Storybook component.** Before writing UI, look in `src/stories/` (Foundations, Primitives, Editor, Gallery, Store, Portfolio, Templates) for a component that does the job, and import it: atoms from `src/components/ui/` (`Button`, `IconButton`, `Chip`, `Tag`, `Badge`, `CountBadge`, `Checkbox`, `Radio`, `Tabs`, `Select`, `BottomSheet`, `Field`, `Accordion`, `Spinner`, …), and the rest from the files their stories import. Change appearance through the component's props (`variant`, `size`, `tone`, …), not by restyling it with `className`. `className` is for layout only (margin, width, grid placement).
+2. **Don't hand-roll a pattern that exists.** No raw `<button>`, `<input>`, `<select>`, pill, tag, badge, tab bar, checkbox or sheet built from Tailwind classes when a component covers it. Don't keep a second copy of a component in another file either.
+3. **If nothing fits, add it to the library first.** Build the new component (or a new variant of an existing one) in `src/components/ui/` (or the shared folder for its area), add a story for it under the right group in `src/stories/`, document it in `DesignSystem.md`, and then use it on the screen. A pattern used on one screen today should be reusable on the next.
+4. **When you touch a screen, move it onto the library.** If the code you're changing still hand-rolls something Storybook has, swap it for the component as part of the change.
+
 ## Conventions
 
-- Use the existing tokens and type classes (`surface-*`, `type-*`, `text-14-m`, …) and components. Don't add colours, fonts or one-off sizes.
+- Use the existing tokens and type classes (`surface-*`, `type-*`, `text-14-m`, …). Don't add colours, fonts or one-off sizes.
 - Motion uses the app curve `[0.22, 1, 0.36, 1]`.
 - Every screen must work at 390px wide.
 - Settings are saved with `src/lib/persisted.js`. Per-gallery settings are keyed with `galleryKey(id, name)` from `src/data/galleries.js`.

@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  AddressBook, ArrowsClockwise, CheckCircle, DotsThree, DownloadSimple, EnvelopeSimple, FileCsv, Images, MagnifyingGlass,
+  AddressBook, ArrowsClockwise, CheckCircle, FolderPlus, DotsThree, DownloadSimple, EnvelopeSimple, FileCsv, Images, MagnifyingGlass,
   PencilSimple, Plus, Trash, UploadSimple, WarningCircle, X,
 } from '@phosphor-icons/react'
-import { Button, Field } from '../../components/ui'
+import { Button, Checkbox, Field } from '../../components/ui'
 import { cn, plural } from '../../lib/utils'
 import { useGalleries } from '../../data/galleries'
 import { notify } from '../../gallery/lib/actions'
@@ -12,6 +12,7 @@ import Modal from '../components/Modal'
 import { BottomCTA, Chip, Empty, Menu, PageHeader, Select } from '../components/ui'
 import { usePhone } from '../lib/hooks'
 import { initials } from '../gallery/access'
+import WithGallery, { CoverImage } from '../galleries/GalleryCover'
 import {
   COLUMNS, EMAIL_RE, LIMITS, MAX_IMPORT_BYTES, TYPES, cleanPhone, downloadTemplate, parseCsv, phoneOk, typeLabel, useContacts,
 } from './contacts'
@@ -31,6 +32,7 @@ export default function ContactsPage() {
   const [filter, setFilter] = useState('all')
   const [form, setForm] = useState(null) // null | 'new' | contact
   const [importing, setImporting] = useState(null) // null | { file: File | null }
+  const [linking, setLinking] = useState(null) // null | contact (Add to gallery)
 
   const byType = useMemo(() => (filter === 'all' ? contacts : contacts.filter((c) => c.type === filter)), [contacts, filter])
   const shown = useMemo(() => {
@@ -40,7 +42,7 @@ export default function ContactsPage() {
   const galleryTitle = (id) => galleries.find((g) => g.id === id)?.title ?? ''
 
   const del = (c) => {
-    const where = c.galleries.map(galleryTitle).filter(Boolean)
+    const where = c.approved.map(galleryTitle).filter(Boolean)
     const msg = where.length
       ? `Remove ${c.name} from Contacts? They stay on the approved list of ${where.join(', ')}.`
       : `Delete ${c.name}? This can’t be undone.`
@@ -106,7 +108,7 @@ export default function ContactsPage() {
                     <p className="truncate text-12-r text-type-3">{c.email}</p>
                     {c.galleries.length > 0 && <GalleryNote ids={c.galleries} title={galleryTitle} />}
                   </div>
-                  <RowMenu c={c} onEdit={() => setForm(c)} onDelete={() => del(c)} />
+                  <RowMenu c={c} onEdit={() => setForm(c)} onLink={galleries.length ? () => setLinking(c) : null} onDelete={() => del(c)} />
                 </li>
               ))}
             </ul>
@@ -139,7 +141,7 @@ export default function ContactsPage() {
                       <td className="truncate px-4 py-3 text-14-r tabular-nums text-type-1">{c.phone || <Dash />}</td>
                       <td className="hidden truncate px-4 py-3 text-14-r text-type-1 lg:table-cell">{c.company || <Dash />}</td>
                       <td className="hidden px-4 py-3 xl:table-cell">{c.galleries.length ? <GalleryNote ids={c.galleries} title={galleryTitle} /> : <Dash />}</td>
-                      <td className="px-2 py-3 text-right"><RowMenu c={c} onEdit={() => setForm(c)} onDelete={() => del(c)} /></td>
+                      <td className="px-2 py-3 text-right"><RowMenu c={c} onEdit={() => setForm(c)} onLink={galleries.length ? () => setLinking(c) : null} onDelete={() => del(c)} /></td>
                     </tr>
                   ))}
                 </tbody>
@@ -149,7 +151,7 @@ export default function ContactsPage() {
         </>
       )}
 
-      {!form && !importing && (
+      {!form && !importing && !linking && (
         <BottomCTA>
           {contacts.length > 0 && importBtn}
           {newContact}
@@ -157,6 +159,7 @@ export default function ContactsPage() {
       )}
 
       <ContactForm open={!!form} onOpenChange={(o) => !o && setForm(null)} contact={form === 'new' ? null : form} galleryTitle={galleryTitle} />
+      <LinkModal open={!!linking} contact={linking} onOpenChange={(o) => !o && setLinking(null)} />
       <ImportModal open={!!importing} file={importing?.file ?? null} onOpenChange={(o) => !o && setImporting(null)} />
     </div>
   )
@@ -168,12 +171,12 @@ function Avatar({ name }) {
   return <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface-2 text-12-sb text-type-1">{initials(name)}</span>
 }
 
-/** "From Lexie & Taylor" (+ how many more), linking to the first gallery's Settings. */
+/** "Lexie & Taylor" (+ how many more), linking to the first gallery. */
 function GalleryNote({ ids, title }) {
   const first = title(ids[0])
   return (
     <Link
-      to={`/dashboard/galleries/${ids[0]}/settings`}
+      to={`/dashboard/galleries/${ids[0]}`}
       title={ids.map(title).join(', ')}
       className="mt-0.5 flex min-w-0 items-center gap-1 text-12-r text-type-2 hover:text-type-0"
     >
@@ -184,7 +187,7 @@ function GalleryNote({ ids, title }) {
   )
 }
 
-function RowMenu({ c, onEdit, onDelete }) {
+function RowMenu({ c, onEdit, onLink, onDelete }) {
   return (
     <Menu
       label={`${c.name} options`}
@@ -195,9 +198,10 @@ function RowMenu({ c, onEdit, onDelete }) {
       )}
       items={[
         { label: 'Edit', icon: PencilSimple, onClick: onEdit },
+        ...(onLink ? [{ label: 'Add to gallery', icon: FolderPlus, onClick: onLink }] : []),
         { label: 'Email', icon: EnvelopeSimple, onClick: () => { window.location.href = `mailto:${c.email}` } },
         null,
-        { label: c.galleries.length ? 'Remove from contacts' : 'Delete', icon: Trash, danger: true, onClick: onDelete },
+        { label: c.approved.length ? 'Remove from contacts' : 'Delete', icon: Trash, danger: true, onClick: onDelete },
       ]}
     />
   )
@@ -207,15 +211,24 @@ function RowMenu({ c, onEdit, onDelete }) {
 
 const BLANK = { type: 'client', name: '', email: '', phone: '', company: '' }
 
-/** Add contact / Edit contact: type, name, email, phone (all required) and company. */
+/**
+ * Add contact / Edit contact: type, name, email, phone (all required) and company.
+ * Adding has an optional second step, Add to a gallery: pick galleries, or Skip. Closing the dialog
+ * on that step counts as Skip (the contact is already saved). No galleries: the step is left out.
+ */
 function ContactForm({ open, onOpenChange, contact, galleryTitle }) {
-  const { add, update, emailTaken } = useContacts()
+  const { add, update, link, emailTaken } = useContacts()
+  const { galleries } = useGalleries()
   const [f, setF] = useState(BLANK)
   const [tried, setTried] = useState(false)
+  const [added, setAdded] = useState(null) // the new contact, on the Add to a gallery step
+  const [picked, setPicked] = useState([])
   useEffect(() => {
     if (!open) return
     setF(contact ? { type: contact.type, name: contact.name, email: contact.email, phone: contact.phone, company: contact.company } : BLANK)
     setTried(false)
+    setAdded(null)
+    setPicked([])
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
   const set = (p) => setF((x) => ({ ...x, ...p }))
 
@@ -233,10 +246,49 @@ function ContactForm({ open, onOpenChange, contact, galleryTitle }) {
     setTried(true)
     if (!ok) return
     const fields = { type: f.type, name: f.name.trim(), email: f.email.trim(), phone: f.phone.trim(), company: f.company.trim() }
-    if (contact) { update(contact, fields); notify('Contact saved') } else { add(fields); notify(`${fields.name} added`) }
+    if (contact) { update(contact, fields); notify('Contact saved'); return onOpenChange(false) }
+    const c = add(fields)
+    if (!galleries.length) { notify(`${c.name} added`); return onOpenChange(false) }
+    setAdded({ ...c, saved: true })
+  }
+
+  // On the gallery step the contact already exists: closing (✕, Esc, Skip) just finishes.
+  const close = (o) => {
+    if (o) return
+    if (added) notify(`${added.name} added`)
     onOpenChange(false)
   }
-  const fromGalleries = contact?.galleries?.map(galleryTitle).filter(Boolean) ?? []
+  const attach = () => {
+    if (!picked.length) return close(false)
+    link(added, picked)
+    notify(`${added.name} added to ${picked.length === 1 ? galleryTitle(picked[0]) : plural(picked.length, 'gallery', 'galleries')}`)
+    onOpenChange(false)
+  }
+
+  const fromGalleries = contact?.approved?.map(galleryTitle).filter(Boolean) ?? []
+
+  if (added) {
+    return (
+      <Modal
+        open={open}
+        onOpenChange={close}
+        title="Add to a gallery"
+        footer={(
+          <>
+            <Button variant="outline" size="md" onClick={() => close(false)}>Skip</Button>
+            <Button size="md" disabled={!picked.length} onClick={attach}>
+              {picked.length > 1 ? `Add to ${plural(picked.length, 'gallery', 'galleries')}` : 'Add to gallery'}
+            </Button>
+          </>
+        )}
+      >
+        <p className="-mt-1 mb-3 text-14-r text-type-2">
+          {added.name} is saved. Pick the galleries they belong to, or skip and do it later from their ⋯ menu.
+        </p>
+        <GalleryPicker value={picked} onChange={setPicked} />
+      </Modal>
+    )
+  }
 
   return (
     <Modal
@@ -270,6 +322,84 @@ function ContactForm({ open, onOpenChange, contact, galleryTitle }) {
         <button type="submit" hidden />
       </form>
     </Modal>
+  )
+}
+
+/**
+ * Add to gallery, from a contact's ⋯ menu: the same list as the add flow's second step, starting
+ * with the galleries the contact is attached to. Galleries whose approved list they're on stay ticked.
+ */
+function LinkModal({ open, contact: current, onOpenChange }) {
+  const { link } = useContacts()
+  const last = useRef(current) // keeps the dialog filled while it animates closed
+  if (current) last.current = current
+  const contact = last.current
+  const { galleries } = useGalleries()
+  const [picked, setPicked] = useState([])
+  useEffect(() => { if (open && contact) setPicked(contact.linked) }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+  if (!contact) return <Modal open={false} onOpenChange={onOpenChange} title="" />
+  const same = picked.length === contact.linked.length && picked.every((g) => contact.linked.includes(g))
+  const save = () => {
+    const fresh = link(contact, picked)
+    const title = (id) => galleries.find((g) => g.id === id)?.title
+    notify(fresh.length === 1 && picked.length === contact.linked.length + 1 ? `${contact.name} added to ${title(fresh[0])}` : 'Galleries saved')
+    onOpenChange(false)
+  }
+  return (
+    <Modal
+      open={open}
+      onOpenChange={onOpenChange}
+      title={`Add ${contact.name} to a gallery`}
+      footer={(
+        <>
+          <Button variant="outline" size="md" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button size="md" disabled={same} onClick={save}>Save</Button>
+        </>
+      )}
+    >
+      <GalleryPicker value={picked} onChange={setPicked} locked={contact.approved} />
+    </Modal>
+  )
+}
+
+/**
+ * Every gallery, newest first, as rows to tick: cover, title, client and date. `locked`: galleries
+ * whose approved list the contact is on (ticked, can't be unticked here).
+ */
+function GalleryPicker({ value, onChange, locked = [] }) {
+  const { galleries } = useGalleries()
+  const list = useMemo(() => [...galleries].sort((a, b) => b.created - a.created), [galleries])
+  const toggle = (id) => onChange(value.includes(id) ? value.filter((g) => g !== id) : [...value, id])
+  return (
+    <ul className="-mx-2 space-y-0.5 pb-1" aria-label="Galleries">
+      {list.map((g) => {
+        const isLocked = locked.includes(g.id)
+        const on = isLocked || value.includes(g.id)
+        return (
+          <li key={g.id}>
+            <button
+              type="button"
+              role="checkbox"
+              aria-checked={on}
+              disabled={isLocked}
+              onClick={() => toggle(g.id)}
+              className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left outline-none transition hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-ring disabled:hover:bg-transparent"
+            >
+              <span className="h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-surface-2">
+                <WithGallery id={g.id}>
+                  {({ photo }) => (photo ? <CoverImage photo={photo} className="h-full w-full object-cover" /> : <span className="grid h-full w-full place-items-center text-type-3"><Images size={18} /></span>)}
+                </WithGallery>
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-14-m text-type-0">{g.title}</span>
+                <span className="block truncate text-12-r text-type-2">{isLocked ? 'On this gallery’s approved list' : [g.client !== g.title && g.client, g.date].filter(Boolean).join(' · ')}</span>
+              </span>
+              <Checkbox checked={on} className={cn(isLocked && 'opacity-40')} />
+            </button>
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 
