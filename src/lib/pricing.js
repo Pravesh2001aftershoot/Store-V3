@@ -22,11 +22,11 @@ export const variantLabel = (product, variant, { skipSize = false } = {}) =>
 
 // ---- Variant pricing ------------------------------------------------------
 //
-// A product is priced one of two ways (`product.pricing`):
-//   'options' (default) — the size's price plus each chosen add-on's `delta`.
-//   'variants'          — every combination of choices (one per option, e.g. Matte + 10 × 10 + Walnut)
-//                         can have its own price in `product.variantPrices[variantKey]`. A combination
-//                         without one costs what 'options' would charge.
+// Printed products are priced by variant (`product.pricing === 'variants'`, set by storeConfig's
+// applyPricing): every combination of choices (one per option, e.g. Matte + 10 × 10 + Walnut) can have
+// its own price in `product.variantPrices[variantKey]`. A combination without one costs its starting
+// price: the size's price plus each chosen add-on's `delta`. Digital products, and printed ones with
+// more than LIMITS.variants combinations, have no `pricing` and cost the starting price.
 
 /** The key of one combination: `optionId:valueId` for every option, sorted by option id, joined by `|`. */
 export const variantKey = (product, variant) =>

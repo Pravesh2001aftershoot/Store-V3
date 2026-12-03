@@ -1,6 +1,6 @@
 import { Check, LockSimple } from '@phosphor-icons/react'
 import { LIMITS } from '../../data/storeConfig'
-import { Section } from '../../gallery/templates/cover/controls'
+import { Section, Switch } from '../../gallery/templates/cover/controls'
 import { AddButton, Field, FilledField } from './OptionFields'
 
 /**
@@ -8,9 +8,11 @@ import { AddButton, Field, FilledField } from './OptionFields'
  * production sections). `value` is `{ description, details: [string], care, shipping }`; `onChange`
  * gets a patch. `original` (a delivered product) shows its words as placeholders, and empty text falls
  * back to them; without one, empty Care or Shipping text leaves that section off the page. Digital
- * products have no Care or Shipping (their page says Delivery and Licence).
+ * products have no Care or Shipping (their page says Delivery and Licence). Care and Shipping each have
+ * a switch (`value.showCare` / `showShipping`, patched as `{ showCare }` / `{ showShipping }`): off, the
+ * field hides and the page leaves that section out; the text is kept for when it's switched back on.
  *
- * Laid out as PRODUCT DETAILS (Description), then Highlight, Care and Shipping, each under a rule.
+ * Laid out as Description and Highlight in one section, then Care and Shipping, each under a rule.
  *
  * `lab` (a lab-fulfilled catalog): read-only. The lab decides what it makes and what its page says, so
  * the text shows as it reads in the store, under a note naming the lab.
@@ -19,7 +21,7 @@ export default function ContentFields({ value, onChange, original, digital = fal
   if (lab) return <Locked value={value} digital={digital} lab={lab} />
   return (
     <div>
-      <Section title="Product details">
+      <Section>
         <FilledField
           label="Description"
           value={value.description}
@@ -28,20 +30,34 @@ export default function ContentFields({ value, onChange, original, digital = fal
           placeholder={original?.description || 'What it’s made of, how it’s finished, what makes it special'}
           multiline
         />
-      </Section>
-      <Section>
         <Highlights list={value.details} onChange={(details) => onChange({ details })} />
       </Section>
       {!digital && (
         <>
           <Section>
-            <FilledField label="Care" value={value.care} onChange={(v) => onChange({ care: v })} limit={LIMITS.care} placeholder={original?.care || 'e.g. Keep out of direct sunlight'} hint="How to look after it. Shown under Care." multiline />
+            <ToggleRow label="Care" checked={value.showCare !== false} onChange={(on) => onChange({ showCare: on })} />
+            {value.showCare !== false && (
+              <FilledField value={value.care} onChange={(v) => onChange({ care: v })} limit={LIMITS.care} placeholder={original?.care || 'e.g. Keep out of direct sunlight'} hint="How to look after it. Shown under Care." multiline />
+            )}
           </Section>
           <Section>
-            <FilledField label="Shipping" value={value.shipping} onChange={(v) => onChange({ shipping: v })} limit={LIMITS.shipping} placeholder={original?.shipping || 'e.g. Made to order in 5–7 business days, shipped tracked'} hint="How it’s made and sent. Shown under Shipping & production." multiline />
+            <ToggleRow label="Shipping" checked={value.showShipping !== false} onChange={(on) => onChange({ showShipping: on })} />
+            {value.showShipping !== false && (
+              <FilledField value={value.shipping} onChange={(v) => onChange({ shipping: v })} limit={LIMITS.shipping} placeholder={original?.shipping || 'e.g. Made to order in 5–7 business days, shipped tracked'} hint="How it’s made and sent. Shown under Shipping & production." multiline />
+            )}
           </Section>
         </>
       )}
+    </div>
+  )
+}
+
+/** A section's name with its on/off switch on the right ("Care", "Shipping"). */
+function ToggleRow({ label, checked, onChange }) {
+  return (
+    <div className="flex items-center justify-between gap-4">
+      <p className="text-14-r text-type-1">{label}</p>
+      <Switch checked={checked} onChange={onChange} label={`Show ${label.toLowerCase()} on the product page`} />
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowCounterClockwise, Check } from '@phosphor-icons/react'
+import { Check } from '@phosphor-icons/react'
 import { cn } from '../../../lib/utils'
 import { Select } from '../../../components/ui/Select'
 import { useBreakpoint } from '../../lib/hooks'
@@ -138,14 +138,6 @@ function TemplatesTab({ headings, scoped, picker, words, index }) {
           <Switch checked={perSet} onChange={headings.setPerSet} label="Different layout for each set" />
         </div>
         {perSet && <CollectionPicker {...picker} />}
-        {/* On: the title's font, weight and size (and alignment) follow the cover. */}
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-14-m text-type-0">Match the cover’s title</p>
-            <p className="mt-0.5 text-12-r text-type-2">Use the cover title’s font, weight, size and alignment</p>
-          </div>
-          <Switch checked={state.type.matchCover} onChange={(on) => headings.setType({ matchCover: on })} label="Match the cover’s title" />
-        </div>
       </Section>
       {/* One column, stacked: every card the same short 3:1 frame. */}
       <div className="mt-5 space-y-4">
@@ -239,7 +231,6 @@ function TextTab({ headings, scoped, picker, count }) {
     description: raw.description ?? '',
   }
   const set = (key) => (v) => headings.setContent(collection, { [key]: v })
-  const edited = Object.keys(raw).length > 0
   const { show, layout: L, style } = scoped
   const where = perSet ? `on ${collection}` : 'on every collection'
   const E = state.type.eyebrow
@@ -251,14 +242,14 @@ function TextTab({ headings, scoped, picker, count }) {
       >
         {/* Only while "Different layout for each set" is on; otherwise this edits the heading whose pencil opened it. */}
         {perSet && <CollectionPicker {...picker} />}
-        {edited && (
-          <button
-            onClick={() => headings.clearContent(collection)}
-            className="flex h-8 items-center gap-1.5 rounded-full px-2 text-12-m text-type-2 transition hover:bg-surface-2 hover:text-type-0"
-          >
-            <ArrowCounterClockwise size={13} /> Restore {collection}’s original words
-          </button>
-        )}
+        {/* On: the title's font, weight and size (and alignment) follow the cover. Locks those controls below. */}
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-14-m text-type-0">Match the cover’s title</p>
+            <p className="mt-0.5 text-12-r text-type-2">Use the cover title’s font, weight, size and alignment</p>
+          </div>
+          <Switch checked={match} onChange={(on) => headings.setType({ matchCover: on })} label="Match the cover’s title" />
+        </div>
       </Section>
 
       <Section title="Position">

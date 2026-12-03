@@ -4,7 +4,7 @@ import { cn } from '../../lib/utils'
 import { LIMITS } from '../../data/storeConfig'
 import { CHOICE_LOOKS, OPTION_LOOKS, defaultChoiceLook } from '../../lib/looks'
 import { Button } from '../../components/ui'
-import { PriceInput, Select } from '../components/ui'
+import { Select } from '../components/ui'
 
 // Option and choice fields shared by the product editors: the photographer's own products build every
 // option with them, and catalog products use them for the choices and options added on top.
@@ -34,8 +34,9 @@ export const blankChoice = (type, id, look) => ({
 export const blankOption = (id) => ({ id, label: '', type: 'segmented', values: [blankChoice('segmented', 'v1'), blankChoice('segmented', 'v2')] })
 
 /**
- * One choice being edited: colour (swatches), name, add-on price, 🗑, a note under it (cards), and how
- * it looks in the product picture when its option changes a mat, tone or sheen (`look`). `onChange(patch)`.
+ * One choice being edited: colour (swatches), name, 🗑, a note under it (cards), and how
+ * it looks in the product picture when its option changes a mat, tone or sheen (`look`). Its add-on
+ * price (`delta`) is set on the Pricing tab, not here. `onChange(patch)`.
  */
 export function ChoiceRow({ type, look, choice, index, onChange, onRemove, canRemove = true }) {
   const name = choice.label || `Choice ${index + 1}`
@@ -48,7 +49,6 @@ export function ChoiceRow({ type, look, choice, index, onChange, onRemove, canRe
           </label>
         )}
         <Field value={choice.label} onChange={(t) => onChange({ label: t })} limit={LIMITS.choiceLabel} placeholder={`Choice ${index + 1}`} label={`Choice ${index + 1} name`} className="min-w-0 flex-1" />
-        <PriceInput pill blankZero value={choice.delta} onChange={(n) => onChange({ delta: n ?? 0 })} label={`${name} add-on price`} prefix="+$" placeholder="Price" className="w-auto min-w-0 flex-1" />
         <RemoveButton trash label={`Remove ${choice.label || `choice ${index + 1}`}`} disabled={!canRemove} onClick={onRemove} />
       </div>
       {type === 'card' && (
@@ -124,7 +124,7 @@ export function OptionCard({ option: o, onChange, onRemove }) {
           />
         ))}
       </ul>
-      <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-3 flex flex-col gap-2">
         <AddChoiceButton disabled={o.values.length >= LIMITS.choices} onClick={() => onChange((opt) => ({ values: [...opt.values, blankChoice(opt.type, nextId('v', opt.values), opt.look)] }))} />
         {named === 0 && <span className="text-12-r text-amber-700">Name a choice to show it</span>}
       </div>
@@ -132,16 +132,12 @@ export function OptionCard({ option: o, onChange, onRemove }) {
   )
 }
 
-/** "+ Add a choice": a quiet text button under a list of choices. */
+/** "+ Add a choice" under a list of choices: the full-width outline `AddButton`. */
 export function AddChoiceButton({ disabled, onClick }) {
-  return (
-    <Button variant="ghost" size="sm" className="self-start max-sm:h-10 max-sm:w-full" disabled={disabled} onClick={onClick}>
-      <Plus size={14} /> Add a choice
-    </Button>
-  )
+  return <AddButton disabled={disabled} onClick={onClick}>Add a choice</AddButton>
 }
 
-/** A full-width outlined pill button that adds a row ("+ Add a highlight", "+ Add Option"). */
+/** A full-width 40px outlined pill button that adds a row ("+ Add a size", "+ Add Option", "+ Add a highlight"). */
 export function AddButton({ disabled, onClick, children, className }) {
   return (
     <Button variant="outline" className={cn('h-10 w-full rounded-full text-14-m', className)} disabled={disabled} onClick={onClick}>

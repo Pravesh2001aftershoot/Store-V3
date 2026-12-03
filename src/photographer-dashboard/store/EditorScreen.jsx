@@ -17,7 +17,7 @@ import { useDocked, useMedia, usePhone, useTopOffset } from '../lib/hooks'
 export const ScreenContext = createContext(null)
 
 /** Which part of the store page each tab is about: the preview scrolls there. */
-const TARGETS = { sizes: 'options', options: 'options', content: 'details' }
+const TARGETS = { sizes: 'options', options: 'options', pricing: 'options', content: 'details' }
 
 /**
  * A product or package editor as a live preview editor, one level inside a catalog. One header bar

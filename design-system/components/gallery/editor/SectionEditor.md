@@ -64,7 +64,6 @@ Fixed size (the `EditorPane`).
 
 - "Different layout for each set": `14-M type-0` text + `Switch` (same label), `gap-3`.
 - While on, the **collection picker** under it.
-- "Match the cover’s title": `14-M type-0` text with a `12-R type-2` line 2px under it, "Use the cover title’s font, weight, size and alignment", + `Switch`.
 
 ### Collection picker
 
@@ -72,7 +71,7 @@ The client `Select`, titled "Collection", options "{title} · {n} photos". Trigg
 
 ### Template cards
 
-- One column, 16px apart (`space-y-4`), 20px under the switches (`mt-5`). Order: Classic, Centered, Split, Numbered, Inline.
+- One column, 16px apart (`space-y-4`), 20px under the switch row (`mt-5`). Order: Classic, Centered, Split, Numbered, Inline.
 - Card: a full-width `<button>` (`aria-label="{name} template"`, `aria-pressed`, `outline-none`). Frame `rounded-xl`, 2px padding, 1px `border` ring. Name `13-M type-0`, 8px below.
 - Thumbnail: `FitThumb aspect="3/1"` on `bg-background`, rendering `SectionHeader` at 1280px with the current words and type (about 119px tall in the pane). An empty note is filled with "Quiet moments before the ceremony, as the light turned gold." so note-based templates keep their shape.
 
@@ -89,7 +88,7 @@ The client `Select`, titled "Collection", options "{title} · {n} photos". Trigg
 
 - Hint: see Variants.
 - Collection picker while per set is on.
-- **Restore button** (only after this collection's words were edited): 32px (`h-8`), `rounded-full`, 8px x padding, `12-M type-2`, hover `surface-2` / `type-0`, 13px `ArrowCounterClockwise`, "Restore {collection}’s original words".
+- "Match the cover’s title": `14-M type-0` text with a `12-R type-2` line 2px under it, "Use the cover title’s font, weight, size and alignment", + `Switch`. It sits first in the tab, above Position, because it locks the alignment and the title's type below it.
 
 ### Position
 
@@ -120,7 +119,6 @@ Each is a `TextField`, then a **font row**, then a **Text size** `Segmented` (Sm
 | Default | Open | Templates tab; sheet expanded on phones. |
 | Per set on | Switch | Picker appears in both tabs; hints change. |
 | Match cover on | Switch (default on) | Alignment and title type at 45%, no clicks, `aria-disabled`. Thumbnails follow the cover's size and alignment. |
-| Words edited | Any field typed in | "Restore … original words" appears. |
 | Label off | Label switch | Label field at 60%, hint "Hidden …". |
 | Title empty | Blank title | Hint "Empty — “{collection}” is shown" (no error styling). |
 | Counter near / at limit | 90% / 100% | Counter `amber-600` / `destructive`. |
@@ -174,7 +172,7 @@ Each is a `TextField`, then a **font row**, then a **Text size** `Segmented` (Sm
 - Stage pill "Live preview · {collection}".
 - Template names: "Classic", "Centered", "Split", "Numbered", "Inline".
 - Switch rows: "Different layout for each set"; "Match the cover’s title" / "Use the cover title’s font, weight, size and alignment".
-- Picker options "{title} · {n} photos". Restore: "Restore {collection}’s original words".
+- Picker options "{title} · {n} photos".
 - All other labels, hints, placeholders and info texts are in the tab tables above.
 
 ## Usage

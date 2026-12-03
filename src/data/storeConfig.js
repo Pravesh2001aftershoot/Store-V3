@@ -26,7 +26,8 @@ import { allVariants, fromPrice, variantCount } from '../lib/pricing'
 //                      or packages (they're left out of its lists, not just hidden), only the photographer's own
 //       products     — { [productId]: { hidden, name, tagline, badge, description, details: [string] (null = the
 //                          delivered list), care, shipping (empty text = the delivered text; ignored on a
-//                          lab-fulfilled catalog, whose page content is the lab's), prices: { [optionId]: { [valueId]: number } }, off: { [optionId]: [valueId] },
+//                          lab-fulfilled catalog, whose page content is the lab's), showCare, showShipping (false = the
+//                          page leaves that section out; missing = shown; ignored on a lab-fulfilled catalog), prices: { [optionId]: { [valueId]: number } }, off: { [optionId]: [valueId] },
 //                          added? — { [optionId]: [value] }: choices the photographer added to one of the product's
 //                                   options (a size: { id, w, h, price }; a choice: { id, label, delta, hex?, note? }),
 //                                   after the delivered ones. Ids start with `x`. Not on digital products.
@@ -50,7 +51,7 @@ import { allVariants, fromPrice, variantCount } from '../lib/pricing'
 //       packageOrder — package ids in order (null = catalog order)
 //       custom       — packages made in the dashboard: [{ id, name, tagline, discount, hero, slots, custom: true }]
 //       customProducts — products made in the dashboard (see `blankProduct`): [{ id, custom: true, hidden,
-//                        name, category, tagline, description, details: [string], care, shipping, badge, style, mode, setSize,
+//                        name, category, tagline, description, details: [string], care, shipping, showCare, showShipping, badge, style, mode, setSize,
 //                        book: { min, max, perExtra }, allowOrientation, images: [{ src, w, h }], options,
 //                        pricing, variantPrices (as on catalog products) }]
 //       quickBuy     — the gallery's Buy panel: [{ category, products: [productId] }], up to LIMITS.quickBuy
@@ -349,6 +350,8 @@ const readCustomProduct = (p) => {
     details: Array.isArray(p.details) ? p.details.filter((d) => typeof d === 'string').slice(0, LIMITS.details) : [],
     care: typeof p.care === 'string' ? p.care.slice(0, LIMITS.care) : '',
     shipping: typeof p.shipping === 'string' ? p.shipping.slice(0, LIMITS.shipping) : '',
+    showCare: p.showCare !== false,
+    showShipping: p.showShipping !== false,
     badge: typeof p.badge === 'string' ? p.badge : '',
     style: LOOKS.some((l) => l.id === p.style) ? p.style : base.style,
     mode: MODES.some((m) => m.id === p.mode) ? p.mode : 'unit',
@@ -357,22 +360,23 @@ const readCustomProduct = (p) => {
     allowOrientation: p.allowOrientation !== false,
     images: Array.isArray(p.images) ? p.images.filter((i) => typeof i?.src === 'string').slice(0, LIMITS.images) : [],
     options: [{ id: 'size', label: 'Size', type: 'size', values: sizes.length ? sizes : base.options[0].values }, ...extras],
-    pricing: p.pricing === 'variants' ? 'variants' : 'options',
     variantPrices: obj(p.variantPrices),
   }
 }
 
-/** True when a product can be priced per combination: printed, with an option, and few enough combinations. */
-export const canPriceVariants = (product) => !product.digital && product.options.length > 1 && variantCount(product) <= LIMITS.variants
+/** True when a product is priced per combination: every printed product with few enough combinations (a size-only product's combinations are its sizes). */
+export const canPriceVariants = (product) => !product.digital && variantCount(product) <= LIMITS.variants
 
 /**
  * Sets a resolved product's `pricing` and `variantPrices` from `src` (its edits, or an own product's
- * definition): variant prices only when the product can take them, and only for combinations it offers.
+ * definition). Printed products are always priced by variant (a stored `pricing` is ignored); a
+ * combination without its own price costs its starting price (size + add-ons). Only combinations the
+ * product offers keep a price. Over `LIMITS.variants` combinations it falls back to the starting prices.
  */
 const applyPricing = (next, src) => {
   delete next.pricing
   delete next.variantPrices
-  if (src?.pricing !== 'variants' || !canPriceVariants(next)) return
+  if (!canPriceVariants(next)) return
   const keys = new Set(allVariants(next).map((v) => v.key))
   next.pricing = 'variants'
   next.variantPrices = Object.fromEntries(Object.entries(obj(src.variantPrices))
@@ -465,6 +469,9 @@ const resolveProduct = (orig, edit = {}) => {
   if (typeof edit.badge === 'string') next.badge = edit.badge.trim() || undefined
   // Page content: empty text keeps the delivered words; a details list replaces the delivered one.
   for (const k of ['description', 'care', 'shipping']) if (typeof edit[k] === 'string' && edit[k].trim()) next[k] = edit[k].trim().slice(0, LIMITS[k])
+  // Care and Shipping switched off: the page leaves the section out.
+  if (edit.showCare === false) next.care = undefined
+  if (edit.showShipping === false) next.shipping = undefined
   if (Array.isArray(edit.details)) next.details = edit.details.filter((d) => typeof d === 'string').map((d) => d.trim().slice(0, LIMITS.detail)).filter(Boolean).slice(0, LIMITS.details)
   next.hidden = !!edit.hidden
   next.options = next.options.map((opt) => {
@@ -531,8 +538,8 @@ const resolveCustom = (def) => {
   next.tagline = def.tagline.trim()
   next.badge = def.badge.trim() || undefined
   next.details = def.details.map((d) => d.trim()).filter(Boolean)
-  next.care = def.care.trim() || undefined
-  next.shipping = def.shipping.trim() || undefined
+  next.care = (def.showCare !== false && def.care.trim()) || undefined
+  next.shipping = (def.showShipping !== false && def.shipping.trim()) || undefined
   next.hidden = !!def.hidden
   next.setSize = Math.round(def.setSize)
   next.book = { ...def.book, max: Math.max(def.book.min, def.book.max) }
@@ -596,7 +603,7 @@ const retailSheet = (markup) => {
 }
 const sheetOf = (cat) => (cat.blank ? { products: [], byId: {} } : cat.fulfilment?.lab ? labSheet(cat.fulfilment.lab, cat.fulfilment.markup) : retailSheet(cat.fulfilment?.priceMarkup))
 /** Product edits a lab-fulfilled catalog ignores: the lab decides what it makes and what its page says. */
-const LAB_LOCKED = { added: undefined, extra: undefined, description: undefined, details: undefined, care: undefined, shipping: undefined }
+const LAB_LOCKED = { added: undefined, extra: undefined, description: undefined, details: undefined, care: undefined, shipping: undefined, showCare: undefined, showShipping: undefined }
 /** A lab-fulfilled product's Shipping & production text. */
 export const labShipping = (lab) => `Printed by a professional lab and shipped tracked and insured. ${lab.turnaround}.`
 /** True when a lab prints and ships the catalog's orders. */

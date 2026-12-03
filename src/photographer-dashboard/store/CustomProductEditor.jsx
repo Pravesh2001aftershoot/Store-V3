@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, Info, Plus, Star, Trash, UploadSimple, Warning, X } from '@phosphor-icons/react'
+import { ArrowLeft, ArrowRight, Info, Star, Trash, UploadSimple, Warning, X } from '@phosphor-icons/react'
 import { LIMITS, LOOKS, MODES, STORE_BUDGET, sizeLabel, storeSize } from '../../data/storeConfig'
 import { notify } from '../../gallery/lib/actions'
 import EditorScreen from './EditorScreen'
 import ContentFields from './ContentFields'
-import { PricingMode, VariantPrices, showsPricing } from './VariantPrices'
+import { VariantPrices } from './VariantPrices'
 import { AddButton, FilledField, NumberInput, OptionCard, RemoveButton, blankOption, nextId } from './OptionFields'
 import { Section, Switch } from '../../gallery/templates/cover/controls'
 import { Button } from '../../components/ui'
@@ -13,9 +13,10 @@ import { PriceInput, Select } from '../components/ui'
 
 const TABS = [
   { id: 'details', label: 'Details' },
-  { id: 'content', label: 'Content' },
+  { id: 'content', label: 'Description' },
   { id: 'images', label: 'Images' },
   { id: 'options', label: 'Options' },
+  { id: 'pricing', label: 'Pricing' },
 ]
 
 const MODE_HINT = {
@@ -27,9 +28,10 @@ const MODE_HINT = {
 /**
  * Builds and edits one of the photographer's own products: Details (visibility, name, tagline, badge,
  * category, delete), Content (description, highlights, care and shipping text), Images (product shots and the preview look) and
- * Options: how photos work and each size with its price first, then options (choices like finish or
- * colour, each with an add-on price), then Pricing: by option, or by variant with a price per
- * combination (VariantPrices.jsx). Everything saves as it's typed; there's nothing to reset to.
+ * Options (how photos work, the sizes, then options: choices like finish or colour; no prices) and
+ * Pricing: a book's price per extra photo, then a price for every combination of sizes and choices
+ * (VariantPrices.jsx). Everything
+ * saves as it's typed; there's nothing to reset to.
  */
 export default function CustomProductEditor({ id, s, onClose }) {
   const [tab, setTab] = useState('details')
@@ -54,7 +56,7 @@ export default function CustomProductEditor({ id, s, onClose }) {
       {tab === 'details' && <Details def={def} live={live} s={s} edit={edit} onClose={onClose} />}
       {tab === 'content' && (
         <ContentFields
-          value={{ description: def.description, details: def.details, care: def.care ?? '', shipping: def.shipping ?? '' }}
+          value={{ description: def.description, details: def.details, care: def.care ?? '', shipping: def.shipping ?? '', showCare: def.showCare !== false, showShipping: def.showShipping !== false }}
           onChange={edit}
         />
       )}
@@ -63,16 +65,22 @@ export default function CustomProductEditor({ id, s, onClose }) {
         <>
           <Sizes def={def} sizes={sizes} edit={edit} />
           <Options def={def} extras={extras} edit={edit} />
-          {showsPricing(live) && (
-            <>
-              <PricingMode product={live} mode={def.pricing} onChange={(m) => edit({ pricing: m })} />
-              <VariantPrices
-                product={live}
-                onChange={(key, n) => s.setVariantPrice(id, key, n)}
-                onReset={() => { edit({ variantPrices: {} }); notify('Variant prices reset') }}
-              />
-            </>
+        </>
+      )}
+      {tab === 'pricing' && (
+        <>
+          {def.mode === 'book' && (
+            <Section title="Photos">
+              <Row label="Each extra photo" hint={`Above the ${def.book.min} included photos`}>
+                <PriceInput pill value={def.book.perExtra} onChange={(n) => edit((p) => ({ book: { ...p.book, perExtra: n ?? 0 } }))} label="Price per extra photo" className="w-24 sm:w-28" />
+              </Row>
+            </Section>
           )}
+          <VariantPrices
+            product={live}
+            onChange={(key, n) => s.setVariantPrice(id, key, n)}
+            onReset={() => { edit({ variantPrices: {} }); notify('Prices reset') }}
+          />
         </>
       )}
     </EditorScreen>
@@ -272,9 +280,6 @@ function Sizes({ def, sizes, edit }) {
             <Row label="Most photos" hint={def.book.max < def.book.min ? 'Can’t be below the included photos' : 'The most a client can add'}>
               <NumberInput value={def.book.max} onChange={(n) => setBook({ max: n })} min={1} max={LIMITS.bookPhotos} label="Most photos" />
             </Row>
-            <Row label="Each extra photo" hint="Above the included photos">
-              <PriceInput pill value={def.book.perExtra} onChange={(n) => setBook({ perExtra: n ?? 0 })} label="Price per extra photo" className="w-24 sm:w-28" />
-            </Row>
           </>
         )}
         <p className="flex gap-2 rounded-xl bg-surface-2 px-3 py-2.5 text-12-r-p text-type-2">
@@ -293,14 +298,11 @@ function Sizes({ def, sizes, edit }) {
                 <span className="text-12-r text-type-3">in</span>
               </span>
               <span className="flex-1" />
-              <PriceInput pill value={v.price} onChange={(n) => setSize(v.id, { price: n ?? 0 })} label={`${v.label} price`} className="w-24 sm:w-28" />
               <RemoveButton trash label={`Remove ${v.label}`} disabled={sizes.length === 1} onClick={() => setSizes((vals) => vals.filter((x) => x.id !== v.id))} />
             </li>
           ))}
         </ul>
-        <Button variant="outline" size="sm" className="self-start max-sm:h-10 max-sm:w-full" disabled={sizes.length >= LIMITS.sizes} onClick={addSize}>
-          <Plus size={14} /> Add a size
-        </Button>
+        <AddButton disabled={sizes.length >= LIMITS.sizes} onClick={addSize}>Add a size</AddButton>
         {sizes.length === 1 && <p className="text-12-r text-type-3">A product needs at least one size.</p>}
         {sizes.length >= LIMITS.sizes && <p className="text-12-r text-type-3">Up to {LIMITS.sizes} sizes per product.</p>}
       </Section>

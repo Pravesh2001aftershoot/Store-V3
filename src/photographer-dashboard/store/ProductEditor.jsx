@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
-import { ArrowCounterClockwise, Plus, Warning, X } from '@phosphor-icons/react'
+import { Plus, Warning, X } from '@phosphor-icons/react'
 import { cn, money } from '../../lib/utils'
 import { DISCOUNT, FILE_EDGES, LIMITS } from '../../data/storeConfig'
 import { gallerySale } from '../../data/catalog'
 import { notify } from '../../gallery/lib/actions'
 import EditorScreen from './EditorScreen'
 import ContentFields from './ContentFields'
-import { PricingMode, VariantPrices, showsPricing } from './VariantPrices'
+import { PriceList, VariantPrices } from './VariantPrices'
 import { optionLook } from '../../lib/looks'
 import { AddButton, AddChoiceButton, ChoiceRow, FilledField, NumberInput, OptionCard, RemoveButton, blankChoice, blankOption, nextId } from './OptionFields'
 import { Section, Slider, Switch } from '../../gallery/templates/cover/controls'
@@ -15,11 +15,11 @@ import { Checkbox, PriceInput, Select } from '../components/ui'
 
 /**
  * Edits one product in the "Customize Product" panel: Details (visibility, name, tagline, badge),
- * Content (the page's product details, care and shipping text; read-only on a lab-fulfilled catalog)
- * and Options: the sizes first (price per size, which sizes are offered; Files or Price on digital
- * products), then each delivered option (add-on price per choice, which choices are offered) and the
- * photographer's own options, then Pricing: by option, or by variant with a price per combination
- * (VariantPrices.jsx). Values the photographer hasn't touched show the catalog's own.
+ * Content (the page's product details, care and shipping text; read-only on a lab-fulfilled catalog),
+ * Options (which sizes and choices are offered, sizes and choices added on top, the photographer's own
+ * options; no prices) and, on printed products, Pricing: a price for every combination of the offered
+ * choices (VariantPrices.jsx). Digital products have no Pricing tab: their Files / Price stay on Options.
+ * Values the photographer hasn't touched show the catalog's own.
  */
 export default function ProductEditor({ id, s, onClose }) {
   const [tab, setTab] = useState('details')
@@ -38,13 +38,13 @@ export default function ProductEditor({ id, s, onClose }) {
   const canAdd = !orig.digital && !s.labFulfilled
   const tabs = [
     { id: 'details', label: 'Details' },
-    { id: 'content', label: 'Content' },
+    { id: 'content', label: 'Description' },
     { id: 'options', label: 'Options' },
+    ...(orig.digital ? [] : [{ id: 'pricing', label: 'Pricing' }]),
   ]
   const added = edit.added ?? {}
   const setAdded = (optId, fn) => s.editProduct(id, { added: { ...added, [optId]: fn(added[optId] ?? []) } })
 
-  const priceOf = (opt, v) => edit.prices?.[opt.id]?.[v.id] ?? (opt.id === 'size' ? v.price : v.delta ?? 0)
   const isOff = (opt, v) => edit.off?.[opt.id]?.includes(v.id) ?? false
   const toggle = (opt, v) => {
     const offered = opt.values.filter((x) => !isOff(opt, x))
@@ -68,7 +68,7 @@ export default function ProductEditor({ id, s, onClose }) {
         <ContentFields
           value={s.labFulfilled
             ? { description: live.description ?? '', details: live.details ?? [], care: live.care ?? '', shipping: live.shipping ?? '' }
-            : { description: edit.description ?? orig.description ?? '', details: edit.details ?? orig.details ?? [], care: edit.care ?? orig.care ?? '', shipping: edit.shipping ?? orig.shipping ?? '' }}
+            : { description: edit.description ?? orig.description ?? '', details: edit.details ?? orig.details ?? [], care: edit.care ?? orig.care ?? '', shipping: edit.shipping ?? orig.shipping ?? '', showCare: edit.showCare !== false, showShipping: edit.showShipping !== false }}
           onChange={(patch) => s.editProduct(id, patch)}
           original={orig}
           digital={!!orig.digital}
@@ -112,26 +112,29 @@ export default function ProductEditor({ id, s, onClose }) {
             ? orig.mode === 'gallery' ? 'One price for every photo in the gallery, as original files.' : 'Price per photo, as the original file. Galleries sell High res at this price unless they make it free.'
             : undefined}
         >
-          <ValueList opt={orig.options.find((o) => o.id === 'size')} priceOf={priceOf} isOff={isOff} onToggle={toggle} onPrice={(opt, v, n) => s.setPrice(id, opt.id, v.id, n)} />
-          {canAdd && <AddedSizes orig={orig} list={added.size ?? []} onChange={(fn) => setAdded('size', fn)} />}
+          {orig.digital
+            ? <DigitalPrice opt={orig.options.find((o) => o.id === 'size')} edit={edit} onPrice={(v, n) => s.setPrice(id, 'size', v.id, n)} />
+            : (
+              <ValueList opt={orig.options.find((o) => o.id === 'size')} isOff={isOff} onToggle={toggle}>
+                {canAdd && <AddedSizes orig={orig} list={added.size ?? []} onChange={(fn) => setAdded('size', fn)} />}
+              </ValueList>
+            )}
         </Section>
       )}
       {tab === 'options' && extras.map((opt) => (
         <Section key={opt.id} title={opt.label}>
-          <ValueList opt={opt} priceOf={priceOf} isOff={isOff} onToggle={toggle} onPrice={(o, v, n) => s.setPrice(id, o.id, v.id, n)} prefix="+$" />
-          {canAdd && <AddedChoices opt={opt} list={added[opt.id] ?? []} onChange={(fn) => setAdded(opt.id, fn)} />}
+          <ValueList opt={opt} isOff={isOff} onToggle={toggle}>
+            {canAdd && <AddedChoices opt={opt} list={added[opt.id] ?? []} onChange={(fn) => setAdded(opt.id, fn)} />}
+          </ValueList>
         </Section>
       ))}
       {tab === 'options' && canAdd && <ExtraOptions list={edit.extra ?? []} onChange={(fn) => s.editProduct(id, { extra: fn(edit.extra ?? []) })} hasDelivered={extras.length > 0} />}
-      {tab === 'options' && showsPricing(live) && (
-        <>
-          <PricingMode product={live} mode={edit.pricing} onChange={(m) => s.editProduct(id, { pricing: m })} />
-          <VariantPrices
-            product={live}
-            onChange={(key, n) => s.setVariantPrice(id, key, n)}
-            onReset={() => { s.editProduct(id, { variantPrices: {} }); notify('Variant prices reset') }}
-          />
-        </>
+      {tab === 'pricing' && (
+        <VariantPrices
+          product={live}
+          onChange={(key, n) => s.setVariantPrice(id, key, n)}
+          onReset={() => { s.editProduct(id, { variantPrices: {} }); notify('Prices reset') }}
+        />
       )}
     </EditorScreen>
   )
@@ -175,42 +178,44 @@ function Details({ id, s, orig, live, edit }) {
 }
 
 /**
- * One option's choices in a filled card: swatch / name (with the lab price or what it was under it),
- * price and offered on/off.
+ * One option's choices in a filled card: swatch / name (with its note, or "Not offered") and offered
+ * on/off. Prices are on the Pricing tab. `children` (the photographer's own sizes or choices) sit in the
+ * same card, under a divider.
  */
-function ValueList({ opt, priceOf, isOff, onToggle, onPrice, prefix }) {
+function ValueList({ opt, isOff, onToggle, children }) {
   return (
-    <ul className="space-y-4 rounded-2xl border border-border bg-surface-0 p-4">
-      {opt.values.map((v) => {
-        const off = isOff(opt, v)
-        const was = opt.id === 'size' ? v.price : v.delta ?? 0
-        const now = priceOf(opt, v)
-        const sub = now !== was ? (
-          <button onClick={() => onPrice(opt, v, null)} className="inline-flex items-center gap-1 hover:text-type-0" title="Back to the original price">
-            was {prefix ? `+${money(was)}` : money(was)} <ArrowCounterClockwise size={11} />
-          </button>
-        ) : v.cost > 0 ? <span className="tabular-nums">Lab Price {money(v.cost)}</span>
-          : v.suggested > 0 ? <span className="tabular-nums">Suggested {money(v.suggested)}</span>
-          : off ? 'Not offered' : v.note
-        return (
-          <li key={v.id} className="flex items-center gap-3">
-            {v.hex && <span className={cn('h-8 w-8 shrink-0 rounded-full ring-1 ring-black/10 transition', off && 'opacity-50')} style={{ background: v.hex }} />}
-            <div className={cn('min-w-0 flex-1 transition', off && 'opacity-50')}>
-              <p className="truncate text-14-r text-type-0">{v.label}</p>
-              {sub && <p className="truncate text-12-r text-type-2">{sub}</p>}
-            </div>
-            <PriceInput pill value={now} original={was} onChange={(n) => onPrice(opt, v, n)} label={`${v.label} price`} prefix={prefix} className={cn('w-24 sm:w-28', off && 'opacity-50')} />
-            <Switch checked={!off} onChange={() => onToggle(opt, v)} label={`Offer ${v.label}`} />
-          </li>
-        )
-      })}
-    </ul>
+    <div className="rounded-2xl border border-border bg-surface-0 p-4">
+      <ul className="space-y-4">
+        {opt.values.map((v) => {
+          const off = isOff(opt, v)
+          const sub = off ? 'Not offered' : v.note
+          return (
+            <li key={v.id} className="flex items-center gap-3">
+              {v.hex && <span className={cn('h-8 w-8 shrink-0 rounded-full ring-1 ring-black/10 transition', off && 'opacity-50')} style={{ background: v.hex }} />}
+              <div className={cn('min-w-0 flex-1 transition', off && 'opacity-50')}>
+                <p className="truncate text-14-r text-type-0">{v.label}</p>
+                {sub && <p className="truncate text-12-r text-type-2">{sub}</p>}
+              </div>
+              <Switch checked={!off} onChange={() => onToggle(opt, v)} label={`Offer ${v.label}`} />
+            </li>
+          )
+        })}
+      </ul>
+      {children && <div className="mt-4 flex flex-col gap-3 border-t border-border pt-4">{children}</div>}
+    </div>
   )
+}
+
+/** A digital product's one price (per photo, or for the whole gallery): it has no Pricing tab. */
+function DigitalPrice({ opt, edit, onPrice }) {
+  const items = opt.values.map((v) => ({ id: v.id, label: v.label, value: edit.prices?.size?.[v.id] ?? v.price, original: v.price, hint: v.note }))
+  return <PriceList items={items} onChange={(vid, n) => onPrice(opt.values.find((v) => v.id === vid), n)} />
 }
 
 /**
  * Sizes the photographer added to a delivered product, under the delivered ones: width × height in
- * inches (the shape of the client's crop), a price and ✕. Added sizes are removed, not switched off.
+ * inches (the shape of the client's crop) and ✕. A new size starts at 1.4× the last one's price; its
+ * combinations' prices are set on the Pricing tab. Added sizes are removed, not switched off.
  */
 function AddedSizes({ orig, list, onChange }) {
   const all = orig.options.find((o) => o.id === 'size').values
@@ -225,13 +230,13 @@ function AddedSizes({ orig, list, onChange }) {
   return (
     <>
       {list.length > 0 && (
-        <div className="space-y-1.5 pt-1">
-          <p className="px-1 text-11-sb uppercase text-type-3">Your sizes (in)</p>
-          <ul className="space-y-1.5">
+        <div className="space-y-2">
+          <p className="text-11-sb uppercase text-type-3">Custom sizes (in)</p>
+          <ul className="space-y-2">
             {list.map((v) => {
               const name = `${prefix}${v.w} × ${v.h}"`
               return (
-                <li key={v.id} className="flex items-center gap-2 rounded-xl border border-border p-2 pl-3">
+                <li key={v.id} className="flex items-center gap-2">
                   {prefix && <span className="shrink-0 text-12-r text-type-3">{prefix}</span>}
                   <span className="flex shrink-0 items-center gap-1">
                     <NumberInput value={v.w} onChange={(n) => set(v.id, { w: n })} min={1} max={LIMITS.inches} label={`${name} width`} />
@@ -239,17 +244,14 @@ function AddedSizes({ orig, list, onChange }) {
                     <NumberInput value={v.h} onChange={(n) => set(v.id, { h: n })} min={1} max={LIMITS.inches} label={`${name} height`} />
                   </span>
                   <span className="flex-1" />
-                  <PriceInput pill value={v.price} onChange={(n) => set(v.id, { price: n ?? 0 })} label={`${name} price`} className="w-24 sm:w-28" />
-                  <RemoveButton label={`Remove ${name}`} onClick={() => onChange((l) => l.filter((x) => x.id !== v.id))} />
+                  <RemoveButton trash label={`Remove ${name}`} onClick={() => onChange((l) => l.filter((x) => x.id !== v.id))} />
                 </li>
               )
             })}
           </ul>
         </div>
       )}
-      <Button variant="outline" size="sm" className="self-start max-sm:h-10 max-sm:w-full" disabled={all.length + list.length >= LIMITS.sizes} onClick={add}>
-        <Plus size={14} /> Add a size
-      </Button>
+      <AddButton disabled={all.length + list.length >= LIMITS.sizes} onClick={add}>Add a size</AddButton>
       {all.length + list.length >= LIMITS.sizes && <p className="text-12-r text-type-3">Up to {LIMITS.sizes} sizes per product.</p>}
     </>
   )
@@ -263,14 +265,14 @@ function AddedChoices({ opt, list, onChange }) {
   return (
     <>
       {list.length > 0 && (
-        <div className="space-y-2 pt-1">
-          <p className="px-1 text-11-sb uppercase text-type-3">Your choices</p>
+        <div className="space-y-2">
+          <p className="text-11-sb uppercase text-type-3">Custom {opt.label.toLowerCase()}</p>
           <ul className="space-y-2">
             {list.map((v, i) => (
               <ChoiceRow key={v.id} type={opt.type} look={look} choice={v} index={opt.values.length + i} onChange={(patch) => set(v.id, patch)} onRemove={() => onChange((l) => l.filter((x) => x.id !== v.id))} />
             ))}
           </ul>
-          {list.some((v) => !v.label.trim()) && <p className="px-1 text-12-r text-amber-700">Choices without a name aren’t shown</p>}
+          {list.some((v) => !v.label.trim()) && <p className="text-12-r text-amber-700">Choices without a name aren’t shown</p>}
         </div>
       )}
       <AddChoiceButton disabled={full} onClick={() => onChange((l) => [...l, blankChoice(opt.type, nextId('x', [...opt.values, ...l]), look)])} />
