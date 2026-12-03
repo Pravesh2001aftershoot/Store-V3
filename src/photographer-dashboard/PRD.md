@@ -13,7 +13,7 @@ The client-facing side of Store V3 (the gallery, portfolio and print store) is b
 | **Contacts** | Keep every client, guest and vendor in one list: bring them over from another platform with a CSV made from the template, add them one at a time, and see everyone on a gallery's approved list there automatically. |
 | **Store** | Create catalogs (for example Weddings, Newborns). In each one: show or hide products and packages, put them in order, rename them, set sizes, prices, option add-ons and package prices (a discount or a set price), and build their own packages. |
 
-Every change saves as it's made and shows on the client pages straight away. There is no draft or publish step, except in a gallery's Settings step, which has an explicit Save.
+Every change saves as it's made and shows on the client pages straight away. There is no draft or publish step, except in a gallery's Settings step and Account → Settings, which have an explicit Save.
 
 ## Goals
 
@@ -25,6 +25,7 @@ Every change saves as it's made and shows on the client pages straight away. The
 
 ## Non-goals (prototype)
 
+- Real billing. Account → Billing is dummy data: no plan changes, card updates, payments or PDF invoices.
 - Accounts and sign-in. A gallery's "client" is still just a name on the gallery; Contacts isn't linked to it yet (see Open questions).
 - A server. Settings live in this browser (see [Architecture.md](Architecture.md)).
 - Actually delivering the Share step's email (**Send** is simulated in the prototype), a client list, order management and fulfilment.
@@ -41,7 +42,7 @@ Every change saves as it's made and shows on the client pages straight away. The
 
 ### Shell
 
-- R1. A left sidebar with the logo, the six sections — Galleries, Portfolio, Website, Store, Album designer, Contacts (Galleries, Store, Album designer and Contacts show counts), the five most recent galleries, and the photographer's profile, which opens their portfolio. From 1024px it's 248px wide; from 640px it collapses to a 72px icon rail; on phones it's a drawer opened from a 56px top bar that names the section. Inside a gallery (`/dashboard/galleries/<id>`) the sidebar is hidden from 640px up so the gallery editor gets the full width; the step rail's **Back** button leads back. The same goes for an album (`/dashboard/albums/<id>`), whose header ← leads back to the albums. Phones keep the top bar.
+- R1. A left sidebar with the logo, the six sections — Galleries, Portfolio, Website, Store, Album designer, Contacts (Galleries, Store, Album designer and Contacts show counts), the five most recent galleries, and the photographer's profile row, which opens **Account** (an icon beside it opens the live portfolio in a new tab). From 1024px it's 248px wide; from 640px it collapses to a 72px icon rail; on phones it's a drawer opened from a 56px top bar that names the section. Inside a gallery (`/dashboard/galleries/<id>`) the sidebar is hidden from 640px up so the gallery editor gets the full width; the step rail's **Back** button leads back. The same goes for an album (`/dashboard/albums/<id>`), whose header ← leads back to the albums. Phones keep the top bar.
 - R2. Every page has its own URL: `/dashboard/galleries`, `/dashboard/galleries/<id>/<step>`, `/dashboard/portfolio` and `/dashboard/website` (`?part=` names the open part in both), `/dashboard/store`, `/dashboard/store/<catalog>`, `/dashboard/albums`, `/dashboard/albums/<album>` and `/dashboard/contacts`. The old `/dashboard/gallery/<step>` redirects to the sample gallery.
 - R3. Each gallery has **View** (its client link), and each catalog has **Preview store** (the print store with that catalog), both in a new tab.
 
@@ -190,6 +191,18 @@ Follows the Gallery Settings Revamp PRD (Confluence, GA space, 26 Nov 2026), plu
 - C5. **Import.** The template is a CSV (`contacts-template.csv`; opens in Excel, Numbers and Google Sheets) with the headers `Contact Type*, Name*, Email*, Phone Number*, Company` and one example row. Headers are matched loosely (case, spacing, `*`, and common names such as Phone, Business, Role). Comma, semicolon and tab separated files are read; up to 2 MB and 2,000 rows. Before anything is added, the dialog shows "N contacts ready to import" (with the split by type) and each skipped row with its row number and why: no name, missing or invalid email, missing or invalid phone, a type that isn't Client / Guest / Vendor (plurals accepted), the same email as an earlier row, or already in Contacts. An Excel workbook (.xls / .xlsx) is refused with how to save it as CSV.
 - C6. Contacts save to this browser (`store-v3:contacts`) as they're made.
 - C7. **Attach to a gallery (optional).** After **Add contact**, the dialog moves to **Add to a gallery**: every gallery, newest first (cover, title, client and date), to tick. **Add to gallery** (or **Add to N galleries**) attaches them; **Skip**, ✕ or Esc finishes without one, since the contact is already saved. With no galleries the step is left out. Later, the row's ⋯ → **Add to gallery** opens the same list to add or remove galleries; galleries whose approved list they're on are ticked and can't be unticked there. Attached galleries show in the row's gallery note alongside approved-list ones. Attaching doesn't change who can open the gallery.
+
+### Account
+
+- AC1. **Account** (`/dashboard/account`) opens from the profile row at the bottom of the sidebar (the drawer's on phones). The header shows the initials disc, the studio name, a **Starter** plan tag and the sign-in email. Two tabs, with the tab in the URL: **Settings** (`/dashboard/account`) and **Billing** (`/dashboard/account/billing`); an unknown tab goes to Settings.
+- AC2. **Settings**, in five groups (title and one line on the left from 1024px, the card on the right):
+  - *Contact details*: Account email (read-only, "This is your sign-in email. Contact support to change it."), Mobile number (digits, spaces and `+ - ( )`, 20 characters), and **Public profile page** (on by default).
+  - *Business details*: Business address (120), City (60), Zip / postal code (12), Country (20 countries, "Select your country" until picked).
+  - *Standards & formats*: Time zone (16 zones plus the browser's own, shown as "(GMT+05:30) Kolkata"; defaults to the browser's) and Language (English, Español, Français, Deutsch, Italiano, Português; English by default).
+  - *Search engines*: Portfolio (on), Collections (on), Galleries (off). "Changes can take a few weeks to show."
+  - *Uploads*: **Optimize originals on upload** (off).
+  Edits are a draft until **Save** in the save bar (Dismiss drops them); saved to `store-v3:account`.
+- AC3. **Billing** (dummy data, dated from today): the Starter plan at $15 / month, billed monthly, member for 14 months; four figures (Next renewal with "In N days", Next charge with the card, Paid this year with the payment count, Storage 38.4 of 100 GB); an **Auto-renew** switch (on by default, saved straight away to `store-v3:account-renew`; turning it off asks first and then shows "Plan ends <date>"); the card on file (Visa ending in 4242, expires 08/28); and **Transactions**: every charge newest first (the monthly plan on the 14th, an Extra storage · 100 GB add-on and a refunded duplicate charge), 6 shown with **Show all 16**. Each row has a download that saves a plain-text receipt `<invoice>.txt`.
 
 ## Success criteria (prototype)
 

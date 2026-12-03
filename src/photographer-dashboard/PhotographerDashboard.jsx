@@ -9,6 +9,7 @@ import { useAlbums } from '../data/albums'
 import { cn } from '../lib/utils'
 import Toaster from '../gallery/components/Toaster'
 import { usePortfolio } from '../portfolio/data/config'
+import { IconButton } from '../components/ui'
 import { ease } from './components/ui'
 import { PHONE_BAR_H, usePhone, useWideNav } from './lib/hooks'
 import GalleriesPage from './galleries/GalleriesPage'
@@ -23,6 +24,7 @@ import WebsiteTab from './website/WebsiteTab'
 import AlbumsPage from './albums/AlbumsPage'
 import AlbumDesigner from './albums/AlbumDesigner'
 import ContactsPage from './contacts/ContactsPage'
+import AccountPage from './account/AccountPage'
 import { useContacts } from './contacts/contacts'
 
 const RECENT = 5
@@ -76,6 +78,7 @@ export default function PhotographerDashboard() {
           <Route path="albums" element={<AlbumsPage />} />
           <Route path="albums/:albumId" element={<AlbumDesigner />} />
           <Route path="contacts" element={<ContactsPage />} />
+          <Route path="account/:tab?" element={<AccountPage />} />
           {/* Before galleries: the one gallery lived at /dashboard/gallery. */}
           <Route path="gallery/:step?" element={<LegacyGallery />} />
           <Route path="*" element={<Navigate to="galleries" replace />} />
@@ -127,7 +130,7 @@ function PhoneBar({ onMenu }) {
       </button>
       <img src={brand.logo} alt={brand.studio} className="h-5 w-auto select-none" draggable={false} />
       <span className="h-4 w-px bg-border" />
-      <span className="truncate text-14-m text-type-0">{section?.label ?? 'Dashboard'}</span>
+      <span className="truncate text-14-m text-type-0">{section?.label ?? (pathname.startsWith('/dashboard/account') ? 'Account' : 'Dashboard')}</span>
     </header>
   )
 }
@@ -141,7 +144,7 @@ const SECTIONS = [
   { to: '/dashboard/contacts', label: 'Contacts', icon: AddressBook },
 ]
 
-/** Logo, the six sections (with counts), recent galleries and the profile. */
+/** Logo, the six sections (with counts), recent galleries and the profile (opens Account). */
 function Sidebar({ full }) {
   const { galleries } = useGalleries()
   const { catalogs } = useCatalogs()
@@ -215,23 +218,30 @@ function Sidebar({ full }) {
         </div>
       )}
 
-      <div className={cn('mt-auto shrink-0 border-t border-border p-3', !full && 'flex justify-center')}>
-        <a
-          href="/portfolio"
-          target="_blank"
-          rel="noreferrer"
-          title={full ? 'View your portfolio' : `${profile.name} — view portfolio`}
-          className={cn('group flex items-center gap-2.5 rounded-lg transition hover:bg-surface-2/60', full ? 'p-2' : 'p-1')}
+      {/* The profile row opens Account (settings and billing); the icon beside it opens the live portfolio. */}
+      <div className={cn('mt-auto flex shrink-0 items-center gap-1 border-t border-border p-3', !full && 'justify-center')}>
+        <NavLink
+          to="/dashboard/account"
+          title={full ? undefined : `${profile.name} — account`}
+          className={({ isActive }) => cn(
+            'flex min-w-0 items-center gap-2.5 rounded-lg transition',
+            full ? 'flex-1 p-2' : 'p-1',
+            isActive ? 'bg-surface-2' : 'hover:bg-surface-2/60'
+          )}
         >
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary text-12-sb text-primary-foreground">{initials}</span>
           {full && (
             <span className="min-w-0 flex-1">
               <span className="block truncate text-13-m text-type-0">{profile.name}</span>
-              <span className="block truncate text-12-r text-type-3">View portfolio</span>
+              <span className="block truncate text-12-r text-type-3">Account & billing</span>
             </span>
           )}
-          {full && <ArrowSquareOut size={14} className="shrink-0 text-type-3 transition group-hover:text-type-0" />}
-        </a>
+        </NavLink>
+        {full && (
+          <IconButton variant="ghost" size="sm" aria-label="View your portfolio" title="View your portfolio" onClick={() => window.open('/portfolio', '_blank', 'noreferrer')}>
+            <ArrowSquareOut size={14} />
+          </IconButton>
+        )}
       </div>
     </div>
   )

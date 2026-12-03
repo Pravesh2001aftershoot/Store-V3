@@ -164,18 +164,20 @@ export function Accordion({ items, className, defaultOpen = -1, expanded = false
   )
 }
 
-export function Field({ label, error, className, ...props }) {
+/** Labelled text input. `hint` is a quiet line under it (hidden while `error` shows); `disabled` greys the field for read-only values. */
+export function Field({ label, error, hint, className, ...props }) {
   return (
     <label className={cn('block', className)}>
       <span className="mb-1.5 block text-13-m text-type-1">{label}</span>
       <input
         {...props}
         className={cn(
-          'h-11 w-full rounded-lg border border-input bg-surface-1 px-3.5 text-14-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-type-0 focus:ring-4 focus:ring-black/5',
+          'h-11 w-full rounded-lg border border-input bg-surface-1 px-3.5 text-14-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-type-0 focus:ring-4 focus:ring-black/5 disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-type-2',
           error && 'border-destructive'
         )}
       />
       {error && <span className="mt-1 block text-12-r text-destructive">{error}</span>}
+      {hint && !error && <span className="mt-1 block text-12-r text-type-3">{hint}</span>}
     </label>
   )
 }

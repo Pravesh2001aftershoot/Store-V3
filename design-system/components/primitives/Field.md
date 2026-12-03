@@ -14,6 +14,7 @@ A labelled single-line text input with an optional error message, used in checko
 2. **Label text**: a block `<span>` above the input.
 3. **Input**: a 44px rounded box, full width.
 4. **Error message** (optional): a block `<span>` below the input.
+5. **Hint** (optional): a quiet line below the input, in place of the error when there is none.
 
 ## API
 
@@ -21,6 +22,7 @@ A labelled single-line text input with an optional error message, used in checko
 |---|---|---|---|
 | `label` | node | | The text above the input. Always pass it. |
 | `error` | string or falsy | | Shows the message below the input and turns the border `destructive`. `false`, `''` or `undefined` hide it. |
+| `hint` | string | | A quiet `12-R type-3` line below the input (Account: "This is your sign-in email…"). Hidden while `error` shows. |
 | `className` | string | | Merged with `cn()` on the **wrapper**, not the input. Callers use it for grid spans (`sm:col-span-2`). |
 | `...props` | | | Passed to the `<input>`: `value`, `onChange`, `type` (`email`, `tel`, `date`), `placeholder`, `autoComplete`, `inputMode="numeric"`, `disabled`, `name`. |
 
@@ -32,6 +34,7 @@ One look.
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
+| Disabled | `surface-2` | `type-2`, not-allowed cursor | 1px `input` | none | A read-only value shown in a form (Account email) |
 | Default | `surface-1` (#ffffff) | Input text `type-0` (#181818); label `type-1` (#474747); placeholder `type-3` (#919191) | 1px `input` (#e4e4e7) | none | Every text, email, phone, date or number entry in a form |
 
 ## Sizes

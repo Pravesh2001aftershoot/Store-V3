@@ -255,7 +255,7 @@ Each client-side component has its own spec. A spec covers anatomy, API, variant
 | `SplitText` | `text`, `as`, `delay` | Masked word-by-word heading reveal |
 | `AnimatedNumber` | `value`, `format` | Rolling number, used with `money()` for prices |
 | `Accordion` | `items: [{q, a}]`, `defaultOpen`, `expanded` (every item open) | FAQ list with a plus/minus toggle |
-| `Field` | `label`, `error`, plus any input props | Labelled input, 44px high, with a focus ring and error state |
+| `Field` | `label`, `error`, `hint`, plus any input props | Labelled input, 44px high, with a focus ring and error state. `hint`: a `12-R type-3` line under it (hidden while an error shows). Disabled: `surface-2` fill, `type-2` text, not-allowed cursor (Account email) |
 | `Menu` (`Menu.jsx`) | `label`, `title`, `items: [{id, label, icon?, hint?, active?, disabled?, title?, onSelect}]`, `side`: `bottom` · `top`, `align`: `start` · `end`, `variant` / `size` (Button's), `disabled`, `onOpenChange` | A Button with a caret that opens a list of actions: a `rounded-xl` popover (220–320px, 40px rows) on tablet and desktop, a `BottomSheet` with 48px rows on phones (< 640). Use it for action lists; `Select` is for picking a value |
 | `IconButton` (`atoms.jsx`) | `variant`: `muted` · `ghost` · `outline` · `photo` · `dark`<br>`size`: `sm` (32) · `md` (36) · `lg` (40) | Round icon-only button; needs `aria-label` |
 | `Tabs` / `Tab` (`atoms.jsx`) | `Tabs`: `items: [{id, label, count?}]`, `value`, `onChange`, `size`: `sm` (40, `13-M`) · `md` (48, `14-R`)<br>`Tab`: `selected`, `group` (shared `layoutId`), `size`, `count` | Underline tabs with a sliding 2px `type-0` line. `Tab` on its own for a `<nav>` with `aria-current` |

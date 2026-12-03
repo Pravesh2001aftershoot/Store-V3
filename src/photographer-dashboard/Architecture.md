@@ -48,6 +48,9 @@ src/photographer-dashboard/
 ├── contacts/
 │   ├── contacts.js            Contacts model: saved contacts (`store-v3:contacts`), live gallery contacts from every gallery's approved lists (`galleryAccessStore(id)`), merged by email in `useContacts()`; `TYPES`, `LIMITS`, validation, CSV template (`downloadTemplate`, `COLUMNS`) and import (`parseCsv`)
 │   └── ContactsPage.jsx       /dashboard/contacts: empty-state `UploadZone`, search + type `Chip`s, table (phones: a list), row `Menu`; `ContactForm` (Add / Edit contact `Modal`; adding has an optional second step, Add to a gallery), `LinkModal` (Add to gallery from the row ⋯), `GalleryPicker` (the gallery checklist both use) and `ImportModal` (pick → review → import)
+├── account/
+│   ├── account.js             Account model: settings (`store-v3:account`, `useAccount`), auto-renew (`store-v3:account-renew`, `useAutoRenew`), option lists (`COUNTRIES`, `LANGUAGES`, `TIME_ZONES`), `LIMITS`, `accountEmail(name)`, and the dummy subscription (`PLAN`, `nextRenewal(today)`, `transactions(today)`)
+│   └── AccountPage.jsx        /dashboard/account/:tab?: header (initials, name, plan `Tag`, email), `Tabs` (Settings / Billing); `SettingsTab` (`Section` cards of `Field`, `SelectField`, `ToggleRow` with `Switch`; draft via `useDraft` + `SaveBar`), `BillingTab` (plan card, `Stat`s, Auto-renew, card, transactions table / phone list, `DownloadInvoice`)
 ├── store/
 │   ├── CatalogsPage.jsx       Catalog list as Grid (`CatalogCard`) or Table (`CatalogTable`), toolbar (view switch, fulfilment filter, name search), shared ⋮ `CatalogMenu`, New catalog (who fulfils orders: a print lab → lab + markup, or self-fulfilled → everything / nothing / blank sheet / copy, with a markup on suggested prices for everything / nothing), Duplicate (name only), rename, delete
 │   ├── LabFields.jsx          `InfoTip` (ⓘ with a tooltip bubble), `RadioCard` (the choice card), `LabPicker` (the labs as radio cards), `MarkupField` (markup slider + worked example: on a lab's cost with `lab`, on the suggested prices without)
@@ -77,6 +80,8 @@ Settings modules (outside this folder, owned by their module):
 | Website | `src/website/data/config.js` (`useWebsite`) | `store-v3:website` |
 | Albums | `src/data/albums.js` (`useAlbums`) | `store-v3:albums` |
 | Contacts | `photographer-dashboard/contacts/contacts.js` (`useContacts`) | `store-v3:contacts` |
+| Account settings | `photographer-dashboard/account/account.js` (`useAccount`) | `store-v3:account` |
+| Auto-renew | `photographer-dashboard/account/account.js` (`useAutoRenew`) | `store-v3:account-renew` |
 | Store catalogs | `src/data/storeConfig.js` (`useCatalogs`, `useStoreConfig`) | `store-v3:store` |
 | Saved email templates | `photographer-dashboard/gallery/share.js` (`useEmailTemplates`) | `store-v3:email-templates` |
 
@@ -100,6 +105,7 @@ Settings modules (outside this folder, owned by their module):
 | `/dashboard/albums` | `AlbumsPage` |
 | `/dashboard/albums/:albumId` | `AlbumDesigner`; an unknown album redirects to the list. The sidebar is hidden from 640px, like inside a gallery. |
 | `/dashboard/contacts` | `ContactsPage` |
+| `/dashboard/account/:tab?` | `AccountPage`: Settings (no tab) or `billing`; any other tab redirects to `/dashboard/account`. Opened from the sidebar's profile row. |
 | `/dashboard/gallery/:step?` | Old URL: redirects to the sample gallery |
 
 Client routes in `App.jsx`: `/` redirects to `/dashboard` (the app's entry point), `/g/:galleryId` renders `GalleryPage` for that gallery, and `/site` renders `WebsitePage` (the photographer's website). The store's "Back to gallery" and the portfolio's "Gallery" link go to the active gallery's `/g/<id>`.
@@ -310,6 +316,12 @@ So `lib/pricing.js`, the store pages, the builder and the cart work unchanged:
 - **Merge (`useContacts`).** By lowercased email. Saved contacts win on every field and come first, newest first. Each merged contact has `linked` (attached galleries that still exist), `approved` (galleries whose approved list it's on) and `galleries` (both, attached first), which the row's gallery note shows. Remaining gallery contacts follow by name, minus `hidden` emails and galleries that no longer exist. Each merged contact has `saved` (true for stored ones). Actions: `add`, `update(contact, fields)` (a gallery contact becomes a saved one with `source: 'gallery'`), `remove(contact)` (also adds the email to `hidden` when the contact is on a gallery's approved list), `link(contact, ids)` (sets `linked`; a gallery contact becomes a saved one; returns the newly attached ids), `importRows(rows)` and `emailTaken(email, exceptId)`. `add` and `importRows` take emails back out of `hidden`.
 - **CSV.** `downloadTemplate()` builds the template from `COLUMNS` (with a UTF-8 BOM so Excel reads accents). `parseCsv(text, taken)` handles quotes, `""`, CRLF / LF and a BOM, picks `,`, `;` or tab from the header row, matches headers through `ALIASES`, and returns `{ error }` or `{ ready, skipped: [{ line, name, reason }] }`. Limits: `MAX_IMPORT_BYTES` (2 MB), `MAX_IMPORT_ROWS` (2,000).
 
+## Account: `account/account.js`
+
+- **Settings** `{ phone, publicProfile, address, city, zip, country, timeZone, language, search: { portfolio, collections, galleries }, optimizeOriginals }`. `load` trims text to `LIMITS` (phone 20, address 120, city 60, zip 12), keeps `country` only if it's in `COUNTRIES` (else `''`), and falls back to `DEFAULTS` for an unknown time zone or language. `SettingsTab` edits a `useDraft` copy and writes it on Save.
+- **Auto-renew** is its own `persisted` boolean (`store-v3:account-renew`, `true` unless stored `false`), so toggling it on Billing never touches a settings draft.
+- **Subscription (dummy).** `PLAN` = `{ name: 'Starter', cycle: 'Monthly', price: 15, storage: { used: 38.4, total: 100 }, card: { brand: 'Visa', last4: '4242', expires: '08/28' }, billingDay: 14, since: 14 }`. `nextRenewal(today)` is the next 14th; `transactions(today)` builds one `{ id, date, description, invoice, amount, status: 'paid' | 'refunded' }` per month back from it for `since` months, plus an add-on and a refund, newest first. The account email is derived from the portfolio profile name (`accountEmail`).
+
 ## Production shape
 
 | Prototype | Production |
@@ -329,8 +341,11 @@ So `lib/pricing.js`, the store pages, the builder and the cart work unchanged:
 | Albums in localStorage; sample client comments; Send to lab only sets a status | Album records per photographer referencing gallery photo ids; a client proof link with real comments and approval; lab integration that renders print-ready spreads and places the order |
 | Contacts in localStorage; gallery contacts derived in the browser from each gallery's settings | A contacts resource per photographer; approved lists reference contact ids; server-side import (CSV and .xlsx, platform presets) with a job and an error report |
 | Everyone can open `/dashboard` | Photographer auth; client pages hide every edit affordance |
+| Account settings and auto-renew in localStorage; dummy plan and transactions built in the browser | An account resource (contact, business, formats, SEO, upload prefs) and a billing provider (subscription, renewals, card, invoices as PDFs) |
 
 ## Known gaps
+
+- **Account settings aren't wired up.** Public profile page, the search-engine switches, time zone, language and Optimize originals are saved but nothing reads them yet; billing is dummy data (no plan change, card update or real invoices).
 
 - **Lab price sheets are generated.** Each lab's costs are its `rate` of the delivered retail price; there's no real WHCC or N-Photos price list, no order routing to the lab, no shipping cost and no lab account connection. A catalog's fulfilment can't be changed after it's created.
 - **Image panel Videos and Draft are placeholders.** There's no video library or gallery status yet.

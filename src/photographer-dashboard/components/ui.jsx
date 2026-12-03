@@ -285,21 +285,24 @@ export function PriceInput({ value, onChange, original, label, prefix = '$', pla
  * A select styled like the dashboard's fields: native on tablet and desktop, a bottom sheet of
  * options on phones (never the OS picker). options: [{ value, label, disabled }].
  */
-export function Select({ value, onChange, options, label, pill = false, className }) {
+export function Select({ value, onChange, options, label, pill = false, size = 'md', placeholder, className }) {
   const phone = usePhone()
   const [open, setOpen] = useState(false)
-  // `pill`: the rounded, filled look of the store editors' side panel.
-  const field = cn(
-    'h-9 w-full min-w-0 truncate border pr-8 text-13-r text-type-0 outline-none transition hover:border-type-3 focus-visible:border-type-0',
-    pill ? 'rounded-full border-border bg-surface-2 pl-3.5' : 'rounded-lg border-input bg-surface-0 pl-3'
-  )
   const current = options.find((o) => o.value === value)
+  // `pill`: the rounded, filled look of the store editors' side panel. `size="lg"`: 44px, matching
+  // `Field` in forms (white fill, 14px text). `placeholder`: shown while `value` matches no option.
+  const field = cn(
+    'w-full min-w-0 truncate border pr-8 outline-none transition hover:border-type-3 focus-visible:border-type-0',
+    size === 'lg' ? 'h-11 text-14-r' : 'h-9 text-13-r',
+    pill ? 'rounded-full border-border bg-surface-2 pl-3.5' : cn('rounded-lg border-input', size === 'lg' ? 'bg-surface-1 pl-3.5' : 'bg-surface-0 pl-3'),
+    current || !placeholder ? 'text-type-0' : 'text-type-3'
+  )
   return (
     <span className={cn('relative inline-flex', className)}>
       {phone ? (
         <>
           <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open} aria-label={label} className={cn(field, 'text-left')}>
-            {current?.label}
+            {current?.label ?? placeholder}
           </button>
           <BottomSheet open={open} onClose={() => setOpen(false)} title={label}>
             <ul role="listbox" aria-label={label}>
@@ -319,11 +322,12 @@ export function Select({ value, onChange, options, label, pill = false, classNam
           </BottomSheet>
         </>
       ) : (
-        <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label} className={cn(field, 'appearance-none')}>
+        <select value={current ? value : ''} onChange={(e) => onChange(e.target.value)} aria-label={label} className={cn(field, 'appearance-none')}>
+          {!current && placeholder && <option value="" disabled>{placeholder}</option>}
           {options.map((o) => <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>)}
         </select>
       )}
-      <CaretDown size={12} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-type-2" />
+      <CaretDown size={size === 'lg' ? 14 : 12} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-type-2" />
     </span>
   )
 }

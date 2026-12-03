@@ -14,7 +14,7 @@ Breakpoints: **phone** under 640px, **rail** 640–1023px, **full sidebar** from
 | Hover the rail (640–1023px) | Each icon has a tooltip with its name. The rail shows no recent galleries. |
 | Phone: tap ☰ in the top bar | The sidebar slides in from the left as a drawer over a dimmed page. Tapping the page, ✕ or any link closes it. |
 | A recent gallery | Opens it (its Photos step). The open one is highlighted. "All N galleries" appears after five. |
-| Profile at the bottom | Opens the portfolio in a new tab. |
+| Profile at the bottom | Opens Account (`/dashboard/account`); the row stays highlighted while you're there. The ↗ icon beside it (full sidebar only) opens the portfolio in a new tab. On the rail, the initials disc opens Account. |
 | Any edit, anywhere | Saved immediately. It shows in the preview and in any open client tab without a reload. Only dialogs (new gallery, settings, new catalog, rename) have a Save or Create button. |
 
 ## Galleries
@@ -436,6 +436,22 @@ The photographer's one-page website (`/site`), edited like a gallery's Design st
   - Switching back to Discount drops the set price and uses the slider's discount again.
   - In the package list, a set-price package's Discount column (and its Grid card) reads "Set price".
 - **Reset package** restores the catalog values.
+
+## Account
+
+| Action | Result |
+|---|---|
+| Click **Settings** / **Billing** | Switches tab; the underline slides. The URL follows (`/dashboard/account`, `/dashboard/account/billing`), so Back returns to the other tab. |
+| Edit any setting (type, pick, toggle) | Kept as a draft. The save bar appears ("Unsaved changes", Dismiss, Save; on phones the bottom bar with Save over Dismiss). Closing the tab while unsaved asks first. |
+| **Save** | Saves to `store-v3:account`; toast "Account settings saved"; the bar hides. |
+| **Dismiss** | Drops the draft back to the saved values. |
+| Account email | Read-only (greyed); the hint says to contact support. |
+| Mobile number | Characters other than digits, spaces and `+ - ( )` are ignored; stops at 20. |
+| Country, Time zone, Language | Native select on tablet and desktop; a bottom sheet of options on phones. |
+| Turn **Auto-renew** off | Confirm: "Turn off auto-renew? Your Starter plan ends on <date> and your galleries go offline after that." OK: saved straight away, toast "Auto-renew off. Your plan ends on <date>"; the status tag reads "Ends <date>", Next charge shows "—", and the first figure reads Plan ends. Cancel: stays on. |
+| Turn **Auto-renew** on | Saved straight away; toast "Auto-renew on. Next charge <date>". |
+| Download (↓) on a transaction | Saves `<invoice>.txt` (invoice, date, item, amount, status, card); toast "Invoice <invoice> downloaded". |
+| **Show all 16** / **Show fewer** | Expands the list from 6 to every charge, or back. |
 
 ## Keyboard summary
 
