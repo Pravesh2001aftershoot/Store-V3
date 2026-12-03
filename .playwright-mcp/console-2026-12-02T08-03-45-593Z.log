@@ -52,3 +52,13 @@ Visit https://react.dev/link/error-boundaries to learn more about error boundari
 %s
  An error occurred in the <ContactsPage> component. Consider adding an error boundary to your tree to customize error handling behavior.
 Visit https://react.dev/link/error-boundaries to learn more about error boundaries. @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=1b7e04ea:5448
+[ 4859761ms] [LOG] [vite] server connection lost. Polling for restart... @ http://localhost:5173/@vite/client:1078
+[ 4862328ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=1b7e04ea:15802
+[ 5042373ms] [LOG] [vite] server connection lost. Polling for restart... @ http://localhost:5173/@vite/client:1078
+[ 5045014ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=1b7e04ea:15802
+[ 5885071ms] [LOG] [vite] server connection lost. Polling for restart... @ http://localhost:5173/@vite/client:1078
+[ 5886572ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=1b7e04ea:15802
+[ 6455918ms] [LOG] [vite] server connection lost. Polling for restart... @ http://localhost:5173/@vite/client:1078
+[ 6457186ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=1b7e04ea:15802
+[14927917ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=1b7e04ea:15802
+[14953237ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=1b7e04ea:15802

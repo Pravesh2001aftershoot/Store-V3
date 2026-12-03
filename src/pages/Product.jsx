@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Check, Info, ImagesSquare, Package as PackageIcon, ArrowRight, Truck, ArrowsOut, Image as ImageIcon, FrameCorners, DownloadSimple, Handbag } from '@phosphor-icons/react'
 import { categories, packages, productById, products } from '../data/catalog'
 import { getPhoto } from '../data/gallery'
-import { defaultVariant, sizeOf, unitPrice, packageSavePct } from '../lib/pricing'
+import { choicePrices, defaultVariant, sizeOf, unitPrice, packageSavePct } from '../lib/pricing'
 import { Accordion, AnimatedNumber, Badge, Button } from '../components/ui'
 import ProductMockup from '../components/ProductMockup'
 import ProductCard from '../components/ProductCard'
@@ -199,7 +199,7 @@ export function ProductView({ product, preview = false, focus }) {
 
           <div id="preview-options" className={cn('mt-8 space-y-7 border-t border-border pt-7', !choices.length && 'hidden')}>
             {choices.map((o) => (
-              <OptionGroup key={o.id} option={o} value={variant[o.id]} onChange={(v) => setOpt(o.id, v)} />
+              <OptionGroup key={o.id} option={o} value={variant[o.id]} onChange={(v) => setOpt(o.id, v)} prices={choicePrices(product, variant, o.id)} />
             ))}
           </div>
 

@@ -1,11 +1,11 @@
 import { motion, AnimatePresence } from 'framer-motion'
 import { useToasts } from '../lib/actions'
 
-/** `raised` lifts the toasts above the selection bar while it's showing. */
+/** `raised`: `true` lifts the toasts above the phone dock (96px); `'tray'` lifts them above the selection tray (224px). */
 export default function Toaster({ raised = false }) {
   const toasts = useToasts()
   return (
-    <div aria-live="polite" className={`pointer-events-none fixed inset-x-0 z-[60] flex flex-col items-center gap-2 px-4 transition-[bottom] duration-300 ${raised ? 'bottom-24' : 'bottom-6'}`}>
+    <div aria-live="polite" className={`pointer-events-none fixed inset-x-0 z-[60] flex flex-col items-center gap-2 px-4 transition-[bottom] duration-300 ${raised === 'tray' ? 'bottom-56' : raised ? 'bottom-24' : 'bottom-6'}`}>
       <AnimatePresence>
         {toasts.map((t) => (
           <motion.div

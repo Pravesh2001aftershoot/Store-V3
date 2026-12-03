@@ -20,13 +20,67 @@ export const variantLabel = (product, variant, { skipSize = false } = {}) =>
     .filter(Boolean)
     .join(' · ')
 
-/** Price of a single item of this variant (books include extra photos beyond the minimum). */
-export const unitPrice = (product, variant, photoCount = 0) => {
+// ---- Variant pricing ------------------------------------------------------
+//
+// A product is priced one of two ways (`product.pricing`):
+//   'options' (default) — the size's price plus each chosen add-on's `delta`.
+//   'variants'          — every combination of choices (one per option, e.g. Matte + 10 × 10 + Walnut)
+//                         can have its own price in `product.variantPrices[variantKey]`. A combination
+//                         without one costs what 'options' would charge.
+
+/** The key of one combination: `optionId:valueId` for every option, sorted by option id, joined by `|`. */
+export const variantKey = (product, variant) =>
+  product.options.map((o) => o.id).sort().map((id) => `${id}:${getValue(product, id, variant[id])?.id}`).join('|')
+
+/** How many combinations a product's offered choices make. */
+export const variantCount = (product) => product.options.reduce((n, o) => n * Math.max(1, o.values.length), 1)
+
+/** True when the product charges per combination rather than per option. */
+export const variantPriced = (product) => product.pricing === 'variants'
+
+/** Every combination of the offered choices, sizes first: [{ key, variant }]. Use `variantCount` to check the size first. */
+export const allVariants = (product) =>
+  product.options.reduce((list, o) => list.flatMap((v) => o.values.map((x) => ({ ...v, [o.id]: x.id }))), [{}])
+    .map((variant) => ({ key: variantKey(product, variant), variant }))
+
+/** What a combination costs by option: the size's price plus each add-on. */
+export const optionsPrice = (product, variant) => {
   let price = sizeOf(product, variant).price
   for (const o of product.options) {
     if (o.id === 'size') continue
     price += getValue(product, o.id, variant[o.id])?.delta || 0
   }
+  return price
+}
+
+/** What a combination costs before book extras: its own price when variant-priced and set, else by option. */
+export const variantPrice = (product, variant) => {
+  if (variantPriced(product)) {
+    const own = product.variantPrices?.[variantKey(product, variant)]
+    if (typeof own === 'number') return own
+  }
+  return optionsPrice(product, variant)
+}
+
+/**
+ * For a variant-priced product, what each choice of `optId` would show next to it given the client's
+ * other choices: a size its full price, any other choice the difference from the current one. Null
+ * when priced by option (the choices show their own price and add-on).
+ */
+export const choicePrices = (product, variant, optId) => {
+  if (!variantPriced(product)) return null
+  const opt = getOption(product, optId)
+  if (!opt) return null
+  const now = variantPrice(product, variant)
+  return Object.fromEntries(opt.values.map((v) => {
+    const p = variantPrice(product, { ...variant, [optId]: v.id })
+    return [v.id, optId === 'size' ? p : p - now]
+  }))
+}
+
+/** Price of a single item of this variant (books include extra photos beyond the minimum). */
+export const unitPrice = (product, variant, photoCount = 0) => {
+  let price = variantPrice(product, variant)
   if (product.mode === 'book') price += bookExtras(product, photoCount)
   return price
 }
@@ -34,7 +88,10 @@ export const unitPrice = (product, variant, photoCount = 0) => {
 export const bookExtras = (product, photoCount) =>
   product.mode === 'book' ? Math.max(0, photoCount - product.book.min) * product.book.perExtra : 0
 
-export const fromPrice = (product) => Math.min(...getOption(product, 'size').values.map((v) => v.price))
+export const fromPrice = (product) => {
+  if (variantPriced(product)) return Math.min(...allVariants(product).map(({ variant }) => variantPrice(product, variant)))
+  return Math.min(...getOption(product, 'size').values.map((v) => v.price))
+}
 
 /** How many items a set of photos produces. */
 export const lineQty = (product, photoCount) => {

@@ -4,27 +4,9 @@ import { DownloadSimple, EyeSlash, Heart, ShareNetwork, StackPlus, X } from '@ph
 import { cn } from '../../lib/utils'
 import { MAX_SETS } from '../lib/actions'
 import { useBreakpoint } from '../lib/hooks'
-import { BottomSheet, IconButton } from '../../components/ui'
+import { BottomSheet, Button, IconButton, Menu } from '../../components/ui'
 
 const ease = [0.22, 1, 0.36, 1]
-
-function Action({ icon: Icon, label, onClick, disabled, active, hint }) {
-  return (
-    <button
-      onClick={onClick}
-      disabled={disabled}
-      title={hint ?? label}
-      aria-label={label}
-      className={cn(
-        'flex h-10 shrink-0 items-center gap-2 rounded-full px-2.5 text-13-m text-white/85 transition hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-35 md:px-3',
-        active && 'text-white'
-      )}
-    >
-      <Icon size={18} weight={active ? 'fill' : 'regular'} className={active ? 'text-destructive' : undefined} />
-      <span className="hidden md:inline">{label}</span>
-    </button>
-  )
-}
 
 /** The new set's name field + buttons. Enter creates it; an empty name falls back to the default. */
 function NameForm({ defaultName, count, onCreate, onCancel, sheet }) {
@@ -57,23 +39,14 @@ function NameForm({ defaultName, count, onCreate, onCancel, sheet }) {
       />
       <div className={cn('flex gap-2', sheet ? 'mt-4 flex-col' : 'mt-3 justify-end')}>
         {/* The sheet closes from its X, the backdrop or a drag down, so it only needs the primary action. */}
-        {!sheet && (
-          <button type="button" onClick={onCancel} className="h-9 rounded-full px-4 text-13-m text-type-1 transition hover:bg-surface-2 hover:text-type-0">
-            Cancel
-          </button>
-        )}
-        <button
-          type="submit"
-          className={cn('rounded-full bg-primary text-primary-foreground transition hover:bg-[#2c2c2c]', sheet ? 'h-12 text-16-m' : 'h-9 px-4 text-13-m')}
-        >
-          Create set
-        </button>
+        {!sheet && <Button type="button" variant="ghost" size="sm" onClick={onCancel}>Cancel</Button>}
+        <Button type="submit" size={sheet ? 'lg' : 'sm'} className={sheet ? 'w-full' : undefined}>Create set</Button>
       </div>
     </form>
   )
 }
 
-/** Desktop / tablet: the name form floats just above the bar. */
+/** Desktop / tablet: the name form floats just above the tray, at its right edge (under "Add to"). */
 function NamePanel(props) {
   return (
     <motion.div
@@ -81,7 +54,7 @@ function NamePanel(props) {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 8, scale: 0.98 }}
       transition={{ duration: 0.2, ease }}
-      className="pointer-events-auto mb-2 w-full max-w-[360px] rounded-2xl border border-border bg-surface-1 p-4 shadow-[0_20px_50px_-20px_rgba(0,0,0,.35)]"
+      className="pointer-events-auto mb-2 w-full max-w-[360px] self-end rounded-2xl border border-border bg-surface-1 p-4 shadow-[0_20px_50px_-20px_rgba(0,0,0,.35)]"
     >
       <NameForm {...props} />
     </motion.div>
@@ -89,11 +62,83 @@ function NamePanel(props) {
 }
 
 /**
- * Floating bar shown while multi-selecting photos: the count, select all / none, and the bulk actions.
- * Esc closes the naming panel if it's open, otherwise leaves selection; ⌘/Ctrl+A selects everything in view.
+ * The tray's film strip: every selected photo as a thumbnail, in gallery order, each with a ✕ to drop it.
+ * Scrolls sideways; a newly picked photo scrolls into view.
  */
-export default function SelectionBar({ open, count, total, allFavorite, setCount, onSelectAll, onSelectNone, onShare, onFavorite, onHide, onDownload, onCreateSet, onSetLimit, onExit }) {
+function Strip({ photos, onDeselect }) {
+  const rail = useRef(null)
+  const prev = useRef(new Set(photos.map((p) => p.id)))
+
+  useEffect(() => {
+    const added = photos.find((p) => !prev.current.has(p.id))
+    prev.current = new Set(photos.map((p) => p.id))
+    const el = added && rail.current?.querySelector(`[data-id="${CSS.escape(String(added.id))}"]`)
+    if (!el) return
+    const r = rail.current
+    const left = el.offsetLeft - r.offsetLeft
+    if (left < r.scrollLeft || left + el.offsetWidth > r.scrollLeft + r.clientWidth) {
+      r.scrollTo({ left: left - (r.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' })
+    }
+  }, [photos])
+
+  if (!photos.length) {
+    return (
+      <div className="grid h-24 place-items-center rounded-lg border border-dashed border-input px-4 text-center text-13-r text-type-2 sm:h-20">
+        Tap photos to add them here
+      </div>
+    )
+  }
+
+  return (
+    <div ref={rail} aria-label="Selected photos" role="list" className="no-scrollbar -mx-1 overflow-x-auto px-1 py-1">
+      <div className="flex w-max gap-2">
+        <AnimatePresence initial={false}>
+          {photos.map((p) => (
+            <motion.div
+              key={p.id}
+              data-id={p.id}
+              role="listitem"
+              layout
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              transition={{ duration: 0.2, ease }}
+              className="group relative shrink-0 overflow-hidden bg-surface-2"
+            >
+              <img
+                src={p.thumb || p.src}
+                alt={p.name ?? ''}
+                loading="lazy"
+                draggable={false}
+                className="block h-24 w-auto max-w-none select-none object-cover sm:h-20"
+              />
+              <IconButton
+                variant="photo"
+                size="sm"
+                onClick={() => onDeselect(p.id)}
+                aria-label={`Remove ${p.name ?? 'photo'} from the selection`}
+                title="Remove from selection"
+                className="absolute right-1 top-1 opacity-0 transition group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+              >
+                <X size={14} />
+              </IconButton>
+            </motion.div>
+          ))}
+        </AnimatePresence>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Bottom tray shown while multi-selecting photos: the count, Select all / Clear selection, the bulk actions
+ * (Hide, Download, Share, and Add to → Favourites / New set) and a film strip of every selected photo.
+ * Esc closes the naming panel or the Add to menu if open, otherwise leaves selection; ⌘/Ctrl+A selects everything in view.
+ */
+export default function SelectionBar({ open, photos = [], total, allFavorite, setCount, onSelectAll, onSelectNone, onDeselect, onShare, onFavorite, onHide, onDownload, onCreateSet, onSetLimit, onExit }) {
   const [naming, setNaming] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const count = photos.length
   const none = count === 0
   const atLimit = setCount >= MAX_SETS
   const isPhone = useBreakpoint() === 'mobile'
@@ -111,6 +156,7 @@ export default function SelectionBar({ open, count, total, allFavorite, setCount
     if (!open) return
     const onKey = (e) => {
       if (e.key === 'Escape') {
+        if (menuOpen) return // the menu closes itself
         e.preventDefault()
         naming ? setNaming(false) : onExit()
       } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a' && !naming && !/INPUT|TEXTAREA/.test(e.target.tagName)) {
@@ -120,9 +166,57 @@ export default function SelectionBar({ open, count, total, allFavorite, setCount
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [open, naming, onExit, onSelectAll])
+  }, [open, naming, menuOpen, onExit, onSelectAll])
 
   const newSet = () => (atLimit ? onSetLimit() : setNaming(true))
+  const unfav = allFavorite && !none
+
+  const addTo = [
+    onFavorite && {
+      id: 'favourites',
+      icon: Heart,
+      label: unfav ? 'Remove from favourites' : 'Favourites',
+      active: unfav,
+      onSelect: onFavorite,
+    },
+    {
+      id: 'set',
+      icon: StackPlus,
+      label: 'New set',
+      hint: atLimit ? `You already have ${MAX_SETS} sets` : `${setCount} of ${MAX_SETS} sets`,
+      title: atLimit ? `You already have ${MAX_SETS} sets — delete one to make another` : 'Create a new set from the selection',
+      onSelect: newSet,
+    },
+  ].filter(Boolean)
+
+  const fileIcons = (
+    <>
+      {onHide && (
+        <>
+          <IconButton variant="ghost" size="lg" onClick={onHide} disabled={none} aria-label="Hide" title="Hide the selected photos">
+            <EyeSlash size={20} />
+          </IconButton>
+          <span aria-hidden className="mx-1 h-6 w-px shrink-0 bg-border" />
+        </>
+      )}
+      {onDownload && (
+        <IconButton variant="ghost" size="lg" onClick={onDownload} disabled={none} aria-label="Download" title="Download">
+          <DownloadSimple size={20} />
+        </IconButton>
+      )}
+      {onShare && (
+        <IconButton variant="ghost" size="lg" onClick={onShare} disabled={none} aria-label="Share" title="Share">
+          <ShareNetwork size={20} />
+        </IconButton>
+      )}
+    </>
+  )
+
+  const close = (
+    <IconButton variant="ghost" size="lg" onClick={onExit} aria-label="Cancel selection" title="Cancel (Esc)">
+      <X size={20} />
+    </IconButton>
+  )
 
   return (
     <>
@@ -131,6 +225,33 @@ export default function SelectionBar({ open, count, total, allFavorite, setCount
         <NameForm {...nameProps} sheet />
       </BottomSheet>
     )}
+    {/* Phones: the actions take over the top bar (over the nav's 64px name row); the tray below only holds the photos. */}
+    <AnimatePresence>
+      {open && isPhone && (
+        <motion.div
+          role="toolbar"
+          aria-label="Selection actions"
+          initial={{ opacity: 0, y: -12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -12 }}
+          transition={{ duration: 0.3, ease }}
+          className="fixed inset-x-0 top-0 z-50 flex h-[calc(64px+env(safe-area-inset-top))] items-center gap-2 border-b border-border bg-surface-0 px-4 pt-[env(safe-area-inset-top)]"
+        >
+          <div className="-ml-2 flex min-w-0 flex-1 items-center gap-1">
+            {close}
+            <Button variant="outline" size="md" onClick={newSet} disabled={none} title={addTo.at(-1).title}>New set</Button>
+          </div>
+          <div className="-mr-2 flex shrink-0 items-center">
+            {onFavorite && (
+              <IconButton variant="ghost" size="lg" onClick={onFavorite} disabled={none} aria-label={unfav ? 'Remove from favourites' : 'Add to favourites'} aria-pressed={unfav} title={unfav ? 'Remove from favourites' : 'Add to favourites'}>
+                <Heart size={20} weight={unfav ? 'fill' : 'regular'} className={unfav ? 'text-destructive' : undefined} />
+              </IconButton>
+            )}
+            {fileIcons}
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
     <AnimatePresence>
       {open && (
         <motion.div
@@ -138,49 +259,50 @@ export default function SelectionBar({ open, count, total, allFavorite, setCount
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 24 }}
           transition={{ duration: 0.3, ease }}
-          className="pointer-events-none fixed inset-x-0 bottom-[calc(16px+env(safe-area-inset-bottom))] z-50 flex flex-col items-center px-4"
+          className="pointer-events-none fixed inset-x-0 bottom-[calc(12px+env(safe-area-inset-bottom))] z-50 flex justify-center px-3 sm:bottom-[calc(16px+env(safe-area-inset-bottom))] sm:px-4"
         >
-          {/* Phones get the name form as a bottom sheet instead (below). */}
-          <AnimatePresence>{naming && !isPhone && <NamePanel {...nameProps} />}</AnimatePresence>
+          <div className="flex w-full max-w-[1040px] flex-col">
+            {/* Phones get the name form as a bottom sheet instead. */}
+            <AnimatePresence>{naming && !isPhone && <NamePanel {...nameProps} />}</AnimatePresence>
 
-          <div
-            role="toolbar"
-            aria-label="Selected photos"
-            className="pointer-events-auto flex max-w-full items-center gap-0.5 rounded-full bg-type-0 p-1 text-white shadow-[0_20px_50px_-15px_rgba(0,0,0,.5)] md:gap-1"
-          >
-            <IconButton onClick={onExit} aria-label="Cancel selection" title="Cancel (Esc)" variant="dark" size="lg">
-              <X size={18} />
-            </IconButton>
-            <div className="flex min-w-0 flex-col pl-1 pr-2 leading-tight md:flex-row md:items-baseline md:gap-3 md:pr-3">
-              <span aria-live="polite" className="whitespace-nowrap text-14-m tabular-nums">
-                {count} selected
-              </span>
-              <button
-                onClick={count === total ? onSelectNone : onSelectAll}
-                className="whitespace-nowrap text-left text-12-r text-white/60 underline-offset-2 transition hover:text-white hover:underline"
-              >
-                {count === total ? 'Select none' : `Select all ${total}`}
-              </button>
-            </div>
-            <span className="mx-0.5 h-6 w-px shrink-0 bg-white/15" />
-            {onShare && <Action icon={ShareNetwork} label="Share" onClick={onShare} disabled={none} />}
-            {onFavorite && <Action
-              icon={Heart}
-              label={allFavorite && !none ? 'Unfavourite' : 'Favourite'}
-              hint={allFavorite && !none ? 'Remove from favourites' : 'Add to favourites'}
-              onClick={onFavorite}
-              disabled={none}
-              active={allFavorite && !none}
-            />}
-            {onHide && <Action icon={EyeSlash} label="Hide" hint="Hide the selected photos" onClick={onHide} disabled={none} />}
-            {onDownload && <Action icon={DownloadSimple} label="Download" onClick={onDownload} disabled={none} />}
-            <Action
-              icon={StackPlus}
-              label={`New set ${setCount}/${MAX_SETS}`}
-              hint={atLimit ? `You already have ${MAX_SETS} sets — delete one to make another` : 'Create a new set from the selection'}
-              onClick={newSet}
-              disabled={none}
-            />
+            <section
+              role={isPhone ? 'region' : 'toolbar'}
+              aria-label="Selected photos"
+              className="pointer-events-auto rounded-2xl border border-border bg-surface-1 p-3 text-type-0 shadow-[0_20px_50px_-15px_rgba(0,0,0,.3)] sm:px-5 sm:pb-4 sm:pt-3"
+            >
+              <div className="flex items-center gap-2">
+                <div className={cn('flex min-w-0 flex-1 items-center gap-1 sm:gap-2', isPhone && 'justify-between')}>
+                  <span aria-live="polite" className="whitespace-nowrap pl-1 text-16-m tabular-nums sm:pl-0">
+                    {count} selected
+                  </span>
+                  {isPhone ? (
+                    // One link on phones: Clear selection, or Select all once nothing is picked.
+                    none
+                      ? <Button variant="link" size="sm" onClick={onSelectAll}>Select all {total}</Button>
+                      : <Button variant="link" size="sm" onClick={onSelectNone}>Clear selection</Button>
+                  ) : (
+                    <>
+                      {count < total && <Button variant="link" size="sm" onClick={onSelectAll}>Select all {total}</Button>}
+                      {!none && <Button variant="link" size="sm" onClick={onSelectNone}>Clear selection</Button>}
+                    </>
+                  )}
+                </div>
+                {!isPhone && (
+                  <>
+                    <div className="flex shrink-0 items-center">
+                      {fileIcons}
+                      <Menu label="Add to" title="Add to" items={addTo} side="top" align="end" disabled={none} onOpenChange={setMenuOpen} className="ml-1 shrink-0" />
+                    </div>
+                    <span aria-hidden className="mx-1 h-6 w-px shrink-0 bg-border" />
+                    {close}
+                  </>
+                )}
+              </div>
+
+              <div className="mt-2">
+                <Strip photos={photos} onDeselect={onDeselect} />
+              </div>
+            </section>
           </div>
         </motion.div>
       )}

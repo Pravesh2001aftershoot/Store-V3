@@ -618,12 +618,13 @@ function ClientGallery({ data }) {
       />
       <SelectionBar
         open={selecting}
-        count={selectedPhotos.length}
+        photos={selectedPhotos}
         total={visible.length}
         allFavorite={allFavorite}
         setCount={sets.length}
         onSelectAll={selectAll}
         onSelectNone={() => setSelected(new Set())}
+        onDeselect={(id) => setSelected((s) => { const n = new Set(s); n.delete(id); return n })}
         onShare={perms.share ? bulk.share : undefined}
         onFavorite={perms.favorites.on ? bulk.favorite : undefined}
         onHide={perms.hide.bulk && view !== 'hidden' ? bulk.hide : undefined}
@@ -632,7 +633,7 @@ function ClientGallery({ data }) {
         onSetLimit={() => notify(`You can keep up to ${MAX_SETS} sets — delete one to make another`)}
         onExit={exitSelect}
       />
-      <Toaster raised={selecting || isPhone} />
+      <Toaster raised={selecting ? 'tray' : isPhone} />
       {perms.screenshot && <ScreenshotGuard />}
     </div>
     </DownloadContext.Provider>

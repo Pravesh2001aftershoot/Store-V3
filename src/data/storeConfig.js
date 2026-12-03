@@ -5,6 +5,7 @@ import { categories, fileValue, galleryValue, packageById, packages, productById
 import { isChoiceLook, isOptionLook, optionLook } from '../lib/looks'
 import { DEFAULT_CATALOG, getActiveGalleryId, getGallery, subscribeActiveGallery, subscribeGalleries } from './galleries'
 import { MARKUP, RETAIL_MARKUP, labById, labCost, marked, retailMarked } from './labs'
+import { allVariants, fromPrice, variantCount } from '../lib/pricing'
 
 // Store settings: the photographer's catalogs, made in the dashboard's Store section.
 //
@@ -33,6 +34,12 @@ import { MARKUP, RETAIL_MARKUP, labById, labCost, marked, retailMarked } from '.
 //                                   hex?, note?, look? }] }]: options the photographer added, after the delivered ones (ids `xo1`…).
 //                                   `look` says what the option changes in the mockup (lib/looks.js); added choices
 //                                   on a delivered option carry `look` too when that option has one.
+//                          pricing? — 'options' (default: size price + add-ons) | 'variants': each combination of
+//                                   choices can have its own price (lib/pricing.js). Printed products with at least
+//                                   one option and up to LIMITS.variants combinations; otherwise priced by option.
+//                          variantPrices? — { [variantKey]: number }: the combinations the photographer priced
+//                                   (`variantKey` in lib/pricing.js, e.g. "frame:walnut|paper:matte|size:10x10").
+//                                   Kept while pricing by option, so switching back restores them.
 //                          files? — Digital Download only: [{ id, edge: px | null (original), watermark, price,
 //                                   gallery: { on, price, discount } }], replacing its file versions. The Whole
 //                                   Gallery Download sells the versions whose `gallery.on` is set } }
@@ -44,7 +51,8 @@ import { MARKUP, RETAIL_MARKUP, labById, labCost, marked, retailMarked } from '.
 //       custom       — packages made in the dashboard: [{ id, name, tagline, discount, hero, slots, custom: true }]
 //       customProducts — products made in the dashboard (see `blankProduct`): [{ id, custom: true, hidden,
 //                        name, category, tagline, description, details: [string], care, shipping, badge, style, mode, setSize,
-//                        book: { min, max, perExtra }, allowOrientation, images: [{ src, w, h }], options }]
+//                        book: { min, max, perExtra }, allowOrientation, images: [{ src, w, h }], options,
+//                        pricing, variantPrices (as on catalog products) }]
 //       quickBuy     — the gallery's Buy panel: [{ category, products: [productId] }], up to LIMITS.quickBuy
 //                      categories in panel order (null = QUICK_BUY_DEFAULT). Only single-photo products
 //                      (`quickBuyEligible`) are listed; products show in the catalog's product order.
@@ -79,6 +87,8 @@ export const LIMITS = {
   // Custom products, and sizes / choices / options added to catalog products
   description: 400, detail: 60, details: 6, care: 300, shipping: 300, images: 6, sizes: 10, options: 4, choices: 8, optionLabel: 20, choiceLabel: 24, note: 40,
   inches: 60, setSize: 10, bookPhotos: 200,
+  // Variant pricing: the most combinations a product can price one by one
+  variants: 200,
   // Digital Download file versions
   files: 8,
   // Quick buy: categories in the gallery's Buy panel
@@ -347,7 +357,26 @@ const readCustomProduct = (p) => {
     allowOrientation: p.allowOrientation !== false,
     images: Array.isArray(p.images) ? p.images.filter((i) => typeof i?.src === 'string').slice(0, LIMITS.images) : [],
     options: [{ id: 'size', label: 'Size', type: 'size', values: sizes.length ? sizes : base.options[0].values }, ...extras],
+    pricing: p.pricing === 'variants' ? 'variants' : 'options',
+    variantPrices: obj(p.variantPrices),
   }
+}
+
+/** True when a product can be priced per combination: printed, with an option, and few enough combinations. */
+export const canPriceVariants = (product) => !product.digital && product.options.length > 1 && variantCount(product) <= LIMITS.variants
+
+/**
+ * Sets a resolved product's `pricing` and `variantPrices` from `src` (its edits, or an own product's
+ * definition): variant prices only when the product can take them, and only for combinations it offers.
+ */
+const applyPricing = (next, src) => {
+  delete next.pricing
+  delete next.variantPrices
+  if (src?.pricing !== 'variants' || !canPriceVariants(next)) return
+  const keys = new Set(allVariants(next).map((v) => v.key))
+  next.pricing = 'variants'
+  next.variantPrices = Object.fromEntries(Object.entries(obj(src.variantPrices))
+    .filter(([k, v]) => keys.has(k) && typeof v === 'number' && Number.isFinite(v) && v >= 0))
 }
 
 /** Sanitises a stored fulfilment: a known lab (or none), and only a lab can fulfil. Missing = self-fulfilled. */
@@ -468,6 +497,7 @@ const resolveProduct = (orig, edit = {}) => {
     const files = readFiles(edit.files)
     if (files.length) next.options = next.options.map((o) => (o.id === 'size' ? { ...o, values: files.map(fileValue) } : o))
   }
+  applyPricing(next, edit)
   return next
 }
 
@@ -509,6 +539,7 @@ const resolveCustom = (def) => {
   next.options = next.options
     .map((o) => (o.id === 'size' ? o : { ...o, label: o.label.trim() || 'Option', values: o.values.filter((v) => v.label.trim()).map((v) => ({ ...v, label: v.label.trim() })) }))
     .filter((o) => o.values.length)
+  applyPricing(next, def)
   return next
 }
 
@@ -781,7 +812,7 @@ export function useCatalogs() {
   const summary = useCallback((c) => {
     const visible = productDefs(c).map((p) => resolveDef(c, p)).filter((p) => !p.hidden)
     const pkgs = packageDefs(c).filter((p) => !c.packages[p.id]?.hidden && p.slots.length)
-    const prices = visible.map((p) => Math.min(...p.options.find((o) => o.id === 'size').values.map((v) => v.price)))
+    const prices = visible.map(fromPrice)
     return {
       products: visible.length,
       packages: pkgs.length,
@@ -852,6 +883,18 @@ function useCatalogApi(cfg, setCfg, live) {
     if (value == null) delete prices[optId][valId]
     else prices[optId][valId] = value
     return { products: { ...c.products, [id]: { ...e, prices } } }
+  }), [setCfg])
+  /** One combination's own price (`key` from `variantKey`); null goes back to its price by option. */
+  const setVariantPrice = useCallback((id, key, value) => setCfg((c) => {
+    const write = (e) => {
+      const variantPrices = { ...e.variantPrices }
+      if (value == null) delete variantPrices[key]
+      else variantPrices[key] = value
+      return { ...e, variantPrices }
+    }
+    return c.customProducts.some((p) => p.id === id)
+      ? { customProducts: c.customProducts.map((p) => (p.id === id ? write(p) : p)) }
+      : { products: { ...c.products, [id]: write(c.products[id] ?? {}) } }
   }), [setCfg])
   const toggleValue = useCallback((id, optId, valId) => setCfg((c) => {
     const e = c.products[id] ?? {}
@@ -979,7 +1022,7 @@ function useCatalogApi(cfg, setCfg, live) {
 
   return {
     cfg: c, catalog: cfg, categories: catList, allProducts, allPackages, productDef,
-    editProduct, setPrice, toggleValue, resetProduct, setOrder,
+    editProduct, setPrice, setVariantPrice, toggleValue, resetProduct, setOrder,
     createProduct, editOwnProduct, deleteProduct, isOwnProduct,
     editPackage, resetPackage, setPackageOrder, setCategoryOrder, reset,
     createPackage, editCustom, deletePackage, addSlot, editSlot, removeSlot,

@@ -36,7 +36,7 @@ export default {
     },
     viewport: { options: viewports },
     options: {
-      storySort: { order: ['Foundations', ['Colours', 'Typography', 'Radius', 'Elevation', 'Motion', 'Iconography', 'Button', 'IconButton', 'Badge', 'CountBadge', 'Tag', 'Chip', 'Tabs', 'Field', 'Select', 'Checkbox', 'Radio', 'Accordion', 'Eyebrow', 'Spinner'], 'Primitives', 'Store', 'Gallery', 'Gallery editor', 'Gallery templates', 'Portfolio'] },
+      storySort: { order: ['Foundations', ['Colours', 'Typography', 'Radius', 'Elevation', 'Motion', 'Iconography', 'Button', 'IconButton', 'Badge', 'CountBadge', 'Tag', 'Chip', 'Tabs', 'Field', 'Select', 'Menu', 'Checkbox', 'Radio', 'Accordion', 'Eyebrow', 'Spinner'], 'Primitives', 'Store', 'Gallery', 'Gallery editor', 'Gallery templates', 'Portfolio'] },
     },
   },
   initialGlobals: { backgrounds: { value: 'surface-0' } },

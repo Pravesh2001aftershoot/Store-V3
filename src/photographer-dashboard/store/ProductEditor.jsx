@@ -6,6 +6,7 @@ import { gallerySale } from '../../data/catalog'
 import { notify } from '../../gallery/lib/actions'
 import EditorScreen from './EditorScreen'
 import ContentFields from './ContentFields'
+import { PricingMode, VariantPrices, showsPricing } from './VariantPrices'
 import { optionLook } from '../../lib/looks'
 import { AddButton, AddChoiceButton, ChoiceRow, FilledField, NumberInput, OptionCard, RemoveButton, blankChoice, blankOption, nextId } from './OptionFields'
 import { Section, Slider, Switch } from '../../gallery/templates/cover/controls'
@@ -17,7 +18,8 @@ import { Checkbox, PriceInput, Select } from '../components/ui'
  * Content (the page's product details, care and shipping text; read-only on a lab-fulfilled catalog)
  * and Options: the sizes first (price per size, which sizes are offered; Files or Price on digital
  * products), then each delivered option (add-on price per choice, which choices are offered) and the
- * photographer's own options. Values the photographer hasn't touched show the catalog's own.
+ * photographer's own options, then Pricing: by option, or by variant with a price per combination
+ * (VariantPrices.jsx). Values the photographer hasn't touched show the catalog's own.
  */
 export default function ProductEditor({ id, s, onClose }) {
   const [tab, setTab] = useState('details')
@@ -121,6 +123,16 @@ export default function ProductEditor({ id, s, onClose }) {
         </Section>
       ))}
       {tab === 'options' && canAdd && <ExtraOptions list={edit.extra ?? []} onChange={(fn) => s.editProduct(id, { extra: fn(edit.extra ?? []) })} hasDelivered={extras.length > 0} />}
+      {tab === 'options' && showsPricing(live) && (
+        <>
+          <PricingMode product={live} mode={edit.pricing} onChange={(m) => s.editProduct(id, { pricing: m })} />
+          <VariantPrices
+            product={live}
+            onChange={(key, n) => s.setVariantPrice(id, key, n)}
+            onReset={() => { s.editProduct(id, { variantPrices: {} }); notify('Variant prices reset') }}
+          />
+        </>
+      )}
     </EditorScreen>
   )
 }

@@ -180,4 +180,5 @@ export function Field({ label, error, className, ...props }) {
   )
 }
 export { Select, BottomSheet } from './Select'
+export { Menu } from './Menu'
 export { IconButton, Tab, Tabs, Chip, Tag, CountBadge, Checkbox, Radio, Spinner } from './atoms'

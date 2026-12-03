@@ -28,6 +28,7 @@ One product option (size, colour swatch, segmented choice or card choice) with i
 | `value` | string | required | The chosen value's `id`. |
 | `onChange` | `(id) => void` | required | Called with a value's `id` on click. |
 | `compact` | boolean | `false` | Smaller swatches and tiles, fewer columns. For side panels (Builder, QuickBuy). |
+| `prices` | `{ [valueId]: number }` \| null | `null` | A product priced by variant (`choicePrices` in `src/lib/pricing.js`): a size's full price with the other current choices, any other choice's difference from the chosen one. Size tiles and file cards show it, cards show "+$X" / "−$X" / "Incl.", and the header's "+$X" is hidden. |
 
 ## Variants
 
@@ -97,7 +98,7 @@ Phone rules from CLAUDE.md: options are always shown as visible choices, never a
 - Price change: "+$15".
 - Size tile: value label and price ("8 × 10"" / "$65").
 - File card: "3,600px long edge" / "No watermark" / "$12".
-- Card: label, note and "+$35" or "Incl.".
+- Card: label, note and "+$35" or "Incl." (priced by variant: also "−$10").
 
 ## Usage
 

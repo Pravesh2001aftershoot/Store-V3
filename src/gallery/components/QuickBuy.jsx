@@ -23,7 +23,7 @@ import {
 import { productById } from '../../data/catalog'
 import { quickBuyMenu } from '../../data/storeConfig'
 import { gallery } from '../../data/gallery'
-import { cellAspect, defaultOrientation, defaultVariant, frameInches, fromPrice, sizeOf, unitPrice } from '../../lib/pricing'
+import { cellAspect, choicePrices, defaultOrientation, defaultVariant, frameInches, fromPrice, sizeOf, unitPrice } from '../../lib/pricing'
 import { DEFAULT_CROP, printDpi, quality } from '../../lib/crop'
 import { useStore } from '../../state/store'
 import { AnimatedNumber, Badge, Button, IconButton, Chip } from '../../components/ui'
@@ -464,7 +464,7 @@ function OptionsStep({ product, variant, entry, qty, setQty, onOption }) {
 
       <div className="mt-5 space-y-6 border-t border-border pt-5">
         {product.options.map((o) => (
-          <OptionGroup key={o.id} option={o} value={variant[o.id]} onChange={(v) => onOption(o.id, v)} compact />
+          <OptionGroup key={o.id} option={o} value={variant[o.id]} onChange={(v) => onOption(o.id, v)} compact prices={choicePrices(product, variant, o.id)} />
         ))}
 
         <div className="flex items-center justify-between">

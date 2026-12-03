@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import OptionGroup from '../../components/OptionGroup'
-import { getOption } from '../../lib/pricing'
+import { allVariants, choicePrices, defaultVariant, getOption } from '../../lib/pricing'
 import { productById } from './fixtures'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/store/OptionGroup.md?raw'
@@ -18,7 +18,7 @@ export default {
   component: OptionGroup,
   parameters: specDocs(spec),
   args: { option: opt('framed-print', 'size'), value: '11x14', compact: false },
-  argTypes: { option: { control: false }, onChange: { control: false }, value: { control: 'text' }, compact: { control: 'boolean' } },
+  argTypes: { option: { control: false }, onChange: { control: false }, prices: { control: false }, value: { control: 'text' }, compact: { control: 'boolean' } },
   render: (args) => <Controlled key={args.option.id + args.option.label} {...args} />,
   decorators: [(Story) => <div className="max-w-[480px]"><Story /></div>],
 }
@@ -57,6 +57,27 @@ export const Card = {
 export const CardSelectedDelta = {
   name: 'Cards, priced choice selected',
   args: { option: opt('framed-print', 'glazing'), value: 'museum' },
+}
+
+// Framed Print priced by variant: Walnut costs more on 11 × 14 than its add-on says.
+const byVariant = (() => {
+  const p = productById['framed-print']
+  const prices = Object.fromEntries(allVariants(p).filter(({ variant }) => variant.frame === 'walnut').map(({ key, variant }) => [key, variant.size === '11x14' ? 140 : 99]))
+  return { ...p, pricing: 'variants', variantPrices: prices }
+})()
+const variantArgs = (optionId, value, others = {}) => {
+  const variant = defaultVariant(byVariant, { ...others, [optionId]: value })
+  return { option: getOption(byVariant, optionId), value, prices: choicePrices(byVariant, variant, optionId) }
+}
+
+export const VariantSizes = {
+  name: 'Priced by variant: sizes',
+  args: variantArgs('size', '11x14'),
+}
+
+export const VariantCards = {
+  name: 'Priced by variant: cards show the difference (Walnut chosen)',
+  args: variantArgs('glazing', 'acrylic', { frame: 'walnut' }),
 }
 
 export const Files = {

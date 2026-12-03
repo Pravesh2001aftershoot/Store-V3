@@ -4,10 +4,16 @@ import { money, cn } from '../lib/utils'
  * One product option (size / swatch / segmented / card). `compact` fits narrow side panels.
  * Sizes with a `note` (Digital Download file versions: "3,600px long edge" · "No watermark") show as
  * cards with the note and the price.
+ * `prices` (a variant-priced product, from `choicePrices` in lib/pricing.js): { [valueId]: number }, a
+ * size's full price and any other choice's difference from the chosen one. Without it, sizes show
+ * their price and choices their add-on.
  */
-export default function OptionGroup({ option, value, onChange, compact = false }) {
+export default function OptionGroup({ option, value, onChange, compact = false, prices = null }) {
   const current = option.values.find((v) => v.id === value)
   const files = option.type === 'size' && option.values.some((v) => v.note)
+  const sizePrice = (v) => prices?.[v.id] ?? v.price
+  const extra = (v) => (prices ? prices[v.id] ?? 0 : v.delta ?? 0)
+  const extraLabel = (n) => (n > 0 ? `+${money(n)}` : n < 0 ? `−${money(-n)}` : 'Incl.')
   return (
     <div>
       <div className={cn('flex items-baseline justify-between', compact ? 'mb-2' : 'mb-2.5')}>
@@ -15,7 +21,7 @@ export default function OptionGroup({ option, value, onChange, compact = false }
           {option.label}
           {option.type === 'swatch' && <span className="ml-2 font-normal text-type-2">{current?.label}</span>}
         </p>
-        {current?.delta > 0 && <span className="text-12-r text-type-2">+{money(current.delta)}</span>}
+        {!prices && current?.delta > 0 && <span className="text-12-r text-type-2">+{money(current.delta)}</span>}
       </div>
 
       {option.type === 'swatch' && (
@@ -54,7 +60,7 @@ export default function OptionGroup({ option, value, onChange, compact = false }
                 <span className="block text-12-r text-type-2">{v.note}</span>
               </span>
               <span className="shrink-0 text-right text-13-m tabular-nums text-type-0">
-                {money(v.price)}
+                {money(sizePrice(v))}
                 {v.compareAt && <s className="block text-12-r text-type-3">{money(v.compareAt)}</s>}
               </span>
             </button>
@@ -75,7 +81,7 @@ export default function OptionGroup({ option, value, onChange, compact = false }
               )}
             >
               <span className={cn('block text-type-0', compact ? 'text-13-m' : 'text-14-m')}>{v.label}</span>
-              {option.type === 'size' && <span className="block text-12-r text-type-2">{money(v.price)}</span>}
+              {option.type === 'size' && <span className="block text-12-r tabular-nums text-type-2">{money(sizePrice(v))}</span>}
             </button>
           ))}
         </div>
@@ -97,7 +103,7 @@ export default function OptionGroup({ option, value, onChange, compact = false }
                 <span className={cn('block', compact ? 'text-13-m' : 'text-14-m')}>{v.label}</span>
                 <span className="block text-12-r text-type-2">{v.note}</span>
               </span>
-              <span className="text-12-r text-type-2">{v.delta ? `+${money(v.delta)}` : 'Incl.'}</span>
+              <span className="shrink-0 text-12-r tabular-nums text-type-2">{extraLabel(extra(v))}</span>
             </button>
           ))}
         </div>

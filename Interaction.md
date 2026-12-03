@@ -110,6 +110,7 @@ Esc and backdrop tap also close the sheet. Body scroll is locked while it's open
 |---|---|---|---|---|
 | Swatch | Hover / select | Ring changes | Hover `ring-1 → type-3`. Selected `ring-2 ring-type-0 ring-offset-2`. Tailwind default | Tailwind |
 | Size / segmented / card option | Hover / select | Border and outline | Hover `border → type-3`. Selected `border-type-0` + `0 0 0 1px` shadow. Tailwind default | Tailwind |
+| Prices on a variant-priced product | Any option changes | Size tiles re-read their price (that size with the other current choices); cards re-read their difference from the current choice ("+$20" / "−$10" / "Incl."); the header's "+$X" isn't shown. No transition | `choicePrices()` → `prices` | React |
 
 ### `ProductMockup`: [src/components/ProductMockup.jsx](src/components/ProductMockup.jsx)
 
@@ -302,7 +303,7 @@ On phones (below 640px) the top bar keeps only the names, the Download icon and 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
 | Dock | The nav sticks to the top and the grid still covers 60% of the screen / scrolling back to the cover or into the footer | Rises in, drops out | `opacity 0 → 1`, `y 24 → 0`, `0.3s`, `ease`. Exit reverses it | framer-motion |
-| Dock | Selection starts / ends | Leaves so the [selection bar](#selection-bar-srcgallerycomponentsselectionbarjsx) can take its place, and comes back | Same as above | framer-motion |
+| Dock | Selection starts / ends | Leaves so the [selection tray](#selection-bar-tray-srcgallerycomponentsselectionbarjsx) can take its place, and comes back | Same as above | framer-motion |
 | Dock button | Tap | Scales down while pressed. Opens the same view, pane or sheet as the desktop button; Select turns selection mode on | `active:scale-[.96]`, Tailwind default | Tailwind |
 | Dock button | View or sheet open | `surface-2` pill, text `type-2 → type-0` | Tailwind default | Tailwind |
 | Count badge | Favourites / Hidden count changes | Shown when above 0, `99+` past 99. No motion | n/a | n/a |
@@ -405,32 +406,47 @@ Opens from the People button in the nav, or "Change" in the People view. A modal
 | Film-strip thumb | Current / hover | Current: `opacity 100%` + white ring. Others `50%`, hover `80%` | Tailwind default | Tailwind |
 | Film strip | Index changes | Scrolls to centre the current thumb | `scrollIntoView({ behavior: 'smooth', inline: 'center' })` | Browser native |
 
-### Selection bar: [src/gallery/components/SelectionBar.jsx](src/gallery/components/SelectionBar.jsx)
+### Selection bar (tray): [src/gallery/components/SelectionBar.jsx](src/gallery/components/SelectionBar.jsx)
 
-Shown while multi-selecting. Esc closes the name field if it's open, otherwise leaves selection; ⌘/Ctrl+A selects everything in view (not while typing).
+Shown while multi-selecting: a white tray at the bottom of the screen with the count, the actions and a film strip of every selected photo. Esc closes the Add to menu or the name field if one is open, otherwise leaves selection; ⌘/Ctrl+A selects everything in view (not while typing).
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
-| Bar | Selection starts / ends | Rises in from the bottom, drops out | `opacity 0 → 1`, `y 24 → 0`, `0.3s`, `ease`. Exit reverses it | framer-motion |
+| Tray | Selection starts / ends | Rises in from the bottom, drops out | `opacity 0 → 1`, `y 24 → 0`, `0.3s`, `ease`. Exit reverses it | framer-motion |
 | "N selected" | Count changes | Number changes instantly; announced politely to screen readers | `aria-live="polite"` | n/a |
-| "Select all N" / "Select none" | Hover / click | Text `white/60 → white`, underline. Click swaps the label | Tailwind default | Tailwind |
-| Action buttons (Share, Favourite, Hide, Download, New set; each only when the photographer allows it) | Hover / disabled | Background `→ white/10`, text `white/85 → white`. Disabled at `35%` opacity when nothing is selected | Tailwind default | Tailwind |
-| Favourite action | Every selected photo is a favourite | Becomes "Unfavourite" with a filled red heart | Instant | n/a |
-| Favourite | Click | Runs, toasts, and the bar leaves (selection ends) | See Bar | framer-motion |
+| "Select all N" | Click | Selects every photo in view. Hidden once everything is selected | n/a | n/a |
+| "Clear selection" | Click | Empties the selection but stays in selection mode; the strip shows "Tap photos to add them here" and the actions disable. Hidden when nothing is selected | n/a | n/a |
+| ✕ (header; phone top bar) | Click | Leaves selection, like Esc | See Tray | framer-motion |
+| Phone top bar | Selection starts / ends on a phone | Drops in over the nav's name row, rises out. Holds ✕, **New set** (opens the name sheet; at the limit, the toast), Favourite (heart; filled red when every selected photo is a favourite), Hide, Download and Share. The tray then shows only the count, one link (Clear selection, or Select all N with nothing selected) and the strip | `opacity 0 → 1`, `y -12 → 0`, `0.3s`, `ease` | framer-motion |
+| Film strip | A photo is selected / deselected | Its thumb pops in or out, the others slide over; a newly selected photo scrolls into view (centred) when it's off the strip | `opacity 0 → 1`, `scale 0.9 → 1`, `0.2s`, `ease`, `layout`; `scrollTo({ behavior: 'smooth' })` | framer-motion |
+| Strip thumb ✕ | Hover / focus (always shown on touch screens) → click | Removes that photo from the selection; its tile in the grid unticks | `opacity 0 → 100%`, Tailwind default | Tailwind |
+| Strip | Scroll / swipe | Scrolls sideways, no scrollbar | n/a | Browser native |
+| Icon actions (Hide, Download, Share; each only when the photographer allows it) | Hover / disabled | `IconButton ghost`: background `→ surface-2`, icon `type-2 → type-0`. Disabled at 40% opacity when nothing is selected | Tailwind default | Tailwind |
+| "Add to" (tablet / desktop) | Click | Opens a menu above the button: **Favourites** (or **Remove from favourites**, red filled heart, when every selected photo is one; only when favourites are on) and **New set** ("N of 2 sets"). Disabled when nothing is selected | See [Menu](#menu-srccomponentsuimenujsx) | framer-motion |
+| Favourites | Pick | Runs, toasts, and the tray leaves (selection ends) | See Tray | framer-motion |
+| Favourites | Past the favourites limit | Nothing is added; toast "Only N more fit. You can favourite up to M photos." (or "…Remove one to add another." when none fit) | n/a | n/a |
 | Download | Click | Opens the [Download pane](#download-srcgallerycomponentsdownloadpanejsx) with "Selected photos" ticked. Selection ends once the download starts; closing the pane keeps it. Not shown when downloads are off | See pane | framer-motion |
 | Share | Click | Opens the share sheet, or copies links with a toast. Selection stays | n/a | Browser native |
-| Hide | Click | Only with "Allow hiding in bulk" (Client role), not in the Hidden view. Hides every selected photo, toasts "Hid N photos — find them under Hidden" and selection ends | See Bar | framer-motion |
-| Favourite | Past the favourites limit | Nothing is added; toast "Only N more fit. You can favourite up to M photos." (or "…Remove one to add another." when none fit) | n/a | n/a |
-| New set (tablet / desktop) | Click | A name panel floats up above the bar; the name is pre-selected. Enter or "Create set" makes the set, toasts, and selection ends | Panel `opacity 0 → 1`, `y 8 → 0`, `scale 0.98 → 1`, `0.2s`, `ease`. Exit reverses it | framer-motion |
-| New set (phone) | Tap | The name form opens in a [BottomSheet](#bottomsheet-and-select-srccomponentsuiselectjsx) | Same as BottomSheet | framer-motion |
+| Hide | Click | Only with "Allow hiding in bulk" (Client role), not in the Hidden view. Hides every selected photo, toasts "Hid N photos — find them under Hidden" and selection ends | See Tray | framer-motion |
+| New set (tablet / desktop) | Pick | A name panel floats up above the tray's right edge; the name is pre-selected. Enter or "Create set" makes the set, toasts, and selection ends | Panel `opacity 0 → 1`, `y 8 → 0`, `scale 0.98 → 1`, `0.2s`, `ease`. Exit reverses it | framer-motion |
+| New set (phone) | Pick | The name form opens in a [BottomSheet](#bottomsheet-and-select-srccomponentsuiselectjsx) | Same as BottomSheet | framer-motion |
 | New set | At the two-set limit | No form: a toast asks to delete a set first | n/a | n/a |
+
+### Menu: [src/components/ui/Menu.jsx](src/components/ui/Menu.jsx)
+
+| Element | Trigger | Animation | Values | Library |
+|---|---|---|---|---|
+| Trigger | Click | Opens the menu; the caret turns over. Click again to close | `rotate 180°`, 200ms | Tailwind |
+| Popover (tablet / desktop) | Open / close | Fades and slides from the trigger's side. Closes on a pick, a click outside or Esc | `opacity 0 → 1`, `y ±4 → 0`, `scale 0.98 → 1`, `0.15s`, `ease` | framer-motion |
+| Sheet (phones, < 640) | Open / close | A [BottomSheet](#bottomsheet-and-select-srccomponentsuiselectjsx) of 48px rows; closes on a pick, ✕, backdrop, drag down or Esc | Same as BottomSheet | framer-motion |
+| Item | Hover / keyboard focus / pick | `surface-2` background; a pick closes the menu, then runs the action | Tailwind default | Tailwind |
 
 ### Toast: [src/gallery/components/Toaster.jsx](src/gallery/components/Toaster.jsx)
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
 | Toast pill | Download / share / favourite / hide / set feedback | Rises in, drops out. A toast with an action ("Change" after a remembered-size download) has a white `13-SB` text button that takes clicks (`white/10` on hover) and stays 5s instead of 2.6s; Change opens "Download size" ([Download photo](#download-photo-srcgallerycomponentssizepromptjsx)), which downloads nothing unless asked | Enter `opacity 0 → 1`, `y 12 → 0`. Exit `opacity → 0`, `y → 8`. `0.2s`, `ease` | framer-motion |
-| Toast stack | Selection bar shows / hides | Moves up above the bar, and back down. On phones it always sits at `96px`, above the dock | `bottom 24px → 96px`, `duration-300` | Tailwind |
+| Toast stack | Selection tray shows / hides | Moves up above the tray (`224px`), and back down. On phones it otherwise sits at `96px`, above the dock | `bottom 24px → 224px` (`96px` on phones), `duration-300` | Tailwind |
 
 ### Quick buy panel: [src/gallery/components/QuickBuy.jsx](src/gallery/components/QuickBuy.jsx)
 

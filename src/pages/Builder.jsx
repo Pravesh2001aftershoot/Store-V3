@@ -9,7 +9,7 @@ import {
 import { productById, packageById } from '../data/catalog'
 import { gallery, photos, getPhoto } from '../data/gallery'
 import {
-  cellAspect, defaultOrientation, defaultVariant, lineQty, lineTotal, packagePrice, packageValue, requirement, requirementText,
+  cellAspect, choicePrices, defaultOrientation, defaultVariant, lineQty, lineTotal, packagePrice, packageValue, requirement, requirementText,
   sizeOf, unitPrice, validate, variantLabel, bookExtras, frameInches,
 } from '../lib/pricing'
 import { DEFAULT_CROP, printDpi, quality } from '../lib/crop'
@@ -424,7 +424,7 @@ function VariantPanel({ slot, draft, setDraft, twin, locked, onApply }) {
           >
             <div className="space-y-4 border-t border-border p-3">
               {product.options.map((o) => (
-                <OptionGroup key={o.id} compact option={o} value={draft[o.id]} onChange={(val) => setDraft((d) => ({ ...d, [o.id]: val }))} />
+                <OptionGroup key={o.id} compact option={o} value={draft[o.id]} onChange={(val) => setDraft((d) => ({ ...d, [o.id]: val }))} prices={choicePrices(product, draft, o.id)} />
               ))}
 
               {changed ? (

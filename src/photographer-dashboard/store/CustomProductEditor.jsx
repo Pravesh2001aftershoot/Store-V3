@@ -4,6 +4,7 @@ import { LIMITS, LOOKS, MODES, STORE_BUDGET, sizeLabel, storeSize } from '../../
 import { notify } from '../../gallery/lib/actions'
 import EditorScreen from './EditorScreen'
 import ContentFields from './ContentFields'
+import { PricingMode, VariantPrices, showsPricing } from './VariantPrices'
 import { AddButton, FilledField, NumberInput, OptionCard, RemoveButton, blankOption, nextId } from './OptionFields'
 import { Section, Switch } from '../../gallery/templates/cover/controls'
 import { Button } from '../../components/ui'
@@ -27,7 +28,8 @@ const MODE_HINT = {
  * Builds and edits one of the photographer's own products: Details (visibility, name, tagline, badge,
  * category, delete), Content (description, highlights, care and shipping text), Images (product shots and the preview look) and
  * Options: how photos work and each size with its price first, then options (choices like finish or
- * colour, each with an add-on price). Everything saves as it's typed; there's nothing to reset to.
+ * colour, each with an add-on price), then Pricing: by option, or by variant with a price per
+ * combination (VariantPrices.jsx). Everything saves as it's typed; there's nothing to reset to.
  */
 export default function CustomProductEditor({ id, s, onClose }) {
   const [tab, setTab] = useState('details')
@@ -61,6 +63,16 @@ export default function CustomProductEditor({ id, s, onClose }) {
         <>
           <Sizes def={def} sizes={sizes} edit={edit} />
           <Options def={def} extras={extras} edit={edit} />
+          {showsPricing(live) && (
+            <>
+              <PricingMode product={live} mode={def.pricing} onChange={(m) => edit({ pricing: m })} />
+              <VariantPrices
+                product={live}
+                onChange={(key, n) => s.setVariantPrice(id, key, n)}
+                onReset={() => { edit({ variantPrices: {} }); notify('Variant prices reset') }}
+              />
+            </>
+          )}
         </>
       )}
     </EditorScreen>

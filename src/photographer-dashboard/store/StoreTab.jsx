@@ -280,7 +280,8 @@ function Fulfilment({ s, onEdit }) {
 function MarkupDialog({ open, onClose, s }) {
   const [markup, setMarkup] = useState(s.markup)
   useEffect(() => { if (open) setMarkup(s.markup) }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
-  const own = Object.values(s.cfg.products).reduce((n, e) => n + Object.values(e.prices ?? {}).reduce((k, o) => k + Object.keys(o).length, 0), 0)
+  const own = Object.values(s.cfg.products).reduce((n, e) => n + Object.values(e.prices ?? {}).reduce((k, o) => k + Object.keys(o).length, 0)
+    + (e.pricing === 'variants' ? Object.keys(e.variantPrices ?? {}).length : 0), 0)
   const save = () => {
     s.setMarkup(markup)
     onClose()
