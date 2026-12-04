@@ -182,6 +182,17 @@ Hover effect (`hover`, on by default): the tile image zooms to 1.02 and a `black
 
 Portfolio cards and photos are square-cornered: work is shown edge to edge, like the gallery grid. The portrait (`rounded-lg`) and list-row thumbnails (`rounded-md`) are the only rounded images.
 
+### Store home (`src/pages/Home.jsx`)
+
+| Part | Spec |
+|---|---|
+| Page width | Each section's content is `max-w-[1360px]`, centred, with 16px gutters (`px-4`) and 32px from `md` (`md:px-8`). The photo marquee runs edge to edge. |
+| Section head | `Eyebrow` (`12-SB` uppercase `type-2`), `36-SB` heading (`48-SB` from `md`). Shop by category and Packages put their button ("Shop all", "All packages") under the heading on phones, full width (`max-sm:w-full`), and to the right of it from `md`. |
+| Hero | Headline `48-SB` → `60-SB` from `sm` → `72-SB` from `lg`; paragraph `16-R type-2`, max 460px; buttons `lg`, full width below `sm`. Text and image stack side by side from `lg`. |
+| Shop by category | 1 column on phones and tablets, 2 from `lg` (`lg:grid-cols-2`), 16px gap. Card image 4:3, 5:4 from `lg`. Name `20-M` (`24-M` from `md`), blurb `13-R type-2`, corner pill `12-R`. |
+| Bestsellers | `ProductCard`s 72vw wide on phones, 340px from `sm`. A drag row with "Drag to explore →" (`13-R type-3`) from `md` with a fine pointer; a snap-scrolling swipe row otherwise. |
+| Packages | Dark `type-0` block, `rounded-[28px]`, inset 8px from the screen edge (16px from `md`). `PackageCard dark`: 1 column on phones, 2 from `md`, 3 from `lg` (`lg:grid-cols-3`), 16px gap. |
+
 ### Website (`src/website/WebsitePage.jsx`)
 
 | Part | Spec |
@@ -280,6 +291,8 @@ The screens use these atoms instead of writing the patterns by hand: pane close 
 | `CartDrawer` | Radix dialog sheet that holds the cart |
 | `CheckoutShell` | Minimal header and step indicator for checkout and payment. `summary={false}` drops the order summary column (Payment's paid step) |
 | Digital product mockup (`ProductMockup`, `product.digital`) | Files, not prints: on a 4:5 `surface-2` scene, up to three of the client's photos uncropped at their own aspect, as white cards (`rounded-[4px] bg-white p-[2.5%]`, deep soft shadow) fanned 7° and 14% apart (62% wide landscape, 44% portrait). A `rounded-full surface-1/90 backdrop-blur` `11-SB` uppercase pill at the bottom names the chosen file: "Original · JPG", "3,600px · JPG", "6,000px · JPG · Watermarked", or "Whole gallery · Original" / "Whole gallery · 3,600px" (the chosen resolution); it's a container query (`@container`, `@[180px]:block`), so cart thumbnails leave it out |
+| Payment method (`Payment.jsx`) | Two `Radio`-in-a-card rows in a `role="radiogroup"` (the Foundations/Radio "In a card" pattern): `rounded-xl border p-4`, 20px Phosphor icon (`Globe` / `HandCoins`, filled when selected), `14-M` label, `12-R type-2` hint, `Radio` on the right; selected `border-type-0 surface-2`. No card form, wallet tabs or billing checkbox |
+| Order placed step (`Payment.jsx` `PlacedStep`) | After **Place order** (offline): same card as the paid step, with a 56px `type-0` circle and a bold `Receipt`, `30-M` "Order placed", `14-R type-2` line, `13-R type-3` "Order details sent to {email}", full-width `lg` **Back to your gallery** |
 | Paid step (`Payment.jsx` `PaidStep`) | After paying for files: a `max-w-[560px] rounded-2xl border surface-1` card, centred, `p-6` (`md:p-8`): 56px `success` circle with a bold check, `30-M` "Your downloads are ready", `14-R type-2` line, `13-R type-3 tabular-nums` "Paid $X · receipt sent to your email", up to 12 56px-high thumbs (`rounded-md`, `ring-black/5`) with "+N", then a full-width stack: primary `lg` Download, `lg` Back to your gallery (outline when Download shows), ghost "N prints are still in your cart" |
 | Gallery: `Cover`, `NavBar`, `GalleryGrid`, `Photo`, `Lightbox`, `Toaster` | See `src/gallery/` |
 | `QuickBuy` (Buy panel, `src/gallery/components/`) | Right side panel, `max-w-[460px]`, full width on phones, `sm:inset-y-2 sm:right-2 rounded-2xl`. Product step: the photo row (`rounded-xl surface-2`, 56px thumb), "What would you like to make?" `13-M`, then the category chips: 36px `rounded-full` pills, `13-M`, `px-3.5`, 6px gaps, active `primary` / `primary-foreground`, inactive `surface-2 type-1`; the row scrolls sideways edge to edge (`-mx-5 px-5`, no scrollbar). Product rows below (`PrintRow` / `FileRow`): `rounded-xl border p-2 pr-3`, an 84px square `ProductMockup`, name `14-SB` with a muted `Badge`, tagline `12-R type-2` (2 lines), "From $65" `13-M` (owned files in `success`), caret; hover border `type-3`. |

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { CreditCard, PaypalLogo, AppleLogo, Lock, Info, Check, DownloadSimple, ArrowRight } from '@phosphor-icons/react'
+import { Lock, Info, Check, DownloadSimple, ArrowRight, Globe, HandCoins, Receipt } from '@phosphor-icons/react'
 import { useStore, SHIPPING } from '../state/store'
 import { productById } from '../data/catalog'
 import { getPhoto } from '../data/gallery'
@@ -11,46 +11,20 @@ import { lineIsDigital, lineSubtotal, sizeOf } from '../lib/pricing'
 import { downloadPhotos } from '../gallery/lib/actions'
 import CheckoutShell from '../components/CheckoutShell'
 import { Section, checkoutErrors } from './Checkout'
-import { Button, Field } from '../components/ui'
+import { Button, Radio } from '../components/ui'
 import { cn, money } from '../lib/utils'
 
 const ease = [0.22, 1, 0.36, 1]
 
-const fmtCard = (v) => v.replace(/\D/g, '').slice(0, 16).replace(/(.{4})/g, '$1 ').trim()
-const fmtExp = (v) => {
-  const d = v.replace(/\D/g, '').slice(0, 4)
-  return d.length > 2 ? `${d.slice(0, 2)} / ${d.slice(2)}` : d
-}
-
-function CardPreview({ number, name, exp }) {
-  return (
-    <div className="relative aspect-[1.586] w-full max-w-[320px] overflow-hidden rounded-2xl bg-gradient-to-br from-[#2a2a2a] to-[#0f0f0f] p-5 text-white shadow-[0_20px_40px_-15px_rgba(0,0,0,.5)]">
-      <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/5" />
-      <div className="absolute -bottom-16 -left-6 h-48 w-48 rounded-full bg-white/[0.04]" />
-      <div className="relative flex h-full flex-col justify-between">
-        <div className="flex items-center justify-between">
-          <div className="h-7 w-10 rounded-md bg-gradient-to-br from-[#e8d9a8] to-[#b89b52]" />
-          <CreditCard size={22} className="text-white/60" />
-        </div>
-        <p className="font-mono text-16-r tracking-[0.12em]">{number || '•••• •••• •••• ••••'}</p>
-        <div className="flex justify-between text-11-sb uppercase">
-          <span className="truncate text-white/80">{name || 'Name on card'}</span>
-          <span className="text-white/80">{exp || 'MM / YY'}</span>
-        </div>
-      </div>
-    </div>
-  )
-}
-
 export default function Payment() {
   const { lines, checkout, shipping, totals, shipped, dispatch } = useStore()
-  const [method, setMethod] = useState('card')
+  const [method, setMethod] = useState('online') // 'online' | 'offline'
   const [paid, setPaid] = useState(null) // { all, photos, total, prints } once the digital part is paid
-  const [card, setCard] = useState({ number: '', name: checkout.firstName ? `${checkout.firstName} ${checkout.lastName}` : '', exp: '', cvc: '' })
-  const [billingSame, setBillingSame] = useState(true)
+  const [placed, setPlaced] = useState(null) // { total, email } once an offline order is placed
   const [ended, setEnded] = useState(false)
 
   if (paid) return <PaidStep paid={paid} />
+  if (placed) return <PlacedStep placed={placed} />
   if (!lines.length) return <Navigate to="/cart" replace />
   if (Object.keys(checkoutErrors(checkout, shipped)).length) return <Navigate to="/checkout" replace />
   const ship = SHIPPING.find((s) => s.id === shipping)
@@ -58,7 +32,15 @@ export default function Payment() {
 
   // Prints still end the prototype. Digital downloads are "paid": they're recorded for the gallery the
   // client came from (src/data/purchases.js), leave the cart and unlock in the gallery straight away.
+  // Offline: the order is placed and the client pays the photographer directly (cash, bank transfer…).
+  // Nothing unlocks until the photographer marks it paid, so no purchase is recorded here.
+  const placeOffline = () => {
+    lines.forEach((l) => dispatch({ type: 'remove', id: l.id }))
+    setPlaced({ total: totals.total, email: checkout.email })
+  }
+
   const pay = () => {
+    if (method === 'offline') return placeOffline()
     if (!files.length) return setEnded(true)
     const all = files.some((l) => productById[l.productId]?.mode === 'gallery')
     const photos = [...new Map(files.flatMap((l) => l.photos).map((e) => [e.photoId, getPhoto(e.photoId)])).values()]
@@ -77,9 +59,8 @@ export default function Payment() {
   }
 
   const methods = [
-    { id: 'card', label: 'Card', icon: CreditCard },
-    { id: 'paypal', label: 'PayPal', icon: PaypalLogo },
-    { id: 'apple', label: 'Apple Pay', icon: AppleLogo },
+    { id: 'online', label: 'Pay online', hint: 'Pay now by card, PayPal or Apple Pay on a secure payment page.', icon: Globe },
+    { id: 'offline', label: 'Pay offline', hint: 'Pay your photographer directly, by cash or bank transfer. Your order is placed now.', icon: HandCoins },
   ]
 
   return (
@@ -110,50 +91,32 @@ export default function Payment() {
         </div>
 
         <Section n={shipped ? 4 : 2} title="Payment method">
-          <div className="grid grid-cols-3 gap-2 rounded-xl bg-surface-2 p-1">
-            {methods.map((m) => (
-              <button
-                key={m.id}
-                onClick={() => setMethod(m.id)}
-                className={cn('relative flex items-center justify-center gap-2 rounded-lg py-2.5 text-13-r transition', method === m.id ? 'text-type-0' : 'text-type-2')}
-              >
-                {method === m.id && <motion.span layoutId="pay-tab" className="absolute inset-0 rounded-lg bg-surface-1 shadow-sm" transition={{ duration: 0.35, ease }} />}
-                <m.icon size={16} className="relative" weight={method === m.id ? 'fill' : 'regular'} />
-                <span className="relative">{m.label}</span>
-              </button>
-            ))}
+          <div role="radiogroup" aria-label="Payment method" className="space-y-2">
+            {methods.map((m) => {
+              const on = method === m.id
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => setMethod(m.id)}
+                  className={cn('flex w-full items-center gap-3 rounded-xl border p-4 text-left outline-none transition focus-visible:ring-2 focus-visible:ring-ring', on ? 'border-type-0 bg-surface-2' : 'border-border hover:bg-surface-2')}
+                >
+                  <m.icon size={20} weight={on ? 'fill' : 'regular'} className="shrink-0 text-type-0" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-14-m text-type-0">{m.label}</span>
+                    <span className="block text-12-r text-type-2">{m.hint}</span>
+                  </span>
+                  <Radio checked={on} />
+                </button>
+              )
+            })}
           </div>
-
-          <AnimatePresence mode="wait">
-            <motion.div key={method} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} className="mt-5">
-              {method === 'card' ? (
-                <div className="grid gap-6 md:grid-cols-[1fr_auto] md:items-start">
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <Field className="sm:col-span-2" label="Card number" inputMode="numeric" autoComplete="cc-number" placeholder="1234 1234 1234 1234" value={card.number} onChange={(e) => setCard({ ...card, number: fmtCard(e.target.value) })} />
-                    <Field className="sm:col-span-2" label="Name on card" autoComplete="cc-name" value={card.name} onChange={(e) => setCard({ ...card, name: e.target.value })} />
-                    <Field label="Expiry" inputMode="numeric" autoComplete="cc-exp" placeholder="MM / YY" value={card.exp} onChange={(e) => setCard({ ...card, exp: fmtExp(e.target.value) })} />
-                    <Field label="CVC" inputMode="numeric" autoComplete="cc-csc" placeholder="123" value={card.cvc} onChange={(e) => setCard({ ...card, cvc: e.target.value.replace(/\D/g, '').slice(0, 4) })} />
-                  </div>
-                  <div className="hidden md:block md:w-[280px]">
-                    <CardPreview {...card} />
-                  </div>
-                </div>
-              ) : (
-                <div className="rounded-xl border border-dashed border-input p-6 text-center text-14-r text-type-2">
-                  You’ll be redirected to {method === 'paypal' ? 'PayPal' : 'Apple Pay'} to complete your purchase securely.
-                </div>
-              )}
-            </motion.div>
-          </AnimatePresence>
-
-          {shipped && <label className="mt-5 flex cursor-pointer items-center gap-3 text-14-r">
-            <input type="checkbox" checked={billingSame} onChange={(e) => setBillingSame(e.target.checked)} className="h-4 w-4 accent-[#181818]" />
-            Billing address same as shipping
-          </label>}
         </Section>
 
         <Button size="lg" className="h-14 w-full" onClick={pay}>
-          <Lock size={16} /> Make payment · {money(totals.total)}
+          {method === 'online' ? <><Lock size={16} /> Pay online · {money(totals.total)}</> : <>Place order · {money(totals.total)}</>}
         </Button>
         <AnimatePresence>
           {ended && (
@@ -168,9 +131,11 @@ export default function Payment() {
           )}
         </AnimatePresence>
         <p className="text-center text-12-r text-type-3">
-          {shipped
-            ? 'Payments are encrypted and processed securely. You won’t be charged for prints until your photographer approves the order.'
-            : 'Payments are encrypted and processed securely. Your downloads unlock as soon as you pay.'}
+          {method === 'offline'
+            ? 'Your photographer will share how to pay. Your order goes ahead once they mark it paid.'
+            : shipped
+              ? 'You’ll finish paying on a secure payment page. You won’t be charged for prints until your photographer approves the order.'
+              : 'You’ll finish paying on a secure payment page. Your downloads unlock as soon as you pay.'}
         </p>
       </div>
     </CheckoutShell>
@@ -225,6 +190,35 @@ function PaidStep({ paid }) {
               {paid.prints === 1 ? '1 print is' : `${paid.prints} prints are`} still in your cart
             </Button>
           )}
+        </div>
+      </div>
+    </CheckoutShell>
+  )
+}
+
+/** Offline order placed: nothing is charged here; the photographer marks it paid once the client pays them. */
+function PlacedStep({ placed }) {
+  const id = getActiveGalleryId()
+  return (
+    <CheckoutShell step={3} summary={false}>
+      <div className="mx-auto max-w-[560px] rounded-2xl border border-border bg-surface-1 p-6 text-center md:p-8">
+        <motion.span
+          initial={{ scale: 0.4, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ duration: 0.35, ease }}
+          className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-type-0 text-white"
+        >
+          <Receipt size={24} weight="bold" />
+        </motion.span>
+        <h1 className="mt-5 text-30-m">Order placed</h1>
+        <p className="mt-2 text-14-r text-type-2">
+          Pay {money(placed.total)} to your photographer directly. Your order goes ahead, and any downloads unlock, once they mark it paid.
+        </p>
+        <p className="mt-1 text-13-r tabular-nums text-type-3">Order details sent to {placed.email}</p>
+        <div className="mt-7 grid gap-2">
+          <Button as={Link} to={galleryPath(id)} size="lg">
+            Back to your gallery <ArrowRight size={16} />
+          </Button>
         </div>
       </div>
     </CheckoutShell>

@@ -395,7 +395,7 @@ These are the places that would be swapped out for real services:
 | Footer settings and socials in `localStorage`; contact details from the mock portfolio `profile` | Photographer profile / branding API shared by galleries and the portfolio |
 | Collection heading settings and per-collection words in `localStorage` | Gallery settings API (headings), with collection names and notes from the gallery's collections |
 | `PROMOS`, `SHIPPING`, flat 8.25% tax | Promotions, shipping-rate and tax services |
-| Payment page stops at "Make payment" | Payment provider and order creation (with photographer approval, as the copy says) |
+| Payment offers **Pay online** / **Pay offline** (`method` state in `Payment.jsx`); online stops at "Pay online" for prints, offline (`placeOffline()`) just empties the cart and shows `PlacedStep` | Redirect to the payment provider's hosted page for online (the store never collects card details), order creation for both, and an offline order the photographer marks paid in Orders before files unlock or prints go ahead |
 
 ## Known gaps / tech debt
 

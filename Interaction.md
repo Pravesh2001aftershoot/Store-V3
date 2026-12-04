@@ -757,11 +757,10 @@ The words, the hero's three images (photo or product mockup; the motion above is
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
 | Form column | Page load | Same fade up as Checkout (`CheckoutShell`) | n/a | framer-motion |
-| Payment method tab pill | Method changes | The white pill slides. The icon switches to its filled weight | `layoutId="pay-tab"`, `0.35s`, `ease` | framer-motion |
-| Method panel (card form / redirect note) | Method changes | Crossfade with a small rise | Enter `opacity 0 → 1`, `y 8 → 0`. Exit `opacity → 0`. `0.3s`. `mode="wait"` | framer-motion |
-| Card preview | Typing | Text updates live. No motion | n/a | n/a |
-| "Prototype ends here" note | "Make payment" click | Drops in | `opacity 0 → 1`, `y -6 → 0`, framer default | framer-motion |
-| "Make payment" with files in the cart | Click | Records the files as bought for the gallery, removes them from the cart and shows **Your downloads are ready** (no order summary column): the check pops in; **Download photo / N photos** (10 or fewer, not the whole gallery) saves the files; **Back to your gallery** / **Download in your gallery** returns to the gallery; "N prints are still in your cart" links to `/cart`. A files-only Payment shows Contact and "Instant download in your gallery" and no billing checkbox | Check `scale 0.4 → 1`, `0.35s`, `ease` | framer-motion |
+| Payment method cards (Pay online / Pay offline) | Click | Selects the card (`role="radio"`): dark border, `surface-2` fill, icon switches to its filled weight, the `Radio` dot pops in. The main button reads **Pay online · $X** (with a lock) or **Place order · $X**, and the note below changes ("Your photographer will share how to pay…" for offline) | Radio dot `scale 0 → 1`, `0.2s`, `ease` | framer-motion |
+| "Place order" (offline) | Click | Empties the cart and shows **Order placed** (no order summary column): receipt icon pops in, "Pay $X to your photographer directly…", "Order details sent to {email}", **Back to your gallery**. Nothing unlocks | Icon `scale 0.4 → 1`, `0.35s`, `ease` | framer-motion |
+| "Prototype ends here" note | "Pay online" click (prints only) | Drops in | `opacity 0 → 1`, `y -6 → 0`, framer default | framer-motion |
+| "Pay online" with files in the cart | Click | Records the files as bought for the gallery, removes them from the cart and shows **Your downloads are ready** (no order summary column): the check pops in; **Download photo / N photos** (10 or fewer, not the whole gallery) saves the files; **Back to your gallery** / **Download in your gallery** returns to the gallery; "N prints are still in your cart" links to `/cart`. A files-only Payment shows Contact and "Instant download in your gallery" | Check `scale 0.4 → 1`, `0.35s`, `ease` | framer-motion |
 
 ---
 

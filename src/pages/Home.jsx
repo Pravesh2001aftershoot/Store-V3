@@ -157,18 +157,18 @@ function Categories({ copy }) {
           {copy.eyebrow && <Eyebrow className="mb-4">{copy.eyebrow}</Eyebrow>}
           <SplitText as="h2" text={copy.title} className="max-w-[620px] break-words text-36-sb md:text-48-sb" />
         </div>
-        <Button as={Link} to="/shop" variant="outline" arrow>
+        <Button as={Link} to="/shop" variant="outline" arrow className="max-sm:w-full">
           Shop all
         </Button>
       </div>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         {categories.filter((c) => products.some((p) => p.category === c.id)).map((c, i) => {
           const items = products.filter((p) => p.category === c.id)
           return (
             <Reveal key={c.id} delay={(i % 2) * 0.1}>
               <Link to={`/shop/${c.id}`} className="group relative block overflow-hidden rounded-2xl">
                 <div className="transition-transform duration-[1100ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.04]">
-                  <ProductMockup product={items[0]} className="aspect-[4/3] md:aspect-[5/4]" />
+                  <ProductMockup product={items[0]} className="aspect-[4/3] lg:aspect-[5/4]" />
                 </div>
                 <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 md:p-7">
                   <div className="rounded-xl bg-surface-1/85 px-4 py-3 backdrop-blur-md">
@@ -291,11 +291,11 @@ function PackagesTeaser({ copy }) {
             {copy.eyebrow && <Eyebrow className="mb-4 text-white/70">{copy.eyebrow}</Eyebrow>}
             <SplitText as="h2" text={copy.title.replaceAll('{save}', maxSave)} className="max-w-[640px] break-words text-36-sb md:text-48-sb" />
           </div>
-          <Button as={Link} to="/packages" variant="light" arrow>
+          <Button as={Link} to="/packages" variant="light" arrow className="max-sm:w-full">
             All packages
           </Button>
         </div>
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {packages.map((p, i) => (
             <Reveal key={p.id} delay={i * 0.08}>
               <PackageCard pkg={p} dark />
