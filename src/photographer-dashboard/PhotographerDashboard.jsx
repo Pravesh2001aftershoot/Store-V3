@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, matchPath, useLocation, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { AddressBook, ArrowSquareOut, BookOpen, Globe, Images, List, Storefront, UserCircle, X } from '@phosphor-icons/react'
+import { AddressBook, ArrowSquareOut, BookOpen, CaretDown, Globe, Images, List, Receipt, Storefront, UserCircle, X } from '@phosphor-icons/react'
 import { gallery as brand } from '../data/gallery'
 import { DEFAULT_GALLERY, useGalleries } from '../data/galleries'
 import { useCatalogs } from '../data/storeConfig'
@@ -20,6 +20,9 @@ import CatalogsPage from './store/CatalogsPage'
 import StoreTab from './store/StoreTab'
 import ItemScreen from './store/ItemScreen'
 import StorePageScreen from './store/StorePageScreen'
+import OrdersPage from './store/OrdersPage'
+import OrderScreen from './store/OrderScreen'
+import { useOrders } from './store/orders'
 import WebsiteTab from './website/WebsiteTab'
 import AlbumsPage from './albums/AlbumsPage'
 import AlbumDesigner from './albums/AlbumDesigner'
@@ -34,7 +37,8 @@ const RECENT = 5
  *   Galleries — one per client: photos, then the cover, grid, collection headings and footer
  *   Portfolio — profile, intro, which work is shown, contact
  *   Website   — a static site (/site): hero, about, portfolio teaser, pricing, FAQ, contact
- *   Store     — catalogs of products, packages and prices; each gallery sells from one
+ *   Store     — Catalogs: products, packages and prices (each gallery sells from one); Orders: every
+ *               order clients have placed, with its items, delivery, customer and tracking
  *   Album designer — albums laid out spread by spread from a gallery's photos, proofed by the client, sent to the lab
  *   Contacts  — everyone the photographer works with: added, imported from a CSV, or on a gallery's approved list
  * Every change saves as it's made and shows on the client pages straight away.
@@ -71,6 +75,9 @@ export default function PhotographerDashboard() {
           <Route path="portfolio" element={<PortfolioTab />} />
           <Route path="website" element={<WebsiteTab />} />
           <Route path="store" element={<CatalogsPage />} />
+          {/* Static segments rank above :catalogId, and catalog ids are generated (`cat…`), so they never clash. */}
+          <Route path="store/orders" element={<OrdersPage />} />
+          <Route path="store/orders/:orderId" element={<OrderScreen />} />
           <Route path="store/:catalogId" element={<StoreTab />} />
           <Route path="store/:catalogId/products/:itemId" element={<ItemScreen kind="products" />} />
           <Route path="store/:catalogId/packages/:itemId" element={<ItemScreen kind="packages" />} />
@@ -123,6 +130,7 @@ function LegacyGallery() {
 function PhoneBar({ onMenu }) {
   const { pathname } = useLocation()
   const section = SECTIONS.find((s) => pathname.startsWith(s.to))
+  const child = section?.children?.find((c) => childActive(c, pathname))
   return (
     <header className="sticky top-0 z-40 flex items-center gap-2 border-b border-border bg-surface-0/90 px-2 backdrop-blur-md" style={{ height: PHONE_BAR_H }}>
       <button onClick={onMenu} aria-label="Open menu" className="grid h-10 w-10 place-items-center rounded-full text-type-0 hover:bg-surface-2">
@@ -130,7 +138,7 @@ function PhoneBar({ onMenu }) {
       </button>
       <img src={brand.logo} alt={brand.studio} className="h-5 w-auto select-none" draggable={false} />
       <span className="h-4 w-px bg-border" />
-      <span className="truncate text-14-m text-type-0">{section?.label ?? (pathname.startsWith('/dashboard/account') ? 'Account' : 'Dashboard')}</span>
+      <span className="truncate text-14-m text-type-0">{(child && child !== section.children[0] ? child.label : section?.label) ?? (pathname.startsWith('/dashboard/account') ? 'Account' : 'Dashboard')}</span>
     </header>
   )
 }
@@ -139,10 +147,26 @@ const SECTIONS = [
   { to: '/dashboard/galleries', label: 'Galleries', icon: Images },
   { to: '/dashboard/portfolio', label: 'Portfolio', icon: UserCircle },
   { to: '/dashboard/website', label: 'Website', icon: Globe },
-  { to: '/dashboard/store', label: 'Store', icon: Storefront },
+  {
+    to: '/dashboard/store',
+    label: 'Store',
+    icon: Storefront,
+    // Nested pages. The first is the section's own page; on the icon rail it's the section's icon.
+    children: [
+      { to: '/dashboard/store', label: 'Catalogs', icon: Storefront },
+      { to: '/dashboard/store/orders', label: 'Orders', icon: Receipt },
+    ],
+  },
   { to: '/dashboard/albums', label: 'Album designer', icon: BookOpen },
   { to: '/dashboard/contacts', label: 'Contacts', icon: AddressBook },
 ]
+
+/** Whether a nested page is the open one: the deepest `to` that the path starts with wins. */
+const childActive = (c, pathname) => {
+  const section = SECTIONS.find((s) => s.children?.includes(c))
+  const match = section.children.filter((x) => pathname.startsWith(x.to)).sort((a, b) => b.to.length - a.to.length)[0]
+  return match === c
+}
 
 /** Logo, the six sections (with counts), recent galleries and the profile (opens Account). */
 function Sidebar({ full }) {
@@ -150,8 +174,9 @@ function Sidebar({ full }) {
   const { catalogs } = useCatalogs()
   const { albums } = useAlbums()
   const { contacts } = useContacts()
+  const { orders } = useOrders()
   const { profile } = usePortfolio()
-  const counts = { '/dashboard/galleries': galleries.length, '/dashboard/store': catalogs.length, '/dashboard/albums': albums.length, '/dashboard/contacts': contacts.length }
+  const counts = { '/dashboard/galleries': galleries.length, '/dashboard/store': catalogs.length, '/dashboard/store/orders': orders.length, '/dashboard/albums': albums.length, '/dashboard/contacts': contacts.length }
   const initials = profile.name.split(' ').map((w) => w[0]).slice(0, 2).join('')
 
   return (
@@ -165,7 +190,7 @@ function Sidebar({ full }) {
       </Link>
 
       <nav aria-label="Dashboard" className="space-y-0.5 px-3">
-        {SECTIONS.map((s) => (
+        {SECTIONS.map((s) => s.children ? <NavGroup key={s.to} s={s} full={full} counts={counts} /> : (
           <NavLink
             key={s.to}
             to={s.to}
@@ -243,6 +268,73 @@ function Sidebar({ full }) {
           </IconButton>
         )}
       </div>
+    </div>
+  )
+}
+
+/**
+ * A section with nested pages (Store: Catalogs, Orders). Full sidebar: the section's row toggles the
+ * list under it (a caret turns), which opens by itself whenever you're in the section; the nested
+ * rows sit on a hairline under the icon. Icon rail: the section's icon opens its first page, and
+ * while you're in the section the other pages' icons show under it.
+ */
+function NavGroup({ s, full, counts }) {
+  const { pathname } = useLocation()
+  const inSection = pathname.startsWith(s.to)
+  const [open, setOpen] = useState(inSection)
+  useEffect(() => { if (inSection) setOpen(true) }, [inSection])
+  const pill = <motion.span layoutId={`dash-nav-${full}`} className="absolute inset-0 rounded-lg bg-surface-2" transition={{ duration: 0.3, ease }} />
+  const row = 'relative flex items-center rounded-lg text-13-m transition'
+
+  if (!full) {
+    return (
+      <>
+        {s.children.map((c, i) => {
+          if (i > 0 && !inSection) return null
+          const on = childActive(c, pathname)
+          const Icon = i === 0 ? s.icon : c.icon
+          return (
+            <Link key={c.to} to={c.to} title={i === 0 ? s.label : c.label} aria-current={on ? 'page' : undefined} className={cn(row, 'justify-center', i === 0 ? 'h-10' : 'h-9', on ? 'text-type-0' : 'text-type-2 hover:bg-surface-2/60 hover:text-type-0')}>
+              {on && pill}
+              <Icon size={i === 0 ? 18 : 16} weight={on ? 'fill' : 'regular'} className="relative shrink-0" />
+            </Link>
+          )
+        })}
+      </>
+    )
+  }
+
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className={cn(row, 'h-10 w-full gap-3 px-3 text-left', inSection ? 'text-type-0' : 'text-type-2 hover:bg-surface-2/60 hover:text-type-0')}
+      >
+        {inSection && !open && pill}
+        <s.icon size={18} weight={inSection ? 'fill' : 'regular'} className="relative shrink-0" />
+        <span className="relative flex-1">{s.label}</span>
+        <CaretDown size={14} className={cn('relative shrink-0 text-type-3 transition-transform duration-300', open && 'rotate-180')} />
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease }} className="overflow-hidden">
+            <div className="ml-[21px] space-y-0.5 border-l border-border py-0.5 pl-2">
+              {s.children.map((c) => {
+                const on = childActive(c, pathname)
+                return (
+                  <Link key={c.to} to={c.to} aria-current={on ? 'page' : undefined} className={cn(row, 'h-9 gap-3 px-3', on ? 'text-type-0' : 'text-type-2 hover:bg-surface-2/60 hover:text-type-0')}>
+                    {on && pill}
+                    <span className="relative flex-1">{c.label}</span>
+                    {counts[c.to] != null && <span className="relative text-12-r tabular-nums text-type-3">{counts[c.to]}</span>}
+                  </Link>
+                )
+              })}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

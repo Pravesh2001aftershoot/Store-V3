@@ -1,7 +1,7 @@
-import { forwardRef, useState } from 'react'
+import { forwardRef, useId, useState } from 'react'
 import { cva } from 'class-variance-authority'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowRight, Plus, Minus } from '@phosphor-icons/react'
+import { ArrowRight, CaretDown, Plus, Minus } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 
 const buttonVariants = cva(
@@ -161,6 +161,48 @@ export function Accordion({ items, className, defaultOpen = -1, expanded = false
         </div>
       ))}
     </div>
+  )
+}
+
+/**
+ * A bordered card whose header collapses it: the title (and an optional quiet `aside`) on the left, a
+ * caret on the right that turns while open. The body and the `footer` (actions above a hairline)
+ * open and close in height. Open on first render unless `defaultOpen={false}`.
+ */
+export function CollapsibleCard({ title, aside, footer, defaultOpen = true, className, children }) {
+  const [open, setOpen] = useState(defaultOpen)
+  const id = useId()
+  return (
+    <section className={cn('rounded-2xl border border-border bg-surface-1', className)}>
+      <h2>
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          aria-controls={id}
+          className="flex w-full items-center gap-3 rounded-2xl px-5 py-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <span className="min-w-0 flex-1 truncate text-16-m text-type-0">{title}</span>
+          {aside && <span className="shrink-0 text-12-r text-type-3">{aside}</span>}
+          <CaretDown size={16} className={cn('shrink-0 text-type-2 transition-transform duration-300', open && 'rotate-180')} />
+        </button>
+      </h2>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            id={id}
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3, ease }}
+            className="overflow-hidden"
+          >
+            <div className="px-5 pb-4">{children}</div>
+            {footer && <div className="border-t border-border px-5 py-4">{footer}</div>}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </section>
   )
 }
 

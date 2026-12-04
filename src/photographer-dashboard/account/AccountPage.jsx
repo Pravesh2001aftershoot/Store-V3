@@ -54,7 +54,7 @@ export default function AccountPage() {
         items={TABS}
         value={tab}
         onChange={(id) => navigate(id === 'settings' ? '/dashboard/account' : `/dashboard/account/${id}`)}
-        className="mt-6 border-b border-border"
+        className="mt-6"
       />
 
       {tab === 'settings' ? <SettingsTab email={accountEmail(profile.name)} /> : <BillingTab />}

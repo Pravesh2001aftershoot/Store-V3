@@ -7,9 +7,10 @@ import { usePhone } from '../lib/hooks'
 
 /**
  * A focused dialog for short forms (new gallery, gallery settings, new catalog): a centred card,
- * or a sheet from the bottom on phones. `footer` holds the actions.
+ * or a sheet from the bottom on phones. `footer` holds the actions. `size="lg"` widens the card to
+ * 880px for work that needs room (the order crop editor).
  */
-export default function Modal({ open, onOpenChange, title, children, footer }) {
+export default function Modal({ open, onOpenChange, title, children, footer, size = 'md' }) {
   const phone = usePhone()
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -28,7 +29,10 @@ export default function Modal({ open, onOpenChange, title, children, footer }) {
                 className={
                   phone
                     ? 'fixed inset-x-0 bottom-0 z-[71] flex max-h-[92svh] flex-col rounded-t-3xl bg-surface-1 pb-[env(safe-area-inset-bottom)] outline-none'
-                    : 'fixed inset-0 z-[71] m-auto flex h-fit max-h-[86svh] w-[min(520px,calc(100vw-32px))] flex-col rounded-2xl bg-surface-1 shadow-[0_30px_80px_-20px_rgba(0,0,0,.4)] outline-none'
+                    : cn(
+                        'fixed inset-0 z-[71] m-auto flex h-fit max-h-[86svh] flex-col rounded-2xl bg-surface-1 shadow-[0_30px_80px_-20px_rgba(0,0,0,.4)] outline-none',
+                        size === 'lg' ? 'w-[min(880px,calc(100vw-32px))]' : 'w-[min(520px,calc(100vw-32px))]'
+                      )
                 }
               >
                 <div className="flex items-start gap-3 px-5 pb-2 pt-5">

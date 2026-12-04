@@ -7,7 +7,7 @@ export default {
   component: Tag,
   parameters: specDocs(spec),
   args: { children: 'Free', tone: 'neutral' },
-  argTypes: { tone: { control: 'inline-radio', options: ['neutral', 'dark', 'success'] } },
+  argTypes: { tone: { control: 'inline-radio', options: ['neutral', 'dark', 'success', 'warn', 'danger', 'info'] } },
 }
 
 export const Playground = {}
@@ -18,6 +18,18 @@ export const Tones = {
       <Tag tone="dark">$15</Tag>
       <Tag tone="dark">from $9</Tag>
       <Tag tone="success">Yours</Tag>
+    </div>
+  ),
+}
+export const Statuses = {
+  name: 'Order statuses',
+  render: () => (
+    <div className="flex flex-wrap items-center gap-2">
+      <Tag tone="warn">Pending</Tag>
+      <Tag tone="success">Confirmed</Tag>
+      <Tag tone="neutral">Cancelled</Tag>
+      <Tag tone="danger">Failed</Tag>
+      <Tag tone="info">Shipped</Tag>
     </div>
   ),
 }

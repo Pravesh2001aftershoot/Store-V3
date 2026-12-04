@@ -9,7 +9,9 @@ Breakpoints: **phone** under 640px, **rail** 640–1023px, **full sidebar** from
 | Action | Result |
 |---|---|
 | Open `/dashboard` | Redirects to Galleries. |
-| Click a section in the sidebar | Goes to it. The highlight slides to it and its icon fills. Galleries, Store, Album designer and Contacts show their counts. |
+| Click a section in the sidebar | Goes to it. The highlight slides to it and its icon fills. Galleries, Album designer and Contacts show their counts. |
+| Click **Store** (full sidebar) | Opens or closes its nested pages, **Catalogs** and **Orders** (each with its count); the caret turns. It opens by itself whenever you're on a Store page. While closed and you're in Store, the Store row carries the highlight. |
+| Store on the rail (640–1023px) | The Store icon opens Catalogs. While you're in Store, an Orders icon (`Receipt`) shows under it. |
 | Open a gallery (640px and up) | The sidebar is hidden while you're inside the gallery; the editor fills the width. The rail's Back goes back to the list and brings the sidebar back. On phones the top bar and ☰ stay. |
 | Hover the rail (640–1023px) | Each icon has a tooltip with its name. The rail shows no recent galleries. |
 | Phone: tap ☰ in the top bar | The sidebar slides in from the left as a drawer over a dimmed page. Tapping the page, ✕ or any link closes it. |
@@ -434,6 +436,28 @@ The photographer's one-page website (`/site`), edited like a gallery's Design st
   - Switching back to Discount drops the set price and uses the slider's discount again.
   - In the package list, a set-price package's Discount column (and its Grid card) reads "Set price".
 - **Reset package** restores the catalog values.
+
+## Store: orders
+
+| Action | Result |
+|---|---|
+| Sidebar: Store › Orders | Opens `/dashboard/store/orders` on the All tab. The phone top bar reads "Orders". |
+| Click a status tab | Shows only those orders (the URL becomes `?status=pending` etc.; All clears it) and collapses "Show all". Counts are on every tab. An empty tab says "No pending orders" with "Orders waiting for your approval or for a cash payment show here." (or "Orders show here as clients place them."). |
+| Click a row or its order ID | Opens the order. ← Orders goes back to the same tab. |
+| Show all N / Show fewer | Shows every order in the tab, or the first 15 again. |
+| Order: Download (confirmed) | Downloads that item's photo; the toast names the file and the product. **Download all** in the Items header downloads every photo in the order, one after another. |
+| Order: Adjust crop (pending prints) | Opens the crop editor on that print. Drag to reposition; scroll, pinch or the Zoom slider zooms (100–300%); the quality tag and DPI update as you go. **Reset** goes back to the centred crop. Size, finish and orientation can't change. **Save crop** saves it (toast "Crop saved for Fine Art Print") and the item shows "Crop adjusted"; Cancel, ✕, Esc or the scrim close without saving. Files have no crop action. |
+| Approve order (pending, online) / Mark as paid (pending, cash) | Confirms the order straight away (toast "#XXXXXXXX approved. $205.27 charged" / "#XXXXXXXX marked paid"). Items move to In production (files to Delivered), downloads and Resend unlock, and the order counts toward revenue. On phones these sit in the bottom bar. |
+| Cancel order (pending) | Asks "Cancel order #XXXXXXXX? <email> won’t be charged, and we’ll email them that it was cancelled." Then the order and its items show Cancelled (toast). |
+| Resend download link | Confirmed orders with files: records the time as Last sent; toast "Download link sent to <email>". Disabled otherwise, with why ("The link is sent when the order is confirmed." / "This order wasn’t charged, so there’s nothing to download."). |
+| Click a side card's header (Digital delivery, Order summary, Customer, Tracking) | Collapses the card to its header, or opens it again; the caret turns (0.3s). All start open, and the state isn't remembered between orders. |
+| Customer email / phone | Open the mail app / dialler. |
+| Tracking: ↗ | Opens the parcel's tracking page in a new tab. |
+| Tracking: ⋯ | Copy tracking link (toast "Tracking link copied"); Remove asks "Remove the tracking link for parcel N?" (toast "Tracking link removed"). Items in it go back to In production. A sheet on phones. |
+| Add tracking link (confirmed orders with prints) | Opens the form with UPS picked and the unshipped prints ticked (all prints if every one has shipped). **Add tracking** checks: a tracking number ("Enter the tracking number"), a full link if one is typed ("Enter a full link, starting with https://"), a link for Other ("Add the carrier’s tracking link") and at least one item ("Pick what’s in this parcel"). Leaving the link blank for UPS, USPS, FedEx or DHL links to their tracking page. Saved: the parcel is added (In transit), its items show Shipped, toast "Tracking added. <email> can follow the parcel". |
+| Unknown order ID | "Order not found" with an **All orders** button. |
+
+Everything here saves straight away (no Save button) and survives a reload.
 
 ## Account
 

@@ -56,6 +56,10 @@ src/photographer-dashboard/
 │   ├── LabFields.jsx          `InfoTip` (ⓘ with a tooltip bubble), `RadioCard` (the choice card), `LabPicker` (the labs as radio cards), `MarkupField` (markup slider + worked example: on a lab's cost with `lab`, on the suggested prices without)
 │   ├── StoreTab.jsx           One catalog (/store/:catalogId): `Fulfilment` panel and `MarkupDialog`, summary, Products / Packages / Quick buy (`?view=packages`, `?view=quick-buy`: `QuickBuyView`, a table of eligible categories with on/off switches), Table (Framer `Reorder`) or Grid (own pointer drag: `Grid` / `GridItem` hit-test the cards' rects; the dragged card's `x`/`y` motion values keep it under the pointer) layouts, both drag to reorder; New product, New package
 │   ├── ItemScreen.jsx         /store/:catalogId/products/:itemId and …/packages/:itemId: `useStoreDraft` (its draft adds the unload warning), the Back leave confirm, picks the editor, provides `ScreenContext` (incl. `previewSrc` `/preview/<product|package>/<id>?catalog=`, `previewHref` for Open, `previewLabel`)
+│   ├── orders.js              Orders model: seeded orders (`seed()`, fixed `NOW`, counted ids) with saved edits on top (`store-v3:dash-orders`); `useOrders()` (approve, cancel, setCrop, resend, addShipment, removeShipment), `STATUSES`, `METHODS`, `LINE_STATUSES`, `CARRIERS`, `lineStatus`, `totals`, `metrics`, `describeLine`, `orderNumber`
+│   ├── OrdersPage.jsx         /store/orders: metric cards, status `Tabs` (`?status=`), orders table (phones: list)
+│   ├── OrderScreen.jsx        /store/orders/:orderId: Items (package groups, Download / Adjust crop), `CropDialog`, Digital delivery, Order summary, Customer, Tracking, `AddTracking`; Approve / Mark as paid / Cancel
+│   ├── OrderParts.jsx         `MethodLabel`, `OrderStatusTag`, `LineStatusTag`
 │   ├── StorePageScreen.jsx    /store/:catalogId/page: the store home page's words and hero images (`copy`; `HeroImages` / `HeroSlot`, uploads through `readImage` from CustomProductEditor.jsx) as a live preview editor; `useStoreDraft`, its own `ScreenContext` (`previewSrc` `/preview/store?catalog=`), First fold / Sections / FAQ tabs, passes `target` to `EditorScreen` (the Sections tab follows the last-touched section)
 │   ├── EditorScreen.jsx       Live preview editor shell: one header bar, split in two columns from 960px (back, title, `PreviewTools` + panel toggle | Reset, Dismiss / Save over the panel), ⌘S; owns the preview's `device` / `reloadKey`), toolbar-less `PreviewFrame` of the store page fed the draft (`data={{ item }}`, tab → `target`, or the `target` prop), docked settings panel (optional `panelTitle`, equal-width uppercase tabs, form); below 960px Edit / Preview; `SaveBar` on phones
 │   ├── ProductEditor.jsx      Catalog products: Details, Description (tab id `content`; `ContentFields` → `edit.description` / `details` / `care` / `shipping`; read-only when `s.labFulfilled`), Options (offered on/off only, no prices: Sizes first, or Files / Price on digital products, then each delivered option and `ExtraOptions`; there's no separate Sizes tab), Pricing (printed products only; `VariantPrices`), panel titled "Customize Product"; added sizes / choices (`AddedSizes`, `AddedChoices` → `edit.added`) and new options (`ExtraOptions` → `edit.extra`) on non-digital products
@@ -83,6 +87,7 @@ Settings modules (outside this folder, owned by their module):
 | Account settings | `photographer-dashboard/account/account.js` (`useAccount`) | `store-v3:account` |
 | Auto-renew | `photographer-dashboard/account/account.js` (`useAutoRenew`) | `store-v3:account-renew` |
 | Store catalogs | `src/data/storeConfig.js` (`useCatalogs`, `useStoreConfig`) | `store-v3:store` |
+| Order edits (status, crops, last sent, parcels) | `photographer-dashboard/store/orders.js` (`useOrders`) | `store-v3:dash-orders` |
 | Saved email templates | `photographer-dashboard/gallery/share.js` (`useEmailTemplates`) | `store-v3:email-templates` |
 
 `galleryKey(id, name)` is `store-v3:gallery:<id>:<name>`, except for the sample gallery (`lexie-taylor`), which keeps the keys it had before galleries existed (`store-v3:gallery-<name>`), so earlier edits survive.
@@ -99,6 +104,8 @@ Settings modules (outside this folder, owned by their module):
 | `/dashboard/portfolio` | `PortfolioTab`; `?part=profile|intro|work|contact` picks the open editor (docked default: Profile) |
 | `/dashboard/website` | `WebsiteTab`; `?part=site|hero|about|portfolio|pricing|faq|contact` picks the open editor (docked default: Hero) |
 | `/dashboard/store` | `CatalogsPage` |
+| `/dashboard/store/orders` | `OrdersPage`; `?status=pending|confirmed|cancelled|failed` picks the tab (none = All). Static segments rank above `:catalogId`, and catalog ids are generated (`cat…`), so they never clash. |
+| `/dashboard/store/orders/:orderId` | `OrderScreen`; an unknown order shows "Order not found". The sidebar stays. The list's query is passed in `location.state.from` so ← Orders returns to the same tab. |
 | `/dashboard/store/:catalogId` | `StoreTab`; `?view=packages` shows packages, `?view=quick-buy` the Buy panel's categories; an unknown catalog redirects to the list |
 | `/dashboard/store/:catalogId/products/:itemId`, `…/packages/:itemId` | `ItemScreen` (`kind` prop); an unknown item redirects to the catalog. The sidebar is hidden from 640px. |
 | `/dashboard/store/:catalogId/page` | `StorePageScreen`; an unknown catalog redirects to the list. The sidebar is hidden from 640px. |
@@ -290,6 +297,12 @@ So `lib/pricing.js`, the store pages, the builder and the cart work unchanged:
 
 `Layout` keys its outlet on `useCatalogVersion()`, so store pages re-mount and re-read the catalog after a change.
 
+## Store: orders (`store/orders.js`)
+
+Orders are seeded, not stored: `seed()` builds 34 orders from a seeded random (`rng(20261204)`), real products and variants from `catalog.js` (prices from `variantPrice`, packages from `packageById` at `packagePrice`), the gallery's `photos`, 12 customers and 6 gallery titles, dated back from a fixed `NOW` (Dec 4, 2026) so ages and statuses don't drift. Line, bundle and parcel ids are counted (`sid()`), so saved edits keep matching after a reload. Order shape: `{ id (24 hex), name, email, phone, shipping, billing (null = same), galleryId, galleryTitle, placedAt, method ('stripe' | 'square' | 'paypal' | 'cash'), status ('pending' | 'confirmed' | 'cancelled' | 'failed'), lines: [{ id, productId, variant, photoId, orientation, crop, qty, price, bundleId? }], bundles: [{ id, packageId, name, price }], shippingCost, discount (fraction), taxRate, sentAt, shipments: [{ id, carrier, number, url, lineIds, delivered, addedAt }] }`. Lines in a bundle have `price: 0`.
+
+The photographer's changes are saved in `store-v3:dash-orders` as `{ [orderId]: { status?, crops?: { [lineId]: crop }, sentAt?, shipments? } }` (`load` keeps known statuses, finite crops, and well-formed parcels with the tracking number cut to `LIMITS.tracking` 40 and the link to `LIMITS.url` 300). `useOrders()` merges them over the seed (a saved crop also sets `cropEdited`) and returns `approve(id)` (→ confirmed, `sentAt` now), `cancel(id)`, `setCrop(id, lineId, crop)`, `resend(id)`, `addShipment(id, { carrier, number, url, lineIds })` and `removeShipment(id, shipmentId)`; the first parcel change copies the seeded parcels into the saved list. Derived: `lineStatus(order, line)` (pending → `awaiting` online / `unpaid` cash; cancelled; failed; a file → delivered; a print → its parcel's shipped / delivered, else production), `totals(order)` (items + bundles, discount, shipping, tax at `taxRate`, total, to the cent), `metrics(orders)` (count, this month, pending, revenue and average over confirmed orders). `describeLine(line)` gives the product, photo, options label (`variantLabel`), crop aspect (`cellAspect`) and print inches (`frameInches`); `clampLineCrop` clamps a crop to that frame. The crop editor reuses the client side's `components/CropEditor.jsx` and `lib/crop.js` (`printDpi`, `quality`).
+
 ## Album designer: `data/albums.js`
 
 - **Album.** `{ id, title, galleryId, size, cover, status, spreads, comments, created, updated, sentAt }`. `size` is one of `SIZES` (`8x8`, `10x10`, `12x12`, `14x11`; page inches, a spread is two pages, `spreadRatio(size)` = 2w ÷ h). `cover` is `linen | leather | photo`. `status` is `draft | review | approved | ordered`.
@@ -327,6 +340,7 @@ So `lib/pricing.js`, the store pages, the builder and the cart work unchanged:
 | Prototype | Production |
 |---|---|
 | `persisted()` + localStorage per browser | Settings API per photographer (store, portfolio, branding) and per gallery (photos, cover, headings, footer, grid) |
+| Seeded orders + `store-v3:dash-orders` edits | Orders API written by checkout and payment webhooks (Stripe, Square, PayPal; cash marked paid by hand); approve charges the held payment; crops and parcels stored per line; Resend / tracking send real emails |
 | `storage` events to the preview iframe | The preview subscribes to the same draft through the API, or the dashboard posts the draft to the iframe |
 | IndexedDB uploads, object URLs | Direct-to-storage uploads, image service for sizes, photo records with original dimensions |
 | Custom product images as data URLs in the catalog | Image uploads to storage, referenced by id |
@@ -345,6 +359,7 @@ So `lib/pricing.js`, the store pages, the builder and the cart work unchanged:
 
 ## Known gaps
 
+- **Orders are seeded.** The client checkout (`pages/Payment.jsx`) doesn't write orders, so the Orders list is a fixed dummy set; Approve, Mark as paid, Cancel, Resend and parcels only change the saved edits (no charge or email). Order crops aren't read by anything downstream.
 - **Account settings aren't wired up.** Public profile page, the search-engine switches, time zone, language and Optimize originals are saved but nothing reads them yet; billing is dummy data (no plan change, card update or real invoices).
 
 - **Lab price sheets are generated.** Each lab's costs are its `rate` of the delivered retail price; there's no real WHCC or N-Photos price list, no order routing to the lab, no shipping cost and no lab account connection. A catalog's fulfilment can't be changed after it's created.

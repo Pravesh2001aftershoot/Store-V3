@@ -124,11 +124,17 @@ const TAG_TONES = {
   neutral: 'bg-surface-1 text-type-1 ring-1 ring-border',
   // A price: "$15", "from $9"
   dark: 'bg-type-0 text-surface-1',
-  // "Yours"
+  // "Yours", "Confirmed", "Delivered"
   success: 'bg-success-bg text-success',
+  // Needs attention: "Pending", "Awaiting payment"
+  warn: 'bg-amber-50 text-amber-700',
+  // Went wrong: "Failed", "Not charged"
+  danger: 'bg-destructive/10 text-destructive',
+  // On its way: "Shipped"
+  info: 'bg-info/10 text-info',
 }
 
-/** Short status or price label next to a title (SizePrompt price tags). Not interactive. */
+/** Short status or price label next to a title (SizePrompt price tags, order statuses). Not interactive. */
 export function Tag({ tone = 'neutral', className, children }) {
   return <span className={cn('inline-flex items-center rounded-full px-2 py-0.5 text-11-sb tabular-nums', TAG_TONES[tone], className)}>{children}</span>
 }
