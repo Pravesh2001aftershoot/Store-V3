@@ -32,3 +32,8 @@ export const WithFooter = {
     </CollapsibleCard>
   ),
 }
+export const Flush = {
+  name: 'Flush (inside another card)',
+  args: { title: 'Price summary', flush: true },
+  decorators: [(Story) => <div className="rounded-2xl border border-border bg-surface-1 p-5"><Story /></div>],
+}

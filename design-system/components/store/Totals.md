@@ -22,6 +22,7 @@ The price breakdown for the cart and checkout: subtotal, discount, shipping or d
 
 | Prop | Type | Default | What it does |
 |---|---|---|---|
+| `order` | object | | A placed order's snapshot (`totals`, `promo`, `shipped`), used instead of the live cart. `OrderConfirmation` passes it, since the cart is empty by then. |
 | `showShipping` | boolean | `true` | `true`: the Shipping row shows the fee ("Free" at $0) and the total includes it. `false`: Shipping reads "Calculated next" and the total leaves shipping out. Ignored for file-only carts. |
 
 ## Variants
@@ -81,7 +82,7 @@ Plain text in `div`s. Not a `<dl>` or table, so label–value pairs aren't linke
 
 - **Do:** use `showShipping={false}` before the shipping method is chosen.
 - **Do:** put it under `PromoField` so a new discount row appears right below the field.
-- **Don't:** compute totals in the caller; everything comes from `useStore().totals`.
+- **Don't:** compute totals in the caller; everything comes from `useStore().totals`, or from `order` for a placed order.
 
 ## Known gaps
 

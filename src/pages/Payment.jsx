@@ -1,61 +1,71 @@
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Lock, Info, Check, DownloadSimple, ArrowRight, Globe, HandCoins, Receipt } from '@phosphor-icons/react'
+import { Lock, DownloadSimple, Globe, HandCoins } from '@phosphor-icons/react'
 import { useStore, SHIPPING } from '../state/store'
 import { productById } from '../data/catalog'
 import { getPhoto } from '../data/gallery'
 import { getActiveGalleryId, galleryPath } from '../data/galleries'
 import { recordPurchase } from '../data/purchases'
-import { lineIsDigital, lineSubtotal, sizeOf } from '../lib/pricing'
+import { lineIsDigital, sizeOf } from '../lib/pricing'
 import { downloadPhotos } from '../gallery/lib/actions'
 import CheckoutShell from '../components/CheckoutShell'
+import OrderConfirmation from '../components/OrderConfirmation'
 import { Section, checkoutErrors } from './Checkout'
 import { Button, Radio } from '../components/ui'
 import { cn, money } from '../lib/utils'
 
-const ease = [0.22, 1, 0.36, 1]
-
 export default function Payment() {
-  const { lines, checkout, shipping, totals, shipped, dispatch } = useStore()
+  const { lines, checkout, shipping, totals, shipped, promo, dispatch } = useStore()
   const [method, setMethod] = useState('online') // 'online' | 'offline'
-  const [paid, setPaid] = useState(null) // { all, photos, total, prints } once the digital part is paid
-  const [placed, setPlaced] = useState(null) // { total, email } once an offline order is placed
-  const [ended, setEnded] = useState(false)
+  const [done, setDone] = useState(null) // { order, photos, all } once the order is placed, either way
 
-  if (paid) return <PaidStep paid={paid} />
-  if (placed) return <PlacedStep placed={placed} />
+  if (done) return <DoneStep {...done} />
   if (!lines.length) return <Navigate to="/cart" replace />
   if (Object.keys(checkoutErrors(checkout, shipped)).length) return <Navigate to="/checkout" replace />
   const ship = SHIPPING.find((s) => s.id === shipping)
   const files = lines.filter(lineIsDigital)
 
-  // Prints still end the prototype. Digital downloads are "paid": they're recorded for the gallery the
-  // client came from (src/data/purchases.js), leave the cart and unlock in the gallery straight away.
-  // Offline: the order is placed and the client pays the photographer directly (cash, bank transfer…).
-  // Nothing unlocks until the photographer marks it paid, so no purchase is recorded here.
-  const placeOffline = () => {
-    lines.forEach((l) => dispatch({ type: 'remove', id: l.id }))
-    setPlaced({ total: totals.total, email: checkout.email })
-  }
+  // What the confirmation shows, taken before the cart is emptied.
+  const snapshot = () => ({
+    number: String(Math.floor(100000000 + Math.random() * 900000000)),
+    placedAt: new Date().toISOString(),
+    method,
+    email: checkout.email,
+    name: [checkout.firstName, checkout.lastName].filter(Boolean).join(' '),
+    phone: checkout.phone,
+    address: shipped ? [checkout.address, checkout.apt, checkout.city, `${checkout.state} ${checkout.zip}`].filter(Boolean).join(', ') : null,
+    delivery: shipped ? `${ship.label} · ${ship.eta}` : null,
+    shipped,
+    lines,
+    totals,
+    promo,
+  })
 
+  // Either way the order is placed, the cart empties and the confirmation shows.
+  // Online: digital downloads are "paid": they're recorded for the gallery the client came from
+  // (src/data/purchases.js) and unlock straight away. Prints wait for the photographer's approval.
+  // Offline: the client pays the photographer directly (cash, bank transfer…). Nothing unlocks until
+  // the photographer marks it paid, so no purchase is recorded here.
   const pay = () => {
-    if (method === 'offline') return placeOffline()
-    if (!files.length) return setEnded(true)
-    const all = files.some((l) => productById[l.productId]?.mode === 'gallery')
-    const photos = [...new Map(files.flatMap((l) => l.photos).map((e) => [e.photoId, getPhoto(e.photoId)])).values()]
-    // A line at the original resolution unlocks the photo outright; a smaller version unlocks just that version.
-    // The whole gallery in a smaller version unlocks that version of every photo.
-    const ids = [], versions = [], galleries = []
-    let originals = false
-    files.forEach((l) => {
-      const v = sizeOf(productById[l.productId], l.variant)
-      if (productById[l.productId]?.mode === 'gallery') return v.edge ? galleries.push(v.id) : (originals = true)
-      l.photos.forEach((e) => (v.edge ? versions.push({ photoId: e.photoId, version: v.id }) : ids.push(e.photoId)))
-    })
-    recordPurchase(getActiveGalleryId(), { all: originals, ids, files: versions, galleries })
-    files.forEach((l) => dispatch({ type: 'remove', id: l.id }))
-    setPaid({ all, photos, total: files.reduce((sum, l) => sum + lineSubtotal(l), 0), prints: lines.length - files.length })
+    const order = snapshot()
+    let photos = [], all = false
+    if (method === 'online' && files.length) {
+      all = files.some((l) => productById[l.productId]?.mode === 'gallery')
+      photos = [...new Map(files.flatMap((l) => l.photos).map((e) => [e.photoId, getPhoto(e.photoId)])).values()]
+      // A line at the original resolution unlocks the photo outright; a smaller version unlocks just that version.
+      // The whole gallery in a smaller version unlocks that version of every photo.
+      const ids = [], versions = [], galleries = []
+      let originals = false
+      files.forEach((l) => {
+        const v = sizeOf(productById[l.productId], l.variant)
+        if (productById[l.productId]?.mode === 'gallery') return v.edge ? galleries.push(v.id) : (originals = true)
+        l.photos.forEach((e) => (v.edge ? versions.push({ photoId: e.photoId, version: v.id }) : ids.push(e.photoId)))
+      })
+      recordPurchase(getActiveGalleryId(), { all: originals, ids, files: versions, galleries })
+    }
+    lines.forEach((l) => dispatch({ type: 'remove', id: l.id }))
+    setDone({ order, photos, all })
+    window.scrollTo(0, 0)
   }
 
   const methods = [
@@ -118,18 +128,6 @@ export default function Payment() {
         <Button size="lg" className="h-14 w-full" onClick={pay}>
           {method === 'online' ? <><Lock size={16} /> Pay online · {money(totals.total)}</> : <>Place order · {money(totals.total)}</>}
         </Button>
-        <AnimatePresence>
-          {ended && (
-            <motion.p
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              className="flex items-center justify-center gap-2 rounded-xl bg-surface-2 p-3 text-13-r text-type-1"
-            >
-              <Info size={16} /> Prototype ends here. No payment was processed.
-            </motion.p>
-          )}
-        </AnimatePresence>
         <p className="text-center text-12-r text-type-3">
           {method === 'offline'
             ? 'Your photographer will share how to pay. Your order goes ahead once they mark it paid.'
@@ -143,84 +141,45 @@ export default function Payment() {
 }
 
 /**
- * Payment complete for digital downloads: they're unlocked in the gallery. Up to 10 photos bought one
- * by one can be saved from here too; the whole gallery is downloaded from the gallery itself.
+ * Order placed, online or offline: the thank-you and receipt (OrderConfirmation). After paying online for
+ * files, up to 10 photos bought one by one can be saved from here too; the whole gallery is downloaded
+ * from the gallery itself.
  */
-function PaidStep({ paid }) {
+function DoneStep({ order, photos, all }) {
   const id = getActiveGalleryId()
-  const shown = paid.photos.slice(0, 12)
-  const canSave = !paid.all && paid.photos.length > 0 && paid.photos.length <= 10
-  return (
-    <CheckoutShell step={3} summary={false}>
-      <div className="mx-auto max-w-[560px] rounded-2xl border border-border bg-surface-1 p-6 text-center md:p-8">
-        <motion.span
-          initial={{ scale: 0.4, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.35, ease }}
-          className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-success text-white"
-        >
-          <Check size={24} weight="bold" />
-        </motion.span>
-        <h1 className="mt-5 text-30-m">Your downloads are ready</h1>
-        <p className="mt-2 text-14-r text-type-2">
-          {paid.all
-            ? 'You own every photo in the gallery in high res. Download them from the gallery, one at a time or all at once.'
-            : `${paid.photos.length === 1 ? 'This photo is' : `These ${paid.photos.length} photos are`} yours in high res. Download them here or from the gallery, any time.`}
-        </p>
-        <p className="mt-1 text-13-r tabular-nums text-type-3">Paid {money(paid.total)} · receipt sent to your email</p>
-        {shown.length > 0 && (
-          <div className="mt-6 flex flex-wrap justify-center gap-1.5">
-            {shown.map((p) => (
-              <img key={p.id} src={p.thumb} alt="" className="h-14 w-auto rounded-md object-cover ring-1 ring-black/5" />
-            ))}
-            {paid.photos.length > shown.length && <span className="self-center text-12-r text-type-2">+{paid.photos.length - shown.length}</span>}
-          </div>
-        )}
-        <div className="mt-7 grid gap-2">
-          {canSave && (
-            <Button size="lg" onClick={() => downloadPhotos(paid.photos)}>
-              <DownloadSimple size={18} /> Download {paid.photos.length === 1 ? 'photo' : `${paid.photos.length} photos`}
-            </Button>
-          )}
-          <Button as={Link} to={galleryPath(id)} size="lg" variant={canSave ? 'outline' : 'default'}>
-            {paid.all || !canSave ? 'Download in your gallery' : 'Back to your gallery'} <ArrowRight size={16} />
-          </Button>
-          {paid.prints > 0 && (
-            <Button as={Link} to="/cart" variant="ghost">
-              {paid.prints === 1 ? '1 print is' : `${paid.prints} prints are`} still in your cart
-            </Button>
-          )}
-        </div>
-      </div>
-    </CheckoutShell>
+  const offline = order.method === 'offline'
+  const files = order.lines.some(lineIsDigital)
+  const prints = order.lines.length > order.lines.filter(lineIsDigital).length
+  const canSave = !offline && !all && photos.length > 0 && photos.length <= 10
+  const note = offline
+    ? `Pay ${money(order.totals.total)} to your photographer directly. Your order goes ahead, and any downloads unlock, once they mark it paid.`
+    : [
+        files && (all ? 'Every photo in your gallery is unlocked in high res. Download them from your gallery, one at a time or all at once.' : 'Your downloads are unlocked. Save them here or from your gallery, any time.'),
+        prints && 'Your photographer checks your prints before they go to the lab. We’ll email you when they ship.',
+      ].filter(Boolean).join(' ')
+  const back = (
+    <Button as={Link} to={galleryPath(id)} size="lg" variant={canSave ? 'outline' : 'default'} arrow={!canSave}>
+      {!offline && files && !canSave ? 'Download in your gallery' : 'Continue to gallery'}
+    </Button>
   )
-}
-
-/** Offline order placed: nothing is charged here; the photographer marks it paid once the client pays them. */
-function PlacedStep({ placed }) {
-  const id = getActiveGalleryId()
   return (
     <CheckoutShell step={3} summary={false}>
-      <div className="mx-auto max-w-[560px] rounded-2xl border border-border bg-surface-1 p-6 text-center md:p-8">
-        <motion.span
-          initial={{ scale: 0.4, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.35, ease }}
-          className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-type-0 text-white"
-        >
-          <Receipt size={24} weight="bold" />
-        </motion.span>
-        <h1 className="mt-5 text-30-m">Order placed</h1>
-        <p className="mt-2 text-14-r text-type-2">
-          Pay {money(placed.total)} to your photographer directly. Your order goes ahead, and any downloads unlock, once they mark it paid.
-        </p>
-        <p className="mt-1 text-13-r tabular-nums text-type-3">Order details sent to {placed.email}</p>
-        <div className="mt-7 grid gap-2">
-          <Button as={Link} to={galleryPath(id)} size="lg">
-            Back to your gallery <ArrowRight size={16} />
-          </Button>
-        </div>
-      </div>
+      <OrderConfirmation
+        order={order}
+        note={note}
+        actions={
+          canSave ? (
+            <>
+              {back}
+              <Button size="lg" onClick={() => downloadPhotos(photos)}>
+                <DownloadSimple size={18} /> Download {photos.length === 1 ? 'photo' : `${photos.length} photos`}
+              </Button>
+            </>
+          ) : (
+            back
+          )
+        }
+      />
     </CheckoutShell>
   )
 }

@@ -20,6 +20,10 @@ Not the same component as the gallery's `OrderSummary` in `src/gallery/component
    3. One `PartSummary` per part.
 4. **Children area**: below a hairline, for `Totals` (and anything else the caller adds).
 
+## SummaryLine
+
+Each line is `SummaryLine({ line, size })`, exported from the same file and shared with `OrderConfirmation`. `size="sm"` (default): 56px thumbnail, `rounded-lg`, 12px gap. `size="lg"`: 64px thumbnail, `rounded-xl`, 16px gap, text centred on the thumbnail. Prices are `tabular-nums`.
+
 ## API
 
 | Prop | Type | Default | What it does |
@@ -91,6 +95,5 @@ None of its own. `CheckoutShell` doesn't animate the summary either.
 
 - Shares its name with the gallery's `OrderSummary` in `BuyDownloads.jsx`.
 - The title is a `<p>`, not a heading.
-- Line prices aren't `tabular-nums`.
 - No compare-at (struck) price per line, unlike `CartDrawer` and the Cart page.
 - `max-h-[320px]` is a one-off value.

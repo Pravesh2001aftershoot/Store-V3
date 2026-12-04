@@ -47,8 +47,10 @@ export function PromoField() {
   )
 }
 
-export function Totals({ showShipping = true }) {
-  const { totals, promo, shipped } = useStore()
+/** `order` (a snapshot with `totals`, `promo`, `shipped`) replaces the live cart, for a placed order. */
+export function Totals({ showShipping = true, order }) {
+  const store = useStore()
+  const { totals, promo, shipped } = order ?? store
   const row = (l, v, cls = '') => (
     <div className={`flex items-center justify-between ${cls}`}>
       <span className="text-type-2">{l}</span>
@@ -74,6 +76,26 @@ export function Totals({ showShipping = true }) {
   )
 }
 
+/** One line of an order: thumbnail, title and price, then a summary per part. Shared with `OrderConfirmation`. */
+export function SummaryLine({ line, size = 'sm' }) {
+  return (
+    <div className={size === 'lg' ? 'flex items-center gap-4' : 'flex gap-3'}>
+      <LineThumb line={line} className={size === 'lg' ? 'w-16 shrink-0 overflow-hidden rounded-xl' : 'w-14 shrink-0 overflow-hidden rounded-lg'} />
+      <div className="min-w-0 flex-1 text-13-r">
+        <div className="flex justify-between gap-2">
+          <p className="text-13-m">{lineTitle(line)}</p>
+          <p className="tabular-nums">{money(lineSubtotal(line))}</p>
+        </div>
+        {lineParts(line).map((p, i) => (
+          <p key={i} className="text-12-r text-type-2">
+            <PartSummary part={p} />
+          </p>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export default function OrderSummary({ children }) {
   const { lines } = useStore()
   return (
@@ -81,20 +103,7 @@ export default function OrderSummary({ children }) {
       <p className="mb-4 text-16-sb">Order summary</p>
       <div className="max-h-[320px] space-y-3 overflow-y-auto pr-1">
         {lines.map((l) => (
-          <div key={l.id} className="flex gap-3">
-            <LineThumb line={l} className="w-14 shrink-0 overflow-hidden rounded-lg" />
-            <div className="min-w-0 flex-1 text-13-r">
-              <div className="flex justify-between gap-2">
-                <p className="text-13-m">{lineTitle(l)}</p>
-                <p>{money(lineSubtotal(l))}</p>
-              </div>
-              {lineParts(l).map((p, i) => (
-                <p key={i} className="text-12-r text-type-2">
-                  <PartSummary part={p} />
-                </p>
-              ))}
-            </div>
-          </div>
+          <SummaryLine key={l.id} line={l} />
         ))}
       </div>
       <div className="mt-5 space-y-4 border-t border-border pt-5">{children}</div>

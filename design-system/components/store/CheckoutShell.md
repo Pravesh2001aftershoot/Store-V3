@@ -5,7 +5,7 @@ The page frame for checkout and payment: a minimal header with the step indicato
 | | |
 |---|---|
 | Source | `src/components/CheckoutShell.jsx` (`export default CheckoutShell`) |
-| Used in | `Checkout.jsx` (`step={1}`), `Payment.jsx` (`step={2}`, and `step={3} summary={false}` for the paid step). 3 uses. |
+| Used in | `Checkout.jsx` (`step={1}`), `Payment.jsx` (`step={2}`, and `step={3} summary={false}` around `OrderConfirmation` once the order is placed). 3 uses. |
 | Built on | `Wordmark`, `OrderSummary` + `Totals`, react-router `Link`, framer-motion `motion.div`, Phosphor `Lock` and `CaretRight`, `cn()` |
 
 ## Anatomy

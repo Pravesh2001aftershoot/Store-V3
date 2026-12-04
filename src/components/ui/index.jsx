@@ -167,20 +167,22 @@ export function Accordion({ items, className, defaultOpen = -1, expanded = false
 /**
  * A bordered card whose header collapses it: the title (and an optional quiet `aside`) on the left, a
  * caret on the right that turns while open. The body and the `footer` (actions above a hairline)
- * open and close in height. Open on first render unless `defaultOpen={false}`.
+ * open and close in height. Open on first render unless `defaultOpen={false}`. `flush` drops the border,
+ * fill and side padding, for a collapsible section inside another card (the order confirmation's Price summary).
  */
-export function CollapsibleCard({ title, aside, footer, defaultOpen = true, className, children }) {
+export function CollapsibleCard({ title, aside, footer, defaultOpen = true, flush = false, className, children }) {
   const [open, setOpen] = useState(defaultOpen)
   const id = useId()
+  const px = flush ? 'px-0' : 'px-5'
   return (
-    <section className={cn('rounded-2xl border border-border bg-surface-1', className)}>
+    <section className={cn(!flush && 'rounded-2xl border border-border bg-surface-1', className)}>
       <h2>
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-controls={id}
-          className="flex w-full items-center gap-3 rounded-2xl px-5 py-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className={cn('flex w-full items-center gap-3 rounded-2xl py-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring', px)}
         >
           <span className="min-w-0 flex-1 truncate text-16-m text-type-0">{title}</span>
           {aside && <span className="shrink-0 text-12-r text-type-3">{aside}</span>}
@@ -197,8 +199,8 @@ export function CollapsibleCard({ title, aside, footer, defaultOpen = true, clas
             transition={{ duration: 0.3, ease }}
             className="overflow-hidden"
           >
-            <div className="px-5 pb-4">{children}</div>
-            {footer && <div className="border-t border-border px-5 py-4">{footer}</div>}
+            <div className={cn(px, 'pb-4')}>{children}</div>
+            {footer && <div className={cn('border-t border-border py-4', px)}>{footer}</div>}
           </motion.div>
         )}
       </AnimatePresence>

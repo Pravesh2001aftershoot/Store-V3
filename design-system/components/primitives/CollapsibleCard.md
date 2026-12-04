@@ -5,7 +5,7 @@ A bordered card with a header that collapses and expands its content.
 | | |
 |---|---|
 | Source | `src/components/ui/index.jsx` (`export function CollapsibleCard`) |
-| Used in | The dashboard's order screen side cards (`OrderScreen.jsx`): Digital delivery, Order summary, Customer, Tracking |
+| Used in | The dashboard's order screen side cards (`OrderScreen.jsx`): Digital delivery, Order summary, Customer, Tracking. `OrderConfirmation` (flush): Price summary |
 | Built on | framer-motion (`AnimatePresence`, `motion.div`), Phosphor `CaretDown`, `useState`, `useId`, `cn()` |
 
 ## Anatomy
@@ -25,12 +25,16 @@ Body and footer sit in one clipping wrapper that animates its height.
 | `aside` | node | | A quiet note before the caret ("2 parcels"). |
 | `footer` | node | | Actions under the body, above a hairline. Hidden while collapsed. |
 | `defaultOpen` | boolean | `true` | Open on first render. |
+| `flush` | boolean | `false` | No border, fill or side padding: a collapsible section inside another card. |
 | `className` | string | | Merged on the card (layout only). |
 | `children` | node | | The body. |
 
 ## Variants
 
-One look.
+| Variant | Look | Use for |
+|---|---|---|
+| Card (default) | `rounded-2xl border surface-1`, 20px side padding | Side cards on the dashboard's order screen |
+| Flush (`flush`) | No border or fill, 0 side padding; the header keeps 16px vertical padding | "Price summary" in `OrderConfirmation`'s receipt card |
 
 ## States
 

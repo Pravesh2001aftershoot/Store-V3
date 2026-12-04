@@ -758,9 +758,10 @@ The words, the hero's three images (photo or product mockup; the motion above is
 |---|---|---|---|---|
 | Form column | Page load | Same fade up as Checkout (`CheckoutShell`) | n/a | framer-motion |
 | Payment method cards (Pay online / Pay offline) | Click | Selects the card (`role="radio"`): dark border, `surface-2` fill, icon switches to its filled weight, the `Radio` dot pops in. The main button reads **Pay online · $X** (with a lock) or **Place order · $X**, and the note below changes ("Your photographer will share how to pay…" for offline) | Radio dot `scale 0 → 1`, `0.2s`, `ease` | framer-motion |
-| "Place order" (offline) | Click | Empties the cart and shows **Order placed** (no order summary column): receipt icon pops in, "Pay $X to your photographer directly…", "Order details sent to {email}", **Back to your gallery**. Nothing unlocks | Icon `scale 0.4 → 1`, `0.35s`, `ease` | framer-motion |
-| "Prototype ends here" note | "Pay online" click (prints only) | Drops in | `opacity 0 → 1`, `y -6 → 0`, framer default | framer-motion |
-| "Pay online" with files in the cart | Click | Records the files as bought for the gallery, removes them from the cart and shows **Your downloads are ready** (no order summary column): the check pops in; **Download photo / N photos** (10 or fewer, not the whole gallery) saves the files; **Back to your gallery** / **Download in your gallery** returns to the gallery; "N prints are still in your cart" links to `/cart`. A files-only Payment shows Contact and "Instant download in your gallery" | Check `scale 0.4 → 1`, `0.35s`, `ease` | framer-motion |
+| "Pay online" / "Place order" | Click | Empties the cart, scrolls to the top and shows the **order confirmation** (`OrderConfirmation`, no order summary column): "Thank you for your order!", the client's details and a receipt card ("Order confirmed" online, "Order placed" offline, order number, date, items, Price summary). Online files are recorded as bought for the gallery first; offline nothing unlocks. A files-only Payment shows Contact and "Instant download in your gallery" | Page fades up (`CheckoutShell`); check circle `scale 0.4 → 1`, `opacity 0 → 1`, `0.35s`, `ease` | framer-motion |
+| "Price summary" (confirmation card) | Click | Collapses or expands the totals (subtotal, discount, shipping or delivery, tax, total, savings). Open by default | Height and opacity `0 ↔ auto`, `0.3s`, `ease`; caret turns 180°, `0.3s` | framer-motion, Tailwind |
+| "Continue to gallery" / "Download in your gallery" | Click | Goes to the gallery the client came from | Button arrow slides on hover | Tailwind |
+| "Download photo / N photos" | Click | Shown after paying online for 1–10 photos bought one by one (not the whole gallery). Saves the files | n/a | n/a |
 
 ---
 
@@ -772,7 +773,7 @@ These are observations, not changes. They are useful when tidying up motion.
 2. **Hover timing differs from DesignSystem.md.** That doc says 0.3s for hover changes. Most hovers use bare `transition`, which is Tailwind's 150ms. Only `Button` and a few tiles use `duration-300`.
 3. **`ease` is redeclared in about 15 files.** A single export (for example from `src/lib/utils.js`) would keep it in one place.
 4. **Two different lightboxes.** The gallery loupe slides horizontally (`0.25s`, `easeOut`, swipe support). The Builder lightbox crossfades with a scale (`0.3s`, no swipe) and has no overlay animation.
-5. **Some animations use framer defaults.** The cart and Quick buy overlays, the Builder flash, the bottom-bar photo chips, the checkout radio check, the Accordion plus icon and the Payment "prototype ends" note set no `transition`. They use framer's spring/tween defaults instead of the shared `ease`.
+5. **Some animations use framer defaults.** The cart and Quick buy overlays, the Builder flash, the bottom-bar photo chips, the checkout radio check, and the Accordion plus icon set no `transition`. They use framer's spring/tween defaults instead of the shared `ease`.
 6. **The Home hero image 3** has both an entrance `y` (`40 → 0`) and a scroll-linked `y` (`0 → -200px`) on the same element.
 7. **Portfolio hover scrub is mouse-only.** Touch visitors see only the cover, and there is no keyboard equivalent.
 8. **Portfolio photos don't fade in.** Gallery tiles fade in over `500ms` when loaded; portfolio covers and gallery-page photos appear abruptly over the grey placeholder.
