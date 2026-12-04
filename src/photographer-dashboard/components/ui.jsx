@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { cn } from '../../lib/utils'
 import { CaretDown, Check } from '@phosphor-icons/react'
 import { BottomSheet } from '../../components/ui/Select'
-import { usePhone } from '../lib/hooks'
+import { usePhone, useTopOffset } from '../lib/hooks'
 
 // Small building blocks used across the dashboard tabs. Everything is built from the app's tokens
 // (surface-*, type-*, border, type tokens) and the gallery's editor controls, so the dashboard reads
@@ -68,6 +68,21 @@ export function BottomCTA({ children, className }) {
         {children}
       </motion.div>
     </>
+  )
+}
+
+/**
+ * Keeps a row (a page's tabs) pinned to the top while the page scrolls: under the phone top bar on
+ * phones, at the very top from 640px. It bleeds into the page's side padding (16px, 32px from
+ * `md`) so content scrolls under a full-width `surface-0/90` blurred band, and keeps the same padding
+ * inside so the row doesn't move. Pass margins through `className`.
+ */
+export function StickyBar({ children, className }) {
+  const top = useTopOffset()
+  return (
+    <div style={{ top }} className={cn('sticky z-30 -mx-4 bg-surface-0/90 px-4 backdrop-blur-md md:-mx-8 md:px-8', className)}>
+      {children}
+    </div>
   )
 }
 

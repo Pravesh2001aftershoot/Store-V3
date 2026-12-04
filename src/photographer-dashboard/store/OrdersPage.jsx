@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { CaretRight, Receipt } from '@phosphor-icons/react'
 import { Button, Tabs } from '../../components/ui'
 import { cn, money, plural } from '../../lib/utils'
-import { Empty, PageHeader, Stat } from '../components/ui'
+import { Empty, PageHeader, Stat, StickyBar } from '../components/ui'
 import { usePhone } from '../lib/hooks'
 import { STATUSES, fmtDate, galleryTitleOf, metrics, orderNumber, totals, useOrders } from './orders'
 import { MethodLabel, OrderStatusTag } from './OrderParts'
@@ -44,7 +44,9 @@ export default function OrdersPage() {
         <MetricCard label="Average order value" value={money(m.average)} hint="Confirmed orders" />
       </div>
 
-      <Tabs label="Orders by status" items={tabs} value={tab} onChange={setTab} className="mt-8" />
+      <StickyBar className="mt-6 pt-2">
+        <Tabs label="Orders by status" items={tabs} value={tab} onChange={setTab} />
+      </StickyBar>
 
       {rows.length === 0 ? (
         <div className="mt-4">

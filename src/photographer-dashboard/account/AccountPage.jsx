@@ -7,7 +7,7 @@ import { notify } from '../../gallery/lib/actions'
 import { cn, money } from '../../lib/utils'
 import { useDraft } from '../../lib/useDraft'
 import { usePortfolio } from '../../portfolio/data/config'
-import { PageHeader, Select, Stat } from '../components/ui'
+import { PageHeader, Select, Stat, StickyBar } from '../components/ui'
 import SaveBar from '../components/SaveBar'
 import { usePhone } from '../lib/hooks'
 import {
@@ -49,13 +49,14 @@ export default function AccountPage() {
         </div>
       </div>
 
-      <Tabs
-        label="Account"
-        items={TABS}
-        value={tab}
-        onChange={(id) => navigate(id === 'settings' ? '/dashboard/account' : `/dashboard/account/${id}`)}
-        className="mt-6"
-      />
+      <StickyBar className="mt-4 pt-2">
+        <Tabs
+          label="Account"
+          items={TABS}
+          value={tab}
+          onChange={(id) => navigate(id === 'settings' ? '/dashboard/account' : `/dashboard/account/${id}`)}
+        />
+      </StickyBar>
 
       {tab === 'settings' ? <SettingsTab email={accountEmail(profile.name)} /> : <BillingTab />}
     </div>

@@ -442,6 +442,7 @@ The photographer's one-page website (`/site`), edited like a gallery's Design st
 | Action | Result |
 |---|---|
 | Sidebar: Store › Orders | Opens `/dashboard/store/orders` on the All tab. The phone top bar reads "Orders". |
+| Scroll the list | The status tabs stay pinned to the top (under the top bar on phones) on a blurred band; the cards and table scroll under them. The Account page's Settings / Billing tabs do the same. |
 | Click a status tab | Shows only those orders (the URL becomes `?status=pending` etc.; All clears it) and collapses "Show all". Counts are on every tab. An empty tab says "No pending orders" with "Orders waiting for your approval or for a cash payment show here." (or "Orders show here as clients place them."). |
 | Click a row or its order ID | Opens the order. ← Orders goes back to the same tab. |
 | Show all N / Show fewer | Shows every order in the tab, or the first 15 again. |
