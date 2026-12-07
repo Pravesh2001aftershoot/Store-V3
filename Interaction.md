@@ -629,7 +629,6 @@ The words, the hero's three images (photo or product mockup; the motion above is
 |---|---|---|---|---|
 | Page title | Load / category change | [SplitText](#splittext-srccomponentsuiindexjsx). It is keyed on the category, so it replays on every switch | n/a | framer-motion |
 | Sort dropdown | Open | Native `<select>` on ≥768px. [BottomSheet](#bottomsheet-and-select-srccomponentsuiselectjsx) on phones | n/a | framer-motion (phone) |
-| Category tab underline | Category changes | The underline slides | `layoutId="shop-tab"`, `0.4s`, `ease` | framer-motion |
 | Product grid item | Enters | Staggered fade up | `opacity 0 → 1`, `y 30 → 0`, `0.7s`, `ease`, delay `i × 0.05s` | framer-motion |
 | Product grid item | Leaves (category filter) | Fade and shrink | `opacity → 0`, `scale → 0.96`. `mode="popLayout"` | framer-motion |
 | Product grid item | Sort changes | Cards glide to their new positions | `layout` on both the grid and the items | framer-motion |

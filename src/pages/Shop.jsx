@@ -6,7 +6,6 @@ import { categories, products } from '../data/catalog'
 import { fromPrice } from '../lib/pricing'
 import { Eyebrow, SplitText, Select } from '../components/ui'
 import ProductCard from '../components/ProductCard'
-import { cn } from '../lib/utils'
 
 const ease = [0.22, 1, 0.36, 1]
 
@@ -21,8 +20,6 @@ export default function Shop() {
     if (sort === 'high') return [...l].sort((a, b) => fromPrice(b) - fromPrice(a))
     return l
   }, [cat, sort])
-
-  const tabs = [{ id: undefined, name: 'All' }, ...categories]
 
   return (
     <div className="mx-auto max-w-[1360px] px-4 pt-10 md:px-8 md:pt-14">
@@ -48,22 +45,6 @@ export default function Shop() {
             { value: 'high', label: 'Price: high to low' },
           ]}
         />
-      </div>
-
-      <div className="no-scrollbar -mx-4 mt-10 flex gap-6 overflow-x-auto border-b border-border px-4 md:mx-0 md:px-0">
-        {tabs.map((t) => {
-          const active = t.id === cat?.id
-          return (
-            <Link
-              key={t.name}
-              to={t.id ? `/shop/${t.id}` : '/shop'}
-              className={cn('relative shrink-0 pt-2 pb-3 text-14-r transition', active ? 'text-type-0' : 'text-type-2 hover:text-type-0')}
-            >
-              {active && <motion.span layoutId="shop-tab" className="absolute inset-x-0 bottom-0 h-0.5 bg-type-0" transition={{ duration: 0.4, ease }} />}
-              <span className="relative">{t.name}</span>
-            </Link>
-          )
-        })}
       </div>
 
       <motion.div layout className="mt-10 grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
