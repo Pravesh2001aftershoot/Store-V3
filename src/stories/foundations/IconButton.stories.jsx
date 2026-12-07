@@ -1,4 +1,5 @@
-import { X, ArrowLeft, PencilSimple, Heart, DownloadSimple, DotsThree } from '@phosphor-icons/react'
+import { useState } from 'react'
+import { X, ArrowLeft, PencilSimple, Heart, DownloadSimple, DotsThree, Lightning } from '@phosphor-icons/react'
 import { IconButton } from '../../components/ui'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/IconButton.md?raw'
@@ -53,3 +54,18 @@ export const Sizes = {
 }
 
 export const Disabled = { args: { disabled: true } }
+
+/** A toggle: `pressed` sets aria-pressed and fills it dark when on (Quick buy on a catalog's product row and card). */
+function PressedDemo(args) {
+  const [on, setOn] = useState(true)
+  return (
+    <div className="flex items-center gap-4">
+      <IconButton {...args} variant="outline" size="sm" pressed={on} onClick={() => setOn(!on)} aria-label={on ? 'Remove from quick buy' : 'Add to quick buy'}>
+        <Lightning size={15} weight={on ? 'fill' : 'regular'} />
+      </IconButton>
+      <IconButton {...args} variant="outline" size="sm" pressed={false} disabled aria-label="Add to quick buy"><Lightning size={15} /></IconButton>
+      <span className="text-12-r text-type-2">On · off (disabled) · click the first to toggle</span>
+    </div>
+  )
+}
+export const Pressed = { name: 'Pressed (toggle)', render: (args) => <PressedDemo {...args} /> }

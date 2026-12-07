@@ -5,7 +5,7 @@ import { notify } from '../../gallery/lib/actions'
 import EditorScreen from './EditorScreen'
 import ContentFields from './ContentFields'
 import { VariantPrices } from './VariantPrices'
-import { AddButton, FilledField, NumberInput, OptionCard, RemoveButton, blankOption, nextId } from './OptionFields'
+import { AddButton, FilledField, NumberInput, OptionCard, QuickBuyField, RemoveButton, blankOption, nextId } from './OptionFields'
 import { Section, Switch } from '../../gallery/templates/cover/controls'
 import { Button } from '../../components/ui'
 import ProductMockup from '../../components/ProductMockup'
@@ -98,6 +98,7 @@ function Details({ def, live, s, edit, onClose }) {
           <p className="text-14-r text-type-0">Show on store</p>
           <Switch checked={!live.hidden} onChange={(on) => { edit({ hidden: !on }); notify(on ? `${live.name} is in the store` : `${live.name} hidden from the store`) }} label="Show on store" />
         </div>
+        <QuickBuyField p={live} s={s} />
       </Section>
       <Section title="How it’s listed">
         <FilledField label="Name" value={def.name} onChange={(v) => edit({ name: v })} limit={LIMITS.name} placeholder="Eg. Wooden Photo Block" error={!def.name.trim() ? 'Give it a name — it shows as “Untitled product”' : null} />

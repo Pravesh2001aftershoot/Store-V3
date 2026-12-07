@@ -25,14 +25,20 @@ const ICON_VARIANTS = {
   dark: 'text-white/80 hover:bg-white/10 hover:text-white',
 }
 const ICON_SIZES = { sm: 'h-8 w-8', md: 'h-9 w-9', lg: 'h-10 w-10' }
+// A toggle that is on (`pressed`): filled dark whatever the variant (Quick buy on a catalog's product).
+const ICON_PRESSED = 'border-transparent bg-primary text-primary-foreground shadow-none hover:bg-primary hover:text-primary-foreground'
 
-/** Round icon-only button. Always pass `aria-label`. */
-export const IconButton = forwardRef(function IconButton({ variant = 'muted', size = 'md', className, children, ...props }, ref) {
+/**
+ * Round icon-only button. Always pass `aria-label`. With `pressed` (true / false) it's a toggle: it sets
+ * `aria-pressed`, and on, it fills dark.
+ */
+export const IconButton = forwardRef(function IconButton({ variant = 'muted', size = 'md', pressed, className, children, ...props }, ref) {
   return (
     <button
       ref={ref}
       type="button"
-      className={cn('grid shrink-0 place-items-center rounded-full transition disabled:pointer-events-none disabled:opacity-40', focus, ICON_VARIANTS[variant], ICON_SIZES[size], className)}
+      aria-pressed={pressed == null ? undefined : !!pressed}
+      className={cn('grid shrink-0 place-items-center rounded-full transition disabled:pointer-events-none disabled:opacity-40', focus, ICON_VARIANTS[variant], ICON_SIZES[size], pressed && ICON_PRESSED, className)}
       {...props}
     >
       {children}

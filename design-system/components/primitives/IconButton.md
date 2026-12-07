@@ -5,7 +5,7 @@ A round, icon-only button for close, back, edit, more and tile actions.
 | | |
 |---|---|
 | Source | `src/components/ui/atoms.jsx` (`export const IconButton`) |
-| Used in | `muted`: close / back in `CartDrawer`, `QuickBuy`, `FacePane`, `DownloadPane`, `SizePrompt`, `EditorPane`, the `Builder` close and the store `Layout` menu button (`lg`). `ghost`: back buttons in those panes, the NavBar Grid layout close (`sm`) and account button (`lg`), `CoverEditor` (step back, focal point, remove upload), `FooterEditor` remove profile, `QuickBuy` quantity steppers. `outline`: the collection heading pencil (`SectionHeader`). `photo`: tile actions in `Photo`. `dark`: the `Lightbox` header buttons and arrows, and the `SelectionBar` cancel. |
+| Used in | `muted`: close / back in `CartDrawer`, `QuickBuy`, `FacePane`, `DownloadPane`, `SizePrompt`, `EditorPane`, the `Builder` close and the store `Layout` menu button (`lg`). `ghost`: back buttons in those panes, the NavBar Grid layout close (`sm`) and account button (`lg`), `CoverEditor` (step back, focal point, remove upload), `FooterEditor` remove profile, `QuickBuy` quantity steppers. `outline`: the collection heading pencil (`SectionHeader`); with `pressed`, the dashboard catalog's Quick buy toggle (`StoreTab`, `sm`). `photo`: tile actions in `Photo`. `dark`: the `Lightbox` header buttons and arrows, and the `SelectionBar` cancel. |
 | Built on | `forwardRef`, `cn()` |
 
 ## Anatomy
@@ -19,6 +19,7 @@ A round, icon-only button for close, back, edit, more and tile actions.
 |---|---|---|---|
 | `variant` | `muted` · `ghost` · `outline` · `photo` · `dark` | `muted` | Colour treatment. |
 | `size` | `sm` · `md` · `lg` | `md` | 32, 36 or 40px square. |
+| `pressed` | boolean | | Makes it a toggle: sets `aria-pressed`, and when `true` fills it `primary` (`bg-primary text-primary-foreground`, no border or shadow) whatever the variant. Leave unset for a plain button. |
 | `aria-label` | string | | **Required.** The button has no visible text. |
 | `className` | string | | Merged last (positioning). |
 | `...props` | | | `onClick`, `disabled`, `title`, `aria-pressed`. Renders `type="button"`. |
@@ -49,7 +50,7 @@ A round, icon-only button for close, back, edit, more and tile actions.
 | Default | | As in Variants. |
 | Hover | Pointer over | Background (and icon for `ghost` / `outline`) per Variants. |
 | Focus-visible | Keyboard | 2px `ring` (#181818) with a 2px offset. |
-| Pressed / toggled | `aria-pressed` | No built-in look. Callers change the icon (for example a filled heart). |
+| Pressed / toggled | `pressed` | `true`: filled `primary`, white icon (callers usually swap to a filled icon too). `false`: the variant's look. Passing `aria-pressed` yourself sets only the attribute, with no built-in look (the favourite heart). |
 | Disabled | `disabled` | 40% opacity, no pointer events. |
 
 ## Spacing and layout

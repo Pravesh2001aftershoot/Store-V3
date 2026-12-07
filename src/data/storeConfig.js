@@ -734,13 +734,15 @@ export const catalogProduct = (catalogId, productId) => {
 }
 
 /**
- * The live catalog's Buy panel, for the gallery: its quick-buy categories in order, each with the
+ * The live catalog's Buy panel, for the gallery: its quick-buy categories in the store's category order, each with the
  * products it lists that are on sale and single-photo, in store order. Categories left with no product
  * are dropped. Digital products are in the list; the panel leaves them out when the gallery doesn't sell files.
  */
 export const quickBuyMenu = () => {
   const cat = findCatalog(activeId()) ?? store.get().catalogs[0]
-  return (cat.quickBuy ?? QUICK_BUY_DEFAULT).map((e) => {
+  // `categories` is already in this catalog's order (apply()), so the panel follows the store's category order.
+  const at = (cid) => categories.findIndex((x) => x.id === cid)
+  return [...(cat.quickBuy ?? QUICK_BUY_DEFAULT)].sort((a, b) => at(a.category) - at(b.category)).map((e) => {
     const c = categories.find((x) => x.id === e.category)
     const list = products.filter((p) => p.category === e.category && e.products.includes(p.id) && quickBuyEligible(p))
     return c && list.length ? { id: c.id, name: c.name, products: list } : null
@@ -1027,6 +1029,37 @@ function useCatalogApi(cfg, setCfg, live) {
   const productDef = (id) => sheetOf(c).byId[id] ?? c.customProducts.find((p) => p.id === id)
   const fulfilment = c.fulfilment ?? SELF
 
+  // Quick buy, per product. The categories that count: known, with a product made from one photo (as the
+  // Buy panel lists them). A product is on when it's in its category's entry.
+  const qbList = c.quickBuy ?? QUICK_BUY_DEFAULT
+  const qbEligibleIn = (cid) => allProducts.filter((p) => p.category === cid && quickBuyEligible(p))
+  // In the store's category order (Reorder categories), which the Buy panel follows too.
+  const catIndex = (cid) => catList.findIndex((x) => x.id === cid)
+  const quickBuyOn = qbList.filter((e) => catIndex(e.category) >= 0 && qbEligibleIn(e.category).length)
+    .sort((a, b) => catIndex(a.category) - catIndex(b.category))
+  const inQuickBuy = (p) => quickBuyEligible(p) && quickBuyOn.some((e) => e.category === p.category && e.products.includes(p.id))
+  /** Why a product can't be switched on: 'ineligible' (needs more than one photo), 'full' (LIMITS.quickBuy other categories on), or null. */
+  const quickBuyBlock = (p) => (!quickBuyEligible(p) ? 'ineligible'
+    : !quickBuyOn.some((e) => e.category === p.category) && quickBuyOn.length >= LIMITS.quickBuy ? 'full' : null)
+  /**
+   * Lists a product in the Buy panel or takes it out. On adds it to its category's entry (the category joins
+   * at the end when it isn't on); off removes it, and a category left with none of its products goes too.
+   * The first change copies the default list. Returns false when the product can't be switched on.
+   */
+  const setProductQuickBuy = (p, on) => {
+    if (on && quickBuyBlock(p)) return false
+    const has = quickBuyOn.some((e) => e.category === p.category)
+    const next = on
+      ? (has
+        ? quickBuyOn.map((e) => (e.category === p.category ? { ...e, products: [...new Set([...e.products, p.id])] } : e))
+        : [...quickBuyOn, { category: p.category, products: [p.id] }])
+      : quickBuyOn
+        .map((e) => (e.category === p.category ? { ...e, products: e.products.filter((k) => k !== p.id) } : e))
+        .filter((e) => e.category !== p.category || e.products.some((k) => qbEligibleIn(e.category).some((x) => x.id === k)))
+    setQuickBuy(next)
+    return true
+  }
+
   return {
     cfg: c, catalog: cfg, categories: catList, allProducts, allPackages, productDef,
     editProduct, setPrice, setVariantPrice, toggleValue, resetProduct, setOrder,
@@ -1034,7 +1067,8 @@ function useCatalogApi(cfg, setCfg, live) {
     editPackage, resetPackage, setPackageOrder, setCategoryOrder, reset,
     createPackage, editCustom, deletePackage, addSlot, editSlot, removeSlot,
     isEdited, isPackageEdited, isCustom,
-    quickBuy: c.quickBuy ?? QUICK_BUY_DEFAULT, quickBuyCustom: c.quickBuy != null, setQuickBuy,
+    quickBuy: qbList, quickBuyCustom: c.quickBuy != null, setQuickBuy,
+    quickBuyOn, inQuickBuy, quickBuyBlock, setProductQuickBuy,
     fulfilment, lab: labById[fulfilment.lab] ?? null, labFulfilled: labFulfilled(c), setMarkup,
     /** The markup in force: on the lab's cost, or (no lab) on the suggested prices. */
     markup: fulfilment.lab ? fulfilment.markup : fulfilment.priceMarkup ?? 0,

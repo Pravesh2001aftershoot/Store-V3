@@ -8,7 +8,7 @@ import EditorScreen from './EditorScreen'
 import ContentFields from './ContentFields'
 import { PriceList, VariantPrices } from './VariantPrices'
 import { optionLook } from '../../lib/looks'
-import { AddButton, AddChoiceButton, ChoiceRow, FilledField, NumberInput, OptionCard, RemoveButton, blankChoice, blankOption, nextId } from './OptionFields'
+import { AddButton, AddChoiceButton, ChoiceRow, FilledField, NumberInput, QuickBuyField, OptionCard, RemoveButton, blankChoice, blankOption, nextId } from './OptionFields'
 import { Section, Slider, Switch } from '../../gallery/templates/cover/controls'
 import { Button } from '../../components/ui'
 import { Checkbox, PriceInput, Select } from '../components/ui'
@@ -150,6 +150,7 @@ function Details({ id, s, orig, live, edit }) {
           <p className="text-14-r text-type-0">Show on store</p>
           <Switch checked={!live.hidden} onChange={(on) => s.editProduct(id, { hidden: !on })} label="Show on store" />
         </div>
+        <QuickBuyField p={live} s={s} />
         {live.hidden && usedIn.length > 0 && (
           <p className="flex gap-2 rounded-xl bg-amber-50 px-3 py-2.5 text-12-r-p text-amber-800">
             <Warning size={16} className="mt-px shrink-0" />

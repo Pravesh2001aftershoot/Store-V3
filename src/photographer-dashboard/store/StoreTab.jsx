@@ -2,13 +2,13 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Reorder, animate, motion, useDragControls, useMotionValue } from 'framer-motion'
 import { ArrowCounterClockwise, ArrowSquareOut, ArrowsDownUp, CaretLeft, PencilSimpleLine, DotsSixVertical, HandHeart, Images, Lightning, Package as PackageIcon, Plus, Rows, SquaresFour, Storefront, Truck } from '@phosphor-icons/react'
-import { Button } from '../../components/ui'
+import { Button, IconButton } from '../../components/ui'
 import { ProductImage } from '../../components/ProductMockup'
 import { productById } from '../../data/catalog'
 import { cn, money, plural } from '../../lib/utils'
 import { persisted, readJSON } from '../../lib/persisted'
 import { fromPrice, packageItemCount, packagePrice, packageValue } from '../../lib/pricing'
-import { LIMITS, quickBuyEligible, useCatalogs, useStoreConfig } from '../../data/storeConfig'
+import { LIMITS, useCatalogs, useStoreConfig } from '../../data/storeConfig'
 import { useGalleries } from '../../data/galleries'
 import { notify } from '../../gallery/lib/actions'
 import { Segmented, Switch } from '../../gallery/templates/cover/controls'
@@ -22,7 +22,6 @@ import { MarkupField } from './LabFields'
 const VIEWS = [
   { id: 'products', label: 'Products' },
   { id: 'packages', label: 'Packages' },
-  { id: 'quick-buy', label: 'Quick buy' },
 ]
 const LAYOUTS = [
   { id: 'table', label: 'Table', icon: Rows },
@@ -35,7 +34,9 @@ const layoutPref = persisted('store-v3:dash-catalog-layout', (k) => (readJSON(k)
  * One catalog: what the print store sells to the galleries using it, in what order, and at what
  * price. Products (or packages) show as a table, where rows drag to reorder, or as a grid of store
  * cards; both have quick visibility switches. Picking one opens its full-screen editor
- * (`ItemScreen`, one level inside the catalog). The Quick buy view picks what the gallery's Buy panel lists.
+ * (`ItemScreen`, one level inside the catalog). Products also carry a Quick buy toggle (a column in the
+ * table, a lightning button on the card) that lists them in the gallery's Buy panel, whose categories
+ * follow the store's category order (Reorder). An old `?view=quick-buy` link opens Products.
  */
 export default function StoreTab() {
   const { catalogId } = useParams()
@@ -79,8 +80,8 @@ function CatalogEditor({ catalogId }) {
     open('packages', pkg.id)
   }
   const reorderable = view === 'packages' || cat === 'all'
-  const hint = view === 'quick-buy' ? `When a client taps Buy on a photo in the gallery, they choose from the categories switched on here. Up to ${LIMITS.quickBuy}, in this order; drag to reorder. Only products made from one photo can be listed.`
-    : !reorderable ? 'Showing one category. Choose All to reorder.'
+  const qbCats = new Set(s.quickBuyOn.map((e) => e.category))
+  const hint = !reorderable ? 'Showing one category. Choose All to reorder.'
     : layout === 'grid' ? 'Hold the handle at the top left of a card and drag to reorder — clients see them in this order.'
     : 'Drag the handle to reorder — clients see them in this order.'
 
@@ -131,23 +132,15 @@ function CatalogEditor({ catalogId }) {
 
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
-          <div className="min-w-0 flex-1 sm:w-[360px] sm:flex-none">
+          <div className="min-w-0 flex-1 sm:w-[260px] sm:flex-none">
             <Segmented options={VIEWS} value={view} onChange={setView} />
           </div>
-          {/* Always in the row, so the tabs keep their width (and their pill its path) on every view. */}
-          <motion.div
-            className={cn('w-[88px] shrink-0', view === 'quick-buy' && 'pointer-events-none')}
-            initial={false}
-            animate={{ opacity: view === 'quick-buy' ? 0 : 1 }}
-            transition={{ duration: 0.25, ease }}
-            aria-hidden={view === 'quick-buy' || undefined}
-            inert={view === 'quick-buy'}
-          >
+          <div className="w-[88px] shrink-0">
             <Segmented options={LAYOUTS} value={layout} onChange={setLayout} />
-          </motion.div>
+          </div>
         </div>
         {/* Phones: New product / New package / Add category is the BottomCTA instead. */}
-        {!phone && view !== 'quick-buy' && (view === 'packages' ? (
+        {!phone && (view === 'packages' ? (
           <Button size="sm" className="shrink-0" onClick={newPackage}>
             <Plus size={14} /> New package
           </Button>
@@ -167,19 +160,35 @@ function CatalogEditor({ catalogId }) {
         <div className="no-scrollbar -mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           <Chip active={cat === 'all'} count={s.allProducts.length} onClick={() => setCat('all')}>All</Chip>
           {s.categories.map((c) => (
-            <Chip key={c.id} active={cat === c.id} count={catCount[c.id]} onClick={() => setCat(c.id)}>{c.name}</Chip>
+            <Chip key={c.id} active={cat === c.id} count={catCount[c.id]} onClick={() => setCat(c.id)}>
+              {c.name}
+              {qbCats.has(c.id) && <Lightning size={12} weight="fill" aria-label="In quick buy" />}
+            </Chip>
           ))}
           <span aria-hidden className="mx-0.5 h-9 w-px shrink-0 self-center bg-border" />
-          <Chip onClick={() => setOrdering(true)} title="Change the order categories show in the store" className="bg-transparent ring-1 ring-inset ring-border">
+          <Chip onClick={() => setOrdering(true)} title="Change the order categories show in the store and the gallery’s Buy panel" className="bg-transparent ring-1 ring-inset ring-border">
             <ArrowsDownUp size={14} /> Reorder
           </Chip>
         </div>
       )}
-      <p className="mt-3 text-12-r text-type-3">{hint}</p>
+      {view === 'products' ? (
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <p className="text-12-r text-type-3">{hint} Tap <Lightning size={11} weight="fill" className="inline align-[-1px]" /> to list a product in the gallery’s Buy panel.</p>
+          <div className="flex min-h-8 shrink-0 items-center justify-between gap-2">
+            <p className="text-12-m text-type-1" title="The gallery’s Buy panel shows these categories in the store’s order. Use Reorder to change it.">
+              <span className="tabular-nums text-type-0">{s.quickBuyOn.length}</span> of {LIMITS.quickBuy} quick buy categories
+              {!s.quickBuyCustom && <span className="text-type-3"> · Default</span>}
+            </p>
+            {s.quickBuyCustom && (
+              <Button variant="ghost" size="sm" className="shrink-0" onClick={() => { s.setQuickBuy(null); notify('Quick buy back to the default') }}>
+                <ArrowCounterClockwise size={14} /> Use default
+              </Button>
+            )}
+          </div>
+        </div>
+      ) : <p className="mt-3 text-12-r text-type-3">{hint}</p>}
 
-      {view === 'quick-buy' ? (
-        <QuickBuyView s={s} />
-      ) : view === 'products' ? (
+      {view === 'products' ? (
         products.length === 0 ? (
           canCreate ? (
             <Empty icon={Storefront} title={cat === 'all' ? 'No products yet' : 'No products in this category'} action={<Button size="sm" onClick={newProduct}><Plus size={14} /> New product</Button>}>
@@ -223,7 +232,6 @@ function CatalogEditor({ catalogId }) {
         onSave={(ids) => { s.setCategoryOrder(ids); setOrdering(false); notify('Category order saved') }}
       />
       <MarkupDialog open={pricing} onClose={() => setPricing(false)} s={s} />
-      {/* Quick buy has no primary action: its switches save as you go. */}
       {(view === 'packages' || (view === 'products' && canCreate)) && <BottomCTA>
         <Button size="lg" onClick={view === 'packages' ? newPackage : newProduct}>
           <Plus size={18} /> {view === 'packages' ? 'New package' : 'New product'}
@@ -311,12 +319,14 @@ function MarkupDialog({ open, onClose, s }) {
 
 // ── Table ──────────────────────────────────────────────────────────────────
 
-// Columns from 768px: handle, item (thumbnail, name, tags), the item's own columns, price, visible.
+// Columns from 768px: handle, item (thumbnail, name, tags), the item's own columns, price, (products) quick buy, visible.
 // Compact (110 / 76 / 88px) until 1280px so the name keeps room on tablets and small laptops, then 130 / 130 / 110px.
 // Narrower than 768px, a row is the thumbnail, name, one line of detail and the switch.
 const COLS = 'md:grid-cols-[28px_minmax(0,1fr)_110px_76px_88px_52px] xl:grid-cols-[28px_minmax(0,1fr)_130px_130px_110px_52px]'
-const PRODUCT_COLS = { cols: COLS, labels: ['Product', 'Category', 'Sizes', 'From', 'Live'] }
-const PACKAGE_COLS = { cols: COLS, labels: ['Package', 'Items', 'Discount', 'Price', 'Live'] }
+const PRODUCT_GRID = 'md:grid-cols-[28px_minmax(0,1fr)_104px_64px_80px_72px_52px] xl:grid-cols-[28px_minmax(0,1fr)_130px_120px_110px_84px_52px]'
+// `center`: the columns (by label index) centred in the header — the toggles; `right`: the price.
+const PRODUCT_COLS = { cols: PRODUCT_GRID, labels: ['Product', 'Category', 'Sizes', 'From', 'Quick buy', 'Live'], right: [3], center: [4, 5] }
+const PACKAGE_COLS = { cols: COLS, labels: ['Package', 'Items', 'Discount', 'Price', 'Live'], right: [3], center: [4] }
 
 /** The list as a table. `onReorder` (or null for a fixed order) turns on each row's drag handle. */
 function Table({ head, ids, onReorder, children }) {
@@ -327,7 +337,7 @@ function Table({ head, ids, onReorder, children }) {
     <div role="table" className="mt-3 overflow-hidden rounded-2xl border border-border bg-surface-1">
       <div role="row" className={cn('hidden h-10 items-center gap-3 border-b border-border bg-surface-2/60 px-3 text-11-sb uppercase text-type-3 md:grid', head.cols)}>
         <span />
-        {head.labels.map((l, i) => <span key={l} role="columnheader" className={cn(i === 3 && 'text-right', i === 4 && 'text-center')}>{l}</span>)}
+        {head.labels.map((l, i) => <span key={l} role="columnheader" className={cn('truncate', head.right.includes(i) && 'text-right', head.center.includes(i) && 'text-center')}>{l}</span>)}
       </div>
       {onReorder ? <Reorder.Group axis="y" values={ids} onReorder={onReorder} role="rowgroup">{rows}</Reorder.Group> : <div role="rowgroup">{rows}</div>}
     </div>
@@ -336,7 +346,7 @@ function Table({ head, ids, onReorder, children }) {
 
 /**
  * Reorder categories: the catalog's categories as a list to drag by the handle. The order is what the
- * store's menu, Shop tabs and Home use for galleries on this catalog, and the chips here. Saved on Save.
+ * store's menu, Shop tabs, Home and the gallery's Buy panel use for galleries on this catalog, and the chips here. Saved on Save.
  */
 function CategoryOrder({ open, onClose, categories, counts, onSave }) {
   const [ids, setIds] = useState(() => categories.map((c) => c.id))
@@ -373,131 +383,6 @@ function CategoryOrder({ open, onClose, categories, counts, onSave }) {
   )
 }
 
-// ── Quick buy ──────────────────────────────────────────────────────────────
-
-/**
- * Quick buy: every category with a product made from one photo, as a table. The switch puts a category in
- * the gallery's Buy panel (with all its single-photo products) or takes it out. Categories that are on sit
- * at the top in Buy-panel order and drag to reorder; the rest follow in the store's category order. At
- * LIMITS.quickBuy categories on, the other rows' switches are disabled until one is turned off.
- * Saves as you go, like the rest of the catalog.
- */
-const QB_COLS = 'md:grid md:grid-cols-[28px_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_52px] md:gap-3 md:px-3'
-
-function QuickBuyView({ s }) {
-  const list = s.quickBuy
-  const byId = Object.fromEntries(s.categories.map((c) => [c.id, c]))
-  const write = (next) => s.setQuickBuy(next)
-  const eligibleIn = (cid) => s.allProducts.filter((p) => p.category === cid && quickBuyEligible(p))
-  const eligible = s.categories.filter((c) => eligibleIn(c.id).length)
-  const on = list.filter((e) => byId[e.category] && eligibleIn(e.category).length)
-  const ids = on.map((e) => e.category)
-  const off = eligible.filter((c) => !ids.includes(c.id))
-  const full = on.length >= LIMITS.quickBuy
-  const noSingle = s.categories.filter((c) => !eligibleIn(c.id).length)
-
-  const setOn = (c, value) => {
-    if (value) {
-      if (full) return
-      write([...on, { category: c.id, products: eligibleIn(c.id).map((p) => p.id) }])
-      notify(`${c.name} added to quick buy`)
-    } else {
-      write(on.filter((e) => e.category !== c.id))
-      notify(`${c.name} removed from quick buy`)
-    }
-  }
-
-  if (!eligible.length) {
-    return (
-      <Empty icon={Lightning} title="Nothing to sell from a photo">
-        Quick buy lists products made from one photo. Add one to this catalog to sell from the gallery.
-      </Empty>
-    )
-  }
-
-  // What a row lists: an enabled category's ticked products on sale; otherwise every single-photo product on sale.
-  const row = (c, entry, handle) => {
-    const items = eligibleIn(c.id).filter((p) => !p.hidden && (!entry || entry.products.includes(p.id)))
-    const from = items.length ? Math.min(...items.map(fromPrice)) : null
-    const locked = !entry && full
-    const count = items.length ? plural(items.length, 'product') : 'No products on sale'
-    const dim = !entry && 'text-type-3'
-    return (
-      <div
-        role="row"
-        className={cn('flex min-h-[64px] items-center gap-2 px-2 py-2', QB_COLS)}
-        title={locked ? `Quick buy holds up to ${LIMITS.quickBuy} categories. Turn one off to add ${c.name}.` : undefined}
-      >
-        {handle}
-        <span role="cell" className="min-w-0 flex-1">
-          <span className="flex min-w-0 items-center gap-1.5">
-            <span className={cn('truncate text-14-m', entry ? 'text-type-0' : 'text-type-2')}>{c.name}</span>
-            {entry && !items.length && <Tag tone="warn">Not shown</Tag>}
-          </span>
-          <span className="block truncate text-12-r text-type-3">
-            <span className="md:hidden">{count}{from != null && ` · from ${money(from)}`}{c.id === 'digital' && ' · '}</span>
-            {c.id === 'digital' && 'Only in galleries that sell high-res files'}
-          </span>
-        </span>
-        <span role="cell" className={cn('hidden truncate text-13-r md:block', dim || 'text-type-1')}>{count}</span>
-        <span role="cell" className={cn('hidden truncate text-13-r tabular-nums md:block', dim || 'text-type-0')}>{from != null ? money(from) : '—'}</span>
-        <span role="cell" className="flex justify-center">
-          <Switch checked={!!entry} disabled={locked} onChange={(v) => setOn(c, v)} label={`Show ${c.name} in quick buy`} />
-        </span>
-      </div>
-    )
-  }
-
-  return (
-    <div className="mt-3">
-      <div className="mb-3 flex min-h-8 items-center justify-between gap-3">
-        <p className="text-13-m text-type-1">
-          <span className="tabular-nums text-type-0">{on.length}</span> of {LIMITS.quickBuy} categories on
-          {!s.quickBuyCustom && <span className="text-type-3"> · Default</span>}
-          {full && <span className="text-type-3"> · Turn one off to add another</span>}
-        </p>
-        {s.quickBuyCustom && (
-          <Button variant="ghost" size="sm" className="shrink-0" onClick={() => { s.setQuickBuy(null); notify('Quick buy back to the default') }}>
-            <ArrowCounterClockwise size={14} /> Use default
-          </Button>
-        )}
-      </div>
-      <div role="table" aria-label="Quick buy categories" className="overflow-hidden rounded-2xl border border-border bg-surface-1">
-        <div role="row" className={cn('hidden h-10 items-center border-b border-border bg-surface-2/60 text-11-sb uppercase text-type-3', QB_COLS)}>
-          <span />
-          <span role="columnheader">Category</span>
-          <span role="columnheader">Products</span>
-          <span role="columnheader">From</span>
-          <span role="columnheader" className="text-center">On</span>
-        </div>
-        {on.length > 0 && (
-          <Reorder.Group axis="y" values={ids} onReorder={(next) => write(next.map((id) => on.find((e) => e.category === id)))} role="rowgroup" className={cn(off.length && 'border-b border-border')}>
-            {on.map((e) => (
-              <Sortable key={e.category} id={e.category}>
-                {(handle) => row(byId[e.category], e, handle)}
-              </Sortable>
-            ))}
-          </Reorder.Group>
-        )}
-        {off.length > 0 && (
-          <div role="rowgroup">
-            {off.map((c) => (
-              <div key={c.id} className={cn('border-b border-border last:border-b-0 transition-opacity', full && 'opacity-60')}>
-                {row(c, null, <span aria-hidden className="w-7 shrink-0" />)}
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-      {noSingle.length > 0 && (
-        <p className="mt-3 text-12-r text-type-3">
-          {noSingle.map((c) => c.name).join(', ')} can’t be in quick buy: every product in {noSingle.length === 1 ? 'it' : 'them'} needs more than one photo.
-        </p>
-      )}
-    </div>
-  )
-}
-
 /** A row that can be dragged by its handle only, so the rest of the row stays tappable and scrollable. */
 function Sortable({ id, children }) {
   const controls = useDragControls()
@@ -518,7 +403,7 @@ function Sortable({ id, children }) {
 }
 
 /** A table row: the whole row opens the item; the handle and the switch don't. */
-function Row({ cols, hidden, onOpen, handle, thumb, title, tags, meta, cells, toggle }) {
+function Row({ cols, hidden, onOpen, handle, thumb, title, tags, meta, cells, extra, toggle }) {
   return (
     <div role="row" className={cn('group flex items-center gap-2 px-2 py-2 transition hover:bg-surface-2/50 md:grid md:gap-3 md:px-3', cols)}>
       {handle}
@@ -536,6 +421,8 @@ function Row({ cols, hidden, onOpen, handle, thumb, title, tags, meta, cells, to
       {cells.map((c, i) => (
         <button key={i} onClick={onOpen} tabIndex={-1} role="cell" className={cn('hidden min-w-0 truncate text-13-r text-type-1 md:block', i === 2 ? 'text-right' : 'text-left')}>{c}</button>
       ))}
+      {/* Products only: the Quick buy toggle, from 768px (narrower, it's a tag and the product editor). */}
+      {extra !== undefined && <span role="cell" className="hidden justify-center md:flex">{extra}</span>}
       <span role="cell" className="flex justify-center">{toggle}</span>
     </div>
   )
@@ -557,7 +444,36 @@ function productInfo(p, s) {
     tags: <>{p.hidden && <Tag>Hidden</Tag>}{own && !p.hidden && <Tag tone="dark">Yours</Tag>}{s.isEdited(p.id) && !p.hidden && <Tag tone="success">Edited</Tag>}{p.badge && !p.hidden && <Tag className="max-sm:hidden">{p.badge}</Tag>}</>,
     price: <><span className="tabular-nums text-type-0">{money(now)}</span>{now !== was && <s className="ml-1 text-12-r tabular-nums text-type-3">{money(was)}</s>}</>,
     toggle: <Switch checked={!p.hidden} onChange={(on) => { s.editProduct(p.id, { hidden: !on }); notify(on ? `${p.name} is back in the store` : `${p.name} hidden from the store`) }} label={`Show ${p.name} in the store`} />,
+    quick: s.inQuickBuy(p),
   }
+}
+
+/**
+ * A product's Quick buy toggle: a lightning IconButton, filled when the product is in the gallery's Buy
+ * panel. Disabled (with why in its tooltip) when its category isn't on and LIMITS.quickBuy are. Products
+ * made from more than one photo can't be listed: `fallback` shows instead ("—" in the table, nothing on a card).
+ */
+function QuickBuyToggle({ p, s, fallback = null }) {
+  const block = s.quickBuyBlock(p)
+  if (block === 'ineligible') {
+    return fallback && <span title="Needs more than one photo, so it can’t be in quick buy" className="text-13-r text-type-3">{fallback}</span>
+  }
+  const on = s.inQuickBuy(p)
+  const cat = s.categories.find((c) => c.id === p.category)?.name
+  const tip = on
+    ? (p.hidden ? 'In quick buy, but hidden from the store, so clients don’t see it' : 'In the gallery’s Buy panel. Click to take it out')
+    : block === 'full' ? `Quick buy holds up to ${LIMITS.quickBuy} categories. Turn off a product in another category to add ${cat}.`
+      : 'Add to the gallery’s Buy panel'
+  const toggle = () => {
+    if (s.setProductQuickBuy(p, !on)) notify(on ? `${p.name} removed from quick buy` : `${p.name} added to quick buy`)
+  }
+  return (
+    <span title={tip} className="inline-flex">
+      <IconButton variant="outline" size="sm" pressed={on} disabled={!on && block === 'full'} onClick={toggle} aria-label={on ? `Remove ${p.name} from quick buy` : `Add ${p.name} to quick buy`}>
+        <Lightning size={15} weight={on ? 'fill' : 'regular'} />
+      </IconButton>
+    </span>
+  )
 }
 
 /** The list's Discount cell: the discount, or "Set price" when the photographer fixed the price. */
@@ -586,9 +502,10 @@ function ProductRow({ p, s, onOpen, handle }) {
       handle={handle}
       thumb={thumbOf(p)}
       title={p.name}
-      tags={i.tags}
+      tags={<>{i.tags}{i.quick && <Tag tone="dark" className="gap-1 md:hidden"><Lightning size={10} weight="fill" /> Quick buy</Tag>}</>}
       meta={<><span className="md:hidden">{i.category} · {i.sizes} · from {money(i.now)}</span><span className="max-md:hidden">{i.kind}</span></>}
       cells={[i.category, i.sizes, i.price]}
+      extra={<QuickBuyToggle p={p} s={s} fallback="—" />}
       toggle={i.toggle}
     />
   )
@@ -745,7 +662,7 @@ function GridItem({ id, items, dragging, children }) {
  * drag handle takes the top left), then the price large with the switch beside it, then the name and
  * its properties (category, sizes / items, discount).
  */
-function Card({ hidden, onOpen, handle, media, title, tags, meta, price, toggle }) {
+function Card({ hidden, onOpen, handle, media, title, tags, meta, price, extra, toggle }) {
   return (
     <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface-1 transition hover:border-type-3">
       {handle}
@@ -756,9 +673,9 @@ function Card({ hidden, onOpen, handle, media, title, tags, meta, price, toggle 
       <button onClick={onOpen} className="flex flex-1 flex-col text-left">
         <span className={cn('block overflow-hidden bg-surface-2 transition', hidden && 'opacity-40 grayscale')}>{media}</span>
       </button>
-      <div className="flex items-center justify-between gap-2 px-3 pt-3">
+      <div className="flex items-center min-h-11 justify-between gap-2 px-3 pt-3">
         <button onClick={onOpen} tabIndex={-1} className={cn('min-w-0 truncate text-left text-20-m', hidden ? 'text-type-2' : 'text-type-0')}>{price}</button>
-        {toggle}
+        <span className="flex shrink-0 items-center gap-2">{extra}{toggle}</span>
       </div>
       <button onClick={onOpen} tabIndex={-1} className="block min-w-0 px-3 pb-3 pt-1 text-left">
         <span className={cn('block truncate text-14-m', hidden ? 'text-type-2' : 'text-type-0')}>{title}</span>
@@ -779,7 +696,8 @@ function ProductCard({ p, s, onOpen, handle }) {
       title={p.name}
       tags={i.tags}
       meta={`${i.category} · ${i.sizes}`}
-      price={<><span className="mr-1 text-12-r text-type-3">from</span>{i.price}</>}
+      price={<><span className="mr-1 text-12-r text-type-3 max-sm:hidden">from</span>{i.price}</>}
+      extra={<QuickBuyToggle p={p} s={s} />}
       toggle={i.toggle}
     />
   )
