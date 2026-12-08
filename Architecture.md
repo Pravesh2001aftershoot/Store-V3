@@ -87,7 +87,7 @@ design-system/components/  One spec per client component (primitives/, store/, g
 
 src/stories/              Storybook stories (not imported by the app), one file per component
 ├── foundations/          Colours, Typography (read from tokens/typography.js), Radius, Elevation, Motion, Iconography, and the atomic components from src/components/ui: Button, IconButton, Badge, CountBadge, Tag, Chip, Tabs, Field, Select, Menu, Checkbox, Radio, Accordion, Eyebrow, Spinner
-├── primitives/           The rest of src/components/ui: Reveal, SplitText, AnimatedNumber, BottomSheet
+├── primitives/           The rest of src/components/ui: Reveal, SplitText, AnimatedNumber, BottomSheet; plus the dashboard `Menu` with a `header` and `Avatar` (Dashboard menu)
 ├── store/                src/components (+ fixtures.js cart lines, CartSeed.jsx `withCart` decorator that resets and seeds the cart)
 ├── gallery/              src/gallery/components (+ fixtures.jsx: sample gallery, `withGallery` providers, per-story download ledgers and purchases)
 ├── editor/               EditorPane, FitThumb, the cover controls, CoverEditor, FooterEditor, SectionEditor

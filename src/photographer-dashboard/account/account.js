@@ -138,3 +138,66 @@ export function transactions(today = new Date()) {
 }
 
 export const fmtDate = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+
+/* ── Store settings ───────────────────────────────────────────────────────── */
+
+// How clients pay in the store, how long new orders wait for approval and the store's currency,
+// saved under `store-v3:store-settings`. Payment connections are mocked: Connect marks the provider
+// connected with the account email; there's no OAuth in the prototype.
+
+const STORE_KEY = 'store-v3:store-settings'
+
+/** Payment providers clients can pay through. `cash` has no account to connect: it's switched on. */
+export const PAYMENT_PROVIDERS = [
+  { id: 'stripe', name: 'Stripe', desc: 'Cards, Apple Pay and Google Pay. Payouts in 2 business days.' },
+  { id: 'paypal', name: 'PayPal', desc: 'PayPal balance, Venmo (US) and cards through PayPal checkout.' },
+  { id: 'square', name: 'Square', desc: 'Cards and digital wallets, synced with your Square dashboard.' },
+  { id: 'cash', name: 'Cash collection', desc: 'Clients place the order online and pay you in person.' },
+]
+
+export const HOLD_DAYS = [1, 2, 3, 4, 5, 6, 7]
+
+export const CURRENCIES = [
+  { value: 'USD', label: 'US dollar (USD, $)' },
+  { value: 'EUR', label: 'Euro (EUR, €)' },
+  { value: 'GBP', label: 'British pound (GBP, £)' },
+  { value: 'CAD', label: 'Canadian dollar (CAD, $)' },
+  { value: 'AUD', label: 'Australian dollar (AUD, $)' },
+  { value: 'NZD', label: 'New Zealand dollar (NZD, $)' },
+  { value: 'INR', label: 'Indian rupee (INR, ₹)' },
+  { value: 'JPY', label: 'Japanese yen (JPY, ¥)' },
+  { value: 'SGD', label: 'Singapore dollar (SGD, $)' },
+  { value: 'AED', label: 'UAE dirham (AED)' },
+  { value: 'ZAR', label: 'South African rand (ZAR, R)' },
+  { value: 'BRL', label: 'Brazilian real (BRL, R$)' },
+  { value: 'MXN', label: 'Mexican peso (MXN, $)' },
+  { value: 'SEK', label: 'Swedish krona (SEK, kr)' },
+]
+
+export const CASH_NOTE_MAX = 160
+
+export const STORE_DEFAULTS = {
+  // { [providerId]: { account, since } } for connected providers.
+  payments: {},
+  cash: { enabled: false, note: '' },
+  hold: { enabled: true, days: 3 },
+  currency: 'USD',
+}
+
+function loadStore(key) {
+  const s = readJSON(key, {}) ?? {}
+  const payments = {}
+  for (const p of PAYMENT_PROVIDERS) {
+    const v = s.payments?.[p.id]
+    if (p.id !== 'cash' && v && typeof v.account === 'string') payments[p.id] = { account: v.account, since: typeof v.since === 'number' ? v.since : Date.now() }
+  }
+  return {
+    payments,
+    cash: { enabled: bool(s.cash?.enabled, false), note: str(s.cash?.note, CASH_NOTE_MAX) },
+    hold: { enabled: bool(s.hold?.enabled, STORE_DEFAULTS.hold.enabled), days: HOLD_DAYS.includes(s.hold?.days) ? s.hold.days : STORE_DEFAULTS.hold.days },
+    currency: CURRENCIES.some((c) => c.value === s.currency) ? s.currency : STORE_DEFAULTS.currency,
+  }
+}
+
+/** `[storeSettings, setStoreSettings]`: payments, order hold and currency, saved to `store-v3:store-settings`. */
+export const useStoreSettings = persisted(STORE_KEY, loadStore).use

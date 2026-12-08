@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, Navigate, Route, Routes, matchPath, useLocation, useParams } from 'react-router-dom'
+import { Link, NavLink, Navigate, Route, Routes, matchPath, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { AddressBook, ArrowSquareOut, BookOpen, CaretDown, Globe, Images, List, Receipt, Storefront, UserCircle, X } from '@phosphor-icons/react'
+import { AddressBook, ArrowSquareOut, BookOpen, CaretDown, CaretUpDown, CreditCard, UserCircleGear, Globe, Images, List, Receipt, Storefront, UserCircle, X } from '@phosphor-icons/react'
 import { gallery as brand } from '../data/gallery'
 import { DEFAULT_GALLERY, useGalleries } from '../data/galleries'
 import { useCatalogs } from '../data/storeConfig'
@@ -10,7 +10,7 @@ import { cn } from '../lib/utils'
 import Toaster from '../gallery/components/Toaster'
 import { usePortfolio } from '../portfolio/data/config'
 import { IconButton } from '../components/ui'
-import { ease } from './components/ui'
+import { Avatar, Menu, ease } from './components/ui'
 import { PHONE_BAR_H, usePhone, useWideNav } from './lib/hooks'
 import GalleriesPage from './galleries/GalleriesPage'
 import WithGallery, { CoverImage } from './galleries/GalleryCover'
@@ -27,7 +27,8 @@ import WebsiteTab from './website/WebsiteTab'
 import AlbumsPage from './albums/AlbumsPage'
 import AlbumDesigner from './albums/AlbumDesigner'
 import ContactsPage from './contacts/ContactsPage'
-import AccountPage from './account/AccountPage'
+import AccountPage, { accountPath } from './account/AccountPage'
+import { accountEmail } from './account/account'
 import { useContacts } from './contacts/contacts'
 
 const RECENT = 5
@@ -168,7 +169,7 @@ const childActive = (c, pathname) => {
   return match === c
 }
 
-/** Logo, the six sections (with counts), recent galleries and the profile (opens Account). */
+/** Logo, the six sections (with counts), recent galleries and the profile row (opens the account menu). */
 function Sidebar({ full }) {
   const { galleries } = useGalleries()
   const { catalogs } = useCatalogs()
@@ -245,23 +246,7 @@ function Sidebar({ full }) {
 
       {/* The profile row opens Account (settings and billing); the icon beside it opens the live portfolio. */}
       <div className={cn('mt-auto flex shrink-0 items-center gap-1 border-t border-border p-3', !full && 'justify-center')}>
-        <NavLink
-          to="/dashboard/account"
-          title={full ? undefined : `${profile.name} — account`}
-          className={({ isActive }) => cn(
-            'flex min-w-0 items-center gap-2.5 rounded-lg transition',
-            full ? 'flex-1 p-2' : 'p-1',
-            isActive ? 'bg-surface-2' : 'hover:bg-surface-2/60'
-          )}
-        >
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary text-12-sb text-primary-foreground">{initials}</span>
-          {full && (
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-13-m text-type-0">{profile.name}</span>
-              <span className="block truncate text-12-r text-type-3">Account & billing</span>
-            </span>
-          )}
-        </NavLink>
+        <AccountMenu full={full} name={profile.name} initials={initials} />
         {full && (
           <IconButton variant="ghost" size="sm" aria-label="View your portfolio" title="View your portfolio" onClick={() => window.open('/portfolio', '_blank', 'noreferrer')}>
             <ArrowSquareOut size={14} />
@@ -336,5 +321,66 @@ function NavGroup({ s, full, counts }) {
         )}
       </AnimatePresence>
     </div>
+  )
+}
+
+const ACCOUNT_ITEMS = [
+  { label: 'Profile settings', icon: UserCircleGear, tab: 'profile' },
+  { label: 'Store', icon: Storefront, tab: 'store' },
+  { label: 'Billing', icon: CreditCard, tab: 'billing' },
+]
+
+/**
+ * The profile row at the foot of the sidebar (just the avatar on the icon rail). Clicking it opens
+ * the account menu: avatar, name and sign-in email on top, then Profile settings, Store and
+ * Billing, each opening that tab of Account. It opens upwards from the row; on phones it's a bottom sheet.
+ */
+function AccountMenu({ full, name, initials }) {
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const here = pathname.startsWith('/dashboard/account')
+  const email = accountEmail(name)
+  return (
+    <Menu
+      label="Account"
+      className={full ? 'min-w-0 flex-1' : undefined}
+      side="top"
+      align="left"
+      header={
+        <div className="flex flex-col items-start gap-2.5">
+          <Avatar initials={initials} size="lg" />
+          <div className="w-full min-w-0">
+            <p className="truncate text-14-m text-type-0">{name}</p>
+            <p className="truncate text-12-r text-type-2">{email}</p>
+          </div>
+        </div>
+      }
+      items={ACCOUNT_ITEMS.map((it) => ({ label: it.label, icon: it.icon, onClick: () => navigate(accountPath(it.tab)) }))}
+      trigger={({ open, toggle }) => (
+        <button
+          type="button"
+          onClick={toggle}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          title={full ? undefined : `${name} — account`}
+          className={cn(
+            'flex w-full min-w-0 items-center gap-2.5 rounded-lg text-left transition',
+            full ? 'p-2' : 'p-1',
+            open || here ? 'bg-surface-2' : 'hover:bg-surface-2/60'
+          )}
+        >
+          <Avatar initials={initials} />
+          {full && (
+            <>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-13-m text-type-0">{name}</span>
+                <span className="block truncate text-12-r text-type-3">{email}</span>
+              </span>
+              <CaretUpDown size={14} className="shrink-0 text-type-3" />
+            </>
+          )}
+        </button>
+      )}
+    />
   )
 }

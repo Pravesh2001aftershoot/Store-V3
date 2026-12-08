@@ -49,8 +49,10 @@ src/photographer-dashboard/
 │   ├── contacts.js            Contacts model: saved contacts (`store-v3:contacts`), live gallery contacts from every gallery's approved lists (`galleryAccessStore(id)`), merged by email in `useContacts()`; `TYPES`, `LIMITS`, validation, CSV template (`downloadTemplate`, `COLUMNS`) and import (`parseCsv`)
 │   └── ContactsPage.jsx       /dashboard/contacts: empty-state `UploadZone`, search + type `Chip`s, table (phones: a list), row `Menu`; `ContactForm` (Add / Edit contact `Modal`; adding has an optional second step, Add to a gallery), `LinkModal` (Add to gallery from the row ⋯), `GalleryPicker` (the gallery checklist both use) and `ImportModal` (pick → review → import)
 ├── account/
-│   ├── account.js             Account model: settings (`store-v3:account`, `useAccount`), auto-renew (`store-v3:account-renew`, `useAutoRenew`), option lists (`COUNTRIES`, `LANGUAGES`, `TIME_ZONES`), `LIMITS`, `accountEmail(name)`, and the dummy subscription (`PLAN`, `nextRenewal(today)`, `transactions(today)`)
-│   └── AccountPage.jsx        /dashboard/account/:tab?: header (initials, name, plan `Tag`, email), `Tabs` (Settings / Billing); `SettingsTab` (`Section` cards of `Field`, `SelectField`, `ToggleRow` with `Switch`; draft via `useDraft` + `SaveBar`), `BillingTab` (plan card, `Stat`s, Auto-renew, card, transactions table / phone list, `DownloadInvoice`)
+│   ├── account.js             Account model: profile settings (`store-v3:account`, `useAccount`), auto-renew (`store-v3:account-renew`, `useAutoRenew`), store settings (`store-v3:store-settings`, `useStoreSettings`, `PAYMENT_PROVIDERS`, `HOLD_DAYS`, `CURRENCIES`), option lists (`COUNTRIES`, `LANGUAGES`, `TIME_ZONES`), `LIMITS`, `accountEmail(name)`, and the dummy subscription (`PLAN`, `nextRenewal(today)`, `transactions(today)`)
+│   ├── AccountPage.jsx        /dashboard/account/:tab?: header (`Avatar`, name, plan `Tag`, email), `Tabs` (Profile / Store / Billing), `accountPath(tab)`; `ProfileTab` (draft via `useDraft` + `SaveBar`), `BillingTab` (plan card, `Stat`s, Auto-renew, card, transactions table / phone list, `DownloadInvoice`)
+│   ├── StoreSettingsTab.jsx   Payments (`ProviderRow` with Connect / Disconnect + confirm `Modal`, Cash collection `ToggleRow`), Order approval, Currency; draft via `useDraft` + `SaveBar`
+│   └── parts.jsx              `Section`, `Rows`, `ToggleRow` (optional `icon`), `SelectField`: the Account tabs' layout pieces
 ├── store/
 │   ├── CatalogsPage.jsx       Catalog list as Grid (`CatalogCard`) or Table (`CatalogTable`), toolbar (view switch, fulfilment filter, name search), shared ⋮ `CatalogMenu`, New catalog (who fulfils orders: a print lab → lab + markup, or self-fulfilled → everything / nothing / blank sheet / copy, with a markup on suggested prices for everything / nothing), Duplicate (name only), rename, delete
 │   ├── LabFields.jsx          `InfoTip` (ⓘ with a tooltip bubble), `RadioCard` (the choice card), `LabPicker` (the labs as radio cards), `MarkupField` (markup slider + worked example: on a lab's cost with `lab`, on the suggested prices without)
@@ -86,6 +88,7 @@ Settings modules (outside this folder, owned by their module):
 | Contacts | `photographer-dashboard/contacts/contacts.js` (`useContacts`) | `store-v3:contacts` |
 | Account settings | `photographer-dashboard/account/account.js` (`useAccount`) | `store-v3:account` |
 | Auto-renew | `photographer-dashboard/account/account.js` (`useAutoRenew`) | `store-v3:account-renew` |
+| Store settings | `photographer-dashboard/account/account.js` (`useStoreSettings`) | `store-v3:store-settings` |
 | Store catalogs | `src/data/storeConfig.js` (`useCatalogs`, `useStoreConfig`) | `store-v3:store` |
 | Order edits (status, crops, last sent, parcels) | `photographer-dashboard/store/orders.js` (`useOrders`) | `store-v3:dash-orders` |
 | Saved email templates | `photographer-dashboard/gallery/share.js` (`useEmailTemplates`) | `store-v3:email-templates` |
@@ -112,7 +115,7 @@ Settings modules (outside this folder, owned by their module):
 | `/dashboard/albums` | `AlbumsPage` |
 | `/dashboard/albums/:albumId` | `AlbumDesigner`; an unknown album redirects to the list. The sidebar is hidden from 640px, like inside a gallery. |
 | `/dashboard/contacts` | `ContactsPage` |
-| `/dashboard/account/:tab?` | `AccountPage`: Settings (no tab) or `billing`; any other tab redirects to `/dashboard/account`. Opened from the sidebar's profile row. |
+| `/dashboard/account/:tab?` | `AccountPage`: Profile (no tab), `billing` or `store`; any other tab redirects to `/dashboard/account`. Opened from the account menu on the sidebar's profile row (`AccountMenu` in `PhotographerDashboard.jsx`). |
 | `/dashboard/gallery/:step?` | Old URL: redirects to the sample gallery |
 
 Client routes in `App.jsx`: `/` redirects to `/dashboard` (the app's entry point), `/g/:galleryId` renders `GalleryPage` for that gallery, and `/site` renders `WebsitePage` (the photographer's website). The store's "Back to gallery" and the portfolio's "Gallery" link go to the active gallery's `/g/<id>`.
@@ -331,7 +334,8 @@ The photographer's changes are saved in `store-v3:dash-orders` as `{ [orderId]: 
 
 ## Account: `account/account.js`
 
-- **Settings** `{ phone, publicProfile, address, city, zip, country, timeZone, language, search: { portfolio, collections, galleries }, optimizeOriginals }`. `load` trims text to `LIMITS` (phone 20, address 120, city 60, zip 12), keeps `country` only if it's in `COUNTRIES` (else `''`), and falls back to `DEFAULTS` for an unknown time zone or language. `SettingsTab` edits a `useDraft` copy and writes it on Save.
+- **Profile settings** `{ phone, publicProfile, address, city, zip, country, timeZone, language, search: { portfolio, collections, galleries }, optimizeOriginals }`. `load` trims text to `LIMITS` (phone 20, address 120, city 60, zip 12), keeps `country` only if it's in `COUNTRIES` (else `''`), and falls back to `DEFAULTS` for an unknown time zone or language. `ProfileTab` edits a `useDraft` copy and writes it on Save.
+- **Store settings** `{ payments: { [stripe|paypal|square]: { account, since } }, cash: { enabled, note }, hold: { enabled, days }, currency }` under `store-v3:store-settings`. `loadStore` keeps only known providers with a string `account`, trims `note` to `CASH_NOTE_MAX` (160), keeps `days` only if it's in `HOLD_DAYS` (1–7, else 3) and `currency` only if it's in `CURRENCIES` (else `USD`). Connect / Disconnect write `payments` straight away; `StoreSettingsTab` drafts `{ cash, hold, currency }` with `useDraft` and merges it on Save.
 - **Auto-renew** is its own `persisted` boolean (`store-v3:account-renew`, `true` unless stored `false`), so toggling it on Billing never touches a settings draft.
 - **Subscription (dummy).** `PLAN` = `{ name: 'Starter', cycle: 'Monthly', price: 15, storage: { used: 38.4, total: 100 }, card: { brand: 'Visa', last4: '4242', expires: '08/28' }, billingDay: 14, since: 14 }`. `nextRenewal(today)` is the next 14th; `transactions(today)` builds one `{ id, date, description, invoice, amount, status: 'paid' | 'refunded' }` per month back from it for `since` months, plus an add-on and a refund, newest first. The account email is derived from the portfolio profile name (`accountEmail`).
 
@@ -355,11 +359,13 @@ The photographer's changes are saved in `store-v3:dash-orders` as `{ [orderId]: 
 | Albums in localStorage; sample client comments; Send to lab only sets a status | Album records per photographer referencing gallery photo ids; a client proof link with real comments and approval; lab integration that renders print-ready spreads and places the order |
 | Contacts in localStorage; gallery contacts derived in the browser from each gallery's settings | A contacts resource per photographer; approved lists reference contact ids; server-side import (CSV and .xlsx, platform presets) with a job and an error report |
 | Everyone can open `/dashboard` | Photographer auth; client pages hide every edit affordance |
+| Store settings in localStorage; Connect marks a provider connected after a timeout | OAuth / Connect onboarding with Stripe, PayPal and Square storing the merchant account id server-side; a scheduled job that auto-approves held orders when the hold ends; currency on the catalog / order records |
 | Account settings and auto-renew in localStorage; dummy plan and transactions built in the browser | An account resource (contact, business, formats, SEO, upload prefs) and a billing provider (subscription, renewals, card, invoices as PDFs) |
 
 ## Known gaps
 
 - **Orders are seeded.** The client checkout (`pages/Payment.jsx`) doesn't write orders, so the Orders list is a fixed dummy set; Approve, Mark as paid, Cancel, Resend and parcels only change the saved edits (no charge or email). Order crops aren't read by anything downstream.
+- **Store settings aren't wired up.** Payment connections are mocked and checkout doesn't read them; the order hold doesn't change Orders (no auto-approval); prices everywhere still format as USD through `money()` in `src/lib/utils.js`, whatever the store currency.
 - **Account settings aren't wired up.** Public profile page, the search-engine switches, time zone, language and Optimize originals are saved but nothing reads them yet; billing is dummy data (no plan change, card update or real invoices).
 
 - **Lab price sheets are generated.** Each lab's costs are its `rate` of the delivered retail price; there's no real WHCC or N-Photos price list, no order routing to the lab, no shipping cost and no lab account connection. A catalog's fulfilment can't be changed after it's created.

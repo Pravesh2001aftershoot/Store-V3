@@ -16,7 +16,8 @@ Breakpoints: **phone** under 640px, **rail** 640–1023px, **full sidebar** from
 | Hover the rail (640–1023px) | Each icon has a tooltip with its name. The rail shows no recent galleries. |
 | Phone: tap ☰ in the top bar | The sidebar slides in from the left as a drawer over a dimmed page. Tapping the page, ✕ or any link closes it. |
 | A recent gallery | Opens it (its Photos step). The open one is highlighted. "All N galleries" appears after five. |
-| Profile at the bottom | Opens Account (`/dashboard/account`); the row stays highlighted while you're there. The ↗ icon beside it (full sidebar only) opens the portfolio in a new tab. On the rail, the initials disc opens Account. |
+| Profile at the bottom | Opens the account menu above the row (avatar, name and email on top; **Profile settings**, **Store**, **Billing**). The row stays highlighted while the menu is open or you're on Account. Outside click or Esc closes it; on phones it's a bottom sheet titled "Account". The ↗ icon beside it (full sidebar only) opens the portfolio in a new tab. On the rail, the initials disc opens the same menu. |
+| **Profile settings** / **Store** / **Billing** (account menu) | Closes the menu and opens that tab: Profile (`/dashboard/account`), Store (`/dashboard/account/store`), Billing (`/dashboard/account/billing`). |
 | Any edit, anywhere | Saved immediately. It shows in the preview and in any open client tab without a reload. Only dialogs (new gallery, settings, new catalog, rename) have a Save or Create button. |
 
 ## Galleries
@@ -442,7 +443,7 @@ The photographer's one-page website (`/site`), edited like a gallery's Design st
 | Action | Result |
 |---|---|
 | Sidebar: Store › Orders | Opens `/dashboard/store/orders` on the All tab. The phone top bar reads "Orders". |
-| Scroll the list | The status tabs stay pinned to the top (under the top bar on phones) on a blurred band; the cards and table scroll under them. The Account page's Settings / Billing tabs do the same. |
+| Scroll the list | The status tabs stay pinned to the top (under the top bar on phones) on a blurred band; the cards and table scroll under them. The Account page's Profile / Store / Billing tabs do the same. |
 | Click a status tab | Shows only those orders (the URL becomes `?status=pending` etc.; All clears it) and collapses "Show all". Counts are on every tab. An empty tab says "No pending orders" with "Orders waiting for your approval or for a cash payment show here." (or "Orders show here as clients place them."). |
 | Click a row or its order ID | Opens the order. ← Orders goes back to the same tab. |
 | Show all N / Show fewer | Shows every order in the tab, or the first 15 again. |
@@ -464,9 +465,9 @@ Everything here saves straight away (no Save button) and survives a reload.
 
 | Action | Result |
 |---|---|
-| Click **Settings** / **Billing** | Switches tab; the underline slides. The URL follows (`/dashboard/account`, `/dashboard/account/billing`), so Back returns to the other tab. |
-| Edit any setting (type, pick, toggle) | Kept as a draft. The save bar appears ("Unsaved changes", Dismiss, Save; on phones the bottom bar with Save over Dismiss). Closing the tab while unsaved asks first. |
-| **Save** | Saves to `store-v3:account`; toast "Account settings saved"; the bar hides. |
+| Click **Profile** / **Store** / **Billing** | Switches tab; the underline slides. The URL follows (`/dashboard/account`, `/dashboard/account/store`, `/dashboard/account/billing`), so Back returns to the previous tab. |
+| Edit any Profile setting (type, pick, toggle) | Kept as a draft. The save bar appears ("Unsaved changes", Dismiss, Save; on phones the bottom bar with Save over Dismiss). Closing the tab while unsaved asks first. |
+| **Save** (Profile) | Saves to `store-v3:account`; toast "Profile saved"; the bar hides. |
 | **Dismiss** | Drops the draft back to the saved values. |
 | Account email | Read-only (greyed); the hint says to contact support. |
 | Mobile number | Characters other than digits, spaces and `+ - ( )` are ignored; stops at 20. |
@@ -475,6 +476,13 @@ Everything here saves straight away (no Save button) and survives a reload.
 | Turn **Auto-renew** on | Saved straight away; toast "Auto-renew on. Next charge <date>". |
 | Download (↓) on a transaction | Saves `<invoice>.txt` (invoice, date, item, amount, status, card); toast "Invoice <invoice> downloaded". |
 | **Show all 16** / **Show fewer** | Expands the list from 6 to every charge, or back. |
+| **Connect** (Stripe, PayPal, Square) | The button shows a spinner and "Connecting…" (other Connect buttons disabled) for ~0.9s, then the row shows a **Connected** tag and "<sign-in email> · since <date>"; toast "<Provider> connected". Saved straight away, no save bar. |
+| **Disconnect** | Dialog "Disconnect <Provider>?": "Clients can’t pay with <Provider> until you connect it again. Orders that are already paid aren’t affected." **Disconnect** removes it (toast "<Provider> disconnected"); Cancel, ✕ or Esc keeps it. On phones the buttons stack, Disconnect on top. |
+| Toggle **Cash collection** | Draft. On: **Instructions for clients** appears below (160 characters, counter in the hint). |
+| Toggle **Hold orders for approval** | Draft. On: **Hold orders for** (1 day – 7 days) appears below and the hint says how long orders wait. Off: the hint reads "New orders go to the lab as soon as they’re paid." |
+| **Store currency** | Draft; native select on tablet and desktop, bottom sheet on phones. |
+| **Save** (Store) | Saves cash, hold and currency to `store-v3:store-settings`; toast "Store settings saved". **Dismiss** drops them. |
+| No payment method | While no provider is connected and cash is off, a **Not set up** note sits at the top of Payments. |
 
 ## Keyboard summary
 

@@ -153,6 +153,13 @@ export function Empty({ icon: Icon, title, children, action }) {
   )
 }
 
+const AVATAR_SIZES = { md: 'h-8 w-8 text-12-sb', lg: 'h-12 w-12 text-16-m', xl: 'h-14 w-14 text-16-m' }
+
+/** The photographer's initials in a dark circle: 32px (sidebar row), 48px (account menu), 56px (Account page). */
+export function Avatar({ initials, size = 'md', className }) {
+  return <span className={cn('grid shrink-0 place-items-center rounded-full bg-primary text-primary-foreground', AVATAR_SIZES[size], className)}>{initials}</span>
+}
+
 /** Round icon button (40px, or 32px with `small`). */
 export function IconButton({ label, small, className, children, ...props }) {
   return (
@@ -173,9 +180,10 @@ export function IconButton({ label, small, className, children, ...props }) {
 
 /**
  * A small popover menu anchored to its trigger. `items`: [{ label, icon, onClick, danger, disabled }]
- * or null for a divider. Closes on outside click and Esc.
+ * or null for a divider. Closes on outside click and Esc. `header`: content above the items (the
+ * account menu's avatar, name and email), followed by a divider; the popover is then 264px wide.
  */
-export function Menu({ trigger, items, align = 'right', side = 'bottom', label }) {
+export function Menu({ trigger, items, align = 'right', side = 'bottom', label, header, className }) {
   const phone = usePhone()
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
@@ -194,9 +202,10 @@ export function Menu({ trigger, items, align = 'right', side = 'bottom', label }
   // Phones: the options open as a bottom sheet titled with the menu's label.
   if (phone) {
     return (
-      <div className="relative">
+      <div className={cn('relative', className)}>
         {trigger({ open, toggle: () => setOpen((o) => !o) })}
         <BottomSheet open={open} onClose={() => setOpen(false)} title={label}>
+          {header && <div className="border-b border-border pb-3 mb-1">{header}</div>}
           <div role="menu" aria-label={label}>
             {items.map((it, i) =>
               it === null ? (
@@ -214,7 +223,7 @@ export function Menu({ trigger, items, align = 'right', side = 'bottom', label }
   }
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className={cn('relative', className)}>
       {trigger({ open, toggle: () => setOpen((o) => !o) })}
       <AnimatePresence>
         {open && (
@@ -226,11 +235,13 @@ export function Menu({ trigger, items, align = 'right', side = 'bottom', label }
             exit={{ opacity: 0, y: side === 'top' ? 4 : -4, scale: 0.98 }}
             transition={{ duration: 0.16, ease }}
             className={cn(
-              'absolute z-50 max-h-[320px] min-w-[200px] overflow-y-auto rounded-xl border border-border bg-surface-1 p-1 text-type-0 shadow-[0_20px_50px_-20px_rgba(0,0,0,.3)]',
+              'absolute z-50 max-h-[420px] min-w-[200px] overflow-y-auto rounded-xl border border-border bg-surface-1 p-1 text-type-0 shadow-[0_20px_50px_-20px_rgba(0,0,0,.3)]',
+              header && 'w-[264px]',
               side === 'top' ? 'bottom-full mb-2' : 'top-full mt-1.5',
               align === 'right' ? 'right-0' : 'left-0'
             )}
           >
+            {header && <div className="mb-1 border-b border-border px-2.5 pb-3 pt-2.5">{header}</div>}
             {items.map((it, i) =>
               it === null ? (
                 <div key={`d${i}`} className="my-1 h-px bg-border" />

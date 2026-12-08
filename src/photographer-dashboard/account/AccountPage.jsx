@@ -2,12 +2,13 @@ import { useMemo, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { CreditCard, DownloadSimple } from '@phosphor-icons/react'
 import { Button, Field, IconButton, Tabs, Tag } from '../../components/ui'
-import { Switch } from '../../gallery/templates/cover/controls'
 import { notify } from '../../gallery/lib/actions'
 import { cn, money } from '../../lib/utils'
 import { useDraft } from '../../lib/useDraft'
 import { usePortfolio } from '../../portfolio/data/config'
-import { PageHeader, Select, Stat, StickyBar } from '../components/ui'
+import { Avatar, PageHeader, Stat, StickyBar } from '../components/ui'
+import { Rows, SelectField, Section, ToggleRow } from './parts'
+import StoreSettingsTab from './StoreSettingsTab'
 import SaveBar from '../components/SaveBar'
 import { usePhone } from '../lib/hooks'
 import {
@@ -15,20 +16,27 @@ import {
 } from './account'
 
 const TABS = [
-  { id: 'settings', label: 'Settings' },
+  { id: 'profile', label: 'Profile' },
+  { id: 'store', label: 'Store' },
   { id: 'billing', label: 'Billing' },
 ]
+
+/** Each tab's URL. Profile is the account's own page, so the sidebar's account menu links straight to these. */
+export const accountPath = (id) => (id === 'profile' ? '/dashboard/account' : `/dashboard/account/${id}`)
 const SHOWN = 6 // transactions before "Show all"
 
 /**
- * Account: opened from the profile row at the bottom of the sidebar. Two tabs:
- *   Settings — contact and business details, time zone and language, search-engine visibility and
- *              uploads. Edits are a draft until Save (SaveBar).
- *   Billing  — the subscription (plan, next renewal, auto-renew, card) and its transactions (dummy).
- * The tab is in the URL: /dashboard/account (Settings) and /dashboard/account/billing.
+ * Account: opened from the account menu on the profile row at the bottom of the sidebar. Three tabs:
+ *   Profile — contact and business details, time zone and language, search-engine visibility
+ *             and uploads. Edits are a draft until Save (SaveBar).
+ *   Store   — payment providers (Stripe, PayPal, Square, cash), holding orders for approval and
+ *             the store currency (StoreSettingsTab).
+ *   Billing — the subscription (plan, next renewal, auto-renew, card) and its transactions (dummy).
+ * The tab is in the URL: /dashboard/account (Profile), /dashboard/account/store and /dashboard/account/billing.
+ * The old /dashboard/account/settings lands on Profile.
  */
 export default function AccountPage() {
-  const { tab = 'settings' } = useParams()
+  const { tab = 'profile' } = useParams()
   const navigate = useNavigate()
   const { profile } = usePortfolio()
   const initials = profile.name.split(' ').map((w) => w[0]).slice(0, 2).join('')
@@ -39,7 +47,7 @@ export default function AccountPage() {
       <PageHeader title="Account" />
 
       <div className="mt-6 flex items-center gap-4">
-        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-primary text-16-m text-primary-foreground">{initials}</span>
+        <Avatar initials={initials} size="xl" />
         <div className="min-w-0">
           <div className="flex min-w-0 items-center gap-2">
             <p className="truncate text-16-sb text-type-0">{profile.name}</p>
@@ -54,18 +62,18 @@ export default function AccountPage() {
           label="Account"
           items={TABS}
           value={tab}
-          onChange={(id) => navigate(id === 'settings' ? '/dashboard/account' : `/dashboard/account/${id}`)}
+          onChange={(id) => navigate(accountPath(id))}
         />
       </StickyBar>
 
-      {tab === 'settings' ? <SettingsTab email={accountEmail(profile.name)} /> : <BillingTab />}
+      {tab === 'profile' ? <ProfileTab email={accountEmail(profile.name)} /> : tab === 'billing' ? <BillingTab /> : <StoreSettingsTab />}
     </div>
   )
 }
 
-/* ── Settings ─────────────────────────────────────────────────────────────── */
+/* ── Profile ──────────────────────────────────────────────────────────────── */
 
-function SettingsTab({ email }) {
+function ProfileTab({ email }) {
   const [saved, setSaved] = useAccount()
   const { draft, setDraft, dirty, reset } = useDraft(saved)
   const set = (patch) => setDraft((d) => ({ ...d, ...patch }))
@@ -74,7 +82,7 @@ function SettingsTab({ email }) {
 
   const save = () => {
     setSaved(draft)
-    notify('Account settings saved')
+    notify('Profile saved')
   }
 
   return (
@@ -139,46 +147,6 @@ function SettingsTab({ email }) {
 
       <SaveBar show={dirty} onSave={save} onDismiss={reset} />
     </>
-  )
-}
-
-/** One settings group: title and description on the left (on top below 1024px), the card on the right. */
-function Section({ title, desc, children }) {
-  return (
-    <section className="grid gap-4 border-b border-border py-8 last-of-type:border-b-0 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-10">
-      <div>
-        <h2 className="text-16-m text-type-0">{title}</h2>
-        {desc && <p className="mt-1 text-13-r-p text-type-2">{desc}</p>}
-      </div>
-      <div className="rounded-2xl border border-border bg-surface-1 p-4 md:p-6">{children}</div>
-    </section>
-  )
-}
-
-/** Toggle rows split by hairlines. `first`: the card starts with them (no rule above the first). */
-function Rows({ first, children }) {
-  return <div className={cn('divide-y divide-border', first ? '-my-3 md:-my-3' : 'mt-4 border-t border-border')}>{children}</div>
-}
-
-function ToggleRow({ label, hint, checked, onChange }) {
-  return (
-    <div className="flex items-start gap-4 py-3.5">
-      <div className="min-w-0 flex-1">
-        <p className="text-14-m text-type-0">{label}</p>
-        {hint && <p className="mt-0.5 text-13-r text-type-2">{hint}</p>}
-      </div>
-      <span className="pt-0.5"><Switch checked={checked} onChange={onChange} label={label} /></span>
-    </div>
-  )
-}
-
-/** A labelled 44px `Select`, lined up with `Field`. */
-function SelectField({ label, ...props }) {
-  return (
-    <div>
-      <span className="mb-1.5 block text-13-m text-type-1">{label}</span>
-      <Select label={label} size="lg" className="w-full" {...props} />
-    </div>
   )
 }
 

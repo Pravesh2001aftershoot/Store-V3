@@ -13,7 +13,7 @@ The client-facing side of Store V3 (the gallery, portfolio and print store) is b
 | **Contacts** | Keep every client, guest and vendor in one list: bring them over from another platform with a CSV made from the template, add them one at a time, and see everyone on a gallery's approved list there automatically. |
 | **Store** | Create catalogs (for example Weddings, Newborns). In each one: show or hide products and packages, put them in order, rename them, set sizes, prices, option add-ons and package prices (a discount or a set price), and build their own packages. **Orders**: one list of every order clients have placed (orders received, revenue, average order value; tabs by status), and each order's items, crops, digital delivery, totals, customer and tracking links. |
 
-Every change saves as it's made and shows on the client pages straight away. There is no draft or publish step, except in a gallery's Settings step and Account → Settings, which have an explicit Save.
+Every change saves as it's made and shows on the client pages straight away. There is no draft or publish step, except in a gallery's Settings step and Account → Profile and Store, which have an explicit Save.
 
 ## Goals
 
@@ -26,6 +26,7 @@ Every change saves as it's made and shows on the client pages straight away. The
 ## Non-goals (prototype)
 
 - Real billing. Account → Billing is dummy data: no plan changes, card updates, payments or PDF invoices.
+- Real payment connections. Account → Store's **Connect** is mocked: no Stripe, PayPal or Square OAuth, and checkout doesn't take payment through them yet.
 - Accounts and sign-in. A gallery's "client" is still just a name on the gallery; Contacts isn't linked to it yet (see Open questions).
 - A server. Settings live in this browser (see [Architecture.md](Architecture.md)).
 - Actually delivering the Share step's email (**Send** is simulated in the prototype), a client list, order management and fulfilment.
@@ -42,7 +43,7 @@ Every change saves as it's made and shows on the client pages straight away. The
 
 ### Shell
 
-- R1. A left sidebar with the logo, the six sections — Galleries, Portfolio, Website, Store, Album designer, Contacts (Galleries, Album designer and Contacts show counts; Store opens to two nested pages, **Catalogs** and **Orders**, each with its count), the five most recent galleries, and the photographer's profile row, which opens **Account** (an icon beside it opens the live portfolio in a new tab). From 1024px it's 248px wide; from 640px it collapses to a 72px icon rail; on phones it's a drawer opened from a 56px top bar that names the section. Inside a gallery (`/dashboard/galleries/<id>`) the sidebar is hidden from 640px up so the gallery editor gets the full width; the step rail's **Back** button leads back. The same goes for an album (`/dashboard/albums/<id>`), whose header ← leads back to the albums. Phones keep the top bar.
+- R1. A left sidebar with the logo, the six sections — Galleries, Portfolio, Website, Store, Album designer, Contacts (Galleries, Album designer and Contacts show counts; Store opens to two nested pages, **Catalogs** and **Orders**, each with its count), the five most recent galleries, and the photographer's profile row, which opens the **account menu** (AC0) (an icon beside it opens the live portfolio in a new tab). From 1024px it's 248px wide; from 640px it collapses to a 72px icon rail; on phones it's a drawer opened from a 56px top bar that names the section. Inside a gallery (`/dashboard/galleries/<id>`) the sidebar is hidden from 640px up so the gallery editor gets the full width; the step rail's **Back** button leads back. The same goes for an album (`/dashboard/albums/<id>`), whose header ← leads back to the albums. Phones keep the top bar.
 - R2. Every page has its own URL: `/dashboard/galleries`, `/dashboard/galleries/<id>/<step>`, `/dashboard/portfolio` and `/dashboard/website` (`?part=` names the open part in both), `/dashboard/store`, `/dashboard/store/<catalog>`, `/dashboard/albums`, `/dashboard/albums/<album>` and `/dashboard/contacts`. The old `/dashboard/gallery/<step>` redirects to the sample gallery.
 - R3. Each gallery has **View** (its client link), and each catalog has **Preview store** (the print store with that catalog), both in a new tab.
 
@@ -205,8 +206,9 @@ Follows the Gallery Settings Revamp PRD (Confluence, GA space, 26 Nov 2026), plu
 
 ### Account
 
-- AC1. **Account** (`/dashboard/account`) opens from the profile row at the bottom of the sidebar (the drawer's on phones). The header shows the initials disc, the studio name, a **Starter** plan tag and the sign-in email. Two tabs, with the tab in the URL: **Settings** (`/dashboard/account`) and **Billing** (`/dashboard/account/billing`); an unknown tab goes to Settings.
-- AC2. **Settings**, in five groups (title and one line on the left from 1024px, the card on the right):
+- AC0. **Account menu.** Clicking the profile row at the bottom of the sidebar (initials disc, studio name, sign-in email and an up/down caret; just the disc on the icon rail; the drawer's row on phones) opens a menu above it: a 48px initials disc with the studio name and sign-in email under it, a divider, then **Profile settings**, **Store** and **Billing**. Each opens that tab of Account. On phones it's a bottom sheet titled "Account".
+- AC1. **Account** (`/dashboard/account`). The header shows the initials disc, the studio name, a **Starter** plan tag and the sign-in email. Three tabs, in this order, with the tab in the URL: **Profile** (`/dashboard/account`), **Store** (`/dashboard/account/store`) and **Billing** (`/dashboard/account/billing`); an unknown tab (including the old `/dashboard/account/settings`) goes to Profile.
+- AC2. **Profile** (formerly Settings), in five groups (title and one line on the left from 1024px, the card on the right):
   - *Contact details*: Account email (read-only, "This is your sign-in email. Contact support to change it."), Mobile number (digits, spaces and `+ - ( )`, 20 characters), and **Public profile page** (on by default).
   - *Business details*: Business address (120), City (60), Zip / postal code (12), Country (20 countries, "Select your country" until picked).
   - *Standards & formats*: Time zone (16 zones plus the browser's own, shown as "(GMT+05:30) Kolkata"; defaults to the browser's) and Language (English, Español, Français, Deutsch, Italiano, Português; English by default).
@@ -214,6 +216,11 @@ Follows the Gallery Settings Revamp PRD (Confluence, GA space, 26 Nov 2026), plu
   - *Uploads*: **Optimize originals on upload** (off).
   Edits are a draft until **Save** in the save bar (Dismiss drops them); saved to `store-v3:account`.
 - AC3. **Billing** (dummy data, dated from today): the Starter plan at $15 / month, billed monthly, member for 14 months; four figures (Next renewal with "In N days", Next charge with the card, Paid this year with the payment count, Storage 38.4 of 100 GB); an **Auto-renew** switch (on by default, saved straight away to `store-v3:account-renew`; turning it off asks first and then shows "Plan ends <date>"); the card on file (Visa ending in 4242, expires 08/28); and **Transactions**: every charge newest first (the monthly plan on the 14th, an Extra storage · 100 GB add-on and a refunded duplicate charge), 6 shown with **Show all 16**. Each row has a download that saves a plain-text receipt `<invoice>.txt`.
+- AC4. **Store** (the account's store settings), in three groups (same layout as Profile):
+  - *Payments*: **Stripe**, **PayPal** and **Square**, each with **Connect** (mocked: ~0.9s "Connecting…", then a **Connected** tag and "<sign-in email> · since <date>"; saved straight away) or **Disconnect** (asks first). **Cash collection** is a switch (off by default) for orders paid in person; when on, **Instructions for clients** (160 characters) is shown at checkout and on the receipt. With nothing connected and cash off, a **Not set up** note reads "Clients can’t check out until you connect a payment method."
+  - *Order approval*: **Hold orders for approval** (on by default) and **Hold orders for** 1–7 days (3 by default). Orders not approved by then go to the lab automatically.
+  - *Currency*: **Store currency**, 14 currencies (USD by default). Changing it doesn't convert prices.
+  Cash collection, the hold and the currency are a draft until **Save**; everything is saved to `store-v3:store-settings`.
 
 ## Success criteria (prototype)
 
