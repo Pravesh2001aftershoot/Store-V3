@@ -31,13 +31,24 @@ A round, icon-only button for close, back, edit, more and tile actions.
 
 ## Variants
 
-| Variant | Background | Icon | Border / shadow | Hover | Use for |
+Every colour comes from the L1 icon button tokens (below).
+
+| Variant | Background | Icon | Border / shadow | Hover / pressed | Use for |
 |---|---|---|---|---|---|
-| `muted` | `surface-2` (#f6f6f6) | `type-0` (#181818) | none | bg `surface-3` (#e4e4e7) | Close and back in pane and dialog headers |
-| `ghost` | transparent | `type-2` (#71717a) | none | bg `surface-2`, icon `type-0` | Toolbars, nav rows, sheet close |
-| `outline` | `surface-1` (#ffffff) | `type-1` (#474747) | 1px `input` (#e4e4e7), `0 1px 2px rgba(0,0,0,.06)` | bg `surface-2`, icon `type-0` | On a light surface that needs an edge (heading pencil) |
-| `photo` | `surface-1/90` + `backdrop-blur` | `type-0` | none | bg `surface-1` | Over a photo (tile favourite, download, hide) |
-| `dark` | transparent | `static-white` at 80% | none | bg `static-white` at 10%, icon `static-white` | On a dark surface (lightbox header and arrows, selection bar cancel) |
+| `muted` | #f6f6f6 | #181818 | none | #e4e4e7 | Close and back in pane and dialog headers |
+| `ghost` | transparent | #71717a | none | bg #f6f6f6, icon #181818 | Toolbars, nav rows, sheet close |
+| `outline` | white | #474747 | 1px #e4e4e7, `0 1px 2px rgba(0,0,0,.06)` | bg #f6f6f6, icon #181818 | On a light surface that needs an edge (heading pencil, footer social links) |
+| `photo` | white at 90% + `backdrop-blur` | #181818 | none | white | Over a photo (tile favourite, download, hide) |
+| `dark` | transparent | white at 80% | none | bg white at 10%, icon white | On a dark surface (lightbox header and arrows, selection bar cancel) |
+| `pressed` (toggle on, any variant) | #181818 | #fafafa | none | same | Quick buy on a catalog's product |
+
+Every variant: pressed (`:active`) keeps the hover colour; keyboard focus draws a 2px outline in the focus border token (#181818); disabled is the default colours at 40% (tokens, not element opacity).
+
+### Tokens (L1)
+
+`--ui--{surface|text|border}-icon-{variant}[-{hover|active|focus|disabled}]` in `src/index.css`, for `muted`, `ghost`, `outline`, `photo`, `dark` and `pressed`: 90 tokens, each pointing at an L0 primitive (for example `--ui--surface-icon-muted: var(--grey-75)`, `--ui--surface-icon-muted-hover: var(--grey-150)`). Same rules as Button: `-active` = `-hover`, `-focus` = default with `--ui--border-icon-{variant}-focus` (grey-900) as the outline, `-disabled` = the default colour at 40%, borders `transparent` except `outline`. Storybook: Foundations/IconButton › Tokens (L1).
+
+**Overrides.** A caller that sets a colour through `className` takes that property over in every state (`withoutOverridden()` in `src/components/ui/colourOverride.js`, shared with Button): the order screen keeps its ⋯ grey while the menu is open, and a few pane headers set the icon colour.
 
 ## Sizes
 
@@ -54,9 +65,9 @@ A round, icon-only button for close, back, edit, more and tile actions.
 |---|---|---|
 | Default | | As in Variants. |
 | Hover | Pointer over | Background (and icon for `ghost` / `outline`) per Variants. |
-| Focus-visible | Keyboard | A 2px `ring` (#181818) outline with a 2px offset, like `Button`. Plays the icon interaction. |
+| Focus-visible | Keyboard | A 2px outline in `--ui--border-icon-{variant}-focus` (#181818) with a 2px offset, like `Button`. Plays the icon interaction. |
 | Pressed / toggled | `pressed` | `true`: filled `primary`, white icon (callers usually swap to a filled icon too). `false`: the variant's look. Passing `aria-pressed` yourself sets only the attribute, with no built-in look (the favourite heart). |
-| Disabled | `disabled` | 40% opacity, no pointer events. |
+| Disabled | `disabled` | The `-disabled` tokens (default colours at 40%), no pointer events. |
 
 ## Spacing and layout
 

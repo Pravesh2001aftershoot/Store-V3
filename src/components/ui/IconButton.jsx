@@ -1,21 +1,24 @@
 import { forwardRef } from 'react'
 import { cn } from '../../lib/utils'
 import { IconSlot } from './interactions'
+import { withoutOverridden } from './colourOverride'
 
-// Round icon-only button (the spec's "dedicated icon button component"). Same focus ring, disabled and
-// interaction library as Button. Spec: design-system/components/primitives/IconButton.md
+// Round icon-only button (the spec's "dedicated icon button component"). Same token model as Button
+// (--ui--*-icon-*), focus ring and interaction library. Spec: design-system/components/primitives/IconButton.md
 
+// Each variant reads its L1 icon button tokens (--ui--{surface|text|border}-icon-{variant}[-{state}],
+// src/index.css) for every state.
 const VARIANTS = {
   // Pane headers: close / back (QuickBuy, FacePane, DownloadPane, SizePrompt, EditorPane).
-  muted: 'bg-surface-2 text-type-0 hover:bg-surface-3',
+  muted: 'bg-(--ui--surface-icon-muted) text-(--ui--text-icon-muted) hover:bg-(--ui--surface-icon-muted-hover) hover:text-(--ui--text-icon-muted-hover) active:bg-(--ui--surface-icon-muted-active) active:text-(--ui--text-icon-muted-active) focus-visible:bg-(--ui--surface-icon-muted-focus) focus-visible:text-(--ui--text-icon-muted-focus) focus-visible:outline-(--ui--border-icon-muted-focus) disabled:bg-(--ui--surface-icon-muted-disabled) disabled:text-(--ui--text-icon-muted-disabled) aria-disabled:bg-(--ui--surface-icon-muted-disabled) aria-disabled:text-(--ui--text-icon-muted-disabled)',
   // Toolbars and nav rows.
-  ghost: 'text-type-2 hover:bg-surface-2 hover:text-type-0',
+  ghost: 'bg-(--ui--surface-icon-ghost) text-(--ui--text-icon-ghost) hover:bg-(--ui--surface-icon-ghost-hover) hover:text-(--ui--text-icon-ghost-hover) active:bg-(--ui--surface-icon-ghost-active) active:text-(--ui--text-icon-ghost-active) focus-visible:bg-(--ui--surface-icon-ghost-focus) focus-visible:text-(--ui--text-icon-ghost-focus) focus-visible:outline-(--ui--border-icon-ghost-focus) disabled:bg-(--ui--surface-icon-ghost-disabled) disabled:text-(--ui--text-icon-ghost-disabled) aria-disabled:bg-(--ui--surface-icon-ghost-disabled) aria-disabled:text-(--ui--text-icon-ghost-disabled)',
   // On a light surface, needs an edge (collection heading pencil, footer social links).
-  outline: 'border border-input bg-surface-1 text-type-1 shadow-[0_1px_2px_rgba(0,0,0,.06)] hover:bg-surface-2 hover:text-type-0',
+  outline: 'border bg-(--ui--surface-icon-outline) text-(--ui--text-icon-outline) hover:bg-(--ui--surface-icon-outline-hover) hover:text-(--ui--text-icon-outline-hover) active:bg-(--ui--surface-icon-outline-active) active:text-(--ui--text-icon-outline-active) focus-visible:bg-(--ui--surface-icon-outline-focus) focus-visible:text-(--ui--text-icon-outline-focus) focus-visible:outline-(--ui--border-icon-outline-focus) disabled:bg-(--ui--surface-icon-outline-disabled) disabled:text-(--ui--text-icon-outline-disabled) aria-disabled:bg-(--ui--surface-icon-outline-disabled) aria-disabled:text-(--ui--text-icon-outline-disabled) border-(--ui--border-icon-outline) hover:border-(--ui--border-icon-outline-hover) active:border-(--ui--border-icon-outline-active) disabled:border-(--ui--border-icon-outline-disabled) shadow-[0_1px_2px_rgba(0,0,0,.06)]',
   // Over a photo (tile actions).
-  photo: 'bg-surface-1/90 text-type-0 backdrop-blur hover:bg-surface-1',
+  photo: 'bg-(--ui--surface-icon-photo) text-(--ui--text-icon-photo) hover:bg-(--ui--surface-icon-photo-hover) hover:text-(--ui--text-icon-photo-hover) active:bg-(--ui--surface-icon-photo-active) active:text-(--ui--text-icon-photo-active) focus-visible:bg-(--ui--surface-icon-photo-focus) focus-visible:text-(--ui--text-icon-photo-focus) focus-visible:outline-(--ui--border-icon-photo-focus) disabled:bg-(--ui--surface-icon-photo-disabled) disabled:text-(--ui--text-icon-photo-disabled) aria-disabled:bg-(--ui--surface-icon-photo-disabled) aria-disabled:text-(--ui--text-icon-photo-disabled) backdrop-blur',
   // On a dark surface (lightbox header and arrows, selection bar).
-  dark: 'text-static-white/80 hover:bg-static-white/10 hover:text-static-white',
+  dark: 'bg-(--ui--surface-icon-dark) text-(--ui--text-icon-dark) hover:bg-(--ui--surface-icon-dark-hover) hover:text-(--ui--text-icon-dark-hover) active:bg-(--ui--surface-icon-dark-active) active:text-(--ui--text-icon-dark-active) focus-visible:bg-(--ui--surface-icon-dark-focus) focus-visible:text-(--ui--text-icon-dark-focus) focus-visible:outline-(--ui--border-icon-dark-focus) disabled:bg-(--ui--surface-icon-dark-disabled) disabled:text-(--ui--text-icon-dark-disabled) aria-disabled:bg-(--ui--surface-icon-dark-disabled) aria-disabled:text-(--ui--text-icon-dark-disabled)',
 }
 // Box and bound icon size per size: 32 / 16, 36 / 16, 40 / 20.
 const SIZES = {
@@ -25,8 +28,8 @@ const SIZES = {
 }
 // Corner style, as on Button: `rounded` is the spec's 4px at every size here (32–40px).
 const CORNERS = { pill: 'rounded-full', rounded: 'rounded-[4px]', sharp: 'rounded-none' }
-// A toggle that is on (`pressed`): filled dark whatever the variant (Quick buy on a catalog's product).
-const PRESSED = 'border-transparent bg-primary text-primary-foreground shadow-none hover:bg-primary hover:text-primary-foreground'
+// A toggle that is on (`pressed`): the icon-pressed tokens, whatever the variant (Quick buy on a catalog's product).
+const PRESSED = 'bg-(--ui--surface-icon-pressed) text-(--ui--text-icon-pressed) hover:bg-(--ui--surface-icon-pressed-hover) hover:text-(--ui--text-icon-pressed-hover) active:bg-(--ui--surface-icon-pressed-active) active:text-(--ui--text-icon-pressed-active) focus-visible:bg-(--ui--surface-icon-pressed-focus) focus-visible:text-(--ui--text-icon-pressed-focus) focus-visible:outline-(--ui--border-icon-pressed-focus) disabled:bg-(--ui--surface-icon-pressed-disabled) disabled:text-(--ui--text-icon-pressed-disabled) aria-disabled:bg-(--ui--surface-icon-pressed-disabled) aria-disabled:text-(--ui--text-icon-pressed-disabled) border-transparent shadow-none'
 
 export const ICON_BUTTON_VARIANTS = Object.keys(VARIANTS)
 export const ICON_BUTTON_SIZES = Object.keys(SIZES)
@@ -49,12 +52,12 @@ export const IconButton = forwardRef(function IconButton(
       type={Comp === 'button' ? 'button' : undefined}
       aria-pressed={pressed == null ? undefined : !!pressed}
       className={cn(
-        'group grid shrink-0 place-items-center transition-[background-color,border-color,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] disabled:pointer-events-none disabled:opacity-40',
-        'outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-        VARIANTS[variant],
+        'group grid shrink-0 place-items-center transition-[background-color,border-color,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] disabled:pointer-events-none aria-disabled:pointer-events-none',
+        'outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2',
+        withoutOverridden(VARIANTS[variant] ?? VARIANTS.muted, className),
         CORNERS[corner] ?? CORNERS.pill,
         s.box,
-        pressed && PRESSED,
+        pressed && withoutOverridden(PRESSED, className),
         className
       )}
       {...props}

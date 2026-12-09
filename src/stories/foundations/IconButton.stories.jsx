@@ -104,3 +104,58 @@ function PressedDemo(args) {
   )
 }
 export const Pressed = { name: 'Pressed (toggle)', render: (args) => <PressedDemo {...args} /> }
+
+// L1 icon button tokens: --ui--{surface|text|border}-icon-{variant}[-{state}] (src/index.css).
+const TOKEN_STATES = ['', 'hover', 'active', 'focus', 'disabled']
+const TOKEN_ROWS = [...VARIANTS, 'pressed']
+
+function TokenCell({ name }) {
+  return (
+    <div className="flex items-center gap-1.5">
+      <span className="h-4 w-4 shrink-0 rounded-sm border border-type-0/10 bg-[conic-gradient(var(--surface-2)_25%,var(--surface-1)_0_50%,var(--surface-2)_0_75%,var(--surface-1)_0)] bg-[length:8px_8px]">
+        <span className="block h-full w-full rounded-sm" style={{ background: `var(${name})` }} />
+      </span>
+      <code className="truncate text-11-r text-type-2">{name.replace('--ui--', '')}</code>
+    </div>
+  )
+}
+
+/** The L1 tokens behind every variant, the pressed toggle and each state. The checker shows transparency. */
+export const Tokens = {
+  name: 'Tokens (L1)',
+  render: () => (
+    <div className="space-y-6">
+      <p className="max-w-[720px] text-13-r text-type-2">
+        <code>--ui--{'{surface|text|border}'}-icon-{'{variant}'}[-{'{state}'}]</code>. <code>pressed</code> is the toggle when on, whatever the variant. Active keeps the hover colour, focus equals default with <code>border-icon-*-focus</code> as the focus ring, disabled is the default colour at 40%.
+      </p>
+      {TOKEN_ROWS.map((v) => (
+        <section key={v} className="space-y-2">
+          <div className="flex items-center gap-3">
+            <div className={v === 'dark' ? 'rounded-full bg-static-black p-1' : ''}>
+              <IconButton variant={v === 'pressed' ? 'outline' : v} pressed={v === 'pressed' ? true : undefined} icon={v === 'pressed' ? Lightning : X} aria-label={v} />
+            </div>
+            <span className="text-12-r text-type-3">{v === 'pressed' ? 'pressed (any variant)' : `variant="${v}"`}</span>
+          </div>
+          <div className="overflow-x-auto rounded-xl border border-border bg-surface-1">
+            <table className="w-full min-w-[760px] text-left">
+              <thead>
+                <tr className="border-b border-border text-11-sb uppercase text-type-2">
+                  <th className="w-20 px-3 py-2">Role</th>
+                  {TOKEN_STATES.map((st) => <th key={st} className="px-3 py-2">{st || 'default'}</th>)}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {['surface', 'text', 'border'].map((role) => (
+                  <tr key={role}>
+                    <td className="px-3 py-2 text-12-m text-type-0">{role}</td>
+                    {TOKEN_STATES.map((st) => <td key={st} className="px-3 py-2"><TokenCell name={`--ui--${role}-icon-${v}${st ? `-${st}` : ''}`} /></td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ))}
+    </div>
+  ),
+}

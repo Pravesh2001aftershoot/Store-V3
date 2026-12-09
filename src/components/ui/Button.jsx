@@ -4,6 +4,7 @@ import { Check, Plus } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import { Spinner } from './atoms'
 import { IconSlot } from './interactions'
+import { withoutOverridden } from './colourOverride'
 
 // Button. Dimensions (sizes, padding, icon sizes, type) follow the Confluence spec "Button: Specifications,
 // States, and Change Log" and the Figma "Button - Suggested" set (sizes XS–XL). Colours come from the L1 button
@@ -59,20 +60,8 @@ const buttonVariants = cva(
   }
 )
 
-// A caller that sets a colour through `className` (bg, text or border colour, in any state) takes that
-// property over in every state: the variant's token classes for it are dropped, so its hover, pressed,
-// focus and disabled colours can't fight the override (on-photo outline buttons, red-text Delete buttons).
-const COLOUR = {
-  bg: /^(?:[\w-]+:)*bg-(?!clip|cover|contain|center|none|fixed|local|scroll|repeat|no-repeat|origin|blend|gradient)/,
-  text: /^(?:[\w-]+:)*text-(?!\d|left|center|right|justify|start|end|wrap|nowrap|balance|pretty|ellipsis|clip)/,
-  border: /^(?:[\w-]+:)*border-(?!\d|[trblxyse]\b|[trblxyse]-\d|solid|dashed|dotted|double|none|hidden|collapse|separate|spacing)/,
-}
-function variantClasses(variant, className) {
-  const own = (className ?? '').split(/\s+/).filter(Boolean)
-  const taken = Object.keys(COLOUR).filter((k) => own.some((c) => COLOUR[k].test(c)))
-  const all = VARIANTS[variant] ?? VARIANTS.default
-  return taken.length ? all.split(' ').filter((c) => !taken.some((k) => COLOUR[k].test(c))).join(' ') : all
-}
+// A caller that sets a colour through `className` takes that property over (see colourOverride.js).
+const variantClasses = (variant, className) => withoutOverridden(VARIANTS[variant] ?? VARIANTS.default, className)
 
 // Figma padding per size: text only, and with an icon (the icon side is tighter).
 const PADDING = {

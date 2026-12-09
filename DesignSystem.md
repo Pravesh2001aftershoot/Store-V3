@@ -103,12 +103,7 @@ Every base and state colour of the foundation components is an L1 token; none us
 |---|---|---|---|
 | `Button` | every variant | its own L1 button tokens: `--ui--{surface|text|border}-{variant}[-{hover|active|focus|disabled}]`, variants `primary` (`default`), `secondary`, `tertiary` (`outline`), `clear` (`ghost`), `negative`, `light`, `link`. See the Button tokens table below and Button.md › Tokens | `-hover` / `-active` |
 | | all | focus outline `--ui--border-{variant}-focus`; pressed 0.98 scale; disabled `-disabled` tokens (40%) | |
-| `IconButton` | `muted` | bg `surface-2`, icon `type-0` | bg `surface-3` |
-| | `ghost` | icon `type-2` | bg `surface-2`, icon `type-0` |
-| | `outline` | bg `surface-1`, border `input`, icon `type-1` | bg `surface-2`, icon `type-0` |
-| | `photo` | bg `surface-1/90`, icon `type-0` | bg `surface-1` |
-| | `dark` | icon `static-white/80` | bg `static-white/10`, icon `static-white` |
-| | `pressed` | bg `primary`, icon `primary-foreground` | |
+| `IconButton` | every variant and `pressed` | its own L1 tokens: `--ui--{surface|text|border}-icon-{variant}[-{hover|active|focus|disabled}]` for `muted`, `ghost`, `outline`, `photo`, `dark`, `pressed`. See the IconButton tokens table below and IconButton.md › Tokens | `-hover` / `-active` |
 | `Chip` | default / selected | bg `surface-2`, text `type-1` / bg `primary`, text `primary-foreground` | text `type-0` |
 | `Tabs` | default / selected | text `type-2` / text `type-0`, underline `type-0` | text `type-0` |
 | `Tag` | `neutral` · `dark` · `success` · `warn` · `danger` · `info` | `surface-1` + `type-1` + ring `border` · `primary` + `primary-foreground` · `success-bg` + `type-success` · `warning-bg` + `type-warning` · `destructive-bg` + `type-error` · `info-bg` + `type-info` | |
@@ -144,6 +139,21 @@ The shared `Button` (both sides) has its own L1 tokens, one per variant, role an
 | `link` | transparent | grey-900 | transparent |
 
 States: `-active` (pressed) equals `-hover`; `-focus` equals the default, and `--ui--border-{variant}-focus` is the focus outline (grey-900) for every variant; `-disabled` is the default colour at 40% (`color-mix(in srgb, var(--grey-…) 40%, transparent)`). 105 tokens in all (7 variants × 3 roles × 5 states).
+
+### IconButton tokens (L1)
+
+The shared `IconButton` has its own L1 tokens, built like Button's: `--ui--{surface|text|border}-icon-{variant}[-{state}]`, 90 in all (6 × 3 roles × 5 states). Storybook: Foundations/IconButton › Tokens (L1).
+
+| Token variant | surface: default / hover = active | text (icon): default / hover | border |
+|---|---|---|---|
+| `icon-muted` | grey-75 / grey-150 | grey-900 | transparent |
+| `icon-ghost` | transparent / grey-75 | grey-550 / grey-900 | transparent |
+| `icon-outline` | grey-0 / grey-75 | grey-700 / grey-900 | grey-150 |
+| `icon-photo` | grey-0 at 90% / grey-0 | grey-900 | transparent |
+| `icon-dark` | transparent / grey-0 at 10% | grey-0 at 80% / grey-0 | transparent |
+| `icon-pressed` (toggle on) | grey-900 | grey-50 | transparent |
+
+`-focus` equals the default, with `--ui--border-icon-{variant}-focus` (grey-900) as the focus outline; `-disabled` is the default colour at 40%.
 
 ### Client-side colour map (L1)
 

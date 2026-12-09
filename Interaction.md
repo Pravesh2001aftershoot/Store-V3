@@ -51,8 +51,9 @@ These appear on several screens. The screen sections below refer back here inste
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
-| Circle | Hover | Fill (and icon colour) per variant; `muted` `surface-2 → surface-3` | `duration-300`, `[0.22, 1, 0.36, 1]` | Tailwind |
-| Circle | Keyboard focus | 2px `ring` outline with a 2px offset, like `Button` | | Tailwind |
+| Circle | Hover / press | Fill (and icon colour) per variant from the `--ui--*-icon-*` tokens; `muted` #f6f6f6 → #e4e4e7. Pressed keeps the hover colour | `duration-300`, `[0.22, 1, 0.36, 1]` | Tailwind |
+| Circle | Keyboard focus | 2px outline in `--ui--border-icon-{variant}-focus` with a 2px offset, like `Button` | | Tailwind |
+| Circle | Disabled | Default colours at 40% (`-disabled` tokens), no pointer events | | Tailwind |
 | Icon (`interaction`) | Hover or keyboard focus | The same library as `Button` | | Tailwind |
 
 ### `Reveal`: [src/components/ui/index.jsx](src/components/ui/index.jsx)
