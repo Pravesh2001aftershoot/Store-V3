@@ -181,7 +181,7 @@ export function Field({ label, error, hint, className, ...props }) {
       <input
         {...props}
         className={cn(
-          'h-11 w-full rounded-lg border border-input bg-surface-1 px-3.5 text-14-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-type-0 focus:ring-4 focus:ring-black/5 disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-type-2',
+          'h-11 w-full rounded-lg border border-input bg-surface-1 px-3.5 text-14-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-type-0 focus:ring-4 focus:ring-type-0/5 disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-type-2',
           error && 'border-destructive'
         )}
       />

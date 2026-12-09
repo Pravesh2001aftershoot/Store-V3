@@ -24,9 +24,9 @@ const buttonVariants = cva(
         outline: 'border border-input bg-surface-1 text-type-0 hover:bg-surface-2',
         ghost: 'text-type-1 hover:bg-surface-2 hover:text-type-0',
         // New: destructive actions (spec "Negative"), on the same state model as the others.
-        negative: 'bg-destructive text-white hover:bg-destructive-hover',
+        negative: 'bg-destructive text-on-color hover:bg-destructive-hover',
         // A white button for photos and dark surfaces.
-        light: 'bg-white text-type-0 hover:bg-white/90',
+        light: 'bg-static-white text-static-black hover:bg-static-white/90',
         link: 'text-type-0 underline-offset-4 hover:underline',
       },
       size: {

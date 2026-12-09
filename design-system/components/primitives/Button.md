@@ -45,8 +45,8 @@ Spec names in brackets. Colours are ours, not the spec's state colours (see the 
 | `secondary` (Secondary) | `surface-2` #f6f6f6, text `type-0` | `surface-3` #e4e4e7 (grey-150) | Quiet filled actions: Show more, Next step, Move to |
 | `outline` (Tertiary) | `surface-1` #ffffff, 1px `input` #e4e4e7 border, text `type-0` | `surface-2` | Secondary actions next to a primary: View cart, Sign out, Export CSV |
 | `ghost` (Clear) | transparent, text `type-1` #474747 | `surface-2`, text `type-0` | Tertiary actions: Cancel, Reset, Back, Remove |
-| `negative` (Negative, new) | `destructive` #dc2626, white text | `destructive-hover` #ef4444 | Destructive actions: Delete, Remove, Discard changes |
-| `light` (ours) | white, text `type-0` | `white/90` | Buttons on a photo or a dark surface |
+| `negative` (Negative, new) | `destructive` #dc2626, text `on-color` (white) | `destructive-hover` #ef4444 | Destructive actions: Delete, Remove, Discard changes |
+| `light` (ours) | `static-white`, text `static-black` | `static-white/90` | Buttons on a photo or a dark surface |
 | `link` (Text / hyperlink) | no fill, no height or padding, text `type-0` | underline, 4px offset | Inline actions: Select all, Clear selection, Learn more |
 
 Every variant: pressed scales to 0.98 with no colour change; disabled fades to 40% opacity with no pointer events. The spec's per-variant pressed and disabled colours, `edge` borders and blue focus edge aren't used for now.

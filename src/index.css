@@ -80,9 +80,19 @@
   --primary-hover: var(--grey-800);
   --destructive: var(--red-600);
   --destructive-hover: var(--red-500);
+  --destructive-bg: var(--red-50);
   --success: var(--green-700);
   --success-bg: var(--green-50);
+  --warning: var(--amber-700);
+  --warning-bg: var(--amber-50);
   --info: var(--blue-600);
+  --info-bg: var(--blue-50);
+
+  /* On colour and static (stay the same in any theme) */
+  --on-color: var(--grey-0); /* text and icons on coloured fills (negative button) */
+  --static-white: var(--grey-0); /* white on photos and dark surfaces (light button, dark icon button) */
+  --static-black: var(--grey-900); /* text on static-white */
+  --scrim: var(--grey-1000); /* overlays behind sheets and dialogs, used with opacity (bg-scrim/40) */
 
   /* Controls */
   --control-off: var(--grey-250); /* switch track, off */
@@ -129,6 +139,14 @@
   --color-success-bg: var(--success-bg);
   --color-info: var(--info);
   --color-destructive: var(--destructive);
+  --color-destructive-bg: var(--destructive-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-info-bg: var(--info-bg);
+  --color-on-color: var(--on-color);
+  --color-static-white: var(--static-white);
+  --color-static-black: var(--static-black);
+  --color-scrim: var(--scrim);
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);

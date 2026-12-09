@@ -37,7 +37,7 @@ export function BottomSheet({ open, onClose, title, children }) {
       {open && (
         <div className="fixed inset-0 z-[80]">
           <motion.div
-            className="absolute inset-0 bg-black/40"
+            className="absolute inset-0 bg-scrim/40"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

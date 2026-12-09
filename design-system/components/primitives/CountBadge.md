@@ -26,8 +26,8 @@ A `rounded-full` pill that grows with the number, centred text, `tabular-nums`.
 
 | Tone | Background | Text | Use for |
 |---|---|---|---|
-| `dark` | `type-0` (#181818) | `surface-0` (#fafafa) | Light surfaces |
-| `light` | white | `type-0` | The lightbox's dark header |
+| `dark` | `primary` (#181818) | `primary-foreground` (#fafafa) | Light surfaces |
+| `light` | `static-white` (#ffffff) | `static-black` (#181818) | The lightbox's dark header |
 
 ## Sizes
 

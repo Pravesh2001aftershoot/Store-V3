@@ -11,7 +11,7 @@ A panel that slides up from the bottom of the screen on phones, over a dimmed ba
 ## Anatomy
 
 1. **Layer**: a fixed, full-screen box at `z-[80]`, portalled to `<body>`.
-2. **Backdrop**: `black/40` over the whole screen. Tapping it closes the sheet.
+2. **Backdrop**: `scrim` at 40% (`bg-scrim/40`) over the whole screen. Tapping it closes the sheet.
 3. **Sheet**: pinned to the bottom edge, full width, rounded top corners, scrolls when its content is taller than 85% of the screen.
 4. **Handle**: a 40×4px `border`-coloured bar, centred at the top, showing that the sheet can be dragged.
 5. **Header** (only with `title`): the title on the left and a 32px close button (✕) on the right.
@@ -32,7 +32,7 @@ One look.
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Default | Sheet `surface-1` (#ffffff); backdrop `black/40` | Title `type-0` (#181818); ✕ `type-2` (#71717a); handle `border` (#e4e4e7) | none | `0 -20px 50px -20px rgba(0,0,0,.25)` (hard-coded) | Any list of options, menu or short form on a phone |
+| Default | Sheet `surface-1` (#ffffff); backdrop `scrim/40` | Title `type-0` (#181818); ✕ `type-2` (#71717a); handle `border` (#e4e4e7) | none | `0 -20px 50px -20px rgba(0,0,0,.25)` (hard-coded) | Any list of options, menu or short form on a phone |
 
 ## Sizes
 

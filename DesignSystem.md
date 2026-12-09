@@ -73,14 +73,56 @@ Storybook: Foundations/Colours › L1 · Semantic and L0 · Primitives.
 | `primary-hover` | `grey-800` | `#303030` | Dark hover fills: primary button, the store cart button, the gallery Shop button |
 | `destructive` | `red-600` | `#dc2626` | Remove actions, errors, the favourite heart, the `negative` button |
 | `destructive-hover` | `red-500` | `#ef4444` | `negative` button hover |
+| `destructive-bg` | `red-50` | `#fef2f2` | Danger tag fill |
 | `success` / `success-bg` | `green-700` / `green-50` | `#15803d` / `#f0fdf4` | Savings, "Great quality", confirmations |
-| `info` | `blue-600` | `#2563eb` | Lab fulfilment dot on the dashboard's catalog list |
+| `warning` / `warning-bg` | `amber-700` / `amber-50` | `#b45309` / `#fffbeb` | Needs attention: the warn tag (Pending, Awaiting payment) |
+| `info` / `info-bg` | `blue-600` / `blue-50` | `#2563eb` / `#eff6ff` | Lab fulfilment dot on the dashboard's catalog list; the info tag |
 | `border` | `grey-150` | `#e4e4e7` | Dividers and card borders. The default border colour for every element. |
 | `input` | `grey-150` | `#e4e4e7` | Input and outline-button borders |
 | `ring` | `grey-900` | `#181818` | Focus rings |
 | `control-off` | `grey-250` | `#d4d4d8` | Switch track, off |
+| `on-color` | `grey-0` | `#ffffff` | Text and icons on coloured fills (the `negative` button) |
+| `static-white` / `static-black` | `grey-0` / `grey-900` | `#ffffff` / `#181818` | Colours that stay the same in any theme, on photos and dark surfaces: the `light` button, the `dark` icon button, the `light` count badge |
+| `scrim` | `grey-1000` | `#09090b` | Backdrop behind sheets and dialogs, always with opacity (`bg-scrim/40`) |
 
 Aliases (shadcn names): `background` = `surface-0`, `foreground` = `type-0`, `card` = `surface-1`, `muted` = `surface-2`, `muted-foreground` = `type-2`.
+
+### Component colour map (L1)
+
+Every base and state colour of the foundation components is an L1 token; none use raw white, black, hex or Tailwind palette classes (shadows are the one exception: they're elevation, not colour). Storybook: Foundations/Colours › Component colour map shows the same map with live swatches.
+
+| Component | Variant / state | Base | Hover |
+|---|---|---|---|
+| `Button` | `default` (Primary) | bg `primary`, text `primary-foreground` | bg `primary-hover` |
+| | `secondary` | bg `surface-2`, text `type-0` | bg `surface-3` |
+| | `outline` (Tertiary) | bg `surface-1`, border `input`, text `type-0` | bg `surface-2` |
+| | `ghost` (Clear) | text `type-1` | bg `surface-2`, text `type-0` |
+| | `negative` | bg `destructive`, text `on-color` | bg `destructive-hover` |
+| | `light` | bg `static-white`, text `static-black` | bg `static-white/90` |
+| | `link` (Text) | text `type-0` | underline |
+| | all | focus outline `ring`; pressed 0.98 scale; disabled 40% | |
+| `IconButton` | `muted` | bg `surface-2`, icon `type-0` | bg `surface-3` |
+| | `ghost` | icon `type-2` | bg `surface-2`, icon `type-0` |
+| | `outline` | bg `surface-1`, border `input`, icon `type-1` | bg `surface-2`, icon `type-0` |
+| | `photo` | bg `surface-1/90`, icon `type-0` | bg `surface-1` |
+| | `dark` | icon `static-white/80` | bg `static-white/10`, icon `static-white` |
+| | `pressed` | bg `primary`, icon `primary-foreground` | |
+| `Chip` | default / selected | bg `surface-2`, text `type-1` / bg `primary`, text `primary-foreground` | text `type-0` |
+| `Tabs` | default / selected | text `type-2` / text `type-0`, underline `type-0` | text `type-0` |
+| `Tag` | `neutral` · `dark` · `success` · `warn` · `danger` · `info` | `surface-1` + `type-1` + ring `border` · `primary` + `primary-foreground` · `success-bg` + `success` · `warning-bg` + `warning` · `destructive-bg` + `destructive` · `info-bg` + `info` | |
+| `Badge` | `default` · `dark` · `success` · `muted` | `surface-1/90` + `type-0` + border `border` · `primary` + `primary-foreground` · `success-bg` + `success` · `surface-2` + `type-1` | |
+| `CountBadge` | `dark` · `light` | `primary` + `primary-foreground` · `static-white` + `static-black` | |
+| `Checkbox` | off / on | bg `surface-1`, border `type-3` / bg and border `primary`, tick `primary-foreground` | |
+| `Radio` | off / on | border `type-3` / border and dot `type-0` | |
+| `Field` | default | bg `surface-1`, border `input`, text `type-0`, placeholder `type-3`, label `type-1`, hint `type-3` | |
+| | focus / error / disabled | border `type-0` + ring `type-0/5` / border and message `destructive` / bg `surface-2`, text `type-2` | |
+| `Select` | trigger / option / selected | bg `surface-1`, border `border`, text `type-0` / text `type-1` / text and check `type-0` | option: bg `surface-2` |
+| | sheet | bg `surface-1`, backdrop `scrim/40`, handle `border`, title `type-0`, ✕ `type-2` | ✕: bg `surface-2` |
+| `Menu` | popover / item / active item | bg `surface-1`, border `border` / text `type-0`, icon `type-1`, hint `type-2` / icon `destructive` | item: bg `surface-2` |
+| `Accordion` | default | dividers `border`, question `type-0`, answer `type-2`, toggle bg `surface-2` | |
+| `CollapsibleCard` | default | bg `surface-1`, border `border`, title `type-0`, aside `type-3`, caret `type-2` | |
+| `Eyebrow` | default | text `type-2` | |
+| `Spinner` | `default` / `current` | ring `type-3/30`, arc `type-2` / `currentColor` | |
 
 Don't hard-code greys or add one-off shades: use an L1 token, and if none fits, add an L1 token that points at an L0 grey. Hover fills use `surface-3` (on `surface-2`) and `primary-hover` (on `primary`).
 

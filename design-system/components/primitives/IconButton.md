@@ -37,7 +37,7 @@ A round, icon-only button for close, back, edit, more and tile actions.
 | `ghost` | transparent | `type-2` (#71717a) | none | bg `surface-2`, icon `type-0` | Toolbars, nav rows, sheet close |
 | `outline` | `surface-1` (#ffffff) | `type-1` (#474747) | 1px `input` (#e4e4e7), `0 1px 2px rgba(0,0,0,.06)` | bg `surface-2`, icon `type-0` | On a light surface that needs an edge (heading pencil) |
 | `photo` | `surface-1/90` + `backdrop-blur` | `type-0` | none | bg `surface-1` | Over a photo (tile favourite, download, hide) |
-| `dark` | transparent | white at 80% | none | bg white at 10%, icon white | On a dark surface (lightbox header and arrows, selection bar cancel) |
+| `dark` | transparent | `static-white` at 80% | none | bg `static-white` at 10%, icon `static-white` | On a dark surface (lightbox header and arrows, selection bar cancel) |
 
 ## Sizes
 

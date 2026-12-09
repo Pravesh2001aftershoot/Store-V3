@@ -15,7 +15,7 @@ const VARIANTS = {
   // Over a photo (tile actions).
   photo: 'bg-surface-1/90 text-type-0 backdrop-blur hover:bg-surface-1',
   // On a dark surface (lightbox header and arrows, selection bar).
-  dark: 'text-white/80 hover:bg-white/10 hover:text-white',
+  dark: 'text-static-white/80 hover:bg-static-white/10 hover:text-static-white',
 }
 // Box and bound icon size per size: 32 / 16, 36 / 16, 40 / 20.
 const SIZES = {

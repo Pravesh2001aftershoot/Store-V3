@@ -53,7 +53,7 @@ With a label and no error the field is 70px tall (20 + 6 + 44).
 |---|---|---|
 | Default | | As in Variants. |
 | Hover | Pointer over | No change. |
-| Focus | Input focused (mouse or keyboard) | Border turns `type-0` (#181818); a 4px `black/5` ring appears (`focus:ring-4 focus:ring-black/5`). No outline. |
+| Focus | Input focused (mouse or keyboard) | Border turns `type-0` (#181818); a 4px `type-0/5` ring appears (`focus:ring-4 focus:ring-type-0/5`). No outline. |
 | Filled | Has a value | Text in `type-0`; no other change. |
 | Error | `error` is a non-empty string | Border `destructive` (#dc2626). The message shows below in `12-R` `destructive`. While focused the border goes back to `type-0` (the focus class wins), the message stays. |
 | Disabled | `disabled` passed through | Only the browser default (greyed text, `not-allowed` cursor). No styled disabled state. |
@@ -84,7 +84,7 @@ With a label and no error the field is 70px tall (20 + 6 + 44).
 - The `<label>` wraps the input, so the label text is the input's accessible name and clicking it focuses the input.
 - Use the right `type`, `autoComplete` and `inputMode` so phones show the right keyboard and browsers autofill (all callers do).
 - The error isn't linked to the input: no `aria-invalid`, no `aria-describedby`, and no `role="alert"`, so screen readers don't hear it when it appears.
-- The focus ring is very light (`black/5`); the darker border is what shows focus.
+- The focus ring is very light (`type-0/5`); the darker border is what shows focus.
 
 ## Content
 

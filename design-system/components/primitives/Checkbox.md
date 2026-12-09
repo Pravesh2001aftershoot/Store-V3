@@ -35,7 +35,7 @@ One size: 20px. No size variants.
 | State | Background | Border | Tick |
 |---|---|---|---|
 | Off | `surface-1` (#ffffff) | `type-3` (#919191) | none |
-| On | `type-0` (#181818) | `type-0` | `surface-1` (#ffffff), 12px bold |
+| On | `primary` (#181818) | `primary` | `primary-foreground` (#fafafa), 12px bold |
 | Disabled | The row fades to 40% | | |
 | Focus | The row shows the 2px focus ring | | |
 

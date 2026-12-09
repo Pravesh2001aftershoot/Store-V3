@@ -93,15 +93,15 @@ const TAG_TONES = {
   // "Free"
   neutral: 'bg-surface-1 text-type-1 ring-1 ring-border',
   // A price: "$15", "from $9"
-  dark: 'bg-type-0 text-surface-1',
+  dark: 'bg-primary text-primary-foreground',
   // "Yours", "Confirmed", "Delivered"
   success: 'bg-success-bg text-success',
   // Needs attention: "Pending", "Awaiting payment"
-  warn: 'bg-amber-50 text-amber-700',
+  warn: 'bg-warning-bg text-warning',
   // Went wrong: "Failed", "Not charged"
-  danger: 'bg-destructive/10 text-destructive',
+  danger: 'bg-destructive-bg text-destructive',
   // On its way: "Shipped"
-  info: 'bg-info/10 text-info',
+  info: 'bg-info-bg text-info',
 }
 
 /** Short status or price label next to a title (SizePrompt price tags, order statuses). Not interactive. */
@@ -126,7 +126,7 @@ export function CountBadge({ count, max = 999, size = 'sm', tone = 'dark', class
       className={cn(
         'inline-grid place-items-center rounded-full leading-none tabular-nums',
         COUNT_SIZES[size],
-        tone === 'dark' ? 'bg-type-0 text-surface-0' : 'bg-white text-type-0',
+        tone === 'dark' ? 'bg-primary text-primary-foreground' : 'bg-static-white text-static-black',
         className
       )}
     >
@@ -143,7 +143,7 @@ export function CountBadge({ count, max = 999, size = 'sm', tone = 'dark', class
  */
 export function Checkbox({ checked, className }) {
   return (
-    <span aria-hidden className={cn('grid h-5 w-5 shrink-0 place-items-center rounded-sm border transition', checked ? 'border-type-0 bg-type-0 text-surface-1' : 'border-type-3 bg-surface-1', className)}>
+    <span aria-hidden className={cn('grid h-5 w-5 shrink-0 place-items-center rounded-sm border transition', checked ? 'border-primary bg-primary text-primary-foreground' : 'border-type-3 bg-surface-1', className)}>
       <AnimatePresence>
         {checked && (
           <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={{ duration: 0.2, ease }}>
