@@ -37,19 +37,41 @@ Icon sizes are not a prop: the size binds them (`[&_svg]:size-*`), including any
 
 ## Variants
 
-Spec names in brackets. Colours are ours, not the spec's state colours (see the intro).
+Spec names in brackets. Every colour comes from the L1 button tokens (below); the values are ours, not the spec's state colours (see the intro).
 
-| Variant | Default | Hover | Use for |
+| Variant | Default | Hover / pressed | Use for |
 |---|---|---|---|
-| `default` (Primary) | `primary` #181818, text `primary-foreground` #fafafa, flat (no shadow) | `primary-hover` #303030 (grey-800) | The one main action on a screen: Add to cart, Checkout, Download, Done |
-| `secondary` (Secondary) | `surface-2` #f6f6f6, text `type-0` | `surface-3` #e4e4e7 (grey-150) | Quiet filled actions: Show more, Next step, Move to |
-| `outline` (Tertiary) | `surface-1` #ffffff, 1px `input` #e4e4e7 border, text `type-0` | `surface-2` | Secondary actions next to a primary: View cart, Sign out, Export CSV |
-| `ghost` (Clear) | transparent, text `type-1` #474747 | `surface-2`, text `type-0` | Tertiary actions: Cancel, Reset, Back, Remove |
-| `negative` (Negative, new) | `destructive` #dc2626, text `on-color` (white) | `destructive-hover` #ef4444 | Destructive actions: Delete, Remove, Discard changes |
-| `light` (ours) | `static-white`, text `static-black` | `static-white/90` | Buttons on a photo or a dark surface |
-| `link` (Text / hyperlink) | no fill, no height or padding, text `type-0` | underline, 4px offset | Inline actions: Select all, Clear selection, Learn more |
+| `default` (Primary) | #181818 fill, #fafafa text, flat (no shadow) | #303030 (grey-800) | The one main action on a screen: Add to cart, Checkout, Download, Done |
+| `secondary` (Secondary) | #f6f6f6 fill, #181818 text | #e4e4e7 (grey-150) | Quiet filled actions: Show more, Next step, Move to |
+| `outline` (Tertiary) | white fill, 1px #e4e4e7 border, #181818 text | #f6f6f6 | Secondary actions next to a primary: View cart, Sign out, Export CSV |
+| `ghost` (Clear) | transparent, #474747 text | #f6f6f6 fill, #181818 text | Tertiary actions: Cancel, Reset, Back, Remove |
+| `negative` (Negative) | #dc2626 fill, white text | #ef4444 | Destructive actions: Delete, Remove, Discard changes |
+| `light` (ours) | white fill, #181818 text | white at 90% | Buttons on a photo or a dark surface |
+| `link` (Text / hyperlink) | no fill, no height or padding, #181818 text | underline, 4px offset | Inline actions: Select all, Clear selection, Learn more |
 
-Every variant: pressed scales to 0.98 with no colour change; disabled fades to 40% opacity with no pointer events. The spec's per-variant pressed and disabled colours, `edge` borders and blue focus edge aren't used for now.
+Every variant: pressed keeps the hover colour and scales to 0.98; keyboard focus draws a 2px outline in the variant's focus border token (#181818); disabled is the default colours at 40% (tokens, not element opacity), with no pointer events.
+
+### Tokens (L1)
+
+Each variant reads its own L1 tokens in `src/index.css`, named by the spec's variant: `--ui--{surface|text|border}-{variant}[-{state}]`.
+
+| Code variant | Token variant | States |
+|---|---|---|
+| `default` | `primary` | default, `-hover`, `-active`, `-focus`, `-disabled` for each of `surface`, `text` and `border` |
+| `secondary` | `secondary` | same |
+| `outline` | `tertiary` | same; the only variant whose `border` tokens are a visible 1px edge |
+| `ghost` | `clear` | same |
+| `negative` | `negative` | same |
+| `light` | `light` | same |
+| `link` | `link` | same |
+
+- Each token points at an L0 primitive (for example `--ui--surface-primary: var(--grey-900)`, `--ui--surface-primary-hover: var(--grey-800)`).
+- `-active` (pressed) equals `-hover`; `-focus` equals the default, and `--ui--border-{variant}-focus` is the focus outline colour (grey-900).
+- `-disabled` is the default colour at 40%: `color-mix(in srgb, var(--grey-900) 40%, transparent)`.
+- Borders of variants without an edge are `transparent`.
+- Storybook: Foundations/Button › Tokens (L1) shows every token with a live swatch.
+
+**Overrides.** A caller that sets a colour through `className` (a `bg-`, text-colour or `border-` colour class, in any state) takes that property over in every state: Button drops its token classes for it (`variantClasses()` in `Button.jsx`). The cover's on-photo outline button and the dashboard's red-text Delete buttons rely on this. Prefer a variant over an override.
 
 ## Sizes
 
@@ -100,9 +122,9 @@ From the library in `src/components/ui/interactions.jsx` (shared with `IconButto
 |---|---|---|
 | Default | | As in Variants. |
 | Hover | Pointer over | Fill (and `ghost` text) per Variants, plus the icon interaction. |
-| Focus-visible | Keyboard focus | A 2px `ring` (#181818) outline with a 2px offset (`outline-ring outline-offset-2`). No change for mouse clicks. |
-| Pressed | `:active` | Scales to 0.98 (off with reduced motion). No colour change. |
-| Disabled | `disabled` (`aria-disabled` on links) | 40% opacity, no pointer events. |
+| Focus-visible | Keyboard focus | A 2px outline in `--ui--border-{variant}-focus` (#181818) with a 2px offset. Surface and text use the `-focus` tokens (the default colours). No change for mouse clicks. |
+| Pressed | `:active` | The `-active` tokens (the hover colours) and a 0.98 scale (off with reduced motion). |
+| Disabled | `disabled` (`aria-disabled` on links) | The `-disabled` tokens (default colours at 40%), no pointer events. |
 | Loading | `status="loading"` | Spinner (`Spinner tone="current"`, 12px at XS, 16px from S up) in the icon's place, `aria-busy`, no clicks. Colours unchanged. |
 | Done | `status="done"` | A check in the icon's place. |
 

@@ -156,6 +156,59 @@ export const FullWidth = {
   ),
 }
 
+// L1 button tokens: --ui--{surface|text|border}-{variant}[-{state}] (src/index.css).
+const TOKEN_VARIANTS = [['primary', 'default'], ['secondary', 'secondary'], ['tertiary', 'outline'], ['clear', 'ghost'], ['negative', 'negative'], ['light', 'light'], ['link', 'link']]
+const TOKEN_STATES = ['', 'hover', 'active', 'focus', 'disabled']
+
+function TokenCell({ name }) {
+  return (
+    <div className="flex items-center gap-1.5">
+      <span className="h-4 w-4 shrink-0 rounded-sm border border-type-0/10 bg-[conic-gradient(var(--surface-2)_25%,var(--surface-1)_0_50%,var(--surface-2)_0_75%,var(--surface-1)_0)] bg-[length:8px_8px]">
+        <span className="block h-full w-full rounded-sm" style={{ background: `var(${name})` }} />
+      </span>
+      <code className="truncate text-11-r text-type-2">{name.replace('--ui--', '')}</code>
+    </div>
+  )
+}
+
+/** The L1 button tokens behind every variant and state. Swatches read the live tokens; the checker shows transparency. */
+export const Tokens = {
+  name: 'Tokens (L1)',
+  render: () => (
+    <div className="space-y-6">
+      <p className="max-w-[720px] text-13-r text-type-2">
+        <code>--ui--{'{surface|text|border}'}-{'{variant}'}[-{'{state}'}]</code>. Active (pressed) keeps the hover colour, focus equals default with <code>border-*-focus</code> as the focus ring, disabled is the default colour at 40%.
+      </p>
+      {TOKEN_VARIANTS.map(([name, code]) => (
+        <section key={name} className="space-y-2">
+          <div className="flex items-center gap-3">
+            <Button variant={code} size="md">{name}</Button>
+            <span className="text-12-r text-type-3">variant=&quot;{code}&quot;</span>
+          </div>
+          <div className="overflow-x-auto rounded-xl border border-border bg-surface-1">
+            <table className="w-full min-w-[760px] text-left">
+              <thead>
+                <tr className="border-b border-border text-11-sb uppercase text-type-2">
+                  <th className="w-20 px-3 py-2">Role</th>
+                  {TOKEN_STATES.map((st) => <th key={st} className="px-3 py-2">{st || 'default'}</th>)}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {['surface', 'text', 'border'].map((role) => (
+                  <tr key={role}>
+                    <td className="px-3 py-2 text-12-m text-type-0">{role}</td>
+                    {TOKEN_STATES.map((st) => <td key={st} className="px-3 py-2"><TokenCell name={`--ui--${role}-${name}${st ? `-${st}` : ''}`} /></td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ))}
+    </div>
+  ),
+}
+
 export const PhoneStack = {
   name: 'Phone: stacked, full width',
   globals: { viewport: { value: 'phone' } },

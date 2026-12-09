@@ -39,12 +39,12 @@ These appear on several screens. The screen sections below refer back here inste
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
 | Button body | Hover | Fill (and text) colour change per variant: primary `#181818 → #303030` (`primary-hover`), secondary `surface-2 → surface-3`, outline and ghost `→ surface-2` (ghost text `type-1 → type-0`), negative `#dc2626 → #ef4444`, light `→ static-white/90` | `duration-300`, `[0.22, 1, 0.36, 1]` | Tailwind |
-| Button body | Press | Shrinks slightly; no colour change | `active:scale-[0.98]` (off with reduced motion) | Tailwind |
+| Button body | Press | Shrinks slightly and keeps the hover colour (`--ui--*-active` tokens) | `active:scale-[0.98]` (off with reduced motion) | Tailwind |
 | Button body | Keyboard focus | 2px `ring` (#181818) outline with a 2px offset; the icon interaction plays too | `focus-visible:outline-2 outline-offset-2` | Tailwind |
 | Icon (`interaction`) | Hover or keyboard focus on the button | From the interaction library (`src/components/ui/interactions.jsx`): `slide` (the icon slides out towards its side while a copy slides in behind it), `nudge` (2px towards its side), `lift` (2px up), `pop` (115%), `rotate` (90°), `wiggle` (one 0.5s shake), `none` (off). Works on every variant, `link` included | `duration-300`, `[0.22, 1, 0.36, 1]`; none with `prefers-reduced-motion` | Tailwind (`group-hover`, `group-focus-visible`) |
 | Loading (`status="loading"`) | Set by the caller | The icon becomes a spinning ring in the text colour; clicks and Enter do nothing; colours stay | `animate-spin`, `aria-busy` | Tailwind |
 | Done (`status="done"`) | Set by the caller | The icon becomes a check | | |
-| Disabled state | `disabled` | Fades to 40% opacity, no pointer events, no icon interaction | `opacity-40` | Tailwind |
+| Disabled state | `disabled` | Default colours at 40% (`--ui--*-disabled` tokens), no pointer events, no icon interaction | | Tailwind |
 | Long label | Narrow container | One line, cut with an ellipsis | `truncate` | CSS |
 
 ### `IconButton`: [src/components/ui/IconButton.jsx](src/components/ui/IconButton.jsx)

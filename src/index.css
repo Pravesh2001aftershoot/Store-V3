@@ -103,6 +103,124 @@
   /* Controls */
   --control-off: var(--grey-250); /* switch track, off */
 
+  /* Button (L1). --ui--{surface|text|border}-{variant}[-{state}] for the shared Button, both sides.
+     Variants by spec name: primary (Button `default`), secondary, tertiary (`outline`), clear (`ghost`),
+     negative, light, link. States: default, hover, active (pressed), focus (keyboard), disabled.
+     Active (pressed) keeps the hover colour, plus the 0.98 press scale; focus equals default and
+     `border-*-focus` is the focus ring. Disabled is the default colour at 40%. Each points at an L0 primitive. */
+  /* primary */
+  --ui--surface-primary: var(--grey-900);
+  --ui--surface-primary-hover: var(--grey-800);
+  --ui--surface-primary-active: var(--grey-800);
+  --ui--surface-primary-focus: var(--grey-900);
+  --ui--surface-primary-disabled: color-mix(in srgb, var(--grey-900) 40%, transparent);
+  --ui--text-primary: var(--grey-50);
+  --ui--text-primary-hover: var(--grey-50);
+  --ui--text-primary-active: var(--grey-50);
+  --ui--text-primary-focus: var(--grey-50);
+  --ui--text-primary-disabled: color-mix(in srgb, var(--grey-50) 40%, transparent);
+  --ui--border-primary: transparent;
+  --ui--border-primary-hover: transparent;
+  --ui--border-primary-active: transparent;
+  --ui--border-primary-focus: var(--grey-900);
+  --ui--border-primary-disabled: transparent;
+  /* secondary */
+  --ui--surface-secondary: var(--grey-75);
+  --ui--surface-secondary-hover: var(--grey-150);
+  --ui--surface-secondary-active: var(--grey-150);
+  --ui--surface-secondary-focus: var(--grey-75);
+  --ui--surface-secondary-disabled: color-mix(in srgb, var(--grey-75) 40%, transparent);
+  --ui--text-secondary: var(--grey-900);
+  --ui--text-secondary-hover: var(--grey-900);
+  --ui--text-secondary-active: var(--grey-900);
+  --ui--text-secondary-focus: var(--grey-900);
+  --ui--text-secondary-disabled: color-mix(in srgb, var(--grey-900) 40%, transparent);
+  --ui--border-secondary: transparent;
+  --ui--border-secondary-hover: transparent;
+  --ui--border-secondary-active: transparent;
+  --ui--border-secondary-focus: var(--grey-900);
+  --ui--border-secondary-disabled: transparent;
+  /* tertiary */
+  --ui--surface-tertiary: var(--grey-0);
+  --ui--surface-tertiary-hover: var(--grey-75);
+  --ui--surface-tertiary-active: var(--grey-75);
+  --ui--surface-tertiary-focus: var(--grey-0);
+  --ui--surface-tertiary-disabled: color-mix(in srgb, var(--grey-0) 40%, transparent);
+  --ui--text-tertiary: var(--grey-900);
+  --ui--text-tertiary-hover: var(--grey-900);
+  --ui--text-tertiary-active: var(--grey-900);
+  --ui--text-tertiary-focus: var(--grey-900);
+  --ui--text-tertiary-disabled: color-mix(in srgb, var(--grey-900) 40%, transparent);
+  --ui--border-tertiary: var(--grey-150);
+  --ui--border-tertiary-hover: var(--grey-150);
+  --ui--border-tertiary-active: var(--grey-150);
+  --ui--border-tertiary-focus: var(--grey-900);
+  --ui--border-tertiary-disabled: color-mix(in srgb, var(--grey-150) 40%, transparent);
+  /* clear */
+  --ui--surface-clear: transparent;
+  --ui--surface-clear-hover: var(--grey-75);
+  --ui--surface-clear-active: var(--grey-75);
+  --ui--surface-clear-focus: transparent;
+  --ui--surface-clear-disabled: transparent;
+  --ui--text-clear: var(--grey-700);
+  --ui--text-clear-hover: var(--grey-900);
+  --ui--text-clear-active: var(--grey-900);
+  --ui--text-clear-focus: var(--grey-700);
+  --ui--text-clear-disabled: color-mix(in srgb, var(--grey-700) 40%, transparent);
+  --ui--border-clear: transparent;
+  --ui--border-clear-hover: transparent;
+  --ui--border-clear-active: transparent;
+  --ui--border-clear-focus: var(--grey-900);
+  --ui--border-clear-disabled: transparent;
+  /* negative */
+  --ui--surface-negative: var(--red-600);
+  --ui--surface-negative-hover: var(--red-500);
+  --ui--surface-negative-active: var(--red-500);
+  --ui--surface-negative-focus: var(--red-600);
+  --ui--surface-negative-disabled: color-mix(in srgb, var(--red-600) 40%, transparent);
+  --ui--text-negative: var(--grey-0);
+  --ui--text-negative-hover: var(--grey-0);
+  --ui--text-negative-active: var(--grey-0);
+  --ui--text-negative-focus: var(--grey-0);
+  --ui--text-negative-disabled: color-mix(in srgb, var(--grey-0) 40%, transparent);
+  --ui--border-negative: transparent;
+  --ui--border-negative-hover: transparent;
+  --ui--border-negative-active: transparent;
+  --ui--border-negative-focus: var(--grey-900);
+  --ui--border-negative-disabled: transparent;
+  /* light */
+  --ui--surface-light: var(--grey-0);
+  --ui--surface-light-hover: color-mix(in srgb, var(--grey-0) 90%, transparent);
+  --ui--surface-light-active: color-mix(in srgb, var(--grey-0) 90%, transparent);
+  --ui--surface-light-focus: var(--grey-0);
+  --ui--surface-light-disabled: color-mix(in srgb, var(--grey-0) 40%, transparent);
+  --ui--text-light: var(--grey-900);
+  --ui--text-light-hover: var(--grey-900);
+  --ui--text-light-active: var(--grey-900);
+  --ui--text-light-focus: var(--grey-900);
+  --ui--text-light-disabled: color-mix(in srgb, var(--grey-900) 40%, transparent);
+  --ui--border-light: transparent;
+  --ui--border-light-hover: transparent;
+  --ui--border-light-active: transparent;
+  --ui--border-light-focus: var(--grey-900);
+  --ui--border-light-disabled: transparent;
+  /* link */
+  --ui--surface-link: transparent;
+  --ui--surface-link-hover: transparent;
+  --ui--surface-link-active: transparent;
+  --ui--surface-link-focus: transparent;
+  --ui--surface-link-disabled: transparent;
+  --ui--text-link: var(--grey-900);
+  --ui--text-link-hover: var(--grey-900);
+  --ui--text-link-active: var(--grey-900);
+  --ui--text-link-focus: var(--grey-900);
+  --ui--text-link-disabled: color-mix(in srgb, var(--grey-900) 40%, transparent);
+  --ui--border-link: transparent;
+  --ui--border-link-hover: transparent;
+  --ui--border-link-active: transparent;
+  --ui--border-link-focus: var(--grey-900);
+  --ui--border-link-disabled: transparent;
+
   /* Lines and focus */
   --border: var(--grey-150);
   --input: var(--grey-150);

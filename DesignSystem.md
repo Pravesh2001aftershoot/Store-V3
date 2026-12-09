@@ -101,14 +101,8 @@ Every base and state colour of the foundation components is an L1 token; none us
 
 | Component | Variant / state | Base | Hover |
 |---|---|---|---|
-| `Button` | `default` (Primary) | bg `primary`, text `primary-foreground` | bg `primary-hover` |
-| | `secondary` | bg `surface-2`, text `type-0` | bg `surface-3` |
-| | `outline` (Tertiary) | bg `surface-1`, border `input`, text `type-0` | bg `surface-2` |
-| | `ghost` (Clear) | text `type-1` | bg `surface-2`, text `type-0` |
-| | `negative` | bg `destructive`, text `on-color` | bg `destructive-hover` |
-| | `light` | bg `static-white`, text `static-black` | bg `static-white/90` |
-| | `link` (Text) | text `type-0` | underline |
-| | all | focus outline `ring`; pressed 0.98 scale; disabled 40% | |
+| `Button` | every variant | its own L1 button tokens: `--ui--{surface|text|border}-{variant}[-{hover|active|focus|disabled}]`, variants `primary` (`default`), `secondary`, `tertiary` (`outline`), `clear` (`ghost`), `negative`, `light`, `link`. See the Button tokens table below and Button.md › Tokens | `-hover` / `-active` |
+| | all | focus outline `--ui--border-{variant}-focus`; pressed 0.98 scale; disabled `-disabled` tokens (40%) | |
 | `IconButton` | `muted` | bg `surface-2`, icon `type-0` | bg `surface-3` |
 | | `ghost` | icon `type-2` | bg `surface-2`, icon `type-0` |
 | | `outline` | bg `surface-1`, border `input`, icon `type-1` | bg `surface-2`, icon `type-0` |
@@ -134,6 +128,22 @@ Every base and state colour of the foundation components is an L1 token; none us
 
 Don't hard-code greys or add one-off shades: use an L1 token, and if none fits, add an L1 token that points at an L0 grey. Hover fills use `surface-3` (on `surface-2`) and `primary-hover` (on `primary`).
 
+
+### Button tokens (L1)
+
+The shared `Button` (both sides) has its own L1 tokens, one per variant, role and state: `--ui--{surface|text|border}-{variant}[-{state}]`. Like every L1 token, each points at an L0 primitive. Storybook: Foundations/Button › Tokens (L1).
+
+| Token variant (code) | surface: default / hover = active / disabled | text: default / hover | border: default / hover |
+|---|---|---|---|
+| `primary` (`default`) | grey-900 / grey-800 / 40% | grey-50 | transparent |
+| `secondary` | grey-75 / grey-150 / 40% | grey-900 | transparent |
+| `tertiary` (`outline`) | grey-0 / grey-75 / 40% | grey-900 | grey-150 |
+| `clear` (`ghost`) | transparent / grey-75 / transparent | grey-700 / grey-900 | transparent |
+| `negative` | red-600 / red-500 / 40% | grey-0 | transparent |
+| `light` | grey-0 / grey-0 at 90% / 40% | grey-900 | transparent |
+| `link` | transparent | grey-900 | transparent |
+
+States: `-active` (pressed) equals `-hover`; `-focus` equals the default, and `--ui--border-{variant}-focus` is the focus outline (grey-900) for every variant; `-disabled` is the default colour at 40% (`color-mix(in srgb, var(--grey-…) 40%, transparent)`). 105 tokens in all (7 variants × 3 roles × 5 states).
 
 ### Client-side colour map (L1)
 
