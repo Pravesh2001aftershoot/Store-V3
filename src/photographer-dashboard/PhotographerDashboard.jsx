@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, matchPath, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { AddressBook, ArrowSquareOut, BookOpen, CaretDown, CaretUpDown, CreditCard, UserCircleGear, Globe, Images, List, Receipt, Storefront, UserCircle, X } from '@phosphor-icons/react'
+import { AddressBook, ArrowSquareOut, BookOpen, CaretDown, CreditCard, SidebarSimple, UserCircleGear, Globe, Images, List, Receipt, Storefront, UserCircle, X } from '@phosphor-icons/react'
 import { gallery as brand } from '../data/gallery'
 import { DEFAULT_GALLERY, useGalleries } from '../data/galleries'
 import { useCatalogs } from '../data/storeConfig'
 import { useAlbums } from '../data/albums'
 import { cn } from '../lib/utils'
+import { persisted, readJSON } from '../lib/persisted'
 import Toaster from '../gallery/components/Toaster'
 import { usePortfolio } from '../portfolio/data/config'
 import { IconButton } from '../components/ui'
-import { Avatar, Menu, ease } from './components/ui'
+import { Avatar, Menu, Tip, ease } from './components/ui'
 import { PHONE_BAR_H, usePhone, useWideNav } from './lib/hooks'
 import GalleriesPage from './galleries/GalleriesPage'
 import WithGallery, { CoverImage } from './galleries/GalleryCover'
@@ -28,10 +29,17 @@ import AlbumsPage from './albums/AlbumsPage'
 import AlbumDesigner from './albums/AlbumDesigner'
 import ContactsPage from './contacts/ContactsPage'
 import AccountPage, { accountPath } from './account/AccountPage'
-import { accountEmail } from './account/account'
+import { PLAN, accountEmail } from './account/account'
+import StorageCard from './components/StorageCard'
 import { useContacts } from './contacts/contacts'
 
 const RECENT = 5
+
+/**
+ * The sidebar's collapse toggle: 'full' (248px) or 'rail' (72px icons). Unset until the photographer
+ * toggles it, and then the width decides: full from 1024px, rail from 640px.
+ */
+const sidebarPref = persisted('store-v3:dash-sidebar', (k) => { const v = readJSON(k); return v === 'full' || v === 'rail' ? v : null })
 
 /**
  * Photographer dashboard — where the photographer sets up what clients see:
@@ -52,19 +60,29 @@ const RECENT = 5
 export default function PhotographerDashboard() {
   const phone = usePhone()
   const wide = useWideNav()
+  const [pref, setPref] = sidebarPref.use()
+  const full = pref ? pref === 'full' : wide
+  // Clipped only while the width animates, so the account menu can open over the page.
+  const [sliding, setSliding] = useState(false)
   const [drawer, setDrawer] = useState(false)
   const { pathname } = useLocation()
   useEffect(() => { setDrawer(false) }, [pathname])
   const inGallery = !!matchPath('/dashboard/galleries/:galleryId/*', pathname) || !!matchPath('/dashboard/albums/:albumId', pathname) || !!matchPath('/dashboard/store/:catalogId/:kind/:itemId', pathname) || !!matchPath('/dashboard/store/:catalogId/page', pathname)
 
-  const nav = (full) => <Sidebar full={full} />
 
   return (
     <div className="flex min-h-svh bg-surface-0">
       {!phone && !inGallery && (
-        <aside className={cn('sticky top-0 h-svh shrink-0 border-r border-border bg-surface-1', wide ? 'w-[248px]' : 'w-[72px]')}>
-          {nav(wide)}
-        </aside>
+        <motion.aside
+          initial={false}
+          animate={{ width: full ? 248 : 72 }}
+          transition={{ duration: 0.3, ease }}
+          onAnimationStart={() => setSliding(true)}
+          onAnimationComplete={() => setSliding(false)}
+          className={cn('sticky top-0 z-40 h-svh shrink-0 border-r border-border bg-surface-1', sliding && 'overflow-hidden')}
+        >
+          <Sidebar full={full} onToggle={() => setPref(full ? 'rail' : 'full')} onExpand={() => setPref('full')} />
+        </motion.aside>
       )}
 
       <div className="min-w-0 flex-1">
@@ -107,10 +125,7 @@ export default function PhotographerDashboard() {
                 exit={{ x: '-100%' }}
                 transition={{ duration: 0.4, ease }}
               >
-                <button onClick={() => setDrawer(false)} aria-label="Close menu" className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full text-type-1 hover:bg-surface-2">
-                  <X size={18} />
-                </button>
-                {nav(true)}
+                <Sidebar full onClose={() => setDrawer(false)} />
               </motion.aside>
             </>
           )}
@@ -169,8 +184,14 @@ const childActive = (c, pathname) => {
   return match === c
 }
 
-/** Logo, the six sections (with counts), recent galleries and the profile row (opens the account menu). */
-function Sidebar({ full }) {
+/**
+ * Top to bottom: the profile row (opens the account menu) over a divider, the six sections (with
+ * counts), recent galleries, and at the foot the storage card and the collapse / expand toggle. `onToggle` switches between
+ * full and the icon rail; the phone drawer passes `onClose` instead (✕ in the top row, no toggle).
+ * On the rail, clicking any link or button in it also calls `onExpand`, so the sidebar opens out
+ * while the click still does its own job (navigates, opens the account menu).
+ */
+function Sidebar({ full, onToggle, onExpand, onClose }) {
   const { galleries } = useGalleries()
   const { catalogs } = useCatalogs()
   const { albums } = useAlbums()
@@ -180,24 +201,36 @@ function Sidebar({ full }) {
   const counts = { '/dashboard/galleries': galleries.length, '/dashboard/store': catalogs.length, '/dashboard/store/orders': orders.length, '/dashboard/albums': albums.length, '/dashboard/contacts': contacts.length }
   const initials = profile.name.split(' ').map((w) => w[0]).slice(0, 2).join('')
 
+  // Capture phase, so it runs before the item's own handler. The toggle is left to its own onClick.
+  const expandOnClick = !full && onExpand
+    ? (e) => { const el = e.target.closest('a, button'); if (el && !el.hasAttribute('data-sidebar-toggle')) onExpand() }
+    : undefined
+
   return (
-    <div className="flex h-full flex-col">
-      <Link to="/dashboard" className={cn('flex h-16 shrink-0 items-center gap-2.5', full ? 'px-5' : 'justify-center')} aria-label="Dashboard home">
-        {/* The rail shows only the mark (the logo's first ~22px). */}
-        <span className={cn('block overflow-hidden', !full && 'w-[22px]')}>
-          <img src={brand.logo} alt={brand.studio} className="h-6 w-auto max-w-none select-none" draggable={false} />
-        </span>
-        {full && <span className="text-11-sb uppercase text-type-3">Studio</span>}
-      </Link>
+    <div className="flex h-full flex-col" onClickCapture={expandOnClick}>
+      <div className={cn('flex h-16 shrink-0 items-center gap-1', full ? 'px-3' : 'justify-center')}>
+        <AccountMenu full={full} name={profile.name} initials={initials} />
+        {full && (
+          <IconButton variant="ghost" size="sm" aria-label="View your portfolio" title="View your portfolio" onClick={() => window.open('/portfolio', '_blank', 'noreferrer')}>
+            <ArrowSquareOut size={14} />
+          </IconButton>
+        )}
+        {onClose && (
+          <IconButton variant="ghost" aria-label="Close menu" onClick={onClose}>
+            <X size={18} />
+          </IconButton>
+        )}
+      </div>
+      <div className={cn('mb-3 h-px shrink-0 bg-border', full ? 'mx-3' : 'mx-2')} />
 
       <nav aria-label="Dashboard" className="space-y-0.5 px-3">
         {SECTIONS.map((s) => s.children ? <NavGroup key={s.to} s={s} full={full} counts={counts} /> : (
           <NavLink
             key={s.to}
             to={s.to}
-            title={full ? undefined : s.label}
+            aria-label={full ? undefined : s.label}
             className={({ isActive }) => cn(
-              'relative flex h-10 items-center gap-3 rounded-lg text-13-m transition',
+              'group relative flex h-10 items-center gap-3 rounded-lg text-13-m transition',
               full ? 'px-3' : 'justify-center',
               isActive ? 'text-type-0' : 'text-type-2 hover:bg-surface-2/60 hover:text-type-0'
             )}
@@ -208,6 +241,7 @@ function Sidebar({ full }) {
                 <s.icon size={18} weight={isActive ? 'fill' : 'regular'} className="relative shrink-0" />
                 {full && <span className="relative flex-1">{s.label}</span>}
                 {full && counts[s.to] != null && <span className="relative text-12-r tabular-nums text-type-3">{counts[s.to]}</span>}
+                {!full && <Tip title={s.label} detail={counts[s.to] != null ? String(counts[s.to]) : undefined} />}
               </>
             )}
           </NavLink>
@@ -215,7 +249,7 @@ function Sidebar({ full }) {
       </nav>
 
       {full && (
-        <div className="mt-6 min-h-0 flex-1 overflow-y-auto px-3">
+        <div className="mt-6 mb-2 min-h-0 flex-1 overflow-y-auto px-3">
           <p className="px-3 text-11-sb uppercase text-type-3">Recent galleries</p>
           <ul className="mt-2 space-y-0.5">
             {galleries.slice(0, RECENT).map((g) => (
@@ -244,15 +278,18 @@ function Sidebar({ full }) {
         </div>
       )}
 
-      {/* The profile row opens Account (settings and billing); the icon beside it opens the live portfolio. */}
-      <div className={cn('mt-auto flex shrink-0 items-center gap-1 border-t border-border p-3', !full && 'justify-center')}>
-        <AccountMenu full={full} name={profile.name} initials={initials} />
-        {full && (
-          <IconButton variant="ghost" size="sm" aria-label="View your portfolio" title="View your portfolio" onClick={() => window.open('/portfolio', '_blank', 'noreferrer')}>
-            <ArrowSquareOut size={14} />
-          </IconButton>
-        )}
+      {/* The foot: the plan's storage, then (beside the page) the collapse / expand toggle. */}
+      <div className="mt-auto shrink-0 px-2 py-3">
+        <StorageCard plan={PLAN.name} used={PLAN.storage.used} total={PLAN.storage.total} to={accountPath('billing')} compact={!full} />
       </div>
+      {onToggle && (
+        <div className={cn('flex shrink-0 px-3 pb-3', !full && 'justify-center')}>
+          <IconButton variant="ghost" aria-label={full ? 'Collapse sidebar' : 'Expand sidebar'} title={full ? 'Collapse sidebar' : undefined} aria-expanded={full} onClick={onToggle} data-sidebar-toggle className="group relative">
+            <SidebarSimple size={18} />
+            {!full && <Tip title="Expand sidebar" />}
+          </IconButton>
+        </div>
+      )}
     </div>
   )
 }
@@ -279,9 +316,10 @@ function NavGroup({ s, full, counts }) {
           const on = childActive(c, pathname)
           const Icon = i === 0 ? s.icon : c.icon
           return (
-            <Link key={c.to} to={c.to} title={i === 0 ? s.label : c.label} aria-current={on ? 'page' : undefined} className={cn(row, 'justify-center', i === 0 ? 'h-10' : 'h-9', on ? 'text-type-0' : 'text-type-2 hover:bg-surface-2/60 hover:text-type-0')}>
+            <Link key={c.to} to={c.to} aria-label={i === 0 ? s.label : c.label} aria-current={on ? 'page' : undefined} className={cn(row, 'group justify-center', i === 0 ? 'h-10' : 'h-9', on ? 'text-type-0' : 'text-type-2 hover:bg-surface-2/60 hover:text-type-0')}>
               {on && pill}
               <Icon size={i === 0 ? 18 : 16} weight={on ? 'fill' : 'regular'} className="relative shrink-0" />
+              <Tip title={i === 0 ? s.label : c.label} detail={counts[c.to] != null ? String(counts[c.to]) : undefined} />
             </Link>
           )
         })}
@@ -331,9 +369,10 @@ const ACCOUNT_ITEMS = [
 ]
 
 /**
- * The profile row at the foot of the sidebar (just the avatar on the icon rail). Clicking it opens
- * the account menu: avatar, name and sign-in email on top, then Profile settings, Store and
- * Billing, each opening that tab of Account. It opens upwards from the row; on phones it's a bottom sheet.
+ * The profile row at the top of the sidebar: avatar, name and a caret (just the avatar on the icon
+ * rail). Clicking it opens the account menu: avatar, name and sign-in email on top, then Profile
+ * settings, Store and Billing, each opening that tab of Account. It opens downwards from the row; on
+ * phones it's a bottom sheet.
  */
 function AccountMenu({ full, name, initials }) {
   const navigate = useNavigate()
@@ -344,7 +383,7 @@ function AccountMenu({ full, name, initials }) {
     <Menu
       label="Account"
       className={full ? 'min-w-0 flex-1' : undefined}
-      side="top"
+      side="bottom"
       align="left"
       header={
         <div className="flex flex-col items-start gap-2.5">
@@ -362,21 +401,19 @@ function AccountMenu({ full, name, initials }) {
           onClick={toggle}
           aria-haspopup="menu"
           aria-expanded={open}
-          title={full ? undefined : `${name} — account`}
+          aria-label={full ? undefined : `${name}, account`}
           className={cn(
-            'flex w-full min-w-0 items-center gap-2.5 rounded-lg text-left transition',
+            'group relative flex w-full min-w-0 items-center gap-2.5 rounded-lg text-left transition',
             full ? 'p-2' : 'p-1',
             open || here ? 'bg-surface-2' : 'hover:bg-surface-2/60'
           )}
         >
           <Avatar initials={initials} />
+          {!full && !open && <Tip title={name} detail="Account" />}
           {full && (
             <>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-13-m text-type-0">{name}</span>
-                <span className="block truncate text-12-r text-type-3">{email}</span>
-              </span>
-              <CaretUpDown size={14} className="shrink-0 text-type-3" />
+              <span className="min-w-0 flex-1 truncate text-13-m text-type-0">{name}</span>
+              <CaretDown size={14} className={cn('shrink-0 text-type-3 transition-transform duration-300', open && 'rotate-180')} />
             </>
           )}
         </button>

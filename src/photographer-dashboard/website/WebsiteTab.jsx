@@ -5,9 +5,8 @@ import { CurrencyDollar, EnvelopeSimple, GearSix, Images, Panorama, Question, Si
 import { cn } from '../../lib/utils'
 import { useWebsite } from '../../website/data/config'
 import PreviewFrame from '../components/PreviewFrame'
-import { IconButton, ease } from '../components/ui'
+import { IconButton, Tip, ease } from '../components/ui'
 import { useDocked, usePhone, useTopOffset } from '../lib/hooks'
-import { Tip } from '../gallery/GalleryTab'
 import WebsiteEditor, { PART_META } from './WebsiteEditor'
 
 const ICONS = { site: GearSix, hero: Panorama, about: UserCircle, portfolio: Images, pricing: CurrencyDollar, faq: Question, contact: EnvelopeSimple }

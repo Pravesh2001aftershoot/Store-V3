@@ -11,6 +11,26 @@ import { usePhone, useTopOffset } from '../lib/hooks'
 
 export const ease = [0.22, 1, 0.36, 1]
 
+/**
+ * Rail tooltip: a name (and an optional hint under it) beside an icon, on hover or keyboard focus.
+ * Put it inside a `group relative` trigger; `side` is the way it opens ('right' from a left-hand rail,
+ * 'left' from a right-hand one). Hidden on phones. Used by the step and parts rails and the
+ * collapsed sidebar.
+ */
+export function Tip({ title, detail, side = 'right' }) {
+  return (
+    <span
+      className={cn(
+        'pointer-events-none absolute top-1/2 z-10 -translate-y-1/2 whitespace-nowrap rounded-lg bg-type-0 px-2.5 py-1.5 text-left opacity-0 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 max-sm:hidden',
+        side === 'right' ? 'left-full ml-3 -translate-x-1' : 'right-full mr-3 translate-x-1'
+      )}
+    >
+      <span className="block text-12-sb text-white">{title}</span>
+      {detail && <span className="block text-12-r text-white/60">{detail}</span>}
+    </span>
+  )
+}
+
 /** Page title block: the title, and actions on the right. */
 export function PageHeader({ title, actions, className }) {
   return (

@@ -2,7 +2,7 @@
 
 How each part of the dashboard behaves, step by step. On phones, every ⋯ menu, **Move to** and select opens as a bottom sheet (drag down, tap outside, ✕ or Esc to close; picking an option closes it), and action buttons span the full width.
 
-Breakpoints: **phone** under 640px, **rail** 640–1023px, **full sidebar** from 1024px, **docked** editors from 960px.
+Breakpoints: **phone** under 640px, **rail** 640–1023px and **full sidebar** from 1024px (until the collapse toggle is used), **docked** editors from 960px.
 
 ## Shell
 
@@ -11,12 +11,15 @@ Breakpoints: **phone** under 640px, **rail** 640–1023px, **full sidebar** from
 | Open `/dashboard` | Redirects to Galleries. |
 | Click a section in the sidebar | Goes to it. The highlight slides to it and its icon fills. Galleries, Album designer and Contacts show their counts. |
 | Click **Store** (full sidebar) | Opens or closes its nested pages, **Catalogs** and **Orders** (each with its count); the caret turns. It opens by itself whenever you're on a Store page. While closed and you're in Store, the Store row carries the highlight. |
-| Store on the rail (640–1023px) | The Store icon opens Catalogs. While you're in Store, an Orders icon (`Receipt`) shows under it. |
+| Storage card (sidebar foot) | Shows "<used> / <total> GB used", the plan name and a ring round its icon that fills with the share used. **Manage storage** opens Account › Billing (`/dashboard/account/billing`). On the rail it's an icon with "N% used"; clicking it opens Billing too, and its tooltip shows the plan and the full figures. |
+| Click any item on the collapsed rail | The sidebar expands to full (and stays expanded, like using the toggle) while the click does its own job: a section or Store page opens, the avatar opens the account menu, the storage item opens Billing. |
+| Collapse / expand toggle (sidebar icon at the foot of the sidebar, 640px and up) | Collapses the full sidebar to the icon rail, or expands the rail to the full sidebar; the width slides (0.3s). The choice is remembered in this browser at every width; until it's first used, the sidebar is full from 1024px and a rail from 640px. Tooltip: "Collapse sidebar" / "Expand sidebar". Not shown in the phone drawer. |
+| Store on the rail | The Store icon opens Catalogs. While you're in Store, an Orders icon (`Receipt`) shows under it. |
 | Open a gallery (640px and up) | The sidebar is hidden while you're inside the gallery; the editor fills the width. The rail's Back goes back to the list and brings the sidebar back. On phones the top bar and ☰ stay. |
-| Hover the rail (640–1023px) | Each icon has a tooltip with its name. The rail shows no recent galleries. |
-| Phone: tap ☰ in the top bar | The sidebar slides in from the left as a drawer over a dimmed page. Tapping the page, ✕ or any link closes it. |
+| Hover or focus an item on the rail | A dark tooltip slides in to its right (0.2s): sections show their name and count ("Galleries · 1"), Store's pages too ("Orders · 34"), the avatar shows your name over "Account", the storage item shows "Starter plan" over "38.4 / 100 GB used", and the toggle shows "Expand sidebar". Moving away or blurring hides it. The avatar's tooltip hides while its menu is open. The rail shows no recent galleries. |
+| Phone: tap ☰ in the top bar | The sidebar slides in from the left as a drawer over a dimmed page. Tapping the page, ✕ (end of the profile row) or any link closes it. |
 | A recent gallery | Opens it (its Photos step). The open one is highlighted. "All N galleries" appears after five. |
-| Profile at the bottom | Opens the account menu above the row (avatar, name and email on top; **Profile settings**, **Store**, **Billing**). The row stays highlighted while the menu is open or you're on Account. Outside click or Esc closes it; on phones it's a bottom sheet titled "Account". The ↗ icon beside it (full sidebar only) opens the portfolio in a new tab. On the rail, the initials disc opens the same menu. |
+| Profile at the top | Opens the account menu below the row (avatar, name and email on top; **Profile settings**, **Store**, **Billing**). The row stays highlighted while the menu is open or you're on Account. Outside click or Esc closes it; on phones it's a bottom sheet titled "Account". The ↗ icon beside it (full sidebar only) opens the portfolio in a new tab. The caret beside the name turns while the menu is open. On the rail, the initials disc opens the same menu. |
 | **Profile settings** / **Store** / **Billing** (account menu) | Closes the menu and opens that tab: Profile (`/dashboard/account`), Store (`/dashboard/account/store`), Billing (`/dashboard/account/billing`). |
 | Any edit, anywhere | Saved immediately. It shows in the preview and in any open client tab without a reload. Only dialogs (new gallery, settings, new catalog, rename) have a Save or Create button. |
 

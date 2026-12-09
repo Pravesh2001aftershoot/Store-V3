@@ -4,9 +4,8 @@ import { motion } from 'framer-motion'
 import { EnvelopeSimple, Images, SidebarSimple, TextAa, UserCircle } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import PreviewFrame from '../components/PreviewFrame'
-import { IconButton, ease } from '../components/ui'
+import { IconButton, Tip, ease } from '../components/ui'
 import { useDocked, usePhone, useTopOffset } from '../lib/hooks'
-import { Tip } from '../gallery/GalleryTab'
 import PortfolioEditor, { PART_META } from './PortfolioEditor'
 
 const ICONS = { profile: UserCircle, intro: TextAa, work: Images, contact: EnvelopeSimple }

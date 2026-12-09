@@ -6,13 +6,14 @@ The dashboard is an admin UI over settings that the client modules already own. 
 
 ```
 src/photographer-dashboard/
-├── PhotographerDashboard.jsx  Shell: sidebar (full / rail / phone drawer; hidden via `matchPath` inside a gallery, an album and a store product / package screen), phone top bar, nested routes, Toaster
+├── PhotographerDashboard.jsx  Shell: sidebar (full / rail, switched by its collapse toggle, or expanded by any click on the rail (`onClickCapture` in `Sidebar`), and saved in `store-v3:dash-sidebar`; phone drawer; hidden via `matchPath` inside a gallery, an album and a store product / package screen), phone top bar, nested routes, Toaster
 ├── components/
 │   ├── PreviewFrame.jsx       Live preview: client page in an iframe, device widths, scaled to fit; optional toolbar `heading` + `actions`; `toolbar={false}` + controlled `device` / `reloadKey` when a screen puts the exported `PreviewTools` (device switch, reload, Open) in its own header
 │   ├── Modal.jsx              Short-form dialog (centred card; bottom sheet on phones)
 │   ├── InlineName.jsx         Click-to-rename title
+│   ├── StorageCard.jsx        The plan's storage at the foot of the sidebar: card (progress ring round the icon, used / total, plan, Manage storage) or the rail's icon + "N% used"; reads nothing itself, the sidebar passes `PLAN` from `account/account.js`
 │   ├── SaveBar.jsx            "Unsaved changes" bar with Dismiss / Save (dark pill; bottom CTA bar on phones), used by Settings and, on phones, the store item screens
-│   └── ui.jsx                 PageHeader, BottomCTA, PHONE_STACK, Stat, Chip, Tag, Empty, IconButton, Menu, PriceInput, Select
+│   └── ui.jsx                 PageHeader, BottomCTA, PHONE_STACK, Stat, Chip, Tag, Empty, IconButton, Menu, PriceInput, Select, Tip (rail tooltip: step and parts rails, collapsed sidebar)
 ├── lib/hooks.js               useMedia, useDocked (≥960px), usePhone (<640px), useWideNav (≥1024px), useTopOffset
 ├── galleries/
 │   ├── GalleriesPage.jsx      Gallery cards, search, card menu
@@ -91,6 +92,7 @@ Settings modules (outside this folder, owned by their module):
 | Store settings | `photographer-dashboard/account/account.js` (`useStoreSettings`) | `store-v3:store-settings` |
 | Store catalogs | `src/data/storeConfig.js` (`useCatalogs`, `useStoreConfig`) | `store-v3:store` |
 | Order edits (status, crops, last sent, parcels) | `photographer-dashboard/store/orders.js` (`useOrders`) | `store-v3:dash-orders` |
+| Sidebar collapsed / expanded | `PhotographerDashboard.jsx` (`sidebarPref`): `'full'` \| `'rail'`, or unset (then full from 1024px, rail from 640px) | `store-v3:dash-sidebar` |
 | Saved email templates | `photographer-dashboard/gallery/share.js` (`useEmailTemplates`) | `store-v3:email-templates` |
 
 `galleryKey(id, name)` is `store-v3:gallery:<id>:<name>`, except for the sample gallery (`lexie-taylor`), which keeps the keys it had before galleries existed (`store-v3:gallery-<name>`), so earlier edits survive.

@@ -5,7 +5,7 @@ import { ArrowLeft, ChartBar, Images, PaintBrush, ShareNetwork, SidebarSimple, S
 import { GalleryProvider } from '../../data/galleries'
 import { useGalleryData } from '../../gallery/lib/useGalleryData'
 import { cn } from '../../lib/utils'
-import { IconButton, ease } from '../components/ui'
+import { IconButton, Tip, ease } from '../components/ui'
 import { useDocked, useTopOffset } from '../lib/hooks'
 import { useGalleryWorkspace } from './useGalleryWorkspace'
 import PhotosStep from './PhotosStep'
@@ -180,20 +180,5 @@ function PartsRail({ step, ws, top }) {
         </motion.nav>
       )}
     </AnimatePresence>
-  )
-}
-
-/** Rail tooltip: name over a hint, beside the icon (`side` it opens towards) on hover or focus. Hidden on phones. */
-export function Tip({ title, detail, side }) {
-  return (
-    <span
-      className={cn(
-        'pointer-events-none absolute top-1/2 z-10 -translate-y-1/2 whitespace-nowrap rounded-lg bg-type-0 px-2.5 py-1.5 text-left opacity-0 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 max-sm:hidden',
-        side === 'right' ? 'left-full ml-3 -translate-x-1' : 'right-full mr-3 translate-x-1'
-      )}
-    >
-      <span className="block text-12-sb text-white">{title}</span>
-      <span className="block text-12-r text-white/60">{detail}</span>
-    </span>
   )
 }
