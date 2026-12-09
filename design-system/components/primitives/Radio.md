@@ -34,6 +34,10 @@ One.
 | S | `sm` | 16px (`h-4 w-4`) | 8px | Compact rows (DownloadPane versions) |
 | M | `md` (default) | 20px (`h-5 w-5`) | 10px | Cards (SizePrompt) |
 
+### Tokens (L1)
+
+Colours come from its own L1 tokens in `src/index.css`, each pointing at an L0 primitive: `--ui--border-radio` (grey-450), `--ui--border-radio-checked` (grey-900), `--ui--surface-radio-dot` (grey-900). Full list: DesignSystem.md › Foundation component tokens.
+
 ## States
 
 | State | Ring | Dot |

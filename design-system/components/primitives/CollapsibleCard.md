@@ -36,6 +36,10 @@ Body and footer sit in one clipping wrapper that animates its height.
 | Card (default) | `rounded-2xl border surface-1`, 20px side padding | Side cards on the dashboard's order screen |
 | Flush (`flush`) | No border or fill, 0 side padding; the header keeps 16px vertical padding | "Price summary" in `OrderConfirmation`'s receipt card |
 
+### Tokens (L1)
+
+Colours come from its own L1 tokens in `src/index.css`, each pointing at an L0 primitive: `--ui--surface-card` (grey-0), `--ui--border-card` (grey-150), `--ui--border-card-focus` (grey-900), `--ui--text-card-title` (grey-900), `--ui--text-card-aside` (grey-450), `--ui--text-card-caret` (grey-550). Full list: DesignSystem.md › Foundation component tokens.
+
 ## States
 
 - **Open**: the caret points up (rotated 180°).

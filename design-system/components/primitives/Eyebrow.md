@@ -39,6 +39,10 @@ One fixed size, no size variants.
 | XS | (none) | 16px (line height) | 0 / 0 | 8px (`gap-2`) | `text-12-sb` (12/16, 600, +0.5% tracking) + `uppercase` | none | none |
 | S / M / L | — | — | — | — | — | — | — |
 
+### Tokens (L1)
+
+Colours come from its own L1 tokens in `src/index.css`, each pointing at an L0 primitive: `--ui--text-eyebrow` (grey-550). Full list: DesignSystem.md › Foundation component tokens.
+
 ## States
 
 | State | Trigger | What changes |

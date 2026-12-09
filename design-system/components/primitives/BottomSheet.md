@@ -42,6 +42,10 @@ One fixed size, no size variants. Height follows the content.
 |---|---|---|---|---|---|---|---|
 | (one size) | (none) | Content height, at most 85% of the viewport (`max-h-[85vh]`) | 16px sides (`px-4`); bottom 24px plus the safe area (`pb-[calc(24px+env(safe-area-inset-bottom))]`) | Handle row 12px above, 8px below (`pt-3 pb-2`); 12px under the header (`mb-3`) | Title `text-16-sb` (16/20, 600) | ✕ 16px in a 32px circle (`h-8 w-8`) | Top corners `rounded-t-2xl` (16px); ✕ `rounded-full` |
 
+### Tokens (L1)
+
+Colours come from its own L1 tokens in `src/index.css`, each pointing at an L0 primitive: `--ui--surface-sheet` (grey-0), `--ui--surface-sheet-backdrop` (grey-1000 at 40%), `--ui--surface-sheet-handle` (grey-150), `--ui--text-sheet-title` (grey-900), `--ui--text-sheet-close` (grey-550), `--ui--surface-sheet-close-hover` (grey-75). Full list: DesignSystem.md › Foundation component tokens.
+
 ## States
 
 | State | Trigger | What changes |

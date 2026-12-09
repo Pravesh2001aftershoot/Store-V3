@@ -47,6 +47,10 @@ One visual variant: underline. For a pill row use `Chip`; for 2–4 equal option
 | S | `sm` | 40px (`h-10`) | `13-M` (13/20, 500) | 24px | Editor panes |
 | M | `md` (default) | 48px (`h-12`) | `14-R` (14/20, 400) | 24px | Page nav (collections, genres) |
 
+### Tokens (L1)
+
+Colours come from its own L1 tokens in `src/index.css`, each pointing at an L0 primitive: `--ui--text-tab` (grey-550), `--ui--text-tab-hover` (grey-900), `--ui--text-tab-focus` (grey-900), `--ui--text-tab-selected` (grey-900), `--ui--text-tab-count` (grey-450), `--ui--surface-tab-indicator` (grey-900). Full list: DesignSystem.md › Foundation component tokens.
+
 ## States
 
 | State | Trigger | Text | Underline |

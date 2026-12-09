@@ -30,6 +30,10 @@ One.
 
 One size: 20px. No size variants.
 
+### Tokens (L1)
+
+Colours come from its own L1 tokens in `src/index.css`, each pointing at an L0 primitive: `--ui--surface-checkbox` (grey-0), `--ui--border-checkbox` (grey-450), `--ui--surface-checkbox-checked` (grey-900), `--ui--border-checkbox-checked` (grey-900), `--ui--text-checkbox-checked` (grey-50). Full list: DesignSystem.md › Foundation component tokens.
+
 ## States
 
 | State | Background | Border | Tick |

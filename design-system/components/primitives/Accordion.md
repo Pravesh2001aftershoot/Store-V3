@@ -41,6 +41,10 @@ One fixed size, no size variants.
 |---|---|---|---|---|---|---|---|
 | L | (none) | Header row 68px for a one-line question (20px + 28px toggle + 20px) | Header 0 / 20px (`py-5`); panel 0 left, 40px right (`pr-10`), 20px bottom (`pb-5`) | 16px between question and toggle (`gap-4`) | Header `text-16-m` (16/20, 500); answer `text-14-r-p` (14/22, 400) | 14px bold `Plus` / `Minus` in a 28px circle | Toggle `rounded-full`; list none |
 
+### Tokens (L1)
+
+Colours come from its own L1 tokens in `src/index.css`, each pointing at an L0 primitive: `--ui--border-accordion` (grey-150), `--ui--text-accordion-question` (grey-900), `--ui--text-accordion-answer` (grey-550), `--ui--surface-accordion-toggle` (grey-75). Full list: DesignSystem.md › Foundation component tokens.
+
 ## States
 
 | State | Trigger | What changes |

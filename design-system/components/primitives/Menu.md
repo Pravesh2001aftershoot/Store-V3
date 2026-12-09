@@ -48,6 +48,10 @@ A button that opens a list of actions: a popover on tablet and desktop, and a bo
 
 Popover width: `w-max`, 220–320px, 8px from the trigger.
 
+### Tokens (L1)
+
+Colours come from its own L1 tokens in `src/index.css`, each pointing at an L0 primitive: `--ui--surface-menu` (grey-0), `--ui--border-menu` (grey-150), `--ui--text-menu-item` (grey-900), `--ui--text-menu-icon` (grey-700), `--ui--text-menu-icon-active` (red-600), `--ui--text-menu-hint` (grey-550), `--ui--surface-menu-item-hover` (grey-75), `--ui--surface-menu-item-focus` (grey-75). A disabled item still fades to 40% as a whole row. Full list: DesignSystem.md › Foundation component tokens.
+
 ## States
 
 | State | Trigger | What changes |

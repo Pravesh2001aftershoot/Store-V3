@@ -36,6 +36,10 @@ A `rounded-full` pill that grows with the number, centred text, `tabular-nums`.
 | S | `sm` (default) | 16px (`h-4 min-w-4`) | 4px | `11-SB` |
 | M | `md` | 18px | 4px | `10-SB` |
 
+### Tokens (L1)
+
+Colours come from its own L1 tokens in `src/index.css`, each pointing at an L0 primitive: `--ui--surface-count-badge-dark` (grey-900), `--ui--text-count-badge-dark` (grey-50), `--ui--surface-count-badge-light` (grey-0), `--ui--text-count-badge-light` (grey-900). Full list: DesignSystem.md › Foundation component tokens.
+
 ## States
 
 | State | What shows |

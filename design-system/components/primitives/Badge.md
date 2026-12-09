@@ -46,6 +46,10 @@ The badge has one fixed size and no size variants.
 
 Two callers resize it through `className`: `PackageDetail` sets `text-12-m` (12/16, 500), so that badge is 20px tall; the `Builder` savings badge sets `py-1`, so it's 20px tall too.
 
+### Tokens (L1)
+
+Colours come from its own L1 tokens in `src/index.css`, each pointing at an L0 primitive: `--ui--surface-badge-default` (grey-0 at 90%), `--ui--text-badge-default` (grey-900), `--ui--border-badge-default` (grey-150), `--ui--surface-badge-dark` (grey-900), `--ui--text-badge-dark` (grey-50), `--ui--surface-badge-success` (green-50), `--ui--text-badge-success` (green-700), `--ui--surface-badge-muted` (grey-75), `--ui--text-badge-muted` (grey-700). Full list: DesignSystem.md › Foundation component tokens.
+
 ## States
 
 | State | Trigger | What changes |

@@ -35,6 +35,10 @@ A `rounded-full` inline-flex pill holding one or two words.
 
 One size: about 20px tall, 8px × 2px padding (`px-2 py-0.5`), `11-SB` with `tabular-nums`. No size variants.
 
+### Tokens (L1)
+
+Colours come from its own L1 tokens in `src/index.css`, each pointing at an L0 primitive: `--ui--surface-tag-neutral` (grey-0), `--ui--text-tag-neutral` (grey-700), `--ui--border-tag-neutral` (grey-150), `--ui--surface-tag-dark` (grey-900), `--ui--text-tag-dark` (grey-50), `--ui--surface-tag-success` (green-50), `--ui--text-tag-success` (green-700), `--ui--surface-tag-warn` (amber-50), `--ui--text-tag-warn` (amber-700), `--ui--surface-tag-danger` (red-50), `--ui--text-tag-danger` (red-600), `--ui--surface-tag-info` (blue-50), `--ui--text-tag-info` (blue-600). Full list: DesignSystem.md › Foundation component tokens.
+
 ## States
 
 Not interactive: no hover, focus or disabled states.

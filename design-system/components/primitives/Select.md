@@ -50,6 +50,10 @@ There is one built-in style. Two callers restyle it with `triggerClassName`.
 
 The component has no `size` prop; the 36px size is a caller override. The 40px right padding leaves room for the caret. Phone option rows are 48px (`h-12`), 12px side padding (`px-3`), `text-16-r` (16/20, 400), `rounded-lg` (12px).
 
+### Tokens (L1)
+
+Colours come from its own L1 tokens in `src/index.css`, each pointing at an L0 primitive: `--ui--surface-select` (grey-0), `--ui--border-select` (grey-150), `--ui--text-select` (grey-900), `--ui--text-select-option` (grey-700), `--ui--text-select-option-selected` (grey-900), `--ui--surface-select-option-hover` (grey-75). The desktop trigger inherits its text colour; the phone sheet is `BottomSheet`'s tokens. Full list: DesignSystem.md › Foundation component tokens.
+
 ## States
 
 | State | Trigger | What changes |

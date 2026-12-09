@@ -9,10 +9,10 @@ export { INTERACTIONS, INTERACTION_NAMES } from './interactions'
 
 export function Badge({ className, tone = 'default', children }) {
   const tones = {
-    default: 'bg-surface-1/90 text-type-0 border border-border backdrop-blur',
-    dark: 'bg-primary text-primary-foreground',
-    success: 'bg-success-bg text-type-success',
-    muted: 'bg-surface-2 text-type-1',
+    default: 'bg-(--ui--surface-badge-default) text-(--ui--text-badge-default) border border-(color:--ui--border-badge-default) backdrop-blur',
+    dark: 'bg-(--ui--surface-badge-dark) text-(--ui--text-badge-dark)',
+    success: 'bg-(--ui--surface-badge-success) text-(--ui--text-badge-success)',
+    muted: 'bg-(--ui--surface-badge-muted) text-(--ui--text-badge-muted)',
   }
   return (
     <span className={cn('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-11-m', tones[tone], className)}>
@@ -22,7 +22,7 @@ export function Badge({ className, tone = 'default', children }) {
 }
 
 export const Eyebrow = ({ children, className }) => (
-  <p className={cn('flex items-center gap-2 text-12-sb uppercase text-type-2', className)}>
+  <p className={cn('flex items-center gap-2 text-12-sb uppercase text-(--ui--text-eyebrow)', className)}>
     {children}
   </p>
 )
@@ -94,16 +94,16 @@ export function Accordion({ items, className, defaultOpen = -1, expanded = false
   const [state, setOpen] = useState(defaultOpen)
   const open = (i) => expanded || state === i
   return (
-    <div className={cn('divide-y divide-border border-y border-border', className)}>
+    <div className={cn('divide-y divide-(color:--ui--border-accordion) border-y border-(color:--ui--border-accordion)', className)}>
       {items.map((it, i) => (
         <div key={it.id ?? it.q}>
           <button
             onClick={() => setOpen(state === i ? -1 : i)}
-            className="flex w-full items-center justify-between gap-4 py-5 text-left text-16-m text-type-0"
+            className="flex w-full items-center justify-between gap-4 py-5 text-left text-16-m text-(--ui--text-accordion-question)"
             aria-expanded={open(i)}
           >
             {it.q}
-            <span className="relative grid h-7 w-7 shrink-0 place-items-center rounded-full bg-surface-2">
+            <span className="relative grid h-7 w-7 shrink-0 place-items-center rounded-full bg-(--ui--surface-accordion-toggle)">
               <motion.span animate={{ rotate: open(i) ? 90 : 0, opacity: open(i) ? 0 : 1 }} className="absolute">
                 <Plus size={14} weight="bold" />
               </motion.span>
@@ -119,7 +119,7 @@ export function Accordion({ items, className, defaultOpen = -1, expanded = false
                 transition={{ duration: 0.4, ease }}
                 className="overflow-hidden"
               >
-                <div className="pb-5 pr-10 text-14-r-p text-type-2">{it.a}</div>
+                <div className="pb-5 pr-10 text-14-r-p text-(--ui--text-accordion-answer)">{it.a}</div>
               </motion.div>
             )}
           </AnimatePresence>
@@ -140,18 +140,18 @@ export function CollapsibleCard({ title, aside, footer, defaultOpen = true, flus
   const id = useId()
   const px = flush ? 'px-0' : 'px-5'
   return (
-    <section className={cn(!flush && 'rounded-2xl border border-border bg-surface-1', className)}>
+    <section className={cn(!flush && 'rounded-2xl border border-(color:--ui--border-card) bg-(--ui--surface-card)', className)}>
       <h2>
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-controls={id}
-          className={cn('flex w-full items-center gap-3 rounded-2xl py-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring', px)}
+          className={cn('flex w-full items-center gap-3 rounded-2xl py-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-(color:--ui--border-card-focus)', px)}
         >
-          <span className="min-w-0 flex-1 truncate text-16-m text-type-0">{title}</span>
-          {aside && <span className="shrink-0 text-12-r text-type-3">{aside}</span>}
-          <CaretDown size={16} className={cn('shrink-0 text-type-2 transition-transform duration-300', open && 'rotate-180')} />
+          <span className="min-w-0 flex-1 truncate text-16-m text-(--ui--text-card-title)">{title}</span>
+          {aside && <span className="shrink-0 text-12-r text-(--ui--text-card-aside)">{aside}</span>}
+          <CaretDown size={16} className={cn('shrink-0 text-(--ui--text-card-caret) transition-transform duration-300', open && 'rotate-180')} />
         </button>
       </h2>
       <AnimatePresence initial={false}>
@@ -165,7 +165,7 @@ export function CollapsibleCard({ title, aside, footer, defaultOpen = true, flus
             className="overflow-hidden"
           >
             <div className={cn(px, 'pb-4')}>{children}</div>
-            {footer && <div className={cn('border-t border-border py-4', px)}>{footer}</div>}
+            {footer && <div className={cn('border-t border-(color:--ui--border-card) py-4', px)}>{footer}</div>}
           </motion.div>
         )}
       </AnimatePresence>
@@ -177,16 +177,16 @@ export function CollapsibleCard({ title, aside, footer, defaultOpen = true, flus
 export function Field({ label, error, hint, className, ...props }) {
   return (
     <label className={cn('block', className)}>
-      <span className="mb-1.5 block text-13-m text-type-1">{label}</span>
+      <span className="mb-1.5 block text-13-m text-(--ui--text-field-label)">{label}</span>
       <input
         {...props}
         className={cn(
-          'h-11 w-full rounded-lg border border-input bg-surface-1 px-3.5 text-14-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-type-0 focus:ring-4 focus:ring-type-0/5 disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-type-2',
-          error && 'border-destructive'
+          'h-11 w-full rounded-lg border border-(color:--ui--border-field) bg-(--ui--surface-field) px-3.5 text-14-r text-(--ui--text-field) outline-none transition placeholder:text-(--ui--text-field-placeholder) focus:border-(color:--ui--border-field-focus) focus:ring-4 focus:ring-(color:--ui--ring-field-focus) disabled:cursor-not-allowed disabled:bg-(--ui--surface-field-disabled) disabled:text-(--ui--text-field-disabled)',
+          error && 'border-(color:--ui--border-field-error)'
         )}
       />
-      {error && <span className="mt-1 block text-12-r text-type-error">{error}</span>}
-      {hint && !error && <span className="mt-1 block text-12-r text-type-3">{hint}</span>}
+      {error && <span className="mt-1 block text-12-r text-(--ui--text-field-error)">{error}</span>}
+      {hint && !error && <span className="mt-1 block text-12-r text-(--ui--text-field-hint)">{hint}</span>}
     </label>
   )
 }

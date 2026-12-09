@@ -30,14 +30,14 @@ function Item({ item, sheet, onPick }) {
       title={item.title}
       onClick={() => onPick(item)}
       className={cn(
-        'flex w-full items-center gap-3 rounded-lg px-3 text-left text-type-0 outline-none transition hover:bg-surface-2 focus-visible:bg-surface-2 disabled:pointer-events-none disabled:opacity-40',
+        'flex w-full items-center gap-3 rounded-lg px-3 text-left text-(--ui--text-menu-item) outline-none transition hover:bg-(--ui--surface-menu-item-hover) focus-visible:bg-(--ui--surface-menu-item-focus) disabled:pointer-events-none disabled:opacity-40',
         sheet ? 'min-h-12 py-2 text-16-r' : 'min-h-10 py-1.5 text-14-r'
       )}
     >
-      {Icon && <Icon size={sheet ? 20 : 18} weight={item.active ? 'fill' : 'regular'} className={cn('shrink-0', item.active ? 'text-destructive' : 'text-type-1')} />}
+      {Icon && <Icon size={sheet ? 20 : 18} weight={item.active ? 'fill' : 'regular'} className={cn('shrink-0', item.active ? 'text-(--ui--text-menu-icon-active)' : 'text-(--ui--text-menu-icon)')} />}
       <span className="flex min-w-0 flex-col">
         <span className="truncate">{item.label}</span>
-        {item.hint && <span className={cn('truncate text-type-2', sheet ? 'text-13-r' : 'text-12-r')}>{item.hint}</span>}
+        {item.hint && <span className={cn('truncate text-(--ui--text-menu-hint)', sheet ? 'text-13-r' : 'text-12-r')}>{item.hint}</span>}
       </span>
     </button>
   )
@@ -108,7 +108,7 @@ export function Menu({ label, title, items, side = 'bottom', align = 'start', va
               exit={{ opacity: 0, y: side === 'top' ? 4 : -4, scale: 0.98 }}
               transition={{ duration: 0.15, ease }}
               className={cn(
-                'absolute z-[70] w-max min-w-[220px] max-w-[320px] rounded-xl border border-border bg-surface-1 p-1 shadow-[0_20px_50px_-20px_rgba(0,0,0,.35)]',
+                'absolute z-[70] w-max min-w-[220px] max-w-[320px] rounded-xl border border-(color:--ui--border-menu) bg-(--ui--surface-menu) p-1 shadow-[0_20px_50px_-20px_rgba(0,0,0,.35)]',
                 side === 'top' ? 'bottom-full mb-2 origin-bottom' : 'top-full mt-2 origin-top',
                 align === 'end' ? 'right-0' : 'left-0'
               )}

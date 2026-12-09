@@ -97,7 +97,7 @@ Aliases (shadcn names): `background` = `surface-0`, `foreground` = `type-0`, `ca
 
 ### Component colour map (L1)
 
-Every base and state colour of the foundation components is an L1 token; none use raw white, black, hex or Tailwind palette classes (shadows are the one exception: they're elevation, not colour). Storybook: Foundations/Colours › Component colour map shows the same map with live swatches.
+Every base and state colour of the foundation components is a component L1 token (`--ui--*`, pointing at L0); none use raw white, black, hex or Tailwind palette classes (shadows are the one exception: they're elevation, not colour). Storybook: Foundations/Colours › Component colour map shows the same map with live swatches.
 
 | Component | Variant / state | Base | Hover |
 |---|---|---|---|
@@ -105,21 +105,21 @@ Every base and state colour of the foundation components is an L1 token; none us
 | | all | focus outline `--ui--border-{variant}-focus`; pressed 0.98 scale; disabled `-disabled` tokens (40%) | |
 | `IconButton` | every variant and `pressed` | its own L1 tokens: `--ui--{surface|text|border}-icon-{variant}[-{hover|active|focus|disabled}]` for `muted`, `ghost`, `outline`, `photo`, `dark`, `pressed`. See the IconButton tokens table below and IconButton.md › Tokens | `-hover` / `-active` |
 | `Chip` | default / selected | its own L1 tokens: `--ui--{surface|text|border}-{chip|chip-selected}[-{state}]`: surface grey-75, text grey-700 / surface grey-900, text grey-50. See Chip.md › Tokens | text grey-900 (`-hover`) |
-| `Tabs` | default / selected | text `type-2` / text `type-0`, underline `type-0` | text `type-0` |
-| `Tag` | `neutral` · `dark` · `success` · `warn` · `danger` · `info` | `surface-1` + `type-1` + ring `border` · `primary` + `primary-foreground` · `success-bg` + `type-success` · `warning-bg` + `type-warning` · `destructive-bg` + `type-error` · `info-bg` + `type-info` | |
-| `Badge` | `default` · `dark` · `success` · `muted` | `surface-1/90` + `type-0` + border `border` · `primary` + `primary-foreground` · `success-bg` + `type-success` · `surface-2` + `type-1` | |
-| `CountBadge` | `dark` · `light` | `primary` + `primary-foreground` · `static-white` + `static-black` | |
-| `Checkbox` | off / on | bg `surface-1`, border `type-3` / bg and border `primary`, tick `primary-foreground` | |
-| `Radio` | off / on | border `type-3` / border and dot `type-0` | |
-| `Field` | default | bg `surface-1`, border `input`, text `type-0`, placeholder `type-3`, label `type-1`, hint `type-3` | |
-| | focus / error / disabled | border `type-0` + ring `type-0/5` / border `destructive`, message `type-error` / bg `surface-2`, text `type-2` | |
-| `Select` | trigger / option / selected | bg `surface-1`, border `border`, text `type-0` / text `type-1` / text and check `type-0` | option: bg `surface-2` |
-| | sheet | bg `surface-1`, backdrop `scrim/40`, handle `border`, title `type-0`, ✕ `type-2` | ✕: bg `surface-2` |
-| `Menu` | popover / item / active item | bg `surface-1`, border `border` / text `type-0`, icon `type-1`, hint `type-2` / icon `destructive` | item: bg `surface-2` |
-| `Accordion` | default | dividers `border`, question `type-0`, answer `type-2`, toggle bg `surface-2` | |
-| `CollapsibleCard` | default | bg `surface-1`, border `border`, title `type-0`, aside `type-3`, caret `type-2` | |
-| `Eyebrow` | default | text `type-2` | |
-| `Spinner` | `default` / `current` | ring `type-3/30`, arc `type-2` / `currentColor` | |
+| `Tabs` | default / selected | `--ui--text-tab` / `--ui--text-tab-selected`, underline `--ui--surface-tab-indicator`, count `--ui--text-tab-count` | `--ui--text-tab-hover` |
+| `Tag` | `neutral` · `dark` · `success` · `warn` · `danger` · `info` | `--ui--surface-tag-{tone}` + `--ui--text-tag-{tone}`; neutral ring `--ui--border-tag-neutral` | |
+| `Badge` | `default` · `dark` · `success` · `muted` | `--ui--surface-badge-{tone}` + `--ui--text-badge-{tone}`; default border `--ui--border-badge-default` | |
+| `CountBadge` | `dark` · `light` | `--ui--surface-count-badge-{tone}` + `--ui--text-count-badge-{tone}` | |
+| `Checkbox` | off / on | `--ui--surface-checkbox` + `--ui--border-checkbox` / `--ui--surface-checkbox-checked` + `--ui--border-checkbox-checked`, tick `--ui--text-checkbox-checked` | |
+| `Radio` | off / on | `--ui--border-radio` / `--ui--border-radio-checked` + dot `--ui--surface-radio-dot` | |
+| `Field` | default | `--ui--surface-field`, `--ui--border-field`, text `--ui--text-field`, placeholder `--ui--text-field-placeholder`, label `--ui--text-field-label`, hint `--ui--text-field-hint` | |
+| | focus / error / disabled | `--ui--border-field-focus` + ring `--ui--ring-field-focus` / `--ui--border-field-error` + message `--ui--text-field-error` / `--ui--surface-field-disabled` + `--ui--text-field-disabled` | |
+| `Select` | trigger / option / selected | `--ui--surface-select`, `--ui--border-select`, `--ui--text-select` / `--ui--text-select-option` / `--ui--text-select-option-selected` | option: `--ui--surface-select-option-hover` |
+| | sheet (`BottomSheet`) | `--ui--surface-sheet`, backdrop `--ui--surface-sheet-backdrop`, handle `--ui--surface-sheet-handle`, title `--ui--text-sheet-title`, ✕ `--ui--text-sheet-close` | ✕: `--ui--surface-sheet-close-hover` |
+| `Menu` | popover / item / active item | `--ui--surface-menu` + `--ui--border-menu` / `--ui--text-menu-item`, icon `--ui--text-menu-icon`, hint `--ui--text-menu-hint` / icon `--ui--text-menu-icon-active` | item: `--ui--surface-menu-item-hover` (`-focus` for keyboard) |
+| `Accordion` | default | dividers `--ui--border-accordion`, question `--ui--text-accordion-question`, answer `--ui--text-accordion-answer`, toggle `--ui--surface-accordion-toggle` | |
+| `CollapsibleCard` | default | `--ui--surface-card`, `--ui--border-card`, title `--ui--text-card-title`, aside `--ui--text-card-aside`, caret `--ui--text-card-caret`, focus ring `--ui--border-card-focus` | |
+| `Eyebrow` | default | `--ui--text-eyebrow` | |
+| `Spinner` | `default` / `current` | track `--ui--border-spinner-track`, arc `--ui--border-spinner-arc` / `currentColor` | |
 
 Don't hard-code greys or add one-off shades: use an L1 token, and if none fits, add an L1 token that points at an L0 grey. Hover fills use `surface-3` (on `surface-2`) and `primary-hover` (on `primary`).
 
@@ -158,6 +158,27 @@ The shared `IconButton` has its own L1 tokens, built like Button's: `--ui--{surf
 ### Chip tokens (L1)
 
 The shared `Chip` (client side) has its own L1 tokens: `--ui--{surface|text|border}-{chip|chip-selected}[-{state}]`, 30 in all. `chip`: surface grey-75, text grey-700 (grey-900 on hover and pressed). `chip-selected`: surface grey-900, text grey-50. `-focus` equals the default, with `--ui--border-*-focus` (grey-900) as the focus ring; `-disabled` is the default colour at 40%; borders are `transparent`. Storybook: Foundations/Chip › Tokens (L1).
+
+### Foundation component tokens (L1)
+
+The other shared components in `src/components/ui/` (both sides) read their own L1 tokens too, named `--ui--{surface|text|border|ring}-{component}[-{part}][-{state}]`, each pointing at an L0 primitive: 85 tokens. Button, IconButton and Chip have their own sections above. Menu items keep a whole-row 40% fade when disabled (text, icon and hint fade together), and the desktop Select trigger inherits its text colour. Storybook shows each component on its own page.
+
+| Component | Tokens (`--ui--` omitted) → L0 |
+|---|---|
+| `Tag` | `surface-tag-neutral` → grey-0, `text-tag-neutral` → grey-700, `border-tag-neutral` → grey-150, `surface-tag-dark` → grey-900, `text-tag-dark` → grey-50, `surface-tag-success` → green-50, `text-tag-success` → green-700, `surface-tag-warn` → amber-50, `text-tag-warn` → amber-700, `surface-tag-danger` → red-50, `text-tag-danger` → red-600, `surface-tag-info` → blue-50, `text-tag-info` → blue-600 |
+| `Badge` | `surface-badge-default` → grey-0 at 90%, `text-badge-default` → grey-900, `border-badge-default` → grey-150, `surface-badge-dark` → grey-900, `text-badge-dark` → grey-50, `surface-badge-success` → green-50, `text-badge-success` → green-700, `surface-badge-muted` → grey-75, `text-badge-muted` → grey-700 |
+| `CountBadge` | `surface-count-badge-dark` → grey-900, `text-count-badge-dark` → grey-50, `surface-count-badge-light` → grey-0, `text-count-badge-light` → grey-900 |
+| `Checkbox` | `surface-checkbox` → grey-0, `border-checkbox` → grey-450, `surface-checkbox-checked` → grey-900, `border-checkbox-checked` → grey-900, `text-checkbox-checked` → grey-50 |
+| `Radio` | `border-radio` → grey-450, `border-radio-checked` → grey-900, `surface-radio-dot` → grey-900 |
+| `Tabs` | `text-tab` → grey-550, `text-tab-hover` → grey-900, `text-tab-focus` → grey-900, `text-tab-selected` → grey-900, `text-tab-count` → grey-450, `surface-tab-indicator` → grey-900 |
+| `Field` | `surface-field` → grey-0, `surface-field-disabled` → grey-75, `border-field` → grey-150, `border-field-focus` → grey-900, `border-field-error` → red-600, `ring-field-focus` → grey-900 at 5%, `text-field` → grey-900, `text-field-placeholder` → grey-450, `text-field-disabled` → grey-550, `text-field-label` → grey-700, `text-field-hint` → grey-450, `text-field-error` → red-600 |
+| `Select` | `surface-select` → grey-0, `border-select` → grey-150, `text-select` → grey-900, `text-select-option` → grey-700, `text-select-option-selected` → grey-900, `surface-select-option-hover` → grey-75 |
+| `BottomSheet` | `surface-sheet` → grey-0, `surface-sheet-backdrop` → grey-1000 at 40%, `surface-sheet-handle` → grey-150, `text-sheet-title` → grey-900, `text-sheet-close` → grey-550, `surface-sheet-close-hover` → grey-75 |
+| `Menu` | `surface-menu` → grey-0, `border-menu` → grey-150, `text-menu-item` → grey-900, `text-menu-icon` → grey-700, `text-menu-icon-active` → red-600, `text-menu-hint` → grey-550, `surface-menu-item-hover` → grey-75, `surface-menu-item-focus` → grey-75 |
+| `Accordion` | `border-accordion` → grey-150, `text-accordion-question` → grey-900, `text-accordion-answer` → grey-550, `surface-accordion-toggle` → grey-75 |
+| `CollapsibleCard` | `surface-card` → grey-0, `border-card` → grey-150, `border-card-focus` → grey-900, `text-card-title` → grey-900, `text-card-aside` → grey-450, `text-card-caret` → grey-550 |
+| `Eyebrow` | `text-eyebrow` → grey-550 |
+| `Spinner` | `border-spinner-track` → grey-450 at 30%, `border-spinner-arc` → grey-550 |
 
 ### Client-side colour map (L1)
 

@@ -9,7 +9,6 @@ import { withoutOverridden } from './colourOverride'
 // Specs: design-system/components/primitives/<Name>.md
 
 const ease = [0.22, 1, 0.36, 1]
-const focus = 'outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
 
 /* ── Tabs (underline) ─────────────────────────────────────────────────────── */
 
@@ -29,13 +28,13 @@ export const Tab = forwardRef(function Tab({ selected = false, group, size = 'md
     <button
       ref={ref}
       type="button"
-      className={cn('relative h-full shrink-0 text-type-2 transition hover:text-type-0 outline-none focus-visible:text-type-0 focus-visible:underline', TAB_SIZES[size].tab, selected && 'text-type-0', className)}
+      className={cn('relative h-full shrink-0 text-(--ui--text-tab) transition hover:text-(--ui--text-tab-hover) outline-none focus-visible:text-(--ui--text-tab-focus) focus-visible:underline', TAB_SIZES[size].tab, selected && 'text-(--ui--text-tab-selected)', className)}
       {...props}
     >
-      {selected && <motion.span layoutId={group} className="absolute inset-x-0 bottom-0 h-0.5 bg-type-0" transition={{ duration: 0.4, ease }} />}
+      {selected && <motion.span layoutId={group} className="absolute inset-x-0 bottom-0 h-0.5 bg-(--ui--surface-tab-indicator)" transition={{ duration: 0.4, ease }} />}
       <span className="relative">
         {children}
-        {count != null && <span className="tabular-nums text-type-3"> {count}</span>}
+        {count != null && <span className="tabular-nums text-(--ui--text-tab-count)"> {count}</span>}
       </span>
     </button>
   )
@@ -98,17 +97,17 @@ export const Chip = forwardRef(function Chip({ selected = false, size = 'md', cl
 
 const TAG_TONES = {
   // "Free"
-  neutral: 'bg-surface-1 text-type-1 ring-1 ring-border',
+  neutral: 'bg-(--ui--surface-tag-neutral) text-(--ui--text-tag-neutral) ring-1 ring-(color:--ui--border-tag-neutral)',
   // A price: "$15", "from $9"
-  dark: 'bg-primary text-primary-foreground',
+  dark: 'bg-(--ui--surface-tag-dark) text-(--ui--text-tag-dark)',
   // "Yours", "Confirmed", "Delivered"
-  success: 'bg-success-bg text-type-success',
+  success: 'bg-(--ui--surface-tag-success) text-(--ui--text-tag-success)',
   // Needs attention: "Pending", "Awaiting payment"
-  warn: 'bg-warning-bg text-type-warning',
+  warn: 'bg-(--ui--surface-tag-warn) text-(--ui--text-tag-warn)',
   // Went wrong: "Failed", "Not charged"
-  danger: 'bg-destructive-bg text-type-error',
+  danger: 'bg-(--ui--surface-tag-danger) text-(--ui--text-tag-danger)',
   // On its way: "Shipped"
-  info: 'bg-info-bg text-type-info',
+  info: 'bg-(--ui--surface-tag-info) text-(--ui--text-tag-info)',
 }
 
 /** Short status or price label next to a title (SizePrompt price tags, order statuses). Not interactive. */
@@ -133,7 +132,7 @@ export function CountBadge({ count, max = 999, size = 'sm', tone = 'dark', class
       className={cn(
         'inline-grid place-items-center rounded-full leading-none tabular-nums',
         COUNT_SIZES[size],
-        tone === 'dark' ? 'bg-primary text-primary-foreground' : 'bg-static-white text-static-black',
+        tone === 'dark' ? 'bg-(--ui--surface-count-badge-dark) text-(--ui--text-count-badge-dark)' : 'bg-(--ui--surface-count-badge-light) text-(--ui--text-count-badge-light)',
         className
       )}
     >
@@ -150,7 +149,7 @@ export function CountBadge({ count, max = 999, size = 'sm', tone = 'dark', class
  */
 export function Checkbox({ checked, className }) {
   return (
-    <span aria-hidden className={cn('grid h-5 w-5 shrink-0 place-items-center rounded-sm border transition', checked ? 'border-primary bg-primary text-primary-foreground' : 'border-type-3 bg-surface-1', className)}>
+    <span aria-hidden className={cn('grid h-5 w-5 shrink-0 place-items-center rounded-sm border transition', checked ? 'border-(color:--ui--border-checkbox-checked) bg-(--ui--surface-checkbox-checked) text-(--ui--text-checkbox-checked)' : 'border-(color:--ui--border-checkbox) bg-(--ui--surface-checkbox)', className)}>
       <AnimatePresence>
         {checked && (
           <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={{ duration: 0.2, ease }}>
@@ -173,10 +172,10 @@ const RADIO_SIZES = {
 export function Radio({ checked, size = 'md', className }) {
   const s = RADIO_SIZES[size]
   return (
-    <span aria-hidden className={cn('grid shrink-0 place-items-center rounded-full border transition', s.ring, checked ? 'border-type-0' : 'border-type-3', className)}>
+    <span aria-hidden className={cn('grid shrink-0 place-items-center rounded-full border transition', s.ring, checked ? 'border-(color:--ui--border-radio-checked)' : 'border-(color:--ui--border-radio)', className)}>
       <AnimatePresence>
         {checked && (
-          <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={{ duration: 0.2, ease }} className={cn('rounded-full bg-type-0', s.dot)} />
+          <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={{ duration: 0.2, ease }} className={cn('rounded-full bg-(--ui--surface-radio-dot)', s.dot)} />
         )}
       </AnimatePresence>
     </span>
@@ -187,7 +186,7 @@ export function Radio({ checked, size = 'md', className }) {
 
 const SPINNER_SIZES = { xs: 'h-3 w-3', sm: 'h-4 w-4', md: 'h-5 w-5', lg: 'h-6 w-6' }
 // `default` greys for surfaces; `current` follows the text colour (inside a Button's loading state).
-const SPINNER_TONES = { default: 'border-type-3/30 border-t-type-2', current: 'border-current/30 border-t-current' }
+const SPINNER_TONES = { default: 'border-(color:--ui--border-spinner-track) border-t-(color:--ui--border-spinner-arc)', current: 'border-current/30 border-t-current' }
 
 /** Ring spinner (GalleryGrid "loading more"). Pass `label` for screen readers. */
 export function Spinner({ size = 'md', tone = 'default', label = 'Loading', className }) {

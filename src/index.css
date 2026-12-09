@@ -358,6 +358,108 @@
   --ui--border-chip-selected-focus: var(--grey-900);
   --ui--border-chip-selected-disabled: transparent;
 
+  /* Foundation components (L1). --ui--{surface|text|border|ring}-{component}[-{part}][-{state}] for the shared
+     components in src/components/ui/ (both sides). Each points at an L0 primitive. */
+  /* Tag: tones neutral, dark, success, warn, danger, info; the neutral tag has a 1px border (ring) */
+  --ui--surface-tag-neutral: var(--grey-0);
+  --ui--text-tag-neutral: var(--grey-700);
+  --ui--border-tag-neutral: var(--grey-150);
+  --ui--surface-tag-dark: var(--grey-900);
+  --ui--text-tag-dark: var(--grey-50);
+  --ui--surface-tag-success: var(--green-50);
+  --ui--text-tag-success: var(--green-700);
+  --ui--surface-tag-warn: var(--amber-50);
+  --ui--text-tag-warn: var(--amber-700);
+  --ui--surface-tag-danger: var(--red-50);
+  --ui--text-tag-danger: var(--red-600);
+  --ui--surface-tag-info: var(--blue-50);
+  --ui--text-tag-info: var(--blue-600);
+  /* Badge: tones default, dark, success, muted */
+  --ui--surface-badge-default: color-mix(in srgb, var(--grey-0) 90%, transparent);
+  --ui--text-badge-default: var(--grey-900);
+  --ui--border-badge-default: var(--grey-150);
+  --ui--surface-badge-dark: var(--grey-900);
+  --ui--text-badge-dark: var(--grey-50);
+  --ui--surface-badge-success: var(--green-50);
+  --ui--text-badge-success: var(--green-700);
+  --ui--surface-badge-muted: var(--grey-75);
+  --ui--text-badge-muted: var(--grey-700);
+  /* CountBadge: tones dark, light */
+  --ui--surface-count-badge-dark: var(--grey-900);
+  --ui--text-count-badge-dark: var(--grey-50);
+  --ui--surface-count-badge-light: var(--grey-0);
+  --ui--text-count-badge-light: var(--grey-900);
+  /* Checkbox: off and checked */
+  --ui--surface-checkbox: var(--grey-0);
+  --ui--border-checkbox: var(--grey-450);
+  --ui--surface-checkbox-checked: var(--grey-900);
+  --ui--border-checkbox-checked: var(--grey-900);
+  --ui--text-checkbox-checked: var(--grey-50);
+  /* Radio: off and checked; the dot shows when checked */
+  --ui--border-radio: var(--grey-450);
+  --ui--border-radio-checked: var(--grey-900);
+  --ui--surface-radio-dot: var(--grey-900);
+  /* Tabs: underline tabs */
+  --ui--text-tab: var(--grey-550);
+  --ui--text-tab-hover: var(--grey-900);
+  --ui--text-tab-focus: var(--grey-900);
+  --ui--text-tab-selected: var(--grey-900);
+  --ui--text-tab-count: var(--grey-450);
+  --ui--surface-tab-indicator: var(--grey-900);
+  /* Field: text input with label, hint and error */
+  --ui--surface-field: var(--grey-0);
+  --ui--surface-field-disabled: var(--grey-75);
+  --ui--border-field: var(--grey-150);
+  --ui--border-field-focus: var(--grey-900);
+  --ui--border-field-error: var(--red-600);
+  --ui--ring-field-focus: color-mix(in srgb, var(--grey-900) 5%, transparent);
+  --ui--text-field: var(--grey-900);
+  --ui--text-field-placeholder: var(--grey-450);
+  --ui--text-field-disabled: var(--grey-550);
+  --ui--text-field-label: var(--grey-700);
+  --ui--text-field-hint: var(--grey-450);
+  --ui--text-field-error: var(--red-600);
+  /* Select: trigger and the phone sheet's options (the desktop trigger inherits its text colour) */
+  --ui--surface-select: var(--grey-0);
+  --ui--border-select: var(--grey-150);
+  --ui--text-select: var(--grey-900);
+  --ui--text-select-option: var(--grey-700);
+  --ui--text-select-option-selected: var(--grey-900);
+  --ui--surface-select-option-hover: var(--grey-75);
+  /* BottomSheet: phone sheet used by Select and Menu */
+  --ui--surface-sheet: var(--grey-0);
+  --ui--surface-sheet-backdrop: color-mix(in srgb, var(--grey-1000) 40%, transparent);
+  --ui--surface-sheet-handle: var(--grey-150);
+  --ui--text-sheet-title: var(--grey-900);
+  --ui--text-sheet-close: var(--grey-550);
+  --ui--surface-sheet-close-hover: var(--grey-75);
+  /* Menu: popover and items (a disabled item fades to 40% as a whole) */
+  --ui--surface-menu: var(--grey-0);
+  --ui--border-menu: var(--grey-150);
+  --ui--text-menu-item: var(--grey-900);
+  --ui--text-menu-icon: var(--grey-700);
+  --ui--text-menu-icon-active: var(--red-600);
+  --ui--text-menu-hint: var(--grey-550);
+  --ui--surface-menu-item-hover: var(--grey-75);
+  --ui--surface-menu-item-focus: var(--grey-75);
+  /* Accordion: FAQ list */
+  --ui--border-accordion: var(--grey-150);
+  --ui--text-accordion-question: var(--grey-900);
+  --ui--text-accordion-answer: var(--grey-550);
+  --ui--surface-accordion-toggle: var(--grey-75);
+  /* CollapsibleCard: bordered card with a collapsible body */
+  --ui--surface-card: var(--grey-0);
+  --ui--border-card: var(--grey-150);
+  --ui--border-card-focus: var(--grey-900);
+  --ui--text-card-title: var(--grey-900);
+  --ui--text-card-aside: var(--grey-450);
+  --ui--text-card-caret: var(--grey-550);
+  /* Eyebrow */
+  --ui--text-eyebrow: var(--grey-550);
+  /* Spinner: default tone (the `current` tone follows the text colour) */
+  --ui--border-spinner-track: color-mix(in srgb, var(--grey-450) 30%, transparent);
+  --ui--border-spinner-arc: var(--grey-550);
+
   /* Lines and focus */
   --border: var(--grey-150);
   --input: var(--grey-150);

@@ -33,6 +33,10 @@ One.
 | M | `md` (default) | 20px (`h-5 w-5`) |
 | L | `lg` | 24px (`h-6 w-6`) |
 
+### Tokens (L1)
+
+Colours come from its own L1 tokens in `src/index.css`, each pointing at an L0 primitive: `--ui--border-spinner-track` (grey-450 at 30%), `--ui--border-spinner-arc` (grey-550). Full list: DesignSystem.md › Foundation component tokens.
+
 ## States
 
 Always spinning while shown. Remove it when loading ends.
