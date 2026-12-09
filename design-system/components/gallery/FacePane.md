@@ -76,7 +76,7 @@ Only with two or more people chosen. Label `11-SB` uppercase `type-2`, 8px below
 
 ### Footer
 
-`flex items-center gap-2`, `border-t`, 20px sides, 12px top, `12px + env(safe-area-inset-bottom)` bottom. Left: `ghost` `sm` "Clear" (pulled 8px left, `-ml-2`), only when someone is chosen. Right: `default` `md` button.
+`flex items-center gap-2`, `border-t`, 20px sides, 12px top, `12px + env(safe-area-inset-bottom)` bottom. Left: `ghost` `sm` "Clear" (pulled 8px left, `-ml-2`), only when someone is chosen. Right: `default` `xl` button.
 
 ## Sizes
 

@@ -118,7 +118,7 @@ Width: full width, capped at 440px (`max-w-[440px]`).
 - Savings: "Package savings" "−$X".
 - "Subtotal".
 - Note: "Shipping and taxes calculated at checkout." when anything ships, otherwise "Taxes calculated at checkout. Downloads unlock as soon as you pay."
-- Buttons: "Continue shopping" (outline, to `/shop`), "Checkout" (primary with arrow, to `/checkout`).
+- Buttons: "Continue shopping" (outline, to `/shop`), "Checkout" (primary with the `slide` arrow, to `/checkout`).
 - Edit goes to `/build/edit/{line.id}`.
 
 ## Usage

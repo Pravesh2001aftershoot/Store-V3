@@ -16,7 +16,7 @@ const Backdrop = ({ onOpen }) => (
       {photos.slice(0, 9).map((p) => <img key={p.id} src={p.thumb} alt="" className="aspect-square w-full object-cover" />)}
     </div>
     <div className="fixed left-4 top-4">
-      <Button onClick={onOpen}>Buy</Button>
+      <Button size="xl" onClick={onOpen}>Buy</Button>
     </div>
   </div>
 )

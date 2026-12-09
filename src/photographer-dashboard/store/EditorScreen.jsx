@@ -89,8 +89,8 @@ export default function EditorScreen({ title, panelTitle, tabs, tab, onTab, onRe
   )
 
   const reset = onReset && (docked ? (
-    <Button variant="ghost" size="sm" onClick={onReset}>
-      <ArrowCounterClockwise size={14} /> {resetLabel}
+    <Button variant="ghost" size="md" onClick={onReset} icon={ArrowCounterClockwise}>
+      {resetLabel}
     </Button>
   ) : (
     <IconButton small label={resetLabel} onClick={onReset}>
@@ -114,11 +114,11 @@ export default function EditorScreen({ title, panelTitle, tabs, tab, onTab, onRe
             <span className={cn('flex items-center gap-2 px-1 text-12-m text-type-2', docked ? 'max-xl:hidden' : 'max-lg:hidden')}>
               <span className="h-1.5 w-1.5 rounded-full bg-type-3" /> Unsaved changes
             </span>
-            <Button variant="ghost" size="sm" onClick={ctx.onDismiss}>Dismiss</Button>
+            <Button variant="ghost" size="md" onClick={ctx.onDismiss}>Dismiss</Button>
           </motion.div>
         )}
       </AnimatePresence>
-      <Button size="sm" onClick={ctx.onSave} disabled={!ctx.dirty}>Save</Button>
+      <Button size="md" onClick={ctx.onSave} disabled={!ctx.dirty}>Save</Button>
     </div>
   )
 

@@ -529,7 +529,7 @@ function PickFooter({ picked, photos, fit, dl, sizeLabel, quote, onStart }) {
       </AnimatePresence>
       <div className="flex items-center gap-3 max-sm:flex-col max-sm:items-stretch">
         <p className="min-w-0 flex-1 truncate text-12-r text-type-2 max-sm:text-center">{summary}</p>
-        <Button size="md" onClick={onStart} disabled={!fit.take.length} className="max-sm:w-full">
+        <Button size="xl" onClick={onStart} disabled={!fit.take.length} className="max-sm:w-full">
           {label}
         </Button>
       </div>
@@ -586,7 +586,7 @@ function PinStep({ photographer, onUnlock }) {
         {wrong > 0 && !code ? `That PIN isn’t right. Check the message from ${photographer}.` : ''}
       </p>
       <div className="mt-4 grid w-full gap-2">
-        <Button type="submit" size="lg" disabled={code.length < 4}>
+        <Button type="submit" size="2xl" disabled={code.length < 4}>
           Unlock and download
         </Button>
       </div>
@@ -630,7 +630,7 @@ function PreparingStep({ job, onReady, onCancel }) {
         Packing {Math.max(1, Math.round(p * n)).toLocaleString()} of {plural(n)} · {job.sizeLabel}
       </p>
       <div className="mt-6 grid w-full gap-2">
-        <Button variant="ghost" onClick={onCancel}>Cancel</Button>
+        <Button size="xl" variant="ghost" onClick={onCancel}>Cancel</Button>
       </div>
     </div>
   )
@@ -659,8 +659,8 @@ function DoneStep({ job, dl, onAgain, onClose }) {
         </p>
       )}
       <div className="mt-6 grid w-full gap-2">
-        <Button size="lg" onClick={onClose}>Done</Button>
-        <Button variant="ghost" onClick={onAgain}>Download something else</Button>
+        <Button size="2xl" onClick={onClose}>Done</Button>
+        <Button size="xl" variant="ghost" onClick={onAgain}>Download something else</Button>
       </div>
     </div>
   )
@@ -686,10 +686,10 @@ function AddedStep({ order, galleryCount, itemCount, onCheckout, onCart, onAgain
         {order.whole ? `All ${plural(galleryCount)}, ${order.label.toLowerCase()}, ${order.note.toLowerCase()}.` : `${order.label}, ${order.note.toLowerCase()}.`} Pay at checkout and {order.whole || order.count > 1 ? 'they unlock' : 'it unlocks'} here straight away.
       </p>
       <div className="mt-6 grid w-full gap-2">
-        <Button size="lg" onClick={onCheckout}>Checkout</Button>
-        <Button variant="outline" size="lg" onClick={onCart}>View cart ({itemCount.toLocaleString()})</Button>
-        <Button variant="ghost" onClick={onAgain}>Download something else</Button>
-        <Button variant="ghost" onClick={onClose}>Keep browsing</Button>
+        <Button size="2xl" onClick={onCheckout}>Checkout</Button>
+        <Button variant="outline" size="2xl" onClick={onCart}>View cart ({itemCount.toLocaleString()})</Button>
+        <Button size="xl" variant="ghost" onClick={onAgain}>Download something else</Button>
+        <Button size="xl" variant="ghost" onClick={onClose}>Keep browsing</Button>
       </div>
     </div>
   )

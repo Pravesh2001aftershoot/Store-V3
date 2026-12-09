@@ -1,32 +1,43 @@
-import { ShoppingBag, DownloadSimple, X, Plus } from '@phosphor-icons/react'
-import { Button } from '../../components/ui'
+import { useState } from 'react'
+import { ArrowRight, DownloadSimple, Plus, ShoppingBag, Trash, UploadSimple, Bell, Heart, ArrowCounterClockwise } from '@phosphor-icons/react'
+import { Button, BUTTON_VARIANTS, BUTTON_SIZES, BUTTON_CORNERS, ICON_POSITIONS, INTERACTION_NAMES } from '../../components/ui'
+import { ALL_ICONS, ICON_NAMES, PREFERRED_ICONS } from '../../components/ui/icons'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Button.md?raw'
 
-const VARIANTS = ['default', 'outline', 'secondary', 'ghost', 'light', 'link']
-const SIZES = ['sm', 'md', 'lg']
+// With the icon on (Icon position left / right), every story uses the picked icon there; off, each story
+// shows its own sample icon.
+const on = (args) => args.iconPosition && args.iconPosition !== 'none'
+const ic = (args, sample, position = 'left') => (on(args) ? { icon: args.icon, iconPosition: args.iconPosition } : { icon: sample, iconPosition: position })
+const HEIGHTS = { xs: 24, sm: 28, md: 32, lg: 36, xl: 40, '2xl': 48 }
 
 export default {
   title: 'Foundations/Button',
   component: Button,
   parameters: specDocs(spec),
-  args: { children: 'Add to cart', variant: 'default', size: 'md', arrow: false, disabled: false },
+  args: { children: 'Add to cart', variant: 'default', size: 'md', corner: 'pill', iconPosition: 'none', icon: 'Plus', interaction: 'none', status: 'none', disabled: false },
   argTypes: {
-    variant: { control: 'inline-radio', options: VARIANTS },
-    size: { control: 'inline-radio', options: [...SIZES, 'icon', 'icon-sm'] },
-    arrow: { control: 'boolean' },
+    variant: { control: 'inline-radio', options: BUTTON_VARIANTS },
+    size: { control: 'inline-radio', options: BUTTON_SIZES },
+    corner: { name: 'Corner', control: 'inline-radio', options: BUTTON_CORNERS, description: '`pill`: fully rounded (default). `rounded`: the spec\'s 4px radius (6px at 2XL). `sharp`: square corners.' },
+    iconPosition: { name: 'Icon position', control: 'inline-radio', options: ICON_POSITIONS, description: 'Turns the icon on, on the left or right, or off (`none`), like Figma\'s Icon = Text only / Left / Right.' },
+    icon: { control: 'select', options: ICON_NAMES, mapping: ALL_ICONS, if: { arg: 'iconPosition', neq: 'none' }, description: 'Swap the icon for any Phosphor icon (preferred ones first, then A–Z). Shows once an icon position is on; starts as Plus. Colour and size stay the button\'s.' },
+    interaction: { control: 'select', options: INTERACTION_NAMES, description: 'Icon hover motion. `none` turns interactions off.' },
+    status: { control: 'inline-radio', options: ['none', 'loading', 'done'], mapping: { none: undefined } },
     disabled: { control: 'boolean' },
     children: { control: 'text' },
     as: { control: false },
   },
 }
 
+/** Every prop is a control: turn the icon on (left / right) and swap it, pick an interaction (or `none`), change size, variant and status. */
 export const Playground = {}
 
 export const Variants = {
+  name: 'Variants (Primary · Secondary · Tertiary · Clear · Negative · Light · Text)',
   render: (args) => (
     <div className="flex flex-wrap items-center gap-3">
-      {VARIANTS.map((v) => (
+      {BUTTON_VARIANTS.map((v) => (
         <div key={v} className={v === 'light' ? 'rounded-xl bg-type-0 p-3' : 'p-3'}>
           <Button {...args} variant={v}>{v}</Button>
         </div>
@@ -36,37 +47,58 @@ export const Variants = {
 }
 
 export const Sizes = {
-  name: 'Sizes (S · M · L)',
+  name: 'Sizes (XS · S · M · L · XL · 2XL)',
   render: (args) => (
     <div className="space-y-4">
-      {['default', 'outline', 'ghost'].map((v) => (
-        <div key={v} className="flex flex-wrap items-center gap-3">
-          {SIZES.map((s) => <Button key={s} {...args} variant={v} size={s}>{`${v} · ${s}`}</Button>)}
+      {[{ label: 'Text only', position: 'none' }, { label: 'Left icon', position: 'left' }, { label: 'Right icon', position: 'right' }].map((row) => (
+        <div key={row.label} className="flex flex-wrap items-center gap-3">
+          <span className="w-20 text-12-r text-type-2">{row.label}</span>
+          {BUTTON_SIZES.map((s) => (
+            <Button key={s} {...args} iconPosition={row.position} icon={on(args) ? args.icon : row.position === 'right' ? ArrowRight : Plus} size={s}>{`${s} · ${HEIGHTS[s]}`}</Button>
+          ))}
         </div>
       ))}
+      <p className="text-12-r text-type-2">Icons are bound to the size: 12px at XS, 16px from S to XL, 18px at 2XL. 2XL is ours (phone CTAs), not in the spec.</p>
     </div>
   ),
 }
 
-export const IconOnly = {
-  name: 'Icon only',
+/** The three corner styles at every size. `rounded` is the spec's 4px (Figma Corner Radius, XS–XL); 2XL, ours, uses 6px. */
+export const Corners = {
   render: (args) => (
-    <div className="flex items-center gap-3">
-      <Button {...args} size="icon" variant="outline" aria-label="Close"><X size={18} /></Button>
-      <Button {...args} size="icon-sm" variant="outline" aria-label="Close"><X size={16} /></Button>
-      <Button {...args} size="icon" variant="secondary" aria-label="Add"><Plus size={18} /></Button>
-      <Button {...args} size="icon" aria-label="Download"><DownloadSimple size={18} /></Button>
+    <div className="space-y-4">
+      {BUTTON_CORNERS.map((c) => (
+        <div key={c} className="flex flex-wrap items-center gap-3">
+          <span className="w-20 text-12-r text-type-2">{c}</span>
+          {BUTTON_SIZES.map((s) => (
+            <Button key={s} {...args} corner={c} size={s} {...ic(args, Plus)}>{`${s} · ${HEIGHTS[s]}`}</Button>
+          ))}
+        </div>
+      ))}
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="w-20 text-12-r text-type-2">variants</span>
+        {['secondary', 'outline', 'negative'].map((v) => <Button key={v} {...args} variant={v} corner="rounded" size="xl">{`${v} · rounded`}</Button>)}
+        {['secondary', 'outline', 'negative'].map((v) => <Button key={v + 's'} {...args} variant={v} corner="sharp" size="xl">{`${v} · sharp`}</Button>)}
+      </div>
     </div>
   ),
 }
 
-export const WithIcons = {
-  name: 'With icon and arrow',
+/** Each interaction from the library on a matching icon (or the icon picked in the controls). Hover or Tab onto a button to play it. */
+export const Interactions = {
   render: (args) => (
-    <div className="flex flex-wrap items-center gap-3">
-      <Button {...args}><ShoppingBag size={16} /> Shop prints</Button>
-      <Button {...args} arrow>Continue</Button>
-      <Button {...args} variant="outline" size="lg" arrow>View cart</Button>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <Button {...args} {...ic(args, ArrowRight, 'right')} interaction="slide">Slide</Button>
+        <Button {...args} variant="outline" {...ic(args, ArrowRight, 'right')} interaction="nudge">Nudge</Button>
+        <Button {...args} variant="secondary" {...ic(args, UploadSimple)} interaction="lift">Lift</Button>
+        <Button {...args} variant="outline" {...ic(args, Heart)} interaction="pop">Pop</Button>
+        <Button {...args} variant="ghost" {...ic(args, ArrowCounterClockwise)} interaction="rotate">Rotate</Button>
+        <Button {...args} variant="negative" {...ic(args, Trash)} interaction="wiggle">Wiggle</Button>
+        <Button {...args} variant="link" {...ic(args, Bell)} interaction="wiggle">Text variant</Button>
+        <Button {...args} variant="outline" {...ic(args, Bell)} interaction="none">None (off)</Button>
+      </div>
+      <p className="text-12-r text-type-2">Plays on hover and keyboard focus. Off for disabled buttons and when the system asks for reduced motion.</p>
     </div>
   ),
 }
@@ -75,12 +107,51 @@ export const States = {
   render: (args) => (
     <div className="space-y-4">
       <p className="text-12-r text-type-2">Hover and press each one. Tab to see the focus ring.</p>
-      {['default', 'outline', 'secondary', 'ghost'].map((v) => (
+      {BUTTON_VARIANTS.filter((v) => v !== 'light').map((v) => (
         <div key={v} className="flex flex-wrap items-center gap-3">
-          <Button {...args} variant={v}>{v}</Button>
-          <Button {...args} variant={v} disabled>{v} · disabled</Button>
+          <span className="w-20 text-12-r text-type-2">{v}</span>
+          <Button {...args} variant={v} {...ic(args, Plus)}>Default</Button>
+          <Button {...args} variant={v} {...ic(args, Plus)} disabled>Disabled</Button>
+          <Button {...args} variant={v} {...ic(args, Plus)} status="loading">Loading</Button>
+          <Button {...args} variant={v} {...ic(args, Plus)} status="done">Done</Button>
         </div>
       ))}
+    </div>
+  ),
+}
+
+function LoadingDemo(args) {
+  const [status, setStatus] = useState()
+  const run = () => {
+    setStatus('loading')
+    setTimeout(() => setStatus('done'), 1200)
+    setTimeout(() => setStatus(undefined), 2600)
+  }
+  return (
+    <Button {...args} {...ic(args, DownloadSimple)} status={status} onClick={run}>
+      {status === 'loading' ? 'Downloading…' : status === 'done' ? 'Downloaded' : 'Download'}
+    </Button>
+  )
+}
+/** `status="loading"` swaps the icon for a spinner and blocks clicks; `done` swaps it for a check. Click it. */
+export const Loading = { name: 'Loading and done', render: (args) => <LoadingDemo {...args} /> }
+
+export const Truncation = {
+  name: 'Long label (truncates)',
+  render: (args) => (
+    <div className="w-[220px] space-y-3 rounded-xl border border-dashed border-input p-3">
+      <Button {...args} {...ic(args, ShoppingBag)} className="w-full">Choose photos for this package and continue</Button>
+      <p className="text-12-r text-type-2">One line, ellipsis. Keep labels to 1–3 words, 24 characters at most.</p>
+    </div>
+  ),
+}
+
+export const FullWidth = {
+  name: 'Full width',
+  render: (args) => (
+    <div className="w-[360px] space-y-2">
+      <Button {...args} size="xl" {...ic(args, DownloadSimple)} className="w-full">Download 3 photos</Button>
+      <Button {...args} size="xl" variant="outline" className="w-full">Cancel</Button>
     </div>
   ),
 }
@@ -90,8 +161,8 @@ export const PhoneStack = {
   globals: { viewport: { value: 'phone' } },
   render: () => (
     <div className="flex gap-2 max-sm:flex-col-reverse">
-      <Button variant="outline" size="lg" className="max-sm:w-full">View cart</Button>
-      <Button size="lg" className="max-sm:w-full">Checkout</Button>
+      <Button variant="outline" size="2xl" className="max-sm:w-full">View cart</Button>
+      <Button size="2xl" icon={ArrowRight} iconPosition="right" interaction="slide" className="max-sm:w-full">Checkout</Button>
     </div>
   ),
 }

@@ -1,6 +1,6 @@
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ImagesSquare, Tag, Info } from '@phosphor-icons/react'
+import { ImagesSquare, Tag, Info, ArrowRight } from '@phosphor-icons/react'
 import { packageById, packages, productById } from '../data/catalog'
 import { defaultVariant, packagePrice, packageSavePct, packageValue, requirementText, slotValue, variantLabel } from '../lib/pricing'
 import { Badge, Button, Reveal } from '../components/ui'
@@ -114,8 +114,8 @@ export function PackageView({ pkg: given, preview = false }) {
             <Info size={18} className="mt-0.5 shrink-0 text-type-2" />
             <p>Next you’ll choose photos for each piece, then fine-tune every crop. Albums can hold extra photos for a small fee.</p>
           </div>
-          <Button size="lg" className="mt-4 h-14 w-full" onClick={() => !preview && nav(`/build/package/${pkg.id}`)} arrow>
-            <ImagesSquare size={18} /> Choose photos for this package
+          <Button size="2xl" className="mt-4 h-14 w-full" onClick={() => !preview && nav(`/build/package/${pkg.id}`)} icon={ArrowRight} iconPosition="right" interaction="slide">
+            <ImagesSquare /> Choose photos for this package
           </Button>
         </div>
       </div>

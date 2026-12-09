@@ -29,7 +29,7 @@ export default function PortfolioHeader({ back, links = [] }) {
           ))}
         </nav>
         {contact.enquire && (
-          <Button as="a" href={`mailto:${profile.email}`} size="sm" className="ml-auto shrink-0 md:ml-2">
+          <Button as="a" href={`mailto:${profile.email}`} size="md" className="ml-auto shrink-0 md:ml-2">
             Enquire
           </Button>
         )}

@@ -561,7 +561,7 @@ function SignInChoice({ d, role, onMode, onAdd, onRemove }) {
             </ul>
           )}
           {people.length === 0 && <p className="mb-3 text-13-r text-type-3">No one added yet. Until you add someone, nobody can open this link as a {roleLabel(role).toLowerCase()}.</p>}
-          <Button variant="outline" size="sm" onClick={onAdd} className="max-sm:w-full"><Plus size={14} /> Add {roleLabel(role).toLowerCase()}</Button>
+          <Button variant="outline" size="md" onClick={onAdd} className="max-sm:w-full" icon={Plus}>Add {roleLabel(role).toLowerCase()}</Button>
         </div>
       </Collapse>
     </div>
@@ -586,8 +586,8 @@ function PersonModal({ open, onOpenChange, title, onAdd }) {
       title={title}
       footer={(
         <>
-          <Button variant="outline" size="md" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button size="md" disabled={!ok} onClick={submit}>Add</Button>
+          <Button variant="outline" size="xl" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button size="xl" disabled={!ok} onClick={submit}>Add</Button>
         </>
       )}
     >
@@ -625,8 +625,8 @@ function SaveSummary({ changes, onCancel, onSave }) {
       title="Save changes?"
       footer={(
         <>
-          <Button variant="outline" size="md" onClick={onCancel}>Keep editing</Button>
-          <Button size="md" onClick={onSave} className={breaking.length ? 'bg-destructive text-white hover:bg-destructive/90' : undefined}>{breaking.length ? 'Save anyway' : 'Save'}</Button>
+          <Button variant="outline" size="xl" onClick={onCancel}>Keep editing</Button>
+          <Button size="xl" onClick={onSave} className={breaking.length ? 'bg-destructive text-white hover:bg-destructive/90' : undefined}>{breaking.length ? 'Save anyway' : 'Save'}</Button>
         </>
       )}
     >

@@ -98,16 +98,15 @@ export default function PackageEditor({ id, s, onClose }) {
           <Section title="Delete">
             <Button
               variant="outline"
-              size="sm"
+              size="md"
               className="self-start text-destructive max-sm:h-10 max-sm:w-full"
               onClick={() => {
                 if (!window.confirm(`Delete “${live.name}”? Clients can no longer order it.`)) return
                 onClose()
                 s.deletePackage(id)
                 notify(`${live.name} deleted`)
-              }}
-            >
-              <Trash size={14} /> Delete package
+              }} icon={Trash}>
+              Delete package
             </Button>
           </Section>
         )}
@@ -201,8 +200,8 @@ function EditContents({ pkg, s }) {
           )
         })}
       </ul>
-      <Button variant="outline" size="sm" className="self-start max-sm:h-10 max-sm:w-full" disabled={pkg.slots.length >= LIMITS.slots} onClick={() => s.addSlot(pkg.id)}>
-        <Plus size={14} /> Add a product
+      <Button variant="outline" size="md" className="self-start max-sm:h-10 max-sm:w-full" disabled={pkg.slots.length >= LIMITS.slots} onClick={() => s.addSlot(pkg.id)} icon={Plus}>
+        Add a product
       </Button>
     </Section>
   )

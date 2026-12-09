@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowUpRight, InstagramLogo } from '@phosphor-icons/react'
+import { ArrowUpRight, InstagramLogo, ArrowRight } from '@phosphor-icons/react'
 import { Button, Reveal } from '../../components/ui'
 import { usePortfolio } from '../data/config'
 
@@ -14,10 +14,10 @@ export default function Contact({ workHref = '#work' }) {
             <p className="text-12-sb uppercase text-type-3">Contact</p>
             <h2 className="mt-4 text-36-sb text-type-0 md:text-60-sb">{contactHeading}</h2>
             <div className="mt-8 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-              <Button as="a" href={`mailto:${profile.email}`} size="lg" arrow className="w-full sm:w-auto">
+              <Button as="a" href={`mailto:${profile.email}`} size="2xl" icon={ArrowRight} iconPosition="right" interaction="slide" className="w-full sm:w-auto">
                 {profile.email}
               </Button>
-              <Button as={workHref.startsWith('#') ? 'a' : Link} href={workHref} to={workHref} size="lg" variant="outline" className="w-full sm:w-auto">
+              <Button as={workHref.startsWith('#') ? 'a' : Link} href={workHref} to={workHref} size="2xl" variant="outline" className="w-full sm:w-auto">
                 Browse galleries
               </Button>
             </div>

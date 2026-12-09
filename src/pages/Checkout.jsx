@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Check } from '@phosphor-icons/react'
+import { Check, ArrowRight } from '@phosphor-icons/react'
 import { useStore, SHIPPING } from '../state/store'
 import CheckoutShell from '../components/CheckoutShell'
 import { Button, Field } from '../components/ui'
@@ -126,7 +126,7 @@ export default function Checkout() {
         </Section>
         </>}
 
-        <Button type="submit" size="lg" className="h-14 w-full" arrow>
+        <Button type="submit" size="2xl" className="h-14 w-full" icon={ArrowRight} iconPosition="right" interaction="slide">
           Continue to payment
         </Button>
       </form>

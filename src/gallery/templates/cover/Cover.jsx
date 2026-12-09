@@ -1,11 +1,11 @@
 import { Fragment, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useTransform } from 'framer-motion'
-import { Handbag, PencilSimple } from '@phosphor-icons/react'
+import { Handbag, PencilSimple, ArrowRight } from '@phosphor-icons/react'
 import { Button } from '../../../components/ui'
 import PhotographerLink from '../../../components/PhotographerLink'
 import { cn } from '../../../lib/utils'
-import { WIDTH, isComposed } from './config'
+import { CTA_BUTTON_SIZE, WIDTH, isComposed } from './config'
 import Composed, { fluid } from './Composed'
 
 const ease = [0.22, 1, 0.36, 1]
@@ -203,7 +203,7 @@ export default function Cover({ gallery, photo, slots = [photo], config, inset =
                   className={cn('mt-8 gap-3 @max-xl:w-full', L.ctaLayout === 'stack' ? 'inline-grid @max-xl:grid' : cn('flex flex-wrap', JUSTIFY[L.align]))}
                 >
                   {show.primaryCta && C.primaryCta && (
-                    <Button variant="light" size={L.ctaSize} onClick={onEnter} className="@max-xl:flex-1">
+                    <Button variant="light" size={CTA_BUTTON_SIZE[L.ctaSize] ?? 'xl'} onClick={onEnter} className="@max-xl:flex-1">
                       {C.primaryCta}
                     </Button>
                   )}
@@ -211,9 +211,9 @@ export default function Cover({ gallery, photo, slots = [photo], config, inset =
                     <Button
                       as={Link}
                       to="/store"
-                      size={L.ctaSize}
+                      size={CTA_BUTTON_SIZE[L.ctaSize] ?? 'xl'}
                       className="border border-white/30 bg-transparent text-white shadow-none hover:bg-white/10 @max-xl:flex-1"
-                      arrow
+                      icon={ArrowRight} iconPosition="right" interaction="slide"
                     >
                       {C.secondaryCta}
                     </Button>

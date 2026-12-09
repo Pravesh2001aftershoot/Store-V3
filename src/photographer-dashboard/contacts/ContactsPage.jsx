@@ -51,8 +51,8 @@ export default function ContactsPage() {
     notify(`${c.name} removed`)
   }
 
-  const newContact = <Button size={phone ? 'lg' : 'md'} onClick={() => setForm('new')}><Plus size={phone ? 18 : 16} /> New contact</Button>
-  const importBtn = <Button variant="secondary" size={phone ? 'lg' : 'md'} onClick={() => setImporting({ file: null })}><UploadSimple size={phone ? 18 : 16} /> Import contacts</Button>
+  const newContact = <Button size={phone ? '2xl' : 'xl'} onClick={() => setForm('new')} icon={Plus}>New contact</Button>
+  const importBtn = <Button variant="secondary" size={phone ? '2xl' : 'xl'} onClick={() => setImporting({ file: null })} icon={UploadSimple}>Import contacts</Button>
 
   return (
     <div className="mx-auto flex min-h-[calc(100svh-56px)] max-w-[1400px] flex-col px-4 pb-6 pt-6 sm:min-h-svh sm:pb-24 md:px-8 md:pt-10">
@@ -92,7 +92,7 @@ export default function ContactsPage() {
               <Empty
                 icon={AddressBook}
                 title={q ? `No contacts match “${q}”` : `No ${TYPES.find((t) => t.id === filter)?.plural.toLowerCase()} yet`}
-                action={<Button variant="outline" size="sm" onClick={() => { setQ(''); setFilter('all') }}>Show all contacts</Button>}
+                action={<Button variant="outline" size="md" onClick={() => { setQ(''); setFilter('all') }}>Show all contacts</Button>}
               >
                 {q ? 'Search looks at the name, email and company.' : 'Add one, or set the contact type in your import file.'}
               </Empty>
@@ -275,8 +275,8 @@ function ContactForm({ open, onOpenChange, contact, galleryTitle }) {
         title="Add to a gallery"
         footer={(
           <>
-            <Button variant="outline" size="md" onClick={() => close(false)}>Skip</Button>
-            <Button size="md" disabled={!picked.length} onClick={attach}>
+            <Button variant="outline" size="xl" onClick={() => close(false)}>Skip</Button>
+            <Button size="xl" disabled={!picked.length} onClick={attach}>
               {picked.length > 1 ? `Add to ${plural(picked.length, 'gallery', 'galleries')}` : 'Add to gallery'}
             </Button>
           </>
@@ -297,8 +297,8 @@ function ContactForm({ open, onOpenChange, contact, galleryTitle }) {
       title={contact ? 'Edit contact' : 'Add contact'}
       footer={(
         <>
-          <Button variant="outline" size="md" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button size="md" onClick={submit}>{contact ? 'Save' : 'Add contact'}</Button>
+          <Button variant="outline" size="xl" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button size="xl" onClick={submit}>{contact ? 'Save' : 'Add contact'}</Button>
         </>
       )}
     >
@@ -352,8 +352,8 @@ function LinkModal({ open, contact: current, onOpenChange }) {
       title={`Add ${contact.name} to a gallery`}
       footer={(
         <>
-          <Button variant="outline" size="md" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button size="md" disabled={same} onClick={save}>Save</Button>
+          <Button variant="outline" size="xl" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button size="xl" disabled={same} onClick={save}>Save</Button>
         </>
       )}
     >
@@ -439,8 +439,8 @@ function UploadZone({ onFile, big, className }) {
       <p className={cn('mt-5 text-type-0', big ? 'text-20-m' : 'text-16-m')}>{over ? 'Drop to upload' : 'Drag your CSV here to upload'}</p>
       <p className="mt-1 max-w-[380px] text-14-r-p text-type-2">Fill in our template, save it as a CSV, then upload it here.</p>
       <div className="mt-6 flex items-center gap-2 max-sm:w-full max-sm:flex-col-reverse max-sm:[&>*]:h-12 max-sm:[&>*]:w-full">
-        <Button variant="outline" size="md" onClick={downloadTemplate}><DownloadSimple size={16} /> Download template</Button>
-        <Button size="md" onClick={() => input.current?.click()}><UploadSimple size={16} /> Browse files</Button>
+        <Button variant="outline" size="xl" onClick={downloadTemplate} icon={DownloadSimple}>Download template</Button>
+        <Button size="xl" onClick={() => input.current?.click()} icon={UploadSimple}>Browse files</Button>
       </div>
       <input
         ref={input}
@@ -497,8 +497,8 @@ function ImportModal({ open, file: initial, onOpenChange }) {
       title="Import contacts"
       footer={file && (
         <>
-          <Button variant="outline" size="md" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button size="md" disabled={!n} onClick={submit}>{n ? `Import ${plural(n, 'contact')}` : 'Import'}</Button>
+          <Button variant="outline" size="xl" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button size="xl" disabled={!n} onClick={submit}>{n ? `Import ${plural(n, 'contact')}` : 'Import'}</Button>
         </>
       )}
     >
@@ -533,7 +533,7 @@ function ImportModal({ open, file: initial, onOpenChange }) {
                 <span className="block truncate text-14-m text-type-0">{file.name}</span>
                 <span className="block text-12-r text-type-3">{kb(file.size)}</span>
               </span>
-              <Button variant="ghost" size="sm" onClick={reset}><ArrowsClockwise size={14} /> Change file</Button>
+              <Button variant="ghost" size="md" onClick={reset} icon={ArrowsClockwise}>Change file</Button>
             </div>
 
             {result?.error && (

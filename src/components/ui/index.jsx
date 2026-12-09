@@ -1,46 +1,11 @@
-import { forwardRef, useId, useState } from 'react'
-import { cva } from 'class-variance-authority'
+import { useId, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowRight, CaretDown, Plus, Minus } from '@phosphor-icons/react'
+import { CaretDown, Plus, Minus } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 
-const buttonVariants = cva(
-  'group relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full transition-all duration-300 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-  {
-    variants: {
-      variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-[#2c2c2c] shadow-[0_1px_2px_rgba(0,0,0,.2),inset_0_1px_0_rgba(255,255,255,.08)]',
-        outline: 'border border-input bg-surface-1 text-type-0 hover:bg-surface-2',
-        secondary: 'bg-surface-2 text-type-0 hover:bg-[#ededed]',
-        ghost: 'text-type-1 hover:bg-surface-2 hover:text-type-0',
-        light: 'bg-white text-type-0 hover:bg-white/90',
-        link: 'text-type-0 underline-offset-4 hover:underline px-0 h-auto',
-      },
-      size: {
-        sm: 'h-8 px-3.5 text-13-m',
-        md: 'h-10 px-5 text-14-m',
-        lg: 'h-12 px-6 text-16-m',
-        icon: 'h-10 w-10',
-        'icon-sm': 'h-8 w-8',
-      },
-    },
-    defaultVariants: { variant: 'default', size: 'md' },
-  }
-)
-
-export const Button = forwardRef(function Button({ className, variant, size, arrow, children, as: Comp = 'button', ...props }, ref) {
-  return (
-    <Comp ref={ref} className={cn(buttonVariants({ variant, size }), className)} {...props}>
-      {children}
-      {arrow && (
-        <span className="relative -mr-1 inline-flex h-4 w-4 overflow-hidden">
-          <ArrowRight weight="bold" className="absolute inset-0 transition-transform duration-300 group-hover:translate-x-full" />
-          <ArrowRight weight="bold" className="absolute inset-0 -translate-x-full transition-transform duration-300 group-hover:translate-x-0" />
-        </span>
-      )}
-    </Comp>
-  )
-})
+export { Button, buttonVariants, BUTTON_VARIANTS, BUTTON_SIZES, BUTTON_CORNERS, ICON_POSITIONS } from './Button'
+export { IconButton, ICON_BUTTON_VARIANTS, ICON_BUTTON_SIZES, ICON_BUTTON_CORNERS } from './IconButton'
+export { INTERACTIONS, INTERACTION_NAMES } from './interactions'
 
 export function Badge({ className, tone = 'default', children }) {
   const tones = {
@@ -227,4 +192,4 @@ export function Field({ label, error, hint, className, ...props }) {
 }
 export { Select, BottomSheet } from './Select'
 export { Menu } from './Menu'
-export { IconButton, Tab, Tabs, Chip, Tag, CountBadge, Checkbox, Radio, Spinner } from './atoms'
+export { Tab, Tabs, Chip, Tag, CountBadge, Checkbox, Radio, Spinner } from './atoms'

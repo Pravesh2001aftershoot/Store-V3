@@ -198,7 +198,7 @@ Shown only when `product.allowOrientation`. Picking an orientation also resets t
 - Size pill: bottom-right, 12px in, same pill, `11-M tabular-nums`: `{w} × {h}"`.
 - Orientation: label `13-M` 8px above (`mb-2`); track `grid-cols-2 gap-1 rounded-xl surface-2 p-1`; each option `rounded-lg py-2` (8px), `gap-2`, a 16px `Rectangle` icon (turned 90° for portrait) and the capitalised word.
 - Zoom: label `13-M` with the value `12-R tabular-nums type-2` on the right ("100%"); below, `MagnifyingGlassMinus` 18px, the `.range` slider (`flex-1`), `MagnifyingGlassPlus` 18px, `gap-3`. Icons `type-2`, `type-0` on hover. Range 1–3, step 0.01; the icon buttons step 0.1.
-- Quality notice: `rounded-xl p-3`, `gap-2.5`, `13-R`; label `13-M`, detail at 80% opacity; a ghost `sm` "Reset" button (`ArrowCounterClockwise` 14px) pulled into the corner (`-my-1 -mr-1.5`).
+- Quality notice: `rounded-xl p-3`, `gap-2.5`, `13-R`; label `13-M`, detail at 80% opacity; a ghost `md` "Reset" button (`ArrowCounterClockwise` 14px) pulled into the corner (`-my-1 -mr-1.5`).
 - Footnote: `12-R-P` (12/18, 400) `type-3`: the photographer link (`type-0` on hover) + "reviews every crop before your order goes to print."
 
 ### Added step (`AddedStep`)
@@ -206,7 +206,7 @@ Shown only when `product.allowOrientation`. Picking an orientation also resets t
 - Centred column, `pt-2` (8px), `text-center`.
 - Mockup `aspect-[5/4] rounded-xl` with the "In your cart" pill top-left (12px in): `rounded-full success-bg success`, `px-3 py-1.5` (12px / 6px), `gap-1.5`, `12-M` (12/16, 500), `shadow-sm`, filled `CheckCircle` 15px.
 - Title `16-SB` 20px below (`mt-5`). Line `13-R type-2` 2px below: "{size} · {total}". Files add a `13-R type-2` note, 8px below, max 320px wide.
-- Buttons: `mt-6` (24px), a one-column grid, `gap-2` (8px), each full width: primary `lg` Checkout (with `arrow`), outline `lg` "View cart (n)", ghost `md` (40px) "Make / Buy something else with this photo".
+- Buttons: `mt-6` (24px), a one-column grid, `gap-2` (8px), each full width: primary `2xl` Checkout (`icon={ArrowRight} iconPosition="right"`, `slide` interaction), outline `2xl` "View cart (n)", ghost `xl` (40px) "Make / Buy something else with this photo".
 - "Keep browsing the gallery": a text button 8px below, `13-R type-2`, `type-0` and underlined (4px offset) on hover. Closes the panel.
 
 ## Responsive behaviour
@@ -279,7 +279,6 @@ All eased transitions use the app curve `ease = [0.22, 1, 0.36, 1]`.
 - Hard-coded colours: Close hover `#ececec`, crop frame `bg-[#ececec]`, crop pills `bg-white/85`, low-quality notice `amber-50` / `amber-800` (not tokens).
 - The overlay fade sets no `transition`, so it uses framer's default rather than the app curve.
 - On phones the action bar button is auto width beside the price, not full width as CLAUDE.md phone rule 1 asks.
-- The action bar buttons put `ArrowRight` in `children` instead of using `Button`'s `arrow` prop, so the arrow doesn't slide on hover; Checkout in the Added step does use `arrow`.
 - Product rows and the store link have no focus-visible ring of their own. Header Back / Close (`IconButton`), category chips (`Chip size="md"`) and the quantity steppers (`IconButton` `ghost` `sm`) use the 2px `ring`.
 - `FileRow` checks `digital.owns(photo)` with no version, while `FileStep` checks the picked version (`owns(photo, size)`). A photo owned in a smaller version can read "Yours" on the row and not on Details.
 - The whole-gallery branches (`mode === 'gallery'`) are only reachable through `startProduct`; `quickBuyEligible` keeps the Whole Gallery Download out of the list and no caller starts on it today.

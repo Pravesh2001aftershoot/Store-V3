@@ -60,7 +60,7 @@ The selection tray shown while multi-selecting photos: a white card docked at th
 | Strip gap | 8px | 8px |
 | Icon buttons | 40px | 40px |
 | Phone top bar | 64px + safe area, 16px sides, `surface-0`, `border-b` | — |
-| Name field / Create set | 48px (sheet, `lg` Button full width) | 40px field, 32px `sm` Buttons |
+| Name field / Create set | 48px (sheet, `2xl` Button full width) | 40px field, 32px `md` Buttons |
 
 ## States
 

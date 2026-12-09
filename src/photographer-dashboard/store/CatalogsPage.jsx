@@ -74,7 +74,7 @@ export default function CatalogsPage() {
     <div className="mx-auto max-w-[1400px] px-4 pb-6 pt-6 sm:pb-24 md:px-8 md:pt-10">
       <PageHeader
         title="Store"
-        actions={!phone && <Button size="md" onClick={() => setForm({ from: 'all' })}><Plus size={16} /> New catalog</Button>}
+        actions={!phone && <Button size="xl" onClick={() => setForm({ from: 'all' })} icon={Plus}>New catalog</Button>}
       />
 
       <Toolbar view={view} setView={setView} filter={filter} setFilter={setFilter} q={q} setQ={setQ} count={rows.length} />
@@ -84,7 +84,7 @@ export default function CatalogsPage() {
           <Empty
             icon={narrowed ? MagnifyingGlass : Storefront}
             title={t ? `No catalogs match “${q.trim()}”` : 'No catalogs here'}
-            action={<Button variant="outline" size="sm" onClick={() => { setQ(''); setFilter('all') }}>Show all catalogs</Button>}
+            action={<Button variant="outline" size="md" onClick={() => { setQ(''); setFilter('all') }}>Show all catalogs</Button>}
           >
             {t ? 'Search looks at catalog names.' : `None of your catalogs is ${FILTERS.find((f) => f.id === filter).label.toLowerCase()}.`}
           </Empty>
@@ -107,7 +107,7 @@ export default function CatalogsPage() {
       )}
 
       <BottomCTA>
-        <Button size="lg" onClick={() => setForm({ from: 'all' })}><Plus size={18} /> New catalog</Button>
+        <Button size="2xl" onClick={() => setForm({ from: 'all' })} icon={Plus}>New catalog</Button>
       </BottomCTA>
 
       <NewCatalog open={!!form} preset={form} onOpenChange={(o) => !o && setForm(null)} />
@@ -356,8 +356,8 @@ function NewCatalog({ open, preset, onOpenChange }) {
       title={duplicate ? 'Duplicate catalog' : 'New catalog'}
       footer={
         <>
-          <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button size="sm" onClick={submit} disabled={!name.trim()}>{duplicate ? 'Duplicate' : 'Create catalog'}</Button>
+          <Button variant="ghost" size="md" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button size="md" onClick={submit} disabled={!name.trim()}>{duplicate ? 'Duplicate' : 'Create catalog'}</Button>
         </>
       }
     >
@@ -429,8 +429,8 @@ function RenameCatalog({ catalog, onClose }) {
       title="Rename catalog"
       footer={
         <>
-          <Button variant="ghost" size="sm" onClick={onClose}>Cancel</Button>
-          <Button size="sm" onClick={submit} disabled={!name.trim()}>Save</Button>
+          <Button variant="ghost" size="md" onClick={onClose}>Cancel</Button>
+          <Button size="md" onClick={submit} disabled={!name.trim()}>Save</Button>
         </>
       }
     >

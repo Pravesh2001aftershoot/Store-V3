@@ -477,8 +477,10 @@ Everything here saves straight away (no Save button) and survives a reload.
 | Country, Time zone, Language | Native select on tablet and desktop; a bottom sheet of options on phones. |
 | Turn **Auto-renew** off | Confirm: "Turn off auto-renew? Your Starter plan ends on <date> and your galleries go offline after that." OK: saved straight away, toast "Auto-renew off. Your plan ends on <date>"; the status tag reads "Ends <date>", Next charge shows "—", and the first figure reads Plan ends. Cancel: stays on. |
 | Turn **Auto-renew** on | Saved straight away; toast "Auto-renew on. Next charge <date>". |
-| Download (↓) on a transaction | Saves `<invoice>.txt` (invoice, date, item, amount, status, card); toast "Invoice <invoice> downloaded". |
-| **Show all 16** / **Show fewer** | Expands the list from 6 to every charge, or back. |
+| **Transactions** header | Collapses or expands the Transactions card (height and fade, 0.3s on the app curve); the caret turns. Starts open; not remembered. |
+| **Category** dropdown (**All categories**, **Subscription**, **Campaigns & automation**, **Gift cards**, **Cash transactions**) | Shows only that category's charges and goes back to the first 6. Native select on tablet and desktop; a bottom sheet titled "Category" on phones. A category with no charges shows "No charges in this category yet." |
+| Download (↓) on a transaction | Saves `<invoice>.txt` (invoice, date, item, category, amount, status, card); toast "Invoice <invoice> downloaded". |
+| **Show all N** / **Show fewer** | Expands the filtered list from 6 to every charge in it (N is the filtered count; 23 under All), or back. |
 | **Connect** (Stripe, PayPal, Square) | The button shows a spinner and "Connecting…" (other Connect buttons disabled) for ~0.9s, then the row shows a **Connected** tag and "<sign-in email> · since <date>"; toast "<Provider> connected". Saved straight away, no save bar. |
 | **Disconnect** | Dialog "Disconnect <Provider>?": "Clients can’t pay with <Provider> until you connect it again. Orders that are already paid aren’t affected." **Disconnect** removes it (toast "<Provider> disconnected"); Cancel, ✕ or Esc keeps it. On phones the buttons stack, Disconnect on top. |
 | Toggle **Cash collection** | Draft. On: **Instructions for clients** appears below (160 characters, counter in the hint). |

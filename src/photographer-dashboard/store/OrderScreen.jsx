@@ -37,7 +37,7 @@ export default function OrderScreen() {
   if (!order) {
     return (
       <div className="mx-auto max-w-[1400px] px-4 pt-6 md:px-8 md:pt-10">
-        <Empty icon={Receipt} title="Order not found" action={<Button variant="outline" size="sm" onClick={() => navigate('/dashboard/store/orders')}>All orders</Button>}>
+        <Empty icon={Receipt} title="Order not found" action={<Button variant="outline" size="md" onClick={() => navigate('/dashboard/store/orders')}>All orders</Button>}>
           It may have been placed in another browser.
         </Empty>
       </div>
@@ -57,8 +57,8 @@ export default function OrderScreen() {
     notify(`${orderNumber(order)} cancelled`)
   }
   const actions = pending && [
-    <Button key="c" variant="outline" size={phone ? 'lg' : 'md'} onClick={cancel}>Cancel order</Button>,
-    <Button key="a" size={phone ? 'lg' : 'md'} onClick={approve}>{cash ? 'Mark as paid' : 'Approve order'}</Button>,
+    <Button key="c" variant="outline" size={phone ? '2xl' : 'xl'} onClick={cancel}>Cancel order</Button>,
+    <Button key="a" size={phone ? '2xl' : 'xl'} onClick={approve}>{cash ? 'Mark as paid' : 'Approve order'}</Button>,
   ]
   const editLine = order.lines.find((l) => l.id === editing)
 
@@ -298,8 +298,8 @@ function DigitalDelivery({ order, onResend }) {
       title="Digital delivery"
       footer={
         <>
-          <Button variant="outline" className="w-full" disabled={!confirmed} onClick={onResend}>
-            <PaperPlaneTilt size={16} /> Resend download link
+          <Button size="xl" variant="outline" className="w-full" disabled={!confirmed} onClick={onResend} icon={PaperPlaneTilt}>
+            Resend download link
           </Button>
           {!confirmed && <p className="mt-2 text-12-r text-type-3">{order.status === 'pending' ? 'The link is sent when the order is confirmed.' : 'This order wasn’t charged, so there’s nothing to download.'}</p>}
         </>
@@ -366,7 +366,7 @@ function Tracking({ order, onAdd, onRemove }) {
       title="Tracking"
       aside={order.shipments.length ? plural(order.shipments.length, 'parcel') : null}
       footer={confirmed
-        ? <Button variant="outline" className="w-full" onClick={onAdd}><Truck size={16} /> Add tracking link</Button>
+        ? <Button size="xl" variant="outline" className="w-full" onClick={onAdd} icon={Truck}>Add tracking link</Button>
         : <p className="text-12-r text-type-3">Add tracking once the order is confirmed and shipped.</p>}
     >
       {order.shipments.length === 0 ? (
@@ -427,9 +427,9 @@ function CropDialog({ line, onClose, onSave }) {
       size="lg"
       footer={
         <>
-          <Button variant="ghost" onClick={() => setCrop(DEFAULT_CROP)} className="sm:mr-auto"><ArrowCounterClockwise size={16} /> Reset</Button>
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={() => onSave(clampLineCrop(line, crop))}>Save crop</Button>
+          <Button size="xl" variant="ghost" onClick={() => setCrop(DEFAULT_CROP)} className="sm:mr-auto" icon={ArrowCounterClockwise}>Reset</Button>
+          <Button size="xl" variant="outline" onClick={onClose}>Cancel</Button>
+          <Button size="xl" onClick={() => onSave(clampLineCrop(line, crop))}>Save crop</Button>
         </>
       }
     >
@@ -502,7 +502,7 @@ function AddTracking({ open, order, onClose, onAdd }) {
       open={open}
       onOpenChange={(o) => !o && onClose()}
       title="Add tracking link"
-      footer={<><Button variant="outline" onClick={onClose}>Cancel</Button><Button onClick={submit}>Add tracking</Button></>}
+      footer={<><Button size="xl" variant="outline" onClick={onClose}>Cancel</Button><Button size="xl" onClick={submit}>Add tracking</Button></>}
     >
       <div className="space-y-4">
         <div>

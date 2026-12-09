@@ -490,7 +490,7 @@ function PhotoSource({ media, slot, count, photos, collections, composed, onChos
             })}
           </div>
           {list.length > shown.length && (
-            <Button variant="secondary" size="sm" className="w-full" onClick={() => setLimit((l) => l + PAGE)}>
+            <Button variant="secondary" size="md" className="w-full" onClick={() => setLimit((l) => l + PAGE)}>
               Show more ({list.length - shown.length})
             </Button>
           )}
@@ -565,7 +565,7 @@ function PhotoFocus({ media, photo, onChange, onDone, next }) {
         <div className="flex items-center gap-3">
           <img src={photo.thumb ?? photo.src} alt="" draggable={false} className="h-10 w-14 shrink-0 rounded-md object-cover" />
           <p className="min-w-0 flex-1 truncate text-13-r text-type-1">{sourceOf(photo)}</p>
-          <Button variant="ghost" size="sm" className="-mr-2" onClick={onChange}>Change</Button>
+          <Button variant="ghost" size="md" className="-mr-2" onClick={onChange}>Change</Button>
         </div>
       </Section>
 
@@ -573,20 +573,20 @@ function PhotoFocus({ media, photo, onChange, onDone, next }) {
         <FocalPoint photo={photo} value={focus} onChange={(point) => media.setFocus(photo.id, point)} />
         <div className="flex items-center justify-between gap-3">
           <p className="text-12-r tabular-nums text-type-2">{focus.x}% across · {focus.y}% down</p>
-          <Button variant="ghost" size="sm" className="-mr-2" disabled={centered} onClick={() => media.setFocus(photo.id, CENTER)}>
-            <ArrowCounterClockwise size={14} /> Center
+          <Button variant="ghost" size="md" className="-mr-2" disabled={centered} onClick={() => media.setFocus(photo.id, CENTER)} icon={ArrowCounterClockwise}>
+            Center
           </Button>
         </div>
       </Section>
 
       <div className="flex gap-2 pt-1">
         {next && (
-          <Button variant="secondary" size="md" className="flex-1" onClick={next.go}>
+          <Button variant="secondary" size="xl" className="flex-1" onClick={next.go}>
             Next: {next.label} <CaretRight size={14} />
           </Button>
         )}
-        <Button variant={next ? 'ghost' : 'secondary'} size="md" className="flex-1" onClick={onDone}>
-          <Check size={15} weight="bold" /> {next ? 'Back to photos' : 'Done'}
+        <Button variant={next ? 'ghost' : 'secondary'} size="xl" className="flex-1" onClick={onDone} icon={<Check weight="bold" />}>
+          {next ? 'Back to photos' : 'Done'}
         </Button>
       </div>
     </div>

@@ -11,7 +11,7 @@ function Demo() {
   const { setDrawer } = useStore()
   return (
     <div className="min-h-screen p-6">
-      <Button onClick={() => setDrawer(true)} className="max-sm:w-full">Open cart</Button>
+      <Button size="xl" onClick={() => setDrawer(true)} className="max-sm:w-full">Open cart</Button>
       <CartDrawer />
     </div>
   )

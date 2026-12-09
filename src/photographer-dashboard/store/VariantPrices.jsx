@@ -110,7 +110,7 @@ export function VariantPrices({ product, onChange, onReset }) {
             label={`Price for every ${bySize ? current?.label : ''} combination`}
             className="w-24 sm:w-28"
           />
-          <Button variant="outline" size="sm" disabled={all == null} onClick={applyAll}>Apply</Button>
+          <Button variant="outline" size="md" disabled={all == null} onClick={applyAll}>Apply</Button>
         </div>
       )}
       <ul className="space-y-4 rounded-2xl border border-border bg-surface-0 p-4">
@@ -147,8 +147,8 @@ export function VariantPrices({ product, onChange, onReset }) {
           {total ? `${total} of ${list.length} ${others.length ? 'combinations' : 'sizes'} have their own price.` : `${list.length} ${others.length ? 'combinations' : 'sizes'}, all at their starting price.`}
         </p>
         {total > 0 && (
-          <Button variant="outline" size="sm" className="max-sm:h-10 max-sm:w-full" onClick={onReset}>
-            <ArrowCounterClockwise size={14} /> Reset prices
+          <Button variant="outline" size="md" className="max-sm:h-10 max-sm:w-full" onClick={onReset} icon={ArrowCounterClockwise}>
+            Reset prices
           </Button>
         )}
       </div>

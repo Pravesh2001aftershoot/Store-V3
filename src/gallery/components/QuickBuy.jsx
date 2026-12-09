@@ -284,19 +284,19 @@ function Flow({ photo, start, startVariant, digital, onClose }) {
           </div>
           {file ? (
             owned ? (
-              <Button size="lg" variant="outline" onClick={onClose}>Close</Button>
+              <Button size="2xl" variant="outline" onClick={onClose}>Close</Button>
             ) : inCart ? (
-              <Button size="lg" onClick={() => leave('/cart')}>View cart <ArrowRight size={16} /></Button>
+              <Button size="2xl" onClick={() => leave('/cart')} icon={ArrowRight} iconPosition="right">View cart</Button>
             ) : (
-              <Button size="lg" onClick={addToCart}>Add to cart <ArrowRight size={16} /></Button>
+              <Button size="2xl" onClick={addToCart} icon={ArrowRight} iconPosition="right">Add to cart</Button>
             )
           ) : step === QB.OPTIONS ? (
-            <Button size="lg" onClick={() => send({ type: 'next' })}>
-              Continue<span className="max-sm:hidden"> to crop</span> <ArrowRight size={16} />
+            <Button size="2xl" onClick={() => send({ type: 'next' })} icon={ArrowRight} iconPosition="right">
+              Continue<span className="max-sm:hidden"> to crop</span>
             </Button>
           ) : (
-            <Button size="lg" onClick={addToCart}>
-              Add to cart <ArrowRight size={16} />
+            <Button size="2xl" onClick={addToCart} icon={ArrowRight} iconPosition="right">
+              Add to cart
             </Button>
           )}
         </div>
@@ -580,8 +580,8 @@ function CropStep({ photo, product, variant, entry, setEntry }) {
           <p className="text-13-m">{q.label}</p>
           <p className="opacity-80">{q.tone === 'low' ? 'Zoom out or choose a smaller size for a sharper print.' : `Prints at ~${dpi} DPI at this size.`}</p>
         </div>
-        <Button variant="ghost" size="sm" className="-my-1 -mr-1.5" onClick={() => update({ crop: DEFAULT_CROP })}>
-          <ArrowCounterClockwise size={14} /> Reset
+        <Button variant="ghost" size="md" className="-my-1 -mr-1.5" onClick={() => update({ crop: DEFAULT_CROP })} icon={ArrowCounterClockwise}>
+          Reset
         </Button>
       </div>
 
@@ -613,13 +613,13 @@ function AddedStep({ product, variant, entry, qty, total, itemCount, onCheckout,
       {product.digital && <p className="mt-2 max-w-[320px] text-13-r text-type-2">Pay at checkout and it unlocks in this gallery straight away.</p>}
 
       <div className="mt-6 grid w-full gap-2">
-        <Button size="lg" onClick={onCheckout} arrow>
+        <Button size="2xl" onClick={onCheckout} icon={ArrowRight} iconPosition="right" interaction="slide">
           Checkout
         </Button>
-        <Button variant="outline" size="lg" onClick={onCart}>
+        <Button variant="outline" size="2xl" onClick={onCart}>
           View cart ({itemCount})
         </Button>
-        <Button variant="ghost" onClick={onAnother}>
+        <Button size="xl" variant="ghost" onClick={onAnother}>
           {product.digital ? 'Buy something else with this photo' : 'Make something else with this photo'}
         </Button>
       </div>

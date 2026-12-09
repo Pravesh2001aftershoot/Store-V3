@@ -37,8 +37,8 @@ export default function PublishControl({ meta }) {
   const p = usePublishing(meta)
   if (!p.everPublished) {
     return (
-      <Button size="sm" onClick={p.publish}>
-        <RocketLaunch size={14} /> Publish
+      <Button size="md" onClick={p.publish} icon={RocketLaunch}>
+        Publish
       </Button>
     )
   }

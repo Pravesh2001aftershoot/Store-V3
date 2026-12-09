@@ -218,12 +218,12 @@ function Body({ prompt, sizes, dl, photographer, termsAgreed, galleryPhotos, onB
           <GalleryOffer quote={quote} galleryCount={galleryPhotos.length} onPick={() => onBuyGallery(`file:${quote.version}`)} />
         )}
         <div className="mt-5 flex justify-end gap-2">
-          <Button variant="ghost" size="md" onClick={() => setStep('size')} className="max-sm:flex-1">Back</Button>
+          <Button variant="ghost" size="xl" onClick={() => setStep('size')} className="max-sm:flex-1">Back</Button>
           {changing || needsAgree ? (
             // Change mode, or the personal-use box still to tick: confirm the file and go back to the first step.
-            <Button size="md" onClick={() => setStep('size')} className="max-sm:flex-1">Done</Button>
+            <Button size="xl" onClick={() => setStep('size')} className="max-sm:flex-1">Done</Button>
           ) : (
-            <Button size="md" onClick={primary.run} className="max-sm:flex-1 tabular-nums">{primary.label}</Button>
+            <Button size="xl" onClick={primary.run} className="max-sm:flex-1 tabular-nums">{primary.label}</Button>
           )}
         </div>
       </Step>
@@ -324,13 +324,13 @@ function Body({ prompt, sizes, dl, photographer, termsAgreed, galleryPhotos, onB
       )}
 
       <div className="mt-5 flex justify-end gap-2">
-        <Button variant="ghost" size="md" onClick={onClose} className="max-sm:flex-1">Cancel</Button>
+        <Button variant="ghost" size="xl" onClick={onClose} className="max-sm:flex-1">Cancel</Button>
         {changing ? (
-          <Button size="md" onClick={() => onDone(size === ASK.id ? null : size, size !== ASK.id && again)} className="max-sm:flex-1">
+          <Button size="xl" onClick={() => onDone(size === ASK.id ? null : size, size !== ASK.id && again)} className="max-sm:flex-1">
             {again && size !== ASK.id ? 'Save and download' : 'Save'}
           </Button>
         ) : (
-          <Button size="md" disabled={needsAgree} onClick={primary.run} className="max-sm:flex-1 tabular-nums">{primary.label}</Button>
+          <Button size="xl" disabled={needsAgree} onClick={primary.run} className="max-sm:flex-1 tabular-nums">{primary.label}</Button>
         )}
       </div>
     </Step>

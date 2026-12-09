@@ -44,7 +44,7 @@ export default function AlbumsPage() {
     <div className="mx-auto max-w-[1400px] px-4 pb-6 pt-6 sm:pb-24 md:px-8 md:pt-10">
       <PageHeader
         title="Album designer"
-        actions={!phone && <Button size="md" onClick={() => setForm(true)}><Plus size={16} /> New album</Button>}
+        actions={!phone && <Button size="xl" onClick={() => setForm(true)} icon={Plus}>New album</Button>}
       />
 
       <div className="no-scrollbar -mx-4 mt-8 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
@@ -57,13 +57,13 @@ export default function AlbumsPage() {
 
       {albums.length === 0 ? (
         <div className="mt-6">
-          <Empty icon={BookOpen} title="No albums yet" action={<Button size="sm" onClick={() => setForm(true)}><Plus size={14} /> New album</Button>}>
+          <Empty icon={BookOpen} title="No albums yet" action={<Button size="md" onClick={() => setForm(true)} icon={Plus}>New album</Button>}>
             Pick a gallery and auto design lays out a first draft in seconds. You fine-tune it from there.
           </Empty>
         </div>
       ) : shown.length === 0 ? (
         <div className="mt-6">
-          <Empty icon={BookOpen} title={`No ${STATUS[filter].label.toLowerCase()} albums`} action={<Button variant="outline" size="sm" onClick={() => setFilter('all')}>Show all albums</Button>} />
+          <Empty icon={BookOpen} title={`No ${STATUS[filter].label.toLowerCase()} albums`} action={<Button variant="outline" size="md" onClick={() => setFilter('all')}>Show all albums</Button>} />
         </div>
       ) : (
         <ul className="mt-6 grid gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
@@ -95,7 +95,7 @@ export default function AlbumsPage() {
       )}
 
       <BottomCTA>
-        <Button size="lg" onClick={() => setForm(true)}><Plus size={18} /> New album</Button>
+        <Button size="2xl" onClick={() => setForm(true)} icon={Plus}>New album</Button>
       </BottomCTA>
 
       <AlbumForm open={form} onOpenChange={setForm} />
@@ -198,8 +198,8 @@ function FormBody({ f, set, gallery, galleries, open, onOpenChange }) {
       title="New album"
       footer={
         <>
-          <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button size="sm" onClick={submit} disabled={!valid}>{f.auto && count ? <><Sparkle size={14} /> Design album</> : 'Create album'}</Button>
+          <Button variant="ghost" size="md" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button size="md" onClick={submit} disabled={!valid} icon={f.auto && count ? Sparkle : undefined}>{f.auto && count ? 'Design album' : 'Create album'}</Button>
         </>
       }
     >

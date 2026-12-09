@@ -1,3 +1,4 @@
+import { ArrowRight } from '@phosphor-icons/react'
 import { motion } from 'framer-motion'
 import { Button, Reveal, SplitText } from '../../components/ui'
 import { usePortfolio } from '../data/config'
@@ -26,10 +27,10 @@ export default function Hero() {
             <p className="mt-6 max-w-[580px] text-16-r-p text-type-1">{profile.bio}</p>
           </Reveal>
           {intro.buttons && <Reveal delay={0.45} y={16} className="mt-8 flex flex-wrap gap-2">
-            <Button as="a" href="#work" size="lg" arrow>
+            <Button as="a" href="#work" size="2xl" icon={ArrowRight} iconPosition="right" interaction="slide">
               View work
             </Button>
-            <Button as="a" href="#contact" size="lg" variant="outline">
+            <Button as="a" href="#contact" size="2xl" variant="outline">
               Get in touch
             </Button>
           </Reveal>}

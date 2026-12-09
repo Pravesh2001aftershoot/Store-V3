@@ -28,9 +28,9 @@ function Demo({ raised = false, first = 'message' }) {
   return (
     <div className="flex min-h-screen flex-col items-center gap-3 bg-background p-6">
       <div className="flex w-full flex-wrap justify-center gap-2 max-sm:flex-col">
-        <Button variant="outline" className="max-sm:w-full" onClick={MESSAGES.message}>Show a message</Button>
-        <Button variant="outline" className="max-sm:w-full" onClick={MESSAGES.action}>Show one with an action</Button>
-        <Button variant="outline" className="max-sm:w-full" onClick={MESSAGES.several}>Show several</Button>
+        <Button size="xl" variant="outline" className="max-sm:w-full" onClick={MESSAGES.message}>Show a message</Button>
+        <Button size="xl" variant="outline" className="max-sm:w-full" onClick={MESSAGES.action}>Show one with an action</Button>
+        <Button size="xl" variant="outline" className="max-sm:w-full" onClick={MESSAGES.several}>Show several</Button>
       </div>
       {raised && (
         <div className="fixed inset-x-0 bottom-4 flex justify-center px-4">

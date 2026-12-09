@@ -20,8 +20,8 @@ export const Price = {
     return (
       <div className="flex flex-wrap items-center gap-4">
         <p className="text-30-m text-type-0"><AnimatedNumber value={n} format={money} /></p>
-        <Button size="sm" variant="outline" onClick={() => setN((v) => v + 24)}>Add a frame (+$24)</Button>
-        <Button size="sm" variant="ghost" onClick={() => setN(65)}>Reset</Button>
+        <Button size="md" variant="outline" onClick={() => setN((v) => v + 24)}>Add a frame (+$24)</Button>
+        <Button size="md" variant="ghost" onClick={() => setN(65)}>Reset</Button>
       </div>
     )
   },

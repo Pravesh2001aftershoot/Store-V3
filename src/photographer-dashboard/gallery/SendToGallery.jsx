@@ -58,8 +58,8 @@ export default function SendToGallery({ photos, galleryId, onClose, onMoved }) {
       title={`Copy or move ${plural(n, 'photo')}`}
       footer={
         <>
-          <Button variant="ghost" size="sm" onClick={onClose} disabled={busy}>Cancel</Button>
-          <Button size="sm" onClick={submit} disabled={!target || busy}>
+          <Button variant="ghost" size="md" onClick={onClose} disabled={busy}>Cancel</Button>
+          <Button size="md" onClick={submit} disabled={!target || busy}>
             {busy ? 'Working…' : `${mode === 'move' ? 'Move' : 'Copy'} ${plural(n, 'photo')}`}
           </Button>
         </>

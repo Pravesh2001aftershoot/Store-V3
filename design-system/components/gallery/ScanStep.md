@@ -35,8 +35,8 @@ The internal `state` drives the look: `starting`, `live`, `blocked`, `scanning`.
 | Variant | Circle | Guide ring | Message | Actions |
 |---|---|---|---|---|
 | `starting` | `#111`, 32px `Camera` in `white/70` | Dashed | "Starting the camera…" | Ghost "Upload a photo instead" |
-| `live` | Mirrored camera at full opacity | Dashed | "Centre your face in the circle" / "Look straight at the camera, in good light." | Primary `lg` "Take selfie", ghost "Upload a photo instead" |
-| `blocked` | `#111`, 32px `CameraSlash` in `white/70` | Dashed | "We can’t use your camera" / "Allow camera access in your browser, or upload a selfie instead." | Primary `lg` "Upload a selfie", ghost "Try the camera again" |
+| `live` | Mirrored camera at full opacity | Dashed | "Centre your face in the circle" / "Look straight at the camera, in good light." | Primary `2xl` "Take selfie", ghost "Upload a photo instead" |
+| `blocked` | `#111`, 32px `CameraSlash` in `white/70` | Dashed | "We can’t use your camera" / "Allow camera access in your browser, or upload a selfie instead." | Primary `2xl` "Upload a selfie", ghost "Try the camera again" |
 | `scanning` | The still, with the white band sweeping | One arc spinning | "Looking for you…" / "Checking N photos" | None |
 
 ## Sizes

@@ -67,7 +67,7 @@ Parts:
 |---|---|---|---|---|---|---|---|
 | XS | — | — | — | — | — | — | — |
 | S | — | 24px ("Change" link, `py-1`) | 0 left, 8px right / 4px | 6px | `text-13-r` | 14px | full |
-| M | — | 40px ("That’s not me, scan again", ghost `md`; role icon circle) | 20px x (button) | 8px | `text-14-m` | 20px | full |
+| M | — | 40px ("That’s not me, scan again", ghost `xl`; role icon circle) | 20px x (button) | 8px | `text-14-m` | 20px | full |
 | L | — | 48px (Continue, Open gallery, Yes that’s me: `Button size="lg"`; email field); 56px password field; role card about 72px (16px padding + 40px circle) | 24px x (button); 14px x (email field); 16px (card) | 14px (card) | `text-16-m` (button), `text-16-r` (field) | — | full (button); 12px (fields, card) |
 
 No size prop; the screen fills the viewport.
@@ -160,6 +160,6 @@ CLAUDE.md phone rules:
 - `tracking-wider` on the `11-SB` cover eyebrow and the password field overrides the token's letter spacing.
 - The password field has no focus ring, while the email field has a 4px `black/5` ring.
 - Role cards lose their button role (`role="listitem"` on a `<button>`).
-- "That’s not me, scan again" is a 40px ghost `md` button under a 48px `lg` primary.
+- "That’s not me, scan again" is a 40px ghost `xl` button under a 48px `lg` primary.
 - The phone layout switches at `md` (768), not at the gallery's 640 tablet tier, so 640–767 gets the stacked phone layout.
 - The expired screen has no action (no contact link).

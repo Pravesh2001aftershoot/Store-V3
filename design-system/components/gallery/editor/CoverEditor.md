@@ -149,8 +149,8 @@ Three steps, the same for every template. Each step change scrolls the pane body
 
 ### Step 3: Focal point (`PhotoFocus`)
 
-- `Section` "Selected photo" (16px top): a 56 × 40px thumbnail (`h-10 w-14 rounded-md`), the source in `13-R type-1` (truncated), and a ghost `sm` "Change" button (back to step 2).
-- `Section` "Focal point", hint "Tap or drag to the part that should stay in view when the photo is cropped.": the `FocalPoint` control, then a row with the readout `12-R type-2 tabular-nums` "{x}% across · {y}% down" and a ghost `sm` "Center" button (14px `ArrowCounterClockwise`), disabled (40%) while the point is at 50 / 50.
+- `Section` "Selected photo" (16px top): a 56 × 40px thumbnail (`h-10 w-14 rounded-md`), the source in `13-R type-1` (truncated), and a ghost `md` "Change" button (back to step 2).
+- `Section` "Focal point", hint "Tap or drag to the part that should stay in view when the photo is cropped.": the `FocalPoint` control, then a row with the readout `12-R type-2 tabular-nums` "{x}% across · {y}% down" and a ghost `md` "Center" button (14px `ArrowCounterClockwise`), disabled (40%) while the point is at 50 / 50.
 - Actions row (`flex gap-2`, 4px top): with another spot after this one, `secondary` `md` "Next: {Photo 2} ›" and `ghost` `md` "✓ Back to photos", each `flex-1`; on the last spot, one `secondary` `md` "✓ Done" (back to step 1).
 
 ## States

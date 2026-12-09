@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Handbag, PencilSimple, Copy, Trash, Package as PackageIcon, ShieldCheck, Truck, DownloadSimple } from '@phosphor-icons/react'
+import { Handbag, PencilSimple, Copy, Trash, Package as PackageIcon, ShieldCheck, Truck, DownloadSimple, ArrowRight } from '@phosphor-icons/react'
 import { useStore } from '../state/store'
 import { lineCompareAt, lineSubtotal, unitPrice, sizeOf } from '../lib/pricing'
 import { money, plural } from '../lib/utils'
@@ -82,17 +82,17 @@ function CartLine({ line }) {
 
           <div className="mt-4 flex flex-wrap gap-1">
             {lineEditable(line) && (
-              <Button variant="ghost" size="sm" onClick={() => nav(`/build/edit/${line.id}`)}>
-                <PencilSimple size={14} /> {lineEditLabel(line)}
+              <Button variant="ghost" size="md" onClick={() => nav(`/build/edit/${line.id}`)} icon={PencilSimple}>
+                {lineEditLabel(line)}
               </Button>
             )}
             {lineDuplicable(line) && (
-              <Button variant="ghost" size="sm" onClick={() => dispatch({ type: 'duplicate', id: line.id })}>
-                <Copy size={14} /> Duplicate
+              <Button variant="ghost" size="md" onClick={() => dispatch({ type: 'duplicate', id: line.id })} icon={Copy}>
+                Duplicate
               </Button>
             )}
-            <Button variant="ghost" size="sm" className="hover:text-destructive" onClick={() => dispatch({ type: 'remove', id: line.id })}>
-              <Trash size={14} /> Remove
+            <Button variant="ghost" size="md" className="hover:text-destructive" onClick={() => dispatch({ type: 'remove', id: line.id })} icon={Trash}>
+              Remove
             </Button>
           </div>
         </div>
@@ -116,10 +116,10 @@ export default function Cart() {
         <h1 className="mt-6 text-30-m">Your cart is empty</h1>
         <p className="mt-2 text-type-2">Pick a product, choose your favourite photos and we’ll take care of the rest.</p>
         <div className="mt-8 flex gap-3">
-          <Button as={Link} to="/shop" size="lg" arrow>
+          <Button as={Link} to="/shop" size="2xl" icon={ArrowRight} iconPosition="right" interaction="slide">
             Shop products
           </Button>
-          <Button as={Link} to="/packages" size="lg" variant="outline">
+          <Button as={Link} to="/packages" size="2xl" variant="outline">
             See packages
           </Button>
         </div>
@@ -148,7 +148,7 @@ export default function Cart() {
             <p className="text-16-sb">Summary</p>
             <PromoField />
             <Totals showShipping={false} />
-            <Button size="lg" className="h-13 w-full" onClick={() => nav('/checkout')} arrow>
+            <Button size="2xl" className="h-13 w-full" onClick={() => nav('/checkout')} icon={ArrowRight} iconPosition="right" interaction="slide">
               Checkout
             </Button>
             <div className="space-y-2 border-t border-border pt-4 text-12-r text-type-2">

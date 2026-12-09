@@ -67,6 +67,8 @@ export const CTA_SIZE = [
   { id: 'md', label: 'Regular' },
   { id: 'lg', label: 'Large' },
 ]
+// Saved cover settings keep `md` / `lg`; this maps them to Button sizes (40px / 48px).
+export const CTA_BUTTON_SIZE = { md: 'xl', lg: '2xl' }
 
 /** Margin presets, in px at full desktop width. Smaller screens scale these down (see Cover). */
 export const MARGIN_X = [

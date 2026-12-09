@@ -17,7 +17,7 @@ The full-screen first screen of a client gallery: a full-bleed photo with text o
 5. **Top bar**: a 3-column grid (`1fr auto 1fr`) holding the logo in its slot and the actions on the side away from the logo.
 6. **Actions**: "Edit cover" pill (only with `onEdit` and not while `editing`) and the "Print store" link (when `show.storeLink`).
 7. **Text block**: inline logo (optional), eyebrow, title (`<h1>`), subtitle, CTA row.
-8. **CTA row**: primary `Button` (`light`, calls `onEnter`) and secondary `Button` (outline on white, links to `/store`, with `arrow`).
+8. **CTA row**: primary `Button` (`light`, calls `onEnter`) and secondary `Button` (outline on white, links to `/store`, `slide` arrow). Sizes come from `layout.ctaSize` (`md` / `lg`) through `CTA_BUTTON_SIZE` (`xl` 40px / `2xl` 48px).
 
 For any `layout.composition` other than `overlay`, parts 3–8 are replaced by `<Composed>` plus the actions pinned to the top (see `Composed.md`).
 
@@ -118,11 +118,12 @@ The logo is forced white (`brightness-0 invert`). The actions take the side the 
 
 ### Buttons (`ctaSize`)
 
-| Scale | Prop value | Height | Padding x | Type token |
+The saved value stays `md` / `lg`; `CTA_BUTTON_SIZE` (`config.js`) maps it to a `Button` size.
+
+| Saved value | Button size | Height | Padding x (text only) | Type token |
 |---|---|---|---|---|
-| XS / S | — | — | — | — |
-| M | `md` "Regular" | 40px | 20px | `14-M` (14/20, 500) |
-| L | `lg` "Large" (default) | 48px | 24px | `16-M` (16/20, 500) |
+| `md` "Regular" | `xl` | 40px | 20px | `14-M` (14/20, 500) |
+| `lg` "Large" (default) | `2xl` | 48px | 24px | `16-M` (16/20, 500) |
 
 ### Margins (`marginX`, `marginY`)
 

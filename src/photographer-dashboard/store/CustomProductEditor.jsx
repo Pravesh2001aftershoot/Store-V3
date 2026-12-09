@@ -119,16 +119,15 @@ function Details({ def, live, s, edit, onClose }) {
         )}
         <Button
           variant="outline"
-          size="sm"
+          size="md"
           className="self-start text-destructive max-sm:h-10 max-sm:w-full"
           onClick={() => {
             if (!window.confirm(`Delete “${live.name}”? Clients can no longer order it${usedIn.length ? ', and it’s removed from your packages' : ''}.`)) return
             onClose()
             s.deleteProduct(def.id)
             notify(`${live.name} deleted`)
-          }}
-        >
-          <Trash size={14} /> Delete product
+          }} icon={Trash}>
+          Delete product
         </Button>
       </Section>
     </div>

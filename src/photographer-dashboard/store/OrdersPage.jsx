@@ -118,7 +118,7 @@ export default function OrdersPage() {
 
       {rows.length > SHOWN && (
         <div className="mt-4 flex justify-center">
-          <Button variant="ghost" size="sm" onClick={() => setAll((a) => !a)} className="max-sm:w-full">
+          <Button variant="ghost" size="md" onClick={() => setAll((a) => !a)} className="max-sm:w-full">
             {all ? 'Show fewer' : `Show all ${rows.length}`}
           </Button>
         </div>

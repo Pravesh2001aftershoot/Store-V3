@@ -358,8 +358,8 @@ function FileList({ files, onChange }) {
           </li>
         ))}
       </ul>
-      <Button variant="outline" size="sm" className="self-start max-sm:h-10 max-sm:w-full" disabled={files.length >= LIMITS.files} onClick={add}>
-        <Plus size={14} /> Add a file
+      <Button variant="outline" size="md" className="self-start max-sm:h-10 max-sm:w-full" disabled={files.length >= LIMITS.files} onClick={add} icon={Plus}>
+        Add a file
       </Button>
       {files.length === 1 && <p className="text-12-r text-type-3">Digital Download needs at least one file.</p>}
     </>

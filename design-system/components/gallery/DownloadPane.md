@@ -49,7 +49,7 @@ The pane has one look. Its steps are the variants.
 |---|---|---|---|---|---|
 | Pick | "Download" + subtitle | none | `surface-1` (#ffffff) | `type-0` (#181818) to `type-3` (#919191) | Footer button |
 | PIN | "Download PIN" + back arrow | 56px `surface-2` (#f6f6f6), 24px `LockSimple` in `type-0` | `surface-1` | | `lg` primary "Unlock and download" |
-| Preparing | "Download" | 56px `surface-2`, 24px `FileZip` | `surface-1` | | Ghost `md` Cancel |
+| Preparing | "Download" | 56px `surface-2`, 24px `FileZip` | `surface-1` | | Ghost `xl` Cancel |
 | Done | "Download" | 56px `success` (#15803d), white 24px bold `Check` | `surface-1` | | `lg` primary Done, ghost Download something else |
 | Added to cart | "Added to cart" | 56px `success`, white 24px `Handbag` | `surface-1` | | `lg` primary Checkout, `lg` outline View cart (n), ghost Download something else, ghost Keep browsing |
 

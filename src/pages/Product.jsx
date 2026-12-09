@@ -205,14 +205,8 @@ export function ProductView({ product, preview = false, focus }) {
 
           <div className="mt-8 space-y-3">
             <HowManyNote product={product} variant={variant} />
-            <Button size="lg" className="h-14 w-full" onClick={start} disabled={owned} arrow={!owned}>
-              {owned ? (
-                <><Check size={18} /> You own the whole gallery in this file</>
-              ) : wholeGallery ? (
-                <><Handbag size={18} /> {inCart ? 'In your cart' : 'Add to cart'}</>
-              ) : (
-                <><ImagesSquare size={18} /> Choose photos from gallery</>
-              )}
+            <Button size="2xl" className="h-14 w-full" onClick={start} disabled={owned} icon={ArrowRight} iconPosition={owned ? 'none' : 'right'} interaction="slide">
+              {owned ? <><Check /> You own the whole gallery in this file</> : wholeGallery ? <><Handbag /> {inCart ? 'In your cart' : 'Add to cart'}</> : <><ImagesSquare /> Choose photos from gallery</>}
             </Button>
             <p className="flex items-center justify-center gap-1.5 text-12-r text-type-3">
               {digital ? (

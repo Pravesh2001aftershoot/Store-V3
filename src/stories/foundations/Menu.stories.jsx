@@ -13,12 +13,12 @@ export default {
   title: 'Foundations/Menu',
   component: Menu,
   parameters: specDocs(menuSpec),
-  args: { label: 'Add to', title: 'Add to', items, side: 'bottom', align: 'start', variant: 'outline', size: 'md', disabled: false },
+  args: { label: 'Add to', title: 'Add to', items, side: 'bottom', align: 'start', variant: 'outline', size: 'xl', disabled: false },
   argTypes: {
     side: { control: 'inline-radio', options: ['bottom', 'top'] },
     align: { control: 'inline-radio', options: ['start', 'end'] },
     variant: { control: 'select', options: ['outline', 'default', 'secondary', 'ghost'] },
-    size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] },
+    size: { control: 'inline-radio', options: ['xs', 'sm', 'md', 'lg', 'xl', '2xl'] },
     items: { control: false }, onOpenChange: { control: false },
   },
   render: (args) => (

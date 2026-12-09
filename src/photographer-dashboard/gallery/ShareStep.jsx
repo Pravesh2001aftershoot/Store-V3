@@ -84,8 +84,8 @@ export default function ShareStep({ ws }) {
 function PublishFirst({ onPublish }) {
   const phone = usePhone()
   const action = (
-    <Button onClick={onPublish}>
-      <RocketLaunch size={16} /> Publish gallery
+    <Button size="xl" onClick={onPublish} icon={RocketLaunch}>
+      Publish gallery
     </Button>
   )
   return (
@@ -106,7 +106,7 @@ function DraftNote({ onPublish }) {
       <p className="min-w-0 flex-1 text-13-r-p text-type-2">
         <span className="text-13-m text-type-0">This gallery is in draft.</span> Your links, emails and QR codes stay the same, so anything you’ve already shared keeps its link.
       </p>
-      <Button size="sm" variant="outline" onClick={onPublish} className="max-sm:w-full">Publish again</Button>
+      <Button size="md" variant="outline" onClick={onPublish} className="max-sm:w-full">Publish again</Button>
     </div>
   )
 }
@@ -544,11 +544,11 @@ function EmailComposer({ ws, access, base }) {
         {/* Phones: Send is the BottomCTA instead. */}
         {phone ? (
           <BottomCTA>
-            <Button size="lg" onClick={send}><PaperPlaneTilt size={18} /> Send</Button>
+            <Button size="2xl" onClick={send} icon={PaperPlaneTilt}>Send</Button>
           </BottomCTA>
         ) : (
-          <Button size="md" onClick={send} className="self-start">
-            <PaperPlaneTilt size={16} /> Send
+          <Button size="xl" onClick={send} className="self-start" icon={PaperPlaneTilt}>
+            Send
           </Button>
         )}
         <SaveTemplate open={saving} onClose={() => setSaving(false)} onSave={saveAs} taken={[...templates.builtIn, ...templates.own].map((t) => t.name.toLowerCase())} />
@@ -585,8 +585,8 @@ function SaveTemplate({ open, onClose, onSave, taken }) {
       title="Save as template"
       footer={
         <>
-          <Button variant="ghost" size="sm" onClick={onClose}>Cancel</Button>
-          <Button size="sm" onClick={submit} disabled={!ok}>Save template</Button>
+          <Button variant="ghost" size="md" onClick={onClose}>Cancel</Button>
+          <Button size="md" onClick={submit} disabled={!ok}>Save template</Button>
         </>
       }
     >

@@ -1,7 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
-import { X, Handbag, Trash, Tag, PencilSimple } from '@phosphor-icons/react'
+import { X, Handbag, Trash, Tag, PencilSimple, ArrowRight } from '@phosphor-icons/react'
 import { useStore } from '../state/store'
 import { lineSubtotal, lineCompareAt } from '../lib/pricing'
 import { money } from '../lib/utils'
@@ -55,7 +55,7 @@ export default function CartDrawer() {
                     </div>
                     <p className="text-14-m">Your cart is empty</p>
                     <p className="text-14-r text-type-2">Turn your favourite photos into something you can hold.</p>
-                    <Button className="mt-2" onClick={() => go('/shop')} arrow>
+                    <Button size="xl" className="mt-2" onClick={() => go('/shop')} icon={ArrowRight} iconPosition="right" interaction="slide">
                       Start shopping
                     </Button>
                   </div>
@@ -125,10 +125,10 @@ export default function CartDrawer() {
                       </div>
                       <p className="text-12-r text-type-3">{shipped ? 'Shipping and taxes calculated at checkout.' : 'Taxes calculated at checkout. Downloads unlock as soon as you pay.'}</p>
                       <div className="grid gap-2 sm:grid-cols-2">
-                        <Button variant="outline" size="lg" onClick={() => go('/shop')}>
+                        <Button variant="outline" size="2xl" onClick={() => go('/shop')}>
                           Continue shopping
                         </Button>
-                        <Button size="lg" onClick={() => go('/checkout')} arrow className="max-sm:order-first">
+                        <Button size="2xl" onClick={() => go('/checkout')} icon={ArrowRight} iconPosition="right" interaction="slide" className="max-sm:order-first">
                           Checkout
                         </Button>
                       </div>

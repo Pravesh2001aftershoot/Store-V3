@@ -1,18 +1,18 @@
 import { useMemo, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { CreditCard, DownloadSimple } from '@phosphor-icons/react'
-import { Button, Field, IconButton, Tabs, Tag } from '../../components/ui'
+import { Button, CollapsibleCard, Field, IconButton, Tabs, Tag } from '../../components/ui'
 import { notify } from '../../gallery/lib/actions'
 import { cn, money } from '../../lib/utils'
 import { useDraft } from '../../lib/useDraft'
 import { usePortfolio } from '../../portfolio/data/config'
-import { Avatar, PageHeader, Stat, StickyBar } from '../components/ui'
+import { Avatar, PageHeader, Select, Stat, StickyBar } from '../components/ui'
 import { Rows, SelectField, Section, ToggleRow } from './parts'
 import StoreSettingsTab from './StoreSettingsTab'
 import SaveBar from '../components/SaveBar'
 import { usePhone } from '../lib/hooks'
 import {
-  COUNTRIES, LANGUAGES, LIMITS, PLAN, TIME_ZONES, accountEmail, cleanPhone, fmtDate, nextRenewal, transactions, useAccount, useAutoRenew,
+  CHARGE_CATEGORIES, COUNTRIES, LANGUAGES, LIMITS, PLAN, TIME_ZONES, accountEmail, cleanPhone, fmtDate, nextRenewal, transactions, useAccount, useAutoRenew,
 } from './account'
 
 const TABS = [
@@ -156,12 +156,15 @@ function BillingTab() {
   const phone = usePhone()
   const [autoRenew, setAutoRenew] = useAutoRenew()
   const [all, setAll] = useState(false)
+  const [category, setCategory] = useState('all')
   const today = useMemo(() => new Date(), [])
   const renewal = nextRenewal(today)
   const days = Math.ceil((renewal - today) / 86400000)
   const rows = useMemo(() => transactions(today), [today])
   const paidThisYear = rows.filter((r) => r.status === 'paid' && r.date.getFullYear() === today.getFullYear()).reduce((s, r) => s + r.amount, 0)
-  const shown = all ? rows : rows.slice(0, SHOWN)
+  const filtered = category === 'all' ? rows : rows.filter((r) => r.category === category)
+  const shown = all ? filtered : filtered.slice(0, SHOWN)
+  const pickCategory = (id) => { setCategory(id); setAll(false) }
   const { card } = PLAN
 
   const toggleRenew = (on) => {
@@ -206,67 +209,78 @@ function BillingTab() {
         </div>
       </div>
 
-      {/* Transactions */}
-      <div className="mt-10 flex items-baseline justify-between gap-3">
-        <h2 className="text-16-m text-type-0">Transactions</h2>
-        <span className="text-13-r text-type-3">{rows.length} charges</span>
-      </div>
+      {/* Transactions: a card that collapses from its header, with a category dropdown */}
+      <CollapsibleCard title="Transactions" aside={`${rows.length} charges`} className="mt-8">
+        <Select
+          label="Category"
+          value={category}
+          onChange={pickCategory}
+          options={[{ value: 'all', label: 'All categories' }, ...CHARGE_CATEGORIES.map((c) => ({ value: c.id, label: c.label }))]}
+          className="w-[240px] max-sm:w-full"
+        />
 
-      {phone ? (
-        <ul className="mt-3 divide-y divide-border rounded-2xl border border-border bg-surface-1">
-          {shown.map((r) => (
-            <li key={r.id} className="flex items-center gap-3 py-3 pl-4 pr-2">
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-14-m text-type-0">{r.description}</p>
-                <p className="mt-0.5 truncate text-12-r text-type-2">{fmtDate(r.date)} · {r.invoice}</p>
-              </div>
-              <div className="flex flex-col items-end gap-1">
-                <span className={cn('text-14-m tabular-nums', r.status === 'refunded' ? 'text-type-3 line-through' : 'text-type-0')}>{money(r.amount)}</span>
-                <Status status={r.status} />
-              </div>
-              <DownloadInvoice row={r} />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <div className="mt-3 overflow-hidden rounded-2xl border border-border bg-surface-1">
-          <table className="w-full text-left">
-            <thead>
-              <tr className="border-b border-border text-11-sb uppercase text-type-3">
-                <th className="h-10 pl-6 font-normal">Date</th>
-                <th className="h-10 px-4 font-normal">Description</th>
-                <th className="h-10 px-4 font-normal">Invoice</th>
-                <th className="h-10 px-4 font-normal">Status</th>
-                <th className="h-10 px-4 text-right font-normal">Amount</th>
-                <th className="h-10 w-14 pr-3"><span className="sr-only">Download</span></th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {shown.map((r) => (
-                <tr key={r.id} className="text-14-r text-type-1 transition hover:bg-surface-2/40">
-                  <td className="h-14 whitespace-nowrap pl-6 tabular-nums">{fmtDate(r.date)}</td>
-                  <td className="h-14 px-4 text-type-0">{r.description}</td>
-                  <td className="h-14 whitespace-nowrap px-4 tabular-nums text-type-2">{r.invoice}</td>
-                  <td className="h-14 px-4"><Status status={r.status} /></td>
-                  <td className={cn('h-14 whitespace-nowrap px-4 text-right tabular-nums', r.status === 'refunded' ? 'text-type-3 line-through' : 'text-type-0')}>{money(r.amount)}</td>
-                  <td className="h-14 pr-3 text-right"><DownloadInvoice row={r} /></td>
+        {filtered.length === 0 ? (
+          <p className="mt-4 rounded-xl bg-surface-2 px-4 py-6 text-center text-13-r text-type-2">No charges in this category yet.</p>
+        ) : phone ? (
+          <ul className="-mx-5 mt-4 divide-y divide-border border-y border-border">
+            {shown.map((r) => (
+              <li key={r.id} className="flex items-center gap-3 py-3 pl-5 pr-3">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-14-m text-type-0">{r.description}</p>
+                  <p className="mt-0.5 truncate text-12-r text-type-2">{fmtDate(r.date)} · {categoryLabel(r.category)}</p>
+                </div>
+                <div className="flex flex-col items-end gap-1">
+                  <span className={cn('text-14-m tabular-nums', r.status === 'refunded' ? 'text-type-3 line-through' : 'text-type-0')}>{money(r.amount)}</span>
+                  <Status status={r.status} />
+                </div>
+                <DownloadInvoice row={r} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="-mx-5 mt-4 overflow-x-auto border-y border-border">
+            <table className="w-full text-left">
+              <thead>
+                <tr className="border-b border-border text-11-sb uppercase text-type-3">
+                  <th className="h-10 pl-5 font-normal">Date</th>
+                  <th className="h-10 px-4 font-normal">Description</th>
+                  <th className="h-10 px-4 font-normal">Category</th>
+                  <th className="h-10 px-4 font-normal">Invoice</th>
+                  <th className="h-10 px-4 font-normal">Status</th>
+                  <th className="h-10 px-4 text-right font-normal">Amount</th>
+                  <th className="h-10 w-14 pr-3"><span className="sr-only">Download</span></th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+              </thead>
+              <tbody className="divide-y divide-border">
+                {shown.map((r) => (
+                  <tr key={r.id} className="text-14-r text-type-1 transition hover:bg-surface-2/40">
+                    <td className="h-14 whitespace-nowrap pl-5 tabular-nums">{fmtDate(r.date)}</td>
+                    <td className="h-14 px-4 text-type-0">{r.description}</td>
+                    <td className="h-14 whitespace-nowrap px-4 text-type-2">{categoryLabel(r.category)}</td>
+                    <td className="h-14 whitespace-nowrap px-4 tabular-nums text-type-2">{r.invoice}</td>
+                    <td className="h-14 px-4"><Status status={r.status} /></td>
+                    <td className={cn('h-14 whitespace-nowrap px-4 text-right tabular-nums', r.status === 'refunded' ? 'text-type-3 line-through' : 'text-type-0')}>{money(r.amount)}</td>
+                    <td className="h-14 pr-3 text-right"><DownloadInvoice row={r} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
 
-      {rows.length > SHOWN && (
-        <div className="mt-4 flex justify-center">
-          <Button variant="ghost" size="sm" onClick={() => setAll((a) => !a)} className="max-sm:w-full">
-            {all ? 'Show fewer' : `Show all ${rows.length}`}
-          </Button>
-        </div>
-      )}
+        {filtered.length > SHOWN && (
+          <div className="mt-4 flex justify-center">
+            <Button variant="ghost" size="md" onClick={() => setAll((a) => !a)} className="max-sm:w-full">
+              {all ? 'Show fewer' : `Show all ${filtered.length}`}
+            </Button>
+          </div>
+        )}
+      </CollapsibleCard>
     </>
   )
 }
+
+const categoryLabel = (id) => CHARGE_CATEGORIES.find((c) => c.id === id)?.label ?? ''
 
 function Status({ status }) {
   return status === 'refunded' ? <Tag>Refunded</Tag> : <Tag tone="success">Paid</Tag>
@@ -279,6 +293,7 @@ function DownloadInvoice({ row }) {
       `Aftershoot · Invoice ${row.invoice}`,
       `Date: ${fmtDate(row.date)}`,
       `Item: ${row.description}`,
+      `Category: ${categoryLabel(row.category)}`,
       `Amount: ${money(row.amount)}`,
       `Status: ${row.status === 'paid' ? 'Paid' : 'Refunded'}`,
       `Card: ${PLAN.card.brand} ending in ${PLAN.card.last4}`,

@@ -209,7 +209,7 @@ function EmailStep({ gallery, aud, d, approved, initial, onPass }) {
         />
       </label>
       <p className="mt-1.5 min-h-[18px] text-12-r text-destructive" aria-live="polite">{error}</p>
-      <Button type="submit" size="lg" className="mt-3 w-full" disabled={!email.trim()}>
+      <Button type="submit" size="2xl" className="mt-3 w-full" disabled={!email.trim()}>
         Continue
       </Button>
       {!approved && <p className="mt-4 text-12-r-p text-type-3">{gallery.photographer} will see that you visited. Your email isn’t shared with anyone else.</p>}
@@ -254,7 +254,7 @@ function PasswordStep({ gallery, code: expected, onPass }) {
       <p className="mt-2 min-h-[18px] text-12-r text-destructive" aria-live="polite">
         {wrong > 0 && !code ? `That password isn’t right. Check the message from ${gallery.photographer}.` : ''}
       </p>
-      <Button type="submit" size="lg" className="mt-3 w-full" disabled={code.length < 4}>
+      <Button type="submit" size="2xl" className="mt-3 w-full" disabled={code.length < 4}>
         Open gallery
       </Button>
     </form>
@@ -285,8 +285,8 @@ function FaceStep({ photos, scope, onPass }) {
             : `We found you in ${count} photo${count === 1 ? '' : 's'}. You can show just those from People.`}
         </p>
         <div className="mt-6 grid w-full gap-2">
-          <Button size="lg" onClick={() => onPass(SCAN_MATCH)}>Yes, that’s me</Button>
-          <Button variant="ghost" onClick={() => { setFound(null); setAttempt((a) => a + 1) }}>That’s not me, scan again</Button>
+          <Button size="2xl" onClick={() => onPass(SCAN_MATCH)}>Yes, that’s me</Button>
+          <Button size="xl" variant="ghost" onClick={() => { setFound(null); setAttempt((a) => a + 1) }}>That’s not me, scan again</Button>
         </div>
       </div>
     )

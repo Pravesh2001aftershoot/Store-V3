@@ -59,7 +59,7 @@ export const Elevation = {
         </div>
         <div>
           <div className="grid h-28 place-items-center rounded-xl bg-surface-2">
-            <Button>Primary</Button>
+            <Button size="xl">Primary</Button>
           </div>
           <Caption name="Primary button" value="0 1px 2px rgba(0,0,0,.2) + inset 0 1px 0 rgba(255,255,255,.08)" />
         </div>
@@ -89,7 +89,7 @@ export const Motion = {
         title="Motion"
         note="One curve everywhere: cubic-bezier(0.22, 1, 0.36, 1). Press Play to compare the standard durations."
       >
-        <Button onClick={() => setOn((v) => !v)} size="sm">{on ? 'Reset' : 'Play'}</Button>
+        <Button onClick={() => setOn((v) => !v)} size="md">{on ? 'Reset' : 'Play'}</Button>
         <div className="mt-6 space-y-4">
           {[
             [0.3, 'Buttons and hover changes'],

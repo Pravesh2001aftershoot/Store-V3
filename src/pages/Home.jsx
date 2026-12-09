@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useTransform } from 'framer-motion'
-import { ArrowUpRight, Cursor, Crop, ImagesSquare, Sliders } from '@phosphor-icons/react'
+import { ArrowUpRight, Cursor, Crop, ImagesSquare, Sliders, ArrowRight } from '@phosphor-icons/react'
 import { categories, packages, products } from '../data/catalog'
 import { gallery, photos, getPhoto } from '../data/gallery'
 import { Accordion, Button, Eyebrow, Reveal, SplitText } from '../components/ui'
@@ -73,11 +73,11 @@ function Hero({ copy }) {
             transition={{ duration: 0.9, ease, delay: 0.62 }}
             className="mt-8 flex flex-wrap gap-3"
           >
-            <Button as={Link} to="/shop" size="lg" arrow className="w-full sm:w-auto">
+            <Button as={Link} to="/shop" size="2xl" icon={ArrowRight} iconPosition="right" interaction="slide" className="w-full sm:w-auto">
               {copy.primary}
             </Button>
             {copy.showSecondary && (
-              <Button as={Link} to="/packages" size="lg" variant="outline" className="w-full sm:w-auto">
+              <Button as={Link} to="/packages" size="2xl" variant="outline" className="w-full sm:w-auto">
                 {copy.secondary}
               </Button>
             )}
@@ -157,7 +157,7 @@ function Categories({ copy }) {
           {copy.eyebrow && <Eyebrow className="mb-4">{copy.eyebrow}</Eyebrow>}
           <SplitText as="h2" text={copy.title} className="max-w-[620px] break-words text-36-sb md:text-48-sb" />
         </div>
-        <Button as={Link} to="/shop" variant="outline" arrow className="max-sm:w-full">
+        <Button size="xl" as={Link} to="/shop" variant="outline" icon={ArrowRight} iconPosition="right" interaction="slide" className="max-sm:w-full">
           Shop all
         </Button>
       </div>
@@ -291,7 +291,7 @@ function PackagesTeaser({ copy }) {
             {copy.eyebrow && <Eyebrow className="mb-4 text-white/70">{copy.eyebrow}</Eyebrow>}
             <SplitText as="h2" text={copy.title.replaceAll('{save}', maxSave)} className="max-w-[640px] break-words text-36-sb md:text-48-sb" />
           </div>
-          <Button as={Link} to="/packages" variant="light" arrow className="max-sm:w-full">
+          <Button size="xl" as={Link} to="/packages" variant="light" icon={ArrowRight} iconPosition="right" interaction="slide" className="max-sm:w-full">
             All packages
           </Button>
         </div>

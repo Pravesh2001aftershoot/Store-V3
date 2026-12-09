@@ -71,8 +71,8 @@ export default function GalleryInfoEditor({ open, onClose, phone, peek, onPeek, 
         <Select label="Print store catalog" value={f.catalogId} onChange={(v) => set({ catalogId: v })} options={catalogs.map((c) => ({ value: c.id, label: c.name }))} className="w-full" />
       </Section>
       <Section title="Delete gallery" hint={galleries.length > 1 ? 'Removes its photos, design and client link.' : 'You need at least one gallery.'}>
-        <Button type="button" variant="outline" size="sm" className="text-destructive max-sm:h-10 max-sm:w-full" disabled={galleries.length < 2} onClick={del}>
-          <Trash size={14} /> Delete gallery
+        <Button type="button" variant="outline" size="md" className="text-destructive max-sm:h-10 max-sm:w-full" disabled={galleries.length < 2} onClick={del} icon={Trash}>
+          Delete gallery
         </Button>
       </Section>
     </EditorPane>

@@ -33,7 +33,7 @@ function Prompt({ dl, mode, size, remember, termsAgreed, onePaidFile, offer, onB
       <div className="relative h-screen w-full overflow-hidden">
         <img src={buyPhoto.src} alt="" className="absolute inset-0 h-full w-full object-cover" />
         <div className="fixed left-4 top-4">
-          <Button variant="light" onClick={() => setPrompt({ mode, photo: buyPhoto, size, remember })}>
+          <Button size="xl" variant="light" onClick={() => setPrompt({ mode, photo: buyPhoto, size, remember })}>
             {mode === 'change' ? 'Change size' : 'Download'}
           </Button>
         </div>

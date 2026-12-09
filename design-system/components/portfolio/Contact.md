@@ -16,7 +16,7 @@ The gallery footer has its own private `Contact` helper in `Footer.jsx`; it is u
 2. **CTA block** (left):
    1. **Eyebrow**: "Contact".
    2. **Heading**: `<h2>`.
-   3. **Buttons**: the email (primary, `arrow`, `mailto:`) and "Browse galleries" (`outline`).
+   3. **Buttons**: the email (primary, `slide` arrow, `mailto:`) and "Browse galleries" (`outline`).
 3. **Details** (right): up to three key–value rows over hairlines: Availability, Based in, Social (with an Instagram icon).
 4. **Bottom row**: "© 2026 {name}" and "Back to top".
 

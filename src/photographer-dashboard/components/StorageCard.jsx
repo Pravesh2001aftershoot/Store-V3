@@ -75,7 +75,7 @@ export default function StorageCard({ plan, used, total, to, compact = false, cl
           <Tag className="uppercase">{plan}</Tag>
         </div>
       </div>
-      <Button as={Link} to={to} variant="secondary" size="sm" className="mt-3 w-full">Manage storage</Button>
+      <Button as={Link} to={to} variant="secondary" size="md" className="mt-3 w-full">Manage storage</Button>
     </div>
   )
 }

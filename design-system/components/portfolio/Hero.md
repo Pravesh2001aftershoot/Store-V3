@@ -17,7 +17,7 @@ The portfolio's opening section: an oversized greeting, the photographer's disci
    1. **Greeting**: `<h1>` via `SplitText`.
    2. **Disciplines**: one line, comma-separated.
    3. **Bio**: a paragraph, max 580px.
-   4. **CTA row** (optional): "View work" (primary, `arrow`) and "Get in touch" (`outline`).
+   4. **CTA row** (optional): "View work" (primary, `icon={ArrowRight} iconPosition="right"` with the `slide` interaction) and "Get in touch" (`outline`).
 3. **Portrait**: a `<figure>` with the photographer's photo, `rounded-lg`.
 4. **Facts strip** (optional): up to four key–value pairs between two hairlines. "Availability" has a green dot.
 

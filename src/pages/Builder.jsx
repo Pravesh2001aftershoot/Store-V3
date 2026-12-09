@@ -278,8 +278,8 @@ function Lightbox({ index, setIndex, selected, onToggle }) {
                 </button>
               </div>
               <div className="flex justify-center">
-                <Button variant={selected(photo.id) ? 'light' : 'outline'} className={selected(photo.id) ? '' : 'border-white/30 bg-transparent text-white hover:bg-white/10'} onClick={() => onToggle(photo)}>
-                  {selected(photo.id) ? <><Check size={16} weight="bold" /> Selected</> : 'Select photo'}
+                <Button size="xl" variant={selected(photo.id) ? 'light' : 'outline'} className={selected(photo.id) ? '' : 'border-white/30 bg-transparent text-white hover:bg-white/10'} onClick={() => onToggle(photo)} icon={selected(photo.id) ? <Check weight="bold" /> : undefined}>
+                  {selected(photo.id) ? 'Selected' : 'Select photo'}
                 </Button>
               </div>
             </>
@@ -315,12 +315,12 @@ function PhotosStep({ slot, toggle, selectMany, clear }) {
         </div>
         <div className="flex items-center gap-1">
           {req.max > 1 && (
-            <Button variant="ghost" size="sm" onClick={() => selectMany(visible)}>
+            <Button variant="ghost" size="md" onClick={() => selectMany(visible)}>
               {req.max >= 100 ? 'Select all' : slot.product.mode === 'book' ? `Fill to ${req.min}` : 'Fill selection'}
             </Button>
           )}
           {slot.photos.length > 0 && (
-            <Button variant="ghost" size="sm" onClick={clear}>
+            <Button variant="ghost" size="md" onClick={clear}>
               Clear
             </Button>
           )}
@@ -438,8 +438,8 @@ function VariantPanel({ slot, draft, setDraft, twin, locked, onApply }) {
                   </p>
                   {canSplit && (
                     <div>
-                      <Button size="sm" className="w-full" onClick={() => onApply('photo', draft)}>
-                        <PlusCircle size={14} /> Only this photo
+                      <Button size="md" className="w-full" onClick={() => onApply('photo', draft)} icon={PlusCircle}>
+                        Only this photo
                       </Button>
                       <p className="mt-1.5 text-11-r text-type-2">
                         {twin
@@ -448,7 +448,7 @@ function VariantPanel({ slot, draft, setDraft, twin, locked, onApply }) {
                       </p>
                     </div>
                   )}
-                  <Button size="sm" variant={canSplit ? 'outline' : 'default'} className="w-full" onClick={() => onApply('all', draft)}>
+                  <Button size="md" variant={canSplit ? 'outline' : 'default'} className="w-full" onClick={() => onApply('all', draft)}>
                     {canSplit ? `Apply to all ${slot.photos.length} photos` : 'Apply'}
                   </Button>
                   {!canSplit && twin && <p className="text-11-r text-type-2">Combines with your matching {twinLabel} item.</p>}
@@ -624,12 +624,12 @@ function CropStep({ slots, items, index, setIndex, updatePhoto, removePhoto, loc
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" onClick={() => updatePhoto(cur.si, cur.pi, { crop: DEFAULT_CROP })}>
-            <ArrowCounterClockwise size={14} /> Reset
+          <Button variant="outline" size="md" onClick={() => updatePhoto(cur.si, cur.pi, { crop: DEFAULT_CROP })} icon={ArrowCounterClockwise}>
+            Reset
           </Button>
           {canRemove && (
-            <Button variant="ghost" size="sm" onClick={() => removePhoto(cur.si, cur.pi)}>
-              <Trash size={14} /> Remove photo
+            <Button variant="ghost" size="md" onClick={() => removePhoto(cur.si, cur.pi)} icon={Trash}>
+              Remove photo
             </Button>
           )}
         </div>
@@ -1000,13 +1000,12 @@ export default function Builder() {
             </p>
           </div>
           {step > STEP.PHOTOS && (
-            <Button variant="outline" size="lg" onClick={() => goTo(noCrop ? STEP.PHOTOS : step - 1)} className="max-sm:px-4">
-              <ArrowLeft size={16} /> <span className="max-sm:hidden">Back</span>
+            <Button variant="outline" size="2xl" onClick={() => goTo(noCrop ? STEP.PHOTOS : step - 1)} className="max-sm:px-4" icon={ArrowLeft}>
+              <span className="max-sm:hidden">Back</span>
             </Button>
           )}
-          <Button size="lg" onClick={next} disabled={step === STEP.PHOTOS && slots.every((s) => !s.photos.length)} className="max-sm:flex-1">
+          <Button size="2xl" onClick={next} disabled={step === STEP.PHOTOS && slots.every((s) => !s.photos.length)} className="max-sm:flex-1" icon={ArrowRight} iconPosition="right">
             {step === STEP.PHOTOS ? (noCrop ? 'Review' : 'Continue to crop') : step === STEP.CROP ? 'Review' : state.editId ? 'Update cart' : !pkg && slots.length > 1 ? `Add ${slots.length} items to cart` : 'Add to cart'}
-            <ArrowRight size={16} />
           </Button>
         </div>
       </div>

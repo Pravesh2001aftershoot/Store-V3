@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Money, PaypalLogo, SquareLogo, StripeLogo } from '@phosphor-icons/react'
-import { Button, Field, Spinner, Tag } from '../../components/ui'
+import { Button, Field, Tag } from '../../components/ui'
 import { notify } from '../../gallery/lib/actions'
 import { useDraft } from '../../lib/useDraft'
 import { usePortfolio } from '../../portfolio/data/config'
@@ -72,10 +72,10 @@ export default function StoreSettingsTab() {
             return (
               <ProviderRow key={p.id} provider={p} hint={conn ? `${conn.account} · since ${fmtDate(new Date(conn.since))}` : p.desc} connected={!!conn}>
                 {conn ? (
-                  <Button variant="outline" size="sm" className="max-sm:w-full" onClick={() => setDisconnect(p)}>Disconnect</Button>
+                  <Button variant="outline" size="md" className="max-sm:w-full" onClick={() => setDisconnect(p)}>Disconnect</Button>
                 ) : (
-                  <Button variant="default" size="sm" className="max-sm:w-full" disabled={!!connecting} onClick={() => connect(p)}>
-                    {connecting === p.id ? <><Spinner size="sm" label={`Connecting ${p.name}`} /> Connecting…</> : 'Connect'}
+                  <Button variant="default" size="md" className="max-sm:w-full" disabled={!!connecting && connecting !== p.id} status={connecting === p.id ? 'loading' : undefined} onClick={() => connect(p)}>
+                    {connecting === p.id ? 'Connecting…' : 'Connect'}
                   </Button>
                 )}
               </ProviderRow>
@@ -139,8 +139,8 @@ export default function StoreSettingsTab() {
         title={disconnect ? `Disconnect ${disconnect.name}?` : ''}
         footer={
           <>
-            <Button variant="outline" onClick={() => setDisconnect(null)}>Cancel</Button>
-            <Button onClick={confirmDisconnect}>Disconnect</Button>
+            <Button size="xl" variant="outline" onClick={() => setDisconnect(null)}>Cancel</Button>
+            <Button size="xl" onClick={confirmDisconnect}>Disconnect</Button>
           </>
         }
       >

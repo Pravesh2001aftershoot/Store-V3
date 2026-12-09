@@ -1,4 +1,4 @@
-import { CheckCircle } from '@phosphor-icons/react'
+import { CheckCircle, ArrowRight } from '@phosphor-icons/react'
 import CheckoutShell from '../../components/CheckoutShell'
 import { Button, Field } from '../../components/ui'
 import { withCart } from './CartSeed'
@@ -19,7 +19,7 @@ function Details() {
           <Field label="Last name" />
         </div>
       </div>
-      <Button size="lg" arrow className="max-sm:w-full">Continue to payment</Button>
+      <Button size="2xl" icon={ArrowRight} iconPosition="right" interaction="slide" className="max-sm:w-full">Continue to payment</Button>
     </div>
   )
 }
@@ -35,7 +35,7 @@ function Payment() {
           <Field label="CVC" placeholder="123" />
         </div>
       </div>
-      <Button size="lg" className="max-sm:w-full">Pay now</Button>
+      <Button size="2xl" className="max-sm:w-full">Pay now</Button>
     </div>
   )
 }

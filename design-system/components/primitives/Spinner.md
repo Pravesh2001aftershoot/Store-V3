@@ -16,7 +16,8 @@ A circle with a 2px border: `type-3/30` all round and `type-2` on top, rotating.
 
 | Prop | Type | Default | What it does |
 |---|---|---|---|
-| `size` | `sm` · `md` · `lg` | `md` | 16, 20 or 24px. |
+| `size` | `xs` · `sm` · `md` · `lg` | `md` | 12, 16, 20 or 24px. `xs` is for the XS Button. |
+| `tone` | `default` · `current` | `default` | `default`: `type-3/30` ring with a `type-2` arc. `current`: follows the text colour (`current/30` ring, `current` arc), used inside `Button`'s loading state. |
 | `label` | string | `'Loading'` | Accessible name. |
 | `className` | string | | Merged last. |
 

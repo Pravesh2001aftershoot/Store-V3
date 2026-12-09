@@ -18,7 +18,7 @@ function Pane({ clientKey, pick, initial, initialSize, hiddenCount, onStarted })
     <>
       <GalleryBackdrop />
       {!open && (
-        <Button onClick={() => setOpen(true)} className="fixed left-4 top-4 z-10">
+        <Button size="xl" onClick={() => setOpen(true)} className="fixed left-4 top-4 z-10">
           Download
         </Button>
       )}

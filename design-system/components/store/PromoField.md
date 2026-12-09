@@ -40,7 +40,7 @@ Fixed size. One row.
 
 | Scale | Prop value | Height | Padding (x / y) | Gap | Type token | Icon | Radius |
 |---|---|---|---|---|---|---|---|
-| M | — | Entry 40px (`h-10` input, `md` Button); applied 32px (16px line + `py-2`) | Input 12px (`px-3`); Apply 20px (`px-5`); applied 12 / 8px (`px-3 py-2`) | 8px (`gap-2`) between input and Apply; 6px (`gap-1.5`) icon to label | Input `14-R` (14/20, 400); Apply `14-M` (14/20, 500); applied `13-R` (13/16, 400); error `12-R` (12/16, 400) | 14px | Input and Apply `rounded-lg` (12px); applied `rounded-lg` |
+| M | — | Entry 40px (`h-10` input, `xl` Button); applied 32px (16px line + `py-2`) | Input 12px (`px-3`); Apply 20px (`px-5`); applied 12 / 8px (`px-3 py-2`) | 8px (`gap-2`) between input and Apply; 6px (`gap-1.5`) icon to label | Input `14-R` (14/20, 400); Apply `14-M` (14/20, 500); applied `13-R` (13/16, 400); error `12-R` (12/16, 400) | 14px | Input and Apply `rounded-lg` (12px); applied `rounded-lg` |
 
 The Apply button overrides `Button`'s pill shape with `rounded-lg` so it matches the input.
 

@@ -39,8 +39,8 @@ function NameForm({ defaultName, count, onCreate, onCancel, sheet }) {
       />
       <div className={cn('flex gap-2', sheet ? 'mt-4 flex-col' : 'mt-3 justify-end')}>
         {/* The sheet closes from its X, the backdrop or a drag down, so it only needs the primary action. */}
-        {!sheet && <Button type="button" variant="ghost" size="sm" onClick={onCancel}>Cancel</Button>}
-        <Button type="submit" size={sheet ? 'lg' : 'sm'} className={sheet ? 'w-full' : undefined}>Create set</Button>
+        {!sheet && <Button type="button" variant="ghost" size="md" onClick={onCancel}>Cancel</Button>}
+        <Button type="submit" size={sheet ? '2xl' : 'md'} className={sheet ? 'w-full' : undefined}>Create set</Button>
       </div>
     </form>
   )
@@ -239,7 +239,7 @@ export default function SelectionBar({ open, photos = [], total, allFavorite, se
         >
           <div className="-ml-2 flex min-w-0 flex-1 items-center gap-1">
             {close}
-            <Button variant="outline" size="md" onClick={newSet} disabled={none} title={addTo.at(-1).title}>New set</Button>
+            <Button variant="outline" size="xl" onClick={newSet} disabled={none} title={addTo.at(-1).title}>New set</Button>
           </div>
           <div className="-mr-2 flex shrink-0 items-center">
             {onFavorite && (
@@ -278,12 +278,12 @@ export default function SelectionBar({ open, photos = [], total, allFavorite, se
                   {isPhone ? (
                     // One link on phones: Clear selection, or Select all once nothing is picked.
                     none
-                      ? <Button variant="link" size="sm" onClick={onSelectAll}>Select all {total}</Button>
-                      : <Button variant="link" size="sm" onClick={onSelectNone}>Clear selection</Button>
+                      ? <Button variant="link" size="md" onClick={onSelectAll}>Select all {total}</Button>
+                      : <Button variant="link" size="md" onClick={onSelectNone}>Clear selection</Button>
                   ) : (
                     <>
-                      {count < total && <Button variant="link" size="sm" onClick={onSelectAll}>Select all {total}</Button>}
-                      {!none && <Button variant="link" size="sm" onClick={onSelectNone}>Clear selection</Button>}
+                      {count < total && <Button variant="link" size="md" onClick={onSelectAll}>Select all {total}</Button>}
+                      {!none && <Button variant="link" size="md" onClick={onSelectNone}>Clear selection</Button>}
                     </>
                   )}
                 </div>

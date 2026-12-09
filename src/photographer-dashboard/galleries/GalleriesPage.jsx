@@ -41,7 +41,7 @@ export default function GalleriesPage() {
     <div className="mx-auto max-w-[1400px] px-4 pb-6 pt-6 sm:pb-24 md:px-8 md:pt-10">
       <PageHeader
         title="Galleries"
-        actions={!phone && <Button size="md" onClick={() => setForm('new')}><Plus size={16} /> New gallery</Button>}
+        actions={!phone && <Button size="xl" onClick={() => setForm('new')} icon={Plus}>New gallery</Button>}
       />
 
       <div className="mt-8 flex items-center gap-3">
@@ -55,7 +55,7 @@ export default function GalleriesPage() {
 
       {shown.length === 0 ? (
         <div className="mt-6">
-          <Empty icon={Images} title={`No galleries match “${q}”`} action={<Button variant="outline" size="sm" onClick={() => setQ('')}>Clear search</Button>}>
+          <Empty icon={Images} title={`No galleries match “${q}”`} action={<Button variant="outline" size="md" onClick={() => setQ('')}>Clear search</Button>}>
             Search looks at the title, client and date.
           </Empty>
         </div>
@@ -81,7 +81,7 @@ export default function GalleriesPage() {
       )}
 
       <BottomCTA>
-        <Button size="lg" onClick={() => setForm('new')}><Plus size={18} /> New gallery</Button>
+        <Button size="2xl" onClick={() => setForm('new')} icon={Plus}>New gallery</Button>
       </BottomCTA>
 
       <GalleryForm open={!!form} onOpenChange={(o) => !o && setForm(null)} gallery={form === 'new' ? null : form} />

@@ -1,0 +1,164 @@
+- generic [ref=f1e3]:
+  - complementary [ref=f1e4]:
+    - generic [ref=f1e5]:
+      - generic [ref=f1e6]:
+        - button "EG Esteban Gill" [ref=f1e8]:
+          - generic [ref=f1e9]: EG
+          - generic [ref=f1e10]: Esteban Gill
+        - button "View your portfolio" [ref=f1e13]
+      - navigation "Dashboard" [ref=f1e17]:
+        - link "Galleries 1" [ref=f1e18] [cursor=pointer]:
+          - /url: /dashboard/galleries
+          - generic [ref=f1e21]: Galleries
+          - generic [ref=f1e22]: "1"
+        - link "Portfolio" [ref=f1e23] [cursor=pointer]:
+          - /url: /dashboard/portfolio
+        - link "Website" [ref=f1e27] [cursor=pointer]:
+          - /url: /dashboard/website
+        - button "Store" [ref=f1e32]
+        - link "Album designer 1" [ref=f1e38] [cursor=pointer]:
+          - /url: /dashboard/albums
+          - generic [ref=f1e41]: Album designer
+          - generic [ref=f1e42]: "1"
+        - link "Contacts 0" [ref=f1e43] [cursor=pointer]:
+          - /url: /dashboard/contacts
+          - generic [ref=f1e46]: Contacts
+          - generic [ref=f1e47]: "0"
+      - generic [ref=f1e48]:
+        - paragraph [ref=f1e49]: Recent galleries
+        - list [ref=f1e50]:
+          - listitem [ref=f1e51]:
+            - link "Lexie & Taylor — Engagement" [ref=f1e52] [cursor=pointer]:
+              - /url: /dashboard/galleries/lexie-taylor
+      - generic [ref=f1e56]:
+        - generic [ref=f1e57]:
+          - meter "Storage used" [ref=f1e58]
+          - generic [ref=f1e65]:
+            - paragraph [ref=f1e66]: 38.4 / 100 GB used
+            - generic [ref=f1e67]: Starter
+        - link "Manage storage" [ref=f1e68] [cursor=pointer]:
+          - /url: /dashboard/account/billing
+      - button "Collapse sidebar" [expanded] [ref=f1e70]
+  - generic [ref=f1e74]:
+    - heading "Account" [level=1] [ref=f1e77]
+    - generic [ref=f1e78]:
+      - generic [ref=f1e79]: EG
+      - generic [ref=f1e80]:
+        - generic [ref=f1e81]:
+          - paragraph [ref=f1e82]: Esteban Gill
+          - generic [ref=f1e83]: Starter
+        - paragraph [ref=f1e84]: estebangill@aftershoot.com
+    - tablist "Account" [ref=f1e86]:
+      - tab "Profile" [ref=f1e87]
+      - tab "Store" [ref=f1e88]
+      - tab "Billing" [selected] [ref=f1e89]
+    - generic [ref=f1e91]:
+      - generic [ref=f1e92]:
+        - generic [ref=f1e93]:
+          - heading "Starter plan" [level=2] [ref=f1e94]
+          - generic [ref=f1e95]: Active
+        - paragraph [ref=f1e96]: $15 / month · billed monthly · member for 14 months
+      - generic [ref=f1e97]:
+        - generic [ref=f1e98]:
+          - paragraph [ref=f1e99]: Next renewal
+          - paragraph [ref=f1e100]: Dec 14, 2026
+          - paragraph [ref=f1e101]: In 5 days
+        - generic [ref=f1e102]:
+          - paragraph [ref=f1e103]: Next charge
+          - paragraph [ref=f1e104]: $15
+          - paragraph [ref=f1e105]: Visa •••• 4242
+        - generic [ref=f1e106]:
+          - paragraph [ref=f1e107]: Paid in 2026
+          - paragraph [ref=f1e108]: $208.94
+          - paragraph [ref=f1e109]: 19 payments
+        - generic [ref=f1e110]:
+          - paragraph [ref=f1e111]: Storage
+          - paragraph [ref=f1e112]: 38.4 GB
+          - paragraph [ref=f1e113]: of 100 GB
+      - generic [ref=f1e114]:
+        - generic [ref=f1e115]:
+          - generic [ref=f1e116]:
+            - paragraph [ref=f1e117]: Auto-renew
+            - paragraph [ref=f1e118]: Your plan renews on Dec 14, 2026. We’ll charge $15 to your Visa ending in 4242.
+          - switch "Auto-renew" [checked] [ref=f1e120]
+        - generic [ref=f1e126]:
+          - paragraph [ref=f1e127]: Visa ending in 4242
+          - paragraph [ref=f1e128]: Expires 08/28
+    - generic [ref=f1e129]:
+      - heading [level=2] [ref=f1e130]:
+        - button "Transactions 23 charges" [expanded] [ref=f1e131]:
+          - generic [ref=f1e132]: Transactions
+          - generic [ref=f1e133]: 23 charges
+      - generic [ref=f1e137]:
+        - combobox "Category" [ref=f1e139]:
+          - option "All categories" [selected]
+          - option "Subscription"
+          - option "Campaigns & automation"
+          - option "Gift cards"
+          - option "Cash transactions"
+        - table [ref=f1e141]:
+          - rowgroup [ref=f1e142]:
+            - row [ref=f1e143]:
+              - columnheader "Date" [ref=f1e144]
+              - columnheader "Description" [ref=f1e145]
+              - columnheader "Category" [ref=f1e146]
+              - columnheader "Invoice" [ref=f1e147]
+              - columnheader "Status" [ref=f1e148]
+              - columnheader "Amount" [ref=f1e149]
+              - columnheader "Download" [ref=f1e150]
+          - rowgroup [ref=f1e152]:
+            - row [ref=f1e153]:
+              - cell "Nov 14, 2026" [ref=f1e154]
+              - cell "Starter plan · monthly" [ref=f1e155]
+              - cell "Subscription" [ref=f1e156]
+              - cell "AS-10244" [ref=f1e157]
+              - cell "Paid" [ref=f1e158]
+              - cell "$15" [ref=f1e160]
+              - cell [ref=f1e161]:
+                - button "Download invoice AS-10244" [ref=f1e162]
+            - row [ref=f1e165]:
+              - cell "Oct 25, 2026" [ref=f1e166]
+              - 'cell "Cash order fee · Order #7F3A21C0" [ref=f1e167]'
+              - cell "Cash transactions" [ref=f1e168]
+              - cell "AS-10243-U2" [ref=f1e169]
+              - cell "Paid" [ref=f1e170]
+              - cell "$1.20" [ref=f1e172]
+              - cell [ref=f1e173]:
+                - button "Download invoice AS-10243-U2" [ref=f1e174]
+            - row [ref=f1e177]:
+              - cell "Oct 19, 2026" [ref=f1e178]
+              - cell "Email campaign · 2,400 sends" [ref=f1e179]
+              - cell "Campaigns & automation" [ref=f1e180]
+              - cell "AS-10243-U1" [ref=f1e181]
+              - cell "Paid" [ref=f1e182]
+              - cell "$12" [ref=f1e184]
+              - cell [ref=f1e185]:
+                - button "Download invoice AS-10243-U1" [ref=f1e186]
+            - row [ref=f1e189]:
+              - cell "Oct 14, 2026" [ref=f1e190]
+              - cell "Starter plan · monthly" [ref=f1e191]
+              - cell "Subscription" [ref=f1e192]
+              - cell "AS-10243" [ref=f1e193]
+              - cell "Paid" [ref=f1e194]
+              - cell "$15" [ref=f1e196]
+              - cell [ref=f1e197]:
+                - button "Download invoice AS-10243" [ref=f1e198]
+            - row [ref=f1e201]:
+              - cell "Sep 20, 2026" [ref=f1e202]
+              - cell "Extra storage · 100 GB" [ref=f1e203]
+              - cell "Subscription" [ref=f1e204]
+              - cell "AS-10242-A" [ref=f1e205]
+              - cell "Paid" [ref=f1e206]
+              - cell "$4.99" [ref=f1e208]
+              - cell [ref=f1e209]:
+                - button "Download invoice AS-10242-A" [ref=f1e210]
+            - row [ref=f1e213]:
+              - cell "Sep 16, 2026" [ref=f1e214]
+              - cell "Gift card fee · 3 cards sold" [ref=f1e215]
+              - cell "Gift cards" [ref=f1e216]
+              - cell "AS-10242-U1" [ref=f1e217]
+              - cell "Paid" [ref=f1e218]
+              - cell "$4.50" [ref=f1e220]
+              - cell [ref=f1e221]:
+                - button "Download invoice AS-10242-U1" [ref=f1e222]
+        - button "Show all 23" [ref=f1e226]

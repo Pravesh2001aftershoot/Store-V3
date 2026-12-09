@@ -1,10 +1,11 @@
+import { ArrowRight } from '@phosphor-icons/react'
 import { Fragment } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Button } from '../../../components/ui'
 import PhotographerLink from '../../../components/PhotographerLink'
 import { cn } from '../../../lib/utils'
-import { SURFACES, shapeRatio } from './config'
+import { CTA_BUTTON_SIZE, SURFACES, shapeRatio } from './config'
 import { CENTER } from './photo'
 
 const ease = [0.22, 1, 0.36, 1]
@@ -314,12 +315,12 @@ function Ctas({ show, C, L, dark, align, still, onEnter, className }) {
       className={cn('gap-3 @max-xl:w-full', L.ctaLayout === 'stack' ? 'inline-grid @max-xl:grid' : cn('flex flex-wrap', JUSTIFY[align]), className)}
     >
       {primary && (
-        <Button as={still ? 'span' : 'button'} variant={dark ? 'light' : 'default'} size={L.ctaSize} onClick={still ? undefined : onEnter} className="@max-xl:flex-1">
+        <Button as={still ? 'span' : 'button'} variant={dark ? 'light' : 'default'} size={CTA_BUTTON_SIZE[L.ctaSize] ?? 'xl'} onClick={still ? undefined : onEnter} className="@max-xl:flex-1">
           {C.primaryCta}
         </Button>
       )}
       {secondary && (
-        <Button as={still ? 'span' : Link} to={still ? undefined : '/store'} size={L.ctaSize} className={cn(outline, '@max-xl:flex-1')} arrow>
+        <Button as={still ? 'span' : Link} to={still ? undefined : '/store'} size={CTA_BUTTON_SIZE[L.ctaSize] ?? 'xl'} className={cn(outline, '@max-xl:flex-1')} icon={ArrowRight} iconPosition="right" interaction="slide">
           {C.secondaryCta}
         </Button>
       )}

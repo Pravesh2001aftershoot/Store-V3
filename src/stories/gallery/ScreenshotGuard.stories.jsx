@@ -31,7 +31,7 @@ function Demo({ on }) {
   return (
     <Backdrop>
       <div className="fixed inset-x-0 top-4 z-[100] flex justify-center px-4">
-        <Button variant="outline" className="max-sm:w-full" onClick={pressKey}>Press Print Screen (clears your clipboard)</Button>
+        <Button size="xl" variant="outline" className="max-sm:w-full" onClick={pressKey}>Press Print Screen (clears your clipboard)</Button>
       </div>
       <ScreenshotGuard />
     </Backdrop>

@@ -116,9 +116,29 @@ export function nextRenewal(today = new Date()) {
   return d > today ? d : day(today.getFullYear(), today.getMonth() + 1, PLAN.billingDay)
 }
 
+/** What Aftershoot charges the photographer for, in the order the Transactions filter lists them. */
+export const CHARGE_CATEGORIES = [
+  { id: 'subscription', label: 'Subscription' },
+  { id: 'campaigns', label: 'Campaigns & automation' },
+  { id: 'gift-cards', label: 'Gift cards' },
+  { id: 'cash', label: 'Cash transactions' },
+]
+
+/** Usage charges on top of the plan: `[months back, day offset from the billing day, category, description, amount]`. */
+const EXTRAS = [
+  [2, 5, 'campaigns', 'Email campaign · 2,400 sends', 12],
+  [2, 11, 'cash', 'Cash order fee · Order #7F3A21C0', 1.2],
+  [3, 2, 'gift-cards', 'Gift card fee · 3 cards sold', 4.5],
+  [4, 9, 'campaigns', 'SMS automation · 310 messages', 9.3],
+  [5, 3, 'cash', 'Cash order fee · Order #2B91D4E8', 0.85],
+  [6, 8, 'gift-cards', 'Gift card fee · 5 cards sold', 7.5],
+  [8, 4, 'campaigns', 'Abandoned-cart automation · 180 emails', 3.6],
+]
+
 /**
  * Charges, newest first: the monthly plan on each billing day since joining, an extra-storage add-on
- * three months ago and a refunded duplicate charge. `{ id, date, description, invoice, amount, status }`.
+ * three months ago, a refunded duplicate charge, and usage charges for campaigns and automations,
+ * gift cards and cash orders (`EXTRAS`). `{ id, date, category, description, invoice, amount, status }`.
  */
 export function transactions(today = new Date()) {
   const next = nextRenewal(today)
@@ -126,13 +146,17 @@ export function transactions(today = new Date()) {
   for (let i = 1; i <= PLAN.since; i++) {
     const date = day(next.getFullYear(), next.getMonth() - i, PLAN.billingDay)
     const n = PLAN.since - i + 1
-    rows.push({ id: `inv-${n}`, date, description: `${PLAN.name} plan · ${PLAN.cycle.toLowerCase()}`, invoice: `AS-${String(10230 + n)}`, amount: PLAN.price, status: 'paid' })
+    const base = { category: 'subscription', status: 'paid' }
+    rows.push({ ...base, id: `inv-${n}`, date, description: `${PLAN.name} plan · ${PLAN.cycle.toLowerCase()}`, invoice: `AS-${String(10230 + n)}`, amount: PLAN.price })
     if (i === 3) {
-      rows.push({ id: `add-${n}`, date: day(date.getFullYear(), date.getMonth(), PLAN.billingDay + 6), description: 'Extra storage · 100 GB', invoice: `AS-${10230 + n}-A`, amount: 4.99, status: 'paid' })
+      rows.push({ ...base, id: `add-${n}`, date: day(date.getFullYear(), date.getMonth(), PLAN.billingDay + 6), description: 'Extra storage · 100 GB', invoice: `AS-${10230 + n}-A`, amount: 4.99 })
     }
     if (i === 5) {
-      rows.push({ id: `dup-${n}`, date, description: `${PLAN.name} plan · duplicate charge`, invoice: `AS-${10230 + n}-R`, amount: PLAN.price, status: 'refunded' })
+      rows.push({ ...base, id: `dup-${n}`, date, description: `${PLAN.name} plan · duplicate charge`, invoice: `AS-${10230 + n}-R`, amount: PLAN.price, status: 'refunded' })
     }
+    EXTRAS.filter(([back]) => back === i).forEach(([, offset, category, description, amount], k) => {
+      rows.push({ id: `use-${n}-${k}`, date: day(date.getFullYear(), date.getMonth(), PLAN.billingDay + offset), category, description, invoice: `AS-${10230 + n}-U${k + 1}`, amount, status: 'paid' })
+    })
   }
   return rows.sort((a, b) => b.date - a.date)
 }

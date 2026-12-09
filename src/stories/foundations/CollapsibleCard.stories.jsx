@@ -27,7 +27,7 @@ export const WithAside = { name: 'With aside', args: { title: 'Tracking', aside:
 export const WithFooter = {
   name: 'With footer',
   render: (args) => (
-    <CollapsibleCard {...args} footer={<Button variant="outline" className="w-full"><PaperPlaneTilt size={16} /> Resend download link</Button>}>
+    <CollapsibleCard {...args} footer={<Button size="xl" variant="outline" className="w-full" icon={PaperPlaneTilt}>Resend download link</Button>}>
       <Rows />
     </CollapsibleCard>
   ),

@@ -175,12 +175,11 @@ function Screen({ catalogId }) {
               {faq.length === 0 && <p className="text-13-r text-type-2">No questions, so the FAQ section is hidden.</p>}
               <Button
                 variant="outline"
-                size="sm"
+                size="md"
                 className="self-start max-sm:h-10 max-sm:w-full"
                 disabled={faq.length >= LIMITS.faq}
-                onClick={() => setFaq([...faq, { id: `f${Date.now().toString(36)}`, q: '', a: '' }])}
-              >
-                <Plus size={14} /> Add question
+                onClick={() => setFaq([...faq, { id: `f${Date.now().toString(36)}`, q: '', a: '' }])} icon={Plus}>
+                Add question
               </Button>
             </Section>
           </div>

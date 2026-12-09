@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
-import { ArrowUp, ArrowUpRight, PencilSimple } from '@phosphor-icons/react'
-import { Button, Eyebrow } from '../../../components/ui'
+import { ArrowUp, ArrowUpRight, PencilSimple, ArrowRight } from '@phosphor-icons/react'
+import { Button, Eyebrow, IconButton } from '../../../components/ui'
 import PhotographerLink from '../../../components/PhotographerLink'
 import { cn } from '../../../lib/utils'
 import { LEGAL, SURFACES, isEmail, linkUrl, platform, socialUrl } from './config'
@@ -68,12 +68,11 @@ export default function Footer({ gallery, config, photo, onGallery, onEdit, clas
       {onEdit && (
         <Button
           variant="outline"
-          size="sm"
+          size="md"
           onClick={onEdit}
           aria-label="Edit footer"
-          className="absolute right-3 top-3 z-10 @max-md:w-8 @max-md:px-0"
-        >
-          <PencilSimple size={14} /> <span className="@max-md:hidden">Edit footer</span>
+          className="absolute right-3 top-3 z-10 @max-md:w-8 @max-md:px-0" icon={PencilSimple}>
+          <span className="@max-md:hidden">Edit footer</span>
         </Button>
       )}
       <Template d={d} gallery={gallery} onGallery={onGallery} />
@@ -126,9 +125,7 @@ function Socials({ list, style, stack, className, itemClassName = LINK }) {
     <ul className={cn('flex flex-wrap gap-2', className)}>
       {list.map((s) => (
         <li key={s.platform}>
-          <Button as="a" href={s.href} target="_blank" rel="noreferrer" variant="outline" size="icon" aria-label={s.meta.label} title={s.meta.label}>
-            <s.meta.icon size={16} />
-          </Button>
+          <IconButton as="a" href={s.href} target="_blank" rel="noreferrer" variant="outline" size="lg" icon={s.meta.icon} aria-label={s.meta.label} title={s.meta.label} />
         </li>
       ))}
     </ul>
@@ -292,7 +289,7 @@ function Talk({ d, gallery, onGallery }) {
         {(d.cta || d.email || d.location) && (
           <div className="flex flex-col items-start gap-4 @4xl:col-span-5 @4xl:items-end @4xl:text-right">
             {d.cta && (
-              <Button as={d.cta.href ? 'a' : Link} href={d.cta.href ?? undefined} to={d.cta.href ? undefined : '/portfolio'} variant="outline" arrow>
+              <Button size="xl" as={d.cta.href ? 'a' : Link} href={d.cta.href ?? undefined} to={d.cta.href ? undefined : '/portfolio'} variant="outline" icon={ArrowRight} iconPosition="right" interaction="slide">
                 {d.cta.label}
               </Button>
             )}
@@ -364,7 +361,7 @@ function Card({ d, gallery, onGallery }) {
                 href={d.cta.href ?? undefined}
                 to={d.cta.href ? undefined : '/portfolio'}
                 variant="outline"
-                size="sm"
+                size="md"
                 className="self-start @md:self-auto"
               >
                 {d.cta.label}

@@ -317,7 +317,7 @@ function Panel({ ws, onClose }) {
             <div className="flex items-center gap-2">
               <p className="min-w-0 flex-1 truncate text-14-m tabular-nums text-type-0">{selectedList.length} selected</p>
               {selectedList.length < photos.length && (
-                <Button variant="ghost" size="sm" onClick={() => setSelected(new Set(photos.map((p) => p.id)))}>
+                <Button variant="ghost" size="md" onClick={() => setSelected(new Set(photos.map((p) => p.id)))}>
                   Select all
                 </Button>
               )}
@@ -333,8 +333,8 @@ function Panel({ ws, onClose }) {
                   align="left"
                   side="top"
                   trigger={({ toggle: open }) => (
-                    <Button variant="secondary" size="md" className="w-full px-3" onClick={open}>
-                      <FolderSimple size={16} /> Move to
+                    <Button variant="secondary" size="xl" className="w-full px-3" onClick={open} icon={FolderSimple}>
+                      Move to
                     </Button>
                   )}
                   items={[
@@ -349,14 +349,14 @@ function Panel({ ws, onClose }) {
                   ]}
                 />
               </div>
-              <Button variant="secondary" size="md" className="flex-1 px-3" onClick={removeSelected}>
-                <EyeSlash size={16} /> Remove
+              <Button variant="secondary" size="xl" className="flex-1 px-3" onClick={removeSelected} icon={EyeSlash}>
+                Remove
               </Button>
             </div>
           </div>
         ) : (
-          <Button variant="secondary" size="lg" className="w-full" onClick={newSet}>
-            <Plus size={16} /> New Set
+          <Button variant="secondary" size="2xl" className="w-full" onClick={newSet} icon={Plus}>
+            New Set
           </Button>
         )}
       </div>

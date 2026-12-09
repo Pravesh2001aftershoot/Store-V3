@@ -45,7 +45,7 @@ export default function AnalyticsStep({ ws }) {
       <div className="mx-auto max-w-[1200px] px-4 pb-40 pt-6 md:px-6 md:pt-10">
         <PageHeader title="Analytics" />
         <div className="mt-8">
-          <Empty icon={ChartBar} title="No activity yet" action={<Button as={Link} to={`${ws.base}/photos`} size="sm">Add photos</Button>}>
+          <Empty icon={ChartBar} title="No activity yet" action={<Button as={Link} to={`${ws.base}/photos`} size="md">Add photos</Button>}>
             Visits, downloads and orders show here once the gallery has photos and your client opens the link.
           </Empty>
         </div>
@@ -70,7 +70,7 @@ export default function AnalyticsStep({ ws }) {
     <div className="mx-auto max-w-[1200px] px-4 pb-40 pt-6 md:px-6 md:pt-10">
       <PageHeader
         title="Analytics"
-        actions={<Button variant="outline" size="md" onClick={exportCSV}><DownloadSimple size={16} /> Export CSV</Button>}
+        actions={<Button variant="outline" size="xl" onClick={exportCSV} icon={DownloadSimple}>Export CSV</Button>}
       />
 
       {/* Headline numbers */}
@@ -100,7 +100,7 @@ export default function AnalyticsStep({ ws }) {
 
       {people.length === 0 ? (
         <div className="mt-4">
-          <Empty icon={Users} title={`No one matches “${q}”`} action={<Button variant="outline" size="sm" onClick={() => setQ('')}>Clear search</Button>}>
+          <Empty icon={Users} title={`No one matches “${q}”`} action={<Button variant="outline" size="md" onClick={() => setQ('')}>Clear search</Button>}>
             Search looks at email addresses and names.
           </Empty>
         </div>
@@ -262,8 +262,8 @@ function PersonSheet({ person, photoById, onClose }) {
       title={p?.email ?? ''}
       footer={p && (
         <>
-          <Button variant="outline" size="sm" onClick={copy}><CopySimple size={14} /> Copy email</Button>
-          <Button as="a" href={`mailto:${p.email}`} size="sm"><EnvelopeSimple size={14} /> Email</Button>
+          <Button variant="outline" size="md" onClick={copy} icon={CopySimple}>Copy email</Button>
+          <Button as="a" href={`mailto:${p.email}`} size="md" icon={EnvelopeSimple}>Email</Button>
         </>
       )}
     >

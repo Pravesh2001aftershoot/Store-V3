@@ -49,7 +49,7 @@ function Demo({ access, roleParam = null }) {
         <div className="w-full max-w-[400px]">
           <p className="text-24-m text-type-0">Signed in</p>
           <p className="mt-1.5 text-14-r-p text-type-2">The gallery opens here.</p>
-          <Button variant="outline" size="lg" className="mt-6 w-full" onClick={() => setRaw(null)}>Start again</Button>
+          <Button variant="outline" size="2xl" className="mt-6 w-full" onClick={() => setRaw(null)}>Start again</Button>
         </div>
       </div>
     )

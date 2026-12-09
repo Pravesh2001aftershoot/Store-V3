@@ -34,14 +34,26 @@ This doc lists every animated or interactive UI element, screen by screen. For e
 
 These appear on several screens. The screen sections below refer back here instead of repeating the values.
 
-### `Button`: [src/components/ui/index.jsx](src/components/ui/index.jsx)
+### `Button`: [src/components/ui/Button.jsx](src/components/ui/Button.jsx)
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
-| Button body | Hover | Background colour change | `transition-all duration-300`, Tailwind default easing | Tailwind |
-| Button body | Press | Shrinks slightly | `active:scale-[0.98]` | Tailwind |
-| Arrow (`arrow` prop) | Hover on button | The arrow slides out right while a copy slides in from the left | Arrow 1: `translateX 0 → 100%`. Arrow 2: `translateX -100% → 0`. `duration-300`. | Tailwind (`group-hover`) |
-| Disabled state | `disabled` | Faded | `opacity-40`, no pointer events | Tailwind |
+| Button body | Hover | Fill (and text) colour change per variant: primary `#181818 → #2c2c2c`, secondary `surface-2 → surface-3`, outline and ghost `→ surface-2` (ghost text `type-1 → type-0`), negative `#dc2626 → #ef4444`, light `→ white/90` | `duration-300`, `[0.22, 1, 0.36, 1]` | Tailwind |
+| Button body | Press | Shrinks slightly; no colour change | `active:scale-[0.98]` (off with reduced motion) | Tailwind |
+| Button body | Keyboard focus | 2px `ring` (#181818) outline with a 2px offset; the icon interaction plays too | `focus-visible:outline-2 outline-offset-2` | Tailwind |
+| Icon (`interaction`) | Hover or keyboard focus on the button | From the interaction library (`src/components/ui/interactions.jsx`): `slide` (the icon slides out towards its side while a copy slides in behind it), `nudge` (2px towards its side), `lift` (2px up), `pop` (115%), `rotate` (90°), `wiggle` (one 0.5s shake), `none` (off). Works on every variant, `link` included | `duration-300`, `[0.22, 1, 0.36, 1]`; none with `prefers-reduced-motion` | Tailwind (`group-hover`, `group-focus-visible`) |
+| Loading (`status="loading"`) | Set by the caller | The icon becomes a spinning ring in the text colour; clicks and Enter do nothing; colours stay | `animate-spin`, `aria-busy` | Tailwind |
+| Done (`status="done"`) | Set by the caller | The icon becomes a check | | |
+| Disabled state | `disabled` | Fades to 40% opacity, no pointer events, no icon interaction | `opacity-40` | Tailwind |
+| Long label | Narrow container | One line, cut with an ellipsis | `truncate` | CSS |
+
+### `IconButton`: [src/components/ui/IconButton.jsx](src/components/ui/IconButton.jsx)
+
+| Element | Trigger | Animation | Values | Library |
+|---|---|---|---|---|
+| Circle | Hover | Fill (and icon colour) per variant; `muted` `surface-2 → #ececec` | `duration-300`, `[0.22, 1, 0.36, 1]` | Tailwind |
+| Circle | Keyboard focus | 2px `ring` outline with a 2px offset, like `Button` | | Tailwind |
+| Icon (`interaction`) | Hover or keyboard focus | The same library as `Button` | | Tailwind |
 
 ### `Reveal`: [src/components/ui/index.jsx](src/components/ui/index.jsx)
 
@@ -171,8 +183,8 @@ The drawer opens from the header cart button on every store screen. It also open
 | Client name (H1) | Page load | Fade up | `y 24 → 0`, `1s`, `ease`, delay `0.4s` | framer-motion |
 | "Photographed by" | Page load | Fade up | `y 16 → 0`, `0.9s`, `ease`, delay `0.55s` | framer-motion |
 | CTA row | Page load | Fade up | `y 16 → 0`, `0.9s`, `ease`, delay `0.7s` | framer-motion |
-| "View gallery" button | Click | Smooth-scrolls to the grid. Also has the [Button](#button-srccomponentsuiindexjsx) press and hover effects | `scrollIntoView({ behavior: 'smooth' })` | Browser native |
-| "Shop prints" button | Hover | [Button](#button-srccomponentsuiindexjsx) arrow slide | n/a | Tailwind |
+| "View gallery" button | Click | Smooth-scrolls to the grid. Also has the [Button](#button-srccomponentsuibuttonjsx) press and hover effects | `scrollIntoView({ behavior: 'smooth' })` | Browser native |
+| "Shop prints" button | Hover | [Button](#button-srccomponentsuibuttonjsx) arrow `slide` interaction | n/a | Tailwind |
 | "Print store" link (top right) | Hover | Background `→ white/10` | Tailwind default | Tailwind |
 
 ### Cover editor: [src/gallery/templates/cover/CoverEditor.jsx](src/gallery/templates/cover/CoverEditor.jsx), [controls.jsx](src/gallery/templates/cover/controls.jsx)
@@ -204,7 +216,7 @@ Opens from "Edit footer". The editor uses the cover editor's shell ([EditorPane.
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
-| "Edit footer" button (top right of the footer) | Hover / press | Outline [Button](#button-srccomponentsuiindexjsx): `surface-1 → surface-2`. Icon only below a `28rem` footer width. Hidden while editing | Tailwind default | Tailwind |
+| "Edit footer" button (top right of the footer) | Hover / press | Outline [Button](#button-srccomponentsuibuttonjsx): `surface-1 → surface-2`. Icon only below a `28rem` footer width. Hidden while editing | Tailwind default | Tailwind |
 | Preview stage | Editor opens / closes | Fades in beside the pane (or above the phone sheet); follows the sheet as it collapses | `opacity 0 → 1`, `0.35s`, `ease`; `left` / `bottom`, `550ms`, `cubic-bezier(.22,1,.36,1)` | framer-motion + Tailwind |
 | Links and buttons in the stage | Click | Nothing: the preview is display only | n/a | n/a |
 | "Live preview" label | Stage scrolls | Stays pinned to the top-left of the stage | `sticky top-0` | CSS |
@@ -220,7 +232,7 @@ Opens from "Edit footer". The editor uses the cover editor's shell ([EditorPane.
 | Background swatches (Style) | Chosen | Same as the cover editor swatches | Tailwind default | Tailwind |
 | Card photo thumbnails (Style, Photo card only) | Hover / chosen | Same as the cover photo picker | Tailwind default | Tailwind |
 | Footer links and back to top | Hover | Text `type-1` / `type-3` → `type-0` | Tailwind default | Tailwind |
-| Social icon buttons, "Book a session" | Hover / press | Outline [Button](#button-srccomponentsuiindexjsx); the Let's talk button has the sliding arrow | Tailwind default | Tailwind |
+| Social icon buttons, "Book a session" | Hover / press | Social links: outline `lg` [IconButton](#iconbutton-srccomponentsuiiconbuttonjsx) (`as="a"`); "Book a session": outline [Button](#button-srccomponentsuibuttonjsx); the Let's talk button has the `slide` arrow | Tailwind default | Tailwind |
 | Wordmark template email | Hover | Underline `border → type-0`, arrow nudges up-right | `translate 0.5`, Tailwind default | Tailwind |
 | "Back to top" | Click | Smooth-scrolls to the top of the page | `scrollTo({ behavior: 'smooth' })` | Browser native |
 | "Terms of use" / "Privacy policy" | Hover / click | Text `type-3 → type-0` and underlined on hover; opens the photographer's page in a new tab | Tailwind default | Tailwind + browser |
@@ -483,7 +495,7 @@ Shared by both portfolio pages. It is sticky at `top-0` and does not hide on scr
 |---|---|---|---|---|
 | Back link (Gallery / Portfolio) | Hover | Background `→ surface-2`, text `type-2 → type-0` | Tailwind default | Tailwind |
 | Section links (`md` and up) | Hover | Background `→ surface-2`, text `type-1 → type-0` | Tailwind default | Tailwind |
-| "Enquire" | Hover / press | [Button](#button-srccomponentsuiindexjsx) (`sm`). Opens `mailto:` | n/a | Tailwind |
+| "Enquire" | Hover / press | [Button](#button-srccomponentsuibuttonjsx) (`sm`). Opens `mailto:` | n/a | Tailwind |
 
 ### Hero: [src/portfolio/components/Hero.jsx](src/portfolio/components/Hero.jsx)
 
@@ -492,7 +504,7 @@ Shared by both portfolio pages. It is sticky at `top-0` and does not hide on scr
 | "Hello! I'm …" | In view | [SplitText](#splittext-srccomponentsuiindexjsx), no delay | n/a | framer-motion |
 | Disciplines line | In view | [Reveal](#reveal-srccomponentsuiindexjsx) | `y 16`, delay `0.25s` | framer-motion |
 | Bio | In view | [Reveal](#reveal-srccomponentsuiindexjsx) | `y 16`, delay `0.35s` | framer-motion |
-| CTA row | In view / hover | [Reveal](#reveal-srccomponentsuiindexjsx) `y 16`, delay `0.45s`, plus [Button](#button-srccomponentsuiindexjsx) hover. "View work" has the arrow slide | n/a | framer-motion + Tailwind |
+| CTA row | In view / hover | [Reveal](#reveal-srccomponentsuiindexjsx) `y 16`, delay `0.45s`, plus [Button](#button-srccomponentsuibuttonjsx) hover. "View work" has the arrow slide | n/a | framer-motion + Tailwind |
 | Portrait | Page load | Settles in from slightly small | `scale 0.96 → 1`, `opacity 0 → 1`, `1.1s`, `ease` | framer-motion |
 | Facts strip | In view | [Reveal](#reveal-srccomponentsuiindexjsx) | `y 12`, no delay | framer-motion |
 
@@ -534,7 +546,7 @@ Shared by both portfolio pages.
 |---|---|---|---|---|
 | Heading and buttons | In view | [Reveal](#reveal-srccomponentsuiindexjsx), no delay | n/a | framer-motion |
 | Details (availability, location, social) | In view | [Reveal](#reveal-srccomponentsuiindexjsx), delay `0.1s` | n/a | framer-motion |
-| Email button | Hover / press | [Button](#button-srccomponentsuiindexjsx) with arrow. Opens `mailto:` | n/a | Tailwind |
+| Email button | Hover / press | [Button](#button-srccomponentsuibuttonjsx) with the `slide` arrow. Opens `mailto:` | n/a | Tailwind |
 | "Browse galleries" | Click | On `/portfolio`: smooth-scrolls to `#work`. On a gallery page: navigates to `/portfolio#work` and lands there instantly | n/a | Browser native / router |
 | "Back to top" | Click / hover | Smooth-scrolls to the top. Text `type-3 → type-0` on hover | `scrollTo({ top: 0, behavior: 'smooth' })` | Browser native + Tailwind |
 
@@ -646,7 +658,7 @@ The words, the hero's three images (photo or product mockup; the motion above is
 | View switcher pill | View changes | The dark pill slides | `layoutId="view-pill"`, `0.4s`, `ease`. Text colour uses the Tailwind default | framer-motion |
 | Price | Option change | [AnimatedNumber](#animatednumber-prices-srccomponentsuiindexjsx) | n/a | framer-motion |
 | Options | Hover / select | [OptionGroup](#optiongroup-swatches-sizes-cards-srccomponentsoptiongroupjsx). The mockup resizes with `layout` `0.6s` | n/a | Tailwind + framer-motion |
-| "Choose photos" CTA | Hover / press | [Button](#button-srccomponentsuiindexjsx) with arrow | n/a | Tailwind |
+| "Choose photos" CTA | Hover / press | [Button](#button-srccomponentsuibuttonjsx) with the `slide` arrow | n/a | Tailwind |
 | "Save more in a package" rows | Hover | Background `→ surface-2`. The arrow nudges right `4px` | Tailwind default | Tailwind |
 | Details / Shipping / Care | Click | [Accordion](#accordion-srccomponentsuiindexjsx). The first item is open by default. Shipping & production and Care show only when the product has that text. In the dashboard preview, the editor's Content tab opens every item | n/a | framer-motion |
 | Related products | Hover | [ProductCard](#productcard-srccomponentsproductcardjsx) | n/a | Tailwind |
@@ -669,7 +681,7 @@ The words, the hero's three images (photo or product mockup; the motion above is
 |---|---|---|---|---|
 | Product mockup tiles (left) | Page load | Staggered fade up | `opacity 0 → 1`, `y 24 → 0`, `0.8s`, `ease`, delay `i × 0.1s` | framer-motion |
 | "What's included" rows | In view | [Reveal](#reveal-srccomponentsuiindexjsx), delay `i × 0.06s` | n/a | framer-motion |
-| CTA | Hover / press | [Button](#button-srccomponentsuiindexjsx) with arrow | n/a | Tailwind |
+| CTA | Hover / press | [Button](#button-srccomponentsuibuttonjsx) with the `slide` arrow | n/a | Tailwind |
 | Other packages | Hover | [PackageCard](#packagecard-srccomponentspackagecardjsx) | n/a | Tailwind |
 
 ---
@@ -686,7 +698,7 @@ The words, the hero's three images (photo or product mockup; the motion above is
 | Step content | Step changes | Old step slides out left, new step slides in from the right | Enter `opacity 0 → 1`, `x 24 → 0`. Exit `x → -24`. `0.45s`, `ease`. `mode="wait"`. The window jumps to the top on each step change | framer-motion |
 | Flash message (top centre) | Validation or variant-switch message | Drops in, fades out after 2.2s | Enter `opacity 0 → 1`, `y -8 → 0`. Exit `opacity → 0`. framer default | framer-motion |
 | Close button | Hover | Background | Tailwind default | Tailwind |
-| Back / Continue buttons | Hover / press | [Button](#button-srccomponentsuiindexjsx) | n/a | Tailwind |
+| Back / Continue buttons | Hover / press | [Button](#button-srccomponentsuibuttonjsx) | n/a | Tailwind |
 | Add to cart | Click | Goes to the product or package page, then opens the [CartDrawer](#cartdrawer-srccomponentscartdrawerjsx) after `350ms` | `setTimeout` | n/a |
 
 ### Step 1: Photos
@@ -733,7 +745,7 @@ The words, the hero's three images (photo or product mockup; the motion above is
 | Cart line | Added (for example by Duplicate) | Fade up | `opacity 0 → 1`, `y 16 → 0`, `0.5s`, `ease`. `initial={false}` on the list | framer-motion |
 | Cart line | Removed | Slides left and fades | `opacity → 0`, `x → -40`, `0.3s` (the exit sets its own duration) | framer-motion |
 | Cart line | Neighbour added or removed | Moves to its new position | `layout` | framer-motion |
-| Edit / Duplicate / Remove | Hover | Ghost [Button](#button-srccomponentsuiindexjsx). Remove text turns red | Tailwind `duration-300` | Tailwind |
+| Edit / Duplicate / Remove | Hover | Ghost [Button](#button-srccomponentsuibuttonjsx). Remove text turns red | Tailwind `duration-300` | Tailwind |
 | Digital lines | n/a | "Edit photos" instead of Edit, no Duplicate; "Original resolution · No watermark · Instant download". With only files in the cart, shipping reads "Instant download" and the drawer note "Taxes calculated at checkout. Downloads unlock as soon as you pay." | n/a | n/a |
 | Promo code, totals, empty state | n/a | No animation | n/a | n/a |
 
@@ -748,7 +760,7 @@ The words, the hero's three images (photo or product mockup; the motion above is
 | Delivery method card | Hover / select | Border and outline | Tailwind default | Tailwind |
 | Radio dot | Select | Fills dark | `transition`, Tailwind default | Tailwind |
 | Radio check icon | Select | Pops in | `scale 0 → 1`, framer default (spring) | framer-motion |
-| "Continue to payment" | Hover / press | [Button](#button-srccomponentsuiindexjsx) with arrow | n/a | Tailwind |
+| "Continue to payment" | Hover / press | [Button](#button-srccomponentsuibuttonjsx) with the `slide` arrow | n/a | Tailwind |
 | Files-only cart | Page load | Only Email (full row) and First / Last name, with "Nothing to ship: your downloads unlock…"; no address or delivery method. Continue checks just those three | n/a | n/a |
 
 ## Payment (`/payment`): [src/pages/Payment.jsx](src/pages/Payment.jsx)
@@ -759,7 +771,7 @@ The words, the hero's three images (photo or product mockup; the motion above is
 | Payment method cards (Pay online / Pay offline) | Click | Selects the card (`role="radio"`): dark border, `surface-2` fill, icon switches to its filled weight, the `Radio` dot pops in. The main button reads **Pay online · $X** (with a lock) or **Place order · $X**, and the note below changes ("Your photographer will share how to pay…" for offline) | Radio dot `scale 0 → 1`, `0.2s`, `ease` | framer-motion |
 | "Pay online" / "Place order" | Click | Empties the cart, scrolls to the top and shows the **order confirmation** (`OrderConfirmation`, no order summary column): "Thank you for your order!", the client's details and a receipt card ("Order confirmed" online, "Order placed" offline, order number, date, items, Price summary). Online files are recorded as bought for the gallery first; offline nothing unlocks. A files-only Payment shows Contact and "Instant download in your gallery" | Page fades up (`CheckoutShell`); check circle `scale 0.4 → 1`, `opacity 0 → 1`, `0.35s`, `ease` | framer-motion |
 | "Price summary" (confirmation card) | Click | Collapses or expands the totals (subtotal, discount, shipping or delivery, tax, total, savings). Open by default | Height and opacity `0 ↔ auto`, `0.3s`, `ease`; caret turns 180°, `0.3s` | framer-motion, Tailwind |
-| "Continue to gallery" / "Download in your gallery" | Click | Goes to the gallery the client came from | Button arrow slides on hover | Tailwind |
+| "Continue to gallery" / "Download in your gallery" | Click | Goes to the gallery the client came from | Button arrow `slide` interaction on hover | Tailwind |
 | "Download photo / N photos" | Click | Shown after paying online for 1–10 photos bought one by one (not the whole gallery). Saves the files | n/a | n/a |
 
 ---

@@ -96,15 +96,15 @@ function CatalogEditor({ catalogId }) {
         actions={
           <>
             {s.edited && (
-              <Button variant="ghost" size="sm" onClick={() => window.confirm('Reset every product and package in this catalog to the original? Packages you built stay.') && (s.reset(), notify('Catalog reset'))}>
-                <ArrowCounterClockwise size={14} /> Reset
+              <Button variant="ghost" size="md" onClick={() => window.confirm('Reset every product and package in this catalog to the original? Packages you built stay.') && (s.reset(), notify('Catalog reset'))} icon={ArrowCounterClockwise}>
+                Reset
               </Button>
             )}
-            <Button as={Link} to={`/dashboard/store/${catalogId}/page`} variant="outline" size="sm">
-              <PencilSimpleLine size={14} /> Edit store page
+            <Button as={Link} to={`/dashboard/store/${catalogId}/page`} variant="outline" size="md" icon={PencilSimpleLine}>
+              Edit store page
             </Button>
-            <Button as="a" href={`/store?catalog=${catalogId}`} target="_blank" rel="noreferrer" variant="outline" size="sm">
-              Preview store <ArrowSquareOut size={14} />
+            <Button as="a" href={`/store?catalog=${catalogId}`} target="_blank" rel="noreferrer" variant="outline" size="md" icon={ArrowSquareOut} iconPosition="right">
+              Preview store
             </Button>
           </>
         }
@@ -141,12 +141,12 @@ function CatalogEditor({ catalogId }) {
         </div>
         {/* Phones: New product / New package / Add category is the BottomCTA instead. */}
         {!phone && (view === 'packages' ? (
-          <Button size="sm" className="shrink-0" onClick={newPackage}>
-            <Plus size={14} /> New package
+          <Button size="md" className="shrink-0" onClick={newPackage} icon={Plus}>
+            New package
           </Button>
         ) : canCreate && (
-          <Button size="sm" className="shrink-0" onClick={newProduct}>
-            <Plus size={14} /> New product
+          <Button size="md" className="shrink-0" onClick={newProduct} icon={Plus}>
+            New product
           </Button>
         ))}
       </div>
@@ -180,8 +180,8 @@ function CatalogEditor({ catalogId }) {
               {!s.quickBuyCustom && <span className="text-type-3"> · Default</span>}
             </p>
             {s.quickBuyCustom && (
-              <Button variant="ghost" size="sm" className="shrink-0" onClick={() => { s.setQuickBuy(null); notify('Quick buy back to the default') }}>
-                <ArrowCounterClockwise size={14} /> Use default
+              <Button variant="ghost" size="md" className="shrink-0" onClick={() => { s.setQuickBuy(null); notify('Quick buy back to the default') }} icon={ArrowCounterClockwise}>
+                Use default
               </Button>
             )}
           </div>
@@ -191,7 +191,7 @@ function CatalogEditor({ catalogId }) {
       {view === 'products' ? (
         products.length === 0 ? (
           canCreate ? (
-            <Empty icon={Storefront} title={cat === 'all' ? 'No products yet' : 'No products in this category'} action={<Button size="sm" onClick={newProduct}><Plus size={14} /> New product</Button>}>
+            <Empty icon={Storefront} title={cat === 'all' ? 'No products yet' : 'No products in this category'} action={<Button size="md" onClick={newProduct} icon={Plus}>New product</Button>}>
               Make your own product to sell here.
             </Empty>
           ) : (
@@ -210,7 +210,7 @@ function CatalogEditor({ catalogId }) {
         )
       ) : (
         s.allPackages.length === 0 ? (
-          <Empty icon={PackageIcon} title="No packages yet" action={<Button size="sm" onClick={newPackage}><Plus size={14} /> New package</Button>}>
+          <Empty icon={PackageIcon} title="No packages yet" action={<Button size="md" onClick={newPackage} icon={Plus}>New package</Button>}>
             Bundle a few products at a discount.
           </Empty>
         ) : layout === 'grid' ? (
@@ -233,8 +233,8 @@ function CatalogEditor({ catalogId }) {
       />
       <MarkupDialog open={pricing} onClose={() => setPricing(false)} s={s} />
       {(view === 'packages' || (view === 'products' && canCreate)) && <BottomCTA>
-        <Button size="lg" onClick={view === 'packages' ? newPackage : newProduct}>
-          <Plus size={18} /> {view === 'packages' ? 'New package' : 'New product'}
+        <Button size="2xl" onClick={view === 'packages' ? newPackage : newProduct} icon={Plus}>
+          {view === 'packages' ? 'New package' : 'New product'}
         </Button>
       </BottomCTA>}
     </div>
@@ -273,7 +273,7 @@ function Fulfilment({ s, onEdit }) {
         </div>
       </div>
       {hasMarkup && (
-        <Button variant="outline" size="sm" className="shrink-0 max-sm:w-full" onClick={onEdit}>
+        <Button variant="outline" size="md" className="shrink-0 max-sm:w-full" onClick={onEdit}>
           Markup {pct} · Edit
         </Button>
       )}
@@ -303,8 +303,8 @@ function MarkupDialog({ open, onClose, s }) {
       title="Markup"
       footer={
         <>
-          <Button variant="ghost" size="sm" onClick={onClose}>Cancel</Button>
-          <Button size="sm" onClick={save} disabled={markup === s.markup}>Save markup</Button>
+          <Button variant="ghost" size="md" onClick={onClose}>Cancel</Button>
+          <Button size="md" onClick={save} disabled={markup === s.markup}>Save markup</Button>
         </>
       }
     >
@@ -360,8 +360,8 @@ function CategoryOrder({ open, onClose, categories, counts, onSave }) {
       title="Reorder categories"
       footer={(
         <>
-          <Button variant="outline" size="md" onClick={onClose}>Cancel</Button>
-          <Button size="md" disabled={!changed} onClick={() => onSave(ids)}>Save order</Button>
+          <Button variant="outline" size="xl" onClick={onClose}>Cancel</Button>
+          <Button size="xl" disabled={!changed} onClick={() => onSave(ids)}>Save order</Button>
         </>
       )}
     >

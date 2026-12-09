@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { CaretDown } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
-import { Button } from './index'
+import { Button } from './Button'
 import { BottomSheet } from './Select'
 
 const ease = [0.22, 1, 0.36, 1]
@@ -48,7 +48,7 @@ function Item({ item, sheet, onPick }) {
  * items: [{ id, label, icon?, hint?, active?, disabled?, title?, onSelect }]
  * side 'top' opens the popover above the button (for bars docked at the bottom); align 'end' lines it up on the right.
  */
-export function Menu({ label, title, items, side = 'bottom', align = 'start', variant = 'outline', size = 'md', disabled, onOpenChange, className }) {
+export function Menu({ label, title, items, side = 'bottom', align = 'start', variant = 'outline', size = 'xl', disabled, onOpenChange, className }) {
   const isPhone = useIsPhone()
   const [open, setOpenState] = useState(false)
   const wrap = useRef(null)
@@ -84,9 +84,10 @@ export function Menu({ label, title, items, side = 'bottom', align = 'start', va
         aria-controls={open && !isPhone ? id : undefined}
         onClick={() => setOpen(!open)}
         className="w-full"
+        iconPosition="right"
+        icon={<CaretDown className={cn('transition-transform duration-200', open && 'rotate-180')} />}
       >
         {label}
-        <CaretDown size={14} className={cn('transition-transform duration-200', open && 'rotate-180')} />
       </Button>
 
       {isPhone ? (

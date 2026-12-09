@@ -197,9 +197,9 @@ function Designer({ album, photos, byId, gallery }) {
           <Tag tone={STATUS[album.status].tone} className="max-sm:hidden">{STATUS[album.status].label}</Tag>
         </div>
       </div>
-      {docked && !locked && <Button variant="outline" size="sm" onClick={redesign}><Sparkle size={14} /> Auto design</Button>}
+      {docked && !locked && <Button variant="outline" size="md" onClick={redesign} icon={Sparkle}>Auto design</Button>}
       {!phone && primary && (
-        <Button size="sm" onClick={primary.onClick} title={primaryBlocked || undefined}>
+        <Button size="md" onClick={primary.onClick} title={primaryBlocked || undefined}>
           <primary.icon size={14} /> {primary.label}
         </Button>
       )}
@@ -300,7 +300,7 @@ function Designer({ album, photos, byId, gallery }) {
       </div>
       {primary && (
         <BottomCTA>
-          <Button size="lg" onClick={primary.onClick}><primary.icon size={18} /> {primary.label}</Button>
+          <Button size="2xl" onClick={primary.onClick}><primary.icon size={18} /> {primary.label}</Button>
         </BottomCTA>
       )}
     </div>
@@ -418,12 +418,12 @@ function DesignPanel({ album, spread, at, locked, editSpread, update, actions, c
       </Section>
       <Section title="Spread">
         <div className="grid grid-cols-2 gap-2">
-          <Button variant="outline" size="sm" onClick={actions.addSpread} disabled={count >= LIMITS.spreads}><Plus size={14} /> Add after</Button>
-          <Button variant="outline" size="sm" onClick={actions.duplicateSpread} disabled={count >= LIMITS.spreads}><Copy size={14} /> Duplicate</Button>
-          <Button variant="outline" size="sm" onClick={() => actions.moveSpread(-1)} disabled={at === 0}><CaretLeft size={14} /> Move left</Button>
-          <Button variant="outline" size="sm" onClick={() => actions.moveSpread(1)} disabled={at === count - 1}>Move right <CaretRight size={14} /></Button>
+          <Button variant="outline" size="md" onClick={actions.addSpread} disabled={count >= LIMITS.spreads} icon={Plus}>Add after</Button>
+          <Button variant="outline" size="md" onClick={actions.duplicateSpread} disabled={count >= LIMITS.spreads} icon={Copy}>Duplicate</Button>
+          <Button variant="outline" size="md" onClick={() => actions.moveSpread(-1)} disabled={at === 0} icon={CaretLeft}>Move left</Button>
+          <Button variant="outline" size="md" onClick={() => actions.moveSpread(1)} disabled={at === count - 1} icon={CaretRight} iconPosition="right">Move right</Button>
         </div>
-        <Button variant="ghost" size="sm" className="w-full text-destructive" onClick={actions.deleteSpread} disabled={count < 2}><Trash size={14} /> Delete spread</Button>
+        <Button variant="ghost" size="md" className="w-full text-destructive" onClick={actions.deleteSpread} disabled={count < 2} icon={Trash}>Delete spread</Button>
       </Section>
       <Section title="Album" hint={`${plural(count, 'spread')} · ${count * 2} pages · ${plural(usedCount, 'photo')}${empty ? ` · ${plural(empty, 'empty frame')}` : ''}`}>
         <div>
@@ -497,7 +497,7 @@ function CommentsPanel({ album, spread, at, onJump, api }) {
           aria-label="Add a note to this spread"
           className="h-9 min-w-0 flex-1 rounded-lg border border-input bg-surface-0 px-3 text-13-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-type-0"
         />
-        <Button size="sm" type="submit" disabled={!text.trim()} className="h-9">Add</Button>
+        <Button size="md" type="submit" disabled={!text.trim()} className="h-9">Add</Button>
       </form>
 
       {others.length > 0 && (

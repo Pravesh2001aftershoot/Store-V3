@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  ArrowLeft, ArrowRight, Check, CircleNotch, DotsThree, FolderSimple, Plus,
+  ArrowLeft, ArrowRight, Check, DotsThree, FolderSimple, Plus,
   ImageSquare, MagnifyingGlass, PencilSimple, Star, Trash, UploadSimple, X, EyeSlash, ArrowUUpLeft,
 } from '@phosphor-icons/react'
 import { Button } from '../../components/ui'
@@ -275,12 +275,11 @@ export default function PhotosStep({ ws }) {
   // Header on tablet/desktop; on phones the same two actions are the BottomCTA (hidden while selecting).
   const headerActions = (
     <>
-      <Button variant="outline" size="md" onClick={() => input.current?.click()} disabled={!!progress}>
-        {progress ? <CircleNotch size={16} className="animate-spin" /> : <UploadSimple size={16} />}
+      <Button variant="outline" size="xl" onClick={() => input.current?.click()} icon={UploadSimple} status={progress ? 'loading' : undefined}>
         {progress ? `Adding ${progress.done}/${progress.total}` : 'Add Images'}
       </Button>
-      <Button size="md" onClick={() => setNaming({ mode: 'new', value: '' })}>
-        <Plus size={16} /> Create Set
+      <Button size="xl" onClick={() => setNaming({ mode: 'new', value: '' })} icon={Plus}>
+        Create Set
       </Button>
     </>
   )
@@ -379,7 +378,7 @@ export default function PhotosStep({ ws }) {
         <Empty
           icon={MagnifyingGlass}
           title={`No photos match “${query.trim()}”`}
-          action={<Button variant="outline" size="md" onClick={() => setQuery('')}>Clear search</Button>}
+          action={<Button variant="outline" size="xl" onClick={() => setQuery('')}>Clear search</Button>}
         >
           Search looks at file names in {active === ALL ? 'every collection' : active === REMOVED ? 'removed photos' : active}.
         </Empty>
@@ -388,8 +387,8 @@ export default function PhotosStep({ ws }) {
           icon={ImageSquare}
           title={inCollection ? `No photos in ${active} yet` : 'No photos yet'}
           action={
-            <Button size="md" onClick={() => input.current?.click()}>
-              <UploadSimple size={16} /> Add photos
+            <Button size="xl" onClick={() => input.current?.click()} icon={UploadSimple}>
+              Add photos
             </Button>
           }
         >

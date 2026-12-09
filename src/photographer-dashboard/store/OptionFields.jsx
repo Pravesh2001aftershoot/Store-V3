@@ -141,8 +141,8 @@ export function AddChoiceButton({ disabled, onClick }) {
 /** A full-width 40px outlined pill button that adds a row ("+ Add a size", "+ Add Option", "+ Add a highlight"). */
 export function AddButton({ disabled, onClick, children, className }) {
   return (
-    <Button variant="outline" className={cn('h-10 w-full rounded-full text-14-m', className)} disabled={disabled} onClick={onClick}>
-      <Plus size={16} /> {children}
+    <Button size="xl" variant="outline" className={cn('w-full', className)} disabled={disabled} onClick={onClick} icon={Plus}>
+      {children}
     </Button>
   )
 }

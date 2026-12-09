@@ -170,12 +170,12 @@ function Pane({ photos, filter, onApply }) {
       {step === 'pick' && (
         <div className="flex items-center gap-2 border-t border-border px-5 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3">
           {ids.length > 0 && (
-            <Button variant="ghost" size="sm" onClick={() => setIds([])} className="-ml-2">
+            <Button variant="ghost" size="md" onClick={() => setIds([])} className="-ml-2">
               Clear
             </Button>
           )}
           <span className="flex-1" />
-          <Button size="md" disabled={!ids.length || !matches} onClick={() => onApply(ids, ids.length > 1 ? mode : 'any')}>
+          <Button size="xl" disabled={!ids.length || !matches} onClick={() => onApply(ids, ids.length > 1 ? mode : 'any')}>
             {!ids.length ? 'Choose people' : !matches ? 'No photos together' : `Show ${matches} photo${matches === 1 ? '' : 's'}`}
           </Button>
         </div>
@@ -195,7 +195,7 @@ function PickStep({ ids, onToggle, mode, onMode, countOf, notMe, onScan }) {
           <p className="text-14-sb text-type-0">Find yourself</p>
           <p className="text-12-r text-type-2">Take a selfie and we’ll show every photo you’re in.</p>
         </div>
-        <Button size="sm" onClick={onScan}>
+        <Button size="md" onClick={onScan}>
           Scan
         </Button>
       </div>
@@ -437,22 +437,22 @@ export function ScanStep({ total, onFound }) {
       {!scanning && (
         <div className="mt-4 grid w-full gap-2">
           {state === 'live' && (
-            <Button size="lg" onClick={capture}>
-              <Camera size={18} /> Take selfie
+            <Button size="2xl" onClick={capture} icon={Camera}>
+              Take selfie
             </Button>
           )}
           {state === 'blocked' && (
-            <Button size="lg" onClick={() => fileRef.current?.click()}>
-              <UploadSimple size={18} /> Upload a selfie
+            <Button size="2xl" onClick={() => fileRef.current?.click()} icon={UploadSimple}>
+              Upload a selfie
             </Button>
           )}
           {state === 'blocked' ? (
-            <Button variant="ghost" onClick={start}>
-              <ArrowClockwise size={16} /> Try the camera again
+            <Button size="xl" variant="ghost" onClick={start} icon={ArrowClockwise}>
+              Try the camera again
             </Button>
           ) : (
-            <Button variant="ghost" onClick={() => fileRef.current?.click()}>
-              <UploadSimple size={16} /> Upload a photo instead
+            <Button size="xl" variant="ghost" onClick={() => fileRef.current?.click()} icon={UploadSimple}>
+              Upload a photo instead
             </Button>
           )}
           <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => upload(e.target.files?.[0])} />
@@ -501,13 +501,13 @@ function MatchStep({ selfie, person, count, onYes, onAddOthers, onNotMe }) {
       <p className="mt-1 text-13-r text-type-2">Check it’s you before we filter the gallery.</p>
 
       <div className="mt-6 grid w-full gap-2">
-        <Button size="lg" onClick={onYes}>
+        <Button size="2xl" onClick={onYes}>
           Yes, show my photos
         </Button>
-        <Button variant="outline" size="lg" onClick={onAddOthers}>
+        <Button variant="outline" size="2xl" onClick={onAddOthers}>
           Add other people
         </Button>
-        <Button variant="ghost" onClick={onNotMe}>
+        <Button size="xl" variant="ghost" onClick={onNotMe}>
           That’s not me
         </Button>
       </div>

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { DownloadSimple } from '@phosphor-icons/react'
+import { DownloadSimple, ArrowRight } from '@phosphor-icons/react'
 import OrderConfirmation from '../../components/OrderConfirmation'
 import CheckoutShell from '../../components/CheckoutShell'
 import { Button } from '../../components/ui'
@@ -32,7 +32,7 @@ const makeOrder = (lines, { method = 'online', shipped = true, promo = null } = 
 }
 
 const back = (primary = true) => (
-  <Button as={Link} to="/g/demo" size="lg" variant={primary ? 'default' : 'outline'} arrow={primary}>Continue to gallery</Button>
+  <Button as={Link} to="/g/demo" size="2xl" variant={primary ? 'default' : 'outline'} icon={ArrowRight} iconPosition={primary ? 'right' : 'none'} interaction="slide">Continue to gallery</Button>
 )
 
 export default {
@@ -71,7 +71,7 @@ export const FilesWithDownload = {
     actions: (
       <>
         {back(false)}
-        <Button size="lg"><DownloadSimple size={18} /> Download 3 photos</Button>
+        <Button size="2xl" icon={DownloadSimple}>Download 3 photos</Button>
       </>
     ),
   },

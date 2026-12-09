@@ -110,7 +110,7 @@ No size prop. Type changes with the footer's width:
 | M | Links, email, location; Simple tagline | `14-R` (14/20) `type-1` / `type-2`; `14-R-P` (14/22) `type-2` |
 | L | Taglines | `20-M` (20/24), `24-M` (24/28) from `@3xl`; Let's talk `24-M`, `30-M` (30/32) from `@3xl`. Wordmark email row `16-M` (16/20) |
 
-Buttons: "Edit footer" `sm` (32px, `13-M`); social icons `icon` (40 × 40px); Let's talk CTA `md` (40px, `14-M`, with arrow); Photo card CTA `sm` (32px).
+Buttons: "Edit footer" `md` (32px, `12-M`, `PencilSimple` icon); social icons: outline `lg` `IconButton` links (40 × 40px, 20px icon); Let's talk CTA `xl` (40px, `14-M`, `slide` arrow); Photo card CTA `md` (32px).
 
 Wordmark: an SVG `viewBox="0 0 (max(3, length) × 58) 76"`, `<text>` at font size 100, weight 500, `letterSpacing -3`, `textLength` = the view box width with `lengthAdjust="spacingAndGlyphs"`. Colour is `currentColor`: `text-border` (faint) in Statement, `type-0` in Wordmark.
 
@@ -156,7 +156,7 @@ Layouts use container queries on `<footer>`: `@md` 448px, `@xl` 576px, `@3xl` 76
 | Tablet (640–1023) | Small print is one row from 576px. Padding grows at 768px. Statement, Let's talk, Photo card, Grid and Wordmark switch to their side-by-side layouts at 896px. Let's talk's bottom row splits at 1024px. |
 | Desktop (≥ 1024) | Full layouts, capped at 1800px wide. |
 
-Phone rules (CLAUDE.md): no bottom fixed CTA; the CTA is content. Buttons keep their own width on phones (Photo card's `sm` CTA is `self-start`), not full width. No dropdowns.
+Phone rules (CLAUDE.md): no bottom fixed CTA; the CTA is content. Buttons keep their own width on phones (Photo card's `md` CTA is `self-start`), not full width. No dropdowns.
 
 ## Motion
 

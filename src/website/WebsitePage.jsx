@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ArrowUpRight, Check, CheckCircle, EnvelopeSimple, InstagramLogo, MapPin } from '@phosphor-icons/react'
+import { ArrowUpRight, Check, CheckCircle, EnvelopeSimple, InstagramLogo, MapPin, ArrowRight } from '@phosphor-icons/react'
 import { Accordion, Button, Field, Reveal, SplitText } from '../components/ui'
 import { cn } from '../lib/utils'
 import { scrollToEl, usePreviewTarget } from '../lib/embed'
@@ -69,7 +69,7 @@ function Header({ w }) {
           ))}
         </nav>
         {w.site.enquire && (
-          <Button as="a" href={contact ? '#contact' : `mailto:${w.profile.email}`} size="sm" className="ml-auto shrink-0 md:ml-2">
+          <Button as="a" href={contact ? '#contact' : `mailto:${w.profile.email}`} size="md" className="ml-auto shrink-0 md:ml-2">
             Enquire
           </Button>
         )}
@@ -84,7 +84,7 @@ function Hero({ w }) {
   const { hero } = w
   const contact = w.sections.includes('contact')
   const cta = hero.cta && (
-    <Button as="a" href={contact ? '#contact' : `mailto:${w.profile.email}`} size="lg" variant={hero.layout === 'full' ? 'light' : 'default'} arrow className="max-sm:w-full">
+    <Button as="a" href={contact ? '#contact' : `mailto:${w.profile.email}`} size="2xl" variant={hero.layout === 'full' ? 'light' : 'default'} icon={ArrowRight} iconPosition="right" interaction="slide" className="max-sm:w-full">
       {hero.ctaLabel}
     </Button>
   )
@@ -179,7 +179,7 @@ function Portfolio({ w }) {
             <Reveal delay={0.1}><p className="mt-4 max-w-[560px] text-16-r-p text-type-2">{portfolio.intro}</p></Reveal>
           </div>
           <Reveal delay={0.1} className="max-md:hidden">
-            <Button as={Link} to="/portfolio" size="lg" variant="outline" arrow>{portfolio.button}</Button>
+            <Button as={Link} to="/portfolio" size="2xl" variant="outline" icon={ArrowRight} iconPosition="right" interaction="slide">{portfolio.button}</Button>
           </Reveal>
         </div>
         <div className="mt-10 grid grid-cols-2 gap-x-3 gap-y-8 md:mt-14 md:gap-x-4 lg:grid-cols-3">
@@ -189,7 +189,7 @@ function Portfolio({ w }) {
             </Reveal>
           ))}
         </div>
-        <Button as={Link} to="/portfolio" size="lg" variant="outline" arrow className="mt-10 w-full md:hidden">{portfolio.button}</Button>
+        <Button as={Link} to="/portfolio" size="2xl" variant="outline" icon={ArrowRight} iconPosition="right" interaction="slide" className="mt-10 w-full md:hidden">{portfolio.button}</Button>
       </div>
     </section>
   )
@@ -230,7 +230,7 @@ function Pricing({ w }) {
                 </li>
               ))}
             </ul>
-            <Button as="a" href={contact ? '#contact' : `mailto:${w.profile.email}`} size="lg" variant={p.featured ? 'light' : 'outline'} className="mt-8 w-full">
+            <Button as="a" href={contact ? '#contact' : `mailto:${w.profile.email}`} size="2xl" variant={p.featured ? 'light' : 'outline'} className="mt-8 w-full">
               Enquire about {p.name}
             </Button>
           </Reveal>
@@ -306,7 +306,7 @@ function Contact({ w }) {
           )}
           {!contact.form && (
             <Reveal delay={0.2} className="mt-8">
-              <Button as="a" href={`mailto:${profile.email}`} size="lg" arrow className="max-sm:w-full">{contact.button}</Button>
+              <Button as="a" href={`mailto:${profile.email}`} size="2xl" icon={ArrowRight} iconPosition="right" interaction="slide" className="max-sm:w-full">{contact.button}</Button>
             </Reveal>
           )}
         </div>
@@ -319,7 +319,7 @@ function Contact({ w }) {
                   <CheckCircle size={40} weight="fill" className="text-success" />
                   <p className="mt-4 text-20-m text-type-0">Thanks, {form.name.split(' ')[0]}!</p>
                   <p className="mt-1 max-w-[360px] text-14-r-p text-type-2">Your message is on its way. I’ll reply to {form.email} within two working days.</p>
-                  <Button variant="ghost" className="mt-6" onClick={() => { setSent(false); setTried(false); setForm({ name: '', email: '', date: '', message: '' }) }}>Send another</Button>
+                  <Button size="xl" variant="ghost" className="mt-6" onClick={() => { setSent(false); setTried(false); setForm({ name: '', email: '', date: '', message: '' }) }}>Send another</Button>
                 </div>
               ) : (
                 <form onSubmit={submit} noValidate className="space-y-4">
@@ -339,7 +339,7 @@ function Contact({ w }) {
                     />
                     {tried && errors.message && <span className="mt-1 block text-12-r text-destructive">{errors.message}</span>}
                   </label>
-                  <Button type="submit" size="lg" arrow className="w-full sm:w-auto">{contact.button}</Button>
+                  <Button type="submit" size="2xl" icon={ArrowRight} iconPosition="right" interaction="slide" className="w-full sm:w-auto">{contact.button}</Button>
                 </form>
               )}
             </div>

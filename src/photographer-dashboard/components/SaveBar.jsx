@@ -29,8 +29,8 @@ export default function SaveBar({ show, blocker, onSave, onDismiss }) {
           role="status"
         >
           <div className="px-1 pb-1">{status}</div>
-          <Button size="lg" onClick={onSave} className="w-full">Save</Button>
-          <Button variant="ghost" size="lg" onClick={onDismiss} className="w-full">Dismiss</Button>
+          <Button size="2xl" onClick={onSave} className="w-full">Save</Button>
+          <Button variant="ghost" size="2xl" onClick={onDismiss} className="w-full">Dismiss</Button>
         </motion.div>
       ) : (
         <motion.div
@@ -43,8 +43,8 @@ export default function SaveBar({ show, blocker, onSave, onDismiss }) {
           role="status"
         >
           <span className="mr-2">{status}</span>
-          <Button variant="ghost" size="sm" onClick={onDismiss} className="text-white/80 hover:bg-white/10 hover:text-white">Dismiss</Button>
-          <Button variant="light" size="sm" onClick={onSave}>Save</Button>
+          <Button variant="ghost" size="md" onClick={onDismiss} className="text-white/80 hover:bg-white/10 hover:text-white">Dismiss</Button>
+          <Button variant="light" size="md" onClick={onSave}>Save</Button>
         </motion.div>
       ))}
     </AnimatePresence>

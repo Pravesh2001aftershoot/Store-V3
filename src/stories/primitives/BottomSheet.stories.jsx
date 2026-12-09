@@ -16,7 +16,7 @@ function Demo({ title, children }) {
   const [open, setOpen] = useState(true)
   return (
     <>
-      <Button onClick={() => setOpen(true)} className="max-sm:w-full">Open sheet</Button>
+      <Button size="xl" onClick={() => setOpen(true)} className="max-sm:w-full">Open sheet</Button>
       <BottomSheet open={open} onClose={() => setOpen(false)} title={title}>{children(() => setOpen(false))}</BottomSheet>
     </>
   )
@@ -29,7 +29,7 @@ export const WithTitle = {
       {(close) => (
         <div className="space-y-3 pb-2">
           <p className="text-14-r-p text-type-2">Drag down, tap the backdrop or press Esc to close.</p>
-          <Button size="lg" className="w-full" onClick={close}>Done</Button>
+          <Button size="2xl" className="w-full" onClick={close}>Done</Button>
         </div>
       )}
     </Demo>

@@ -10,42 +10,6 @@ import { cn } from '../../lib/utils'
 const ease = [0.22, 1, 0.36, 1]
 const focus = 'outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
 
-/* ── IconButton ───────────────────────────────────────────────────────────── */
-
-const ICON_VARIANTS = {
-  // Pane headers: close / back (QuickBuy, FacePane, DownloadPane, SizePrompt, EditorPane).
-  muted: 'bg-surface-2 text-type-0 hover:bg-[#ececec]',
-  // Toolbars and nav rows.
-  ghost: 'text-type-2 hover:bg-surface-2 hover:text-type-0',
-  // On a light surface, needs an edge (collection heading pencil).
-  outline: 'border border-input bg-surface-1 text-type-1 shadow-[0_1px_2px_rgba(0,0,0,.06)] hover:bg-surface-2 hover:text-type-0',
-  // Over a photo (tile actions).
-  photo: 'bg-surface-1/90 text-type-0 backdrop-blur hover:bg-surface-1',
-  // On a dark surface (lightbox header and arrows, selection bar).
-  dark: 'text-white/80 hover:bg-white/10 hover:text-white',
-}
-const ICON_SIZES = { sm: 'h-8 w-8', md: 'h-9 w-9', lg: 'h-10 w-10' }
-// A toggle that is on (`pressed`): filled dark whatever the variant (Quick buy on a catalog's product).
-const ICON_PRESSED = 'border-transparent bg-primary text-primary-foreground shadow-none hover:bg-primary hover:text-primary-foreground'
-
-/**
- * Round icon-only button. Always pass `aria-label`. With `pressed` (true / false) it's a toggle: it sets
- * `aria-pressed`, and on, it fills dark.
- */
-export const IconButton = forwardRef(function IconButton({ variant = 'muted', size = 'md', pressed, className, children, ...props }, ref) {
-  return (
-    <button
-      ref={ref}
-      type="button"
-      aria-pressed={pressed == null ? undefined : !!pressed}
-      className={cn('grid shrink-0 place-items-center rounded-full transition disabled:pointer-events-none disabled:opacity-40', focus, ICON_VARIANTS[variant], ICON_SIZES[size], pressed && ICON_PRESSED, className)}
-      {...props}
-    >
-      {children}
-    </button>
-  )
-})
-
 /* ── Tabs (underline) ─────────────────────────────────────────────────────── */
 
 const TAB_SIZES = {
@@ -214,9 +178,11 @@ export function Radio({ checked, size = 'md', className }) {
 
 /* ── Spinner ──────────────────────────────────────────────────────────────── */
 
-const SPINNER_SIZES = { sm: 'h-4 w-4', md: 'h-5 w-5', lg: 'h-6 w-6' }
+const SPINNER_SIZES = { xs: 'h-3 w-3', sm: 'h-4 w-4', md: 'h-5 w-5', lg: 'h-6 w-6' }
+// `default` greys for surfaces; `current` follows the text colour (inside a Button's loading state).
+const SPINNER_TONES = { default: 'border-type-3/30 border-t-type-2', current: 'border-current/30 border-t-current' }
 
 /** Ring spinner (GalleryGrid "loading more"). Pass `label` for screen readers. */
-export function Spinner({ size = 'md', label = 'Loading', className }) {
-  return <span role="status" aria-label={label} className={cn('inline-block animate-spin rounded-full border-2 border-type-3/30 border-t-type-2', SPINNER_SIZES[size], className)} />
+export function Spinner({ size = 'md', tone = 'default', label = 'Loading', className }) {
+  return <span role="status" aria-label={label} className={cn('inline-block animate-spin rounded-full border-2', SPINNER_TONES[tone], SPINNER_SIZES[size], className)} />
 }

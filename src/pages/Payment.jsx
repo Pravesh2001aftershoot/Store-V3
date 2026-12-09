@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
-import { Lock, DownloadSimple, Globe, HandCoins } from '@phosphor-icons/react'
+import { Lock, DownloadSimple, Globe, HandCoins, ArrowRight } from '@phosphor-icons/react'
 import { useStore, SHIPPING } from '../state/store'
 import { productById } from '../data/catalog'
 import { getPhoto } from '../data/gallery'
@@ -125,8 +125,8 @@ export default function Payment() {
           </div>
         </Section>
 
-        <Button size="lg" className="h-14 w-full" onClick={pay}>
-          {method === 'online' ? <><Lock size={16} /> Pay online · {money(totals.total)}</> : <>Place order · {money(totals.total)}</>}
+        <Button size="2xl" className="h-14 w-full" onClick={pay} icon={method === 'online' ? Lock : undefined}>
+          {method === 'online' ? `Pay online · ${money(totals.total)}` : `Place order · ${money(totals.total)}`}
         </Button>
         <p className="text-center text-12-r text-type-3">
           {method === 'offline'
@@ -158,7 +158,7 @@ function DoneStep({ order, photos, all }) {
         prints && 'Your photographer checks your prints before they go to the lab. We’ll email you when they ship.',
       ].filter(Boolean).join(' ')
   const back = (
-    <Button as={Link} to={galleryPath(id)} size="lg" variant={canSave ? 'outline' : 'default'} arrow={!canSave}>
+    <Button as={Link} to={galleryPath(id)} size="2xl" variant={canSave ? 'outline' : 'default'} icon={ArrowRight} iconPosition={!canSave ? 'right' : 'none'} interaction="slide">
       {!offline && files && !canSave ? 'Download in your gallery' : 'Continue to gallery'}
     </Button>
   )
@@ -171,8 +171,8 @@ function DoneStep({ order, photos, all }) {
           canSave ? (
             <>
               {back}
-              <Button size="lg" onClick={() => downloadPhotos(photos)}>
-                <DownloadSimple size={18} /> Download {photos.length === 1 ? 'photo' : `${photos.length} photos`}
+              <Button size="2xl" onClick={() => downloadPhotos(photos)} icon={DownloadSimple}>
+                Download {photos.length === 1 ? 'photo' : `${photos.length} photos`}
               </Button>
             </>
           ) : (
