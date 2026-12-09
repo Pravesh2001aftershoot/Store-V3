@@ -61,7 +61,7 @@ Fixed size (the `EditorPane`: 400px pane, `58svh` sheet).
 ## Templates tab
 
 - **Grid:** `grid grid-cols-2 gap-3` (12px). Order: Full bleed, then the composed templates Banner, Split, Framed, Side title, Triptych, Corner print, Stacked. No intro line.
-- **Card:** a `<button>` (`text-left`, `aria-pressed`). The frame is `rounded-xl` (12px) with 2px padding (`p-0.5`) and a 1px `border` (#ebebeb) ring. Name under it: `13-M` `type-0`, 8px gap (`mt-2`). No description.
+- **Card:** a `<button>` (`text-left`, `aria-pressed`). The frame is `rounded-xl` (12px) with 2px padding (`p-0.5`) and a 1px `border` (#e4e4e7) ring. Name under it: `13-M` `type-0`, 8px gap (`mt-2`). No description.
 - **Thumbnail (`ScaledThumb`):** a 4:3 box, `rounded-[10px]`, `inert`. The cover is drawn at 1200 × 900px and scaled to the card (starts at `0.14`, then `ResizeObserver`). Full bleed draws a still: `type-0` backdrop, the photo at its focal point, a `rgba(0,0,0,.35) → .1 (45%) → .65` gradient, the logo (36px, inverted to white), a "Print store" outline pill, then eyebrow, title (84px), subtitle (22px) and two CTA pills, using the current words. Composed thumbs render `Composed` with `still` on `surface-2`.
 
 | State | Frame ring | Badge |
@@ -141,7 +141,7 @@ Three steps, the same for every template. Each step change scrolls the pane body
 
 | Drop zone state | Border | Fill | Icon / text |
 |---|---|---|---|
-| Default | `border` (#ebebeb) dashed | none | `UploadSimple` |
+| Default | `border` (#e4e4e7) dashed | none | `UploadSimple` |
 | Hover | `type-3` | `surface-2` | |
 | Drag over | `type-0` | `surface-2` | |
 | Reading file (`busy`) | unchanged | | Spinning `CircleNotch` (`animate-spin`), "Preparing image…". The button is `disabled` (no opacity change). |

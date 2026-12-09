@@ -42,7 +42,7 @@ Saved under `store-v3:portfolio`; edited from the photographer dashboard.
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Default | Page (`surface-0`, #fafafa) | Greeting `type-0` (#181818), disciplines `type-2` (#71717a), bio `type-1` (#474747) | Facts strip `border-y border-border` (#ebebeb) | none | The only variant |
+| Default | Page (`surface-0`, #fafafa) | Greeting `type-0` (#181818), disciplines `type-2` (#71717a), bio `type-1` (#474747) | Facts strip `border-y border-border` (#e4e4e7) | none | The only variant |
 
 Buttons: "View work" is `default` (`primary` #181818); "Get in touch" is `outline` (`surface-1` with a 1px `input` #e4e4e7 border).
 
@@ -63,7 +63,7 @@ Buttons are `lg`: 48px tall, 24px side padding, `16-M`. The availability dot is 
 | State | Trigger | What changes |
 |---|---|---|
 | Default | | As above. |
-| Hover | Pointer over a button | "View work" `#181818 → #2c2c2c` and the arrow slides; "Get in touch" `surface-1 → surface-2` (#f6f6f6). |
+| Hover | Pointer over a button | "View work" `#181818 → #303030` (`primary-hover`) and the arrow slides; "Get in touch" `surface-1 → surface-2` (#f6f6f6). |
 | Focus-visible | Keyboard | Button ring: 2px `ring` (#181818), 2px offset. |
 | Pressed | `:active` | Buttons scale to 0.98. |
 | Buttons off | `intro.buttons` false | CTA row not rendered. |

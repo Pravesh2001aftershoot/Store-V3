@@ -68,7 +68,7 @@ The end of a client gallery: studio details, links, socials and small print, in 
 
 | Background | Class | Swatch | Text / icon | Border |
 |---|---|---|---|---|
-| White (default) | `bg-surface-1` (#ffffff) | `--surface-1` | `type-0` (#181818), links `type-1` (#474747), small print `type-3` (#919191) | `border` (#ebebeb) |
+| White (default) | `bg-surface-1` (#ffffff) | `--surface-1` | `type-0` (#181818), links `type-1` (#474747), small print `type-3` (#919191) | `border` (#e4e4e7) |
 | Page | `bg-surface-0` (#fafafa) | `--surface-0` | same | same |
 | Grey | `bg-surface-2` (#f6f6f6) | `--surface-2` | same | same |
 | Dark | `bg-surface-1`, re-mapped | `--type-0` | re-mapped (below) | re-mapped |
@@ -78,12 +78,12 @@ The end of a client gallery: studio details, links, socials and small print, in 
 | Variable | Dark value |
 |---|---|
 | `--surface-0`, `--surface-1` | `#181818` |
-| `--surface-2` | `#2c2c2c` |
+| `--surface-2` | `var(--grey-800)` (#303030) |
 | `--type-0` | `#fafafa` |
 | `--type-1` | `#e4e4e7` |
 | `--type-2` | `#919191` |
 | `--type-3` | `#71717a` |
-| `--border` | `#2c2c2c` |
+| `--border` | `var(--grey-800)` (#303030) |
 | `--input` | `#474747` |
 | `--primary` / `--primary-foreground` | `#fafafa` / `#181818` |
 | `--ring` | `#fafafa` |

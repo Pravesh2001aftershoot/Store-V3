@@ -49,7 +49,7 @@ Fixed size (the `EditorPane`).
 ## Templates tab
 
 - **List:** one column, 16px apart (`space-y-4`). Order: Simple, Statement, Let’s talk, Photo card, Grid, Wordmark. No intro line.
-- **Card:** a wrapper `div` with a full-size overlay `<button>` on top (`absolute inset-0 z-1 rounded-xl`), because the thumbnail is a real footer with its own links. The frame below is `rounded-xl` with 2px padding and a 1px `border` (#ebebeb) ring. Name `13-M type-0`, 8px under it.
+- **Card:** a wrapper `div` with a full-size overlay `<button>` on top (`absolute inset-0 z-1 rounded-xl`), because the thumbnail is a real footer with its own links. The frame below is `rounded-xl` with 2px padding and a 1px `border` (#e4e4e7) ring. Name `13-M type-0`, 8px under it.
 - **Thumbnail:** `FitThumb` with no `aspect`, so each card takes its footer's true height at 1280px scaled to the card (about 0.28×). It renders the current words and socials with the template's own `layout` and `show` and the chosen card photo.
 
 | State | Frame ring | Badge / other |
@@ -102,16 +102,16 @@ Errors turn the field border and message `destructive` (#dc2626), only while the
 ### Add a profile
 
 - `Section` "Add a profile", only while some platform isn't in the list.
-- Chips wrap, 6px apart: 32px (`h-8`), `rounded-full`, `surface-2`, 10px left / 12px right padding, `12-M type-1`, 6px gap: a 12px bold `Plus`, the 15px platform icon and the name. Hover `#ececec` (hard-coded) and `type-0`. A click adds an empty row at the end and removes the chip.
+- Chips wrap, 6px apart: 32px (`h-8`), `rounded-full`, `surface-2`, 10px left / 12px right padding, `12-M type-1`, 6px gap: a 12px bold `Plus`, the 15px platform icon and the name. Hover `surface-3` (#e4e4e7) and `type-0`. A click adds an empty row at the end and removes the chip.
 
 ## Style tab
 
 - **Background** (`Section`): `Swatches` "Background": White (`surface-1`), Page (`surface-0`), Grey (`surface-2`), Dark (`type-0`). Dark re-maps the colour tokens inside the footer only.
 - **Card photo** (`Section`, Photo card only), hint "The photo beside your text. Tap one to use it.":
   - Grid: 4 columns, 6px gap.
-  - First tile "Cover photo": a square `rounded-lg` `surface-2` tile with centred `11-M type-1` text; hover `#ececec`; selected (no `photoId`) `ring-2 ring-type-0 ring-offset-2`.
+  - First tile "Cover photo": a square `rounded-lg` `surface-2` tile with centred `11-M type-1` text; hover `surface-3`; selected (no `photoId`) `ring-2 ring-type-0 ring-offset-2`.
   - Photo tiles: square, `rounded-lg`, `surface-2`, lazy-loaded; hover 85% opacity; selected `ring-2 ring-type-0 ring-offset-2` (no check badge). `aria-label` "Use {name}", `aria-pressed`.
-  - "Show more ({remaining})": a hand-built 32px full-width `rounded-full` `surface-2` button, `13-M type-0`, hover `#ededed`; adds 24 more.
+  - "Show more ({remaining})": a hand-built 32px full-width `rounded-full` `surface-2` button, `13-M type-0`, hover `surface-3`; adds 24 more.
 
 ## States
 
@@ -177,7 +177,6 @@ Errors turn the field border and message `destructive` (#dc2626), only while the
 
 ## Known gaps
 
-- Hard-coded hovers: `#ececec` (Add a profile chips, Cover photo tile) and `#ededed` (Show more).
 - The card-photo "Show more" is a hand-built button, while the cover picker uses `Button variant="secondary" size="sm"`. Pages are 24 here and 36 in the cover picker.
 - Card photo tiles have no check badge, unlike the cover picker's.
 - "Your profiles" fades to 50% while socials are off but stays editable; "Display as" is blocked. The two treatments differ.

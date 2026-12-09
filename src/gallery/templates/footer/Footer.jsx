@@ -14,22 +14,22 @@ import { LEGAL, SURFACES, isEmail, linkUrl, platform, socialUrl } from './config
 const YEAR = 2026
 
 /**
- * The Dark background re-maps the colour tokens inside the footer, so templates never branch on it.
- * Values come from the existing palette (type-0, primary-foreground, the primary hover…).
+ * The Dark background re-maps the L1 colour tokens inside the footer to other L0 greys, so templates
+ * never branch on it.
  */
 const DARK_TOKENS = {
-  '--surface-0': '#181818',
-  '--surface-1': '#181818',
-  '--surface-2': '#2c2c2c',
-  '--type-0': '#fafafa',
-  '--type-1': '#e4e4e7',
-  '--type-2': '#919191',
-  '--type-3': '#71717a',
-  '--border': '#2c2c2c',
-  '--input': '#474747',
-  '--primary': '#fafafa',
-  '--primary-foreground': '#181818',
-  '--ring': '#fafafa',
+  '--surface-0': 'var(--grey-900)',
+  '--surface-1': 'var(--grey-900)',
+  '--surface-2': 'var(--grey-800)',
+  '--type-0': 'var(--grey-50)',
+  '--type-1': 'var(--grey-150)',
+  '--type-2': 'var(--grey-450)',
+  '--type-3': 'var(--grey-550)',
+  '--border': 'var(--grey-800)',
+  '--input': 'var(--grey-700)',
+  '--primary': 'var(--grey-50)',
+  '--primary-foreground': 'var(--grey-900)',
+  '--ring': 'var(--grey-50)',
 }
 
 /** Everything the templates draw, resolved once: empty or invalid pieces come back null. */

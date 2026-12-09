@@ -50,7 +50,7 @@ The Apply button overrides `Button`'s pill shape with `rounded-lg` so it matches
 |---|---|---|---|---|---|
 | Default | | Input `surface-1` | Placeholder `type-3`, normal case | `input` | Typed text shows uppercase (`uppercase`) |
 | Focus | Input focused | — | — | Border `type-0` | `outline-none`; no ring |
-| Hover: Apply | | `#ededed` (from `Button` `secondary`) | | | |
+| Hover: Apply | | `surface-3` (#e4e4e7, from `Button` `secondary`) | | | |
 | Pressed: Apply | | | | | Scales to 0.98 (from `Button`) |
 | Error | Submit with a code not in `PROMOS` (including empty) | — | "That code isn’t valid" in `destructive` (#dc2626), 4px below (`mt-1`) | Input border doesn't change | The message stays until the next valid submit |
 | Applied | Valid code submitted | `surface-2` chip replaces the form | | | Input value is kept in state but the form is gone |

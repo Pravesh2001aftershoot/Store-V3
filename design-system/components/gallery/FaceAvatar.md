@@ -51,7 +51,7 @@ No size of its own. Sizes callers use:
 |---|---|---|
 | Default | | Image on the `surface-2` circle. |
 | Loading | Image not loaded yet (`loading="lazy"`) | Shows the plain `surface-2` circle. |
-| Hover / focus / selected | | None built in. In the `FacePane` grid the caller adds a 1px `border` (#ebebeb) ring with a 2px `surface-1` offset, `type-3` (#919191) on hover, and a 2px `type-0` (#181818) ring when chosen. |
+| Hover / focus / selected | | None built in. In the `FacePane` grid the caller adds a 1px `border` (#e4e4e7) ring with a 2px `surface-1` offset, `type-3` (#919191) on hover, and a 2px `type-0` (#181818) ring when chosen. |
 | Disabled / error / empty | | None. A missing image leaves the grey circle. |
 
 ## Spacing and layout

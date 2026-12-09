@@ -57,7 +57,7 @@ The bar has one look. Its parts:
 
 | Part | Background | Text / icon | Border | Shadow |
 |---|---|---|---|---|
-| Bar | `surface-0` (#fafafa), solid | | 1px bottom `border` (#ebebeb) | none |
+| Bar | `surface-0` (#fafafa), solid | | 1px bottom `border` (#e4e4e7) | none |
 | Client name | | `text-16-sb` (16/20, 600) `type-0` (#181818), truncated | | |
 | Photographer link | | `text-12-r` (12/16, 400) `type-2` (#71717a), truncated | | |
 | Divider | `border` | 24px tall (`h-6`), 1px wide | | |
@@ -143,7 +143,7 @@ None of these is a prop: each part has one fixed size.
 | Default | | As in Variants | | | |
 | Hover (action buttons, "All photos", view header pills) | Pointer over | `surface-2` | `type-0` | | |
 | Hover (tabs, set tabs, photographer link) | Pointer over | none | `type-0` | | Photographer link also underlines (2px offset). |
-| Hover (Shop) | Pointer over | `#2c2c2c` (hard-coded) | | | |
+| Hover (Shop) | Pointer over | `primary-hover` (#303030) | | | |
 | Hover (dock button, not active) | Pointer over | none | `type-0` | | |
 | Hover (segmented option) | Pointer over | none | `type-0` | | |
 | Hover (popover / sheet close) | Pointer over | `surface-2` | | | |
@@ -232,11 +232,10 @@ CLAUDE.md phone rules:
 - **Do:** pass `selecting` so the dock gives way to the selection bar.
 - **Do:** keep new nav actions in the dock on phones, not in the top bar.
 - **Don't:** add a fourth row of chrome on phones; the tab row and dock already take 44px and about 70px.
-- **Don't:** use the hard-coded `#2c2c2c` for new hovers.
+- **Do:** use `primary-hover` for dark hover fills.
 
 ## Known gaps
 
-- Shop's hover is a hard-coded `hover:bg-[#2c2c2c]` (candidate `primary-hover` token).
 - `LayoutSheet` duplicates `BottomSheet` but sits at `z-[60]` (`BottomSheet` is `z-[80]`) and has no Esc handler of its own (the parent `LayoutMenu` adds one).
 - No focus-visible style on most controls (the Grid layout close and the account button are `IconButton`s with the 2px `ring`; collection tabs underline their text); popovers don't trap focus or return it to the trigger.
 - The `counts` prop is accepted but unused.

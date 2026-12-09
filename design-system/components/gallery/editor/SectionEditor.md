@@ -77,7 +77,7 @@ The client `Select`, titled "Collection", options "{title} · {n} photos". Trigg
 
 | State | Frame ring | Badge |
 |---|---|---|
-| Default | 1px `border` (#ebebeb) | |
+| Default | 1px `border` (#e4e4e7) | |
 | Hover | 1px `type-3` (#919191) | |
 | Focus-visible | 2px `type-0` (`group-focus-visible`) | |
 | Selected | 2px `type-0` | 20px `type-0` circle with a white 12px bold `Check`, 8px from the top right, `shadow` |

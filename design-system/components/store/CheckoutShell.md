@@ -33,7 +33,7 @@ Passes `showShipping={step >= 1}` to `Totals`, which is always true for the step
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| With summary (2 uses) | Page `surface-0`, header `surface-1` | — | Header `border-b` (#ebebeb) | none | Details and Payment |
+| With summary (2 uses) | Page `surface-0`, header `surface-1` | — | Header `border-b` (#e4e4e7) | none | Details and Payment |
 | Without summary (`summary={false}`, 1 use) | Same | — | Same | none | Payment's paid step |
 
 ## Sizes

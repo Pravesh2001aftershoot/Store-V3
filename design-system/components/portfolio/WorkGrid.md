@@ -41,7 +41,7 @@ Params are set with `replace: true, preventScrollReset: true`. Batches: 12 cards
 
 | Part | Background | Text / icon | Border |
 |---|---|---|---|
-| Toolbar | `surface-0` (#fafafa), solid | Tabs `type-2` (#71717a), chosen `type-0` (#181818), counts `type-3` (#919191) | Tabs row `border-b border-border` (#ebebeb) below `lg` |
+| Toolbar | `surface-0` (#fafafa), solid | Tabs `type-2` (#71717a), chosen `type-0` (#181818), counts `type-3` (#919191) | Tabs row `border-b border-border` (#e4e4e7) below `lg` |
 | Search field | `surface-1` (#ffffff) | `type-0`, placeholder and icon `type-3` | 1px `input` (#e4e4e7) |
 | Sort trigger | inherits `Select` | `type-0` | `input` |
 | View toggle | `surface-2` (#f6f6f6) track; chosen chip `surface-1` with `0 1px 2px rgba(0,0,0,.08)` | `type-2`, chosen `type-0` | none |
@@ -71,7 +71,7 @@ Params are set with `replace: true, preventScrollReset: true`. Batches: 12 cards
 | Loading | Sentinel within 1200px of the viewport | "Loading more galleries…" for 350ms, then the next batch. |
 | All shown | Every result rendered | "Showing all N galleries" (or "gallery"). |
 | Reset | `genre`, `sort`, `q` or `view` change | Back to one batch. |
-| No results | No gallery matches | "No galleries match “{q}”", hint, and "Clear filters" (`surface-2`, hover `#ededed`), which clears `q` and the genre. |
+| No results | No gallery matches | "No galleries match “{q}”", hint, and "Clear filters" (`surface-2`, hover `surface-3`), which clears `q` and the genre. |
 | Focus-visible (tabs, toggle, clear) | Keyboard | No style of their own (browser outline). |
 | Disabled / error | | Not built in. |
 
@@ -136,7 +136,7 @@ List rows don't animate in.
 
 - `SHOW_CONTROLS = false` hides search, sort and the grid/list toggle; list view and search are reachable only by URL.
 - The no-results title reads "No galleries match “”" when the cause is the genre, not a search.
-- "Clear filters" hovers to hard-coded `#ededed` and isn't full width on phones.
+- "Clear filters" isn't full width on phones.
 - `Interaction.md` says the sort is a native `<select>` at every breakpoint; the code uses `Select`, which is a bottom sheet on phones.
 - No `focus-visible` styles on tabs, toggle or clear search.
 - The toggle's chip shadow `rgba(0,0,0,.08)` is hard-coded, and the chip jumps rather than slides like the gallery's segmented control.

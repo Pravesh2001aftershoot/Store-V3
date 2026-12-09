@@ -38,7 +38,7 @@ These appear on several screens. The screen sections below refer back here inste
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
-| Button body | Hover | Fill (and text) colour change per variant: primary `#181818 → #2c2c2c`, secondary `surface-2 → surface-3`, outline and ghost `→ surface-2` (ghost text `type-1 → type-0`), negative `#dc2626 → #ef4444`, light `→ white/90` | `duration-300`, `[0.22, 1, 0.36, 1]` | Tailwind |
+| Button body | Hover | Fill (and text) colour change per variant: primary `#181818 → #303030` (`primary-hover`), secondary `surface-2 → surface-3`, outline and ghost `→ surface-2` (ghost text `type-1 → type-0`), negative `#dc2626 → #ef4444`, light `→ white/90` | `duration-300`, `[0.22, 1, 0.36, 1]` | Tailwind |
 | Button body | Press | Shrinks slightly; no colour change | `active:scale-[0.98]` (off with reduced motion) | Tailwind |
 | Button body | Keyboard focus | 2px `ring` (#181818) outline with a 2px offset; the icon interaction plays too | `focus-visible:outline-2 outline-offset-2` | Tailwind |
 | Icon (`interaction`) | Hover or keyboard focus on the button | From the interaction library (`src/components/ui/interactions.jsx`): `slide` (the icon slides out towards its side while a copy slides in behind it), `nudge` (2px towards its side), `lift` (2px up), `pop` (115%), `rotate` (90°), `wiggle` (one 0.5s shake), `none` (off). Works on every variant, `link` included | `duration-300`, `[0.22, 1, 0.36, 1]`; none with `prefers-reduced-motion` | Tailwind (`group-hover`, `group-focus-visible`) |
@@ -51,7 +51,7 @@ These appear on several screens. The screen sections below refer back here inste
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
-| Circle | Hover | Fill (and icon colour) per variant; `muted` `surface-2 → #ececec` | `duration-300`, `[0.22, 1, 0.36, 1]` | Tailwind |
+| Circle | Hover | Fill (and icon colour) per variant; `muted` `surface-2 → surface-3` | `duration-300`, `[0.22, 1, 0.36, 1]` | Tailwind |
 | Circle | Keyboard focus | 2px `ring` outline with a 2px offset, like `Button` | | Tailwind |
 | Icon (`interaction`) | Hover or keyboard focus | The same library as `Button` | | Tailwind |
 
@@ -202,7 +202,7 @@ Opens from "Edit cover". The pane, sheet, tabs, tab body and footer come from th
 | Template card | Click | Applies the template's layout and which pieces show (both buttons on for every template); words are kept. The Layout and Text tabs then show only the settings that cover uses; the rest are removed, not greyed out (list in PRD "Settings each cover hides") | Instant | React |
 | Segmented controls (alignment, title size, width, logo, buttons) | Option chosen | The white pill slides | `layoutId="seg-{id}"`, `0.35s`, `ease` | framer-motion |
 | Position grid cell | Hover / selected | Fill `→ white/10` on hover; selected gets `white/20`, a white ring and longer bars | Tailwind default | Tailwind |
-| Switch | Toggle | Knob slides, track `#dcdcdf → type-0` | `x 0 → 16`, `0.25s`, `ease` | framer-motion + Tailwind |
+| Switch | Toggle | Knob slides, track `control-off → type-0` | `x 0 → 16`, `0.25s`, `ease` | framer-motion + Tailwind |
 | Text field | Focus | Border `→ type-0`, `ring-4 black/5`. Counter turns amber in the last 10% and red at the limit | Tailwind default | Tailwind |
 | Upload box (Photo tab) | Hover / drag over | Border `→ type-3` and `surface-2` fill on hover; `type-0` border while a file is dragged over | Tailwind default | Tailwind |
 | Upload box | File being read | The upload icon becomes a spinner | `animate-spin` | Tailwind keyframes |
@@ -227,7 +227,7 @@ Opens from "Edit footer". The editor uses the cover editor's shell ([EditorPane.
 | Email field | Invalid address | Border and hint turn `destructive`; the email disappears from the footer until it's valid | Tailwind default | Tailwind |
 | Terms of use / Privacy policy fields (Content › Links & small print) | Typing / switch | Placeholder "yourstudio.com/terms" (or /privacy), hint "A link to your page, opens in a new tab". The link appears in the footer's small print as soon as the address is valid; one that isn't shows "Enter a web address, like yourstudio.com/terms" in `destructive` and stays out of the footer. The switch hides the link without clearing the address | Tailwind default | Tailwind |
 | Social profile row | Focus | Border `→ type-0`, `ring-4 black/5`. The resolved link shows under the input | Tailwind default | Tailwind |
-| "Add a profile" chip | Hover | Fill `surface-2 → #ececec` | Tailwind default | Tailwind |
+| "Add a profile" chip | Hover | Fill `surface-2 → surface-3` | Tailwind default | Tailwind |
 | "Add a profile" chip / trash button | Click | The row appears or disappears instantly; the chip moves between the list and the chips | n/a | n/a |
 | Background swatches (Style) | Chosen | Same as the cover editor swatches | Tailwind default | Tailwind |
 | Card photo thumbnails (Style, Photo card only) | Hover / chosen | Same as the cover photo picker | Tailwind default | Tailwind |
@@ -524,7 +524,7 @@ Shared by both portfolio pages. It is sticky at `top-0` and does not hide on scr
 | Gallery card (grid view) | Mounts (first batch, each new batch, filter change) | Fade up | `opacity 0 → 1`, `y 16 → 0`, `0.6s`, `ease`. No stagger. Cards that stay mounted across a filter change don't replay | framer-motion |
 | Gallery card / row | Hover | See [ProjectCard and ProjectRow](#projectcard-and-projectrow-srcportfoliocomponentsprojectcardjsx) | n/a | Tailwind |
 | Infinite scroll | Sentinel within `1200px` of the viewport | Reveals the next batch (12 in grid view, 30 in list view) after a `350ms` simulated delay. Footer text reads "Loading more galleries…", then "Showing all N galleries" | `useInfinite` from `gallery/lib/hooks.js`. Resets to one batch when genre, sort, search or view changes | IntersectionObserver |
-| "Clear filters" (no results) | Hover | Background `surface-2 → #ededed` | Tailwind default | Tailwind |
+| "Clear filters" (no results) | Hover | Background `surface-2 → surface-3` | Tailwind default | Tailwind |
 
 ### `ProjectCard` and `ProjectRow`: [src/portfolio/components/ProjectCard.jsx](src/portfolio/components/ProjectCard.jsx)
 
@@ -593,7 +593,7 @@ Applies to `/store`, `/shop`, `/product/:id`, `/packages`, `/packages/:id` and `
 | Nav underline (desktop) | Route changes | Slides to the active link | `layoutId="nav-underline"`, `0.4s`, `ease` | framer-motion |
 | Nav links, "Back to gallery", footer links | Hover | Colour / background | Tailwind default | Tailwind |
 | Cart button count | Item count changes | The old number slides up and out, the new one slides up in | Enter `y 12 → 0`. Exit `y → -12`. `0.3s`, `ease`. `mode="popLayout"`, `initial={false}` | framer-motion |
-| Cart button | Hover | Background `→ #2c2c2c` | Tailwind default | Tailwind |
+| Cart button | Hover | Background `→ primary-hover` (#303030) | Tailwind default | Tailwind |
 | Mobile menu | Open / close | Wipes down from the top | `clipPath inset(0 0 100% 0) → inset(0 0 0% 0)`, `0.6s`, `ease`. Exit reverses it | framer-motion |
 | Mobile menu links | Menu opens | Staggered fade up | `opacity 0 → 1`, `y 24 → 0`, `0.6s`, `ease`, delay `0.15 + i × 0.05s` | framer-motion |
 | Page content (`<main>`) | Route changes | The old page fades out, then the new one fades up | Enter `opacity 0 → 1`, `y 12 → 0`. Exit `opacity → 0`. `0.5s`, `ease`. `mode="wait"`. The window jumps to the top instantly on each path change | framer-motion |

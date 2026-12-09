@@ -30,7 +30,7 @@ Without `title` or `hint`, only the children render (no header block).
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Titled | none | Title `type-2` (#71717a), hint `type-3` (#919191) | 1px `border` (#ebebeb) bottom | none | Most groups: "Photo", "Background", "Text", "Logo" |
+| Titled | none | Title `type-2` (#71717a), hint `type-3` (#919191) | 1px `border` (#e4e4e7) bottom | none | Most groups: "Photo", "Background", "Text", "Logo" |
 | Hint only | none | Hint `type-3` | 1px `border` bottom | none | `SectionEditor` Text tab intro ("Each section header has its own words…") |
 | Bare | none | | 1px `border` bottom | none | `SectionEditor` toggle rows and the Label / Title / Note groups |
 

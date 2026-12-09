@@ -363,7 +363,7 @@ CSS-only mockups keyed on `product.style`. They render the client's actual photo
 
 ## Design system
 
-- **Colour tokens** are defined in `src/index.css` as CSS variables: `surface-0…3`, `type-0…3`, `primary` (+ `-hover`), `border`, `success`, `info` (#2563eb, the Lab fulfilment dot), `destructive` (+ `-hover`) and others. `surface-3`, `primary-hover` and `destructive-hover` are the button hover fills. `--animate-wiggle` (with its `wiggle` keyframes) is the icon interaction's shake. They are exposed to Tailwind through `@theme inline`. The app is light theme only.
+- **Colour tokens** live in `src/index.css` in two layers. **L0 · Primitives**: `--grey-0` … `--grey-1000` (25 steps) and 20 colour scales from the shadcn / Tailwind palette (v3 hex), `--{scale}-{50…950}` for slate, gray, stone, red, orange, amber, yellow, lime, green, emerald, teal, cyan, sky, blue, indigo, violet, purple, fuchsia, pink and rose (Zinc and Neutral are merged into the greys); raw values, not exposed to Tailwind. **L1 · Semantic**: `surface-0…3`, `type-0…3`, `primary` (+ `-foreground`, `-hover`), `destructive` (+ `-hover`), `success` (+ `-bg`), `info`, `border`, `input`, `ring`, `control-off`, plus the shadcn aliases; each is `var(--<L0>)` and is exposed to Tailwind through `@theme inline`. The gallery footer's Dark background re-points L1 to other L0 greys (`DARK_TOKENS` in `gallery/templates/footer/Footer.jsx`). `--animate-wiggle` (with its `wiggle` keyframes) is the icon interaction's shake. The app is light theme only.
 - **Type tokens** are defined in `src/tokens/typography.js`.
   - Names follow `<size>-<weight>` (R/M/SB), for example `48-SB`, which becomes the class `text-48-sb`.
   - Each class sets size, weight, line height and letter spacing together.

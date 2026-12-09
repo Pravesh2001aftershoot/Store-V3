@@ -123,7 +123,7 @@ Other fixed heights: header icon buttons 36px (`h-9 w-9`), source rows 60px (44p
 | State | Trigger | What changes |
 |---|---|---|
 | Default | Opens | Pick step. The `initial` source is ticked; size is `initialSize`, then `sizePref`, then the first allowed size. |
-| Hover | Pointer over | Segmented tab text `type-2 → type-0`. Source row and unselected version row fill `surface-2`. Back arrow fills `surface-2`. Close circle `surface-2 → #ececec`. Footer and step buttons per Button. |
+| Hover | Pointer over | Segmented tab text `type-2 → type-0`. Source row and unselected version row fill `surface-2`. Back arrow fills `surface-2`. Close circle `surface-2 → surface-3`. Footer and step buttons per Button. |
 | Focus-visible | Keyboard | Source rows and version rows: 2px `ring` (#181818), no outline. Header back / close (`IconButton`): 2px `ring` with a 2px offset. Segmented tabs have no custom ring (browser default outline). PIN field: border `→ type-0` on focus. |
 | Pressed | `:active` | Buttons scale to 0.98 (Button). Rows and tabs have no press state. |
 | Selected / checked | Tab or row chosen | Tab: `type-0` text on the sliding `surface-1` pill. Version row: `border-type-0 bg-surface-2`, dot shows. Source row: `surface-2` fill, checkbox fills `type-0`, check pops in. Whole gallery is exclusive: ticking it clears the rest; ticking anything else unticks it. |
@@ -207,7 +207,7 @@ All easing is the app curve `[0.22, 1, 0.36, 1]` unless noted.
 
 ## Known gaps
 
-- Hard-coded values: close hover `#ececec`; selected tab shadow `0_1px_2px_rgba(0,0,0,.08)`; `text-white` on the success circles.
+- Hard-coded values: close hover `surface-3`; selected tab shadow `0_1px_2px_rgba(0,0,0,.08)`; `text-white` on the success circles.
 - The pane shell (overlay, pane, header, step slide) is copied from `FacePane` rather than shared.
 - Segmented tabs have no `focus-visible` ring; radiogroups have no arrow-key support.
 - `FileChoices` takes a `price` prop ("Yours") that nothing in this file passes. 

@@ -16,7 +16,7 @@ function Controlled(args) {
   useEffect(() => setCrop(args.crop), [args.crop])
   return (
     <div className="space-y-3">
-      <div className="overflow-hidden rounded-xl bg-[#ececec]">
+      <div className="overflow-hidden rounded-xl bg-surface-3">
         <CropEditor {...args} crop={crop} onChange={setCrop} />
       </div>
       <div className="flex items-center gap-3">

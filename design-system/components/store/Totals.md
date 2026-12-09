@@ -29,7 +29,7 @@ The price breakdown for the cart and checkout: subtotal, discount, shipping or d
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Ships, fee shown (`showShipping`) | none | Labels `type-2` (#71717a), values `type-0` (#181818) | Total row `border-t` (#ebebeb) | none | Checkout, Payment |
+| Ships, fee shown (`showShipping`) | none | Labels `type-2` (#71717a), values `type-0` (#181818) | Total row `border-t` (#e4e4e7) | none | Checkout, Payment |
 | Ships, fee later (`showShipping={false}`) | none | Same; Shipping "Calculated next" | Same | none | Cart page |
 | Files only (`shipped` false) | none | "Delivery" "Instant download" | Same | none | A cart of only digital products, either prop value |
 
@@ -48,7 +48,7 @@ Fixed size. One row.
 | Default | | Subtotal, shipping/delivery, tax, total. |
 | Promo applied | `promo` set | "Discount ({CODE})" row with "−$X" in `success` (#15803d). |
 | Free shipping | `showShipping` and `totals.ship` is 0 | Shipping value "Free". |
-| Saving | `totals.savings + totals.promoOff > 0` | Note on `success-bg` (#ecfdf3), `success` text, centred: "You’re saving $X on this order". |
+| Saving | `totals.savings + totals.promoOff > 0` | Note on `success-bg` (#f0fdf4), `success` text, centred: "You’re saving $X on this order". |
 | Hover, focus, pressed, selected, disabled, loading, error, empty | | Not handled. Static text. With an empty cart every value is $0. |
 
 ## Spacing and layout

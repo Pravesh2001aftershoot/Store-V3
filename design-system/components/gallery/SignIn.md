@@ -51,7 +51,7 @@ Parts:
 | Form panel | `surface-1` (#ffffff) | | | |
 | Heading icon circle | `surface-2` (#f6f6f6), 48px | `type-0`, 22px | | |
 | Heading | | Title `text-24-m type-0`; body `text-14-r-p` (14/22, 400) `type-2` (#71717a) | | |
-| Role card | `surface-1` | 40px `surface-2` icon circle with a 20px icon; "I’m the client" `text-14-m type-0`; hint `text-12-r type-2`; 16px `CaretRight` `type-3` (#919191) | 1px `border` (#ebebeb), `rounded-xl` (12px) | none |
+| Role card | `surface-1` | 40px `surface-2` icon circle with a 20px icon; "I’m the client" `text-14-m type-0`; hint `text-12-r type-2`; 16px `CaretRight` `type-3` (#919191) | 1px `border` (#e4e4e7), `rounded-xl` (12px) | none |
 | Email field | `surface-1` | `text-16-r` (`text-14-r` from `md`) `type-0`; placeholder `type-3` | 1px `input` (#e4e4e7), `rounded-lg` (12px) | |
 | Email label | | `text-13-m` `type-1` (#474747) | | |
 | Password field | `surface-1` | `text-20-m` (20/24, 500) centred, `tracking-wider`; placeholder `type-3` | 1px `input`, `rounded-xl` | |

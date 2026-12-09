@@ -28,7 +28,7 @@ A compact list row for a portfolio gallery: thumbnail, title, genre, location, p
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Default | transparent | Title `type-0` (#181818); genre `type-1` (#474747); location and phone genre line `type-2` (#71717a); count and arrow `type-3` (#919191) | Rows divided by `divide-border` (#ebebeb) in `WorkGrid` | none | List view |
+| Default | transparent | Title `type-0` (#181818); genre `type-1` (#474747); location and phone genre line `type-2` (#71717a); count and arrow `type-3` (#919191) | Rows divided by `divide-border` (#e4e4e7) in `WorkGrid` | none | List view |
 
 ## Sizes
 

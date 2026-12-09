@@ -406,7 +406,7 @@ function VariantPanel({ slot, draft, setDraft, twin, locked, onApply }) {
         ) : (
           <button
             onClick={() => setDraft(draft ? null : { ...slot.variant })}
-            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface-2 px-3 py-1 text-12-m text-type-0 transition hover:bg-[#ececec]"
+            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface-2 px-3 py-1 text-12-m text-type-0 transition hover:bg-surface-3"
           >
             {draft ? 'Cancel' : <><Swap size={13} /> Switch</>}
           </button>
@@ -487,7 +487,7 @@ function CropStep({ slots, items, index, setIndex, updatePhoto, removePhoto, loc
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="min-w-0">
-        <div className="relative overflow-hidden rounded-2xl bg-[#ececec]">
+        <div className="relative overflow-hidden rounded-2xl bg-surface-3">
           <CropEditor
             photo={photo}
             crop={crop}

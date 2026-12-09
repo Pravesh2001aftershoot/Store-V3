@@ -22,41 +22,67 @@ This doc describes the tokens, primitives and conventions the UI is built with. 
 
 ## Colour
 
-Colours are defined as CSS variables on `:root` and exposed as Tailwind colours, for example `bg-surface-1`, `text-type-2` and `border-border`.
+Colours are CSS variables on `:root` in `src/index.css`, in two layers:
 
-### Surfaces
+- **L0 · Primitives**: the raw palette: 25 greys and 20 colour scales. Not Tailwind classes. Components never use them directly.
+- **L1 · Semantic tokens**: what components use, as Tailwind colours (`bg-surface-1`, `text-type-2`, `border-border`). Each one points at an L0 primitive (`--surface-0: var(--grey-50)`), so changing the palette or adding a theme means re-pointing L1, not touching components.
 
-| Token | Value | Use |
-|---|---|---|
-| `surface-0` | `#fafafa` | Page background (`background`) |
-| `surface-1` | `#ffffff` | Cards, inputs, popovers, sheets (`card`) |
-| `surface-2` | `#f6f6f6` | Hover fills, secondary buttons, chips, muted areas (`muted`) |
-| `surface-3` | `#ededed` | Secondary button hover |
+Storybook: Foundations/Colours › L1 · Semantic and L0 · Primitives.
 
-### Type colours
+### L0 · Primitives
 
-| Token | Value | Use |
-|---|---|---|
-| `type-0` | `#181818` | Headings, primary text, active states (`foreground`) |
-| `type-1` | `#474747` | Secondary text, labels, ghost buttons |
-| `type-2` | `#71717a` | Supporting text and descriptions (`muted-foreground`) |
-| `type-3` | `#919191` | Hints, placeholders, meta text, footnotes |
+**Greys** (25 steps). 100, 150, 250, 400, 550, 650, 750, 825 and 1000 are Tailwind Zinc (a slight blue-violet tint); the rest are neutral.
 
-### Semantic colours
+| Step | Hex | Step | Hex | Step | Hex |
+|---|---|---|---|---|---|
+| `grey-0` | `#ffffff` | `grey-350` | `#ababab` | `grey-750` | `#3f3f46` |
+| `grey-50` | `#fafafa` | `grey-400` | `#a1a1aa` | `grey-800` | `#303030` |
+| `grey-75` | `#f6f6f6` | `grey-450` | `#919191` | `grey-825` | `#27272a` |
+| `grey-100` | `#f4f4f5` | `grey-500` | `#777777` | `grey-850` | `#242424` |
+| `grey-150` | `#e4e4e7` | `grey-550` | `#71717a` | `grey-875` | `#1c1c1c` |
+| `grey-200` | `#e2e2e2` | `grey-600` | `#5e5e5e` | `grey-900` | `#181818` |
+| `grey-250` | `#d4d4d8` | `grey-650` | `#52525b` | `grey-925` | `#171717` |
+| `grey-300` | `#c6c6c6` | `grey-700` | `#474747` | `grey-950` | `#111111` |
+| | | | | `grey-1000` | `#09090b` |
 
-| Token | Value | Use |
-|---|---|---|
-| `primary` / `primary-foreground` | `#181818` / `#fafafa` | Primary buttons, dark badges, selected pills |
-| `primary-hover` | `#2c2c2c` | Primary button hover |
-| `border` | `#ebebeb` | Dividers and card borders. This is the default border colour for every element. |
-| `input` | `#e4e4e7` | Input and outline-button borders |
-| `ring` | `#181818` | Focus rings |
-| `success` / `success-bg` | `#15803d` / `#ecfdf3` | Savings, "Great quality", confirmations |
-| `info` | `#2563eb` | Lab fulfilment dot on the dashboard's catalog list |
-| `destructive` | `#dc2626` | Remove actions, errors, the favourite heart, the `negative` button |
-| `destructive-hover` | `#ef4444` | `negative` button hover |
+**Colour scales** (the shadcn / Tailwind palette, v3 hex): 20 scales × 11 steps (50, 100–900, 950), named `--{scale}-{step}`: `slate`, `gray`, `stone`, `red`, `orange`, `amber`, `yellow`, `lime`, `green`, `emerald`, `teal`, `cyan`, `sky`, `blue`, `indigo`, `violet`, `purple`, `fuchsia`, `pink`, `rose`. Zinc and Neutral aren't separate scales: they're merged into the greys above. Slate, Gray and Stone are tinted greys for special cases; the UI's greys are `grey-*`. Every value is in `src/index.css` and on Storybook's L0 · Primitives page. In use by L1 today: `red-500`, `red-600`, `green-50`, `green-700`, `blue-600`.
 
-**Known exception.** A few hover shades are hard-coded: `#2c2c2c` is the primary hover colour, and `#ececec` and `#ededed` are surface hovers. These are candidates for new `primary-hover` and `surface-3` tokens.
+### L1 · Surfaces
+
+| Token | → L0 | Value | Use |
+|---|---|---|---|
+| `surface-0` | `grey-50` | `#fafafa` | Page background (`background`) |
+| `surface-1` | `grey-0` | `#ffffff` | Cards, inputs, popovers, sheets (`card`) |
+| `surface-2` | `grey-75` | `#f6f6f6` | Hover fills, secondary buttons, chips, muted areas (`muted`) |
+| `surface-3` | `grey-150` | `#e4e4e7` | Hover on `surface-2` fills: secondary button, `muted` icon button, editor pills, chips, the crop stage |
+
+### L1 · Type
+
+| Token | → L0 | Value | Use |
+|---|---|---|---|
+| `type-0` | `grey-900` | `#181818` | Headings, primary text, active states (`foreground`) |
+| `type-1` | `grey-700` | `#474747` | Secondary text, labels, ghost buttons |
+| `type-2` | `grey-550` | `#71717a` | Supporting text and descriptions (`muted-foreground`) |
+| `type-3` | `grey-450` | `#919191` | Hints, placeholders, meta text, footnotes |
+
+### L1 · Brand, states, lines and controls
+
+| Token | → L0 | Value | Use |
+|---|---|---|---|
+| `primary` / `primary-foreground` | `grey-900` / `grey-50` | `#181818` / `#fafafa` | Primary buttons, dark badges, selected pills |
+| `primary-hover` | `grey-800` | `#303030` | Dark hover fills: primary button, the store cart button, the gallery Shop button |
+| `destructive` | `red-600` | `#dc2626` | Remove actions, errors, the favourite heart, the `negative` button |
+| `destructive-hover` | `red-500` | `#ef4444` | `negative` button hover |
+| `success` / `success-bg` | `green-700` / `green-50` | `#15803d` / `#f0fdf4` | Savings, "Great quality", confirmations |
+| `info` | `blue-600` | `#2563eb` | Lab fulfilment dot on the dashboard's catalog list |
+| `border` | `grey-150` | `#e4e4e7` | Dividers and card borders. The default border colour for every element. |
+| `input` | `grey-150` | `#e4e4e7` | Input and outline-button borders |
+| `ring` | `grey-900` | `#181818` | Focus rings |
+| `control-off` | `grey-250` | `#d4d4d8` | Switch track, off |
+
+Aliases (shadcn names): `background` = `surface-0`, `foreground` = `type-0`, `card` = `surface-1`, `muted` = `surface-2`, `muted-foreground` = `type-2`.
+
+Don't hard-code greys or add one-off shades: use an L1 token, and if none fits, add an L1 token that points at an L0 grey. Hover fills use `surface-3` (on `surface-2`) and `primary-hover` (on `primary`).
 
 ## Typography
 
@@ -358,7 +384,7 @@ The screens use these atoms instead of writing the patterns by hand: pane close 
 - **Quality tones.** `good` uses success colours, `ok` is neutral, and `low` uses amber. Low resolution is a warning and never blocks the order.
 - **Prices.** Format with `money()`, which drops the decimals for whole dollars. Strike-through compare-at prices use `type-3`, and savings use `success`.
 - **Empty states.** Title in `20-M` or `30-M`, a one-line `type-2` explanation, and one or two calls to action. The portfolio's no-results state is smaller (`16-M` title, `14-R` hint, one "Clear filters" pill).
-- **Footer backgrounds.** White (`surface-1`, default for every template), Page (`surface-0`), Grey (`surface-2`) and Dark. Dark sets these variables on the footer element only: `surface-0/1` `#181818`, `surface-2` `#2c2c2c`, `type-0` `#fafafa`, `type-1` `#e4e4e7`, `type-2` `#919191`, `type-3` `#71717a`, `border` `#2c2c2c`, `input` `#474747`, `primary` `#fafafa` / `primary-foreground` `#181818`, `ring` `#fafafa`. All values come from the existing palette. Because Tailwind's colours are `@theme inline`, every token class inside the footer picks them up.
+- **Footer backgrounds.** White (`surface-1`, default for every template), Page (`surface-0`), Grey (`surface-2`) and Dark. Dark re-points these L1 variables to other L0 greys on the footer element only: `surface-0/1` `grey-900`, `surface-2` `grey-800`, `type-0` `grey-50`, `type-1` `grey-150`, `type-2` `grey-450`, `type-3` `grey-550`, `border` `grey-800`, `input` `grey-700`, `primary` `grey-50` / `primary-foreground` `grey-900`, `ring` `grey-50`. Because Tailwind's colours are `@theme inline`, every token class inside the footer picks them up.
 - **Wordmark.** The studio name as an SVG `<text>` with `textLength`, so it fills the width exactly at any size. Medium weight, `-3` letter spacing; `border` colour for a faint mark, `type-0` for a solid one.
 - **Match the cover.** Collection headings follow the cover's title style by default (full-bleed: Geist bold, the cover's alignment; composed: Geist light uppercase, centred or to one side). Prefer this default so the cover and grid read as one piece; custom type is the exception.
 - **Footer columns.** Up to three titled columns (Gallery, Contact, Follow), each an `11-SB` uppercase label over a list with a 10px gap. Empty columns are dropped. On phones, two sit side by side and Contact takes the full row below. Long emails can break after the `@`.
@@ -390,12 +416,9 @@ The screens use these atoms instead of writing the patterns by hand: pane close 
 
 ## Backlog
 
-- Add `primary-hover` and `surface-3` tokens to replace the hard-coded hover hex values.
 - Get the proposed type tokens (display, `24-M`, paragraph, `16-M`) reviewed and added to Figma.
-- Add a dark theme. Tokens are already CSS variables, so this means adding a second set of values. The gallery footer's Dark background already does this locally (`DARK_TOKENS` in `src/gallery/templates/footer/Footer.jsx`) and could seed the global set.
+- Add a dark theme. With the L0 / L1 split this means a second set of L1 values pointing at other greys. The gallery footer's Dark background already does this locally (`DARK_TOKENS` in `src/gallery/templates/footer/Footer.jsx`) and could seed the global set.
 - Pull the segmented control into a shared atom. It is still written separately in OptionGroup, the Builder, NavBar's layout menu, DownloadPane's Size and Single photos pills, and the editor `Segmented`.
 - Replace `window.confirm` for "Delete set", "Clear all" and "Unhide all" with a designed confirmation dialog.
-- The store link and `Button`'s default variant use a hard-coded `hover:bg-[#2c2c2c]`, a case for a `primary-hover` token.
 - Decide whether the heading typefaces (Fraunces, Cormorant Garamond, Geist Mono) and their sizes should become tokens, or stay a photographer-only branding choice. All four load on every gallery page today.
 - Promote the footer's `DARK_TOKENS` into a global dark theme, and drop the local override.
-- The portfolio "Clear filters" button uses a hard-coded `hover:bg-[#ededed]`, another case for a `surface-3` token. So do the editor shell's icon pills, the cover editor's collection chips and the footer editor's "Add a profile" chips (`hover:bg-[#ececec]`).

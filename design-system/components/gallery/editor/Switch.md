@@ -26,7 +26,7 @@ An on/off toggle: a 40 × 24px track with a knob that slides right when on.
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Off | `#dcdcdf` (hard-coded) | Knob white | none | Knob `0 1px 2px rgba(0,0,0,.2)` | |
+| Off | `control-off` (#d4d4d8) | Knob white | none | Knob `0 1px 2px rgba(0,0,0,.2)` | |
 | On | `type-0` (#181818) | Knob white | none | Same | |
 
 ## Sizes
@@ -41,7 +41,7 @@ One size.
 
 | State | Trigger | Background | Knob | Border / ring | Other |
 |---|---|---|---|---|---|
-| Off | `checked` false | `#dcdcdf` | x 0 | none | `aria-checked="false"` |
+| Off | `checked` false | `control-off` (#d4d4d8) | x 0 | none | `aria-checked="false"` |
 | On | `checked` true | `type-0` | x 16px | none | `aria-checked="true"` |
 | Hover | Pointer over | No change | | | |
 | Focus-visible | Keyboard | | | Browser default outline only | |
@@ -87,7 +87,6 @@ The `label` reads as the thing being shown or turned on: "Show logo", "Flip side
 
 ## Known gaps
 
-- The off colour `#dcdcdf` is hard-coded; there's no token for it.
 - No hover or focus-visible style of its own.
 - 24px tall, under the 32px tap-target guideline.
 - The track colour uses the CSS default curve while the knob uses the app curve.

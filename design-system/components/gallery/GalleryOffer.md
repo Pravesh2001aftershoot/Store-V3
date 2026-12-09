@@ -30,7 +30,7 @@ One variant.
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Default | transparent | Offer `type-0` (#181818); rest `type-2` (#71717a); icon `type-2` | 1px dashed `border` (#ebebeb) | none | The whole-gallery upsell under a size or order card |
+| Default | transparent | Offer `type-0` (#181818); rest `type-2` (#71717a); icon `type-2` | 1px dashed `border` (#e4e4e7) | none | The whole-gallery upsell under a size or order card |
 
 ## Sizes
 

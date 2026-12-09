@@ -7,7 +7,7 @@ import { IconSlot } from './interactions'
 
 const VARIANTS = {
   // Pane headers: close / back (QuickBuy, FacePane, DownloadPane, SizePrompt, EditorPane).
-  muted: 'bg-surface-2 text-type-0 hover:bg-[#ececec]',
+  muted: 'bg-surface-2 text-type-0 hover:bg-surface-3',
   // Toolbars and nav rows.
   ghost: 'text-type-2 hover:bg-surface-2 hover:text-type-0',
   // On a light surface, needs an edge (collection heading pencil, footer social links).

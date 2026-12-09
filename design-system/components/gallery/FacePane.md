@@ -58,7 +58,7 @@ The steps are the variants.
 | "Not me" note | After "That’s not me": `rounded-lg` (12px) `surface-2`, 12px / 8px padding, `12-R type-1` (#474747), 12px below |
 | Grid | 4 columns (`grid-cols-4`), 12px column gap, 16px row gap |
 | Face button | `flex flex-col items-center gap-1.5` (6px), `rounded-xl`; a square [FaceAvatar](FaceAvatar.md) filling the column, then "N photos" `12-R tabular-nums` |
-| Avatar ring | Off: 1px `border` (#ebebeb) ring, 2px offset in `surface-1`. On: 2px `type-0` ring |
+| Avatar ring | Off: 1px `border` (#e4e4e7) ring, 2px offset in `surface-1`. On: 2px `type-0` ring |
 | Check badge | On only: 24px `type-0` circle, 12px bold `Check` in `surface-1`, `ring-2 ring-surface-1`, 2px past the bottom right (`-bottom-0.5 -right-0.5`) |
 
 ### "Show photos with" pill
@@ -93,7 +93,7 @@ Face cells are about 91px at the 440px pane and about 78px at 390px wide ((pane 
 | State | Trigger | What changes |
 |---|---|---|
 | Default | Opens | Picker, with the applied filter chosen. |
-| Hover | Pointer over | Unchosen face ring `border → type-3`. Pill tab text `type-2 → type-0`. Back arrow fills `surface-2`; close circle `surface-2 → #ececec`. Buttons per Button. |
+| Hover | Pointer over | Unchosen face ring `border → type-3`. Pill tab text `type-2 → type-0`. Back arrow fills `surface-2`; close circle `surface-2 → surface-3`. Buttons per Button. |
 | Focus-visible | Keyboard | Face buttons: 2px `ring` (#181818) round the whole cell (`rounded-xl`), no outline. Header back / close (`IconButton`): 2px `ring` with a 2px offset. Pill tabs have no custom ring (browser default outline). |
 | Pressed | `:active` | Buttons scale to 0.98. Faces and tabs have no press state. |
 | Selected / on | Face tapped | 2px `type-0` ring, check badge pops in, count text `type-2 → type-0`. Heading reads "N chosen". Two or more: the "Show photos with" pill opens. |
@@ -160,7 +160,7 @@ All easing is the app curve `[0.22, 1, 0.36, 1]` unless noted.
 
 ## Known gaps
 
-- Hard-coded values: close hover `#ececec`; pill shadow `0_1px_2px_rgba(0,0,0,.08)`; `text-white` on the match badge.
+- Hard-coded values: close hover `surface-3`; pill shadow `0_1px_2px_rgba(0,0,0,.08)`; `text-white` on the match badge.
 - The shell (overlay, pane, header, step slide) is duplicated in `DownloadPane`.
 - Footer buttons don't go full width or stack on phones (CLAUDE.md rule 1).
 - The match step's buttons sit in the scrolling body, not a fixed footer.

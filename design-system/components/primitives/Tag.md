@@ -24,9 +24,9 @@ A `rounded-full` inline-flex pill holding one or two words.
 
 | Tone | Background | Text | Border | Use for |
 |---|---|---|---|---|
-| `neutral` | `surface-1` (#ffffff) | `type-1` (#474747) | 1px `border` ring (#ebebeb) | "Free" |
+| `neutral` | `surface-1` (#ffffff) | `type-1` (#474747) | 1px `border` ring (#e4e4e7) | "Free" |
 | `dark` | `type-0` (#181818) | `surface-1` | none | Prices: "$15", "from $9" |
-| `success` | `success-bg` (#ecfdf3) | `success` (#15803d) | none | "Yours", Confirmed, Delivered |
+| `success` | `success-bg` (#f0fdf4) | `success` (#15803d) | none | "Yours", Confirmed, Delivered |
 | `warn` | `amber-50` | `amber-700` | none | Needs attention: Pending, Awaiting payment |
 | `danger` | `destructive` at 10% | `destructive` (#dc2626) | none | Went wrong: Failed, Not charged |
 | `info` | `info` at 10% | `info` (#2563eb) | none | On its way: Shipped, In transit |

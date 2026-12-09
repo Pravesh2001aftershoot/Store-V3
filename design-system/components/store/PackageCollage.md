@@ -30,7 +30,7 @@ A 4:3 collage of up to three product mockups that shows what's in a package.
 | 2 slots | Same; bottom-right cell empty (shows the parent's background) | — | none | none | Two-product packages (The Keepsake) |
 | 1 slot | Left cell only; right column empty | — | none | none | Not used by the delivered catalog |
 
-The quantity badge is `Badge` default tone: `surface-1/90` (#ffffff at 90%) with `backdrop-blur`, `type-0` (#181818) text, 1px `border` (#ebebeb).
+The quantity badge is `Badge` default tone: `surface-1/90` (#ffffff at 90%) with `backdrop-blur`, `type-0` (#181818) text, 1px `border` (#e4e4e7).
 
 ## Sizes
 

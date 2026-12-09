@@ -12,7 +12,7 @@ The shell shared by every gallery editor: a left pane on tablet and desktop, a c
 
 1. **Container**: a fixed left pane (tablet/desktop), a fixed bottom sheet (phone), or an in-place column (`inline`). All `surface-1` (#ffffff).
 2. **Overlay** (modal only): a transparent full-screen `Dialog.Overlay` that blocks clicks on the page without hiding it.
-3. **Grab handle** (phone sheet only): a 40×4px `border` (#ebebeb) bar in a full-width button.
+3. **Grab handle** (phone sheet only): a 40×4px `border` (#e4e4e7) bar in a full-width button.
 4. **Header row**: the title (`Dialog.Title`), then the Preview / Edit pill (phone sheet only), then the ✕ close circle (when `onClose` is set).
 5. **Tab bar** (only with 2+ tabs): underlined text tabs sitting on the header's bottom border, with a sliding 2px underline.
 6. **Body**: the scrolling area that holds `children`, keyed on the tab so it crossfades.
@@ -73,8 +73,8 @@ Inner parts:
 
 | State | Trigger | Background | Text / icon | Border / ring | Other (opacity, scale, cursor) |
 |---|---|---|---|---|---|
-| Default | Open | `surface-1` | Title `type-0` | Header `border-b border` (#ebebeb), footer `border-t` | |
-| Hover (pill, ✕) | Pointer over | `surface-2` (#f6f6f6) → `#ececec` (hard-coded) | | | `transition` (CSS default 150ms) |
+| Default | Open | `surface-1` | Title `type-0` | Header `border-b border` (#e4e4e7), footer `border-t` | |
+| Hover (pill, ✕) | Pointer over | `surface-2` (#f6f6f6) → `surface-3` (#e4e4e7) | | | `transition` (CSS default 150ms) |
 | Hover (tab) | Pointer over | | `type-2` (#71717a) → `type-0` | | |
 | Selected tab | `tab === t.id` | | `type-0` | 2px `type-0` underline at the bottom (`h-0.5`), sitting on the header border (`-mb-px`) | `aria-selected="true"` |
 | Focus-visible | Keyboard | | | Browser default outline on the pills. The ✕ (`IconButton`) shows a 2px `ring` with a 2px offset; the tabs (`Tabs size="sm"`) turn `type-0` and underline their text. Buttons in the footer use the `Button` ring (2px `ring` #181818, 2px offset). | |
@@ -152,7 +152,6 @@ The pane does not read the window size. The caller passes `phone`. In the galler
 
 ## Known gaps
 
-- Hover colour `#ececec` on the Preview / Edit pill and ✕ is hard-coded (candidate `surface-3` token).
 - No custom focus-visible ring on the pills, ✕ or tabs; they fall back to the browser outline.
 - Focus doesn't move into the pane on open (`onOpenAutoFocus` prevented), and non-modal panes don't trap focus.
 - Tabs lack `aria-controls` / `tabpanel` and arrow-key navigation.

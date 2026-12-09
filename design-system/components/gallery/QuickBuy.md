@@ -76,7 +76,7 @@ Fixed size; one row.
 | Control | Default | Hover | Focus-visible | Other |
 |---|---|---|---|---|
 | Back (36px circle, `IconButton` `ghost`) | transparent, `ArrowLeft` 16px | `surface-2` (#f6f6f6) | 2px `ring`, 2px offset | Shown only on Options and Crop steps. Pulls 6px left (`-ml-1.5`). |
-| Close (36px circle, `IconButton` `muted`) | `surface-2`, `X` 16px | `#ececec` (hard-coded) | 2px `ring`, 2px offset | Always shown. |
+| Close (36px circle, `IconButton` `muted`) | `surface-2`, `X` 16px | `surface-3` (#e4e4e7) | 2px `ring`, 2px offset | Always shown. |
 | Progress bar | Track `surface-2`, 4px tall | — | — | Reached or current step: fill `type-0` (#181818) at 100% width. Later steps: 0% width. |
 | Step label | `11-M` (11/12, 500) `type-3` (#919191) | — | — | Current step `type-0`. Hidden when the viewport is 480px tall or less (`[@media(max-height:480px)]:hidden`). |
 
@@ -94,7 +94,7 @@ Fixed size; one row.
 
 | State | Trigger | Border | Caret | Price line |
 |---|---|---|---|---|
-| Default | | 1px `border` (#ebebeb) | `CaretRight` 16px `type-3` | `13-M` `type-0` |
+| Default | | 1px `border` (#e4e4e7) | `CaretRight` 16px `type-3` | `13-M` `type-0` |
 | Hover | Pointer over (`group-hover`) | `type-3` | Moves 2px right (`translate-x-0.5`), turns `type-0` | No change |
 | Focus-visible | Keyboard | Browser default outline | | |
 | Owned ("Yours", `FileRow` only) | `digital.owns(photo)` | No change | No change | `success` (#15803d): "Yours: download it from the photo" |
@@ -110,7 +110,7 @@ No categories with products: the chips and list are replaced by `13-R` (13/16, 4
 |---|---|---|---|---|---|
 | Default | Not owned, not in cart | `surface-2` | `type-1` | `DownloadSimple` 17px | "Nothing to ship or crop. Pay at checkout and the download unlocks in this gallery." |
 | In cart | Same product, version (and photo, for one-photo files) already in the cart | `surface-2` | `type-1` | `DownloadSimple` 17px | "Already in your cart. Pay at checkout and it unlocks here." Action button becomes "View cart →". |
-| Owned | `digital.owns(photo, size)` or `digital.ownsGallery(size)` | `success-bg` (#ecfdf3) | `success` | `CheckCircle` 17px | "You already own this photo in {size}. Download it from the photo." or "You already own every photo in this gallery in {size}." Action bar total reads "Yours"; button becomes outline "Close". |
+| Owned | `digital.owns(photo, size)` or `digital.ownsGallery(size)` | `success-bg` (#f0fdf4) | `success` | `CheckCircle` 17px | "You already own this photo in {size}. Download it from the photo." or "You already own every photo in this gallery in {size}." Action bar total reads "Yours"; button becomes outline "Close". |
 
 ### Quantity stepper (OptionsStep)
 
@@ -193,7 +193,7 @@ Shown only when `product.allowOrientation`. Picking an orientation also resets t
 ### Crop step (`CropStep`)
 
 - Sections `space-y-5` (20px).
-- Crop frame: `rounded-xl`, `bg-[#ececec]` (hard-coded), `CropEditor` at `h-[clamp(160px,45svh,340px)]`.
+- Crop frame: `rounded-xl`, `bg-surface-3`, `CropEditor` at `h-[clamp(160px,45svh,340px)]`.
 - Hint pill: top-left, 12px in (`left-3 top-3`), `rounded-full bg-white/85 backdrop-blur`, `px-2.5 py-1` (10px / 4px), `gap-1.5`, `11-R` (11/16, 400) `type-1`, `Hand` 13px. Not clickable.
 - Size pill: bottom-right, 12px in, same pill, `11-M tabular-nums`: `{w} × {h}"`.
 - Orientation: label `13-M` 8px above (`mb-2`); track `grid-cols-2 gap-1 rounded-xl surface-2 p-1`; each option `rounded-lg py-2` (8px), `gap-2`, a 16px `Rectangle` icon (turned 90° for portrait) and the capitalised word.
@@ -276,7 +276,7 @@ All eased transitions use the app curve `ease = [0.22, 1, 0.36, 1]`.
 
 ## Known gaps
 
-- Hard-coded colours: Close hover `#ececec`, crop frame `bg-[#ececec]`, crop pills `bg-white/85`, low-quality notice `amber-50` / `amber-800` (not tokens).
+- Hard-coded colours: Close hover `surface-3`, crop frame `bg-surface-3`, crop pills `bg-white/85`, low-quality notice `amber-50` / `amber-800` (not tokens).
 - The overlay fade sets no `transition`, so it uses framer's default rather than the app curve.
 - On phones the action bar button is auto width beside the price, not full width as CLAUDE.md phone rule 1 asks.
 - Product rows and the store link have no focus-visible ring of their own. Header Back / Close (`IconButton`), category chips (`Chip size="md"`) and the quantity steppers (`IconButton` `ghost` `sm`) use the 2px `ring`.

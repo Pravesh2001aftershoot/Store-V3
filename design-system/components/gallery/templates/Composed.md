@@ -140,7 +140,7 @@ XS: — (not defined).
 | State | Trigger | What changes |
 |---|---|---|
 | Default | | As in Variants. |
-| Hover: primary CTA | Pointer over | `default`: `#181818 → #2c2c2c`. `light`: `white → white/90`. |
+| Hover: primary CTA | Pointer over | `default`: `#181818 → #303030` (`primary-hover`). `light`: `white → white/90`. |
 | Hover: secondary CTA | Pointer over | Light backdrops `→ black/5`; Ink `→ white/10`; arrow slides. |
 | Hover: Framed line button | Pointer over | Opacity 50% → 100%. |
 | Hover: photographer name | Pointer over | Underline (`PhotographerLink`). |

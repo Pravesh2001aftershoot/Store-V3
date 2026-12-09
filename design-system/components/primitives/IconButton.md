@@ -33,7 +33,7 @@ A round, icon-only button for close, back, edit, more and tile actions.
 
 | Variant | Background | Icon | Border / shadow | Hover | Use for |
 |---|---|---|---|---|---|
-| `muted` | `surface-2` (#f6f6f6) | `type-0` (#181818) | none | bg `#ececec` (hard-coded) | Close and back in pane and dialog headers |
+| `muted` | `surface-2` (#f6f6f6) | `type-0` (#181818) | none | bg `surface-3` (#e4e4e7) | Close and back in pane and dialog headers |
 | `ghost` | transparent | `type-2` (#71717a) | none | bg `surface-2`, icon `type-0` | Toolbars, nav rows, sheet close |
 | `outline` | `surface-1` (#ffffff) | `type-1` (#474747) | 1px `input` (#e4e4e7), `0 1px 2px rgba(0,0,0,.06)` | bg `surface-2`, icon `type-0` | On a light surface that needs an edge (heading pencil) |
 | `photo` | `surface-1/90` + `backdrop-blur` | `type-0` | none | bg `surface-1` | Over a photo (tile favourite, download, hide) |

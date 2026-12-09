@@ -32,7 +32,7 @@ One look.
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Default | Sheet `surface-1` (#ffffff); backdrop `black/40` | Title `type-0` (#181818); ✕ `type-2` (#71717a); handle `border` (#ebebeb) | none | `0 -20px 50px -20px rgba(0,0,0,.25)` (hard-coded) | Any list of options, menu or short form on a phone |
+| Default | Sheet `surface-1` (#ffffff); backdrop `black/40` | Title `type-0` (#181818); ✕ `type-2` (#71717a); handle `border` (#e4e4e7) | none | `0 -20px 50px -20px rgba(0,0,0,.25)` (hard-coded) | Any list of options, menu or short form on a phone |
 
 ## Sizes
 

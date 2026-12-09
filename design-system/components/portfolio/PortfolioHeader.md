@@ -30,7 +30,7 @@ From `usePortfolio()`: `profile.name`, `profile.email`, `contact.enquire` (defau
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Default | `surface-0` (#fafafa), solid | Name `type-0` (#181818); back `type-2` (#71717a); links `type-1` (#474747) | `border-b border-border` (#ebebeb) | none | Every portfolio page |
+| Default | `surface-0` (#fafafa), solid | Name `type-0` (#181818); back `type-2` (#71717a); links `type-1` (#474747) | `border-b border-border` (#e4e4e7) | none | Every portfolio page |
 
 Enquire is the `default` Button: `primary` (#181818), `primary-foreground` (#fafafa) text.
 
@@ -53,7 +53,7 @@ Caret icon 16px.
 | Default | | As above. |
 | Hover: back link | Pointer over | Fill `→ surface-2` (#f6f6f6), text `type-2 → type-0`. |
 | Hover: section link | Pointer over | Fill `→ surface-2`, text `type-1 → type-0`. |
-| Hover: Enquire | Pointer over | `#181818 → #2c2c2c`. |
+| Hover: Enquire | Pointer over | `#181818 → #303030` (`primary-hover`). |
 | Hover: name | | No change. |
 | Focus-visible | Keyboard | Enquire: Button ring. Back link, name and section links have no focus style of their own (browser outline). |
 | Pressed | `:active` | Enquire scales to 0.98. |

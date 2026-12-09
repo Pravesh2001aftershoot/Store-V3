@@ -38,7 +38,7 @@ One variant.
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Default | `surface-1` | Title `type-0` (#181818), parts `type-2` (#71717a) | 1px `border` (#ebebeb) | none | Checkout and Payment sidebar |
+| Default | `surface-1` | Title `type-0` (#181818), parts `type-2` (#71717a) | 1px `border` (#e4e4e7) | none | Checkout and Payment sidebar |
 
 ## Sizes
 

@@ -31,7 +31,7 @@ One look.
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Default | none (the page surface) | header `type-0` (#181818); answer `type-2` (#71717a); toggle icon `type-0` (inherited) on `surface-2` (#f6f6f6) | 1px `border` (#ebebeb) top, bottom and between items | none | FAQs and product details |
+| Default | none (the page surface) | header `type-0` (#181818); answer `type-2` (#71717a); toggle icon `type-0` (inherited) on `surface-2` (#f6f6f6) | 1px `border` (#e4e4e7) top, bottom and between items | none | FAQs and product details |
 
 ## Sizes
 

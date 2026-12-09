@@ -33,7 +33,7 @@ function CartButton() {
   return (
     <button
       onClick={() => setDrawer(true)}
-      className="relative flex h-10 items-center gap-2 rounded-full bg-type-0 pl-3.5 pr-4 text-14-m text-white transition hover:bg-[#2c2c2c]"
+      className="relative flex h-10 items-center gap-2 rounded-full bg-type-0 pl-3.5 pr-4 text-14-m text-white transition hover:bg-primary-hover"
       aria-label="Open cart"
     >
       <Handbag size={18} weight="regular" />

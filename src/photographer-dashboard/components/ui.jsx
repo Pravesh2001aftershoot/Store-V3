@@ -124,7 +124,7 @@ export function Chip({ active, count, children, className, ...props }) {
       {...props}
       className={cn(
         'flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-13-m transition',
-        active ? 'bg-primary text-primary-foreground' : 'bg-surface-2 text-type-1 hover:bg-[#ececec] hover:text-type-0',
+        active ? 'bg-primary text-primary-foreground' : 'bg-surface-2 text-type-1 hover:bg-surface-3 hover:text-type-0',
         className
       )}
     >

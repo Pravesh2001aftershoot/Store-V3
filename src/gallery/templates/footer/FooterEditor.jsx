@@ -177,7 +177,7 @@ function SocialsTab({ footer }) {
               <button
                 key={p.id}
                 onClick={() => add(p.id)}
-                className="flex h-8 items-center gap-1.5 rounded-full bg-surface-2 pl-2.5 pr-3 text-12-m text-type-1 transition hover:bg-[#ececec] hover:text-type-0"
+                className="flex h-8 items-center gap-1.5 rounded-full bg-surface-2 pl-2.5 pr-3 text-12-m text-type-1 transition hover:bg-surface-3 hover:text-type-0"
               >
                 <Plus size={12} weight="bold" />
                 <p.icon size={15} />
@@ -240,7 +240,7 @@ function StyleTab({ footer, photos }) {
             <button
               onClick={() => footer.setLayout({ photoId: null })}
               aria-pressed={!L.photoId}
-              className={cn('grid aspect-square place-items-center rounded-lg bg-surface-2 px-1 text-center text-11-m text-type-1 transition', !L.photoId ? 'ring-2 ring-type-0 ring-offset-2' : 'hover:bg-[#ececec]')}
+              className={cn('grid aspect-square place-items-center rounded-lg bg-surface-2 px-1 text-center text-11-m text-type-1 transition', !L.photoId ? 'ring-2 ring-type-0 ring-offset-2' : 'hover:bg-surface-3')}
             >
               Cover photo
             </button>
@@ -260,7 +260,7 @@ function StyleTab({ footer, photos }) {
             })}
           </div>
           {photos.length > limit && (
-            <button onClick={() => setLimit((l) => l + PHOTO_PAGE)} className="h-8 w-full rounded-full bg-surface-2 text-13-m text-type-0 transition hover:bg-[#ededed]">
+            <button onClick={() => setLimit((l) => l + PHOTO_PAGE)} className="h-8 w-full rounded-full bg-surface-2 text-13-m text-type-0 transition hover:bg-surface-3">
               Show more ({photos.length - limit})
             </button>
           )}

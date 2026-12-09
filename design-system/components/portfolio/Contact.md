@@ -32,7 +32,7 @@ From `usePortfolio()`: `profile.email`, `availability`, `location`, `instagram`,
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Default | `surface-1` (#ffffff) | Heading and values `type-0` (#181818); keys `type-2` (#71717a); eyebrow and small print `type-3` (#919191) | `border-t border-border` (#ebebeb); detail rows `border-b border-border` | none | Every portfolio page |
+| Default | `surface-1` (#ffffff) | Heading and values `type-0` (#181818); keys `type-2` (#71717a); eyebrow and small print `type-3` (#919191) | `border-t border-border` (#e4e4e7); detail rows `border-b border-border` | none | Every portfolio page |
 
 Buttons: the email is `default` (`primary` #181818); "Browse galleries" is `outline` (`surface-1`, 1px `input` #e4e4e7).
 
@@ -52,7 +52,7 @@ Buttons are `lg`: 48px, 24px side padding, `16-M`. Instagram icon 16px; Back to 
 | State | Trigger | What changes |
 |---|---|---|
 | Default | | As above. |
-| Hover: email button | Pointer over | `#181818 → #2c2c2c`; arrow slides. |
+| Hover: email button | Pointer over | `#181818 → #303030` (`primary-hover`); arrow slides. |
 | Hover: Browse galleries | Pointer over | `surface-1 → surface-2` (#f6f6f6). |
 | Hover: Back to top | Pointer over | `type-3 → type-0`. |
 | Focus-visible | Keyboard | Buttons: Button ring. Back to top has no focus style of its own. |

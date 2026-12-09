@@ -563,7 +563,7 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
             aria-label="Shop prints"
             title="Shop prints"
             // Tablet: an icon-only circle, so the top bar keeps room for the name and tabs. Phone + desktop: labelled.
-            className="ml-1 flex h-10 items-center justify-center gap-2 rounded-full bg-primary pl-3.5 pr-4 text-14-m text-primary-foreground transition hover:bg-[#2c2c2c] sm:w-10 sm:p-0 lg:w-auto lg:justify-start lg:pl-3.5 lg:pr-4"
+            className="ml-1 flex h-10 items-center justify-center gap-2 rounded-full bg-primary pl-3.5 pr-4 text-14-m text-primary-foreground transition hover:bg-primary-hover sm:w-10 sm:p-0 lg:w-auto lg:justify-start lg:pl-3.5 lg:pr-4"
           >
             <Handbag size={18} />
             <span className="sm:hidden lg:inline">{isPhone ? 'Shop' : 'Shop prints'}</span>

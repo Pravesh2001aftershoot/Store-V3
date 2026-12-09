@@ -162,7 +162,7 @@ function PhotoPicker({ current, photos, selected, onPick, onDefault, defaultLabe
       <div className="flex items-center gap-4 max-sm:flex-col max-sm:items-stretch">
         <img src={current} alt="" className={cn('shrink-0 rounded-lg object-cover ring-1 ring-black/5', wide ? 'aspect-[3/2] w-32 max-sm:w-full' : 'h-24 w-20')} />
         <div className="flex min-w-0 flex-wrap gap-2 max-sm:[&>*]:h-10 max-sm:[&>*]:flex-1 max-sm:[&>*]:justify-center">
-          <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex h-9 items-center gap-1.5 rounded-full bg-surface-2 px-3.5 text-13-m text-type-0 transition hover:bg-[#ececec]">
+          <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex h-9 items-center gap-1.5 rounded-full bg-surface-2 px-3.5 text-13-m text-type-0 transition hover:bg-surface-3">
             {open ? 'Close' : 'Change photo'}
           </button>
           {selected && (
@@ -392,7 +392,7 @@ function PortfolioEditor({ w }) {
           })}
         </ul>
         {shown < all.length && (
-          <button onClick={() => setShown((n) => n + 12)} className="w-full rounded-full bg-surface-2 py-2.5 text-13-m text-type-0 transition hover:bg-[#ececec]">
+          <button onClick={() => setShown((n) => n + 12)} className="w-full rounded-full bg-surface-2 py-2.5 text-13-m text-type-0 transition hover:bg-surface-3">
             Show more ({all.length - shown})
           </button>
         )}
@@ -465,7 +465,7 @@ function PricingEditor({ w }) {
           ))}
         </ul>
         {s.packages.length < LIMITS.packages && (
-          <button onClick={add} className="flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-surface-2 text-13-m text-type-0 transition hover:bg-[#ececec]">
+          <button onClick={add} className="flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-surface-2 text-13-m text-type-0 transition hover:bg-surface-3">
             <Plus size={14} /> Add package
           </button>
         )}
@@ -567,7 +567,7 @@ function FaqEditor({ w }) {
           })}
         </ul>
         {s.items.length < LIMITS.faqs && (
-          <button onClick={add} className="flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-surface-2 text-13-m text-type-0 transition hover:bg-[#ececec]">
+          <button onClick={add} className="flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-surface-2 text-13-m text-type-0 transition hover:bg-surface-3">
             <Plus size={14} /> Add question
           </button>
         )}

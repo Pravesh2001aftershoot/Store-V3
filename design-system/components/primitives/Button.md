@@ -41,8 +41,8 @@ Spec names in brackets. Colours are ours, not the spec's state colours (see the 
 
 | Variant | Default | Hover | Use for |
 |---|---|---|---|
-| `default` (Primary) | `primary` #181818, text `primary-foreground` #fafafa, flat (no shadow) | `primary-hover` #2c2c2c | The one main action on a screen: Add to cart, Checkout, Download, Done |
-| `secondary` (Secondary) | `surface-2` #f6f6f6, text `type-0` | `surface-3` #ededed | Quiet filled actions: Show more, Next step, Move to |
+| `default` (Primary) | `primary` #181818, text `primary-foreground` #fafafa, flat (no shadow) | `primary-hover` #303030 (grey-800) | The one main action on a screen: Add to cart, Checkout, Download, Done |
+| `secondary` (Secondary) | `surface-2` #f6f6f6, text `type-0` | `surface-3` #e4e4e7 (grey-150) | Quiet filled actions: Show more, Next step, Move to |
 | `outline` (Tertiary) | `surface-1` #ffffff, 1px `input` #e4e4e7 border, text `type-0` | `surface-2` | Secondary actions next to a primary: View cart, Sign out, Export CSV |
 | `ghost` (Clear) | transparent, text `type-1` #474747 | `surface-2`, text `type-0` | Tertiary actions: Cancel, Reset, Back, Remove |
 | `negative` (Negative, new) | `destructive` #dc2626, white text | `destructive-hover` #ef4444 | Destructive actions: Delete, Remove, Discard changes |

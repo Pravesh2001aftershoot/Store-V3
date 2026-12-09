@@ -1,65 +1,105 @@
-// Every colour token from src/index.css, rendered with its real Tailwind class.
-// Class names are written out in full so Tailwind generates them.
+// Colour tokens from src/index.css, in two layers:
+// L0 · Primitives: the raw palette (25 greys and 20 colour scales). Not Tailwind classes; components never use them.
+// L1 · Semantic: what components use (bg-surface-1, text-type-2, …). Each points at an L0 primitive.
+// Swatches read the live CSS variables, so this page always shows what the app renders.
 
-const groups = [
+const GREYS = [
+  ['0', '#ffffff'], ['50', '#fafafa'], ['75', '#f6f6f6'], ['100', '#f4f4f5', 'zinc'], ['150', '#e4e4e7', 'zinc'],
+  ['200', '#e2e2e2'], ['250', '#d4d4d8', 'zinc'], ['300', '#c6c6c6'], ['350', '#ababab'], ['400', '#a1a1aa', 'zinc'],
+  ['450', '#919191'], ['500', '#777777'], ['550', '#71717a', 'zinc'], ['600', '#5e5e5e'], ['650', '#52525b', 'zinc'],
+  ['700', '#474747'], ['750', '#3f3f46', 'zinc'], ['800', '#303030'], ['825', '#27272a', 'zinc'], ['850', '#242424'],
+  ['875', '#1c1c1c'], ['900', '#181818'], ['925', '#171717'], ['950', '#111111'], ['1000', '#09090b', 'zinc'],
+]
+// Colour scales (shadcn / Tailwind palette). Zinc and Neutral are merged into the greys.
+const SCALES = ['slate', 'gray', 'stone', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose']
+const STEPS = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950']
+const cssVar = (name) => (typeof document === 'undefined' ? '' : getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim())
+
+function Scale({ name }) {
+  return (
+    <div className="grid grid-cols-[80px_1fr] items-center gap-3">
+      <p className="text-13-m capitalize text-type-0">{name}</p>
+      <div className="grid grid-cols-11 gap-1.5">
+        {STEPS.map((step) => (
+          <div key={step} className="min-w-0">
+            <div className="h-10 rounded-md border border-black/5" style={{ background: `var(--${name}-${step})` }} title={`${name}-${step} ${cssVar(`${name}-${step}`)}`} />
+            <p className="mt-1 text-11-m text-type-1">{step}</p>
+            <p className="truncate text-11-r tabular-nums text-type-3">{cssVar(`${name}-${step}`)}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+// L1 groups: token, the L0 primitive it points at, what it's for.
+const L1 = [
   {
     title: 'Surfaces',
     note: 'Page, card and muted backgrounds. The UI is monochrome; the photos carry the colour.',
     tokens: [
-      { name: 'surface-0', cls: 'bg-surface-0', hex: '#fafafa', use: 'Page background (`background`)' },
-      { name: 'surface-1', cls: 'bg-surface-1', hex: '#ffffff', use: 'Cards, inputs, popovers, sheets (`card`)' },
-      { name: 'surface-2', cls: 'bg-surface-2', hex: '#f6f6f6', use: 'Hover fills, secondary buttons, chips (`muted`)' },
+      ['surface-0', 'grey-50', 'Page background (`background`)'],
+      ['surface-1', 'grey-0', 'Cards, inputs, popovers, sheets (`card`)'],
+      ['surface-2', 'grey-75', 'Hover fills, secondary buttons, chips (`muted`)'],
+      ['surface-3', 'grey-150', 'Secondary button and muted icon button hover'],
     ],
   },
   {
     title: 'Type',
     note: 'Text colours, darkest first. type-2 and type-3 are for secondary text only.',
     tokens: [
-      { name: 'type-0', cls: 'bg-type-0', hex: '#181818', use: 'Headings, primary text, active states' },
-      { name: 'type-1', cls: 'bg-type-1', hex: '#474747', use: 'Secondary text, labels, ghost buttons' },
-      { name: 'type-2', cls: 'bg-type-2', hex: '#71717a', use: 'Supporting text and descriptions' },
-      { name: 'type-3', cls: 'bg-type-3', hex: '#919191', use: 'Hints, placeholders, meta text' },
+      ['type-0', 'grey-900', 'Headings, primary text, active states'],
+      ['type-1', 'grey-700', 'Secondary text, labels, ghost buttons'],
+      ['type-2', 'grey-550', 'Supporting text and descriptions'],
+      ['type-3', 'grey-450', 'Hints, placeholders, meta text'],
     ],
   },
   {
-    title: 'Semantic',
+    title: 'Brand and states',
     note: 'Colour only for meaning.',
     tokens: [
-      { name: 'primary', cls: 'bg-primary', hex: '#181818', use: 'Primary buttons, dark badges, selected pills' },
-      { name: 'primary-foreground', cls: 'bg-primary-foreground', hex: '#fafafa', use: 'Text on primary' },
-      { name: 'border', cls: 'bg-border', hex: '#ebebeb', use: 'Dividers and card borders (default border colour)' },
-      { name: 'input', cls: 'bg-input', hex: '#e4e4e7', use: 'Input and outline-button borders' },
-      { name: 'ring', cls: 'bg-ring', hex: '#181818', use: 'Focus rings' },
-      { name: 'success', cls: 'bg-success', hex: '#15803d', use: 'Savings, confirmations' },
-      { name: 'success-bg', cls: 'bg-success-bg', hex: '#ecfdf3', use: 'Success fills' },
-      { name: 'info', cls: 'bg-info', hex: '#2563eb', use: 'Lab fulfilment dot (dashboard)' },
-      { name: 'destructive', cls: 'bg-destructive', hex: '#dc2626', use: 'Remove actions, errors, the favourite heart' },
+      ['primary', 'grey-900', 'Primary buttons, dark badges, selected pills'],
+      ['primary-foreground', 'grey-50', 'Text on primary'],
+      ['primary-hover', 'grey-800', 'Primary button hover'],
+      ['destructive', 'red-600', 'Remove actions, errors, the Negative button'],
+      ['destructive-hover', 'red-500', 'Negative button hover'],
+      ['success', 'green-700', 'Savings, confirmations'],
+      ['success-bg', 'green-50', 'Success fills'],
+      ['info', 'blue-600', 'Lab fulfilment dot (dashboard)'],
     ],
   },
   {
-    title: 'Hard-coded (not tokens yet)',
-    note: 'Used in code today; candidates for `primary-hover` and `surface-3` tokens. Don’t add more.',
+    title: 'Lines, focus and controls',
+    note: '',
     tokens: [
-      { name: '#2c2c2c', cls: 'bg-[#2c2c2c]', hex: '#2c2c2c', use: 'Primary button hover' },
-      { name: '#ececec', cls: 'bg-[#ececec]', hex: '#ececec', use: 'Icon pill hover (editor, panes)' },
-      { name: '#ededed', cls: 'bg-[#ededed]', hex: '#ededed', use: 'Secondary button hover' },
-      { name: '#dcdcdf', cls: 'bg-[#dcdcdf]', hex: '#dcdcdf', use: 'Switch track, off' },
+      ['border', 'grey-150', 'Dividers and card borders (default border colour)'],
+      ['input', 'grey-150', 'Input and outline-button borders'],
+      ['ring', 'grey-900', 'Focus rings'],
+      ['control-off', 'grey-250', 'Switch track, off'],
     ],
   },
 ]
 
-function Swatch({ t }) {
+function Swatch({ name, varName, hex, sub, use }) {
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-surface-1">
-      <div className={`h-20 ${t.cls} border-b border-border`} />
+      <div className="h-16 border-b border-border" style={{ background: `var(--${varName})` }} />
       <div className="space-y-0.5 p-3">
-        <p className="text-14-sb text-type-0">{t.name}</p>
-        <p className="text-12-r tabular-nums text-type-2">{t.hex} · <code>{t.cls}</code></p>
-        <p className="text-12-r-p text-type-3">{t.use}</p>
+        <p className="text-14-sb text-type-0">{name}</p>
+        <p className="text-12-r tabular-nums text-type-2">{sub ?? hex}</p>
+        {use && <p className="text-12-r-p text-type-3">{use}</p>}
       </div>
     </div>
   )
 }
+
+const Section = ({ title, note, children }) => (
+  <section>
+    <h2 className="text-24-m text-type-0">{title}</h2>
+    {note && <p className="mt-1 text-14-r text-type-2">{note}</p>}
+    <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">{children}</div>
+  </section>
+)
 
 export default {
   title: 'Foundations/Colours',
@@ -67,18 +107,33 @@ export default {
   tags: ['!autodocs'],
 }
 
-export const Palette = {
+/** L1 · Semantic tokens: what components use, and the L0 primitive each one points at. */
+export const Semantic = {
+  name: 'L1 · Semantic',
   render: () => (
     <div className="mx-auto max-w-[1200px] space-y-12 p-8">
-      {groups.map((g) => (
-        <section key={g.title}>
-          <h2 className="text-24-m text-type-0">{g.title}</h2>
-          <p className="mt-1 text-14-r text-type-2">{g.note}</p>
-          <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {g.tokens.map((t) => <Swatch key={t.name} t={t} />)}
-          </div>
-        </section>
+      {L1.map((g) => (
+        <Section key={g.title} title={g.title} note={g.note}>
+          {g.tokens.map(([name, l0, use]) => <Swatch key={name} name={name} varName={name} sub={`→ ${l0}`} use={use} />)}
+        </Section>
       ))}
+    </div>
+  ),
+}
+
+/** L0 · Primitives: the raw palette. Components never use these directly. */
+export const Primitives = {
+  name: 'L0 · Primitives',
+  render: () => (
+    <div className="mx-auto max-w-[1200px] space-y-12 p-8">
+      <Section title="Greys" note="25 steps, white (0) to near-black (1000). Steps marked Zinc have a slight blue-violet tint (Tailwind Zinc); the rest are neutral.">
+        {GREYS.map(([step, hex, zinc]) => <Swatch key={step} name={`grey-${step}`} varName={`grey-${step}`} sub={`${hex}${zinc ? ' · Zinc' : ''}`} />)}
+      </Section>
+      <section>
+        <h2 className="text-24-m text-type-0">Colour scales</h2>
+        <p className="mt-1 text-14-r text-type-2">The shadcn / Tailwind palette, 50–950, as <code>--{'{scale}'}-{'{step}'}</code>. Zinc and Neutral aren’t here: they’re merged into the greys. Slate, Gray and Stone are the other tinted greys.</p>
+        <div className="mt-5 space-y-4">{SCALES.map((n) => <Scale key={n} name={n} />)}</div>
+      </section>
     </div>
   ),
 }

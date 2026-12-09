@@ -264,7 +264,7 @@ function HeroSlot({ label, img, products, onChange }) {
             : <img src={img.upload?.src ?? getPhoto(img.photo).src} alt="" className="aspect-square w-full object-cover" />}
         </div>
         <div className="flex min-w-0 flex-1 flex-wrap gap-1.5">
-          <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex h-9 items-center rounded-full bg-surface-2 px-3.5 text-13-m text-type-0 transition hover:bg-[#ececec]">
+          <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex h-9 items-center rounded-full bg-surface-2 px-3.5 text-13-m text-type-0 transition hover:bg-surface-3">
             {open ? 'Close' : isProduct ? 'Photo in it' : 'Change photo'}
           </button>
           {!isProduct && (

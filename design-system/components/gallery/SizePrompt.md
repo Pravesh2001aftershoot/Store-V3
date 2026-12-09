@@ -90,7 +90,7 @@ Inner parts:
 
 | State | Trigger | Background | Text | Border / ring | Other |
 |---|---|---|---|---|---|
-| Default | | transparent | Label `type-0` (#181818), hint `type-2` (#71717a) | 1px `border` (#ebebeb); radio ring `type-3` (#919191) | |
+| Default | | transparent | Label `type-0` (#181818), hint `type-2` (#71717a) | 1px `border` (#e4e4e7); radio ring `type-3` (#919191) | |
 | Hover | Pointer over | `surface-2` (#f6f6f6) | | | |
 | Focus-visible | Keyboard | | | 2px `ring` (#181818), no outline | |
 | Selected (`aria-checked`) | Tap, or the starting size | `surface-2` | | Border `type-0`; radio ring `type-0` with a 10px `type-0` dot | Dot pops in |
@@ -103,7 +103,7 @@ Inner parts:
 |---|---|---|---|---|
 | Free (no tone) | Size has no price or price 0 | `surface-1` (#ffffff) | `type-1` (#474747) | 1px `border` |
 | `paid` | A paid size this photo doesn't own; or "from $X" on the High res card | `type-0` | `surface-1` | none |
-| `owned` | `dl.ownsSize(photo, size)`; or the High res card when any file is owned | `success-bg` (#ecfdf3) | `success` (#15803d) | none |
+| `owned` | `dl.ownsSize(photo, size)`; or the High res card when any file is owned | `success-bg` (#f0fdf4) | `success` (#15803d) | none |
 | None | High res not sold, or the "Ask every time" card | Not rendered | | |
 
 ### CheckRow (checkbox)
@@ -150,7 +150,7 @@ Inner parts:
 
 - Dialog overlay: `fixed inset-0 z-[70]`, above the lightbox. Positioner: `fixed inset-0 z-[70] grid place-items-center p-4` (16px margin on small tablets), `pointer-events-none` so only the card takes clicks.
 - Dialog card: `w-full max-w-[400px] rounded-2xl bg-surface-1 p-5 shadow-2xl`.
-- Dialog header: `mb-4` (16px), `flex items-center gap-2` (8px); title `16-SB` (16/20, 600) `type-0`; ✕ 36px `surface-2`, `#ececec` on hover.
+- Dialog header: `mb-4` (16px), `flex items-center gap-2` (8px); title `16-SB` (16/20, 600) `type-0`; ✕ 36px `surface-2`, `surface-3` on hover.
 - Sheet (`BottomSheet`): `fixed inset-0 z-[80]`; sheet `max-h-[85vh] overflow-y-auto rounded-t-2xl surface-1 px-4`, bottom padding `calc(24px + env(safe-area-inset-bottom))`, shadow `0 -20px 50px -20px rgba(0,0,0,.25)`. Handle 40×4 `bg-border` pill, 12px top / 8px bottom padding. Header `mb-3`: `16-SB` title and a 32px `type-2` ✕ (`surface-2` on hover).
 
 ### Size step
@@ -166,7 +166,7 @@ Inner parts:
 
 ### High res step
 
-- Sub-header: `flex items-center gap-3`; 32px ← circle (`surface-2`, `#ececec` hover); "High res" `14-M` `type-0` over a `12-R` `type-2` line.
+- Sub-header: `flex items-center gap-3`; 32px ← circle (`surface-2`, `surface-3` hover); "High res" `14-M` `type-0` over a `12-R` `type-2` line.
 - Cards: 16px below (`mt-4`), `role="radiogroup"` (`aria-label="File size"`), `space-y-2`. Each card's hint is the version's note (for example "No watermark"), one short line, so the step stays about as tall as the first.
 - Offer, then the footer, as in the size step.
 
@@ -233,7 +233,6 @@ All eased transitions use the app curve `ease = [0.22, 1, 0.36, 1]`.
 ## Known gaps
 
 - Footer buttons on phones share one row (`max-sm:flex-1`) instead of stacking full width with the primary on top (CLAUDE.md phone rule 1).
-- Hard-coded hover colour `#ececec` on the dialog ✕ and the High res ←.
 - The dialog overlay fade has a duration (0.25s) but no easing, so it uses framer's default curve.
 - The dialog ✕ (36px, `surface-2`) and the sheet ✕ (32px, transparent, `type-2`) look different for the same action.
 - Price tags use `11-SB`, a subheading token that DesignSystem.md says must be uppercase; the tags are not uppercased.

@@ -156,7 +156,7 @@ export default function WorkGrid() {
         <div className="py-24 text-center">
           <p className="text-16-m text-type-0">No galleries match “{q}”</p>
           <p className="mt-1 text-14-r text-type-2">Try a client name, a place or a year.</p>
-          <button onClick={() => { set('q', ''); set('genre', 'all') }} className="mt-5 rounded-full bg-surface-2 px-4 py-2 text-14-m text-type-0 transition hover:bg-[#ededed]">
+          <button onClick={() => { set('q', ''); set('genre', 'all') }} className="mt-5 rounded-full bg-surface-2 px-4 py-2 text-14-m text-type-0 transition hover:bg-surface-3">
             Clear filters
           </button>
         </div>

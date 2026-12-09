@@ -35,7 +35,7 @@ One variant.
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Default | Transparent (callers wrap it in `bg-[#ececec]`) | — | Frame: 1px `rgba(255,255,255,.9)` ring; corner ticks 2px white | Frame: `0 20px 50px -20px rgba(0,0,0,.5)` | Every crop step |
+| Default | Transparent (callers wrap it in `bg-surface-3`) | — | Frame: 1px `rgba(255,255,255,.9)` ring; corner ticks 2px white | Frame: `0 20px 50px -20px rgba(0,0,0,.5)` | Every crop step |
 
 ## Sizes
 
@@ -102,7 +102,6 @@ None inside the component. Callers show "Drag to reposition · scroll or pinch t
 ## Known gaps
 
 - No keyboard panning or zooming, and no ARIA role or label.
-- Both callers set the stage colour to a hard-coded `#ececec` instead of a token.
 - Frame shadow and hairline (`rgba(255,255,255,.9)`, `rgba(0,0,0,.5)`) are hard-coded.
 - No feedback when a drag hits the edge or zoom hits 1× or 3×.
 - The wheel zoom rate (0.0015 per pixel) is the same for trackpads and mouse wheels.

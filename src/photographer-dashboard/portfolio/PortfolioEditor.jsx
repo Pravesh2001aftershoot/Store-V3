@@ -133,10 +133,10 @@ function ProfileTab({ p }) {
         <div className="flex items-center gap-4 max-sm:flex-col max-sm:items-start">
           <img src={p.profile.photo} alt="" className="h-24 w-20 shrink-0 rounded-lg object-cover ring-1 ring-black/5" />
           <div className="flex min-w-0 flex-wrap gap-2 max-sm:w-full max-sm:flex-col max-sm:[&>*]:h-10 max-sm:[&>*]:w-full max-sm:[&>*]:justify-center">
-            <button onClick={() => input.current?.click()} className="flex h-9 items-center gap-1.5 rounded-full bg-surface-2 px-3.5 text-13-m text-type-0 transition hover:bg-[#ececec]">
+            <button onClick={() => input.current?.click()} className="flex h-9 items-center gap-1.5 rounded-full bg-surface-2 px-3.5 text-13-m text-type-0 transition hover:bg-surface-3">
               {busy ? <CircleNotch size={14} className="animate-spin" /> : <UploadSimple size={14} />} Upload
             </button>
-            <button onClick={() => setPicking((v) => !v)} aria-expanded={picking} className="flex h-9 items-center gap-1.5 rounded-full bg-surface-2 px-3.5 text-13-m text-type-0 transition hover:bg-[#ececec]">
+            <button onClick={() => setPicking((v) => !v)} aria-expanded={picking} className="flex h-9 items-center gap-1.5 rounded-full bg-surface-2 px-3.5 text-13-m text-type-0 transition hover:bg-surface-3">
               <Images size={14} /> From your work
             </button>
             {p.state.photo && (
@@ -370,7 +370,7 @@ function WorkTab({ p }) {
         </ul>
         {list.length === 0 && <p className="py-6 text-center text-13-r text-type-2">No galleries match.</p>}
         {shown < list.length && (
-          <button onClick={() => setShown((n) => n + 20)} className="w-full rounded-full bg-surface-2 py-2.5 text-13-m text-type-0 transition hover:bg-[#ececec]">
+          <button onClick={() => setShown((n) => n + 20)} className="w-full rounded-full bg-surface-2 py-2.5 text-13-m text-type-0 transition hover:bg-surface-3">
             Show more ({list.length - shown})
           </button>
         )}

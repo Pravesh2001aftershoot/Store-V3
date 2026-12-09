@@ -35,7 +35,7 @@ There is one built-in style. Two callers restyle it with `triggerClassName`.
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Default (`Shop`) | `surface-1` (#ffffff) | `type-0` (#181818) text and caret (inherited on desktop, set on the phone button) | 1px `border` (#ebebeb) | none | Sort controls in a page header |
+| Default (`Shop`) | `surface-1` (#ffffff) | `type-0` (#181818) text and caret (inherited on desktop, set on the phone button) | 1px `border` (#e4e4e7) | none | Sort controls in a page header |
 | Toolbar (`WorkGrid`) | `surface-1`; `surface-2` (#f6f6f6) on hover | `type-0` | 1px `input` (#e4e4e7); `type-0` on focus | none | The portfolio toolbar, next to the 36px search and view toggle |
 | Filled field (`SectionEditor`, `FIELD` const) | `surface-2` | `type-0`, `text-14-m` | transparent; `type-0` on focus | none | Dropdowns inside the heading editor pane, under a `13-M` label |
 
@@ -118,4 +118,4 @@ The native select has no motion.
 - The native select passes `e.target.value` (always a string) while the sheet passes the option's own value. Number values (Weight: 300, 400, 600) arrive as numbers on phones and strings on desktop; `SectionEditor` wraps them in `Number()`.
 - No `disabled` or `placeholder` support, and an unmatched `value` looks different on phone (blank) and desktop (first option).
 - The phone trigger isn't named by `title`, and the listbox has no arrow-key support.
-- The trigger border defaults to `border` (#ebebeb), while `Field` and the `outline` button use `input` (#e4e4e7).
+- The trigger border defaults to `border` (#e4e4e7), while `Field` and the `outline` button use `input` (#e4e4e7).
