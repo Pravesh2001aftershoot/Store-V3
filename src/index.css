@@ -322,6 +322,42 @@
   --ui--border-icon-pressed-focus: var(--grey-900);
   --ui--border-icon-pressed-disabled: transparent;
 
+  /* Chip (L1). --ui--{surface|text|border}-{chip|chip-selected}[-{state}] for the shared Chip
+     (src/components/ui/atoms.jsx, client side). Same state rules as Button: active = hover, focus = default
+     with `border-*-focus` as the focus ring, disabled = the default colour at 40%. Each points at L0. */
+  /* chip */
+  --ui--surface-chip: var(--grey-75);
+  --ui--surface-chip-hover: var(--grey-75);
+  --ui--surface-chip-active: var(--grey-75);
+  --ui--surface-chip-focus: var(--grey-75);
+  --ui--surface-chip-disabled: color-mix(in srgb, var(--grey-75) 40%, transparent);
+  --ui--text-chip: var(--grey-700);
+  --ui--text-chip-hover: var(--grey-900);
+  --ui--text-chip-active: var(--grey-900);
+  --ui--text-chip-focus: var(--grey-700);
+  --ui--text-chip-disabled: color-mix(in srgb, var(--grey-700) 40%, transparent);
+  --ui--border-chip: transparent;
+  --ui--border-chip-hover: transparent;
+  --ui--border-chip-active: transparent;
+  --ui--border-chip-focus: var(--grey-900);
+  --ui--border-chip-disabled: transparent;
+  /* chip-selected */
+  --ui--surface-chip-selected: var(--grey-900);
+  --ui--surface-chip-selected-hover: var(--grey-900);
+  --ui--surface-chip-selected-active: var(--grey-900);
+  --ui--surface-chip-selected-focus: var(--grey-900);
+  --ui--surface-chip-selected-disabled: color-mix(in srgb, var(--grey-900) 40%, transparent);
+  --ui--text-chip-selected: var(--grey-50);
+  --ui--text-chip-selected-hover: var(--grey-50);
+  --ui--text-chip-selected-active: var(--grey-50);
+  --ui--text-chip-selected-focus: var(--grey-50);
+  --ui--text-chip-selected-disabled: color-mix(in srgb, var(--grey-50) 40%, transparent);
+  --ui--border-chip-selected: transparent;
+  --ui--border-chip-selected-hover: transparent;
+  --ui--border-chip-selected-active: transparent;
+  --ui--border-chip-selected-focus: var(--grey-900);
+  --ui--border-chip-selected-disabled: transparent;
+
   /* Lines and focus */
   --border: var(--grey-150);
   --input: var(--grey-150);

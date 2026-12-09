@@ -104,7 +104,7 @@ Every base and state colour of the foundation components is an L1 token; none us
 | `Button` | every variant | its own L1 button tokens: `--ui--{surface|text|border}-{variant}[-{hover|active|focus|disabled}]`, variants `primary` (`default`), `secondary`, `tertiary` (`outline`), `clear` (`ghost`), `negative`, `light`, `link`. See the Button tokens table below and Button.md › Tokens | `-hover` / `-active` |
 | | all | focus outline `--ui--border-{variant}-focus`; pressed 0.98 scale; disabled `-disabled` tokens (40%) | |
 | `IconButton` | every variant and `pressed` | its own L1 tokens: `--ui--{surface|text|border}-icon-{variant}[-{hover|active|focus|disabled}]` for `muted`, `ghost`, `outline`, `photo`, `dark`, `pressed`. See the IconButton tokens table below and IconButton.md › Tokens | `-hover` / `-active` |
-| `Chip` | default / selected | bg `surface-2`, text `type-1` / bg `primary`, text `primary-foreground` | text `type-0` |
+| `Chip` | default / selected | its own L1 tokens: `--ui--{surface|text|border}-{chip|chip-selected}[-{state}]`: surface grey-75, text grey-700 / surface grey-900, text grey-50. See Chip.md › Tokens | text grey-900 (`-hover`) |
 | `Tabs` | default / selected | text `type-2` / text `type-0`, underline `type-0` | text `type-0` |
 | `Tag` | `neutral` · `dark` · `success` · `warn` · `danger` · `info` | `surface-1` + `type-1` + ring `border` · `primary` + `primary-foreground` · `success-bg` + `type-success` · `warning-bg` + `type-warning` · `destructive-bg` + `type-error` · `info-bg` + `type-info` | |
 | `Badge` | `default` · `dark` · `success` · `muted` | `surface-1/90` + `type-0` + border `border` · `primary` + `primary-foreground` · `success-bg` + `type-success` · `surface-2` + `type-1` | |
@@ -154,6 +154,10 @@ The shared `IconButton` has its own L1 tokens, built like Button's: `--ui--{surf
 | `icon-pressed` (toggle on) | grey-900 | grey-50 | transparent |
 
 `-focus` equals the default, with `--ui--border-icon-{variant}-focus` (grey-900) as the focus outline; `-disabled` is the default colour at 40%.
+
+### Chip tokens (L1)
+
+The shared `Chip` (client side) has its own L1 tokens: `--ui--{surface|text|border}-{chip|chip-selected}[-{state}]`, 30 in all. `chip`: surface grey-75, text grey-700 (grey-900 on hover and pressed). `chip-selected`: surface grey-900, text grey-50. `-focus` equals the default, with `--ui--border-*-focus` (grey-900) as the focus ring; `-disabled` is the default colour at 40%; borders are `transparent`. Storybook: Foundations/Chip › Tokens (L1).
 
 ### Client-side colour map (L1)
 

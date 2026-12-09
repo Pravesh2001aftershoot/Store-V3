@@ -54,6 +54,15 @@ These appear on several screens. The screen sections below refer back here inste
 | Circle | Hover / press | Fill (and icon colour) per variant from the `--ui--*-icon-*` tokens; `muted` #f6f6f6 → #e4e4e7. Pressed keeps the hover colour | `duration-300`, `[0.22, 1, 0.36, 1]` | Tailwind |
 | Circle | Keyboard focus | 2px outline in `--ui--border-icon-{variant}-focus` with a 2px offset, like `Button` | | Tailwind |
 | Circle | Disabled | Default colours at 40% (`-disabled` tokens), no pointer events | | Tailwind |
+
+### `Chip`: [src/components/ui/atoms.jsx](src/components/ui/atoms.jsx)
+
+| Element | Trigger | Animation | Values | Library |
+|---|---|---|---|---|
+| Pill | Hover / press (unselected) | Text `--ui--text-chip` (#474747) → `-hover` (#181818); the fill stays | `transition`, Tailwind default | Tailwind |
+| Pill | Click | Selects it: fill and text switch to the `chip-selected` tokens (#181818 / #fafafa) | | Tailwind |
+| Pill | Keyboard focus | 2px ring in `--ui--border-*-focus` (#181818) with a 2px offset | | Tailwind |
+| Pill | Disabled | Default colours at 40% (`-disabled` tokens), no pointer events | | Tailwind |
 | Icon (`interaction`) | Hover or keyboard focus | The same library as `Button` | | Tailwind |
 
 ### `Reveal`: [src/components/ui/index.jsx](src/components/ui/index.jsx)

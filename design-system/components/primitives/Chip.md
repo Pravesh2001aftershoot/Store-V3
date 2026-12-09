@@ -25,8 +25,12 @@ A pill you pick from a row of options: categories and filters.
 
 | State | Background | Text |
 |---|---|---|
-| Unselected | `surface-2` (#f6f6f6) | `type-1` (#474747), `type-0` on hover |
-| Selected | `primary` (#181818) | `primary-foreground` (#fafafa) |
+| Unselected | `--ui--surface-chip` (#f6f6f6) | `--ui--text-chip` (#474747), `--ui--text-chip-hover` (#181818) on hover |
+| Selected | `--ui--surface-chip-selected` (#181818) | `--ui--text-chip-selected` (#fafafa) |
+
+### Tokens (L1)
+
+`--ui--{surface|text|border}-{chip|chip-selected}[-{hover|active|focus|disabled}]` in `src/index.css`: 30 tokens, each pointing at an L0 primitive (`chip`: surface grey-75, text grey-700 → grey-900 on hover; `chip-selected`: surface grey-900, text grey-50). Same rules as Button: `-active` = `-hover`, `-focus` = default with `--ui--border-{chip|chip-selected}-focus` (grey-900) as the focus ring colour, `-disabled` = the default colour at 40%, borders `transparent`. A caller's `className` colour takes that property over (`colourOverride.js`). Storybook: Foundations/Chip › Tokens (L1).
 
 ## Sizes
 
@@ -39,10 +43,10 @@ A pill you pick from a row of options: categories and filters.
 
 | State | Trigger | What changes |
 |---|---|---|
-| Hover | Pointer over (unselected) | Text `type-0`. |
-| Focus-visible | Keyboard | 2px `ring` with a 2px offset. |
-| Selected | `selected` | `primary` fill, light text. |
-| Disabled | `disabled` | 40% opacity, no pointer events. |
+| Hover | Pointer over (unselected) | Text `--ui--text-chip-hover` (#181818). |
+| Focus-visible | Keyboard | 2px ring in the `--ui--border-*-focus` token (#181818) with a 2px offset (`ring-(color:--ui--border-chip-focus)`). |
+| Selected | `selected` | The `chip-selected` tokens: #181818 fill, #fafafa text. |
+| Disabled | `disabled` | The `-disabled` tokens (default colours at 40%), no pointer events. |
 
 ## Spacing and layout
 

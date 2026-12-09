@@ -2,6 +2,7 @@ import { forwardRef, useId } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Check } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
+import { withoutOverridden } from './colourOverride'
 
 // Small shared atoms. Each one is the pattern already hand-written in the gallery, store and portfolio,
 // pulled into one component with the same classes, so screens can adopt it without a visual change.
@@ -66,6 +67,12 @@ const CHIP_SIZES = {
   md: 'h-9 px-3.5 text-13-m',
 }
 
+// Each state reads the L1 chip tokens (--ui--{surface|text|border}-{chip|chip-selected}[-{state}], src/index.css).
+const CHIP_COLOURS = {
+  default: 'bg-(--ui--surface-chip) text-(--ui--text-chip) hover:bg-(--ui--surface-chip-hover) hover:text-(--ui--text-chip-hover) active:bg-(--ui--surface-chip-active) active:text-(--ui--text-chip-active) focus-visible:bg-(--ui--surface-chip-focus) focus-visible:text-(--ui--text-chip-focus) focus-visible:ring-(color:--ui--border-chip-focus) disabled:bg-(--ui--surface-chip-disabled) disabled:text-(--ui--text-chip-disabled)',
+  selected: 'bg-(--ui--surface-chip-selected) text-(--ui--text-chip-selected) hover:bg-(--ui--surface-chip-selected-hover) hover:text-(--ui--text-chip-selected-hover) active:bg-(--ui--surface-chip-selected-active) active:text-(--ui--text-chip-selected-active) focus-visible:bg-(--ui--surface-chip-selected-focus) focus-visible:text-(--ui--text-chip-selected-focus) focus-visible:ring-(color:--ui--border-chip-selected-focus) disabled:bg-(--ui--surface-chip-selected-disabled) disabled:text-(--ui--text-chip-selected-disabled)',
+}
+
 /** Pill you pick from a row of options (filters, categories). Use `selected` and put the row in a `role="tablist"` or group. */
 export const Chip = forwardRef(function Chip({ selected = false, size = 'md', className, children, ...props }, ref) {
   return (
@@ -74,10 +81,10 @@ export const Chip = forwardRef(function Chip({ selected = false, size = 'md', cl
       type="button"
       aria-pressed={selected}
       className={cn(
-        'inline-flex shrink-0 items-center gap-1.5 rounded-full transition disabled:pointer-events-none disabled:opacity-40',
-        focus,
+        'inline-flex shrink-0 items-center gap-1.5 rounded-full transition disabled:pointer-events-none',
+        'outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
         CHIP_SIZES[size],
-        selected ? 'bg-primary text-primary-foreground' : 'bg-surface-2 text-type-1 hover:text-type-0',
+        withoutOverridden(CHIP_COLOURS[selected ? 'selected' : 'default'], className),
         className
       )}
       {...props}
