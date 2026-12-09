@@ -45,13 +45,13 @@ export function ProjectCard({ g, eager }) {
             />
           ))}
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-black/45 to-transparent p-3 pt-12 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-scrim/45 to-transparent p-3 pt-12 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
           <div className="flex gap-1">
             {frames.map((p, i) => (
-              <span key={p.id} className={cn('h-0.5 w-5 rounded-full transition-colors', i === frame ? 'bg-white' : 'bg-white/40')} />
+              <span key={p.id} className={cn('h-0.5 w-5 rounded-full transition-colors', i === frame ? 'bg-static-white' : 'bg-static-white/40')} />
             ))}
           </div>
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-type-0">
+          <span className="grid h-9 w-9 place-items-center rounded-full bg-static-white text-static-black">
             <ArrowUpRight size={16} weight="bold" />
           </span>
         </div>

@@ -95,7 +95,7 @@ Errors turn the field border and message `destructive` (#dc2626), only while the
 - **Rows** (`SocialRow`), 10px apart (`space-y-2.5`): a `rounded-xl` box with a 1px `input` (#e4e4e7) border on `surface-1`.
   - Top line (`gap-2`, 12px left, 6px right padding): the 18px platform icon in `type-1` (#474747); a visually hidden `<label>`; a 40px input (`h-10`, `14-R type-0`, placeholder `type-3`, `maxLength` 120, no autocomplete or spellcheck); a 32px round trash button (`type-2`, hover `surface-2` / `type-0`, 15px `Trash`, `aria-label` "Remove {platform}").
   - Link line: `11-R type-3`, truncated, indented 38px (`pl-9.5`) to line up with the input, pulled up 4px, 6px bottom padding. Shows the resolved link without `https://`, or "{Platform} · hidden until filled in".
-  - Focus: border `type-0` and a 4px `black/5` ring (`focus-within`).
+  - Focus: border `type-0` and a 4px `type-0/5` ring (`focus-within`).
 - Placeholders: Instagram "@yourstudio", Facebook "yourstudio", TikTok "@yourstudio", Pinterest "yourstudio", YouTube "@yourstudio", X "@yourstudio", Threads "@yourstudio", LinkedIn "in/yourname", Behance "yourstudio", WhatsApp "+1 305 555 0100", Website "yourstudio.com".
 - Default list: Instagram (from the profile) and Facebook (empty).
 
@@ -125,7 +125,7 @@ Errors turn the field border and message `destructive` (#dc2626), only while the
 | Socials off | "Show socials" off | Display as: 50%, no clicks. Your profiles: 50%, still editable. |
 | No profiles | Empty list | Dashed empty box. |
 | All platforms used | | "Add a profile" section disappears. |
-| Row focus | Input focused | Row border `type-0`, 4px `black/5` ring. |
+| Row focus | Input focused | Row border `type-0`, 4px `type-0/5` ring. |
 | Card photo chosen | Tile clicked | 2px `type-0` ring with 2px offset. |
 | Disabled (whole editor), loading | | Not handled. |
 

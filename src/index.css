@@ -98,6 +98,7 @@
   --static-white: var(--grey-0); /* white on photos and dark surfaces (light button, dark icon button) */
   --static-black: var(--grey-900); /* text on static-white */
   --scrim: var(--grey-1000); /* overlays behind sheets and dialogs, used with opacity (bg-scrim/40) */
+  --media-backdrop: var(--grey-950); /* behind a live camera feed (face scan) */
 
   /* Controls */
   --control-off: var(--grey-250); /* switch track, off */
@@ -157,6 +158,7 @@
   --color-static-white: var(--static-white);
   --color-static-black: var(--static-black);
   --color-scrim: var(--scrim);
+  --color-media-backdrop: var(--media-backdrop);
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);

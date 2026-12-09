@@ -64,7 +64,7 @@ export default function QuickBuy({ photo, onClose, startProduct, startVariant, d
           <Dialog.Portal forceMount>
             <Dialog.Overlay asChild>
               <motion.div
-                className="fixed inset-0 z-50 bg-black/30 backdrop-blur-[2px]"
+                className="fixed inset-0 z-50 bg-scrim/30 backdrop-blur-[2px]"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -210,7 +210,7 @@ function Flow({ photo, start, startVariant, digital, onClose }) {
             <div key={s} className="min-w-0">
               <div className="h-1 overflow-hidden rounded-full bg-surface-2">
                 <motion.div
-                  className="h-full rounded-full bg-type-0"
+                  className="h-full rounded-full bg-primary"
                   initial={false}
                   animate={{ width: i <= step ? '100%' : '0%' }}
                   transition={{ duration: 0.45, ease }}
@@ -514,10 +514,10 @@ function CropStep({ photo, product, variant, entry, setEntry }) {
     <div className="space-y-5">
       <div className="relative overflow-hidden rounded-xl bg-surface-3">
         <CropEditor photo={photo} crop={crop} aspect={aspect} onChange={(c) => update({ crop: c })} className="h-[clamp(160px,45svh,340px)]" />
-        <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-white/85 px-2.5 py-1 text-11-r text-type-1 backdrop-blur">
+        <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-static-white/85 px-2.5 py-1 text-11-r text-type-1 backdrop-blur">
           <Hand size={13} /> Drag to reposition · scroll or pinch to zoom
         </div>
-        <div className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-white/85 px-2.5 py-1 text-11-m tabular-nums text-type-1 backdrop-blur">
+        <div className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-static-white/85 px-2.5 py-1 text-11-m tabular-nums text-type-1 backdrop-blur">
           {inches.w} × {inches.h}"
         </div>
       </div>

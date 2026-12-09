@@ -10,7 +10,7 @@ The right-hand side panel where a gallery visitor downloads many photos at once:
 
 ## Anatomy
 
-1. **Overlay**: full-screen `black/30` scrim with a 2px backdrop blur.
+1. **Overlay**: full-screen `scrim/30` scrim with a 2px backdrop blur.
 2. **Pane**: a white column fixed to the right edge.
 3. **Header**: back arrow (PIN step only), title, subtitle (pick step only), close circle.
 4. **Body**: a scrolling area holding one step at a time:
@@ -207,7 +207,7 @@ All easing is the app curve `[0.22, 1, 0.36, 1]` unless noted.
 
 ## Known gaps
 
-- Hard-coded values: close hover `surface-3`; selected tab shadow `0_1px_2px_rgba(0,0,0,.08)`; `text-white` on the success circles.
+- Hard-coded values: close hover `surface-3`; selected tab shadow `0_1px_2px_rgba(0,0,0,.08)`; `text-static-white` on the success circles.
 - The pane shell (overlay, pane, header, step slide) is copied from `FacePane` rather than shared.
 - Segmented tabs have no `focus-visible` ring; radiogroups have no arrow-key support.
 - `FileChoices` takes a `price` prop ("Yours") that nothing in this file passes. 

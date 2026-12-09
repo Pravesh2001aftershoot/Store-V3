@@ -79,10 +79,10 @@ export default function Lightbox({ photos, index, onIndex, onClose, favorites, o
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
-          className="fixed inset-0 z-50 flex flex-col bg-type-0 text-white"
+          className="fixed inset-0 z-50 flex flex-col bg-static-black text-static-white"
         >
           <div className="flex items-center justify-between px-3 py-3 md:px-6">
-            <p className="text-13-r tabular-nums text-white/60">
+            <p className="text-13-r tabular-nums text-static-white/60">
               {index + 1} / {photos.length} <span className="ml-2 max-sm:hidden">{photo.name}</span>
             </p>
             <div className="flex items-center gap-1">
@@ -114,7 +114,7 @@ export default function Lightbox({ photos, index, onIndex, onClose, favorites, o
                   <ShareNetwork size={20} />
                 </IconButton>
               )}
-              <button onClick={() => onBuy(photo)} className="mx-1 flex h-10 items-center gap-2 rounded-full bg-white px-4 text-14-m text-type-0 transition hover:bg-white/90">
+              <button onClick={() => onBuy(photo)} className="mx-1 flex h-10 items-center gap-2 rounded-full bg-static-white px-4 text-14-m text-static-black transition hover:bg-static-white/90">
                 <Handbag size={16} /> <span className="max-sm:hidden">Buy print</span>
               </button>
               <IconButton onClick={onClose} variant="dark" size="lg" aria-label="Close">
@@ -184,7 +184,7 @@ function FilmStrip({ photos, index, onIndex }) {
             aria-label={`View ${p.name}`}
             aria-current={current ? 'true' : undefined}
             className={`shrink-0 overflow-hidden rounded-none ring-2 ring-offset-2 ring-offset-type-0 transition ${
-              current ? 'opacity-100 ring-white' : 'opacity-50 ring-transparent hover:opacity-80'
+              current ? 'opacity-100 ring-static-white' : 'opacity-50 ring-transparent hover:opacity-80'
             }`}
           >
             <img

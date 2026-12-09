@@ -2,6 +2,10 @@
 
 Working rules for this repo (Store V3 prototype: client gallery, portfolio, print store and the photographer dashboard).
 
+## Ask which side before changing anything
+
+Before making any change, ask which side the component or screen belongs to: the **client side** (gallery, portfolio, print store, website) or the **photographer dashboard** (`src/photographer-dashboard/`). Don't start until it's answered. Many names exist on both sides (Select, Menu, IconButton, Tag, Empty, editors), and shared code (`src/components/ui/`, `src/index.css`, tokens) changes both, so say so when a change would reach the other side. Skip the question only when the request already names the side.
+
 ## Keep the docs in step with the code
 
 Whenever a change adds a new flow or feature, changes an interaction, or records a product or technical decision, update the docs **in the same change**. A task isn't done until its docs are.

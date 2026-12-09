@@ -10,7 +10,7 @@ The "Buy" side panel that turns one gallery photo into a print or a high-res fil
 
 ## Anatomy
 
-1. **Overlay**: full-screen `black/30` scrim with a 2px blur.
+1. **Overlay**: full-screen `scrim/30` scrim with a 2px blur.
 2. **Panel**: right-side sheet, `surface-1` (#ffffff), `shadow-2xl`, a flex column.
 3. **Header** (bottom border):
    1. Back button (Options and Crop steps only).
@@ -194,7 +194,7 @@ Shown only when `product.allowOrientation`. Picking an orientation also resets t
 
 - Sections `space-y-5` (20px).
 - Crop frame: `rounded-xl`, `bg-surface-3`, `CropEditor` at `h-[clamp(160px,45svh,340px)]`.
-- Hint pill: top-left, 12px in (`left-3 top-3`), `rounded-full bg-white/85 backdrop-blur`, `px-2.5 py-1` (10px / 4px), `gap-1.5`, `11-R` (11/16, 400) `type-1`, `Hand` 13px. Not clickable.
+- Hint pill: top-left, 12px in (`left-3 top-3`), `rounded-full bg-static-white/85 backdrop-blur`, `px-2.5 py-1` (10px / 4px), `gap-1.5`, `11-R` (11/16, 400) `type-1`, `Hand` 13px. Not clickable.
 - Size pill: bottom-right, 12px in, same pill, `11-M tabular-nums`: `{w} × {h}"`.
 - Orientation: label `13-M` 8px above (`mb-2`); track `grid-cols-2 gap-1 rounded-xl surface-2 p-1`; each option `rounded-lg py-2` (8px), `gap-2`, a 16px `Rectangle` icon (turned 90° for portrait) and the capitalised word.
 - Zoom: label `13-M` with the value `12-R tabular-nums type-2` on the right ("100%"); below, `MagnifyingGlassMinus` 18px, the `.range` slider (`flex-1`), `MagnifyingGlassPlus` 18px, `gap-3`. Icons `type-2`, `type-0` on hover. Range 1–3, step 0.01; the icon buttons step 0.1.
@@ -276,7 +276,7 @@ All eased transitions use the app curve `ease = [0.22, 1, 0.36, 1]`.
 
 ## Known gaps
 
-- Hard-coded colours: Close hover `surface-3`, crop frame `bg-surface-3`, crop pills `bg-white/85`.
+- Hard-coded colours: Close hover `surface-3`, crop frame `bg-surface-3`, crop pills `bg-static-white/85`.
 - The overlay fade sets no `transition`, so it uses framer's default rather than the app curve.
 - On phones the action bar button is auto width beside the price, not full width as CLAUDE.md phone rule 1 asks.
 - Product rows and the store link have no focus-visible ring of their own. Header Back / Close (`IconButton`), category chips (`Chip size="md"`) and the quantity steppers (`IconButton` `ghost` `sm`) use the 2px `ring`.

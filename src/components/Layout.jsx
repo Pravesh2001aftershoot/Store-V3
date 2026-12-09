@@ -33,12 +33,12 @@ function CartButton() {
   return (
     <button
       onClick={() => setDrawer(true)}
-      className="relative flex h-10 items-center gap-2 rounded-full bg-type-0 pl-3.5 pr-4 text-14-m text-white transition hover:bg-primary-hover"
+      className="relative flex h-10 items-center gap-2 rounded-full bg-primary pl-3.5 pr-4 text-14-m text-primary-foreground transition hover:bg-primary-hover"
       aria-label="Open cart"
     >
       <Handbag size={18} weight="regular" />
       <span className="hidden sm:inline">Cart</span>
-      <span className="grid h-5 min-w-5 place-items-center overflow-hidden rounded-full bg-white px-1.5 text-11-sb text-type-0">
+      <span className="grid h-5 min-w-5 place-items-center overflow-hidden rounded-full bg-static-white px-1.5 text-11-sb text-static-black">
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span key={totals.itemCount} initial={{ y: 12 }} animate={{ y: 0 }} exit={{ y: -12 }} transition={{ duration: 0.3, ease }}>
             {totals.itemCount}
@@ -80,9 +80,9 @@ function Header() {
         transition={{ duration: 0.45, ease }}
         className="fixed inset-x-0 top-0 z-40"
       >
-        <div className="truncate bg-type-0 px-4 py-2 text-center text-12-r text-white/80">
-          <span className="max-sm:hidden">Ordering from <span className="font-medium text-white">{active.title}</span> · </span>Use code{' '}
-          <span className="font-mono font-medium text-white">LEXIE10</span> for 10% off
+        <div className="truncate bg-static-black px-4 py-2 text-center text-12-r text-static-white/80">
+          <span className="max-sm:hidden">Ordering from <span className="font-medium text-static-white">{active.title}</span> · </span>Use code{' '}
+          <span className="font-mono font-medium text-static-white">LEXIE10</span> for 10% off
         </div>
         <div
           className={cn(
@@ -174,16 +174,16 @@ function Header() {
 
 function Footer() {
   return (
-    <footer className="mt-24 bg-type-0 text-white">
+    <footer className="mt-24 bg-static-black text-static-white">
       <div className="mx-auto max-w-[1360px] px-4 pb-10 pt-16 md:px-8">
         <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
             <Wordmark inverted className="mb-6" />
-            <p className="max-w-sm text-24-m text-white/90">
+            <p className="max-w-sm text-24-m text-static-white/90">
               Printed with care for the people in the photographs.
             </p>
-            <p className="mt-4 text-14-r text-white/50">
-              {gallery.studio} · <PhotographerLink className="hover:text-white" />
+            <p className="mt-4 text-14-r text-static-white/50">
+              {gallery.studio} · <PhotographerLink className="hover:text-static-white" />
             </p>
           </div>
           {[
@@ -192,11 +192,11 @@ function Footer() {
             ['Studio', [['Gallery', '/'], ['Contact', '#'], ['Instagram', '#']]],
           ].map(([h, ls]) => (
             <div key={h}>
-              <p className="mb-4 text-12-sb uppercase text-white/40">{h}</p>
+              <p className="mb-4 text-12-sb uppercase text-static-white/40">{h}</p>
               <ul className="space-y-2.5">
                 {ls.map(([t, to]) => (
                   <li key={t}>
-                    <Link to={to} className="text-14-r text-white/75 transition hover:text-white">
+                    <Link to={to} className="text-14-r text-static-white/75 transition hover:text-static-white">
                       {t}
                     </Link>
                   </li>
@@ -206,11 +206,11 @@ function Footer() {
           ))}
         </div>
         <div className="mt-16 overflow-hidden">
-          <p className="select-none whitespace-nowrap text-[18vw] font-semibold leading-[0.8] tracking-[-0.06em] text-white/[0.06] md:text-[15vw]">
+          <p className="select-none whitespace-nowrap text-[18vw] font-semibold leading-[0.8] tracking-[-0.06em] text-static-white/[0.06] md:text-[15vw]">
             {gallery.studio.toLowerCase()}
           </p>
         </div>
-        <div className="mt-6 flex flex-col justify-between gap-2 border-t border-white/10 pt-6 text-12-r text-white/40 sm:flex-row">
+        <div className="mt-6 flex flex-col justify-between gap-2 border-t border-static-white/10 pt-6 text-12-r text-static-white/40 sm:flex-row">
           <span>© 2026 {gallery.studio}. Prototype store.</span>
           <span>Powered by your photographer’s gallery</span>
         </div>

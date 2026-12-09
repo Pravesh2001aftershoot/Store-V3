@@ -7,7 +7,7 @@ export default function CroppedImage({ photo, crop, aspect, className, hi = fals
   const [loaded, setLoaded] = useState(false)
   return (
     <div
-      className={cn('relative overflow-hidden bg-[#e7e6e3]', className)}
+      className={cn('relative overflow-hidden bg-surface-3', className)}
       style={{ ...(fill ? { width: '100%', height: '100%' } : { aspectRatio: aspect }), ...style }}
     >
       <img

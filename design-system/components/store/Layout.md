@@ -62,7 +62,7 @@ Fixed size. One row.
 | Hover | Pointer over a nav link | — | `type-0` (#181818) | — | |
 | Hover | Pointer over "Back to gallery" | `surface-2` (#f6f6f6) | `type-1` (#474747) → `type-0` | — | |
 | Hover | Pointer over the cart button | `primary-hover` (#303030) | white | — | |
-| Hover | Footer links | — | `white/75` → white | — | |
+| Hover | Footer links | — | `static-white/75` → white | — | |
 | Selected | Current route (`NavLink` active; "Shop all" matches `/shop` exactly) | — | `type-0` | 2px `type-0` underline at the bottom of the link (`h-0.5`) | Underline slides between links (`layoutId="nav-underline"`) |
 | Scrolled | `scrollY > 12` | — | — | Bottom border turns `border` | 500ms colour transition |
 | Hidden | Scrolling down past 240px | — | — | — | Header slides up by 100%. Scrolling up shows it again. Never hides while the menu is open. |
@@ -74,19 +74,19 @@ Fixed size. One row.
 ## Spacing and layout
 
 - **Header**: `fixed inset-x-0 top-0`, `z-40`.
-- **Banner**: `px-4 py-2` (16 / 8px), centred, `truncate` to one line, `12-R white/80`. The gallery title and "LEXIE10" are `white` and `font-medium`; the code is `font-mono`.
+- **Banner**: `px-4 py-2` (16 / 8px), centred, `truncate` to one line, `12-R static-white/80`. The gallery title and "LEXIE10" are `static-white` and `font-medium`; the code is `font-mono`.
 - **Bar content**: `mx-auto max-w-[1360px]`, `h-16` (64px), `justify-between`.
 - **Nav link**: `py-1.5` (6px), `relative` so the underline sits on its bottom edge.
 - **Back to gallery**: `rounded-full px-3 py-2` (12 / 8px), `gap-1.5` (6px), `14-R`.
-- **Cart button**: `h-10` (40px), `pl-3.5 pr-4` (14 / 16px), `gap-2` (8px), `rounded-full`, `14-M` (14/20, 500), `bg-type-0 text-white`. Badge `h-5 min-w-5` (20px), `px-1.5` (6px), `rounded-full bg-white`, `11-SB` (11/12, 600) `type-0`, `overflow-hidden` so the rolling number clips.
+- **Cart button**: `h-10` (40px), `pl-3.5 pr-4` (14 / 16px), `gap-2` (8px), `rounded-full`, `14-M` (14/20, 500), `bg-type-0 text-static-white`. Badge `h-5 min-w-5` (20px), `px-1.5` (6px), `rounded-full bg-static-white`, `11-SB` (11/12, 600) `type-0`, `overflow-hidden` so the rolling number clips.
 - **Menu button**: `IconButton` `muted` `lg`: 40px circle, `surface-2`, hover `surface-3`, 2px focus `ring`.
 - **Phone menu**: `fixed inset-0`, `z-30` (under the header), `surface-0`, `px-4 pb-8 pt-32` (16 / 32 / 128px). Links are `30-M` (30/32, 500) rows, `py-4` (16px), `border-b`, with a 22px `ArrowUpRight` in `type-3` (#919191). The back link sits at the bottom (`mt-auto`), `14-R type-2`, `gap-2` (8px), 16px `Images` icon.
 - **Main**: `pt-[104px]`, to clear the banner and bar.
-- **Footer**: `mt-24` (96px) above, `bg-type-0 text-white`. Inner `max-w-[1360px] px-4 md:px-8 pt-16 pb-10` (64 / 40px). Grid `gap-10` (40px), `md:grid-cols-[1.4fr_1fr_1fr_1fr]`.
-  - Brand column: inverted `Wordmark` with `mb-6` (24px), tagline `24-M` (24/28, 500) `white/90` capped at `max-w-sm` (384px), then `14-R white/50` "{studio} · {PhotographerLink}" `mt-4` (16px).
-  - Link columns: heading `12-SB` (12/16, 600, +0.5% tracking) uppercase `white/40`, `mb-4` (16px); links `14-R white/75`, `space-y-2.5` (10px).
+- **Footer**: `mt-24` (96px) above, `bg-type-0 text-static-white`. Inner `max-w-[1360px] px-4 md:px-8 pt-16 pb-10` (64 / 40px). Grid `gap-10` (40px), `md:grid-cols-[1.4fr_1fr_1fr_1fr]`.
+  - Brand column: inverted `Wordmark` with `mb-6` (24px), tagline `24-M` (24/28, 500) `static-white/90` capped at `max-w-sm` (384px), then `14-R static-white/50` "{studio} · {PhotographerLink}" `mt-4` (16px).
+  - Link columns: heading `12-SB` (12/16, 600, +0.5% tracking) uppercase `static-white/40`, `mb-4` (16px); links `14-R static-white/75`, `space-y-2.5` (10px).
   - Giant studio name: `mt-16` (64px), `text-[18vw]` (`md:text-[15vw]`), `font-semibold`, `leading-[0.8]`, `tracking-[-0.06em]`, `white/[0.06]`, lowercase, one line, clipped.
-  - Legal row: `mt-6 pt-6` (24px), `border-t white/10`, `12-R white/40`, `gap-2` (8px).
+  - Legal row: `mt-6 pt-6` (24px), `border-t static-white/10`, `12-R static-white/40`, `gap-2` (8px).
 
 ## Responsive behaviour
 
@@ -142,7 +142,7 @@ All on the app curve `[0.22, 1, 0.36, 1]` unless noted.
 
 ## Known gaps
 
-- The cart button uses `bg-type-0 text-white` instead of the `primary` / `primary-foreground` tokens. It doesn't reuse `Button`.
+- The cart button uses `bg-type-0 text-static-white` instead of the `primary` / `primary-foreground` tokens. It doesn't reuse `Button`.
 - `pt-[104px]` is a magic number; the banner (32px) plus bar (64px) is 96px, so content starts about 8px lower than the header.
 - The banner's promo code "LEXIE10" and "10%" are hard-coded, not read from `PROMOS` in `src/state/store.jsx`.
 - Footer links for Help, Contact and Instagram go to `#`. "Gallery" goes to `/`, not to the active gallery.
@@ -150,4 +150,4 @@ All on the app curve `[0.22, 1, 0.36, 1]` unless noted.
 - `text-[18vw]`, `leading-[0.8]` and `tracking-[-0.06em]` on the giant name are one-off values outside the type scale.
 - Phone menu: no focus trap, no Esc, no scroll lock, no `aria-expanded` on its button.
 - No focus-visible styles on the nav links, back link or cart button.
-- The count badge is `white` on `type-0`, not a token pair.
+- The count badge is `static-white` on `type-0`, not a token pair.

@@ -63,7 +63,7 @@ function TemplatesTab({ cover, photo, slots, gallery }) {
         <div className={cn('relative rounded-xl p-0.5 ring-1 transition', active ? 'ring-2 ring-type-0' : 'ring-border group-hover:ring-type-3')}>
           {thumb}
           {active && (
-            <span className="absolute right-2 top-2 grid h-5 w-5 place-items-center rounded-full bg-white text-type-0 shadow">
+            <span className="absolute right-2 top-2 grid h-5 w-5 place-items-center rounded-full bg-static-white text-static-black shadow">
               <Check size={12} weight="bold" />
             </span>
           )}
@@ -113,7 +113,7 @@ function ComposedThumb({ template, slots, gallery, content }) {
 function FullBleedThumb({ template, photo, gallery, content: C }) {
   const { show } = template
   return (
-    <ScaledThumb className="bg-type-0">
+    <ScaledThumb className="bg-static-black">
       {photo && (
         <img
           src={photo.thumb ?? photo.src}
@@ -123,18 +123,18 @@ function FullBleedThumb({ template, photo, gallery, content: C }) {
           draggable={false}
         />
       )}
-      <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,.35), rgba(0,0,0,.1) 45%, rgba(0,0,0,.65))' }} />
+      <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, color-mix(in srgb, var(--scrim) 35%, transparent), color-mix(in srgb, var(--scrim) 10%, transparent) 45%, color-mix(in srgb, var(--scrim) 65%, transparent))' }} />
       <div className="absolute inset-x-0 top-0 flex items-center justify-between px-8 py-6">
         <img src={gallery.logo} alt="" className="h-9 w-auto brightness-0 invert" draggable={false} />
-        {show.storeLink && <span className="rounded-full border border-white/40 px-5 py-2.5 text-[16px] font-medium text-white">Print store</span>}
+        {show.storeLink && <span className="rounded-full border border-static-white/40 px-5 py-2.5 text-[16px] font-medium text-static-white">Print store</span>}
       </div>
-      <div className="absolute inset-x-0 bottom-0 flex flex-col items-center px-8 pb-16 text-center text-white">
-        {show.eyebrow && C.eyebrow && <p className="mb-5 text-16-sb uppercase text-white/75">{C.eyebrow}</p>}
+      <div className="absolute inset-x-0 bottom-0 flex flex-col items-center px-8 pb-16 text-center text-static-white">
+        {show.eyebrow && C.eyebrow && <p className="mb-5 text-16-sb uppercase text-static-white/75">{C.eyebrow}</p>}
         <p className="text-[84px] font-semibold leading-none">{C.title || gallery.client}</p>
-        {show.subtitle && C.subtitle && <p className="mt-5 text-[22px] text-white/80">{C.subtitle}</p>}
+        {show.subtitle && C.subtitle && <p className="mt-5 text-[22px] text-static-white/80">{C.subtitle}</p>}
         <div className="mt-10 flex gap-4">
-          {show.primaryCta && C.primaryCta && <span className="rounded-full bg-white px-9 py-4 text-[20px] font-medium text-type-0">{C.primaryCta}</span>}
-          {show.secondaryCta && C.secondaryCta && <span className="rounded-full border border-white/40 px-9 py-4 text-[20px] font-medium">{C.secondaryCta}</span>}
+          {show.primaryCta && C.primaryCta && <span className="rounded-full bg-static-white px-9 py-4 text-[20px] font-medium text-static-black">{C.primaryCta}</span>}
+          {show.secondaryCta && C.secondaryCta && <span className="rounded-full border border-static-white/40 px-9 py-4 text-[20px] font-medium">{C.secondaryCta}</span>}
         </div>
       </div>
     </ScaledThumb>
@@ -364,7 +364,7 @@ function StepHeader({ step, title, onBack }) {
         <p className="text-11-sb uppercase text-type-2">Step {step + 1} of {STEPS.length} · {title}</p>
         <p className="text-16-sb text-type-0">{STEPS[step]}</p>
         <div className="mt-2.5 grid grid-cols-3 gap-1" aria-hidden>
-          {STEPS.map((s, i) => <span key={s} className={cn('h-1 rounded-full transition-colors', i <= step ? 'bg-type-0' : 'bg-border')} />)}
+          {STEPS.map((s, i) => <span key={s} className={cn('h-1 rounded-full transition-colors', i <= step ? 'bg-primary' : 'bg-border')} />)}
         </div>
       </div>
     </div>
@@ -384,7 +384,7 @@ function PhotoOverview({ count, slots, composed, onChange, onFocus }) {
             <button onClick={() => onChange(i)} className="flex min-w-0 flex-1 items-center gap-3 p-2 text-left" aria-label={`Change ${spotName(i, count).toLowerCase()}`}>
               <span className="relative block h-16 w-24 shrink-0 overflow-hidden rounded-lg bg-surface-2">
                 <img src={p.thumb ?? p.src} alt="" draggable={false} className="h-full w-full object-cover" style={{ objectPosition: `${p.focus.x}% ${p.focus.y}%` }} />
-                {count > 1 && <span className="absolute left-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-white text-11-sb text-type-0 shadow">{i + 1}</span>}
+                {count > 1 && <span className="absolute left-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-static-white text-11-sb text-static-black shadow">{i + 1}</span>}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-13-m text-type-0">{spotName(i, count)}</span>
@@ -478,12 +478,12 @@ function PhotoSource({ media, slot, count, photos, collections, composed, onChos
                 >
                   <img src={p.thumb ?? p.src} alt="" loading="lazy" className="h-full w-full object-cover" draggable={false} />
                   {active && (
-                    <span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-white text-type-0 shadow">
+                    <span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-static-white text-static-black shadow">
                       <Check size={12} weight="bold" />
                     </span>
                   )}
                   {elsewhere >= 0 && (
-                    <span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-black/55 text-11-sb text-white">{elsewhere + 1}</span>
+                    <span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-scrim/55 text-11-sb text-static-white">{elsewhere + 1}</span>
                   )}
                 </button>
               )

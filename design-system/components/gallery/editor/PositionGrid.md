@@ -43,16 +43,16 @@ Glyph bars:
 
 | Bar | Height | Width (default → selected) | Colour (default → hover → selected) |
 |---|---|---|---|
-| Title | 6px (`h-1.5`) | 24px → 32px (`w-6` → `w-8`) | `white/40` → `white/70` → white |
-| Subline | 4px (`h-1`) | 16px → 20px (`w-4` → `w-5`) | `white/30` → `white/50` → `white/80` |
+| Title | 6px (`h-1.5`) | 24px → 32px (`w-6` → `w-8`) | `static-white/40` → `static-white/70` → white |
+| Subline | 4px (`h-1`) | 16px → 20px (`w-4` → `w-5`) | `static-white/30` → `static-white/50` → `static-white/80` |
 
 ## States
 
 | State | Trigger | Background | Text / icon | Border / ring | Other |
 |---|---|---|---|---|---|
-| Default | | Transparent | Bars `white/40`, `white/30` | none | |
-| Hover | Pointer over a cell | `white/10` | Bars `white/70`, `white/50` | none | `transition` (150ms) |
-| Selected | `value === position` | `white/20` | Bars white and `white/80`, longer | 1px white ring (`ring-1 ring-white`) | `aria-checked="true"` |
+| Default | | Transparent | Bars `static-white/40`, `static-white/30` | none | |
+| Hover | Pointer over a cell | `static-white/10` | Bars `static-white/70`, `static-white/50` | none | `transition` (150ms) |
+| Selected | `value === position` | `static-white/20` | Bars white and `static-white/80`, longer | 1px white ring (`ring-1 ring-static-white`) | `aria-checked="true"` |
 | Focus-visible | Keyboard | | | Browser default outline only | |
 | Disabled, loading, error, empty | | | | | Not handled |
 
@@ -95,7 +95,7 @@ No visible text. Its `Section` hint reads "Tap where the title block should sit.
 
 ## Known gaps
 
-- Uses raw `white` / `white/NN` values (fine on a photo, but not tokens).
+- Uses raw `static-white` / `white/NN` values (fine on a photo, but not tokens).
 - The photo ignores the focal point, so the preview crop can differ from the cover's.
 - No focus-visible ring and no arrow-key handling for a `radiogroup`.
 - `aria-label`s are lowercase position ids ("middle center") rather than readable phrases.

@@ -34,7 +34,7 @@ One variant. Content changes with the product:
 |---|---|---|---|---|---|
 | Default | Media from `ProductImage` (`.wall` mockup or `surface-2` #f6f6f6 photo) | Name `type-0` (#181818), tagline `type-2` (#71717a), price `type-1` (#474747) with "from" in `type-3` (#919191) | none | none | Every product |
 | With badge | + `Badge` default tone (`surface-1/90`, `type-0`, 1px `border` #e4e4e7, `backdrop-blur`) | | | | "Bestseller", "New", "Signature", "Best value" |
-| With swatches | + 14px colour dots with a 1px `black/10` ring | "N sizes" `type-3` | | | Products with a `swatch` option (frames, canvas edge, album cover) |
+| With swatches | + 14px colour dots with a 1px `scrim/10` ring | "N sizes" `type-3` | | | Products with a `swatch` option (frames, canvas edge, album cover) |
 
 ## Sizes
 
@@ -100,6 +100,6 @@ Phone rules from CLAUDE.md: the card is a link, so the button rules don't apply.
 - Only the first swatch option shows.
 - No focus-visible style; zoom and arrow are hover-only.
 - `duration-[900ms]` and `ease-[cubic-bezier(.22,1,.36,1)]` are arbitrary values (the curve matches the app curve); the disc uses the CSS default curve.
-- The disc uses `bg-type-0 text-white` instead of `primary` / `primary-foreground`.
+- The disc uses `bg-type-0 text-static-white` instead of `primary` / `primary-foreground`.
 - The swatch row assumes a `size` option exists (`getOption(product, 'size').values`).
 - Prices aren't `tabular-nums`.

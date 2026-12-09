@@ -35,7 +35,7 @@ The dashboard has an unrelated local `PackageCard` in `src/photographer-dashboar
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
 | Light (default, 2 uses) | `surface-1` (#ffffff) | Name and price `type-0` (#181818), tagline `type-2` (#71717a), list `type-1` (#474747), checks and struck value `type-3` (#919191). Arrow disc `type-0` with a white icon. | 1px `border` (#e4e4e7) | none; on hover `0 20px 50px -20px rgba(0,0,0,.18)` | Pages on light surfaces |
-| `dark` (1 use) | `white/[0.06]` | Name and price white, tagline `white/55`, list `white/70`, checks `white/40`, struck value `white/35`. Arrow disc white with a `type-0` icon. | none | none | The home page's dark packages band |
+| `dark` (1 use) | `white/[0.06]` | Name and price white, tagline `static-white/55`, list `static-white/70`, checks `static-white/40`, struck value `static-white/35`. Arrow disc white with a `type-0` icon. | none | none | The home page's dark packages band |
 
 Badges: "Save N%" is `Badge tone="success"` (`success-bg` #f0fdf4, `success` #15803d text). "Most loved" is `Badge tone="dark"` (`primary` #181818, `primary-foreground` #fafafa).
 
@@ -109,7 +109,7 @@ On Home, `Reveal` also fades each card in with an 80ms stagger.
 
 ## Known gaps
 
-- Dark variant uses raw `white` / `white/NN` and `text-type-0` on `bg-white` instead of tokens.
+- Dark variant uses raw `static-white` / `white/NN` and `text-type-0` on `bg-static-white` instead of tokens.
 - The hover shadow `rgba(0,0,0,.18)` is hard-coded.
 - The collage zoom uses an arbitrary `ease-[cubic-bezier(.22,1,.36,1)]` and `duration-[900ms]`; card and disc transitions use the CSS default curve, not the app curve.
 - No focus-visible style; hover-only effects.

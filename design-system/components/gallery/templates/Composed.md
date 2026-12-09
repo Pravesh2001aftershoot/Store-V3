@@ -82,10 +82,10 @@ Framed and Stacked offset their wide tracking with a matching negative right mar
 
 | Surface | Background | Ink | Dark | Logo | Primary CTA | Secondary CTA |
 |---|---|---|---|---|---|---|
-| Paper (default) | `#ebebea` | `#2f2f2f` | no | black at 85% | `default` (`primary` #181818) | `border-black/20`, ink text, `hover:bg-black/5` |
+| Paper (default) | `#ebebea` | `#2f2f2f` | no | black at 85% | `default` (`primary` #181818) | `border-scrim/20`, ink text, `hover:bg-scrim/5` |
 | Linen | `#eee7dc` | `#3a3128` | no | black at 85% | `default` | as Paper |
 | White | `#fbfbfa` | `#1f1f1f` | no | black at 85% | `default` | as Paper |
-| Ink | `#141414` | `#f1f1f1` | yes | white at 85% (`invert`) | `light` (white) | `border-white/30`, white text, `hover:bg-white/10` |
+| Ink | `#141414` | `#f1f1f1` | yes | white at 85% (`invert`) | `light` (white) | `border-static-white/30`, white text, `hover:bg-static-white/10` |
 
 All backdrop and ink colours are hard-coded hex values, not tokens.
 
@@ -140,8 +140,8 @@ XS: — (not defined).
 | State | Trigger | What changes |
 |---|---|---|
 | Default | | As in Variants. |
-| Hover: primary CTA | Pointer over | `default`: `#181818 → #303030` (`primary-hover`). `light`: `white → white/90`. |
-| Hover: secondary CTA | Pointer over | Light backdrops `→ black/5`; Ink `→ white/10`; arrow slides. |
+| Hover: primary CTA | Pointer over | `default`: `#181818 → #303030` (`primary-hover`). `light`: `static-white → static-white/90`. |
+| Hover: secondary CTA | Pointer over | Light backdrops `→ scrim/5`; Ink `→ static-white/10`; arrow slides. |
 | Hover: Framed line button | Pointer over | Opacity 50% → 100%. |
 | Hover: photographer name | Pointer over | Underline (`PhotographerLink`). |
 | Focus-visible | Keyboard | CTAs use the Button ring. The Framed line button has no focus style. |
@@ -149,7 +149,7 @@ XS: — (not defined).
 | Still (thumbnail) | `still` | No entrance motion. Buttons are `<span>`s with Button styling (no nested buttons in the card). The line button becomes a plain line. The thumbnail wrapper is `inert`. |
 | No CTAs | Both CTAs off | `Ctas` renders nothing. Framed shows a 1px line, `clamp(20px, 5cqh, 40px)` tall, as a "View gallery" button at 50% opacity. |
 | Empty pieces | Off or empty | Eyebrow and subtitle are left out; the logo is left out when `hidden` (Split and Side title keep an empty `<span>` so `justify-between` still works). |
-| Missing photo | Image fails to load | `Pic` shows its `bg-black/10` frame. |
+| Missing photo | Image fails to load | `Pic` shows its `bg-scrim/10` frame. |
 | Template switch | `composition` changes | `Cover` keys `Composed` on the composition, so the whole layout remounts and replays its entrance. |
 
 ## Spacing and layout
@@ -164,7 +164,7 @@ XS: — (not defined).
 - Corner print: photo stack gap `clamp(8px, 1.4cqw, 16px)`; logo padding `max(20px, --my) --mx`; title stack gap `clamp(8px, 1.2cqw, 16px)`.
 - Stacked: title row gap `clamp(16px, 3cqw, 36px)` × 8px; divider 1px wide, `clamp(28px, 3.4cqw, 44px)` tall, 30% opacity.
 - CTAs: `gap-3` (12px); `flex flex-wrap` aligned to the layout's side (row) or `inline-grid` (stack).
-- `Pic`: `relative overflow-hidden bg-black/10`; image `absolute inset-0 object-cover`.
+- `Pic`: `relative overflow-hidden bg-scrim/10`; image `absolute inset-0 object-cover`.
 
 ## Responsive behaviour
 

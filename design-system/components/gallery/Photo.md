@@ -13,7 +13,7 @@ One gallery tile: the photo at its own aspect ratio, hover actions, the select c
 1. **Tile**: a `<figure>` at the photo's aspect ratio, `surface-2` behind the image, clipped (`overflow-hidden`).
 2. **Open button**: a full-tile `<button>` holding the image. Opens the lightbox, or toggles selection while selecting.
 3. **Image**: `object-cover`, fades in once loaded.
-4. **Bottom gradient** (hover effect on): `black/35 → transparent` from the bottom.
+4. **Bottom gradient** (hover effect on): `scrim/35 → transparent` from the bottom.
 5. **Hide button** (top right): a 32px circle with an eye-slash (or an eye in the Hidden view).
 6. **Action row** (bottom right): 32px circles for Favourite, Download (with `LeftBadge`), Share and Buy.
 7. **Select check** (top left): a 24px circle with a tick.
@@ -48,7 +48,7 @@ Which actions show also depends on the visitor's permissions: Hide needs `can.hi
 | Rounded tile (`rounded`) | `surface-2` | | none | none | `rounded-lg` (12px) corners; the image clips to them |
 | Action / hide button | `surface-1/90` (#ffffff at 90%) + `backdrop-blur` (8px) | `type-0` (#181818), 15px icon | none | none | Tile actions over the photo |
 | Favourited heart (button) | `surface-1/90` | 15px filled heart in `destructive` (#dc2626) | none | none | |
-| Select check, off | `black/15` | tick `transparent` | 2px `white/90` | `0 1px 4px rgba(0,0,0,.25)` | |
+| Select check, off | `scrim/15` | tick `transparent` | 2px `static-white/90` | `0 1px 4px rgba(0,0,0,.25)` | |
 | Select check, on | `primary` (#181818) | 12px bold tick `primary-foreground` (#fafafa) | 2px white | `0 1px 4px rgba(0,0,0,.3)` | |
 | Favourite badge | | 14px filled white heart, `drop-shadow` | | Tailwind `drop-shadow` | A favourite, at a glance |
 
@@ -71,7 +71,7 @@ The tile itself has no size prop: its width comes from the grid and its height f
 | Loading | Image not yet loaded | `surface-2` | | | Image `opacity-0`, then fades to 1. Images already loaded once (module-level `seen` set) start visible. |
 | Hover (tile) | Pointer over | | | | Image scales to 1.02 and the gradient fades in (only with `hoverEffect`). Action row, hide button and check fade in. Favourite badge hides. |
 | Hover (action / hide button) | Pointer over | `surface-1` (solid) | | | |
-| Hover (select check, off) | Pointer over | `black/30` | | | |
+| Hover (select check, off) | Pointer over | `scrim/30` | | | |
 | Focus-visible | Keyboard focus | | | | The action row shows when focus is inside it (`focus-within`); hide and check show on their own `focus-visible`. The hide button and the action row are `IconButton`s (`photo`, `sm`) with a 2px `ring` (#181818) and 2px offset; the open button and check have the browser default outline. |
 | Pressed | | | | | No pressed style. |
 | Favourited | `favorite` | | Button heart filled `destructive`; badge shows top left | | |

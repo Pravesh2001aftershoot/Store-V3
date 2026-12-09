@@ -26,7 +26,7 @@ No variants of its own. Callers pass:
 |---|---|---|---|---|---|
 | `hover:text-type-0` (6 uses) | none | Inherited; `type-0` (#181818) on hover | none | none | Light surfaces: Home, Builder, QuickBuy, gallery footer |
 | `text-type-2 hover:text-type-0` (1 use) | none | `type-2` (#71717a); `type-0` on hover | none | none | Gallery footer credit line |
-| `hover:text-white` (2 uses) | none | Inherited; white on hover | none | none | Dark surfaces: store footer, full-bleed cover |
+| `hover:text-static-white` (2 uses) | none | Inherited; white on hover | none | none | Dark surfaces: store footer, full-bleed cover |
 | No class (1 use) | none | Inherited | none | none | Composed cover |
 
 ## Sizes

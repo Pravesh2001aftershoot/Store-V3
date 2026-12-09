@@ -73,7 +73,7 @@ export default function FacePane({ open, onClose, photos, filter, onApply }) {
           <Dialog.Portal forceMount>
             <Dialog.Overlay asChild>
               <motion.div
-                className="fixed inset-0 z-50 bg-black/30 backdrop-blur-[2px]"
+                className="fixed inset-0 z-50 bg-scrim/30 backdrop-blur-[2px]"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -235,7 +235,7 @@ function PickStep({ ids, onToggle, mode, onMode, countOf, notMe, onScan }) {
                         animate={{ scale: 1, opacity: 1 }}
                         exit={{ scale: 0.4, opacity: 0 }}
                         transition={{ duration: 0.2, ease }}
-                        className="absolute -bottom-0.5 -right-0.5 grid h-6 w-6 place-items-center rounded-full bg-type-0 text-surface-1 ring-2 ring-surface-1"
+                        className="absolute -bottom-0.5 -right-0.5 grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground ring-2 ring-surface-1"
                       >
                         <Check size={12} weight="bold" />
                       </motion.span>
@@ -364,7 +364,7 @@ export function ScanStep({ total, onFound }) {
   return (
     <div className="flex flex-col items-center text-center">
       <div className="relative mx-auto aspect-square w-full max-w-[300px]">
-        <div className="absolute inset-0 overflow-hidden rounded-full bg-[#111]">
+        <div className="absolute inset-0 overflow-hidden rounded-full bg-media-backdrop">
           {/* Live preview, mirrored so moving left moves left. Kept mounted so the stream can attach. */}
           <video
             ref={video}
@@ -375,19 +375,19 @@ export function ScanStep({ total, onFound }) {
           />
           {still && <img src={still} alt="Your selfie" className="absolute inset-0 h-full w-full object-cover" />}
           {state === 'starting' && (
-            <div className="absolute inset-0 grid place-items-center text-white/70">
+            <div className="absolute inset-0 grid place-items-center text-static-white/70">
               <Camera size={32} />
             </div>
           )}
           {state === 'blocked' && (
-            <div className="absolute inset-0 grid place-items-center text-white/70">
+            <div className="absolute inset-0 grid place-items-center text-static-white/70">
               <CameraSlash size={32} />
             </div>
           )}
           {scanning && (
             <motion.span
               aria-hidden
-              className="absolute inset-x-0 h-16 bg-linear-to-b from-transparent via-white/35 to-transparent"
+              className="absolute inset-x-0 h-16 bg-linear-to-b from-transparent via-static-white/35 to-transparent"
               initial={{ top: '-20%' }}
               animate={{ top: ['-20%', '100%', '-20%'] }}
               transition={{ duration: SCAN_MS / 1000, ease: 'easeInOut' }}
@@ -490,7 +490,7 @@ function MatchStep({ selfie, person, count, onYes, onAddOthers, onNotMe }) {
             initial={{ scale: 0.4, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ delay: 0.3, duration: 0.35, ease }}
-            className="absolute bottom-1 right-1 grid h-8 w-8 place-items-center rounded-full bg-success text-white ring-4 ring-surface-1"
+            className="absolute bottom-1 right-1 grid h-8 w-8 place-items-center rounded-full bg-success text-static-white ring-4 ring-surface-1"
           >
             <Check size={15} weight="bold" />
           </motion.span>

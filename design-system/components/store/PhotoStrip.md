@@ -26,8 +26,8 @@ A row of small thumbnails showing the photos in one cart part, cropped as they'l
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Print | `#e7e6e3` placeholder (from `CroppedImage`) | — | 1px `black/5` ring | none | Physical products: cropped to `cellAspect(product, variant, orientation)` |
-| Digital | none | — | 1px `black/5` ring | none | Digital products: the photo's thumbnail uncropped (`w-auto object-cover`) |
+| Print | `surface-3` placeholder (from `CroppedImage`) | — | 1px `scrim/5` ring | none | Physical products: cropped to `cellAspect(product, variant, orientation)` |
+| Digital | none | — | 1px `scrim/5` ring | none | Digital products: the photo's thumbnail uncropped (`w-auto object-cover`) |
 
 ## Sizes
 
@@ -44,7 +44,7 @@ A row of small thumbnails showing the photos in one cart part, cropped as they'l
 |---|---|---|
 | Default | | Thumbnails in order. |
 | Overflow | `photos.length > max` | "+N" in `type-2` (#71717a), 4px left margin (`ml-1`). |
-| Loading | Image not loaded (prints) | `#e7e6e3` placeholder; the photo fades in over 500ms (see CroppedImage.md). Digital thumbnails have no placeholder or fade. |
+| Loading | Image not loaded (prints) | `surface-3` placeholder; the photo fades in over 500ms (see CroppedImage.md). Digital thumbnails have no placeholder or fade. |
 | Empty | `photos` is empty | Renders an empty row. Callers don't render it for whole-gallery lines. |
 | Hover, focus, pressed, selected, disabled, error | | Not handled. The strip isn't interactive. |
 

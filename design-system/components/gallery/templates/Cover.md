@@ -60,7 +60,7 @@ The cover has one full-bleed template ("Full bleed") and seven composed template
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Full bleed (`overlay`) | Photo over `type-0` (#181818), plus the overlay gradient | White; eyebrow `white/75`, subtitle `white/80` | none | none | The default cover. Photo fills the screen, text on top. |
+| Full bleed (`overlay`) | Photo over `type-0` (#181818), plus the overlay gradient | White; eyebrow `static-white/75`, subtitle `static-white/80` | none | none | The default cover. Photo fills the screen, text on top. |
 | Composed (any other `composition`) | A `SURFACES` backdrop (see `Composed.md`) | The backdrop's `ink` colour | none | none | Photo placed on a solid backdrop. |
 
 ### Overlay strength
@@ -95,15 +95,15 @@ The logo is forced white (`brightness-0 invert`). The actions take the side the 
 
 | Action | Full bleed | Composed |
 |---|---|---|
-| "Edit cover" | `bg-white/15`, white text, `backdrop-blur-md` | `bg-white/90`, `type-0` text, `shadow-sm` |
-| "Print store" | 1px `white/30` border, white text, `backdrop-blur-sm` | `bg-white/90`, `type-0` text, `shadow-sm` |
+| "Edit cover" | `bg-static-white/15`, white text, `backdrop-blur-md` | `bg-static-white/90`, `type-0` text, `shadow-sm` |
+| "Print store" | 1px `static-white/30` border, white text, `backdrop-blur-sm` | `bg-static-white/90`, `type-0` text, `shadow-sm` |
 
 ### Buttons
 
 | Button | Variant | Classes |
 |---|---|---|
 | Primary ("View gallery") | `light` (white, `type-0` text) | `@max-xl:flex-1` |
-| Secondary ("Shop prints") | Custom outline over `default` | `border border-white/30 bg-transparent text-white shadow-none hover:bg-white/10`, `arrow` |
+| Secondary ("Shop prints") | Custom outline over `default` | `border border-static-white/30 bg-transparent text-static-white shadow-none hover:bg-static-white/10`, `arrow` |
 
 ## Sizes
 
@@ -144,11 +144,11 @@ They are set as `--mx` and `--my` on the text layer.
 | State | Trigger | What changes |
 |---|---|---|
 | Default | | As in Variants. |
-| Hover: Edit cover | Pointer over | Full bleed `white/15 → white/25`; composed `white/90 → white`. |
-| Hover: Print store | Pointer over | Full bleed fill `→ white/10`; composed `white/90 → white`. |
-| Hover: secondary CTA | Pointer over | Fill `→ white/10`, arrow slides (Button). |
-| Hover: primary CTA | Pointer over | `light` Button: `white → white/90`. |
-| Hover: photographer name | Pointer over (subtitle) | Underlined (`PhotographerLink`, 2px offset); `hover:text-white` on full bleed. |
+| Hover: Edit cover | Pointer over | Full bleed `static-white/15 → static-white/25`; composed `static-white/90 → static-white`. |
+| Hover: Print store | Pointer over | Full bleed fill `→ static-white/10`; composed `static-white/90 → static-white`. |
+| Hover: secondary CTA | Pointer over | Fill `→ static-white/10`, arrow slides (Button). |
+| Hover: primary CTA | Pointer over | `light` Button: `static-white → static-white/90`. |
+| Hover: photographer name | Pointer over (subtitle) | Underlined (`PhotographerLink`, 2px offset); `hover:text-static-white` on full bleed. |
 | Focus-visible | Keyboard | CTAs: Button ring (2px `ring` #181818, 2px white offset). Edit cover and Print store have no focus style of their own (browser outline). |
 | Pressed | `:active` | CTAs scale to 0.98 (Button). |
 | Editing | `editing` true | "Edit cover" is removed. The frame shrinks to `inset` (see `CoverSection`). The top bar still shows (it shows whenever `editing` is false, the logo is in the bar, or the store link is on). |
@@ -232,7 +232,7 @@ Phone rules (CLAUDE.md): the cover's CTAs are content, not a screen's primary ac
 - "Edit cover" switches to icon only with the viewport `max-sm`, while everything else in the cover follows the container.
 - Edit cover and Print store have no `focus-visible` style.
 - On phones in `row` mode the two CTAs sit side by side (each `flex-1`), not stacked full width as CLAUDE.md asks; only `stack` stacks them.
-- The secondary CTA restyles `Button` with `className` (`border-white/30`, `hover:bg-white/10`) instead of a variant.
+- The secondary CTA restyles `Button` with `className` (`border-static-white/30`, `hover:bg-static-white/10`) instead of a variant.
 - The Button focus ring is `#181818` with a white offset, which is hard to see on a dark photo.
 - No reduced-motion support for the 1.6s zoom and the parallax.
 - The top bar's 72px clearance is a hard-coded number, not tied to the bar's real height.

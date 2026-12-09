@@ -41,7 +41,7 @@ export default function DownloadPane({ open, onClose, ...props }) {
           <Dialog.Portal forceMount>
             <Dialog.Overlay asChild>
               <motion.div
-                className="fixed inset-0 z-50 bg-black/30 backdrop-blur-[2px]"
+                className="fixed inset-0 z-50 bg-scrim/30 backdrop-blur-[2px]"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -437,7 +437,7 @@ export function Allowance({ limit, used, left, photographer, note }) {
       </div>
       <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-1" aria-hidden>
         <motion.div
-          className="h-full rounded-full bg-type-0"
+          className="h-full rounded-full bg-primary"
           initial={false}
           animate={{ width: `${(left / limit) * 100}%` }}
           transition={{ duration: 0.5, ease }}
@@ -624,7 +624,7 @@ function PreparingStep({ job, onReady, onCancel }) {
       <p className="mt-5 text-20-m text-type-0">Preparing your download</p>
       <p className="mt-1 max-w-full truncate text-13-r text-type-2">{job.file}</p>
       <div className="mt-6 h-1.5 w-full overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p * 100)}>
-        <div className="h-full rounded-full bg-type-0" style={{ width: `${p * 100}%` }} />
+        <div className="h-full rounded-full bg-primary" style={{ width: `${p * 100}%` }} />
       </div>
       <p className="mt-2 text-12-r tabular-nums text-type-3">
         Packing {Math.max(1, Math.round(p * n)).toLocaleString()} of {plural(n)} · {job.sizeLabel}
@@ -644,7 +644,7 @@ function DoneStep({ job, dl, onAgain, onClose }) {
         initial={{ scale: 0.4, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 0.35, ease }}
-        className="grid h-14 w-14 place-items-center rounded-full bg-success text-white"
+        className="grid h-14 w-14 place-items-center rounded-full bg-success text-static-white"
       >
         <Check size={24} weight="bold" />
       </motion.span>
@@ -674,7 +674,7 @@ function AddedStep({ order, galleryCount, itemCount, onCheckout, onCart, onAgain
         initial={{ scale: 0.4, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 0.35, ease }}
-        className="grid h-14 w-14 place-items-center rounded-full bg-success text-white"
+        className="grid h-14 w-14 place-items-center rounded-full bg-success text-static-white"
       >
         <Handbag size={24} />
       </motion.span>

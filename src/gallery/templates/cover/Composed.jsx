@@ -119,11 +119,11 @@ export default function Composed({ gallery, slots, config, still, onEnter }) {
           <div className="absolute inset-0 grid place-items-center">{pic(p0, '', framed(h, r, 'min(84cqw, 100cqw - 2 * var(--mx))'))}</div>
           {/* Difference blend keeps the title readable across both the backdrop and the photo. */}
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-[clamp(10px,3cqh,32px)] text-center" style={{ paddingInline: 'var(--mx)' }}>
-            {title(4.6, 'text-white mix-blend-difference', { letterSpacing: '0.32em', marginRight: '-0.32em' })}
+            {title(4.6, 'text-static-white mix-blend-difference', { letterSpacing: '0.32em', marginRight: '-0.32em' })}
             {show.eyebrow && C.eyebrow && (
-              <Up still={still} delay={0.2} className="text-[clamp(13px,1.6cqw,22px)] tracking-[0.12em] text-white mix-blend-difference">{C.eyebrow}</Up>
+              <Up still={still} delay={0.2} className="text-[clamp(13px,1.6cqw,22px)] tracking-[0.12em] text-static-white mix-blend-difference">{C.eyebrow}</Up>
             )}
-            {subtitle('text-white mix-blend-difference opacity-100')}
+            {subtitle('text-static-white mix-blend-difference opacity-100')}
           </div>
           <div className="absolute inset-x-0 bottom-0 flex justify-center" style={{ paddingBottom: 'max(16px, calc(var(--my) * 0.6))' }}>
             {hasCtas ? ctas('center') : (
@@ -269,7 +269,7 @@ export const fluid = (px) => `clamp(${Math.min(16, px)}px, ${(px / 12.8).toFixed
 export function Pic({ photo, className, style, still, delay = 0 }) {
   const f = photo.focus ?? CENTER
   return (
-    <div className={cn('relative overflow-hidden bg-black/10', className)} style={style}>
+    <div className={cn('relative overflow-hidden bg-scrim/10', className)} style={style}>
       <motion.img
         key={photo.src}
         src={still ? photo.thumb ?? photo.src : photo.src}
@@ -305,8 +305,8 @@ function Ctas({ show, C, L, dark, align, still, onEnter, className }) {
   const secondary = show.secondaryCta && C.secondaryCta
   if (!primary && !secondary) return null
   const outline = dark
-    ? 'border border-white/30 bg-transparent text-white shadow-none hover:bg-white/10'
-    : 'border border-black/20 bg-transparent text-[inherit] shadow-none hover:bg-black/5'
+    ? 'border border-static-white/30 bg-transparent text-static-white shadow-none hover:bg-static-white/10'
+    : 'border border-scrim/20 bg-transparent text-[inherit] shadow-none hover:bg-scrim/5'
   return (
     <motion.div
       initial={still ? false : { opacity: 0, y: 16 }}

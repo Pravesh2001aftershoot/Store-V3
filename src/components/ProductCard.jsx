@@ -14,7 +14,7 @@ export default function ProductCard({ product }) {
           <ProductImage product={product} />
         </div>
         {product.badge && <Badge className="absolute left-3 top-3">{product.badge}</Badge>}
-        <span className="absolute bottom-3 right-3 grid h-10 w-10 translate-y-3 place-items-center rounded-full bg-type-0 text-white opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
+        <span className="absolute bottom-3 right-3 grid h-10 w-10 translate-y-3 place-items-center rounded-full bg-primary text-primary-foreground opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
           <ArrowUpRight size={16} weight="bold" />
         </span>
       </div>
@@ -31,7 +31,7 @@ export default function ProductCard({ product }) {
       {swatch && (
         <div className="mt-2.5 flex items-center gap-1.5 px-0.5">
           {swatch.values.map((v) => (
-            <span key={v.id} className="h-3.5 w-3.5 rounded-full ring-1 ring-black/10" style={{ background: v.hex }} title={v.label} />
+            <span key={v.id} className="h-3.5 w-3.5 rounded-full ring-1 ring-scrim/10" style={{ background: v.hex }} title={v.label} />
           ))}
           <span className="ml-1 text-12-r text-type-3">{getOption(product, 'size').values.length} sizes</span>
         </div>

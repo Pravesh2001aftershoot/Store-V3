@@ -173,17 +173,17 @@ function TopBar({ title, step, goTo, canGo, total, compareAt, onClose, noCrop })
             const n = noCrop && i > STEP.CROP ? i : i + 1
             return (
               <div key={s} className="flex items-center gap-1">
-                {i > 0 && <span className={cn('h-px w-4 transition-colors sm:w-8', done || active ? 'bg-type-0' : 'bg-border')} />}
+                {i > 0 && <span className={cn('h-px w-4 transition-colors sm:w-8', done || active ? 'bg-primary' : 'bg-border')} />}
                 <button
                   onClick={() => goTo(i)}
                   disabled={!canGo(i)}
                   className={cn(
                     'relative flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-13-r transition disabled:cursor-not-allowed',
-                    active ? 'text-white' : done ? 'text-type-0 hover:bg-surface-2' : 'text-type-3'
+                    active ? 'text-static-white' : done ? 'text-type-0 hover:bg-surface-2' : 'text-type-3'
                   )}
                 >
-                  {active && <motion.span layoutId="step-pill" className="absolute inset-0 rounded-full bg-type-0" transition={{ duration: 0.45, ease }} />}
-                  <span className={cn('relative grid h-5 w-5 place-items-center rounded-full text-11-m', active ? 'bg-white/15' : done ? 'bg-type-0 text-white' : 'bg-surface-2')}>
+                  {active && <motion.span layoutId="step-pill" className="absolute inset-0 rounded-full bg-primary" transition={{ duration: 0.45, ease }} />}
+                  <span className={cn('relative grid h-5 w-5 place-items-center rounded-full text-11-m', active ? 'bg-static-white/15' : done ? 'bg-primary text-primary-foreground' : 'bg-surface-2')}>
                     {done ? <Check size={11} weight="bold" /> : n}
                   </span>
                   <span className="relative hidden sm:inline">{s}</span>
@@ -241,7 +241,7 @@ function Lightbox({ index, setIndex, selected, onToggle }) {
   return (
     <Dialog.Root open={index != null} onOpenChange={(o) => !o && setIndex(null)}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/90" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-scrim/90" />
         <Dialog.Content aria-describedby={undefined} className="fixed inset-0 z-50 flex flex-col p-4 outline-none" onKeyDown={(e) => {
           if (e.key === 'ArrowRight') setIndex((index + 1) % photos.length)
           if (e.key === 'ArrowLeft') setIndex((index - 1 + photos.length) % photos.length)
@@ -249,16 +249,16 @@ function Lightbox({ index, setIndex, selected, onToggle }) {
           <Dialog.Title className="sr-only">Photo preview</Dialog.Title>
           {photo && (
             <>
-              <div className="flex items-center justify-between text-white">
-                <p className="text-13-r text-white/60">
+              <div className="flex items-center justify-between text-static-white">
+                <p className="text-13-r text-static-white/60">
                   {photo.name} · {index + 1} / {photos.length}
                 </p>
-                <Dialog.Close className="grid h-10 w-10 place-items-center rounded-full bg-white/10 hover:bg-white/20">
+                <Dialog.Close className="grid h-10 w-10 place-items-center rounded-full bg-static-white/10 hover:bg-static-white/20">
                   <X size={18} />
                 </Dialog.Close>
               </div>
               <div className="relative flex flex-1 items-center justify-center py-4">
-                <button onClick={() => setIndex((index - 1 + photos.length) % photos.length)} className="absolute left-0 z-10 grid h-12 w-12 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20">
+                <button onClick={() => setIndex((index - 1 + photos.length) % photos.length)} className="absolute left-0 z-10 grid h-12 w-12 place-items-center rounded-full bg-static-white/10 text-static-white hover:bg-static-white/20">
                   <CaretLeft size={20} />
                 </button>
                 <AnimatePresence mode="wait">
@@ -273,12 +273,12 @@ function Lightbox({ index, setIndex, selected, onToggle }) {
                     className="max-h-[78vh] max-w-full rounded object-contain"
                   />
                 </AnimatePresence>
-                <button onClick={() => setIndex((index + 1) % photos.length)} className="absolute right-0 z-10 grid h-12 w-12 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20">
+                <button onClick={() => setIndex((index + 1) % photos.length)} className="absolute right-0 z-10 grid h-12 w-12 place-items-center rounded-full bg-static-white/10 text-static-white hover:bg-static-white/20">
                   <CaretRight size={20} />
                 </button>
               </div>
               <div className="flex justify-center">
-                <Button size="xl" variant={selected(photo.id) ? 'light' : 'outline'} className={selected(photo.id) ? '' : 'border-white/30 bg-transparent text-white hover:bg-white/10'} onClick={() => onToggle(photo)} icon={selected(photo.id) ? <Check weight="bold" /> : undefined}>
+                <Button size="xl" variant={selected(photo.id) ? 'light' : 'outline'} className={selected(photo.id) ? '' : 'border-static-white/30 bg-transparent text-static-white hover:bg-static-white/10'} onClick={() => onToggle(photo)} icon={selected(photo.id) ? <Check weight="bold" /> : undefined}>
                   {selected(photo.id) ? 'Selected' : 'Select photo'}
                 </Button>
               </div>
@@ -341,7 +341,7 @@ function PhotosStep({ slot, toggle, selectMany, clear }) {
             >
               <button
                 onClick={() => toggle(p)}
-                className={cn('relative block w-full overflow-hidden transition-all duration-300', sel ? 'bg-type-0 p-1.5' : 'bg-transparent p-0')}
+                className={cn('relative block w-full overflow-hidden transition-all duration-300', sel ? 'bg-primary p-1.5' : 'bg-transparent p-0')}
                 aria-pressed={sel}
               >
                 <img
@@ -354,7 +354,7 @@ function PhotosStep({ slot, toggle, selectMany, clear }) {
                 <span
                   className={cn(
                     'absolute right-3 top-3 grid h-7 min-w-7 place-items-center rounded-full px-1.5 text-12-sb transition-all duration-300',
-                    sel ? 'scale-100 bg-white text-type-0' : 'scale-90 bg-black/25 text-transparent ring-2 ring-white/80 backdrop-blur group-hover:scale-100'
+                    sel ? 'scale-100 bg-static-white text-static-black' : 'scale-90 bg-scrim/25 text-transparent ring-2 ring-static-white/80 backdrop-blur group-hover:scale-100'
                   )}
                 >
                   {sel ? o + 1 : <Check size={12} />}
@@ -362,7 +362,7 @@ function PhotosStep({ slot, toggle, selectMany, clear }) {
               </button>
               <button
                 onClick={() => setLightbox(photos.indexOf(p))}
-                className="absolute left-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-black/35 text-white opacity-0 backdrop-blur transition group-hover:opacity-100"
+                className="absolute left-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-scrim/35 text-static-white opacity-0 backdrop-blur transition group-hover:opacity-100"
                 aria-label="Preview"
               >
                 <ArrowsOut size={14} />
@@ -495,17 +495,17 @@ function CropStep({ slots, items, index, setIndex, updatePhoto, removePhoto, loc
             onChange={(c) => updatePhoto(cur.si, cur.pi, { crop: c })}
             className="h-[48svh] min-h-[320px] lg:h-[calc(100svh-300px)]"
           />
-          <div className="pointer-events-none absolute left-4 top-4 flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1.5 text-12-r text-type-1 backdrop-blur">
+          <div className="pointer-events-none absolute left-4 top-4 flex items-center gap-1.5 rounded-full bg-static-white/85 px-3 py-1.5 text-12-r text-type-1 backdrop-blur">
             <Hand size={14} /> Drag to reposition · scroll or pinch to zoom
           </div>
           <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2">
-            <button onClick={() => setIndex(Math.max(0, index - 1))} disabled={index === 0} className="grid h-10 w-10 place-items-center rounded-full bg-white shadow disabled:opacity-40">
+            <button onClick={() => setIndex(Math.max(0, index - 1))} disabled={index === 0} className="grid h-10 w-10 place-items-center rounded-full bg-static-white shadow disabled:opacity-40">
               <CaretLeft size={16} />
             </button>
-            <span className="rounded-full bg-white px-3 py-2 text-12-m tabular-nums shadow">
+            <span className="rounded-full bg-static-white px-3 py-2 text-12-m tabular-nums shadow">
               {index + 1} / {items.length}
             </span>
-            <button onClick={() => setIndex(Math.min(items.length - 1, index + 1))} disabled={index === items.length - 1} className="grid h-10 w-10 place-items-center rounded-full bg-white shadow disabled:opacity-40">
+            <button onClick={() => setIndex(Math.min(items.length - 1, index + 1))} disabled={index === items.length - 1} className="grid h-10 w-10 place-items-center rounded-full bg-static-white shadow disabled:opacity-40">
               <CaretRight size={16} />
             </button>
           </div>
@@ -663,13 +663,13 @@ function ReviewStep({ state, slots, goCrop, total, compareAt, noCrop }) {
       )}
 
       {pkg && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-type-0 p-5 text-white">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-static-black p-5 text-static-white">
           <div>
-            <p className="text-12-sb uppercase text-white/50">Package</p>
+            <p className="text-12-sb uppercase text-static-white/50">Package</p>
             <p className="text-20-m">{pkg.name}</p>
           </div>
           <div className="text-right">
-            {compareAt && <p className="text-13-r text-white/50 line-through">{money(compareAt)}</p>}
+            {compareAt && <p className="text-13-r text-static-white/50 line-through">{money(compareAt)}</p>}
             <p className="text-24-m">{money(total)}</p>
           </div>
           {compareAt && (
@@ -714,9 +714,9 @@ function ReviewStep({ state, slots, goCrop, total, compareAt, noCrop }) {
               <div className="mt-4 flex flex-wrap gap-1.5">
                 {s.photos.slice(0, 14).map((e, i) =>
                   s.product.digital ? (
-                    <img key={i} src={getPhoto(e.photoId).thumb} alt="" className="h-12 w-auto rounded-[3px] object-cover ring-1 ring-black/5" />
+                    <img key={i} src={getPhoto(e.photoId).thumb} alt="" className="h-12 w-auto rounded-[3px] object-cover ring-1 ring-scrim/5" />
                   ) : (
-                    <CroppedImage key={i} photo={getPhoto(e.photoId)} crop={e.crop} aspect={cellAspect(s.product, s.variant, e.orientation)} className="h-12 rounded-[3px] ring-1 ring-black/5" />
+                    <CroppedImage key={i} photo={getPhoto(e.photoId)} crop={e.crop} aspect={cellAspect(s.product, s.variant, e.orientation)} className="h-12 rounded-[3px] ring-1 ring-scrim/5" />
                   )
                 )}
                 {s.photos.length > 14 && <span className="self-center text-12-r text-type-2">+{s.photos.length - 14}</span>}
@@ -893,7 +893,7 @@ export default function Builder() {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="fixed left-1/2 top-20 z-40 flex max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-2 rounded-full bg-type-0 px-4 py-2 text-13-r text-white shadow-lg"
+            className="fixed left-1/2 top-20 z-40 flex max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-2 rounded-full bg-static-black px-4 py-2 text-13-r text-static-white shadow-lg"
           >
             <Info size={15} /> {flash}
           </motion.div>
@@ -979,7 +979,7 @@ export default function Builder() {
                     className="group relative h-11 w-11 shrink-0 overflow-hidden rounded-lg"
                   >
                     <img src={getPhoto(e.photoId).thumb} alt="" className="h-full w-full object-cover" />
-                    <span className="absolute inset-0 grid place-items-center bg-black/50 text-white opacity-0 transition group-hover:opacity-100">
+                    <span className="absolute inset-0 grid place-items-center bg-scrim/50 text-static-white opacity-0 transition group-hover:opacity-100">
                       <X size={14} />
                     </span>
                   </motion.button>

@@ -10,7 +10,7 @@
 
 ## Anatomy
 
-1. **Overlay**: full-screen `black/30` scrim with a 2px backdrop blur.
+1. **Overlay**: full-screen `scrim/30` scrim with a 2px backdrop blur.
 2. **Pane**: a white column fixed to the right edge.
 3. **Header**: back arrow (scan and match steps), title, subtitle (picker only), close circle.
 4. **Body**: one step at a time:
@@ -160,7 +160,7 @@ All easing is the app curve `[0.22, 1, 0.36, 1]` unless noted.
 
 ## Known gaps
 
-- Hard-coded values: close hover `surface-3`; pill shadow `0_1px_2px_rgba(0,0,0,.08)`; `text-white` on the match badge.
+- Hard-coded values: close hover `surface-3`; pill shadow `0_1px_2px_rgba(0,0,0,.08)`; `text-static-white` on the match badge.
 - The shell (overlay, pane, header, step slide) is duplicated in `DownloadPane`.
 - Footer buttons don't go full width or stack on phones (CLAUDE.md rule 1).
 - The match step's buttons sit in the scrolling body, not a fixed footer.

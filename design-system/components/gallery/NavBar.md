@@ -102,7 +102,7 @@ All are 40px `rounded-full` pills with an 8px gap and `px-3` (12px); Account is 
 |---|---|
 | Popover (tablet / desktop) | `surface-1` (#ffffff), 1px `border`, `rounded-lg` (12px), 16px padding, 20px between blocks (`space-y-5`), shadow `0 20px 50px -20px rgba(0,0,0,.25)`. Width `min(320px, 100vw − 32px)`. Opens 48px below the trigger's top (`top-12`), right-aligned. |
 | Popover header | "Grid layout" `text-14-sb` (14/20, 600) `type-0`, and a 32px close circle (`IconButton` `ghost` `sm`, 16px `X`, `type-2`; hover `surface-2` with a `type-0` icon). |
-| Sheet (phone) | Own sheet, not `BottomSheet`: `black/40` backdrop, `surface-1` panel `rounded-t-2xl` (16px top corners), max 85vh, `px-4`, bottom padding `24px + safe area`, shadow `0 -20px 50px -20px rgba(0,0,0,.25)`. A 40×4px `border` handle, then "Grid layout" `text-16-sb` and a 32px close circle (16px `X`), 20px below the header. |
+| Sheet (phone) | Own sheet, not `BottomSheet`: `scrim/40` backdrop, `surface-1` panel `rounded-t-2xl` (16px top corners), max 85vh, `px-4`, bottom padding `24px + safe area`, shadow `0 -20px 50px -20px rgba(0,0,0,.25)`. A 40×4px `border` handle, then "Grid layout" `text-16-sb` and a 32px close circle (16px `X`), 20px below the header. |
 | Segmented control | Label `text-11-sb` (11/12, 600, +0.5% tracking) uppercase `type-2`, 8px above. Track: `surface-2` (#f6f6f6) `rounded-full`, 4px padding, 4px gap, equal columns. Pill: `surface-1` with `0 1px 2px rgba(0,0,0,.08)`. Options 32px tall, `text-13-m` (13/20, 500) `type-1`, chosen `type-0`. The chosen option's hint follows 6px below in `text-12-r type-3`. |
 
 ### Account menu

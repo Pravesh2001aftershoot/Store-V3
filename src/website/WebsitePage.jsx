@@ -113,14 +113,14 @@ function Hero({ w }) {
   }
 
   return (
-    <section id="hero" className="relative h-[min(86svh,860px)] min-h-[480px] overflow-hidden bg-type-0">
+    <section id="hero" className="relative h-[min(86svh,860px)] min-h-[480px] overflow-hidden bg-static-black">
       <motion.div className="absolute inset-0" initial={{ scale: 1.06 }} animate={{ scale: 1 }} transition={{ duration: 1.6, ease }}>
         {img}
       </motion.div>
-      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-scrim/70 via-scrim/20 to-transparent" />
       <div className={cn(wrap, 'relative flex h-full flex-col justify-end pb-10 md:pb-16')}>
-        <SplitText key={hero.headline} text={hero.headline} className="max-w-[900px] text-48-sb text-white md:text-72-sb" />
-        <Reveal delay={0.25} y={16}><p className="mt-4 max-w-[560px] text-16-r-p text-white/80 md:text-20-m">{hero.subline}</p></Reveal>
+        <SplitText key={hero.headline} text={hero.headline} className="max-w-[900px] text-48-sb text-static-white md:text-72-sb" />
+        <Reveal delay={0.25} y={16}><p className="mt-4 max-w-[560px] text-16-r-p text-static-white/80 md:text-20-m">{hero.subline}</p></Reveal>
         {cta && <Reveal delay={0.35} y={16} className="mt-8">{cta}</Reveal>}
       </div>
     </section>
@@ -215,17 +215,17 @@ function Pricing({ w }) {
             delay={i * 0.06}
             className={cn('relative flex flex-col rounded-2xl p-6 md:p-8', p.featured ? 'bg-primary text-primary-foreground' : 'border border-border bg-surface-1 text-type-0')}
           >
-            {p.featured && <span className="absolute right-5 top-5 rounded-full bg-white/15 px-2.5 py-1 text-11-m text-white">Most popular</span>}
+            {p.featured && <span className="absolute right-5 top-5 rounded-full bg-static-white/15 px-2.5 py-1 text-11-m text-static-white">Most popular</span>}
             <p className="text-16-sb">{p.name}</p>
             <p className="mt-6 flex items-baseline gap-2">
               <span className="text-48-sb">{formatPrice(p.price, pricing.currency)}</span>
-              {p.unit && <span className={cn('text-14-r', p.featured ? 'text-white/60' : 'text-type-2')}>{p.unit}</span>}
+              {p.unit && <span className={cn('text-14-r', p.featured ? 'text-static-white/60' : 'text-type-2')}>{p.unit}</span>}
             </p>
-            {p.description && <p className={cn('mt-3 text-14-r-p', p.featured ? 'text-white/70' : 'text-type-2')}>{p.description}</p>}
-            <ul className={cn('mt-6 flex-1 space-y-3 border-t pt-6', p.featured ? 'border-white/15' : 'border-border')}>
+            {p.description && <p className={cn('mt-3 text-14-r-p', p.featured ? 'text-static-white/70' : 'text-type-2')}>{p.description}</p>}
+            <ul className={cn('mt-6 flex-1 space-y-3 border-t pt-6', p.featured ? 'border-static-white/15' : 'border-border')}>
               {p.features.filter((f) => f.trim()).map((f, k) => (
                 <li key={k} className="flex items-start gap-2.5 text-14-r">
-                  <Check size={16} weight="bold" className={cn('mt-0.5 shrink-0', p.featured ? 'text-white' : 'text-type-0')} />
+                  <Check size={16} weight="bold" className={cn('mt-0.5 shrink-0', p.featured ? 'text-static-white' : 'text-type-0')} />
                   {f}
                 </li>
               ))}
@@ -334,7 +334,7 @@ function Contact({ w }) {
                       value={form.message}
                       onChange={set('message')}
                       rows={5}
-                      className={cn('w-full resize-none rounded-lg border border-input bg-surface-1 px-3.5 py-3 text-14-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-type-0 focus:ring-4 focus:ring-black/5', tried && errors.message && 'border-destructive')}
+                      className={cn('w-full resize-none rounded-lg border border-input bg-surface-1 px-3.5 py-3 text-14-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-type-0 focus:ring-4 focus:ring-type-0/5', tried && errors.message && 'border-destructive')}
                       placeholder="Where, when, and what you have in mind"
                     />
                     {tried && errors.message && <span className="mt-1 block text-12-r text-type-error">{errors.message}</span>}

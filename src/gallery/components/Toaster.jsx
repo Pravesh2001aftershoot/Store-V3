@@ -14,13 +14,13 @@ export default function Toaster({ raised = false }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className={`flex max-w-full items-center gap-3 rounded-full bg-type-0 py-2 pl-4 text-13-m text-white shadow-lg ${t.action ? 'pointer-events-auto pr-2' : 'pr-4'}`}
+            className={`flex max-w-full items-center gap-3 rounded-full bg-static-black py-2 pl-4 text-13-m text-static-white shadow-lg ${t.action ? 'pointer-events-auto pr-2' : 'pr-4'}`}
           >
             <span className="min-w-0 truncate">{t.message}</span>
             {t.action && (
               <button
                 onClick={t.action.onClick}
-                className="shrink-0 rounded-full px-2.5 py-1 text-13-sb text-white underline-offset-2 transition hover:bg-white/10 hover:underline"
+                className="shrink-0 rounded-full px-2.5 py-1 text-13-sb text-static-white underline-offset-2 transition hover:bg-static-white/10 hover:underline"
               >
                 {t.action.label}
               </button>

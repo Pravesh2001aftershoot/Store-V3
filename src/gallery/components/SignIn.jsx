@@ -39,7 +39,7 @@ export default function SignIn({ gallery, cover, photos, state }) {
   return (
     <div className="flex min-h-[100dvh] flex-col bg-surface-1 md:flex-row">
       {/* Cover photo */}
-      <div className="relative h-[34vh] min-h-[220px] shrink-0 overflow-hidden bg-type-0 md:sticky md:top-0 md:h-[100dvh] md:flex-1">
+      <div className="relative h-[34vh] min-h-[220px] shrink-0 overflow-hidden bg-static-black md:sticky md:top-0 md:h-[100dvh] md:flex-1">
         {cover && (
           <motion.img
             src={cover.src}
@@ -52,11 +52,11 @@ export default function SignIn({ gallery, cover, photos, state }) {
             draggable={false}
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/10" />
-        <div className="absolute inset-x-0 bottom-0 p-5 text-white md:p-10">
-          <p className="text-11-sb uppercase tracking-wider text-white/70">{gallery.photographer}</p>
+        <div className="absolute inset-0 bg-gradient-to-t from-scrim/70 via-scrim/20 to-scrim/10" />
+        <div className="absolute inset-x-0 bottom-0 p-5 text-static-white md:p-10">
+          <p className="text-11-sb uppercase tracking-wider text-static-white/70">{gallery.photographer}</p>
           <h1 className="mt-1.5 text-24-m md:text-30-m">{gallery.title}</h1>
-          {gallery.date && <p className="mt-1 text-13-r text-white/70">{gallery.date}</p>}
+          {gallery.date && <p className="mt-1 text-13-r text-static-white/70">{gallery.date}</p>}
         </div>
       </div>
 
@@ -203,7 +203,7 @@ function EmailStep({ gallery, aud, d, approved, initial, onPass }) {
           aria-invalid={!!error}
           // 16px on phones so iOS doesn't zoom the page when the field takes focus.
           className={cn(
-            'h-12 w-full rounded-lg border bg-surface-1 px-3.5 text-16-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-type-0 focus:ring-4 focus:ring-black/5 md:text-14-r',
+            'h-12 w-full rounded-lg border bg-surface-1 px-3.5 text-16-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-type-0 focus:ring-4 focus:ring-type-0/5 md:text-14-r',
             error ? 'border-destructive' : 'border-input'
           )}
         />

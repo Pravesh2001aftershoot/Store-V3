@@ -21,7 +21,7 @@ export function checkoutErrors(form, shipped = true) {
 export const Section = ({ n, title, children }) => (
   <section className="rounded-2xl border border-border bg-surface-1 p-5 md:p-6">
     <p className="mb-5 flex items-center gap-3 text-16-sb">
-      <span className="grid h-6 w-6 place-items-center rounded-full bg-type-0 text-12-r text-white">{n}</span>
+      <span className="grid h-6 w-6 place-items-center rounded-full bg-primary text-12-r text-primary-foreground">{n}</span>
       {title}
     </p>
     {children}
@@ -107,7 +107,7 @@ export default function Checkout() {
                     active ? 'border-type-0 shadow-[0_0_0_1px_var(--type-0)]' : 'border-border hover:border-type-3'
                   )}
                 >
-                  <span className={cn('grid h-5 w-5 place-items-center rounded-full border transition', active ? 'border-type-0 bg-type-0 text-white' : 'border-input')}>
+                  <span className={cn('grid h-5 w-5 place-items-center rounded-full border transition', active ? 'border-primary bg-primary text-primary-foreground' : 'border-input')}>
                     {active && (
                       <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }}>
                         <Check size={11} weight="bold" />

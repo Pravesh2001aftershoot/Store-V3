@@ -49,14 +49,14 @@ export function PhotoStrip({ part, max = 8, size = 'h-9' }) {
     <div className="flex flex-wrap items-center gap-1">
       {shown.map((p, i) => part.product.digital ? (
         // Files aren't cropped: the photo as it is.
-        <img key={i} src={getPhoto(p.photoId).thumb} alt="" className={`${size} w-auto rounded-[3px] object-cover ring-1 ring-black/5`} />
+        <img key={i} src={getPhoto(p.photoId).thumb} alt="" className={`${size} w-auto rounded-[3px] object-cover ring-1 ring-scrim/5`} />
       ) : (
         <CroppedImage
           key={i}
           photo={getPhoto(p.photoId)}
           crop={p.crop}
           aspect={cellAspect(part.product, part.variant, p.orientation)}
-          className={`${size} rounded-[3px] ring-1 ring-black/5`}
+          className={`${size} rounded-[3px] ring-1 ring-scrim/5`}
         />
       ))}
       {more > 0 && <span className="ml-1 text-12-r text-type-2">+{more}</span>}

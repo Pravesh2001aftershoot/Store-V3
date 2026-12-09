@@ -29,8 +29,8 @@ A photo shown inside a frame of a given aspect, using a stored crop. Percent-bas
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Thumbnail (default) | `#e7e6e3` until loaded | — | none (callers add `ring-1 ring-black/5`) | none | Cart and Builder strips |
-| `hi` | `#e7e6e3` until loaded | — | none | none | Inside `ProductMockup` |
+| Thumbnail (default) | `surface-3` until loaded | — | none (callers add `ring-1 ring-scrim/5`) | none | Cart and Builder strips |
+| `hi` | `surface-3` until loaded | — | none | none | Inside `ProductMockup` |
 
 ## Sizes
 
@@ -47,7 +47,7 @@ No size of its own. Height (or width) comes from `className` or the parent; the 
 
 | State | Trigger | What changes |
 |---|---|---|
-| Loading | Before the image's `onLoad` | Image at opacity 0; frame shows `#e7e6e3`. |
+| Loading | Before the image's `onLoad` | Image at opacity 0; frame shows `surface-3`. |
 | Loaded | `onLoad` | Image fades to opacity 100. |
 | Error | Image fails to load | Not handled: the placeholder stays. |
 | Hover, focus, pressed, selected, disabled, empty | | Not handled. Not interactive. |
@@ -85,7 +85,6 @@ None.
 
 ## Known gaps
 
-- The placeholder `#e7e6e3` is hard-coded, not a token.
 - `fill` and `style` props have no callers.
 - No error state: a broken image leaves a grey box.
 - The fade uses the CSS default curve, not the app curve.

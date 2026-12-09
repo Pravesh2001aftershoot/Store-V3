@@ -38,7 +38,7 @@ These appear on several screens. The screen sections below refer back here inste
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
-| Button body | Hover | Fill (and text) colour change per variant: primary `#181818 → #303030` (`primary-hover`), secondary `surface-2 → surface-3`, outline and ghost `→ surface-2` (ghost text `type-1 → type-0`), negative `#dc2626 → #ef4444`, light `→ white/90` | `duration-300`, `[0.22, 1, 0.36, 1]` | Tailwind |
+| Button body | Hover | Fill (and text) colour change per variant: primary `#181818 → #303030` (`primary-hover`), secondary `surface-2 → surface-3`, outline and ghost `→ surface-2` (ghost text `type-1 → type-0`), negative `#dc2626 → #ef4444`, light `→ static-white/90` | `duration-300`, `[0.22, 1, 0.36, 1]` | Tailwind |
 | Button body | Press | Shrinks slightly; no colour change | `active:scale-[0.98]` (off with reduced motion) | Tailwind |
 | Button body | Keyboard focus | 2px `ring` (#181818) outline with a 2px offset; the icon interaction plays too | `focus-visible:outline-2 outline-offset-2` | Tailwind |
 | Icon (`interaction`) | Hover or keyboard focus on the button | From the interaction library (`src/components/ui/interactions.jsx`): `slide` (the icon slides out towards its side while a copy slides in behind it), `nudge` (2px towards its side), `lift` (2px up), `pop` (115%), `rotate` (90°), `wiggle` (one 0.5s shake), `none` (off). Works on every variant, `link` included | `duration-300`, `[0.22, 1, 0.36, 1]`; none with `prefers-reduced-motion` | Tailwind (`group-hover`, `group-focus-visible`) |
@@ -86,7 +86,7 @@ These appear on several screens. The screen sections below refer back here inste
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
-| Input | Focus | Border darkens and a soft ring appears | `border → type-0`, `ring-4 ring-black/5`, Tailwind default | Tailwind |
+| Input | Focus | Border darkens and a soft ring appears | `border → type-0`, `ring-4 ring-type-0/5`, Tailwind default | Tailwind |
 
 ### `BottomSheet` and `Select`: [src/components/ui/Select.jsx](src/components/ui/Select.jsx)
 
@@ -112,7 +112,7 @@ Esc and backdrop tap also close the sheet. Body scroll is locked while it's open
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
-| Card | Hover | Light card: a shadow appears. Dark card: the background brightens. | Shadow `0 20px 50px -20px rgba(0,0,0,.18)`, or bg `white/6% → white/10%`. `transition-all duration-500` | Tailwind |
+| Card | Hover | Light card: a shadow appears. Dark card: the background brightens. | Shadow `0 20px 50px -20px rgba(0,0,0,.18)`, or bg `static-white/6% → static-white/10%`. `transition-all duration-500` | Tailwind |
 | Collage | Card hover | Zooms in | `scale 1 → 1.04`, `900ms`, `cubic-bezier(.22,1,.36,1)` | Tailwind |
 | Arrow circle | Card hover | Rotates | `rotate 0 → 45°`, `500ms` | Tailwind |
 
@@ -178,14 +178,14 @@ The drawer opens from the header cart button on every store screen. It also open
 | Text block | Position, alignment or width changes in the editor | Glides to its new place | `layout="position"`, `0.5s`, `ease` | framer-motion |
 | Cover frame | Editor opens / closes, or the phone sheet collapses | Shrinks to the space beside (desktop) or above (phone) the editor, and grows back | `left` / `bottom`, `550ms`, `cubic-bezier(.22,1,.36,1)` | Tailwind |
 | Logo ("In text" position) | Page load | Fade up | `y 12 → 0`, `0.9s`, `ease`, delay `0.2s` | framer-motion |
-| "Edit cover" button (top bar) | Hover | Background `white/15 → white/25`. Hidden while editing | Tailwind default | Tailwind |
+| "Edit cover" button (top bar) | Hover | Background `static-white/15 → static-white/25`. Hidden while editing | Tailwind default | Tailwind |
 | Date · photo count | Page load | Fade up | `opacity 0 → 1`, `y 12 → 0`, `0.9s`, `ease`, delay `0.3s` | framer-motion |
 | Client name (H1) | Page load | Fade up | `y 24 → 0`, `1s`, `ease`, delay `0.4s` | framer-motion |
 | "Photographed by" | Page load | Fade up | `y 16 → 0`, `0.9s`, `ease`, delay `0.55s` | framer-motion |
 | CTA row | Page load | Fade up | `y 16 → 0`, `0.9s`, `ease`, delay `0.7s` | framer-motion |
 | "View gallery" button | Click | Smooth-scrolls to the grid. Also has the [Button](#button-srccomponentsuibuttonjsx) press and hover effects | `scrollIntoView({ behavior: 'smooth' })` | Browser native |
 | "Shop prints" button | Hover | [Button](#button-srccomponentsuibuttonjsx) arrow `slide` interaction | n/a | Tailwind |
-| "Print store" link (top right) | Hover | Background `→ white/10` | Tailwind default | Tailwind |
+| "Print store" link (top right) | Hover | Background `→ static-white/10` | Tailwind default | Tailwind |
 
 ### Cover editor: [src/gallery/templates/cover/CoverEditor.jsx](src/gallery/templates/cover/CoverEditor.jsx), [controls.jsx](src/gallery/templates/cover/controls.jsx)
 
@@ -201,9 +201,9 @@ Opens from "Edit cover". The pane, sheet, tabs, tab body and footer come from th
 | Template card | Hover / selected | Ring `border → type-3` on hover, `ring-2 type-0` and a check badge when selected | Tailwind default | Tailwind |
 | Template card | Click | Applies the template's layout and which pieces show (both buttons on for every template); words are kept. The Layout and Text tabs then show only the settings that cover uses; the rest are removed, not greyed out (list in PRD "Settings each cover hides") | Instant | React |
 | Segmented controls (alignment, title size, width, logo, buttons) | Option chosen | The white pill slides | `layoutId="seg-{id}"`, `0.35s`, `ease` | framer-motion |
-| Position grid cell | Hover / selected | Fill `→ white/10` on hover; selected gets `white/20`, a white ring and longer bars | Tailwind default | Tailwind |
+| Position grid cell | Hover / selected | Fill `→ static-white/10` on hover; selected gets `static-white/20`, a white ring and longer bars | Tailwind default | Tailwind |
 | Switch | Toggle | Knob slides, track `control-off → type-0` | `x 0 → 16`, `0.25s`, `ease` | framer-motion + Tailwind |
-| Text field | Focus | Border `→ type-0`, `ring-4 black/5`. Counter turns amber in the last 10% and red at the limit | Tailwind default | Tailwind |
+| Text field | Focus | Border `→ type-0`, `ring-4 type-0/5`. Counter turns amber in the last 10% and red at the limit | Tailwind default | Tailwind |
 | Upload box (Photo tab) | Hover / drag over | Border `→ type-3` and `surface-2` fill on hover; `type-0` border while a file is dragged over | Tailwind default | Tailwind |
 | Upload box | File being read | The upload icon becomes a spinner | `animate-spin` | Tailwind keyframes |
 | Collection chips (Photo tab) | Chosen | Fill `surface-2 → type-0`, text `→ white`. No sliding pill | Tailwind default | Tailwind |
@@ -226,7 +226,7 @@ Opens from "Edit footer". The editor uses the cover editor's shell ([EditorPane.
 | Switch / Segmented (Content, Socials) | Toggle / option chosen | Same as the cover editor controls | See Cover editor | framer-motion |
 | Email field | Invalid address | Border and hint turn `destructive`; the email disappears from the footer until it's valid | Tailwind default | Tailwind |
 | Terms of use / Privacy policy fields (Content › Links & small print) | Typing / switch | Placeholder "yourstudio.com/terms" (or /privacy), hint "A link to your page, opens in a new tab". The link appears in the footer's small print as soon as the address is valid; one that isn't shows "Enter a web address, like yourstudio.com/terms" in `destructive` and stays out of the footer. The switch hides the link without clearing the address | Tailwind default | Tailwind |
-| Social profile row | Focus | Border `→ type-0`, `ring-4 black/5`. The resolved link shows under the input | Tailwind default | Tailwind |
+| Social profile row | Focus | Border `→ type-0`, `ring-4 type-0/5`. The resolved link shows under the input | Tailwind default | Tailwind |
 | "Add a profile" chip | Hover | Fill `surface-2 → surface-3` | Tailwind default | Tailwind |
 | "Add a profile" chip / trash button | Click | The row appears or disappears instantly; the chip moves between the list and the chips | n/a | n/a |
 | Background swatches (Style) | Chosen | Same as the cover editor swatches | Tailwind default | Tailwind |
@@ -368,7 +368,7 @@ Opens from the People button in the nav, or "Change" in the People view. A modal
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
-| Overlay | Open / close | Fades in and out | `black/30`, `backdrop-blur-[2px]`, framer default (~0.3s) | framer-motion |
+| Overlay | Open / close | Fades in and out | `scrim/30`, `backdrop-blur-[2px]`, framer default (~0.3s) | framer-motion |
 | Pane | Open / close | Slides in from the right, and back out | `x 100% → 0`, `0.55s`, `ease` | framer-motion |
 | Steps (faces → scan → match) | Scan, back, scan result | The old step slides out and fades as the new one comes in from the side it's heading; back reverses it. The body scrolls to the top in between | `x ±24`, `opacity`, `0.3s`, `ease`, `AnimatePresence mode="wait"` | framer-motion |
 | Face avatar | Hover | Ring `border → type-3` | Tailwind default | Tailwind |
@@ -397,7 +397,7 @@ Opens from the People button in the nav, or "Change" in the People view. A modal
 | Infinite-scroll spinner | Next batch loading (350ms simulated delay) | Spins | `animate-spin` (1s linear infinite) | Tailwind keyframes |
 | Hide button (top right; only when the visitor may hide photos) | Tile hover or keyboard focus (hidden on touch) | Fades in with the tile actions; background `surface-1/90 → surface-1` on hover | Tailwind default | Tailwind |
 | Hide button | Click | The photo leaves the grid at once (the rest reflow with no animation) and a toast says where to find it. In the Hidden view the button unhides instead and the photo leaves that list | n/a | n/a |
-| Select check (top left) | Tile hover or keyboard focus (pointer devices; never on touch) | Fades in. Fill `black/15 → black/30` on hover. Click enters selection mode with that photo selected. Not shown inside a set | `opacity 0 → 1`, `duration-200` | Tailwind |
+| Select check (top left) | Tile hover or keyboard focus (pointer devices; never on touch) | Fades in. Fill `scrim/15 → scrim/30` on hover. Click enters selection mode with that photo selected. Not shown inside a set | `opacity 0 → 1`, `duration-200` | Tailwind |
 | Tile | Long press (touch) | Enters selection mode with that photo selected; a short vibration. The tap that follows is ignored, and the system image menu is suppressed | Hold `450ms`; cancelled by more than `10px` of movement, scrolling or lifting the finger. `navigator.vibrate(10)` | Pointer events (custom) |
 | Tile | Tap / click while selecting | Toggles the photo instead of opening the lightbox. Shift-click selects the range from the last photo toggled. Hover zoom and hover actions are off; the heart badge moves to the bottom left | n/a | n/a |
 | Selected tile image | Selected / deselected | Shrinks into the tile with rounded corners; the check fills `primary` with a white tick | `scale 1 → 0.9`, `border-radius 0 → 4px`, `500ms`, `ease-out` | Tailwind |
@@ -410,7 +410,7 @@ Opens from the People button in the nav, or "Change" in the People view. A modal
 | Viewer | Open / close | Fade | `opacity 0 → 1`, `0.25s`. Exit reverses it | framer-motion |
 | Photo | Next / previous (arrows, keys, film strip, swipe) | Slides in the direction of travel | Enter `x dir×80 → 0`, `opacity 0 → 1`. Exit `x → dir×−80`, `opacity → 0`. `0.25s`, `easeOut`. `mode="popLayout"`, `initial={false}`, `custom={dir}` | framer-motion variants |
 | Photo | Swipe (coarse pointer only) | Rubber-bands under the finger and snaps back. A swipe moves to the next photo | `drag="x"`, `dragElastic 0.7`, `dragSnapToOrigin`. Counts as a swipe at > `60px` offset or > `400px/s` | framer-motion drag |
-| Header icons, prev / next | Hover | Background `→ white/10`, text `white/80 → white` | Tailwind default | Tailwind |
+| Header icons, prev / next | Hover | Background `→ static-white/10`, text `static-white/80 → static-white` | Tailwind default | Tailwind |
 | Download icon | Click / downloads left change | Same as the [tile download](#download-srcgallerycomponentsdownloadpanejsx). With a download limit it carries a white count badge of downloads left, which drops after each new photo | n/a | n/a |
 | Heart | Toggle | Icon switches between outline and red fill | Instant | n/a |
 | Hide / unhide (header) | Click | The photo leaves the current view; the viewer steps to the next photo (or the previous one at the end) with the usual slide, and closes if none are left. Toast confirms | See Photo above | framer-motion |
@@ -456,7 +456,7 @@ Shown while multi-selecting: a white tray at the bottom of the screen with the c
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
-| Toast pill | Download / share / favourite / hide / set feedback | Rises in, drops out. A toast with an action ("Change" after a remembered-size download) has a white `13-SB` text button that takes clicks (`white/10` on hover) and stays 5s instead of 2.6s; Change opens "Download size" ([Download photo](#download-photo-srcgallerycomponentssizepromptjsx)), which downloads nothing unless asked | Enter `opacity 0 → 1`, `y 12 → 0`. Exit `opacity → 0`, `y → 8`. `0.2s`, `ease` | framer-motion |
+| Toast pill | Download / share / favourite / hide / set feedback | Rises in, drops out. A toast with an action ("Change" after a remembered-size download) has a white `13-SB` text button that takes clicks (`static-white/10` on hover) and stays 5s instead of 2.6s; Change opens "Download size" ([Download photo](#download-photo-srcgallerycomponentssizepromptjsx)), which downloads nothing unless asked | Enter `opacity 0 → 1`, `y 12 → 0`. Exit `opacity → 0`, `y → 8`. `0.2s`, `ease` | framer-motion |
 | Toast stack | Selection tray shows / hides | Moves up above the tray (`224px`), and back down. On phones it otherwise sits at `96px`, above the dock | `bottom 24px → 224px` (`96px` on phones), `duration-300` | Tailwind |
 
 ### Quick buy panel: [src/gallery/components/QuickBuy.jsx](src/gallery/components/QuickBuy.jsx)
@@ -533,7 +533,7 @@ Shared by both portfolio pages. It is sticky at `top-0` and does not hide on scr
 | Cover image | Card hover | Slight zoom | `scale 1 → 1.03`, `700ms`, `cubic-bezier(.22,1,.36,1)` | Tailwind |
 | Cover image | Mouse moves across the cover | Scrubs through up to 5 preview photos: the cover's width is split into equal bands, one per photo | Frame `= floor(x / width × frames)`. Frames swap instantly (`opacity 0 / 100`, no transition), pre-scaled to `1.03` to match the zoomed cover. Resets to the cover on leave. Mouse only (`pointerType === 'mouse'`); the extra frames mount on first hover | Pointer events (custom) |
 | Bottom gradient, progress bars, arrow disc | Card hover | Fade in | `opacity 0 → 1`, `duration-300` | Tailwind |
-| Progress bar | Frame changes | Active bar `white/40 → white` | `transition-colors`, Tailwind default | Tailwind |
+| Progress bar | Frame changes | Active bar `static-white/40 → static-white` | `transition-colors`, Tailwind default | Tailwind |
 | Card | Keyboard focus | Focus ring around the cover | `ring-2 ring-ring ring-offset-2` | Tailwind |
 | List row | Hover | Background `→ surface-2` | Tailwind default | Tailwind |
 | List row arrow (`md` and up) | Row hover | Nudges up and right, colour `type-3 → type-0` | `translate 2px, -2px`, Tailwind default | Tailwind |
@@ -645,7 +645,7 @@ The words, the hero's three images (photo or product mockup; the motion above is
 | Product grid item | Leaves (category filter) | Fade and shrink | `opacity → 0`, `scale → 0.96`. `mode="popLayout"` | framer-motion |
 | Product grid item | Sort changes | Cards glide to their new positions | `layout` on both the grid and the items | framer-motion |
 | Product card | Hover | See [ProductCard](#productcard-srccomponentsproductcardjsx) | n/a | Tailwind |
-| "Buying more than one piece?" banner | Hover | Background `→ #efefef`. The arrow nudges right | Arrow `translateX 0 → 4px`, Tailwind default | Tailwind |
+| "Buying more than one piece?" banner | Hover | Background `→ surface-3`. The arrow nudges right | Arrow `translateX 0 → 4px`, Tailwind default | Tailwind |
 
 ---
 
@@ -710,7 +710,7 @@ The words, the hero's three images (photo or product mockup; the motion above is
 | Photo grid | Collection changes | Reflows | `layout` on the masonry container | framer-motion |
 | Photo tile frame | Select / deselect | A dark frame grows around the photo | Padding `0 → 6px` (`p-1.5`), bg `transparent → type-0`, `transition-all duration-300` | Tailwind |
 | Photo image | Hover (unselected only) | Zoom | `scale 1 → 1.03`, `duration-700` | Tailwind |
-| Selection badge (top right) | Hover / select | Unselected: a hollow ring scales up on hover. Selected: a white disc with the order number | `scale 0.9 → 1`, bg `black/25 → white`. `transition-all duration-300` | Tailwind |
+| Selection badge (top right) | Hover / select | Unselected: a hollow ring scales up on hover. Selected: a white disc with the order number | `scale 0.9 → 1`, bg `scrim/25 → white`. `transition-all duration-300` | Tailwind |
 | Preview button (top left) | Tile hover | Fades in | `opacity 0 → 1`, Tailwind default | Tailwind |
 | Slot pill (package or multi-item) | Hover / active | Border and outline | Tailwind default | Tailwind |
 | Builder lightbox photo | Next / previous / arrow keys | Crossfade with a slight scale | Enter `opacity 0 → 1`, `scale 0.98 → 1`. Exit `opacity → 0`. `0.3s`. `mode="wait"`. The Radix overlay itself does not animate | framer-motion + Radix |

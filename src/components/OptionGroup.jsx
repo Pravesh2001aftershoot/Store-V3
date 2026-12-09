@@ -37,7 +37,7 @@ export default function OptionGroup({ option, value, onChange, compact = false, 
                 value === v.id ? 'ring-2 ring-type-0 ring-offset-2' : 'ring-1 ring-border hover:ring-type-3'
               )}
             >
-              <span className={cn('rounded-full ring-1 ring-inset ring-black/10', compact ? 'h-6 w-6' : 'h-8 w-8')} style={{ background: v.hex }} />
+              <span className={cn('rounded-full ring-1 ring-inset ring-scrim/10', compact ? 'h-6 w-6' : 'h-8 w-8')} style={{ background: v.hex }} />
             </button>
           ))}
         </div>

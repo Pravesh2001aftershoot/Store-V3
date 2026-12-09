@@ -160,7 +160,7 @@ function TemplatesTab({ headings, scoped, picker, words, index }) {
                   <SectionHeader style={preview} words={sample} index={index} />
                 </FitThumb>
                 {active && (
-                  <span className="absolute right-2 top-2 grid h-5 w-5 place-items-center rounded-full bg-type-0 text-white shadow">
+                  <span className="absolute right-2 top-2 grid h-5 w-5 place-items-center rounded-full bg-primary text-primary-foreground shadow">
                     <Check size={12} weight="bold" />
                   </span>
                 )}

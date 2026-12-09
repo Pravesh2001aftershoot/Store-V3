@@ -48,7 +48,7 @@ function Hero({ copy }) {
             <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface-1 py-1 pl-1 pr-3 text-12-r text-type-1">
               <span className="flex -space-x-1.5">
                 {pics.map((p) => (
-                  <img key={p.id} src={p.thumb} alt="" className="h-6 w-6 rounded-full object-cover ring-2 ring-white" />
+                  <img key={p.id} src={p.thumb} alt="" className="h-6 w-6 rounded-full object-cover ring-2 ring-static-white" />
                 ))}
               </span>
               {photos.length} photos from {gallery.title}
@@ -175,7 +175,7 @@ function Categories({ copy }) {
                     <p className="text-20-m md:text-24-m">{c.name}</p>
                     <p className="mt-0.5 max-w-[320px] text-13-r text-type-2">{c.blurb}</p>
                   </div>
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-type-0 text-white transition-transform duration-500 group-hover:rotate-45">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-transform duration-500 group-hover:rotate-45">
                     <ArrowUpRight size={18} weight="bold" />
                   </span>
                 </div>
@@ -284,11 +284,11 @@ function Bestsellers({ copy }) {
 function PackagesTeaser({ copy }) {
   const maxSave = Math.max(...packages.map(packageSavePct))
   return (
-    <section id="preview-packages" className="mx-2 rounded-[28px] bg-type-0 py-4 text-white md:py-20 md:mx-4">
+    <section id="preview-packages" className="mx-2 rounded-[28px] bg-static-black py-4 text-static-white md:py-20 md:mx-4">
       <div className="mx-auto max-w-[1360px] px-4 md:px-8">
         <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
-            {copy.eyebrow && <Eyebrow className="mb-4 text-white/70">{copy.eyebrow}</Eyebrow>}
+            {copy.eyebrow && <Eyebrow className="mb-4 text-static-white/70">{copy.eyebrow}</Eyebrow>}
             <SplitText as="h2" text={copy.title.replaceAll('{save}', maxSave)} className="max-w-[640px] break-words text-36-sb md:text-48-sb" />
           </div>
           <Button size="xl" as={Link} to="/packages" variant="light" icon={ArrowRight} iconPosition="right" interaction="slide" className="max-sm:w-full">

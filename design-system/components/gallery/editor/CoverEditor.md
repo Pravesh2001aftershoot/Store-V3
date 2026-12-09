@@ -130,7 +130,7 @@ Three steps, the same for every template. Each step change scrolls the pane body
 - An unlabelled `Segmented` (16px above, `pt-4`): From gallery · Upload. Opens on Upload when the spot holds the upload.
 - **From gallery** (`Section` "From this gallery", hint "{n} photos · tap one to use it", no bottom border):
   - **Collection chips:** "All" plus each collection, a sideways-scrolling row that bleeds to the pane edges (`-mx-5 px-5`, hidden scrollbar, 4px bottom padding), 6px apart. `Chip size="sm"`: 32px (`h-8`), `rounded-full`, 12px x padding, `12-M`. Default `surface-2` / `type-1`, hover text `type-0`; chosen `primary` with `primary-foreground` text. `aria-pressed`. Switching resets the page size.
-  - **Grid:** 3 columns, 6px gap (`gap-1.5`). Square thumbnails, `rounded-lg`, `surface-2`, lazy-loaded. Hover 85% opacity. Chosen: `ring-2 ring-type-0 ring-offset-2` and a 20px white check badge 6px from the top right. A photo used in another spot (Triptych) shows a 20px `black/55` badge with that spot's number (`11-SB` white). `aria-label` "Use {name}", `aria-pressed`.
+  - **Grid:** 3 columns, 6px gap (`gap-1.5`). Square thumbnails, `rounded-lg`, `surface-2`, lazy-loaded. Hover 85% opacity. Chosen: `ring-2 ring-type-0 ring-offset-2` and a 20px white check badge 6px from the top right. A photo used in another spot (Triptych) shows a 20px `scrim/55` badge with that spot's number (`11-SB` white). `aria-label` "Use {name}", `aria-pressed`.
   - **Show more:** `Button` `secondary` `sm` full width, "Show more ({remaining})", adds 36 more.
   - Picking a photo moves on to step 3.
 - **Upload** (`Section` "Upload", hint "Use a photo that isn’t in this gallery. Landscape works best." on Full bleed, without the last sentence on composed covers):

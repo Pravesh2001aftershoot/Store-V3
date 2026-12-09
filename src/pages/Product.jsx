@@ -146,9 +146,9 @@ export function ProductView({ product, preview = false, focus }) {
                 <button
                   key={v.id}
                   onClick={() => setView(v.id)}
-                  className={cn('relative flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-12-r transition', view === v.id ? 'text-white' : 'text-type-1 hover:text-type-0')}
+                  className={cn('relative flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-12-r transition', view === v.id ? 'text-static-white' : 'text-type-1 hover:text-type-0')}
                 >
-                  {view === v.id && <motion.span layoutId="view-pill" className="absolute inset-0 rounded-full bg-type-0" transition={{ duration: 0.4, ease }} />}
+                  {view === v.id && <motion.span layoutId="view-pill" className="absolute inset-0 rounded-full bg-primary" transition={{ duration: 0.4, ease }} />}
                   <v.icon size={14} className="relative" />
                   <span className="relative">{v.label}</span>
                 </button>

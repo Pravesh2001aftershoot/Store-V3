@@ -94,7 +94,8 @@ const L1 = [
       ['on-color', 'grey-0', 'Text and icons on coloured fills (negative button)'],
       ['static-white', 'grey-0', 'Light button, dark icon button, light count badge'],
       ['static-black', 'grey-900', 'Text on static-white'],
-      ['scrim', 'grey-1000', 'Sheet and dialog backdrop (bg-scrim/40)'],
+      ['scrim', 'grey-1000', 'Sheet and dialog backdrop, overlays on photos (bg-scrim/40, from-scrim/70)'],
+      ['media-backdrop', 'grey-950', 'Behind a live camera feed (face scan)'],
     ],
   },
 ]

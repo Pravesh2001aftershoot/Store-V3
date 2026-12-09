@@ -58,7 +58,7 @@ export default function OrderConfirmation({ order, note, actions }) {
             initial={{ scale: 0.4, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 0.35, ease }}
-            className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-success text-white"
+            className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-success text-static-white"
           >
             <Check size={24} weight="bold" />
           </motion.span>
