@@ -223,7 +223,7 @@ function Designer({ album, photos, byId, gallery }) {
         : 'Approved by your client. Reopen it from ⋯ to make changes.'}
     </div>
   ) : album.status === 'review' ? (
-    <div className="flex items-center gap-2 rounded-xl bg-amber-50 px-3 py-2 text-12-r text-amber-700">
+    <div className="flex items-center gap-2 rounded-xl bg-warning-bg px-3 py-2 text-12-r text-type-warning">
       <ChatCircle size={14} className="shrink-0" />
       {open ? `${gallery?.client ?? 'Your client'} left ${plural(open, 'comment')} to resolve.` : 'All comments resolved. Mark the album approved when your client signs off.'}
     </div>
@@ -325,7 +325,7 @@ function SpreadStrip({ album, at, byId, onPick, onAdd, locked }) {
           </span>
           <span className="mt-1 flex items-center gap-1 px-0.5 text-11-m tabular-nums text-type-2">
             {k + 1}
-            {notes(s.id) && <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-label="Has open comments" />}
+            {notes(s.id) && <span className="h-1.5 w-1.5 rounded-full bg-warning" aria-label="Has open comments" />}
           </span>
         </button>
       ))}
@@ -423,7 +423,7 @@ function DesignPanel({ album, spread, at, locked, editSpread, update, actions, c
           <Button variant="outline" size="md" onClick={() => actions.moveSpread(-1)} disabled={at === 0} icon={CaretLeft}>Move left</Button>
           <Button variant="outline" size="md" onClick={() => actions.moveSpread(1)} disabled={at === count - 1} icon={CaretRight} iconPosition="right">Move right</Button>
         </div>
-        <Button variant="ghost" size="md" className="w-full text-destructive" onClick={actions.deleteSpread} disabled={count < 2} icon={Trash}>Delete spread</Button>
+        <Button variant="ghost" size="md" className="w-full text-type-error" onClick={actions.deleteSpread} disabled={count < 2} icon={Trash}>Delete spread</Button>
       </Section>
       <Section title="Album" hint={`${plural(count, 'spread')} · ${count * 2} pages · ${plural(usedCount, 'photo')}${empty ? ` · ${plural(empty, 'empty frame')}` : ''}`}>
         <div>
@@ -472,7 +472,7 @@ function CommentsPanel({ album, spread, at, onJump, api }) {
           {here.map((c) => (
             <li key={c.id} className={cn('rounded-xl border border-border p-3 transition', c.resolved && 'opacity-60')}>
               <div className="flex items-center gap-2">
-                <span className={cn('grid h-6 w-6 shrink-0 place-items-center rounded-full text-11-sb', c.author === 'client' ? 'bg-amber-50 text-amber-700' : 'bg-primary text-primary-foreground')}>
+                <span className={cn('grid h-6 w-6 shrink-0 place-items-center rounded-full text-11-sb', c.author === 'client' ? 'bg-warning-bg text-type-warning' : 'bg-primary text-primary-foreground')}>
                   {c.author === 'client' ? 'C' : 'Y'}
                 </span>
                 <span className="flex-1 text-12-m text-type-0">{c.author === 'client' ? 'Client' : 'You'}</span>
@@ -506,7 +506,7 @@ function CommentsPanel({ album, spread, at, onJump, api }) {
           <div className="mt-2 flex flex-wrap gap-2">
             {others.map(({ k, n }) => (
               <button key={k} onClick={() => onJump(k)} className="flex h-8 items-center gap-1.5 rounded-full bg-surface-2 px-3 text-12-m text-type-1 transition hover:text-type-0">
-                <SquaresFour size={12} /> Spread {k + 1} <span className="tabular-nums text-amber-700">{n}</span>
+                <SquaresFour size={12} /> Spread {k + 1} <span className="tabular-nums text-type-warning">{n}</span>
               </button>
             ))}
           </div>

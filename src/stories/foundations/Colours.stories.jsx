@@ -46,12 +46,17 @@ const L1 = [
   },
   {
     title: 'Type',
-    note: 'Text colours, darkest first. type-2 and type-3 are for secondary text only.',
+    note: 'Text colours, darkest first, then the status text colours. type-2 and type-3 are for secondary text only; status colours are for text and icons, their fills are the matching -bg tokens.',
     tokens: [
       ['type-0', 'grey-900', 'Headings, primary text, active states'],
       ['type-1', 'grey-700', 'Secondary text, labels, ghost buttons'],
       ['type-2', 'grey-550', 'Supporting text and descriptions'],
       ['type-3', 'grey-450', 'Hints, placeholders, meta text'],
+      ['type-success', 'green-700', 'Success text and icons: Saved, savings, Yours'],
+      ['type-error', 'red-600', 'Error messages, danger labels, destructive actions'],
+      ['type-warning', 'amber-700', 'Needs-attention text: Pending, near a limit'],
+      ['type-info', 'blue-600', 'Informational text: Shipped'],
+      ['type-error-on-dark', 'red-300', 'Error / danger text on dark surfaces (the dashboard\'s dark selection bar)'],
     ],
   },
   {
@@ -201,15 +206,15 @@ const MAP = [
   { component: 'Tag', note: 'Not interactive.', rows: [
     ['neutral', 'bg surface-1 · text type-1 · ring border', '—'],
     ['dark', 'bg primary · text primary-foreground', '—'],
-    ['success', 'bg success-bg · text success', '—'],
-    ['warn', 'bg warning-bg · text warning', '—'],
-    ['danger', 'bg destructive-bg · text destructive', '—'],
-    ['info', 'bg info-bg · text info', '—'],
+    ['success', 'bg success-bg · text type-success', '—'],
+    ['warn', 'bg warning-bg · text type-warning', '—'],
+    ['danger', 'bg destructive-bg · text type-error', '—'],
+    ['info', 'bg info-bg · text type-info', '—'],
   ] },
   { component: 'Badge', note: 'Not interactive.', rows: [
     ['default', 'bg surface-1/90 · text type-0 · border border', '—'],
     ['dark', 'bg primary · text primary-foreground', '—'],
-    ['success', 'bg success-bg · text success', '—'],
+    ['success', 'bg success-bg · text type-success', '—'],
     ['muted', 'bg surface-2 · text type-1', '—'],
   ] },
   { component: 'CountBadge', note: '', rows: [
@@ -227,7 +232,7 @@ const MAP = [
   { component: 'Field', note: '', rows: [
     ['default', 'bg surface-1 · border input · text type-0 · placeholder type-3 · label type-1 · hint type-3', '—'],
     ['focus', 'border type-0 · ring type-0/5', '—'],
-    ['error', 'border destructive · message destructive', '—'],
+    ['error', 'border destructive · message type-error', '—'],
     ['disabled', 'bg surface-2 · text type-2', '—'],
   ] },
   { component: 'Select', note: 'Phone: opens as a sheet.', rows: [

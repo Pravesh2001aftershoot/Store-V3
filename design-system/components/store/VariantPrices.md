@@ -42,7 +42,7 @@ The dashboard product editors' Pricing tab. Printed products are priced by varia
 |---|---|---|---|---|---|
 | With options | Card `surface-0`, bar `surface-2` | Row name `14-R type-0`, sub-line `12-R type-2` | Card 1px `border`, `rounded-2xl` | none | Chips, bar, one size's combinations |
 | Size only | Card `surface-0` | Size name `14-R type-0` | as above | none | No chips or bar; one row per size |
-| Too many | `amber-50` | `12-R-P amber-800`, 16px icon | none | none | Over 200 combinations |
+| Too many | `warning-bg` | `12-R-P type-warning`, 16px icon | none | none | Over 200 combinations |
 
 ## Sizes
 

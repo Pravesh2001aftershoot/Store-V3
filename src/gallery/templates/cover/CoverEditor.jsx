@@ -521,7 +521,7 @@ function PhotoSource({ media, slot, count, photos, collections, composed, onChos
             <span className="text-13-m text-type-0">{busy ? 'Preparing image…' : upload ? 'Upload a different image' : 'Upload from computer'}</span>
             <span className="text-12-r text-type-3">or drop an image here</span>
           </button>
-          {error && <p className="text-12-r text-destructive">{error}</p>}
+          {error && <p className="text-12-r text-type-error">{error}</p>}
 
           {upload && (
             <div className="flex items-center gap-3">

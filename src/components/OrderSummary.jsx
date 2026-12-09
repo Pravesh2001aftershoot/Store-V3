@@ -42,7 +42,7 @@ export function PromoField() {
           Apply
         </Button>
       </div>
-      {err && <p className="mt-1 text-12-r text-destructive">{err}</p>}
+      {err && <p className="mt-1 text-12-r text-type-error">{err}</p>}
     </form>
   )
 }
@@ -60,7 +60,7 @@ export function Totals({ showShipping = true, order }) {
   return (
     <div className="space-y-2 text-14-r">
       {row('Subtotal', money(totals.subtotal))}
-      {promo && row(`Discount (${promo})`, `−${money(totals.promoOff)}`, '[&>span:last-child]:text-success')}
+      {promo && row(`Discount (${promo})`, `−${money(totals.promoOff)}`, '[&>span:last-child]:text-type-success')}
       {!shipped ? row('Delivery', 'Instant download') : showShipping ? row('Shipping', totals.ship ? money(totals.ship) : 'Free') : row('Shipping', 'Calculated next')}
       {row('Estimated tax', money(totals.tax))}
       <div className="flex items-center justify-between border-t border-border pt-3 text-16-sb">
@@ -68,7 +68,7 @@ export function Totals({ showShipping = true, order }) {
         <span>{money(showShipping ? totals.total : totals.total - totals.ship)}</span>
       </div>
       {totals.savings + totals.promoOff > 0 && (
-        <p className="flex items-center justify-center gap-1.5 rounded-lg bg-success-bg py-2 text-13-r text-success">
+        <p className="flex items-center justify-center gap-1.5 rounded-lg bg-success-bg py-2 text-13-r text-type-success">
           <Tag size={14} /> You’re saving {money(totals.savings + totals.promoOff)} on this order
         </p>
       )}

@@ -399,7 +399,7 @@ function FileRow({ p, photo, mine, onPick }) {
           {p.badge && <Badge tone="muted">{p.badge}</Badge>}
         </div>
         <p className="mt-0.5 line-clamp-2 text-12-r text-type-2">{p.tagline}</p>
-        <p className={cn('mt-1 text-13-m', mine ? 'text-success' : 'text-type-0')}>
+        <p className={cn('mt-1 text-13-m', mine ? 'text-type-success' : 'text-type-0')}>
           {mine ? 'Yours: download it from the photo' : `${p.options[0].values.length > 1 ? 'From ' : ''}${money(fromPrice(p))} this photo`}
         </p>
       </div>
@@ -437,7 +437,7 @@ function FileStep({ product, variant, entry, owned, inCart, onOption }) {
       <p
         className={cn(
           'mt-5 flex items-start gap-2.5 rounded-xl p-3 text-13-r',
-          owned ? 'bg-success-bg text-success' : 'bg-surface-2 text-type-1'
+          owned ? 'bg-success-bg text-type-success' : 'bg-surface-2 text-type-1'
         )}
       >
         {owned ? <CheckCircle size={17} className="mt-px shrink-0" /> : <DownloadSimple size={17} className="mt-px shrink-0" />}
@@ -570,9 +570,9 @@ function CropStep({ photo, product, variant, entry, setEntry }) {
       <div
         className={cn(
           'flex items-start gap-2.5 rounded-xl p-3 text-13-r',
-          q.tone === 'good' && 'bg-success-bg text-success',
+          q.tone === 'good' && 'bg-success-bg text-type-success',
           q.tone === 'ok' && 'bg-surface-2 text-type-1',
-          q.tone === 'low' && 'bg-amber-50 text-amber-800'
+          q.tone === 'low' && 'bg-warning-bg text-type-warning'
         )}
       >
         {q.tone === 'low' ? <Warning size={17} className="mt-px shrink-0" /> : <CheckCircle size={17} className="mt-px shrink-0" />}
@@ -599,7 +599,7 @@ function AddedStep({ product, variant, entry, qty, total, itemCount, onCheckout,
           initial={{ scale: 0.6, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ delay: 0.15, duration: 0.4, ease }}
-          className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-success-bg px-3 py-1.5 text-12-m text-success shadow-sm"
+          className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-success-bg px-3 py-1.5 text-12-m text-type-success shadow-sm"
         >
           <CheckCircle size={15} weight="fill" /> In your cart
         </motion.div>

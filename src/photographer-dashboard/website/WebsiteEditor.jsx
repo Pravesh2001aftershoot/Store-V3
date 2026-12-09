@@ -89,10 +89,10 @@ function Toggle({ label, hint, checked, onChange, disabled }) {
 function Visibility({ w, id }) {
   const shown = !w.isHidden(id)
   return (
-    <div className={cn('mb-4 flex items-center justify-between gap-4 rounded-xl px-3 py-2.5 transition', shown ? 'bg-surface-2' : 'bg-amber-50')}>
+    <div className={cn('mb-4 flex items-center justify-between gap-4 rounded-xl px-3 py-2.5 transition', shown ? 'bg-surface-2' : 'bg-warning-bg')}>
       <div className="min-w-0">
         <p className="text-13-m text-type-0">Show on website</p>
-        <p className={cn('text-12-r', shown ? 'text-type-2' : 'text-amber-700')}>{shown ? 'Visitors see this section' : 'Hidden — your edits are kept'}</p>
+        <p className={cn('text-12-r', shown ? 'text-type-2' : 'text-type-warning')}>{shown ? 'Visitors see this section' : 'Hidden — your edits are kept'}</p>
       </div>
       <Switch checked={shown} onChange={() => w.toggleSection(id)} label={`Show ${PART_META[id].title}`} />
     </div>
@@ -112,7 +112,7 @@ function RowActions({ i, n, onMove, onRemove, label }) {
     <>
       <button onClick={() => onMove(-1)} disabled={i === 0} aria-label={`Move ${label} up`} className={iconBtn}><ArrowUp size={13} /></button>
       <button onClick={() => onMove(1)} disabled={i === n - 1} aria-label={`Move ${label} down`} className={iconBtn}><ArrowDown size={13} /></button>
-      {onRemove && <button onClick={onRemove} aria-label={`Remove ${label}`} className={cn(iconBtn, 'hover:text-destructive')}><Trash size={13} /></button>}
+      {onRemove && <button onClick={onRemove} aria-label={`Remove ${label}`} className={cn(iconBtn, 'hover:text-type-error')}><Trash size={13} /></button>}
     </>
   )
 }
@@ -557,7 +557,7 @@ function FaqEditor({ w }) {
                 open={open === x.id}
                 onToggle={() => setOpen(open === x.id ? null : x.id)}
                 title={x.q || 'New question'}
-                meta={incomplete ? <span className="text-amber-700">Not shown — {x.q.trim() ? 'add an answer' : 'add a question'}</span> : x.a}
+                meta={incomplete ? <span className="text-type-warning">Not shown — {x.q.trim() ? 'add an answer' : 'add a question'}</span> : x.a}
                 actions={<RowActions i={i} n={s.items.length} label="question" onMove={(by) => set(move(s.items, i, by))} onRemove={() => remove(i)} />}
               >
                 <TextField label="Question" value={x.q} onChange={(v) => update(x.id, { q: v })} limit={LIMITS.question} />

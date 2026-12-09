@@ -76,7 +76,7 @@ export default function OrderScreen() {
         Placed {fmtDateTime(order.placedAt)} · {galleryTitleOf(order)} · {plural(order.lines.reduce((n, l) => n + l.qty, 0), 'item')}
       </p>
       {pending && (
-        <p className="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-13-r text-amber-700">
+        <p className="mt-4 rounded-xl bg-warning-bg px-4 py-3 text-13-r text-type-warning">
           {cash
             ? `${order.name} is paying you ${money(t.total)} directly. Check each print’s crop, then mark the order paid once the money arrives.`
             : `Check each print’s crop, then approve the order. Approving charges ${order.name}’s card ${money(t.total)} and sends the prints to production.`}
@@ -540,7 +540,7 @@ function AddTracking({ open, order, onClose, onAdd }) {
               )
             })}
           </ul>
-          {tried && errors.items && <p className="mt-1 text-12-r text-destructive">{errors.items}</p>}
+          {tried && errors.items && <p className="mt-1 text-12-r text-type-error">{errors.items}</p>}
         </div>
       </div>
     </Modal>

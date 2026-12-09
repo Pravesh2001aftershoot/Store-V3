@@ -318,7 +318,7 @@ function LinkRow({ label, slug, ending, onSlug, error, expiry, onExpiry }) {
           </span>
           <IconButton small label={`Copy ${label.toLowerCase()}`} onClick={copy}><CopySimple size={16} /></IconButton>
         </div>
-        {error && <p className="mt-1.5 text-12-r text-destructive">Enter a gallery name: lowercase letters, numbers and hyphens.</p>}
+        {error && <p className="mt-1.5 text-12-r text-type-error">Enter a gallery name: lowercase letters, numbers and hyphens.</p>}
       </div>
       {expiry !== undefined && <ExpiryField label="Expires" value={expiry} onChange={onExpiry} />}
     </div>
@@ -392,7 +392,7 @@ function Options({ id, d, aud, editCur, pinError, sizesError, sets }) {
           )}
         />
         {(short || pinError) && (
-          <span className={cn('mt-1.5 block text-12-r', pinError ? 'text-destructive' : 'text-amber-700')}>
+          <span className={cn('mt-1.5 block text-12-r', pinError ? 'text-type-error' : 'text-type-warning')}>
             {pinError && !short ? 'Use a different password from the other roles on this link.' : 'Enter 4–20 letters or numbers to save.'}
           </span>
         )}
@@ -463,7 +463,7 @@ function Options({ id, d, aud, editCur, pinError, sizesError, sets }) {
                     </Chip>
                   ))}
                 </div>
-                {!IMAGE_SIZES.some((z) => dl.image.sizes[z.id]) && <p className={cn('mt-1.5 text-12-r', sizesError ? 'text-destructive' : 'text-amber-700')}>Pick at least one size.</p>}
+                {!IMAGE_SIZES.some((z) => dl.image.sizes[z.id]) && <p className={cn('mt-1.5 text-12-r', sizesError ? 'text-type-error' : 'text-type-warning')}>Pick at least one size.</p>}
               </div>
               {dl.image.sizes.web && <WebSizeOptions web={dl.image.web} edit={(fn) => editCur((x) => fn(x.downloads.image.web))} />}
               {dl.image.sizes.high && <HighResPrice product={sellsDigital} free={dl.image.highFree} onChange={(v) => editCur((x) => { x.downloads.image.highFree = v })} />}
@@ -633,12 +633,12 @@ function SaveSummary({ changes, onCancel, onSave }) {
       <div className="space-y-4 pb-1">
         {breaking.length > 0 && (
           <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-3.5">
-            <p className="flex items-center gap-2 text-13-m text-destructive"><Warning size={16} weight="fill" /> Affects people with the link</p>
+            <p className="flex items-center gap-2 text-13-m text-type-error"><Warning size={16} weight="fill" /> Affects people with the link</p>
             <ul className="mt-2.5 space-y-2.5">
               {breaking.map((c, i) => (
                 <li key={i}>
                   <p className="text-13-m text-type-0">{c.label}</p>
-                  <p className="text-12-r text-destructive">{c.effect}</p>
+                  <p className="text-12-r text-type-error">{c.effect}</p>
                 </li>
               ))}
             </ul>

@@ -208,7 +208,7 @@ function EmailStep({ gallery, aud, d, approved, initial, onPass }) {
           )}
         />
       </label>
-      <p className="mt-1.5 min-h-[18px] text-12-r text-destructive" aria-live="polite">{error}</p>
+      <p className="mt-1.5 min-h-[18px] text-12-r text-type-error" aria-live="polite">{error}</p>
       <Button type="submit" size="2xl" className="mt-3 w-full" disabled={!email.trim()}>
         Continue
       </Button>
@@ -251,7 +251,7 @@ function PasswordStep({ gallery, code: expected, onPass }) {
           wrong > 0 && !code ? 'border-destructive' : 'border-input'
         )}
       />
-      <p className="mt-2 min-h-[18px] text-12-r text-destructive" aria-live="polite">
+      <p className="mt-2 min-h-[18px] text-12-r text-type-error" aria-live="polite">
         {wrong > 0 && !code ? `That password isn’t right. Check the message from ${gallery.photographer}.` : ''}
       </p>
       <Button type="submit" size="2xl" className="mt-3 w-full" disabled={code.length < 4}>

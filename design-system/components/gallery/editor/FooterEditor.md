@@ -121,7 +121,7 @@ Errors turn the field border and message `destructive` (#dc2626), only while the
 | Piece hidden by template | Template doesn't draw it | Its control isn't rendered (Wordmark, Button). |
 | Field off | A field's switch off | Field at 60%, input disabled, errors hidden. |
 | Error | Invalid email or link, or email empty while on | Border and message `destructive`. |
-| Counter near / at limit | 90% / 100% of the limit | Counter `amber-600` / `destructive`. |
+| Counter near / at limit | 90% / 100% of the limit | Counter `type-warning` / `type-error`. |
 | Socials off | "Show socials" off | Display as: 50%, no clicks. Your profiles: 50%, still editable. |
 | No profiles | Empty list | Dashed empty box. |
 | All platforms used | | "Add a profile" section disappears. |

@@ -55,7 +55,7 @@ With a label and no error the field is 70px tall (20 + 6 + 44).
 | Hover | Pointer over | No change. |
 | Focus | Input focused (mouse or keyboard) | Border turns `type-0` (#181818); a 4px `type-0/5` ring appears (`focus:ring-4 focus:ring-type-0/5`). No outline. |
 | Filled | Has a value | Text in `type-0`; no other change. |
-| Error | `error` is a non-empty string | Border `destructive` (#dc2626). The message shows below in `12-R` `destructive`. While focused the border goes back to `type-0` (the focus class wins), the message stays. |
+| Error | `error` is a non-empty string | Border `destructive` (#dc2626). The message shows below in `12-R` `type-error`. While focused the border goes back to `type-0` (the focus class wins), the message stays. |
 | Disabled | `disabled` passed through | Only the browser default (greyed text, `not-allowed` cursor). No styled disabled state. |
 | Loading, selected | | Not built in. |
 | Empty | No value | Shows `placeholder` in `type-3` if one is passed. Most fields have none; `Checkout` and `Payment` pass "you@email.com", "For delivery updates", "1234 1234 1234 1234", "MM / YY", "123". |

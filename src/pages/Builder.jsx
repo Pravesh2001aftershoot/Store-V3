@@ -225,7 +225,7 @@ function SlotPill({ slot, active, onClick, index }) {
         </p>
         <p className="truncate text-12-r text-type-2">{variantLabel(slot.product, slot.variant)}</p>
       </div>
-      <span className={cn('flex items-center gap-1 text-12-r tabular-nums', v.ok ? 'text-success' : 'text-type-2')}>
+      <span className={cn('flex items-center gap-1 text-12-r tabular-nums', v.ok ? 'text-type-success' : 'text-type-2')}>
         {v.ok ? <CheckCircle size={16} weight="fill" /> : `${slot.photos.length}/${req.min === req.max ? req.max : req.min + '+'}`}
         <span className="sr-only">{index}</span>
       </span>
@@ -609,9 +609,9 @@ function CropStep({ slots, items, index, setIndex, updatePhoto, removePhoto, loc
         <div
           className={cn(
             'flex items-start gap-2.5 rounded-xl p-3 text-13-r',
-            q.tone === 'good' && 'bg-success-bg text-success',
+            q.tone === 'good' && 'bg-success-bg text-type-success',
             q.tone === 'ok' && 'bg-surface-2 text-type-1',
-            q.tone === 'low' && 'bg-amber-50 text-amber-800'
+            q.tone === 'low' && 'bg-warning-bg text-type-warning'
           )}
         >
           {q.tone === 'low' ? <Warning size={17} className="mt-px shrink-0" /> : <CheckCircle size={17} className="mt-px shrink-0" />}
@@ -989,7 +989,7 @@ export default function Builder() {
           )}
           <div className="min-w-0 flex-1 max-sm:basis-full">
             <p className="truncate text-14-m">{summary}</p>
-            <p className={cn('truncate text-12-r', step === STEP.PHOTOS && !v.ok && slot.photos.length ? 'text-amber-700' : 'text-type-2')}>
+            <p className={cn('truncate text-12-r', step === STEP.PHOTOS && !v.ok && slot.photos.length ? 'text-type-warning' : 'text-type-2')}>
               {step === STEP.PHOTOS && !v.ok && slot.photos.length
                 ? v.message
                 : pkg

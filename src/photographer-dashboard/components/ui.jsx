@@ -151,8 +151,8 @@ export function Tag({ tone = 'muted', children, className }) {
   const tones = {
     muted: 'bg-surface-2 text-type-2',
     dark: 'bg-primary text-primary-foreground',
-    success: 'bg-success-bg text-success',
-    warn: 'bg-amber-50 text-amber-700',
+    success: 'bg-success-bg text-type-success',
+    warn: 'bg-warning-bg text-type-warning',
   }
   return <span className={cn('inline-flex h-5 shrink-0 items-center rounded-full px-2 text-11-m', tones[tone], className)}>{children}</span>
 }
@@ -273,7 +273,7 @@ export function Menu({ trigger, items, align = 'right', side = 'bottom', label, 
                   onClick={() => { setOpen(false); it.onClick() }}
                   className={cn(
                     'flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-13-r transition hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-40',
-                    it.danger ? 'text-destructive' : 'text-type-0'
+                    it.danger ? 'text-type-error' : 'text-type-0'
                   )}
                 >
                   {it.icon && <it.icon size={16} className="shrink-0" />}
@@ -389,7 +389,7 @@ function SheetItem({ icon: Icon, selected, danger, disabled, onClick, role, chil
       onClick={onClick}
       className={cn(
         'flex h-12 w-full items-center gap-3 rounded-lg px-3 text-left text-16-r transition hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-40',
-        danger ? 'text-destructive' : selected ? 'text-type-0' : 'text-type-1'
+        danger ? 'text-type-error' : selected ? 'text-type-0' : 'text-type-1'
       )}
     >
       {Icon && <Icon size={20} className="shrink-0" />}

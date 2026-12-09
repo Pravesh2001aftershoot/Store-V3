@@ -514,7 +514,7 @@ function EmailComposer({ ws, access, base }) {
             </button>
             {own && edited && <button type="button" className={link} onClick={saveChanges}>Save changes</button>}
             {edited && <button type="button" className={link} onClick={() => set({ subject: tpl.subject, message: tpl.message })}>Reset</button>}
-            {own && !edited && <button type="button" className={cn(link, 'text-destructive hover:text-destructive')} onClick={removeTemplate}>Delete template</button>}
+            {own && !edited && <button type="button" className={cn(link, 'text-type-error hover:text-type-error')} onClick={removeTemplate}>Delete template</button>}
           </div>
         </div>
 
@@ -533,9 +533,9 @@ function EmailComposer({ ws, access, base }) {
             ))}
           </div>
           {!codes.length && <p className="mt-2 text-12-r text-type-3">No password or download PIN. Add them in Settings.</p>}
-          {noLink && <p className="mt-2 text-12-r text-amber-700">The email won’t include the gallery link.</p>}
+          {noLink && <p className="mt-2 text-12-r text-type-warning">The email won’t include the gallery link.</p>}
           {missingPassword.length > 0 && (
-            <p className="mt-2 text-12-r text-amber-700">
+            <p className="mt-2 text-12-r text-type-warning">
               {roles ? `${missingPassword.flatMap((g) => g.roles.filter((a) => codesFor(access, a).password)).map(rolePlural).join(' and ')} will need their password` : 'They’ll need the password'} to open the gallery. Send it another way.
             </p>
           )}

@@ -127,7 +127,7 @@ export function OptionCard({ option: o, onChange, onRemove }) {
       </ul>
       <div className="mt-3 flex flex-col gap-2">
         <AddChoiceButton disabled={o.values.length >= LIMITS.choices} onClick={() => onChange((opt) => ({ values: [...opt.values, blankChoice(opt.type, nextId('v', opt.values), opt.look)] }))} />
-        {named === 0 && <span className="text-12-r text-amber-700">Name a choice to show it</span>}
+        {named === 0 && <span className="text-12-r text-type-warning">Name a choice to show it</span>}
       </div>
     </div>
   )
@@ -170,11 +170,11 @@ export function FilledField({ label, hint, value, onChange, limit, multiline, pl
           onChange={(e) => onChange(e.target.value.slice(0, limit))}
           className="block w-full resize-none bg-transparent text-14-r text-type-0 outline-none placeholder:text-type-3"
         />
-        <p className={cn('mt-2 text-12-r tabular-nums', n >= limit ? 'text-destructive' : n >= limit * 0.9 ? 'text-amber-600' : 'text-type-3')} aria-live="polite">
+        <p className={cn('mt-2 text-12-r tabular-nums', n >= limit ? 'text-type-error' : n >= limit * 0.9 ? 'text-type-warning' : 'text-type-3')} aria-live="polite">
           {n}/{limit}
         </p>
       </div>
-      {(error || hint) && <p className={cn('mt-1.5 text-11-r', error ? 'text-destructive' : 'text-type-2')}>{error || hint}</p>}
+      {(error || hint) && <p className={cn('mt-1.5 text-11-r', error ? 'text-type-error' : 'text-type-2')}>{error || hint}</p>}
     </div>
   )
 }

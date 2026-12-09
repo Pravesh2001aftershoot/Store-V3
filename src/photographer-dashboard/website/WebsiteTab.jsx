@@ -147,7 +147,7 @@ function PartsRail({ part, w, onPick }) {
               >
                 {on && <motion.span layoutId="website-part" className="absolute inset-0 rounded-xl bg-surface-2" transition={{ duration: 0.3, ease }} />}
                 <Icon size={20} weight={on ? 'fill' : 'regular'} className={cn('relative', hidden && !on && 'opacity-40')} />
-                {hidden && <span aria-hidden className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-amber-600" />}
+                {hidden && <span aria-hidden className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-warning" />}
                 <Tip side="left" title={PART_META[id].title} detail={hidden ? 'Hidden from your website' : PART_META[id].detail} />
               </button>
               {id === 'site' && <span aria-hidden className="block h-px w-8 bg-border" />}

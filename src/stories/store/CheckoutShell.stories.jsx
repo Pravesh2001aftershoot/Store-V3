@@ -43,7 +43,7 @@ function Payment() {
 function Paid() {
   return (
     <div className="mx-auto max-w-[560px] rounded-2xl border border-border bg-surface-1 p-6 text-center md:p-8">
-      <CheckCircle size={40} className="mx-auto text-success" />
+      <CheckCircle size={40} className="mx-auto text-type-success" />
       <h1 className="mt-4 text-24-m">Thank you, your order is placed</h1>
       <p className="mt-2 text-14-r text-type-2">We’ve emailed your receipt.</p>
     </div>

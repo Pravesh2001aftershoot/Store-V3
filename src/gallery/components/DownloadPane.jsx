@@ -582,7 +582,7 @@ function PinStep({ photographer, onUnlock }) {
           wrong > 0 && !code ? 'border-destructive' : 'border-input'
         )}
       />
-      <p className="mt-2 min-h-[18px] text-12-r text-destructive" aria-live="polite">
+      <p className="mt-2 min-h-[18px] text-12-r text-type-error" aria-live="polite">
         {wrong > 0 && !code ? `That PIN isn’t right. Check the message from ${photographer}.` : ''}
       </p>
       <div className="mt-4 grid w-full gap-2">

@@ -95,13 +95,13 @@ const TAG_TONES = {
   // A price: "$15", "from $9"
   dark: 'bg-primary text-primary-foreground',
   // "Yours", "Confirmed", "Delivered"
-  success: 'bg-success-bg text-success',
+  success: 'bg-success-bg text-type-success',
   // Needs attention: "Pending", "Awaiting payment"
-  warn: 'bg-warning-bg text-warning',
+  warn: 'bg-warning-bg text-type-warning',
   // Went wrong: "Failed", "Not charged"
-  danger: 'bg-destructive-bg text-destructive',
+  danger: 'bg-destructive-bg text-type-error',
   // On its way: "Shipped"
-  info: 'bg-info-bg text-info',
+  info: 'bg-info-bg text-type-info',
 }
 
 /** Short status or price label next to a title (SizePrompt price tags, order statuses). Not interactive. */

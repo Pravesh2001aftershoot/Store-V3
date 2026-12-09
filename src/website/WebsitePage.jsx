@@ -316,7 +316,7 @@ function Contact({ w }) {
             <div className="rounded-2xl border border-border bg-surface-1 p-5 md:p-8">
               {sent ? (
                 <div className="flex flex-col items-center py-12 text-center">
-                  <CheckCircle size={40} weight="fill" className="text-success" />
+                  <CheckCircle size={40} weight="fill" className="text-type-success" />
                   <p className="mt-4 text-20-m text-type-0">Thanks, {form.name.split(' ')[0]}!</p>
                   <p className="mt-1 max-w-[360px] text-14-r-p text-type-2">Your message is on its way. I’ll reply to {form.email} within two working days.</p>
                   <Button size="xl" variant="ghost" className="mt-6" onClick={() => { setSent(false); setTried(false); setForm({ name: '', email: '', date: '', message: '' }) }}>Send another</Button>
@@ -337,7 +337,7 @@ function Contact({ w }) {
                       className={cn('w-full resize-none rounded-lg border border-input bg-surface-1 px-3.5 py-3 text-14-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-type-0 focus:ring-4 focus:ring-black/5', tried && errors.message && 'border-destructive')}
                       placeholder="Where, when, and what you have in mind"
                     />
-                    {tried && errors.message && <span className="mt-1 block text-12-r text-destructive">{errors.message}</span>}
+                    {tried && errors.message && <span className="mt-1 block text-12-r text-type-error">{errors.message}</span>}
                   </label>
                   <Button type="submit" size="2xl" icon={ArrowRight} iconPosition="right" interaction="slide" className="w-full sm:w-auto">{contact.button}</Button>
                 </form>

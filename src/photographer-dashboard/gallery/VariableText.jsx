@@ -179,12 +179,12 @@ export default function VariableText({ label, value, onChange, placeholder, limi
       )}
 
       {unknown.length > 0 && (
-        <span className="mt-1 block text-12-r text-destructive">
+        <span className="mt-1 block text-12-r text-type-error">
           {`{${unknown[0]}}`} isn’t a variable. Try {VARIABLES.map((v) => `{${v.key}}`).join(', ')}.
         </span>
       )}
       {!unknown.length && blank.length > 0 && (
-        <span className="mt-1 block text-12-r text-amber-700">
+        <span className="mt-1 block text-12-r text-type-warning">
           {blank.map((v) => v.label).join(' and ')} {blank.length > 1 ? 'are' : 'is'} empty for this email, so {blank.length > 1 ? 'they’ll' : 'it’ll'} be left blank.
         </span>
       )}

@@ -48,7 +48,7 @@ Fixed size. One row.
 | Default | | Subtotal, shipping/delivery, tax, total. |
 | Promo applied | `promo` set | "Discount ({CODE})" row with "−$X" in `success` (#15803d). |
 | Free shipping | `showShipping` and `totals.ship` is 0 | Shipping value "Free". |
-| Saving | `totals.savings + totals.promoOff > 0` | Note on `success-bg` (#f0fdf4), `success` text, centred: "You’re saving $X on this order". |
+| Saving | `totals.savings + totals.promoOff > 0` | Note on `success-bg` (#f0fdf4), `type-success` text, centred: "You’re saving $X on this order". |
 | Hover, focus, pressed, selected, disabled, loading, error, empty | | Not handled. Static text. With an empty cart every value is $0. |
 
 ## Spacing and layout

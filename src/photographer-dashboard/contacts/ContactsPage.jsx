@@ -537,14 +537,14 @@ function ImportModal({ open, file: initial, onOpenChange }) {
             </div>
 
             {result?.error && (
-              <p className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-13-r text-destructive">
+              <p className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-13-r text-type-error">
                 <WarningCircle size={16} className="mt-px shrink-0" />
                 <span>{result.error}</span>
               </p>
             )}
             {result?.ready && (
               <>
-                <p className={cn('flex items-center gap-2 rounded-xl px-3 py-2.5 text-13-m', n ? 'bg-success-bg text-success' : 'bg-surface-2 text-type-1')}>
+                <p className={cn('flex items-center gap-2 rounded-xl px-3 py-2.5 text-13-m', n ? 'bg-success-bg text-type-success' : 'bg-surface-2 text-type-1')}>
                   {n ? <CheckCircle size={16} weight="fill" className="shrink-0" /> : <WarningCircle size={16} className="shrink-0" />}
                   {n ? `${plural(n, 'contact')} ready to import` : 'No new contacts to import'}
                 </p>

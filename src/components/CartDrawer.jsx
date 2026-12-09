@@ -100,7 +100,7 @@ export default function CartDrawer() {
                                 )}
                                 <button
                                   onClick={() => dispatch({ type: 'remove', id: line.id })}
-                                  className="inline-flex items-center gap-1 text-12-r text-type-3 transition hover:text-destructive"
+                                  className="inline-flex items-center gap-1 text-12-r text-type-3 transition hover:text-type-error"
                                 >
                                   <Trash size={12} /> Remove
                                 </button>
@@ -112,7 +112,7 @@ export default function CartDrawer() {
                     </div>
                     <div className="space-y-3 border-t border-border p-5">
                       {totals.savings > 0 && (
-                        <div className="flex items-center justify-between rounded-lg bg-success-bg px-3 py-2 text-13-r text-success">
+                        <div className="flex items-center justify-between rounded-lg bg-success-bg px-3 py-2 text-13-r text-type-success">
                           <span className="flex items-center gap-1.5">
                             <Tag size={14} /> Package savings
                           </span>

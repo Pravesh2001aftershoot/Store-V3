@@ -56,7 +56,7 @@ One size per variant.
 | Default | | 1px `input` border | Hint in `type-3`; counter `type-3` | |
 | Hover | | No change | | |
 | Focus | Input focused (`focus-within`) | Border `type-0`, 4px `black/5` ring (`ring-4 ring-black/5`) | | `transition` (150ms) |
-| Near limit | `n ≥ 90% of limit` | | Counter `amber-600` (Tailwind default #d97706) | |
+| Near limit | `n ≥ 90% of limit` | | Counter `type-warning` (#b45309) | |
 | At limit | `n ≥ limit` | | Counter `destructive` (#dc2626) | Typing and pasting stop at the limit |
 | Required and empty | `required` and blank (after trim) | Border `destructive` | "Required — the client’s name is shown instead" in `destructive` | Only while `enabled` |
 | Error | `error` set | Border `destructive` | The `error` text in `destructive`, in place of the hint | Only while `enabled`. Focus still turns the border `type-0`. |
@@ -112,7 +112,6 @@ No buttons or option lists, so CLAUDE.md rules 1–3 don't apply beyond the swit
 ## Known gaps
 
 - The required message is hard-coded for the cover title ("the client’s name is shown instead").
-- `amber-600` is Tailwind's palette, not a token (DesignSystem.md has no warning token).
 - No `aria-invalid` / `aria-describedby`; the error isn't announced.
 - The live counter announces every keystroke.
 - 14px input text on phones triggers iOS zoom.

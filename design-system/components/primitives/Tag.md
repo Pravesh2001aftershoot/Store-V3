@@ -26,10 +26,10 @@ A `rounded-full` inline-flex pill holding one or two words.
 |---|---|---|---|---|
 | `neutral` | `surface-1` (#ffffff) | `type-1` (#474747) | 1px `border` ring (#e4e4e7) | "Free" |
 | `dark` | `primary` (#181818) | `primary-foreground` (#fafafa) | none | Prices: "$15", "from $9" |
-| `success` | `success-bg` (#f0fdf4) | `success` (#15803d) | none | "Yours", Confirmed, Delivered |
-| `warn` | `warning-bg` (#fffbeb, amber-50) | `warning` (#b45309, amber-700) | none | Needs attention: Pending, Awaiting payment |
-| `danger` | `destructive-bg` (#fef2f2, red-50) | `destructive` (#dc2626) | none | Went wrong: Failed, Not charged |
-| `info` | `info-bg` (#eff6ff, blue-50) | `info` (#2563eb) | none | On its way: Shipped, In transit |
+| `success` | `success-bg` (#f0fdf4) | `type-success` (#15803d) | none | "Yours", Confirmed, Delivered |
+| `warn` | `warning-bg` (#fffbeb, amber-50) | `type-warning` (#b45309, amber-700) | none | Needs attention: Pending, Awaiting payment |
+| `danger` | `destructive-bg` (#fef2f2, red-50) | `type-error` (#dc2626) | none | Went wrong: Failed, Not charged |
+| `info` | `info-bg` (#eff6ff, blue-50) | `type-info` (#2563eb) | none | On its way: Shipped, In transit |
 
 ## Sizes
 

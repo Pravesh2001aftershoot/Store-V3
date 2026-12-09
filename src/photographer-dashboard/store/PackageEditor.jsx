@@ -68,7 +68,7 @@ export default function PackageEditor({ id, s, onClose }) {
                 <PriceInput value={live.price} onChange={(n) => s.editPackage(id, { price: n ?? 0 })} label="Package price" />
               </Row>
               {live.price > value && (
-                <p className="mt-2 flex items-center gap-1.5 text-12-r text-amber-600"><Warning size={13} /> More than buying separately, so clients pay {money(value)}</p>
+                <p className="mt-2 flex items-center gap-1.5 text-12-r text-type-warning"><Warning size={13} /> More than buying separately, so clients pay {money(value)}</p>
               )}
             </div>
           ) : (
@@ -99,7 +99,7 @@ export default function PackageEditor({ id, s, onClose }) {
             <Button
               variant="outline"
               size="md"
-              className="self-start text-destructive max-sm:h-10 max-sm:w-full"
+              className="self-start text-type-error max-sm:h-10 max-sm:w-full"
               onClick={() => {
                 if (!window.confirm(`Delete “${live.name}”? Clients can no longer order it.`)) return
                 onClose()
@@ -131,7 +131,7 @@ function Figure({ label, value, muted, good }) {
   return (
     <div>
       <p className="text-11-sb uppercase text-type-3">{label}</p>
-      <p className={`mt-1 text-16-sb tabular-nums ${muted ? 'text-type-2 line-through' : good ? 'text-success' : 'text-type-0'}`}>{value}</p>
+      <p className={`mt-1 text-16-sb tabular-nums ${muted ? 'text-type-2 line-through' : good ? 'text-type-success' : 'text-type-0'}`}>{value}</p>
     </div>
   )
 }
@@ -151,7 +151,7 @@ function Contents({ live }) {
                 <p className="truncate text-12-r text-type-2">{variantLabel(product, slot.variant)}</p>
               </div>
               {product.hidden && (
-                <span title="Hidden from the store, but still sold in this package" className="text-amber-600"><Warning size={16} /></span>
+                <span title="Hidden from the store, but still sold in this package" className="text-type-warning"><Warning size={16} /></span>
               )}
             </li>
           )
@@ -195,7 +195,7 @@ function EditContents({ pkg, s }) {
                 )}
                 <span className="w-14 shrink-0 text-right text-13-r tabular-nums text-type-1">{money(slotValue(slot))}</span>
               </div>
-              {product.hidden && <p className="mt-2 flex items-center gap-1.5 text-12-r text-amber-600"><Warning size={13} /> Hidden from the store, but still sold in this package</p>}
+              {product.hidden && <p className="mt-2 flex items-center gap-1.5 text-12-r text-type-warning"><Warning size={13} /> Hidden from the store, but still sold in this package</p>}
             </li>
           )
         })}

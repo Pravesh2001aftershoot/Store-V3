@@ -112,7 +112,7 @@ function Details({ def, live, s, edit, onClose }) {
       </Section>
       <Section title="Delete">
         {usedIn.length > 0 && (
-          <p className="flex gap-2 rounded-xl bg-amber-50 px-3 py-2.5 text-12-r-p text-amber-800">
+          <p className="flex gap-2 rounded-xl bg-warning-bg px-3 py-2.5 text-12-r-p text-type-warning">
             <Warning size={16} className="mt-px shrink-0" />
             In {usedIn.map((p) => p.name).join(', ')}. Deleting it takes it out of {usedIn.length === 1 ? 'that package' : 'those packages'} too.
           </p>
@@ -120,7 +120,7 @@ function Details({ def, live, s, edit, onClose }) {
         <Button
           variant="outline"
           size="md"
-          className="self-start text-destructive max-sm:h-10 max-sm:w-full"
+          className="self-start text-type-error max-sm:h-10 max-sm:w-full"
           onClick={() => {
             if (!window.confirm(`Delete “${live.name}”? Clients can no longer order it${usedIn.length ? ', and it’s removed from your packages' : ''}.`)) return
             onClose()

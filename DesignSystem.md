@@ -64,6 +64,13 @@ Storybook: Foundations/Colours › L1 · Semantic and L0 · Primitives.
 | `type-1` | `grey-700` | `#474747` | Secondary text, labels, ghost buttons |
 | `type-2` | `grey-550` | `#71717a` | Supporting text and descriptions (`muted-foreground`) |
 | `type-3` | `grey-450` | `#919191` | Hints, placeholders, meta text, footnotes |
+| `type-success` | `green-700` | `#15803d` | Success text and icons: "Saved", savings, "Yours" |
+| `type-error` | `red-600` | `#dc2626` | Error messages, danger labels, destructive action text |
+| `type-warning` | `amber-700` | `#b45309` | Needs-attention text: Pending, near a character limit |
+| `type-info` | `blue-600` | `#2563eb` | Informational text: Shipped |
+| `type-error-on-dark` | `red-300` | `#fca5a5` | Error and danger text on dark surfaces, where `type-error` is too dark to read: the Remove action on the dashboard's dark photo selection bar |
+
+Status colours split by role: `type-success` / `type-error` / `type-warning` / `type-info` are for **text and icons**; `success` / `destructive` / `warning` / `info` are **accents, fills and borders** (and `destructive` is also the favourite heart, which isn't an error); the `-bg` tokens are the pale fills behind status text.
 
 ### L1 · Brand, states, lines and controls
 
@@ -75,7 +82,7 @@ Storybook: Foundations/Colours › L1 · Semantic and L0 · Primitives.
 | `destructive-hover` | `red-500` | `#ef4444` | `negative` button hover |
 | `destructive-bg` | `red-50` | `#fef2f2` | Danger tag fill |
 | `success` / `success-bg` | `green-700` / `green-50` | `#15803d` / `#f0fdf4` | Savings, "Great quality", confirmations |
-| `warning` / `warning-bg` | `amber-700` / `amber-50` | `#b45309` / `#fffbeb` | Needs attention: the warn tag (Pending, Awaiting payment) |
+| `warning` / `warning-bg` | `amber-700` / `amber-50` | `#b45309` / `#fffbeb` | Needs attention: status dots (hidden website section, album spread with comments) and, as `-bg`, the fill behind `type-warning` text |
 | `info` / `info-bg` | `blue-600` / `blue-50` | `#2563eb` / `#eff6ff` | Lab fulfilment dot on the dashboard's catalog list; the info tag |
 | `border` | `grey-150` | `#e4e4e7` | Dividers and card borders. The default border colour for every element. |
 | `input` | `grey-150` | `#e4e4e7` | Input and outline-button borders |
@@ -109,13 +116,13 @@ Every base and state colour of the foundation components is an L1 token; none us
 | | `pressed` | bg `primary`, icon `primary-foreground` | |
 | `Chip` | default / selected | bg `surface-2`, text `type-1` / bg `primary`, text `primary-foreground` | text `type-0` |
 | `Tabs` | default / selected | text `type-2` / text `type-0`, underline `type-0` | text `type-0` |
-| `Tag` | `neutral` · `dark` · `success` · `warn` · `danger` · `info` | `surface-1` + `type-1` + ring `border` · `primary` + `primary-foreground` · `success-bg` + `success` · `warning-bg` + `warning` · `destructive-bg` + `destructive` · `info-bg` + `info` | |
-| `Badge` | `default` · `dark` · `success` · `muted` | `surface-1/90` + `type-0` + border `border` · `primary` + `primary-foreground` · `success-bg` + `success` · `surface-2` + `type-1` | |
+| `Tag` | `neutral` · `dark` · `success` · `warn` · `danger` · `info` | `surface-1` + `type-1` + ring `border` · `primary` + `primary-foreground` · `success-bg` + `type-success` · `warning-bg` + `type-warning` · `destructive-bg` + `type-error` · `info-bg` + `type-info` | |
+| `Badge` | `default` · `dark` · `success` · `muted` | `surface-1/90` + `type-0` + border `border` · `primary` + `primary-foreground` · `success-bg` + `type-success` · `surface-2` + `type-1` | |
 | `CountBadge` | `dark` · `light` | `primary` + `primary-foreground` · `static-white` + `static-black` | |
 | `Checkbox` | off / on | bg `surface-1`, border `type-3` / bg and border `primary`, tick `primary-foreground` | |
 | `Radio` | off / on | border `type-3` / border and dot `type-0` | |
 | `Field` | default | bg `surface-1`, border `input`, text `type-0`, placeholder `type-3`, label `type-1`, hint `type-3` | |
-| | focus / error / disabled | border `type-0` + ring `type-0/5` / border and message `destructive` / bg `surface-2`, text `type-2` | |
+| | focus / error / disabled | border `type-0` + ring `type-0/5` / border `destructive`, message `type-error` / bg `surface-2`, text `type-2` | |
 | `Select` | trigger / option / selected | bg `surface-1`, border `border`, text `type-0` / text `type-1` / text and check `type-0` | option: bg `surface-2` |
 | | sheet | bg `surface-1`, backdrop `scrim/40`, handle `border`, title `type-0`, ✕ `type-2` | ✕: bg `surface-2` |
 | `Menu` | popover / item / active item | bg `surface-1`, border `border` / text `type-0`, icon `type-1`, hint `type-2` / icon `destructive` | item: bg `surface-2` |

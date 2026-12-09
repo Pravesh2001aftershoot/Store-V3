@@ -660,7 +660,7 @@ function BarButton({ icon: Icon, label, danger, ...props }) {
     <button
       {...props}
       title={label}
-      className={cn('flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-13-m transition hover:bg-white/10 max-sm:px-2.5', danger && 'text-red-300')}
+      className={cn('flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-13-m transition hover:bg-white/10 max-sm:px-2.5', danger && 'text-type-error-on-dark')}
     >
       <Icon size={16} />
       <span className="max-sm:sr-only">{label}</span>

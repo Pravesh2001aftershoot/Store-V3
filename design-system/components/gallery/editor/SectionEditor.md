@@ -121,7 +121,7 @@ Each is a `TextField`, then a **font row**, then a **Text size** `Segmented` (Sm
 | Match cover on | Switch (default on) | Alignment and title type at 45%, no clicks, `aria-disabled`. Thumbnails follow the cover's size and alignment. |
 | Label off | Label switch | Label field at 60%, hint "Hidden …". |
 | Title empty | Blank title | Hint "Empty — “{collection}” is shown" (no error styling). |
-| Counter near / at limit | 90% / 100% | Counter `amber-600` / `destructive`. |
+| Counter near / at limit | 90% / 100% | Counter `type-warning` / `type-error`. |
 | Template selected | `layout.template === id` | 2px `type-0` ring and dark check badge. |
 | Phone collapsed | Grab handle or "Preview" | Sheet to 64px; the stage grows to `bottom: 64px`. |
 | Error, loading | | Not handled. |

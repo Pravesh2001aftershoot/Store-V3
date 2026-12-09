@@ -11,7 +11,7 @@ export function Badge({ className, tone = 'default', children }) {
   const tones = {
     default: 'bg-surface-1/90 text-type-0 border border-border backdrop-blur',
     dark: 'bg-primary text-primary-foreground',
-    success: 'bg-success-bg text-success',
+    success: 'bg-success-bg text-type-success',
     muted: 'bg-surface-2 text-type-1',
   }
   return (
@@ -185,7 +185,7 @@ export function Field({ label, error, hint, className, ...props }) {
           error && 'border-destructive'
         )}
       />
-      {error && <span className="mt-1 block text-12-r text-destructive">{error}</span>}
+      {error && <span className="mt-1 block text-12-r text-type-error">{error}</span>}
       {hint && !error && <span className="mt-1 block text-12-r text-type-3">{hint}</span>}
     </label>
   )

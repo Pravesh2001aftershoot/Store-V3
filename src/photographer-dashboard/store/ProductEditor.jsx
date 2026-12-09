@@ -152,7 +152,7 @@ function Details({ id, s, orig, live, edit }) {
         </div>
         <QuickBuyField p={live} s={s} />
         {live.hidden && usedIn.length > 0 && (
-          <p className="flex gap-2 rounded-xl bg-amber-50 px-3 py-2.5 text-12-r-p text-amber-800">
+          <p className="flex gap-2 rounded-xl bg-warning-bg px-3 py-2.5 text-12-r-p text-type-warning">
             <Warning size={16} className="mt-px shrink-0" />
             Still sold inside {usedIn.map((p) => p.name).join(', ')}. Hide {usedIn.length === 1 ? 'that package' : 'those packages'} too to stop it completely.
           </p>
@@ -273,7 +273,7 @@ function AddedChoices({ opt, list, onChange }) {
               <ChoiceRow key={v.id} type={opt.type} look={look} choice={v} index={opt.values.length + i} onChange={(patch) => set(v.id, patch)} onRemove={() => onChange((l) => l.filter((x) => x.id !== v.id))} />
             ))}
           </ul>
-          {list.some((v) => !v.label.trim()) && <p className="text-12-r text-amber-700">Choices without a name aren’t shown</p>}
+          {list.some((v) => !v.label.trim()) && <p className="text-12-r text-type-warning">Choices without a name aren’t shown</p>}
         </div>
       )}
       <AddChoiceButton disabled={full} onClick={() => onChange((l) => [...l, blankChoice(opt.type, nextId('x', [...opt.values, ...l]), look)])} />
@@ -347,7 +347,7 @@ function FileList({ files, onChange }) {
             </div>
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pl-0.5">
               <Checkbox checked={f.watermark} onChange={(v) => set(f.id, { watermark: v })}>Watermark</Checkbox>
-              {same(f) && <span className="text-12-r text-amber-700">Same as another file</span>}
+              {same(f) && <span className="text-12-r text-type-warning">Same as another file</span>}
             </div>
             <WholeGallery
               name={fileName(f)}
@@ -407,11 +407,11 @@ function WholeGallery({ name, gallery, each, onChange }) {
           <p className="flex flex-wrap items-baseline gap-x-1.5 rounded-lg bg-surface-2 px-3 py-2 text-12-r text-type-2">
             Clients pay <span className="text-13-m tabular-nums text-type-0">{money(sale)}</span>
             {gallery.discount > 0 && <s className="tabular-nums text-type-3">{money(gallery.price)}</s>}
-            {gallery.discount > 0 && <span className="text-success">· save {money(gallery.price - sale)}</span>}
+            {gallery.discount > 0 && <span className="text-type-success">· save {money(gallery.price - sale)}</span>}
             <span>for every photo, including ones added later</span>
           </p>
           {risk && (
-            <p className="flex gap-2 rounded-lg bg-amber-50 px-3 py-2 text-12-r-p text-amber-800">
+            <p className="flex gap-2 rounded-lg bg-warning-bg px-3 py-2 text-12-r-p text-type-warning">
               <Warning size={16} className="mt-px shrink-0" />
               <span>{risk}</span>
             </p>

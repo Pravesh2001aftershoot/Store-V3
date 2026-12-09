@@ -155,5 +155,5 @@ From the library in `src/components/ui/interactions.jsx` (shared with `IconButto
 
 ## Known gaps
 
-- A few callers still restyle with `className` (`Cover` secondary CTA on photos, `Builder` photo-preview Select, `h-13` / `h-14` checkout CTAs, `max-sm:h-10` / `max-sm:h-12` dashboard buttons, `text-destructive` outline Delete buttons). They should move to variants (`negative`, an on-photo outline) or sizes.
+- A few callers still restyle with `className` (`Cover` secondary CTA on photos, `Builder` photo-preview Select, `h-13` / `h-14` checkout CTAs, `max-sm:h-10` / `max-sm:h-12` dashboard buttons, `text-type-error` outline Delete buttons). They should move to variants (`negative`, an on-photo outline) or sizes.
 - No inverse variants for dark surfaces beyond `light`.

@@ -184,8 +184,8 @@ export function TextField({ label, hint, value, onChange, limit, multiline, requ
           )}
         />
         <div className={cn('flex items-center justify-between gap-2 px-3 pb-1.5 text-11-r', multiline ? 'pt-1' : '-mt-1')}>
-          <span className={cn('truncate', problem ? 'text-destructive' : 'text-type-3')}>{problem || hint}</span>
-          <span className={cn('shrink-0 tabular-nums', n >= limit ? 'text-destructive' : near ? 'text-amber-600' : 'text-type-3')} aria-live="polite">
+          <span className={cn('truncate', problem ? 'text-type-error' : 'text-type-3')}>{problem || hint}</span>
+          <span className={cn('shrink-0 tabular-nums', n >= limit ? 'text-type-error' : near ? 'text-type-warning' : 'text-type-3')} aria-live="polite">
             {n}/{limit}
           </span>
         </div>

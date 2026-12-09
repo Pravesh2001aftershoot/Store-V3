@@ -73,6 +73,11 @@
   --type-1: var(--grey-700);
   --type-2: var(--grey-550);
   --type-3: var(--grey-450);
+  --type-success: var(--green-700); /* success text and icons: "Saved", savings, "Yours" */
+  --type-error: var(--red-600); /* error messages, danger labels, destructive actions */
+  --type-warning: var(--amber-700); /* needs-attention text: pending, near a limit */
+  --type-info: var(--blue-600); /* informational text: shipped, links in notes */
+  --type-error-on-dark: var(--red-300); /* error / danger text on dark surfaces (dark selection bar) */
 
   /* Brand and states */
   --primary: var(--grey-900);
@@ -121,6 +126,11 @@
   --color-type-1: var(--type-1);
   --color-type-2: var(--type-2);
   --color-type-3: var(--type-3);
+  --color-type-success: var(--type-success);
+  --color-type-error: var(--type-error);
+  --color-type-warning: var(--type-warning);
+  --color-type-info: var(--type-info);
+  --color-type-error-on-dark: var(--type-error-on-dark);
   --color-surface-3: var(--surface-3);
   --color-control-off: var(--control-off);
   --color-primary-hover: var(--primary-hover);

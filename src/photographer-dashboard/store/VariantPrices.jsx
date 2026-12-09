@@ -62,7 +62,7 @@ export function VariantPrices({ product, onChange, onReset }) {
   if (count > LIMITS.variants) {
     return (
       <Section>
-        <p className="flex gap-2 rounded-xl bg-amber-50 px-3 py-2.5 text-12-r-p text-amber-800">
+        <p className="flex gap-2 rounded-xl bg-warning-bg px-3 py-2.5 text-12-r-p text-type-warning">
           <Warning size={16} className="mt-px shrink-0" />
           <span>These choices make {count} combinations. Prices can be set for up to {LIMITS.variants}: switch off some sizes or choices on the Options tab. Until then each combination sells at its starting price.</span>
         </p>

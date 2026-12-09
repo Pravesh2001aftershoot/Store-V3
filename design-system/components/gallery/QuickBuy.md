@@ -126,7 +126,7 @@ No categories with products: the chips and list are replaced by `13-R` (13/16, 4
 |---|---|---|---|---|---|
 | `good` | ≥ 200 DPI | `success-bg` | `success` | `CheckCircle` 17px | "Great quality" |
 | `ok` | 130–199 DPI | `surface-2` | `type-1` | `CheckCircle` 17px | "Good quality" |
-| `low` | < 130 DPI | `amber-50` (Tailwind palette) | `amber-800` (Tailwind palette) | `Warning` 17px | "Low resolution" |
+| `low` | < 130 DPI | `warning-bg` (#fffbeb) | `type-warning` (#b45309) | `Warning` 17px | "Low resolution" |
 
 Low resolution warns only; it never blocks Add to cart.
 
@@ -276,7 +276,7 @@ All eased transitions use the app curve `ease = [0.22, 1, 0.36, 1]`.
 
 ## Known gaps
 
-- Hard-coded colours: Close hover `surface-3`, crop frame `bg-surface-3`, crop pills `bg-white/85`, low-quality notice `amber-50` / `amber-800` (not tokens).
+- Hard-coded colours: Close hover `surface-3`, crop frame `bg-surface-3`, crop pills `bg-white/85`.
 - The overlay fade sets no `transition`, so it uses framer's default rather than the app curve.
 - On phones the action bar button is auto width beside the price, not full width as CLAUDE.md phone rule 1 asks.
 - Product rows and the store link have no focus-visible ring of their own. Header Back / Close (`IconButton`), category chips (`Chip size="md"`) and the quantity steppers (`IconButton` `ghost` `sm`) use the 2px `ring`.

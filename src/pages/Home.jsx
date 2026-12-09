@@ -120,7 +120,7 @@ function Hero({ copy }) {
           >
             <p className="text-11-sb uppercase text-type-3">Packages from</p>
             <p className="text-24-m">${Math.min(...packages.map(packagePrice))}</p>
-            <p className="text-12-r text-success">Save up to 22%</p>
+            <p className="text-12-r text-type-success">Save up to 22%</p>
           </motion.div>}
         </div>
       </div>

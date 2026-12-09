@@ -32,7 +32,7 @@ Usage counts are from the client side.
 |---|---|---|---|---|---|
 | `default` (4 uses) | `surface-1` (#ffffff) at 90%, `backdrop-blur` (8px) | `type-0` (#181818) | 1px `border` (#e4e4e7) | none | Labels laid over a photo or mockup: `product.badge` ("Bestseller", "New", "Signature", "Best value"), "× 2", "2 × Canvas" |
 | `dark` (2 uses) | `primary` (#181818) | `primary-foreground` (#fafafa) | none | none | The one highlight on a package: "Most loved" |
-| `success` (7 uses) | `success-bg` (#f0fdf4) | `success` (#15803d) | none | none | Savings and good news: "Save 20%", "You save $40", "Package", "New item" |
+| `success` (7 uses) | `success-bg` (#f0fdf4) | `type-success` (#15803d) | none | none | Savings and good news: "Save 20%", "You save $40", "Package", "New item" |
 | `muted` (7 uses) | `surface-2` (#f6f6f6) | `type-1` (#474747) | none | none | Neutral facts in a row: "Qty 2", "12 photos", "$45 each", "+$10 extra photos", "Set by package", the QuickBuy product badge |
 
 ## Sizes
@@ -77,7 +77,7 @@ None. The badge has no transitions. It moves only with its parent (for example a
 
 - Renders a `<span>`, read as plain text in order.
 - Icons are decorative; the label carries the meaning ("Save 20%", not just a tag icon).
-- `success` text (#15803d on #f0fdf4) and `muted` text (#474747 on #f6f6f6) both read well at 11px. Don't use it for text lighter than `type-1`.
+- `type-success` text (#15803d on #f0fdf4) and `muted` text (#474747 on #f6f6f6) both read well at 11px. Don't use it for text lighter than `type-1`.
 
 ## Content
 
