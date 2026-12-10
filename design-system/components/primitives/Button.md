@@ -46,10 +46,10 @@ Spec names in brackets. Every colour comes from the L1 button tokens (below); th
 | `outline` (Tertiary) | white fill, 1px #e4e4e7 border, #181818 text | #f6f6f6 | Secondary actions next to a primary: View cart, Sign out, Export CSV |
 | `ghost` (Clear) | transparent, #474747 text | #f6f6f6 fill, #181818 text | Tertiary actions: Cancel, Reset, Back, Remove |
 | `negative` (Negative) | #dc2626 fill, white text | #ef4444 | Destructive actions: Delete, Remove, Discard changes |
-| `light` (ours) | white fill, #181818 text | white at 90% | Buttons on a photo or a dark surface |
+| `light` (ours) | white fill, #181818 text | `grey-0-90` (white at 90%) | Buttons on a photo or a dark surface |
 | `link` (Text / hyperlink) | no fill, no height or padding, #181818 text | underline, 4px offset | Inline actions: Select all, Clear selection, Learn more |
 
-Every variant: pressed keeps the hover colour and scales to 0.98; keyboard focus draws a 2px outline in the variant's focus border token (#181818); disabled is the default colours at 40% (tokens, not element opacity), with no pointer events.
+Every variant: pressed keeps the hover colour and scales to 0.98; keyboard focus draws a 2px outline in the variant's focus border token (#181818); disabled uses the shared disabled transparents: text and icons `grey-500-40` (`grey-0-40` on dark fills), dark fills `grey-600-40`, light fills and borders `grey-200-20`, with no pointer events.
 
 ### Tokens (L1)
 
@@ -67,7 +67,7 @@ Each variant reads its own L1 tokens in `src/index.css`, named by the spec's var
 
 - Each token points at an L0 primitive (for example `--ui--surface-primary: var(--grey-900)`, `--ui--surface-primary-hover: var(--grey-800)`).
 - `-active` (pressed) equals `-hover`; `-focus` equals the default, and `--ui--border-{variant}-focus` is the focus outline colour (grey-900).
-- `-disabled` is the default colour at 40%: `color-mix(in srgb, var(--grey-900) 40%, transparent)`.
+- `-disabled` uses the shared disabled transparents: text and icons `grey-500-40` (`grey-0-40` on dark fills), dark fills `grey-600-40`, light fills and borders `grey-200-20`.
 - Borders of variants without an edge are `transparent`.
 - Storybook: Foundations/Button › Tokens (L1) shows every token with a live swatch.
 
@@ -124,7 +124,7 @@ From the library in `src/components/ui/interactions.jsx` (shared with `IconButto
 | Hover | Pointer over | Fill (and `ghost` text) per Variants, plus the icon interaction. |
 | Focus-visible | Keyboard focus | A 2px outline in `--ui--border-{variant}-focus` (#181818) with a 2px offset. Surface and text use the `-focus` tokens (the default colours). No change for mouse clicks. |
 | Pressed | `:active` | The `-active` tokens (the hover colours) and a 0.98 scale (off with reduced motion). |
-| Disabled | `disabled` (`aria-disabled` on links) | The `-disabled` tokens (default colours at 40%), no pointer events. |
+| Disabled | `disabled` (`aria-disabled` on links) | The `-disabled` tokens (shared disabled greys: `grey-500-40` text, `grey-600-40` / `grey-200-20` fills), no pointer events. |
 | Loading | `status="loading"` | Spinner (`Spinner tone="current"`, 12px at XS, 16px from S up) in the icon's place, `aria-busy`, no clicks. Colours unchanged. |
 | Done | `status="done"` | A check in the icon's place. |
 

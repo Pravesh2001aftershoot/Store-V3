@@ -34,11 +34,11 @@ Header actions follow the visitor's permissions: Favourite needs `can.favorites.
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
 | Viewer | `type-0` (#181818) | white | none | none | The whole screen |
-| Header icon button | transparent | `static-white/80`, 20px icon | none | none | Favourite, Hide, Download, Share, Close |
+| Header icon button | transparent | `static-white-80`, 20px icon | none | none | Favourite, Hide, Download, Share, Close |
 | Favourited heart | transparent | filled heart in `destructive` (#dc2626) | none | none | |
-| Prev / next | transparent | `static-white/80`, 22px caret | none | none | |
+| Prev / next | transparent | `static-white-80`, 22px caret | none | none | |
 | Buy print | white | `type-0`, `text-14-m` (14/20, 500), 16px `Handbag` | none | none | The one filled action |
-| Position / name | | `text-13-r` (13/16, 400) `static-white/60`, `tabular-nums` | | | |
+| Position / name | | `text-13-r` (13/16, 400) `static-white-60`, `tabular-nums` | | | |
 | Film-strip thumb | | | 2px ring, `transparent`; current: white with a 2px `type-0` offset | none | |
 
 ## Sizes
@@ -57,8 +57,8 @@ Fixed size: the viewer always fills the screen. Thumbs keep each photo's aspect 
 | State | Trigger | Background | Text / icon | Border / ring | Other |
 |---|---|---|---|---|---|
 | Default | `index` set | `type-0` | | | Body scroll locked (`overflow: hidden`). |
-| Hover (icon buttons, prev / next) | Pointer over | `static-white/10` | white | | |
-| Hover (Buy print) | Pointer over | `static-white/90` | | | |
+| Hover (icon buttons, prev / next) | Pointer over | `static-white-10` | white | | |
+| Hover (Buy print) | Pointer over | `static-white-90` | | | |
 | Hover (film-strip thumb) | Pointer over | | | | Opacity 50% → 80%. |
 | Focus-visible | Keyboard focus | | | | Icon buttons (`IconButton variant="dark" size="lg"`): 2px `ring` with a 2px offset. Buy print: browser default outline. |
 | Pressed | | | | | None. |

@@ -116,7 +116,7 @@ function Hero({ copy }) {
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, ease, delay: 0.9 }}
-            className="absolute bottom-16 left-2 rounded-2xl border border-border bg-surface-1/90 p-3 pr-5 shadow-xl backdrop-blur sm:left-6"
+            className="absolute bottom-16 left-2 rounded-2xl border border-border bg-surface-1-90 p-3 pr-5 shadow-xl backdrop-blur sm:left-6"
           >
             <p className="text-11-sb uppercase text-type-3">Packages from</p>
             <p className="text-24-m">${Math.min(...packages.map(packagePrice))}</p>
@@ -171,7 +171,7 @@ function Categories({ copy }) {
                   <ProductMockup product={items[0]} className="aspect-[4/3] lg:aspect-[5/4]" />
                 </div>
                 <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 md:p-7">
-                  <div className="rounded-xl bg-surface-1/85 px-4 py-3 backdrop-blur-md">
+                  <div className="rounded-xl bg-surface-1-90 px-4 py-3 backdrop-blur-md">
                     <p className="text-20-m md:text-24-m">{c.name}</p>
                     <p className="mt-0.5 max-w-[320px] text-13-r text-type-2">{c.blurb}</p>
                   </div>
@@ -179,7 +179,7 @@ function Categories({ copy }) {
                     <ArrowUpRight size={18} weight="bold" />
                   </span>
                 </div>
-                <span className="absolute left-5 top-5 rounded-full bg-surface-1/85 px-3 py-1 text-12-r text-type-1 backdrop-blur md:left-7 md:top-7">
+                <span className="absolute left-5 top-5 rounded-full bg-surface-1-90 px-3 py-1 text-12-r text-type-1 backdrop-blur md:left-7 md:top-7">
                   0{i + 1} · {items.length} products
                 </span>
               </Link>
@@ -288,7 +288,7 @@ function PackagesTeaser({ copy }) {
       <div className="mx-auto max-w-[1360px] px-4 md:px-8">
         <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
-            {copy.eyebrow && <Eyebrow className="mb-4 text-static-white/70">{copy.eyebrow}</Eyebrow>}
+            {copy.eyebrow && <Eyebrow className="mb-4 text-static-white-80">{copy.eyebrow}</Eyebrow>}
             <SplitText as="h2" text={copy.title.replaceAll('{save}', maxSave)} className="max-w-[640px] break-words text-36-sb md:text-48-sb" />
           </div>
           <Button size="xl" as={Link} to="/packages" variant="light" icon={ArrowRight} iconPosition="right" interaction="slide" className="max-sm:w-full">

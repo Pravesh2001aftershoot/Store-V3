@@ -231,7 +231,7 @@ export default function EditorScreen({ title, panelTitle, tabs, tab, onTab, onRe
       ) : (
         <div className="min-h-0 flex-1 overflow-y-auto">
           {panelTitle && <h2 className="mx-auto max-w-[680px] px-4 pt-4 text-14-sb text-type-0 sm:px-6">{panelTitle}</h2>}
-          {tabBar && <div className="sticky top-0 z-20 border-b border-border bg-surface-0/90 backdrop-blur-md">{tabBar}</div>}
+          {tabBar && <div className="sticky top-0 z-20 border-b border-border bg-surface-0-90 backdrop-blur-md">{tabBar}</div>}
           <div className="mx-auto max-w-[680px] px-4 pb-56 sm:px-6 sm:pb-10">{form}</div>
         </div>
       )}

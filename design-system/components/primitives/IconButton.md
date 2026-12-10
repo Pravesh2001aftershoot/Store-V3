@@ -38,15 +38,15 @@ Every colour comes from the L1 icon button tokens (below).
 | `muted` | #f6f6f6 | #181818 | none | #e4e4e7 | Close and back in pane and dialog headers |
 | `ghost` | transparent | #71717a | none | bg #f6f6f6, icon #181818 | Toolbars, nav rows, sheet close |
 | `outline` | white | #474747 | 1px #e4e4e7, `0 1px 2px rgba(0,0,0,.06)` | bg #f6f6f6, icon #181818 | On a light surface that needs an edge (heading pencil, footer social links) |
-| `photo` | white at 90% + `backdrop-blur` | #181818 | none | white | Over a photo (tile favourite, download, hide) |
+| `photo` | `grey-0-90` (white at 90%) + `backdrop-blur` | #181818 | none | white | Over a photo (tile favourite, download, hide) |
 | `dark` | transparent | white at 80% | none | bg white at 10%, icon white | On a dark surface (lightbox header and arrows, selection bar cancel) |
 | `pressed` (toggle on, any variant) | #181818 | #fafafa | none | same | Quick buy on a catalog's product |
 
-Every variant: pressed (`:active`) keeps the hover colour; keyboard focus draws a 2px outline in the focus border token (#181818); disabled is the default colours at 40% (tokens, not element opacity).
+Every variant: pressed (`:active`) keeps the hover colour; keyboard focus draws a 2px outline in the focus border token (#181818); disabled uses the shared disabled transparents: text and icons `grey-500-40` (`grey-0-40` on dark fills), dark fills `grey-600-40`, light fills and borders `grey-200-20`.
 
 ### Tokens (L1)
 
-`--ui--{surface|text|border}-icon-{variant}[-{hover|active|focus|disabled}]` in `src/index.css`, for `muted`, `ghost`, `outline`, `photo`, `dark` and `pressed`: 90 tokens, each pointing at an L0 primitive (for example `--ui--surface-icon-muted: var(--grey-75)`, `--ui--surface-icon-muted-hover: var(--grey-150)`). Same rules as Button: `-active` = `-hover`, `-focus` = default with `--ui--border-icon-{variant}-focus` (grey-900) as the outline, `-disabled` = the default colour at 40%, borders `transparent` except `outline`. Storybook: Foundations/IconButton › Tokens (L1).
+`--ui--{surface|text|border}-icon-{variant}[-{hover|active|focus|disabled}]` in `src/index.css`, for `muted`, `ghost`, `outline`, `photo`, `dark` and `pressed`: 90 tokens, each pointing at an L0 primitive (for example `--ui--surface-icon-muted: var(--grey-75)`, `--ui--surface-icon-muted-hover: var(--grey-150)`). Same rules as Button: `-active` = `-hover`, `-focus` = default with `--ui--border-icon-{variant}-focus` (grey-900) as the outline, `-disabled` = the shared disabled transparents: text and icons `grey-500-40` (`grey-0-40` on dark fills), dark fills `grey-600-40`, light fills and borders `grey-200-20`, borders `transparent` except `outline`. Storybook: Foundations/IconButton › Tokens (L1).
 
 **Overrides.** A caller that sets a colour through `className` takes that property over in every state (`withoutOverridden()` in `src/components/ui/colourOverride.js`, shared with Button): the order screen keeps its ⋯ grey while the menu is open, and a few pane headers set the icon colour.
 
@@ -67,7 +67,7 @@ Every variant: pressed (`:active`) keeps the hover colour; keyboard focus draws 
 | Hover | Pointer over | Background (and icon for `ghost` / `outline`) per Variants. |
 | Focus-visible | Keyboard | A 2px outline in `--ui--border-icon-{variant}-focus` (#181818) with a 2px offset, like `Button`. Plays the icon interaction. |
 | Pressed / toggled | `pressed` | `true`: filled `primary`, white icon (callers usually swap to a filled icon too). `false`: the variant's look. Passing `aria-pressed` yourself sets only the attribute, with no built-in look (the favourite heart). |
-| Disabled | `disabled` | The `-disabled` tokens (default colours at 40%), no pointer events. |
+| Disabled | `disabled` | The `-disabled` tokens (shared disabled greys: `grey-500-40` text, `grey-600-40` / `grey-200-20` fills), no pointer events. |
 
 ## Spacing and layout
 

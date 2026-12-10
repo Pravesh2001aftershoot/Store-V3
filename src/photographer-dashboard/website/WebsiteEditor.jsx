@@ -160,7 +160,7 @@ function PhotoPicker({ current, photos, selected, onPick, onDefault, defaultLabe
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-4 max-sm:flex-col max-sm:items-stretch">
-        <img src={current} alt="" className={cn('shrink-0 rounded-lg object-cover ring-1 ring-black/5', wide ? 'aspect-[3/2] w-32 max-sm:w-full' : 'h-24 w-20')} />
+        <img src={current} alt="" className={cn('shrink-0 rounded-lg object-cover ring-1 ring-scrim-5', wide ? 'aspect-[3/2] w-32 max-sm:w-full' : 'h-24 w-20')} />
         <div className="flex min-w-0 flex-wrap gap-2 max-sm:[&>*]:h-10 max-sm:[&>*]:flex-1 max-sm:[&>*]:justify-center">
           <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex h-9 items-center gap-1.5 rounded-full bg-surface-2 px-3.5 text-13-m text-type-0 transition hover:bg-surface-3">
             {open ? 'Close' : 'Change photo'}
@@ -304,8 +304,8 @@ function HeroSketch({ kind }) {
     <div className="flex h-20 gap-1.5 overflow-hidden rounded-lg bg-surface-2 p-1.5">
       {kind === 'full' ? (
         <div className="relative flex-1 rounded-[3px] bg-type-3/50">
-          <span className="absolute bottom-2.5 left-2 h-1.5 w-12 rounded-full bg-white" />
-          <span className="absolute bottom-1.5 left-2 h-1 w-8 rounded-full bg-white/70" />
+          <span className="absolute bottom-2.5 left-2 h-1.5 w-12 rounded-full bg-static-white" />
+          <span className="absolute bottom-1.5 left-2 h-1 w-8 rounded-full bg-static-white-80" />
         </div>
       ) : (
         <>
@@ -511,7 +511,7 @@ function Features({ list, onChange }) {
             maxLength={LIMITS.feature}
             placeholder="Add an inclusion"
             aria-label="Add an inclusion"
-            className="h-9 min-w-0 flex-1 rounded-lg border border-input bg-surface-1 px-3 text-13-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-type-0 focus:ring-4 focus:ring-black/5"
+            className="h-9 min-w-0 flex-1 rounded-lg border border-input bg-surface-1 px-3 text-13-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-type-0 focus:ring-4 focus:ring-scrim-5"
           />
           <button type="submit" disabled={!draft.trim()} className="flex h-9 items-center gap-1 rounded-full bg-primary px-3.5 text-13-m text-primary-foreground transition disabled:opacity-40">
             <Plus size={13} /> Add

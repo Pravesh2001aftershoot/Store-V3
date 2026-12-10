@@ -88,12 +88,12 @@ export function PositionGrid({ value, onChange, photo }) {
                 'group relative flex rounded-md p-1.5 transition',
                 { top: 'items-start', middle: 'items-center', bottom: 'items-end' }[v],
                 { left: 'justify-start', center: 'justify-center', right: 'justify-end' }[h],
-                active ? 'bg-static-white/20 ring-1 ring-static-white' : 'hover:bg-static-white/10'
+                active ? 'bg-static-white-20 ring-1 ring-static-white' : 'hover:bg-static-white-10'
               )}
             >
               <span className={cn('flex flex-col gap-1', { left: 'items-start', center: 'items-center', right: 'items-end' }[h])}>
-                <span className={cn('h-1.5 rounded-full transition', active ? 'w-8 bg-static-white' : 'w-6 bg-static-white/40 group-hover:bg-static-white/70')} />
-                <span className={cn('h-1 rounded-full transition', active ? 'w-5 bg-static-white/80' : 'w-4 bg-static-white/30 group-hover:bg-static-white/50')} />
+                <span className={cn('h-1.5 rounded-full transition', active ? 'w-8 bg-static-white' : 'w-6 bg-static-white-40 group-hover:bg-static-white-80')} />
+                <span className={cn('h-1 rounded-full transition', active ? 'w-5 bg-static-white-80' : 'w-4 bg-static-white-35 group-hover:bg-static-white-60')} />
               </span>
             </button>
           )
@@ -165,7 +165,7 @@ export function TextField({ label, hint, value, onChange, limit, multiline, requ
       </div>
       <div
         className={cn(
-          'rounded-lg border bg-surface-1 transition focus-within:border-type-0 focus-within:ring-4 focus-within:ring-type-0/5',
+          'rounded-lg border bg-surface-1 transition focus-within:border-type-0 focus-within:ring-4 focus-within:ring-focus-halo',
           problem ? 'border-destructive' : 'border-input'
         )}
       >
@@ -231,11 +231,11 @@ export function FocalPoint({ photo, value, onChange }) {
       >
         <img src={photo.thumb ?? photo.src} alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
         {/* Thirds, as a framing guide. */}
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,transparent_33.2%,color-mix(in_srgb,var(--static-white)_35%,transparent)_33.3%,transparent_33.5%,transparent_66.5%,color-mix(in_srgb,var(--static-white)_35%,transparent)_66.6%,transparent_66.8%),linear-gradient(to_bottom,transparent_33.2%,color-mix(in_srgb,var(--static-white)_35%,transparent)_33.3%,transparent_33.5%,transparent_66.5%,color-mix(in_srgb,var(--static-white)_35%,transparent)_66.6%,transparent_66.8%)] opacity-0 transition group-hover:opacity-100 group-active:opacity-100" />
-        <span className="pointer-events-none absolute inset-y-0 w-px bg-static-white/60" style={{ left: `${value.x}%` }} />
-        <span className="pointer-events-none absolute inset-x-0 h-px bg-static-white/60" style={{ top: `${value.y}%` }} />
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,transparent_33.2%,var(--static-white-35)_33.3%,transparent_33.5%,transparent_66.5%,var(--static-white-35)_66.6%,transparent_66.8%),linear-gradient(to_bottom,transparent_33.2%,var(--static-white-35)_33.3%,transparent_33.5%,transparent_66.5%,var(--static-white-35)_66.6%,transparent_66.8%)] opacity-0 transition group-hover:opacity-100 group-active:opacity-100" />
+        <span className="pointer-events-none absolute inset-y-0 w-px bg-static-white-60" style={{ left: `${value.x}%` }} />
+        <span className="pointer-events-none absolute inset-x-0 h-px bg-static-white-60" style={{ top: `${value.y}%` }} />
         <span
-          className="pointer-events-none absolute grid h-7 w-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-static-white bg-scrim/20 shadow-[0_1px_6px_rgba(0,0,0,.45)] backdrop-blur-[1px]"
+          className="pointer-events-none absolute grid h-7 w-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-static-white bg-scrim-20 shadow-[0_1px_6px_rgba(0,0,0,.45)] backdrop-blur-[1px]"
           style={{ left: `${value.x}%`, top: `${value.y}%` }}
         >
           <span className="h-1.5 w-1.5 rounded-full bg-static-white" />
@@ -252,7 +252,7 @@ export function Swatches({ options, value, onChange, label }) {
       {options.map((o) => (
         <button key={o.id} role="radio" aria-checked={value === o.id} onClick={() => onChange(o.id)} className="group flex flex-col items-center gap-1.5">
           <span
-            className={cn('h-10 w-full rounded-lg ring-1 ring-inset ring-scrim/10 ring-offset-2 transition', value === o.id ? 'outline outline-2 outline-offset-2 outline-type-0' : 'group-hover:ring-scrim/25')}
+            className={cn('h-10 w-full rounded-lg ring-1 ring-inset ring-scrim-10 ring-offset-2 transition', value === o.id ? 'outline outline-2 outline-offset-2 outline-type-0' : 'group-hover:ring-scrim-20')}
             style={{ background: o.bg }}
           />
           <span className={cn('text-12-m', value === o.id ? 'text-type-0' : 'text-type-2')}>{o.label}</span>

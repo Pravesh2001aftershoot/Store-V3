@@ -12,7 +12,7 @@ export default {
   title: 'Store/CroppedImage',
   component: CroppedImage,
   parameters: specDocs(spec),
-  args: { photo, crop: { zoom: 1, ox: 0, oy: 0 }, aspect, hi: false, className: 'h-16 rounded-[3px] ring-1 ring-black/5' },
+  args: { photo, crop: { zoom: 1, ox: 0, oy: 0 }, aspect, hi: false, className: 'h-16 rounded-[3px] ring-1 ring-scrim-5' },
   argTypes: {
     photo: { control: false },
     style: { control: false },
@@ -30,7 +30,7 @@ export const Sizes = {
     <div className="flex items-end gap-3">
       {['h-8', 'h-9', 'h-12', 'h-16'].map((h) => (
         <div key={h} className="space-y-1 text-center">
-          <CroppedImage {...args} className={`${h} rounded-[3px] ring-1 ring-black/5`} />
+          <CroppedImage {...args} className={`${h} rounded-[3px] ring-1 ring-scrim-5`} />
           <p className="text-12-r text-type-2">{h}</p>
         </div>
       ))}

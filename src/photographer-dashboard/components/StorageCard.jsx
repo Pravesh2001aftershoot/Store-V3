@@ -31,7 +31,7 @@ export default function StorageCard({ plan, used, total, to, compact = false, cl
       <Link
         to={to}
         aria-label={`Storage: ${summary}, ${plan} plan`}
-        className={cn('group relative flex flex-col items-center gap-1 rounded-lg py-2 text-type-2 transition hover:bg-surface-2/60 hover:text-type-0', className)}
+        className={cn('group relative flex flex-col items-center gap-1 rounded-lg py-2 text-(--ui--text-dash-storage-link) transition hover:bg-(--ui--surface-dash-storage-link-hover) hover:text-(--ui--text-dash-storage-link-hover)', className)}
       >
         <Database size={18} />
         <span className="text-11-m tabular-nums">{Math.round(pct)}% used</span>
@@ -41,7 +41,7 @@ export default function StorageCard({ plan, used, total, to, compact = false, cl
   }
 
   return (
-    <div className={cn('rounded-xl border border-border bg-surface-1 px-2.5 py-3', className)}>
+    <div className={cn('rounded-xl border border-(color:--ui--border-dash-storage-card) bg-(--ui--surface-dash-storage-card) px-2.5 py-3', className)}>
       <div className="flex items-center gap-3">
         <span
           role="meter"
@@ -53,7 +53,7 @@ export default function StorageCard({ plan, used, total, to, compact = false, cl
           className="relative grid h-11 w-11 shrink-0 place-items-center"
         >
           <svg viewBox={`0 0 ${RING} ${RING}`} className="absolute inset-0 -rotate-90" aria-hidden>
-            <circle cx={RING / 2} cy={RING / 2} r={R} fill="none" strokeWidth={STROKE} className="stroke-surface-2" />
+            <circle cx={RING / 2} cy={RING / 2} r={R} fill="none" strokeWidth={STROKE} className="stroke-(color:--ui--border-dash-storage-ring-track)" />
             <circle
               cx={RING / 2}
               cy={RING / 2}
@@ -63,15 +63,15 @@ export default function StorageCard({ plan, used, total, to, compact = false, cl
               strokeLinecap="round"
               strokeDasharray={C}
               strokeDashoffset={C * (1 - pct / 100)}
-              className="stroke-primary transition-[stroke-dashoffset] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              className="stroke-(color:--ui--border-dash-storage-ring) transition-[stroke-dashoffset] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
             />
           </svg>
-          <span className="grid h-8 w-8 place-items-center rounded-full bg-surface-2 text-type-1">
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-(--ui--surface-dash-storage-icon) text-(--ui--text-dash-storage-icon)">
             <Database size={16} />
           </span>
         </span>
         <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
-          <p className="max-w-full truncate text-13-m tabular-nums text-type-0">{summary}</p>
+          <p className="max-w-full truncate text-13-m tabular-nums text-(--ui--text-dash-storage-summary)">{summary}</p>
           <Tag className="uppercase">{plan}</Tag>
         </div>
       </div>

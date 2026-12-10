@@ -131,7 +131,7 @@ function ProfileTab({ p }) {
       <Section title="Portrait" hint="Shown beside your intro.">
         {/* Phones: the portrait sits above full-width buttons. */}
         <div className="flex items-center gap-4 max-sm:flex-col max-sm:items-start">
-          <img src={p.profile.photo} alt="" className="h-24 w-20 shrink-0 rounded-lg object-cover ring-1 ring-black/5" />
+          <img src={p.profile.photo} alt="" className="h-24 w-20 shrink-0 rounded-lg object-cover ring-1 ring-scrim-5" />
           <div className="flex min-w-0 flex-wrap gap-2 max-sm:w-full max-sm:flex-col max-sm:[&>*]:h-10 max-sm:[&>*]:w-full max-sm:[&>*]:justify-center">
             <button onClick={() => input.current?.click()} className="flex h-9 items-center gap-1.5 rounded-full bg-surface-2 px-3.5 text-13-m text-type-0 transition hover:bg-surface-3">
               {busy ? <CircleNotch size={14} className="animate-spin" /> : <UploadSimple size={14} />} Upload
@@ -231,7 +231,7 @@ function Disciplines({ p }) {
           maxLength={LIMITS.discipline}
           placeholder="Add a speciality"
           aria-label="Add a speciality"
-          className="h-10 min-w-0 flex-1 rounded-lg border border-input bg-surface-1 px-3 text-14-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-type-0 focus:ring-4 focus:ring-black/5"
+          className="h-10 min-w-0 flex-1 rounded-lg border border-input bg-surface-1 px-3 text-14-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-type-0 focus:ring-4 focus:ring-scrim-5"
         />
         <button type="submit" disabled={!draft.trim()} className="flex h-10 items-center gap-1 rounded-full bg-primary px-4 text-13-m text-primary-foreground transition disabled:opacity-40">
           <Plus size={14} /> Add

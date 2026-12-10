@@ -55,7 +55,7 @@ One size per variant.
 |---|---|---|---|---|
 | Default | | 1px `input` border | Hint in `type-3`; counter `type-3` | |
 | Hover | | No change | | |
-| Focus | Input focused (`focus-within`) | Border `type-0`, 4px `type-0/5` ring (`ring-4 ring-type-0/5`) | | `transition` (150ms) |
+| Focus | Input focused (`focus-within`) | Border `type-0`, 4px `focus-halo` ring (`ring-4 ring-focus-halo`) | | `transition` (150ms) |
 | Near limit | `n ≥ 90% of limit` | | Counter `type-warning` (#b45309) | |
 | At limit | `n ≥ limit` | | Counter `destructive` (#dc2626) | Typing and pasting stop at the limit |
 | Required and empty | `required` and blank (after trim) | Border `destructive` | "Required — the client’s name is shown instead" in `destructive` | Only while `enabled` |

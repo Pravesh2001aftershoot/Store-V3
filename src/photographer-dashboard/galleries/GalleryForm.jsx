@@ -95,7 +95,7 @@ export default function GalleryForm({ open, onOpenChange, gallery }) {
                   role="radio"
                   aria-checked={f.start === s.id}
                   onClick={() => set({ start: s.id })}
-                  className={cn('flex flex-col items-start gap-2 rounded-xl border p-3 text-left transition', f.start === s.id ? 'border-type-0 ring-4 ring-black/5' : 'border-border hover:border-type-3')}
+                  className={cn('flex flex-col items-start gap-2 rounded-xl border p-3 text-left transition', f.start === s.id ? 'border-type-0 ring-4 ring-scrim-5' : 'border-border hover:border-type-3')}
                 >
                   <s.icon size={20} weight={f.start === s.id ? 'fill' : 'regular'} />
                   <span>

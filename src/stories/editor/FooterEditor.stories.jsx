@@ -45,7 +45,7 @@ function Demo({ template, surface }) {
             }}
           >
             <p className="sticky top-0 z-10 self-start p-3 text-11-sb uppercase text-type-2">
-              <span className="rounded-full bg-surface-1/90 px-2.5 py-1.5 shadow-sm backdrop-blur">Live preview</span>
+              <span className="rounded-full bg-surface-1-90 px-2.5 py-1.5 shadow-sm backdrop-blur">Live preview</span>
             </p>
             <div className="mt-auto">
               <Footer gallery={gallery} config={footer.config} photo={photo} onGallery={() => {}} />

@@ -183,7 +183,7 @@ function PeopleList({ people, onOpen }) {
       <ul className="divide-y divide-border">
         {people.map((p) => (
           <li key={p.id}>
-            <button onClick={() => onOpen(p.id)} className={cn(GRID, 'block w-full px-4 py-3 text-left transition hover:bg-surface-2/60')}>
+            <button onClick={() => onOpen(p.id)} className={cn(GRID, 'block w-full px-4 py-3 text-left transition hover:bg-surface-2-60')}>
               <span className="flex min-w-0 items-center gap-3">
                 <Avatar person={p} />
                 <span className="min-w-0 flex-1">

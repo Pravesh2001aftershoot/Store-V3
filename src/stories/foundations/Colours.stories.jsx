@@ -11,6 +11,7 @@ const GREYS = [
   ['875', '#1c1c1c'], ['900', '#181818'], ['925', '#171717'], ['950', '#111111'], ['1000', '#09090b', 'zinc'],
 ]
 // Colour scales (shadcn / Tailwind palette). Zinc and Neutral are merged into the greys.
+const TRANSPARENTS = ['no-fill', 'grey-950-3', 'grey-950-5', 'grey-950-10', 'grey-950-20', 'grey-950-35', 'grey-950-40', 'grey-950-60', 'grey-950-70', 'grey-950-85', 'grey-0-10', 'grey-0-20', 'grey-0-35', 'grey-0-40', 'grey-0-60', 'grey-0-80', 'grey-0-90', 'grey-0-95', 'grey-50-90', 'grey-75-60', 'grey-200-5', 'grey-200-10', 'grey-200-20', 'grey-500-40', 'grey-600-12', 'grey-600-40', 'red-500-40', 'red-500-12', 'green-700-12', 'green-700-40', 'blue-600-40', 'blue-600-12', 'blue-700-40', 'yellow-600-40', 'yellow-600-12', 'violet-500-40', 'violet-500-12']
 const SCALES = ['slate', 'gray', 'stone', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose']
 const STEPS = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950']
 const cssVar = (name) => (typeof document === 'undefined' ? '' : getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim())
@@ -22,7 +23,7 @@ function Scale({ name }) {
       <div className="grid grid-cols-11 gap-1.5">
         {STEPS.map((step) => (
           <div key={step} className="min-w-0">
-            <div className="h-10 rounded-md border border-type-0/5" style={{ background: `var(--${name}-${step})` }} title={`${name}-${step} ${cssVar(`${name}-${step}`)}`} />
+            <div className="h-10 rounded-md border border-focus-halo" style={{ background: `var(--${name}-${step})` }} title={`${name}-${step} ${cssVar(`${name}-${step}`)}`} />
             <p className="mt-1 text-11-m text-type-1">{step}</p>
             <p className="truncate text-11-r tabular-nums text-type-3">{cssVar(`${name}-${step}`)}</p>
           </div>
@@ -94,8 +95,37 @@ const L1 = [
       ['on-color', 'grey-0', 'Text and icons on coloured fills (negative button)'],
       ['static-white', 'grey-0', 'Light button, dark icon button, light count badge'],
       ['static-black', 'grey-900', 'Text on static-white'],
-      ['scrim', 'grey-1000', 'Sheet and dialog backdrop, overlays on photos (bg-scrim/40, from-scrim/70)'],
+      ['scrim', 'grey-950', 'Sheet and dialog backdrop, overlays on photos (bg-scrim-40, from-scrim-70)'],
       ['media-backdrop', 'grey-950', 'Behind a live camera feed (face scan)'],
+    ],
+  },
+  {
+    title: 'Opacity steps',
+    note: 'Transparent colours for components, each pointing at an L0 transparent. Use these instead of an opacity modifier (bg-scrim-40, not bg-scrim/40).',
+    tokens: [
+      ['scrim-3', 'grey-950-3', 'Dark overlay at 3%'],
+      ['scrim-5', 'grey-950-5', 'Dark overlay at 5%'],
+      ['scrim-10', 'grey-950-10', 'Dark overlay at 10%'],
+      ['scrim-20', 'grey-950-20', 'Dark overlay at 20%'],
+      ['scrim-35', 'grey-950-35', 'Dark overlay at 35%'],
+      ['scrim-40', 'grey-950-40', 'Dark overlay at 40%'],
+      ['scrim-60', 'grey-950-60', 'Dark overlay at 60%'],
+      ['scrim-70', 'grey-950-70', 'Dark overlay at 70%'],
+      ['scrim-85', 'grey-950-85', 'Dark overlay at 85%'],
+      ['static-white-10', 'grey-0-10', 'White at 10% on photos and dark panels'],
+      ['static-white-20', 'grey-0-20', 'White at 20% on photos and dark panels'],
+      ['static-white-35', 'grey-0-35', 'White at 35% on photos and dark panels'],
+      ['static-white-40', 'grey-0-40', 'White at 40% on photos and dark panels'],
+      ['static-white-60', 'grey-0-60', 'White at 60% on photos and dark panels'],
+      ['static-white-80', 'grey-0-80', 'White at 80% on photos and dark panels'],
+      ['static-white-90', 'grey-0-90', 'White at 90% on photos and dark panels'],
+      ['static-white-95', 'grey-0-95', 'White at 95% on photos and dark panels'],
+      ['surface-0-90', 'grey-50-90', 'Frosted page-coloured bars'],
+      ['surface-1-90', 'grey-0-90', 'Frosted white bars, badges on photos'],
+      ['surface-1-95', 'grey-0-95', 'Frosted white bars'],
+      ['surface-2-60', 'grey-75-60', 'Faded grey hover'],
+      ['focus-halo', 'grey-950-5', 'Halo around a focused field'],
+      ['focus-halo-strong', 'grey-950-10', 'Inline rename ring'],
     ],
   },
 ]
@@ -149,6 +179,20 @@ export const Primitives = {
       <Section title="Greys" note="25 steps, white (0) to near-black (1000). Steps marked Zinc have a slight blue-violet tint (Tailwind Zinc); the rest are neutral.">
         {GREYS.map(([step, hex, zinc]) => <Swatch key={step} name={`grey-${step}`} varName={`grey-${step}`} sub={`${hex}${zinc ? ' · Zinc' : ''}`} />)}
       </Section>
+      <section>
+        <h2 className="text-24-m text-type-0">Transparents</h2>
+        <p className="mt-1 text-14-r text-type-2">A base colour at a fixed opacity, <code>--{'{colour}'}-{'{step}'}-{'{alpha}'}</code> (Figma “Transparents”). Each mixes its L0 base with transparent. Shown on a checker.</p>
+        <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6">
+          {TRANSPARENTS.map((n) => (
+            <div key={n} className="overflow-hidden rounded-xl border border-border bg-surface-1">
+              <div className="h-14 border-b border-border bg-[conic-gradient(var(--surface-2)_25%,var(--surface-1)_0_50%,var(--surface-2)_0_75%,var(--surface-1)_0)] bg-[length:12px_12px]">
+                <div className="h-full w-full" style={{ background: `var(--${n})` }} />
+              </div>
+              <p className="p-2.5 text-12-m text-type-0">{n}</p>
+            </div>
+          ))}
+        </div>
+      </section>
       <section>
         <h2 className="text-24-m text-type-0">Colour scales</h2>
         <p className="mt-1 text-14-r text-type-2">The shadcn / Tailwind palette, 50–950, as <code>--{'{scale}'}-{'{step}'}</code>. Zinc and Neutral aren’t here: they’re merged into the greys. Slate, Gray and Stone are the other tinted greys.</p>
@@ -273,7 +317,7 @@ function Cell({ spec }) {
         const isToken = name && !['currentColor'].includes(name) && /^[a-z]/.test(name)
         return (
           <span key={part} className="inline-flex items-center gap-1.5 text-12-r text-type-1">
-            {isToken && <span className="h-3.5 w-3.5 shrink-0 rounded-sm border border-type-0/10" style={{ background: `var(--${name})` }} />}
+            {isToken && <span className="h-3.5 w-3.5 shrink-0 rounded-sm border border-focus-halo-strong" style={{ background: `var(--${name})` }} />}
             <span className="text-type-3">{role}</span>
             {token && <code className="text-type-0">{token}</code>}
           </span>

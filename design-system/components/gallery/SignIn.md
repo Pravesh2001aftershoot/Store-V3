@@ -47,7 +47,7 @@ Parts:
 
 | Part | Background | Text / icon | Border | Shadow |
 |---|---|---|---|---|
-| Cover | `type-0` (#181818) behind the photo; gradient `scrim/70 → scrim/20 → scrim/10` (bottom to top) | Photographer `text-11-sb` (11/12, 600) uppercase `tracking-wider` `static-white/70`; title `text-24-m` (24/28, 500), `text-30-m` (30/32, 500) from `md`, white; date `text-13-r` `static-white/70` | | |
+| Cover | `type-0` (#181818) behind the photo; gradient `scrim-70 → scrim-20 → scrim-10` (bottom to top) | Photographer `text-11-sb` (11/12, 600) uppercase `tracking-wider` `static-white-80`; title `text-24-m` (24/28, 500), `text-30-m` (30/32, 500) from `md`, white; date `text-13-r` `static-white-80` | | |
 | Form panel | `surface-1` (#ffffff) | | | |
 | Heading icon circle | `surface-2` (#f6f6f6), 48px | `type-0`, 22px | | |
 | Heading | | Title `text-24-m type-0`; body `text-14-r-p` (14/22, 400) `type-2` (#71717a) | | |
@@ -80,7 +80,7 @@ No size prop; the screen fills the viewport.
 | Hover (role card) | Pointer over | `surface-0` (#fafafa) | Caret `type-0`, moves 2px right | `type-3` border | |
 | Hover ("Change") | Pointer over | | `type-0` | | |
 | Hover (buttons) | | | | | See `Button`. |
-| Focus (email field) | Focus | | | `type-0` border + 4px `type-0/5` ring | |
+| Focus (email field) | Focus | | | `type-0` border + 4px `focus-halo` ring | |
 | Focus (password field) | Focus | | | `type-0` border | No ring. |
 | Focus-visible (role card, "Change") | Keyboard | | | | No custom style. Buttons use `Button`'s ring. |
 | Pressed (role card) | `:active` | | | | Scales to 0.99. |
@@ -158,7 +158,7 @@ CLAUDE.md phone rules:
 
 - DesignSystem.md describes the password field as `text-24-m` with `tracking-[0.5em]`; the code uses `text-20-m` with `tracking-wider` and `rounded-xl`.
 - `tracking-wider` on the `11-SB` cover eyebrow and the password field overrides the token's letter spacing.
-- The password field has no focus ring, while the email field has a 4px `type-0/5` ring.
+- The password field has no focus ring, while the email field has a 4px `focus-halo` ring.
 - Role cards lose their button role (`role="listitem"` on a `<button>`).
 - "That’s not me, scan again" is a 40px ghost `xl` button under a 48px `lg` primary.
 - The phone layout switches at `md` (768), not at the gallery's 640 tablet tier, so 640–767 gets the stacked phone layout.

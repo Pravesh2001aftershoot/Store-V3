@@ -34,7 +34,7 @@ function Demo({ raised = false, first = 'message' }) {
       </div>
       {raised && (
         <div className="fixed inset-x-0 bottom-4 flex justify-center px-4">
-          <div className="h-12 w-full max-w-[520px] rounded-full bg-type-0/20" aria-hidden />
+          <div className="h-12 w-full max-w-[520px] rounded-full bg-scrim-20" aria-hidden />
         </div>
       )}
       <Toaster raised={raised} />

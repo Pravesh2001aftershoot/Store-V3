@@ -31,7 +31,7 @@ export default function PackageCard({ pkg, dark = false }) {
       to={`/packages/${pkg.id}`}
       className={cn(
         'group flex h-full flex-col overflow-hidden rounded-2xl p-2 transition-all duration-500',
-        dark ? 'bg-static-white/[0.06] hover:bg-static-white/[0.1]' : 'border border-border bg-surface-1 hover:shadow-[0_20px_50px_-20px_rgba(0,0,0,.18)]'
+        dark ? 'bg-static-white-10 hover:bg-static-white-10' : 'border border-border bg-surface-1 hover:shadow-[0_20px_50px_-20px_rgba(0,0,0,.18)]'
       )}
     >
       <div className="relative overflow-hidden rounded-xl">
@@ -53,7 +53,7 @@ export default function PackageCard({ pkg, dark = false }) {
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className={cn('text-20-m', dark ? 'text-static-white' : 'text-type-0')}>{pkg.name}</p>
-            <p className={cn('mt-0.5 text-13-r', dark ? 'text-static-white/55' : 'text-type-2')}>{pkg.tagline}</p>
+            <p className={cn('mt-0.5 text-13-r', dark ? 'text-static-white-60' : 'text-type-2')}>{pkg.tagline}</p>
           </div>
           <span
             className={cn(
@@ -64,12 +64,12 @@ export default function PackageCard({ pkg, dark = false }) {
             <ArrowUpRight size={15} weight="bold" />
           </span>
         </div>
-        <ul className={cn('mt-4 space-y-1.5 text-13-r', dark ? 'text-static-white/70' : 'text-type-1')}>
+        <ul className={cn('mt-4 space-y-1.5 text-13-r', dark ? 'text-static-white-80' : 'text-type-1')}>
           {pkg.slots.map((s) => {
             const p = productById[s.productId]
             return (
               <li key={s.id} className="flex items-center gap-2">
-                <Check size={13} weight="bold" className={dark ? 'text-static-white/40' : 'text-type-3'} />
+                <Check size={13} weight="bold" className={dark ? 'text-static-white-40' : 'text-type-3'} />
                 {s.qty} × {p.name} · {sizeOf(p, defaultVariant(p, s.variant)).label}
               </li>
             )
@@ -77,7 +77,7 @@ export default function PackageCard({ pkg, dark = false }) {
         </ul>
         <div className="mt-auto flex items-baseline gap-2 pt-5">
           <span className={cn('text-24-m', dark ? 'text-static-white' : 'text-type-0')}>{money(price)}</span>
-          {value > price && <span className={cn('text-14-r line-through', dark ? 'text-static-white/35' : 'text-type-3')}>{money(value)}</span>}
+          {value > price && <span className={cn('text-14-r line-through', dark ? 'text-static-white-35' : 'text-type-3')}>{money(value)}</span>}
         </div>
       </div>
     </Link>

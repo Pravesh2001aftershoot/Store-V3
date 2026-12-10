@@ -36,7 +36,7 @@ export const OnAnIcon = {
         <Heart size={22} weight="fill" />
         <CountBadge count={4} size="md" className="absolute -right-2.5 -top-1.5" />
       </span>
-      <span className="relative inline-flex rounded-full bg-type-0 p-2 text-white">
+      <span className="relative inline-flex rounded-full bg-type-0 p-2 text-static-white">
         <DownloadSimple size={18} />
         <CountBadge count={3} tone="light" className="absolute -right-1 -top-1" />
       </span>

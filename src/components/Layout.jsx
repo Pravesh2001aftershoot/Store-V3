@@ -80,7 +80,7 @@ function Header() {
         transition={{ duration: 0.45, ease }}
         className="fixed inset-x-0 top-0 z-40"
       >
-        <div className="truncate bg-static-black px-4 py-2 text-center text-12-r text-static-white/80">
+        <div className="truncate bg-static-black px-4 py-2 text-center text-12-r text-static-white-80">
           <span className="max-sm:hidden">Ordering from <span className="font-medium text-static-white">{active.title}</span> · </span>Use code{' '}
           <span className="font-mono font-medium text-static-white">LEXIE10</span> for 10% off
         </div>
@@ -179,10 +179,10 @@ function Footer() {
         <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
             <Wordmark inverted className="mb-6" />
-            <p className="max-w-sm text-24-m text-static-white/90">
+            <p className="max-w-sm text-24-m text-static-white-90">
               Printed with care for the people in the photographs.
             </p>
-            <p className="mt-4 text-14-r text-static-white/50">
+            <p className="mt-4 text-14-r text-static-white-60">
               {gallery.studio} · <PhotographerLink className="hover:text-static-white" />
             </p>
           </div>
@@ -192,11 +192,11 @@ function Footer() {
             ['Studio', [['Gallery', '/'], ['Contact', '#'], ['Instagram', '#']]],
           ].map(([h, ls]) => (
             <div key={h}>
-              <p className="mb-4 text-12-sb uppercase text-static-white/40">{h}</p>
+              <p className="mb-4 text-12-sb uppercase text-static-white-40">{h}</p>
               <ul className="space-y-2.5">
                 {ls.map(([t, to]) => (
                   <li key={t}>
-                    <Link to={to} className="text-14-r text-static-white/75 transition hover:text-static-white">
+                    <Link to={to} className="text-14-r text-static-white-80 transition hover:text-static-white">
                       {t}
                     </Link>
                   </li>
@@ -206,11 +206,11 @@ function Footer() {
           ))}
         </div>
         <div className="mt-16 overflow-hidden">
-          <p className="select-none whitespace-nowrap text-[18vw] font-semibold leading-[0.8] tracking-[-0.06em] text-static-white/[0.06] md:text-[15vw]">
+          <p className="select-none whitespace-nowrap text-[18vw] font-semibold leading-[0.8] tracking-[-0.06em] text-static-white-10 md:text-[15vw]">
             {gallery.studio.toLowerCase()}
           </p>
         </div>
-        <div className="mt-6 flex flex-col justify-between gap-2 border-t border-static-white/10 pt-6 text-12-r text-static-white/40 sm:flex-row">
+        <div className="mt-6 flex flex-col justify-between gap-2 border-t border-static-white-10 pt-6 text-12-r text-static-white-40 sm:flex-row">
           <span>© 2026 {gallery.studio}. Prototype store.</span>
           <span>Powered by your photographer’s gallery</span>
         </div>

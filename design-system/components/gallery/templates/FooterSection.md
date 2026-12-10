@@ -54,7 +54,7 @@ None. The footer's look comes from its config (see `Footer.md`).
 ## Spacing and layout
 
 - Stage: `fixed right-0 top-0 z-40 flex flex-col overflow-y-auto overscroll-contain bg-surface-2`, with `left` / `bottom` from the inset.
-- "Live preview" wrapper: `sticky top-0 z-10 self-start p-3` (12px). The pill: `rounded-full bg-surface-1/90 px-2.5 py-1.5 shadow-sm backdrop-blur`, `11-SB` (11/12, 600, +0.5%) uppercase `type-2` (#71717a).
+- "Live preview" wrapper: `sticky top-0 z-10 self-start p-3` (12px). The pill: `rounded-full bg-surface-1-90 px-2.5 py-1.5 shadow-sm backdrop-blur`, `11-SB` (11/12, 600, +0.5%) uppercase `type-2` (#71717a).
 - The footer copy sits at the bottom of the stage (`mt-auto`), the way it ends a page.
 
 ## Responsive behaviour

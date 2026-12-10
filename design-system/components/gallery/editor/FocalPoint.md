@@ -12,9 +12,9 @@ The whole photo with a draggable marker: the marked point is what stays in view 
 
 1. **Backdrop**: a `rounded-xl` `surface-2` (#f6f6f6) strip that centres the photo.
 2. **Photo box**: the photo at its own aspect ratio, `cursor-crosshair`.
-3. **Thirds guide**: two vertical and two horizontal `static-white/35` lines at 33.3% and 66.6%, shown on hover or press.
-4. **Crosshair**: a full-height and a full-width 1px `static-white/60` line through the point.
-5. **Marker**: a 28px circle with a 2px white border on `scrim/20`, and a 6px white dot in the middle.
+3. **Thirds guide**: two vertical and two horizontal `static-white-35` lines at 33.3% and 66.6%, shown on hover or press.
+4. **Crosshair**: a full-height and a full-width 1px `static-white-60` line through the point.
+5. **Marker**: a 28px circle with a 2px white border on `scrim-20`, and a 6px white dot in the middle.
 
 ## API
 
@@ -90,6 +90,6 @@ No text of its own. In `CoverEditor` it sits under the hint "Tap or drag to the 
 ## Known gaps
 
 - `aria-valuenow` reports only `x`; the vertical position is only in `aria-valuetext`. No `aria-valuemin` / `aria-valuemax`.
-- The marker uses raw `static-white` / `scrim/20` and a custom shadow `0 1px 6px rgba(0,0,0,.45)`.
+- The marker uses raw `static-white` / `scrim-20` and a custom shadow `0 1px 6px rgba(0,0,0,.45)`.
 - The thirds guide is a long hard-coded gradient with `rgba(255,255,255,.35)`.
 - No hint that arrow keys or Shift work.

@@ -269,7 +269,7 @@ export const fluid = (px) => `clamp(${Math.min(16, px)}px, ${(px / 12.8).toFixed
 export function Pic({ photo, className, style, still, delay = 0 }) {
   const f = photo.focus ?? CENTER
   return (
-    <div className={cn('relative overflow-hidden bg-scrim/10', className)} style={style}>
+    <div className={cn('relative overflow-hidden bg-scrim-10', className)} style={style}>
       <motion.img
         key={photo.src}
         src={still ? photo.thumb ?? photo.src : photo.src}
@@ -305,8 +305,8 @@ function Ctas({ show, C, L, dark, align, still, onEnter, className }) {
   const secondary = show.secondaryCta && C.secondaryCta
   if (!primary && !secondary) return null
   const outline = dark
-    ? 'border border-static-white/30 bg-transparent text-static-white shadow-none hover:bg-static-white/10'
-    : 'border border-scrim/20 bg-transparent text-[inherit] shadow-none hover:bg-scrim/5'
+    ? 'border border-static-white-35 bg-transparent text-static-white shadow-none hover:bg-static-white-10'
+    : 'border border-scrim-20 bg-transparent text-[inherit] shadow-none hover:bg-scrim-5'
   return (
     <motion.div
       initial={still ? false : { opacity: 0, y: 16 }}

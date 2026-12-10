@@ -10,7 +10,7 @@ The right-hand side panel where a gallery visitor downloads many photos at once:
 
 ## Anatomy
 
-1. **Overlay**: full-screen `scrim/30` scrim with a 2px backdrop blur.
+1. **Overlay**: full-screen `scrim-35` scrim with a 2px backdrop blur.
 2. **Pane**: a white column fixed to the right edge.
 3. **Header**: back arrow (PIN step only), title, subtitle (pick step only), close circle.
 4. **Body**: a scrolling area holding one step at a time:

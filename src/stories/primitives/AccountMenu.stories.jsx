@@ -33,7 +33,7 @@ export default {
         header={header}
         items={items}
         trigger={({ open, toggle }) => (
-          <button type="button" onClick={toggle} aria-haspopup="menu" aria-expanded={open} className="flex w-full items-center gap-2.5 rounded-lg p-2 text-left hover:bg-surface-2/60">
+          <button type="button" onClick={toggle} aria-haspopup="menu" aria-expanded={open} className="flex w-full items-center gap-2.5 rounded-lg p-2 text-left hover:bg-surface-2-60">
             <Avatar initials="EG" />
             <span className="min-w-0 flex-1 truncate text-13-m text-type-0">Esteban Gill</span>
           </button>

@@ -115,7 +115,7 @@ export default function PhotographerDashboard() {
         <AnimatePresence>
           {drawer && (
             <>
-              <motion.div className="fixed inset-0 z-50 bg-black/40" onClick={() => setDrawer(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} />
+              <motion.div className="fixed inset-0 z-50 bg-scrim-40" onClick={() => setDrawer(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} />
               <motion.aside
                 role="dialog"
                 aria-label="Menu"
@@ -148,7 +148,7 @@ function PhoneBar({ onMenu }) {
   const section = SECTIONS.find((s) => pathname.startsWith(s.to))
   const child = section?.children?.find((c) => childActive(c, pathname))
   return (
-    <header className="sticky top-0 z-40 flex items-center gap-2 border-b border-border bg-surface-0/90 px-2 backdrop-blur-md" style={{ height: PHONE_BAR_H }}>
+    <header className="sticky top-0 z-40 flex items-center gap-2 border-b border-border bg-surface-0-90 px-2 backdrop-blur-md" style={{ height: PHONE_BAR_H }}>
       <button onClick={onMenu} aria-label="Open menu" className="grid h-10 w-10 place-items-center rounded-full text-type-0 hover:bg-surface-2">
         <List size={20} />
       </button>
@@ -232,7 +232,7 @@ function Sidebar({ full, onToggle, onExpand, onClose }) {
             className={({ isActive }) => cn(
               'group relative flex h-10 items-center gap-3 rounded-lg text-13-m transition',
               full ? 'px-3' : 'justify-center',
-              isActive ? 'text-type-0' : 'text-type-2 hover:bg-surface-2/60 hover:text-type-0'
+              isActive ? 'text-type-0' : 'text-type-2 hover:bg-surface-2-60 hover:text-type-0'
             )}
           >
             {({ isActive }) => (
@@ -256,7 +256,7 @@ function Sidebar({ full, onToggle, onExpand, onClose }) {
               <li key={g.id}>
                 <NavLink
                   to={`/dashboard/galleries/${g.id}`}
-                  className={({ isActive }) => cn('flex h-10 items-center gap-2.5 rounded-lg px-2 text-13-r transition', isActive ? 'bg-surface-2 text-type-0' : 'text-type-1 hover:bg-surface-2/60 hover:text-type-0')}
+                  className={({ isActive }) => cn('flex h-10 items-center gap-2.5 rounded-lg px-2 text-13-r transition', isActive ? 'bg-surface-2 text-type-0' : 'text-type-1 hover:bg-surface-2-60 hover:text-type-0')}
                 >
                   <WithGallery id={g.id}>
                     {({ photo, empty }) => (
@@ -316,7 +316,7 @@ function NavGroup({ s, full, counts }) {
           const on = childActive(c, pathname)
           const Icon = i === 0 ? s.icon : c.icon
           return (
-            <Link key={c.to} to={c.to} aria-label={i === 0 ? s.label : c.label} aria-current={on ? 'page' : undefined} className={cn(row, 'group justify-center', i === 0 ? 'h-10' : 'h-9', on ? 'text-type-0' : 'text-type-2 hover:bg-surface-2/60 hover:text-type-0')}>
+            <Link key={c.to} to={c.to} aria-label={i === 0 ? s.label : c.label} aria-current={on ? 'page' : undefined} className={cn(row, 'group justify-center', i === 0 ? 'h-10' : 'h-9', on ? 'text-type-0' : 'text-type-2 hover:bg-surface-2-60 hover:text-type-0')}>
               {on && pill}
               <Icon size={i === 0 ? 18 : 16} weight={on ? 'fill' : 'regular'} className="relative shrink-0" />
               <Tip title={i === 0 ? s.label : c.label} detail={counts[c.to] != null ? String(counts[c.to]) : undefined} />
@@ -333,7 +333,7 @@ function NavGroup({ s, full, counts }) {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className={cn(row, 'h-10 w-full gap-3 px-3 text-left', inSection ? 'text-type-0' : 'text-type-2 hover:bg-surface-2/60 hover:text-type-0')}
+        className={cn(row, 'h-10 w-full gap-3 px-3 text-left', inSection ? 'text-type-0' : 'text-type-2 hover:bg-surface-2-60 hover:text-type-0')}
       >
         {inSection && !open && pill}
         <s.icon size={18} weight={inSection ? 'fill' : 'regular'} className="relative shrink-0" />
@@ -347,7 +347,7 @@ function NavGroup({ s, full, counts }) {
               {s.children.map((c) => {
                 const on = childActive(c, pathname)
                 return (
-                  <Link key={c.to} to={c.to} aria-current={on ? 'page' : undefined} className={cn(row, 'h-9 gap-3 px-3', on ? 'text-type-0' : 'text-type-2 hover:bg-surface-2/60 hover:text-type-0')}>
+                  <Link key={c.to} to={c.to} aria-current={on ? 'page' : undefined} className={cn(row, 'h-9 gap-3 px-3', on ? 'text-type-0' : 'text-type-2 hover:bg-surface-2-60 hover:text-type-0')}>
                     {on && pill}
                     <span className="relative flex-1">{c.label}</span>
                     {counts[c.to] != null && <span className="relative text-12-r tabular-nums text-type-3">{counts[c.to]}</span>}
@@ -405,7 +405,7 @@ function AccountMenu({ full, name, initials }) {
           className={cn(
             'group relative flex w-full min-w-0 items-center gap-2.5 rounded-lg text-left transition',
             full ? 'p-2' : 'p-1',
-            open || here ? 'bg-surface-2' : 'hover:bg-surface-2/60'
+            open || here ? 'bg-surface-2' : 'hover:bg-surface-2-60'
           )}
         >
           <Avatar initials={initials} />

@@ -192,7 +192,7 @@ function ValueList({ opt, isOff, onToggle, children }) {
           const sub = off ? 'Not offered' : v.note
           return (
             <li key={v.id} className="flex items-center gap-3">
-              {v.hex && <span className={cn('h-8 w-8 shrink-0 rounded-full ring-1 ring-black/10 transition', off && 'opacity-50')} style={{ background: v.hex }} />}
+              {v.hex && <span className={cn('h-8 w-8 shrink-0 rounded-full ring-1 ring-scrim-10 transition', off && 'opacity-50')} style={{ background: v.hex }} />}
               <div className={cn('min-w-0 flex-1 transition', off && 'opacity-50')}>
                 <p className="truncate text-14-r text-type-0">{v.label}</p>
                 {sub && <p className="truncate text-12-r text-type-2">{sub}</p>}

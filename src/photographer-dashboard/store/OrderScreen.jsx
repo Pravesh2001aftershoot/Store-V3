@@ -168,7 +168,7 @@ function Items({ order, onEdit }) {
       ) : (
         <table className="w-full table-fixed text-left">
           <thead>
-            <tr className="h-10 border-b border-border bg-surface-2/60 text-11-sb uppercase text-type-3">
+            <tr className="h-10 border-b border-border bg-surface-2-60 text-11-sb uppercase text-type-3">
               <th className="w-[96px] pl-5 font-normal">Image</th>
               <th className="px-4 font-normal">Product</th>
               <th className="w-[64px] px-2 font-normal">Qty</th>
@@ -215,14 +215,14 @@ function BundleRow({ bundle, lines, table }) {
   )
   if (!table) {
     return (
-      <li className="flex items-center gap-3 bg-surface-2/50 py-2.5 pl-4 pr-4">
+      <li className="flex items-center gap-3 bg-surface-2-60 py-2.5 pl-4 pr-4">
         <span className="min-w-0 flex-1">{label}</span>
         <span className="text-13-m tabular-nums text-type-0">{money(bundle.price)}</span>
       </li>
     )
   }
   return (
-    <tr className="bg-surface-2/50 text-13-r">
+    <tr className="bg-surface-2-60 text-13-r">
       <td colSpan={2} className="py-2.5 pl-5 pr-4">{label}</td>
       <td className="px-2 tabular-nums text-type-1">1</td>
       <td className="px-2 text-13-m tabular-nums text-type-0">{money(bundle.price)}</td>
@@ -437,7 +437,7 @@ function CropDialog({ line, onClose, onSave }) {
         <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_240px]">
           <div className="relative overflow-hidden rounded-2xl bg-surface-2">
             <CropEditor photo={d.photo} crop={crop} aspect={d.aspect} onChange={setCrop} className="h-[42svh] min-h-[280px] md:h-[440px]" />
-            <span className="pointer-events-none absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-surface-1/85 px-3 py-1.5 text-12-r text-type-1 backdrop-blur">
+            <span className="pointer-events-none absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-surface-1-90 px-3 py-1.5 text-12-r text-type-1 backdrop-blur">
               <Hand size={14} /> Drag to reposition · scroll or pinch to zoom
             </span>
           </div>
@@ -528,7 +528,7 @@ function AddTracking({ open, order, onClose, onAdd }) {
               const on = picked.includes(l.id)
               return (
                 <li key={l.id}>
-                  <div role="checkbox" aria-checked={on} tabIndex={0} onClick={() => toggle(l.id)} onKeyDown={(e) => (e.key === ' ' || e.key === 'Enter') && (e.preventDefault(), toggle(l.id))} className="flex cursor-pointer items-center gap-3 px-3 py-2.5 outline-none transition hover:bg-surface-2/50 focus-visible:bg-surface-2/50">
+                  <div role="checkbox" aria-checked={on} tabIndex={0} onClick={() => toggle(l.id)} onKeyDown={(e) => (e.key === ' ' || e.key === 'Enter') && (e.preventDefault(), toggle(l.id))} className="flex cursor-pointer items-center gap-3 px-3 py-2.5 outline-none transition hover:bg-surface-2-60 focus-visible:bg-surface-2-60">
                     <Checkbox checked={on} />
                     <Thumb line={l} />
                     <span className="min-w-0 flex-1">

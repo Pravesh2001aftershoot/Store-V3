@@ -87,7 +87,7 @@ export default function SendToGallery({ photos, galleryId, onClose, onMoved }) {
                   role="radio"
                   aria-checked={mode === m.id}
                   onClick={() => setMode(m.id)}
-                  className={cn('flex flex-col items-start gap-2 rounded-xl border p-3 text-left transition', mode === m.id ? 'border-type-0 ring-4 ring-black/5' : 'border-border hover:border-type-3')}
+                  className={cn('flex flex-col items-start gap-2 rounded-xl border p-3 text-left transition', mode === m.id ? 'border-type-0 ring-4 ring-scrim-5' : 'border-border hover:border-type-3')}
                 >
                   <m.icon size={20} weight={mode === m.id ? 'bold' : 'regular'} />
                   <span>

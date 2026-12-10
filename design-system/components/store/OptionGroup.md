@@ -34,7 +34,7 @@ One product option (size, colour swatch, segmented choice or card choice) with i
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| `swatch` | The value's `hex` (a colour or a gradient, for example the canvas Mirror edge) inside a circle with an inset 1px `scrim/10` ring | — | Outer ring 1px `border` (#e4e4e7) | none | Frame colour, canvas edge, album cover |
+| `swatch` | The value's `hex` (a colour or a gradient, for example the canvas Mirror edge) inside a circle with an inset 1px `scrim-10` ring | — | Outer ring 1px `border` (#e4e4e7) | none | Frame colour, canvas edge, album cover |
 | `size` | `surface-1` (#ffffff) | Label `type-0` (#181818), price `12-R` `type-2` (#71717a) | 1px `border` | none | Print sizes |
 | File (`size` with `note`) | `surface-1` | Label `type-0`, note `12-R type-2`, price `13-M` (13/20, 500) `tabular-nums type-0`, compare-at `12-R type-3` (#919191) struck | 1px `border` | none | Digital Download file versions |
 | `segmented` | `surface-1` | Label `type-0` | 1px `border` | none | Mat, depth, finish, thickness, border, photobook cover |

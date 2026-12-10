@@ -127,7 +127,7 @@ export default function ContactsPage() {
                 </thead>
                 <tbody className="divide-y divide-border">
                   {shown.map((c) => (
-                    <tr key={c.id} className="transition hover:bg-surface-2/40">
+                    <tr key={c.id} className="transition hover:bg-surface-2-60">
                       <td className="px-4 py-3">
                         <button onClick={() => setForm(c)} className="flex min-w-0 max-w-full items-center gap-3 text-left">
                           <Avatar name={c.name} />
@@ -429,7 +429,7 @@ function UploadZone({ onFile, big, className }) {
       className={cn(
         'flex flex-col items-center justify-center rounded-2xl border border-dashed px-6 text-center transition',
         big ? 'min-h-[420px] py-14' : 'min-h-[320px] py-10',
-        over ? 'border-type-0 bg-surface-2' : 'border-border bg-surface-2/40',
+        over ? 'border-type-0 bg-surface-2' : 'border-border bg-surface-2-60',
         className
       )}
     >

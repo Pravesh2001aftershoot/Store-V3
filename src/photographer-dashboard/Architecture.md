@@ -97,6 +97,10 @@ Settings modules (outside this folder, owned by their module):
 
 `galleryKey(id, name)` is `store-v3:gallery:<id>:<name>`, except for the sample gallery (`lexie-taylor`), which keeps the keys it had before galleries existed (`store-v3:gallery-<name>`), so earlier edits survive.
 
+## Colour tokens
+
+The components in `components/` read dashboard L1 colour tokens, `--ui--{surface|text|border|ring}-dash-{component}[-{part}][-{state}]` (111), defined in the shared `src/index.css` next to the client-side and shared-component tokens. Each points at an L0 primitive. The full list is in DesignSystem.md › Colour tokens (L1). Screens outside `components/` still use the general L1 tokens (`surface-*`, `type-*`, …) directly.
+
 ## Routing
 
 `App.jsx` mounts `dashboard/*` → `PhotographerDashboard`, which has nested routes:

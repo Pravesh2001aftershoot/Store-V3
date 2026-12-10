@@ -82,7 +82,7 @@ export default function Lightbox({ photos, index, onIndex, onClose, favorites, o
           className="fixed inset-0 z-50 flex flex-col bg-static-black text-static-white"
         >
           <div className="flex items-center justify-between px-3 py-3 md:px-6">
-            <p className="text-13-r tabular-nums text-static-white/60">
+            <p className="text-13-r tabular-nums text-static-white-60">
               {index + 1} / {photos.length} <span className="ml-2 max-sm:hidden">{photo.name}</span>
             </p>
             <div className="flex items-center gap-1">
@@ -114,7 +114,7 @@ export default function Lightbox({ photos, index, onIndex, onClose, favorites, o
                   <ShareNetwork size={20} />
                 </IconButton>
               )}
-              <button onClick={() => onBuy(photo)} className="mx-1 flex h-10 items-center gap-2 rounded-full bg-static-white px-4 text-14-m text-static-black transition hover:bg-static-white/90">
+              <button onClick={() => onBuy(photo)} className="mx-1 flex h-10 items-center gap-2 rounded-full bg-static-white px-4 text-14-m text-static-black transition hover:bg-static-white-90">
                 <Handbag size={16} /> <span className="max-sm:hidden">Buy print</span>
               </button>
               <IconButton onClick={onClose} variant="dark" size="lg" aria-label="Close">

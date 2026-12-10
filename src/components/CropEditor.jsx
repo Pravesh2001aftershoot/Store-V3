@@ -103,10 +103,10 @@ export default function CropEditor({ photo, crop, aspect, onChange, className })
           <div className="absolute inset-0 overflow-hidden shadow-[0_0_0_1px_rgba(255,255,255,.9),0_20px_50px_-20px_rgba(0,0,0,.5)]">
             <img src={photo.src} alt="" draggable={false} className="pointer-events-none" style={st} />
             <div className={cn('pointer-events-none absolute inset-0 transition-opacity duration-300', dragging ? 'opacity-100' : 'opacity-0')}>
-              <div className="absolute inset-y-0 left-1/3 w-px bg-static-white/60" />
-              <div className="absolute inset-y-0 left-2/3 w-px bg-static-white/60" />
-              <div className="absolute inset-x-0 top-1/3 h-px bg-static-white/60" />
-              <div className="absolute inset-x-0 top-2/3 h-px bg-static-white/60" />
+              <div className="absolute inset-y-0 left-1/3 w-px bg-static-white-60" />
+              <div className="absolute inset-y-0 left-2/3 w-px bg-static-white-60" />
+              <div className="absolute inset-x-0 top-1/3 h-px bg-static-white-60" />
+              <div className="absolute inset-x-0 top-2/3 h-px bg-static-white-60" />
             </div>
           </div>
           {/* corner ticks */}

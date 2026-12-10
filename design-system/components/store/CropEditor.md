@@ -54,7 +54,7 @@ Corner ticks are 16px (`h-4 w-4`). Grid lines are 1px.
 |---|---|---|
 | Measuring | Before `ResizeObserver` reports a size | Nothing renders inside the stage. |
 | Default | | `cursor-grab`. Grid hidden (opacity 0). |
-| Dragging | Pointer down (mouse, pen or one finger) | `cursor-grabbing`. Thirds grid fades in to 100% (lines `static-white/60`). Moving the pointer pans the photo by the pointer's travel ÷ frame size. |
+| Dragging | Pointer down (mouse, pen or one finger) | `cursor-grabbing`. Thirds grid fades in to 100% (lines `static-white-60`). Moving the pointer pans the photo by the pointer's travel ÷ frame size. |
 | Pinching | Two pointers down | Zoom scales by the change in distance between them; the midpoint also pans. |
 | Wheel | Scroll over the stage | Zoom × (1 − `deltaY` × 0.0015). The page doesn't scroll. |
 | At limits | Zoom below 1 or above 3, or panning past an edge | `clampCrop` holds zoom in 1–3 and keeps the photo covering the frame. No visual cue. |

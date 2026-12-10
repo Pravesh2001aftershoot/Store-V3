@@ -8,7 +8,7 @@ import { photos } from './fixtures'
 const TileButton = ({ left }) => (
   <div className="relative h-[200px] w-[160px] overflow-hidden bg-surface-2">
     <img src={photos[0].thumb} alt="" className="h-full w-full object-cover" />
-    <span className="absolute bottom-2 right-2 grid h-8 w-8 place-items-center rounded-full bg-surface-1/90 text-type-0 backdrop-blur">
+    <span className="absolute bottom-2 right-2 grid h-8 w-8 place-items-center rounded-full bg-surface-1-90 text-type-0 backdrop-blur">
       <DownloadSimple size={15} />
       <LeftBadge left={left} />
     </span>
@@ -18,7 +18,7 @@ const TileButton = ({ left }) => (
 /** The lightbox's download button (white icon on `type-0`), as in Lightbox. */
 const LightboxButton = ({ left }) => (
   <div className="flex h-[200px] w-[160px] items-start justify-end bg-type-0 p-3">
-    <span className="relative grid h-10 w-10 place-items-center rounded-full text-white/80">
+    <span className="relative grid h-10 w-10 place-items-center rounded-full text-static-white-80">
       <DownloadSimple size={20} />
       <LeftBadge left={left} dark />
     </span>

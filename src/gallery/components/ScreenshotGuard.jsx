@@ -60,7 +60,7 @@ export default function ScreenshotGuard() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.15, ease }}
-          className="fixed inset-0 z-[200] grid place-items-center bg-surface-0/60 px-6 text-center backdrop-blur-2xl"
+          className="fixed inset-0 z-[200] grid place-items-center bg-surface-0-90 px-6 text-center backdrop-blur-2xl"
         >
           <div className="flex max-w-[320px] flex-col items-center">
             <span className="grid h-12 w-12 place-items-center rounded-full bg-surface-1 text-type-0 shadow-[0_1px_2px_rgba(0,0,0,.08)]">

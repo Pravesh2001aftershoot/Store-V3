@@ -167,7 +167,7 @@ export default function SettingsStep({ ws }) {
                       title={keep ? `Role-based access needs at least ${MIN_ROLES} roles` : undefined}
                       aria-label={`Remove ${r.label} role`}
                       onClick={() => edit((n) => { n.roles = n.roles.filter((x) => x !== r.id) })}
-                      className="grid h-6 w-6 place-items-center rounded-full transition hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="grid h-6 w-6 place-items-center rounded-full transition hover:bg-static-white-20 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <X size={12} />
                     </button>
@@ -626,7 +626,7 @@ function SaveSummary({ changes, onCancel, onSave }) {
       footer={(
         <>
           <Button variant="outline" size="xl" onClick={onCancel}>Keep editing</Button>
-          <Button size="xl" onClick={onSave} className={breaking.length ? 'bg-destructive text-white hover:bg-destructive/90' : undefined}>{breaking.length ? 'Save anyway' : 'Save'}</Button>
+          <Button size="xl" onClick={onSave} className={breaking.length ? 'bg-destructive text-static-white hover:bg-destructive/90' : undefined}>{breaking.length ? 'Save anyway' : 'Save'}</Button>
         </>
       )}
     >

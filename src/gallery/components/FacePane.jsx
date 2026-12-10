@@ -73,7 +73,7 @@ export default function FacePane({ open, onClose, photos, filter, onApply }) {
           <Dialog.Portal forceMount>
             <Dialog.Overlay asChild>
               <motion.div
-                className="fixed inset-0 z-50 bg-scrim/30 backdrop-blur-[2px]"
+                className="fixed inset-0 z-50 bg-scrim-35 backdrop-blur-[2px]"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -375,19 +375,19 @@ export function ScanStep({ total, onFound }) {
           />
           {still && <img src={still} alt="Your selfie" className="absolute inset-0 h-full w-full object-cover" />}
           {state === 'starting' && (
-            <div className="absolute inset-0 grid place-items-center text-static-white/70">
+            <div className="absolute inset-0 grid place-items-center text-static-white-80">
               <Camera size={32} />
             </div>
           )}
           {state === 'blocked' && (
-            <div className="absolute inset-0 grid place-items-center text-static-white/70">
+            <div className="absolute inset-0 grid place-items-center text-static-white-80">
               <CameraSlash size={32} />
             </div>
           )}
           {scanning && (
             <motion.span
               aria-hidden
-              className="absolute inset-x-0 h-16 bg-linear-to-b from-transparent via-static-white/35 to-transparent"
+              className="absolute inset-x-0 h-16 bg-linear-to-b from-transparent via-static-white-35 to-transparent"
               initial={{ top: '-20%' }}
               animate={{ top: ['-20%', '100%', '-20%'] }}
               transition={{ duration: SCAN_MS / 1000, ease: 'easeInOut' }}

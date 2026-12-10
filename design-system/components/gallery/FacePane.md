@@ -10,7 +10,7 @@
 
 ## Anatomy
 
-1. **Overlay**: full-screen `scrim/30` scrim with a 2px backdrop blur.
+1. **Overlay**: full-screen `scrim-35` scrim with a 2px backdrop blur.
 2. **Pane**: a white column fixed to the right edge.
 3. **Header**: back arrow (scan and match steps), title, subtitle (picker only), close circle.
 4. **Body**: one step at a time:

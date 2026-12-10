@@ -49,7 +49,7 @@ The card has no size prop; its width comes from the grid.
 |---|---|---|
 | Default | | Cover only; hover bar at opacity 0. |
 | Hover | Pointer over the card | Cover zooms to 1.03. Hover bar fades in. |
-| Scrub | Mouse moves across the cover (`pointerType === 'mouse'`) | Frame = `floor(x / width × frames)`. That frame shows at opacity 100 (others 0), pre-scaled to 1.03. Its progress bar turns `static-white` (others `static-white/40`). |
+| Scrub | Mouse moves across the cover (`pointerType === 'mouse'`) | Frame = `floor(x / width × frames)`. That frame shows at opacity 100 (others 0), pre-scaled to 1.03. Its progress bar turns `static-white` (others `static-white-40`). |
 | Leave | Pointer leaves | Back to the cover (frame 0); scrub frames stay mounted but hidden. |
 | Focus-visible | Keyboard focus on the card | 2px `ring` (#181818) round the cover with a 2px `surface-0` offset (`group-focus-visible:ring-2`). The link's own outline is off (`outline-none`). |
 | Touch / pen | Non-mouse pointer | No scrub, no frames mounted; hover styles may still apply on tap. |
@@ -61,7 +61,7 @@ The card has no size prop; its width comes from the grid.
 
 - Cover frame: `relative aspect-[4/5] overflow-hidden`.
 - Images: `absolute inset-0 h-full w-full object-cover`, `decoding="async"`.
-- Hover bar: `absolute inset-x-0 bottom-0`, `p-3` (12px), `pt-12` (48px), `bg-gradient-to-t from-scrim/45 to-transparent`, `pointer-events-none`. Bars 4px apart (`gap-1`).
+- Hover bar: `absolute inset-x-0 bottom-0`, `p-3` (12px), `pt-12` (48px), `bg-gradient-to-t from-scrim-40 to-transparent`, `pointer-events-none`. Bars 4px apart (`gap-1`).
 - Arrow disc: `rounded-full bg-static-white text-type-0`.
 - Meta row: `mt-3` (12px), 12px gap; title and genre line `truncate`; genre line `mt-0.5` (2px); count `shrink-0 tabular-nums`.
 
@@ -82,7 +82,7 @@ Phone rules (CLAUDE.md): the card is a link, not a button; none apply.
 | Cover | `scale 1 → 1.03` | 700ms | `cubic-bezier(.22,1,.36,1)` | Card hover |
 | Hover bar | `opacity 0 → 1` | 300ms | Tailwind default | Card hover |
 | Scrub frames | opacity 0 / 100 | instant | — | Frame change |
-| Progress bar | colour `static-white/40 ↔ static-white` | 150ms | Tailwind default | Frame change |
+| Progress bar | colour `static-white-40 ↔ static-white` | 150ms | Tailwind default | Frame change |
 
 ## Accessibility
 

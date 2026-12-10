@@ -20,7 +20,7 @@ export default function Toaster({ raised = false }) {
             {t.action && (
               <button
                 onClick={t.action.onClick}
-                className="shrink-0 rounded-full px-2.5 py-1 text-13-sb text-static-white underline-offset-2 transition hover:bg-static-white/10 hover:underline"
+                className="shrink-0 rounded-full px-2.5 py-1 text-13-sb text-static-white underline-offset-2 transition hover:bg-static-white-10 hover:underline"
               >
                 {t.action.label}
               </button>

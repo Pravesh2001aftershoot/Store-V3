@@ -112,7 +112,7 @@ function AlbumCard({ a, gallery, onOpen, onDuplicate, onDelete }) {
       <Link to={to} className="block overflow-hidden rounded-2xl bg-surface-2 p-4">
         <div className="relative shadow-[0_10px_30px_-12px_rgba(0,0,0,.35)] transition duration-500 group-hover:scale-[1.02]">
           <WithAlbumPhotos galleryId={a.galleryId}>
-            {({ byId }) => (a.spreads[0] ? <Spread spread={a.spreads[0]} size={a.size} byId={byId} /> : <div className="aspect-[2/1] bg-white" />)}
+            {({ byId }) => (a.spreads[0] ? <Spread spread={a.spreads[0]} size={a.size} byId={byId} /> : <div className="aspect-[2/1] bg-static-white" />)}
           </WithAlbumPhotos>
         </div>
         <div className="absolute left-3 top-3 flex gap-1.5">
@@ -220,7 +220,7 @@ function FormBody({ f, set, gallery, galleries, open, onOpenChange }) {
                 role="radio"
                 aria-checked={f.size === s.id}
                 onClick={() => set({ size: s.id })}
-                className={cn('flex flex-col items-center gap-2 rounded-xl border px-2 py-3 transition', f.size === s.id ? 'border-type-0 ring-4 ring-black/5' : 'border-border hover:border-type-3')}
+                className={cn('flex flex-col items-center gap-2 rounded-xl border px-2 py-3 transition', f.size === s.id ? 'border-type-0 ring-4 ring-scrim-5' : 'border-border hover:border-type-3')}
               >
                 <span className="flex h-7 items-end">
                   <span className={cn('block rounded-[2px] border', f.size === s.id ? 'border-type-0 bg-surface-2' : 'border-type-3')} style={{ width: s.w * 2, height: s.h * 2 }} />

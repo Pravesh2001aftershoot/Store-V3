@@ -31,7 +31,7 @@ export default function ProductCard({ product }) {
       {swatch && (
         <div className="mt-2.5 flex items-center gap-1.5 px-0.5">
           {swatch.values.map((v) => (
-            <span key={v.id} className="h-3.5 w-3.5 rounded-full ring-1 ring-scrim/10" style={{ background: v.hex }} title={v.label} />
+            <span key={v.id} className="h-3.5 w-3.5 rounded-full ring-1 ring-scrim-10" style={{ background: v.hex }} title={v.label} />
           ))}
           <span className="ml-1 text-12-r text-type-3">{getOption(product, 'size').values.length} sizes</span>
         </div>

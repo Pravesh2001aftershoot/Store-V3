@@ -58,6 +58,46 @@
   --pink-50: #fdf2f8; --pink-100: #fce7f3; --pink-200: #fbcfe8; --pink-300: #f9a8d4; --pink-400: #f472b6; --pink-500: #ec4899; --pink-600: #db2777; --pink-700: #be185d; --pink-800: #9d174d; --pink-900: #831843; --pink-950: #500724;
   --rose-50: #fff1f2; --rose-100: #ffe4e6; --rose-200: #fecdd3; --rose-300: #fda4af; --rose-400: #fb7185; --rose-500: #f43f5e; --rose-600: #e11d48; --rose-700: #be123c; --rose-800: #9f1239; --rose-900: #881337; --rose-950: #4c0519;
 
+  /* Transparents (L0): a base colour at a fixed opacity, named {colour}-{step}-{alpha} (Figma "Transparents").
+     Each mixes its L0 base with transparent, so it follows the base. */
+  --no-fill: rgb(255 255 255 / 0);
+  --grey-0-35: color-mix(in srgb, var(--grey-0) 35%, transparent);
+  --grey-200-5: color-mix(in srgb, var(--grey-200) 5%, transparent);
+  --grey-200-10: color-mix(in srgb, var(--grey-200) 10%, transparent);
+  --grey-200-20: color-mix(in srgb, var(--grey-200) 20%, transparent);
+  --grey-500-40: color-mix(in srgb, var(--grey-500) 40%, transparent);
+  --grey-600-12: color-mix(in srgb, var(--grey-600) 12%, transparent);
+  --grey-600-40: color-mix(in srgb, var(--grey-600) 40%, transparent);
+  --grey-950-3: color-mix(in srgb, var(--grey-950) 3%, transparent);
+  --grey-950-5: color-mix(in srgb, var(--grey-950) 5%, transparent);
+  --grey-950-10: color-mix(in srgb, var(--grey-950) 10%, transparent);
+  --grey-950-20: color-mix(in srgb, var(--grey-950) 20%, transparent);
+  --grey-950-35: color-mix(in srgb, var(--grey-950) 35%, transparent);
+  --grey-950-40: color-mix(in srgb, var(--grey-950) 40%, transparent);
+  --grey-950-85: color-mix(in srgb, var(--grey-950) 85%, transparent);
+  --red-500-40: color-mix(in srgb, var(--red-500) 40%, transparent);
+  --red-500-12: color-mix(in srgb, var(--red-500) 12%, transparent);
+  --green-700-12: color-mix(in srgb, var(--green-700) 12%, transparent);
+  --green-700-40: color-mix(in srgb, var(--green-700) 40%, transparent);
+  --blue-600-40: color-mix(in srgb, var(--blue-600) 40%, transparent);
+  --blue-600-12: color-mix(in srgb, var(--blue-600) 12%, transparent);
+  --blue-700-40: color-mix(in srgb, var(--blue-700) 40%, transparent);
+  --yellow-600-40: color-mix(in srgb, var(--yellow-600) 40%, transparent);
+  --yellow-600-12: color-mix(in srgb, var(--yellow-600) 12%, transparent);
+  --violet-500-40: color-mix(in srgb, var(--violet-500) 40%, transparent);
+  --violet-500-12: color-mix(in srgb, var(--violet-500) 12%, transparent);
+  --grey-950-60: color-mix(in srgb, var(--grey-950) 60%, transparent);
+  --grey-950-70: color-mix(in srgb, var(--grey-950) 70%, transparent);
+  --grey-0-10: color-mix(in srgb, var(--grey-0) 10%, transparent);
+  --grey-0-20: color-mix(in srgb, var(--grey-0) 20%, transparent);
+  --grey-0-40: color-mix(in srgb, var(--grey-0) 40%, transparent);
+  --grey-0-60: color-mix(in srgb, var(--grey-0) 60%, transparent);
+  --grey-0-80: color-mix(in srgb, var(--grey-0) 80%, transparent);
+  --grey-0-90: color-mix(in srgb, var(--grey-0) 90%, transparent);
+  --grey-0-95: color-mix(in srgb, var(--grey-0) 95%, transparent);
+  --grey-50-90: color-mix(in srgb, var(--grey-50) 90%, transparent);
+  --grey-75-60: color-mix(in srgb, var(--grey-75) 60%, transparent);
+
   /* ── L1 · Semantic tokens ─────────────────────────────────────────────────
      What components use (as Tailwind classes: bg-surface-1, text-type-2, …).
      Each one points at an L0 primitive. */
@@ -97,7 +137,31 @@
   --on-color: var(--grey-0); /* text and icons on coloured fills (negative button) */
   --static-white: var(--grey-0); /* white on photos and dark surfaces (light button, dark icon button) */
   --static-black: var(--grey-900); /* text on static-white */
-  --scrim: var(--grey-1000); /* overlays behind sheets and dialogs, used with opacity (bg-scrim/40) */
+  --scrim: var(--grey-950); /* overlays behind sheets and dialogs, used with opacity (bg-scrim/40) */
+  /* Opacity steps (L1) for components: point at the L0 transparents. */
+  --scrim-3: var(--grey-950-3);
+  --scrim-5: var(--grey-950-5);
+  --scrim-10: var(--grey-950-10);
+  --scrim-20: var(--grey-950-20);
+  --scrim-35: var(--grey-950-35);
+  --scrim-40: var(--grey-950-40);
+  --scrim-60: var(--grey-950-60);
+  --scrim-70: var(--grey-950-70);
+  --scrim-85: var(--grey-950-85);
+  --static-white-10: var(--grey-0-10);
+  --static-white-20: var(--grey-0-20);
+  --static-white-35: var(--grey-0-35);
+  --static-white-40: var(--grey-0-40);
+  --static-white-60: var(--grey-0-60);
+  --static-white-80: var(--grey-0-80);
+  --static-white-90: var(--grey-0-90);
+  --static-white-95: var(--grey-0-95);
+  --surface-0-90: var(--grey-50-90); /* frosted page-coloured bars */
+  --surface-1-90: var(--grey-0-90); /* frosted white bars, badges on photos */
+  --surface-1-95: var(--grey-0-95);
+  --surface-2-60: var(--grey-75-60); /* faded grey hover */
+  --focus-halo: var(--grey-950-5); /* 4px halo around a focused field */
+  --focus-halo-strong: var(--grey-950-10); /* inline rename ring */
   --media-backdrop: var(--grey-950); /* behind a live camera feed (face scan) */
 
   /* Controls */
@@ -113,12 +177,12 @@
   --ui--surface-primary-hover: var(--grey-800);
   --ui--surface-primary-active: var(--grey-800);
   --ui--surface-primary-focus: var(--grey-900);
-  --ui--surface-primary-disabled: color-mix(in srgb, var(--grey-900) 40%, transparent);
+  --ui--surface-primary-disabled: var(--grey-600-40);
   --ui--text-primary: var(--grey-50);
   --ui--text-primary-hover: var(--grey-50);
   --ui--text-primary-active: var(--grey-50);
   --ui--text-primary-focus: var(--grey-50);
-  --ui--text-primary-disabled: color-mix(in srgb, var(--grey-50) 40%, transparent);
+  --ui--text-primary-disabled: var(--grey-0-40);
   --ui--border-primary: transparent;
   --ui--border-primary-hover: transparent;
   --ui--border-primary-active: transparent;
@@ -129,12 +193,12 @@
   --ui--surface-secondary-hover: var(--grey-150);
   --ui--surface-secondary-active: var(--grey-150);
   --ui--surface-secondary-focus: var(--grey-75);
-  --ui--surface-secondary-disabled: color-mix(in srgb, var(--grey-75) 40%, transparent);
+  --ui--surface-secondary-disabled: var(--grey-200-20);
   --ui--text-secondary: var(--grey-900);
   --ui--text-secondary-hover: var(--grey-900);
   --ui--text-secondary-active: var(--grey-900);
   --ui--text-secondary-focus: var(--grey-900);
-  --ui--text-secondary-disabled: color-mix(in srgb, var(--grey-900) 40%, transparent);
+  --ui--text-secondary-disabled: var(--grey-500-40);
   --ui--border-secondary: transparent;
   --ui--border-secondary-hover: transparent;
   --ui--border-secondary-active: transparent;
@@ -145,17 +209,17 @@
   --ui--surface-tertiary-hover: var(--grey-75);
   --ui--surface-tertiary-active: var(--grey-75);
   --ui--surface-tertiary-focus: var(--grey-0);
-  --ui--surface-tertiary-disabled: color-mix(in srgb, var(--grey-0) 40%, transparent);
+  --ui--surface-tertiary-disabled: var(--grey-200-20);
   --ui--text-tertiary: var(--grey-900);
   --ui--text-tertiary-hover: var(--grey-900);
   --ui--text-tertiary-active: var(--grey-900);
   --ui--text-tertiary-focus: var(--grey-900);
-  --ui--text-tertiary-disabled: color-mix(in srgb, var(--grey-900) 40%, transparent);
+  --ui--text-tertiary-disabled: var(--grey-500-40);
   --ui--border-tertiary: var(--grey-150);
   --ui--border-tertiary-hover: var(--grey-150);
   --ui--border-tertiary-active: var(--grey-150);
   --ui--border-tertiary-focus: var(--grey-900);
-  --ui--border-tertiary-disabled: color-mix(in srgb, var(--grey-150) 40%, transparent);
+  --ui--border-tertiary-disabled: var(--grey-200-20);
   /* clear */
   --ui--surface-clear: transparent;
   --ui--surface-clear-hover: var(--grey-75);
@@ -166,7 +230,7 @@
   --ui--text-clear-hover: var(--grey-900);
   --ui--text-clear-active: var(--grey-900);
   --ui--text-clear-focus: var(--grey-700);
-  --ui--text-clear-disabled: color-mix(in srgb, var(--grey-700) 40%, transparent);
+  --ui--text-clear-disabled: var(--grey-500-40);
   --ui--border-clear: transparent;
   --ui--border-clear-hover: transparent;
   --ui--border-clear-active: transparent;
@@ -177,12 +241,12 @@
   --ui--surface-negative-hover: var(--red-500);
   --ui--surface-negative-active: var(--red-500);
   --ui--surface-negative-focus: var(--red-600);
-  --ui--surface-negative-disabled: color-mix(in srgb, var(--red-600) 40%, transparent);
+  --ui--surface-negative-disabled: var(--grey-600-40);
   --ui--text-negative: var(--grey-0);
   --ui--text-negative-hover: var(--grey-0);
   --ui--text-negative-active: var(--grey-0);
   --ui--text-negative-focus: var(--grey-0);
-  --ui--text-negative-disabled: color-mix(in srgb, var(--grey-0) 40%, transparent);
+  --ui--text-negative-disabled: var(--grey-0-40);
   --ui--border-negative: transparent;
   --ui--border-negative-hover: transparent;
   --ui--border-negative-active: transparent;
@@ -190,15 +254,15 @@
   --ui--border-negative-disabled: transparent;
   /* light */
   --ui--surface-light: var(--grey-0);
-  --ui--surface-light-hover: color-mix(in srgb, var(--grey-0) 90%, transparent);
-  --ui--surface-light-active: color-mix(in srgb, var(--grey-0) 90%, transparent);
+  --ui--surface-light-hover: var(--grey-0-90);
+  --ui--surface-light-active: var(--grey-0-90);
   --ui--surface-light-focus: var(--grey-0);
-  --ui--surface-light-disabled: color-mix(in srgb, var(--grey-0) 40%, transparent);
+  --ui--surface-light-disabled: var(--grey-200-20);
   --ui--text-light: var(--grey-900);
   --ui--text-light-hover: var(--grey-900);
   --ui--text-light-active: var(--grey-900);
   --ui--text-light-focus: var(--grey-900);
-  --ui--text-light-disabled: color-mix(in srgb, var(--grey-900) 40%, transparent);
+  --ui--text-light-disabled: var(--grey-500-40);
   --ui--border-light: transparent;
   --ui--border-light-hover: transparent;
   --ui--border-light-active: transparent;
@@ -214,7 +278,7 @@
   --ui--text-link-hover: var(--grey-900);
   --ui--text-link-active: var(--grey-900);
   --ui--text-link-focus: var(--grey-900);
-  --ui--text-link-disabled: color-mix(in srgb, var(--grey-900) 40%, transparent);
+  --ui--text-link-disabled: var(--grey-500-40);
   --ui--border-link: transparent;
   --ui--border-link-hover: transparent;
   --ui--border-link-active: transparent;
@@ -230,12 +294,12 @@
   --ui--surface-icon-muted-hover: var(--grey-150);
   --ui--surface-icon-muted-active: var(--grey-150);
   --ui--surface-icon-muted-focus: var(--grey-75);
-  --ui--surface-icon-muted-disabled: color-mix(in srgb, var(--grey-75) 40%, transparent);
+  --ui--surface-icon-muted-disabled: var(--grey-200-20);
   --ui--text-icon-muted: var(--grey-900);
   --ui--text-icon-muted-hover: var(--grey-900);
   --ui--text-icon-muted-active: var(--grey-900);
   --ui--text-icon-muted-focus: var(--grey-900);
-  --ui--text-icon-muted-disabled: color-mix(in srgb, var(--grey-900) 40%, transparent);
+  --ui--text-icon-muted-disabled: var(--grey-500-40);
   --ui--border-icon-muted: transparent;
   --ui--border-icon-muted-hover: transparent;
   --ui--border-icon-muted-active: transparent;
@@ -251,7 +315,7 @@
   --ui--text-icon-ghost-hover: var(--grey-900);
   --ui--text-icon-ghost-active: var(--grey-900);
   --ui--text-icon-ghost-focus: var(--grey-550);
-  --ui--text-icon-ghost-disabled: color-mix(in srgb, var(--grey-550) 40%, transparent);
+  --ui--text-icon-ghost-disabled: var(--grey-500-40);
   --ui--border-icon-ghost: transparent;
   --ui--border-icon-ghost-hover: transparent;
   --ui--border-icon-ghost-active: transparent;
@@ -262,28 +326,28 @@
   --ui--surface-icon-outline-hover: var(--grey-75);
   --ui--surface-icon-outline-active: var(--grey-75);
   --ui--surface-icon-outline-focus: var(--grey-0);
-  --ui--surface-icon-outline-disabled: color-mix(in srgb, var(--grey-0) 40%, transparent);
+  --ui--surface-icon-outline-disabled: var(--grey-200-20);
   --ui--text-icon-outline: var(--grey-700);
   --ui--text-icon-outline-hover: var(--grey-900);
   --ui--text-icon-outline-active: var(--grey-900);
   --ui--text-icon-outline-focus: var(--grey-700);
-  --ui--text-icon-outline-disabled: color-mix(in srgb, var(--grey-700) 40%, transparent);
+  --ui--text-icon-outline-disabled: var(--grey-500-40);
   --ui--border-icon-outline: var(--grey-150);
   --ui--border-icon-outline-hover: var(--grey-150);
   --ui--border-icon-outline-active: var(--grey-150);
   --ui--border-icon-outline-focus: var(--grey-900);
-  --ui--border-icon-outline-disabled: color-mix(in srgb, var(--grey-150) 40%, transparent);
+  --ui--border-icon-outline-disabled: var(--grey-200-20);
   /* icon-photo */
-  --ui--surface-icon-photo: color-mix(in srgb, var(--grey-0) 90%, transparent);
+  --ui--surface-icon-photo: var(--grey-0-90);
   --ui--surface-icon-photo-hover: var(--grey-0);
   --ui--surface-icon-photo-active: var(--grey-0);
-  --ui--surface-icon-photo-focus: color-mix(in srgb, var(--grey-0) 90%, transparent);
-  --ui--surface-icon-photo-disabled: color-mix(in srgb, color-mix(in srgb, var(--grey-0) 90%, transparent) 40%, transparent);
+  --ui--surface-icon-photo-focus: var(--grey-0-90);
+  --ui--surface-icon-photo-disabled: var(--grey-200-20);
   --ui--text-icon-photo: var(--grey-900);
   --ui--text-icon-photo-hover: var(--grey-900);
   --ui--text-icon-photo-active: var(--grey-900);
   --ui--text-icon-photo-focus: var(--grey-900);
-  --ui--text-icon-photo-disabled: color-mix(in srgb, var(--grey-900) 40%, transparent);
+  --ui--text-icon-photo-disabled: var(--grey-500-40);
   --ui--border-icon-photo: transparent;
   --ui--border-icon-photo-hover: transparent;
   --ui--border-icon-photo-active: transparent;
@@ -291,15 +355,15 @@
   --ui--border-icon-photo-disabled: transparent;
   /* icon-dark */
   --ui--surface-icon-dark: transparent;
-  --ui--surface-icon-dark-hover: color-mix(in srgb, var(--grey-0) 10%, transparent);
-  --ui--surface-icon-dark-active: color-mix(in srgb, var(--grey-0) 10%, transparent);
+  --ui--surface-icon-dark-hover: var(--grey-0-10);
+  --ui--surface-icon-dark-active: var(--grey-0-10);
   --ui--surface-icon-dark-focus: transparent;
   --ui--surface-icon-dark-disabled: transparent;
-  --ui--text-icon-dark: color-mix(in srgb, var(--grey-0) 80%, transparent);
+  --ui--text-icon-dark: var(--grey-0-80);
   --ui--text-icon-dark-hover: var(--grey-0);
   --ui--text-icon-dark-active: var(--grey-0);
-  --ui--text-icon-dark-focus: color-mix(in srgb, var(--grey-0) 80%, transparent);
-  --ui--text-icon-dark-disabled: color-mix(in srgb, color-mix(in srgb, var(--grey-0) 80%, transparent) 40%, transparent);
+  --ui--text-icon-dark-focus: var(--grey-0-80);
+  --ui--text-icon-dark-disabled: var(--grey-0-40);
   --ui--border-icon-dark: transparent;
   --ui--border-icon-dark-hover: transparent;
   --ui--border-icon-dark-active: transparent;
@@ -310,12 +374,12 @@
   --ui--surface-icon-pressed-hover: var(--grey-900);
   --ui--surface-icon-pressed-active: var(--grey-900);
   --ui--surface-icon-pressed-focus: var(--grey-900);
-  --ui--surface-icon-pressed-disabled: color-mix(in srgb, var(--grey-900) 40%, transparent);
+  --ui--surface-icon-pressed-disabled: var(--grey-600-40);
   --ui--text-icon-pressed: var(--grey-50);
   --ui--text-icon-pressed-hover: var(--grey-50);
   --ui--text-icon-pressed-active: var(--grey-50);
   --ui--text-icon-pressed-focus: var(--grey-50);
-  --ui--text-icon-pressed-disabled: color-mix(in srgb, var(--grey-50) 40%, transparent);
+  --ui--text-icon-pressed-disabled: var(--grey-0-40);
   --ui--border-icon-pressed: transparent;
   --ui--border-icon-pressed-hover: transparent;
   --ui--border-icon-pressed-active: transparent;
@@ -330,12 +394,12 @@
   --ui--surface-chip-hover: var(--grey-75);
   --ui--surface-chip-active: var(--grey-75);
   --ui--surface-chip-focus: var(--grey-75);
-  --ui--surface-chip-disabled: color-mix(in srgb, var(--grey-75) 40%, transparent);
+  --ui--surface-chip-disabled: var(--grey-200-20);
   --ui--text-chip: var(--grey-700);
   --ui--text-chip-hover: var(--grey-900);
   --ui--text-chip-active: var(--grey-900);
   --ui--text-chip-focus: var(--grey-700);
-  --ui--text-chip-disabled: color-mix(in srgb, var(--grey-700) 40%, transparent);
+  --ui--text-chip-disabled: var(--grey-500-40);
   --ui--border-chip: transparent;
   --ui--border-chip-hover: transparent;
   --ui--border-chip-active: transparent;
@@ -346,12 +410,12 @@
   --ui--surface-chip-selected-hover: var(--grey-900);
   --ui--surface-chip-selected-active: var(--grey-900);
   --ui--surface-chip-selected-focus: var(--grey-900);
-  --ui--surface-chip-selected-disabled: color-mix(in srgb, var(--grey-900) 40%, transparent);
+  --ui--surface-chip-selected-disabled: var(--grey-600-40);
   --ui--text-chip-selected: var(--grey-50);
   --ui--text-chip-selected-hover: var(--grey-50);
   --ui--text-chip-selected-active: var(--grey-50);
   --ui--text-chip-selected-focus: var(--grey-50);
-  --ui--text-chip-selected-disabled: color-mix(in srgb, var(--grey-50) 40%, transparent);
+  --ui--text-chip-selected-disabled: var(--grey-0-40);
   --ui--border-chip-selected: transparent;
   --ui--border-chip-selected-hover: transparent;
   --ui--border-chip-selected-active: transparent;
@@ -375,7 +439,7 @@
   --ui--surface-tag-info: var(--blue-50);
   --ui--text-tag-info: var(--blue-600);
   /* Badge: tones default, dark, success, muted */
-  --ui--surface-badge-default: color-mix(in srgb, var(--grey-0) 90%, transparent);
+  --ui--surface-badge-default: var(--grey-0-90);
   --ui--text-badge-default: var(--grey-900);
   --ui--border-badge-default: var(--grey-150);
   --ui--surface-badge-dark: var(--grey-900);
@@ -412,7 +476,7 @@
   --ui--border-field: var(--grey-150);
   --ui--border-field-focus: var(--grey-900);
   --ui--border-field-error: var(--red-600);
-  --ui--ring-field-focus: color-mix(in srgb, var(--grey-900) 5%, transparent);
+  --ui--ring-field-focus: var(--grey-950-5);
   --ui--text-field: var(--grey-900);
   --ui--text-field-placeholder: var(--grey-450);
   --ui--text-field-disabled: var(--grey-550);
@@ -428,7 +492,7 @@
   --ui--surface-select-option-hover: var(--grey-75);
   /* BottomSheet: phone sheet used by Select and Menu */
   --ui--surface-sheet: var(--grey-0);
-  --ui--surface-sheet-backdrop: color-mix(in srgb, var(--grey-1000) 40%, transparent);
+  --ui--surface-sheet-backdrop: var(--grey-950-40);
   --ui--surface-sheet-handle: var(--grey-150);
   --ui--text-sheet-title: var(--grey-900);
   --ui--text-sheet-close: var(--grey-550);
@@ -459,6 +523,140 @@
   /* Spinner: default tone (the `current` tone follows the text colour) */
   --ui--border-spinner-track: color-mix(in srgb, var(--grey-450) 30%, transparent);
   --ui--border-spinner-arc: var(--grey-550);
+
+  /* Photographer dashboard components (L1). --ui--{surface|text|border|ring}-dash-{component}[-{part}][-{state}]
+     for src/photographer-dashboard/components/ (dashboard only). Each points at an L0 primitive. */
+  /* Tip: rail tooltip */
+  --ui--surface-dash-tip: var(--grey-900);
+  --ui--text-dash-tip-title: var(--grey-0);
+  --ui--text-dash-tip-detail: var(--grey-0-60);
+  /* PageHeader */
+  --ui--text-dash-page-title: var(--grey-900);
+  /* BottomCTA: phone bottom action bar */
+  --ui--surface-dash-bottom-cta: var(--grey-0-95);
+  --ui--border-dash-bottom-cta: var(--grey-150);
+  /* StickyBar */
+  --ui--surface-dash-sticky-bar: var(--grey-50-90);
+  /* Stat */
+  --ui--text-dash-stat-label: var(--grey-450);
+  --ui--text-dash-stat-value: var(--grey-900);
+  --ui--text-dash-stat-hint: var(--grey-550);
+  /* Chip: filter chip with a count; `active` when chosen */
+  --ui--surface-dash-chip: var(--grey-75);
+  --ui--surface-dash-chip-hover: var(--grey-150);
+  --ui--text-dash-chip: var(--grey-700);
+  --ui--text-dash-chip-hover: var(--grey-900);
+  --ui--surface-dash-chip-active: var(--grey-900);
+  --ui--text-dash-chip-active: var(--grey-50);
+  --ui--text-dash-chip-count: var(--grey-450);
+  --ui--text-dash-chip-count-active: var(--grey-0-60);
+  /* Checkbox: box and label */
+  --ui--surface-dash-checkbox: var(--grey-0);
+  --ui--border-dash-checkbox: var(--grey-450);
+  --ui--border-dash-checkbox-hover: var(--grey-700);
+  --ui--surface-dash-checkbox-checked: var(--grey-900);
+  --ui--border-dash-checkbox-checked: var(--grey-900);
+  --ui--text-dash-checkbox-tick: var(--grey-0);
+  --ui--text-dash-checkbox-label: var(--grey-700);
+  --ui--text-dash-checkbox-label-checked: var(--grey-900);
+  /* Tag: tones muted, dark, success, warn */
+  --ui--surface-dash-tag-muted: var(--grey-75);
+  --ui--text-dash-tag-muted: var(--grey-550);
+  --ui--surface-dash-tag-dark: var(--grey-900);
+  --ui--text-dash-tag-dark: var(--grey-50);
+  --ui--surface-dash-tag-success: var(--green-50);
+  --ui--text-dash-tag-success: var(--green-700);
+  --ui--surface-dash-tag-warn: var(--amber-50);
+  --ui--text-dash-tag-warn: var(--amber-700);
+  /* Empty */
+  --ui--border-dash-empty: var(--grey-150);
+  --ui--surface-dash-empty-icon: var(--grey-75);
+  --ui--text-dash-empty-icon: var(--grey-700);
+  --ui--text-dash-empty-title: var(--grey-900);
+  --ui--text-dash-empty-body: var(--grey-550);
+  /* Avatar */
+  --ui--surface-dash-avatar: var(--grey-900);
+  --ui--text-dash-avatar: var(--grey-50);
+  /* IconButton */
+  --ui--text-dash-icon-button: var(--grey-700);
+  --ui--text-dash-icon-button-hover: var(--grey-900);
+  --ui--surface-dash-icon-button-hover: var(--grey-75);
+  --ui--text-dash-icon-button-disabled: var(--grey-500-40);
+  /* Menu: popover; a disabled item fades to 40% as a whole row */
+  --ui--surface-dash-menu: var(--grey-0);
+  --ui--border-dash-menu: var(--grey-150);
+  --ui--surface-dash-menu-divider: var(--grey-150);
+  --ui--text-dash-menu-item: var(--grey-900);
+  --ui--text-dash-menu-item-danger: var(--red-600);
+  --ui--surface-dash-menu-item-hover: var(--grey-75);
+  /* Sheet item: Menu and Select rows on phones */
+  --ui--text-dash-sheet-item: var(--grey-700);
+  --ui--text-dash-sheet-item-selected: var(--grey-900);
+  --ui--text-dash-sheet-item-danger: var(--red-600);
+  --ui--surface-dash-sheet-item-hover: var(--grey-75);
+  /* PriceInput: plain and `pill` */
+  --ui--surface-dash-price-input: var(--grey-0);
+  --ui--surface-dash-price-input-pill: var(--grey-75);
+  --ui--border-dash-price-input: var(--grey-150);
+  --ui--border-dash-price-input-changed: var(--grey-550);
+  --ui--border-dash-price-input-focus: var(--grey-900);
+  --ui--ring-dash-price-input-focus: var(--grey-950-5);
+  --ui--text-dash-price-input: var(--grey-900);
+  --ui--text-dash-price-input-prefix: var(--grey-450);
+  --ui--text-dash-price-input-placeholder: var(--grey-450);
+  /* Select: md, lg and `pill` */
+  --ui--surface-dash-select: var(--grey-50);
+  --ui--surface-dash-select-lg: var(--grey-0);
+  --ui--surface-dash-select-pill: var(--grey-75);
+  --ui--border-dash-select: var(--grey-150);
+  --ui--border-dash-select-hover: var(--grey-450);
+  --ui--border-dash-select-focus: var(--grey-900);
+  --ui--text-dash-select: var(--grey-900);
+  --ui--text-dash-select-placeholder: var(--grey-450);
+  --ui--text-dash-select-caret: var(--grey-550);
+  /* InlineName */
+  --ui--surface-dash-inline-name-hover: var(--grey-75);
+  --ui--surface-dash-inline-name-edit: var(--grey-75);
+  --ui--ring-dash-inline-name-edit: var(--grey-950-10);
+  --ui--text-dash-inline-name-icon: var(--grey-450);
+  /* Modal */
+  --ui--surface-dash-modal-backdrop: var(--grey-950-40);
+  --ui--surface-dash-modal: var(--grey-0);
+  --ui--border-dash-modal: var(--grey-150);
+  --ui--text-dash-modal-title: var(--grey-900);
+  --ui--text-dash-modal-close: var(--grey-700);
+  --ui--surface-dash-modal-close-hover: var(--grey-75);
+  /* PreviewFrame */
+  --ui--surface-dash-preview: var(--grey-75);
+  --ui--surface-dash-preview-toolbar: var(--grey-0);
+  --ui--border-dash-preview-toolbar: var(--grey-150);
+  --ui--surface-dash-preview-live: var(--green-700);
+  --ui--text-dash-preview-label: var(--grey-900);
+  --ui--surface-dash-preview-page: var(--grey-50);
+  --ui--ring-dash-preview-page: var(--grey-950-5);
+  /* SaveBar: phone bar and the dark desktop pill */
+  --ui--surface-dash-save-bar: var(--grey-0-95);
+  --ui--border-dash-save-bar: var(--grey-150);
+  --ui--text-dash-save-bar: var(--grey-700);
+  --ui--surface-dash-save-pill: var(--grey-900);
+  --ui--text-dash-save-pill: var(--grey-0);
+  --ui--text-dash-save-pill-dismiss: var(--grey-0-80);
+  --ui--text-dash-save-pill-dismiss-hover: var(--grey-0);
+  --ui--surface-dash-save-pill-dismiss-hover: var(--grey-0-10);
+  --ui--surface-dash-save-dot: var(--grey-450);
+  --ui--surface-dash-save-dot-on-pill: var(--grey-0-60);
+  --ui--surface-dash-save-dot-blocker: var(--red-600);
+  /* StorageCard */
+  --ui--surface-dash-storage-card: var(--grey-0);
+  --ui--border-dash-storage-card: var(--grey-150);
+  --ui--border-dash-storage-ring-track: var(--grey-75);
+  --ui--border-dash-storage-ring: var(--grey-900);
+  --ui--surface-dash-storage-icon: var(--grey-75);
+  --ui--text-dash-storage-icon: var(--grey-700);
+  --ui--text-dash-storage-summary: var(--grey-900);
+  --ui--text-dash-storage-link: var(--grey-550);
+  --ui--text-dash-storage-link-hover: var(--grey-900);
+  --ui--surface-dash-storage-link-hover: var(--grey-75-60);
 
   /* Lines and focus */
   --border: var(--grey-150);
@@ -516,6 +714,29 @@
   --color-static-black: var(--static-black);
   --color-scrim: var(--scrim);
   --color-media-backdrop: var(--media-backdrop);
+  --color-scrim-3: var(--scrim-3);
+  --color-scrim-5: var(--scrim-5);
+  --color-scrim-10: var(--scrim-10);
+  --color-scrim-20: var(--scrim-20);
+  --color-scrim-35: var(--scrim-35);
+  --color-scrim-40: var(--scrim-40);
+  --color-scrim-60: var(--scrim-60);
+  --color-scrim-70: var(--scrim-70);
+  --color-scrim-85: var(--scrim-85);
+  --color-static-white-10: var(--static-white-10);
+  --color-static-white-20: var(--static-white-20);
+  --color-static-white-35: var(--static-white-35);
+  --color-static-white-40: var(--static-white-40);
+  --color-static-white-60: var(--static-white-60);
+  --color-static-white-80: var(--static-white-80);
+  --color-static-white-90: var(--static-white-90);
+  --color-static-white-95: var(--static-white-95);
+  --color-surface-0-90: var(--surface-0-90);
+  --color-surface-1-90: var(--surface-1-90);
+  --color-surface-1-95: var(--surface-1-95);
+  --color-surface-2-60: var(--surface-2-60);
+  --color-focus-halo: var(--focus-halo);
+  --color-focus-halo-strong: var(--focus-halo-strong);
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);

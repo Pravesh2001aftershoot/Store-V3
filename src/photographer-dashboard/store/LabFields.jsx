@@ -26,7 +26,7 @@ export function InfoTip({ label, children }) {
       <span
         role="tooltip"
         className={cn(
-          'pointer-events-none absolute bottom-full -left-1 z-20 mb-2 w-[240px] translate-y-1 rounded-lg bg-type-0 px-2.5 py-1.5 text-12-r-p text-white opacity-0 transition duration-200 group-hover:translate-y-0 group-hover:opacity-100',
+          'pointer-events-none absolute bottom-full -left-1 z-20 mb-2 w-[240px] translate-y-1 rounded-lg bg-type-0 px-2.5 py-1.5 text-12-r-p text-static-white opacity-0 transition duration-200 group-hover:translate-y-0 group-hover:opacity-100',
           open && 'translate-y-0 opacity-100'
         )}
       >
@@ -44,7 +44,7 @@ export function RadioCard({ checked, onClick, icon: Icon, title, body, children 
       role="radio"
       aria-checked={checked}
       onClick={onClick}
-      className={cn('flex w-full items-center gap-3 rounded-xl border p-3 text-left transition', checked ? 'border-type-0 ring-4 ring-black/5' : 'border-border hover:border-type-3')}
+      className={cn('flex w-full items-center gap-3 rounded-xl border p-3 text-left transition', checked ? 'border-type-0 ring-4 ring-scrim-5' : 'border-border hover:border-type-3')}
     >
       {Icon && (
         <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-full', checked ? 'bg-primary text-primary-foreground' : 'bg-surface-2 text-type-1')}>

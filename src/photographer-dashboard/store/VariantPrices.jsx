@@ -22,7 +22,7 @@ export function PriceList({ items, prefix, onChange }) {
         const changed = v.original != null && v.value !== v.original
         return (
           <li key={v.id} className="flex items-center gap-3">
-            {v.hex && <span className="h-8 w-8 shrink-0 rounded-full ring-1 ring-black/10" style={{ background: v.hex }} />}
+            {v.hex && <span className="h-8 w-8 shrink-0 rounded-full ring-1 ring-scrim-10" style={{ background: v.hex }} />}
             <div className="min-w-0 flex-1">
               <p className="truncate text-14-r text-type-0" title={v.label}>{v.label}</p>
               {changed ? (

@@ -34,14 +34,14 @@ export function InlineName({ value, onSave, limit = 60, label, className }) {
           if (e.key === 'Enter') finish(true)
           if (e.key === 'Escape') finish(false)
         }}
-        className={cn('-mx-2 w-full min-w-0 rounded-lg bg-surface-2 px-2 text-inherit outline-none ring-2 ring-type-0/10', className)}
+        className={cn('-mx-2 w-full min-w-0 rounded-lg bg-(--ui--surface-dash-inline-name-edit) px-2 text-inherit outline-none ring-2 ring-(color:--ui--ring-dash-inline-name-edit)', className)}
       />
     )
   }
   return (
-    <button onClick={start} title={`Rename — ${label}`} className={cn('group -mx-2 inline-flex max-w-full items-center gap-2 rounded-lg px-2 text-left transition hover:bg-surface-2', className)}>
+    <button onClick={start} title={`Rename — ${label}`} className={cn('group -mx-2 inline-flex max-w-full items-center gap-2 rounded-lg px-2 text-left transition hover:bg-(--ui--surface-dash-inline-name-hover)', className)}>
       <span className="truncate">{value}</span>
-      <PencilSimple size={16} className="shrink-0 text-type-3 opacity-0 transition group-hover:opacity-100 max-sm:opacity-100" />
+      <PencilSimple size={16} className="shrink-0 text-(--ui--text-dash-inline-name-icon) opacity-0 transition group-hover:opacity-100 max-sm:opacity-100" />
     </button>
   )
 }

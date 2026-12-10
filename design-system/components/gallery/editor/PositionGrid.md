@@ -43,16 +43,16 @@ Glyph bars:
 
 | Bar | Height | Width (default → selected) | Colour (default → hover → selected) |
 |---|---|---|---|
-| Title | 6px (`h-1.5`) | 24px → 32px (`w-6` → `w-8`) | `static-white/40` → `static-white/70` → white |
-| Subline | 4px (`h-1`) | 16px → 20px (`w-4` → `w-5`) | `static-white/30` → `static-white/50` → `static-white/80` |
+| Title | 6px (`h-1.5`) | 24px → 32px (`w-6` → `w-8`) | `static-white-40` → `static-white-80` → white |
+| Subline | 4px (`h-1`) | 16px → 20px (`w-4` → `w-5`) | `static-white-35` → `static-white-60` → `static-white-80` |
 
 ## States
 
 | State | Trigger | Background | Text / icon | Border / ring | Other |
 |---|---|---|---|---|---|
-| Default | | Transparent | Bars `static-white/40`, `static-white/30` | none | |
-| Hover | Pointer over a cell | `static-white/10` | Bars `static-white/70`, `static-white/50` | none | `transition` (150ms) |
-| Selected | `value === position` | `static-white/20` | Bars white and `static-white/80`, longer | 1px white ring (`ring-1 ring-static-white`) | `aria-checked="true"` |
+| Default | | Transparent | Bars `static-white-40`, `static-white-35` | none | |
+| Hover | Pointer over a cell | `static-white-10` | Bars `static-white-80`, `static-white-60` | none | `transition` (150ms) |
+| Selected | `value === position` | `static-white-20` | Bars white and `static-white-80`, longer | 1px white ring (`ring-1 ring-static-white`) | `aria-checked="true"` |
 | Focus-visible | Keyboard | | | Browser default outline only | |
 | Disabled, loading, error, empty | | | | | Not handled |
 

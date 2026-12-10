@@ -69,7 +69,7 @@ The grid has no colours of its own. Tiles sit on `surface-2` (#f6f6f6) until the
 | Setting | Values | Effect |
 |---|---|---|
 | `corners` | `edgy` (default), `rounded` | Square tiles, or `rounded-lg` (12px) tiles that clip the image. |
-| `hover` | `true` (default), `false` | Tile image zooms to 1.02 and a `scrim/35 → transparent` bottom gradient fades in on hover. Off, neither happens. See `Photo`. |
+| `hover` | `true` (default), `false` | Tile image zooms to 1.02 and a `scrim-35 → transparent` bottom gradient fades in on hover. Off, neither happens. See `Photo`. |
 
 `corners` and `hover` always come from the photographer's defaults; the client can't change them.
 

@@ -29,7 +29,7 @@ A photo shown inside a frame of a given aspect, using a stored crop. Percent-bas
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Thumbnail (default) | `surface-3` until loaded | — | none (callers add `ring-1 ring-scrim/5`) | none | Cart and Builder strips |
+| Thumbnail (default) | `surface-3` until loaded | — | none (callers add `ring-1 ring-scrim-5`) | none | Cart and Builder strips |
 | `hi` | `surface-3` until loaded | — | none | none | Inside `ProductMockup` |
 
 ## Sizes

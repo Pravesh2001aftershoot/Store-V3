@@ -29,10 +29,10 @@ export const Muted = {
 
 export const DarkSurface = {
   name: 'Dark surface',
-  args: { className: 'hover:text-white' },
+  args: { className: 'hover:text-static-white' },
   render: (args) => (
     <div className="inline-block rounded-2xl bg-type-0 p-6">
-      <p className="text-14-r text-white/75">
+      <p className="text-14-r text-static-white-80">
         Prints made for you by <PhotographerLink {...args} />
       </p>
     </div>

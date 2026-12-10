@@ -253,7 +253,7 @@ function BillingTab() {
               </thead>
               <tbody className="divide-y divide-border">
                 {shown.map((r) => (
-                  <tr key={r.id} className="text-14-r text-type-1 transition hover:bg-surface-2/40">
+                  <tr key={r.id} className="text-14-r text-type-1 transition hover:bg-surface-2-60">
                     <td className="h-14 whitespace-nowrap pl-5 tabular-nums">{fmtDate(r.date)}</td>
                     <td className="h-14 px-4 text-type-0">{r.description}</td>
                     <td className="h-14 whitespace-nowrap px-4 text-type-2">{categoryLabel(r.category)}</td>

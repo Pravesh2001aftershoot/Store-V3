@@ -26,8 +26,8 @@ A row of small thumbnails showing the photos in one cart part, cropped as they'l
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Print | `surface-3` placeholder (from `CroppedImage`) | — | 1px `scrim/5` ring | none | Physical products: cropped to `cellAspect(product, variant, orientation)` |
-| Digital | none | — | 1px `scrim/5` ring | none | Digital products: the photo's thumbnail uncropped (`w-auto object-cover`) |
+| Print | `surface-3` placeholder (from `CroppedImage`) | — | 1px `scrim-5` ring | none | Physical products: cropped to `cellAspect(product, variant, orientation)` |
+| Digital | none | — | 1px `scrim-5` ring | none | Digital products: the photo's thumbnail uncropped (`w-auto object-cover`) |
 
 ## Sizes
 

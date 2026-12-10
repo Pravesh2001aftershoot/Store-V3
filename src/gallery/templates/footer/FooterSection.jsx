@@ -61,7 +61,7 @@ export default function FooterSection({ gallery, coverPhoto, photos, onGallery, 
             }}
           >
             <p className="sticky top-0 z-10 self-start p-3 text-11-sb uppercase text-type-2">
-              <span className="rounded-full bg-surface-1/90 px-2.5 py-1.5 shadow-sm backdrop-blur">Live preview</span>
+              <span className="rounded-full bg-surface-1-90 px-2.5 py-1.5 shadow-sm backdrop-blur">Live preview</span>
             </p>
             {/* Footer sits at the bottom of the stage, the way it ends the page. */}
             <div className="mt-auto">

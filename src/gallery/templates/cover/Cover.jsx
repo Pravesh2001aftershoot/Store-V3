@@ -82,7 +82,7 @@ export default function Cover({ gallery, photo, slots = [photo], config, inset =
           aria-label="Edit cover"
           className={cn(
             'flex items-center gap-1.5 rounded-full px-3 py-2 text-13-m max-sm:p-2.5 backdrop-blur-md transition',
-            composed ? 'bg-static-white/90 text-static-black shadow-sm hover:bg-static-white' : 'bg-static-white/15 text-static-white hover:bg-static-white/25'
+            composed ? 'bg-static-white-90 text-static-black shadow-sm hover:bg-static-white' : 'bg-static-white-20 text-static-white hover:bg-static-white-20'
           )}
         >
           <PencilSimple size={15} /> <span className="max-sm:hidden">Edit cover</span>
@@ -93,7 +93,7 @@ export default function Cover({ gallery, photo, slots = [photo], config, inset =
           to="/store"
           className={cn(
             'flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 text-13-m backdrop-blur-sm transition',
-            composed ? 'bg-static-white/90 text-static-black shadow-sm hover:bg-static-white' : 'border border-static-white/30 text-static-white hover:bg-static-white/10'
+            composed ? 'bg-static-white-90 text-static-black shadow-sm hover:bg-static-white' : 'border border-static-white-35 text-static-white hover:bg-static-white-10'
           )}
         >
           <Handbag size={15} /> Print store
@@ -173,7 +173,7 @@ export default function Cover({ gallery, photo, slots = [photo], config, inset =
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.9, ease, delay: 0.3 }}
-                  className="mb-4 text-12-sb uppercase text-static-white/75"
+                  className="mb-4 text-12-sb uppercase text-static-white-80"
                 >
                   {C.eyebrow}
                 </motion.p>
@@ -191,7 +191,7 @@ export default function Cover({ gallery, photo, slots = [photo], config, inset =
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.9, ease, delay: 0.55 }}
-                  className="mt-3 text-16-r text-static-white/80"
+                  className="mt-3 text-16-r text-static-white-80"
                 >
                   <Subtitle text={C.subtitle} photographer={gallery.photographer} />
                 </motion.p>
@@ -213,7 +213,7 @@ export default function Cover({ gallery, photo, slots = [photo], config, inset =
                       as={Link}
                       to="/store"
                       size={CTA_BUTTON_SIZE[L.ctaSize] ?? 'xl'}
-                      className="border border-static-white/30 bg-transparent text-static-white shadow-none hover:bg-static-white/10 @max-xl:flex-1"
+                      className="border border-static-white-35 bg-transparent text-static-white shadow-none hover:bg-static-white-10 @max-xl:flex-1"
                       icon={ArrowRight} iconPosition="right" interaction="slide"
                     >
                       {C.secondaryCta}

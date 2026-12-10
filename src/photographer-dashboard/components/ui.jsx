@@ -21,12 +21,12 @@ export function Tip({ title, detail, side = 'right' }) {
   return (
     <span
       className={cn(
-        'pointer-events-none absolute top-1/2 z-10 -translate-y-1/2 whitespace-nowrap rounded-lg bg-type-0 px-2.5 py-1.5 text-left opacity-0 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 max-sm:hidden',
+        'pointer-events-none absolute top-1/2 z-10 -translate-y-1/2 whitespace-nowrap rounded-lg bg-(--ui--surface-dash-tip) px-2.5 py-1.5 text-left opacity-0 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 max-sm:hidden',
         side === 'right' ? 'left-full ml-3 -translate-x-1' : 'right-full mr-3 translate-x-1'
       )}
     >
-      <span className="block text-12-sb text-white">{title}</span>
-      {detail && <span className="block text-12-r text-white/60">{detail}</span>}
+      <span className="block text-12-sb text-(--ui--text-dash-tip-title)">{title}</span>
+      {detail && <span className="block text-12-r text-(--ui--text-dash-tip-detail)">{detail}</span>}
     </span>
   )
 }
@@ -36,7 +36,7 @@ export function PageHeader({ title, actions, className }) {
   return (
     <div className={cn('flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between', className)}>
       <div className="min-w-0 flex-1">
-        <h1 className="truncate text-30-m text-type-0 max-sm:text-24-m">{title}</h1>
+        <h1 className="truncate text-30-m text-(--ui--text-dash-page-title) max-sm:text-24-m">{title}</h1>
       </div>
       {/* Phones: actions stack full width (primary on top). A page's primary action belongs in `BottomCTA` instead. */}
       {actions && <div className={cn('flex shrink-0 items-center gap-2 sm:flex-wrap', PHONE_STACK)}>{actions}</div>}
@@ -79,7 +79,7 @@ export function BottomCTA({ children, className }) {
         exit={{ y: '100%' }}
         transition={{ duration: 0.45, ease }}
         className={cn(
-          'fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-border bg-surface-1/95 px-4 pt-3 backdrop-blur-md',
+          'fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-(color:--ui--border-dash-bottom-cta) bg-(--ui--surface-dash-bottom-cta) px-4 pt-3 backdrop-blur-md',
           'pb-[max(12px,env(safe-area-inset-bottom))]',
           PHONE_STACK,
           className
@@ -100,7 +100,7 @@ export function BottomCTA({ children, className }) {
 export function StickyBar({ children, className }) {
   const top = useTopOffset()
   return (
-    <div style={{ top }} className={cn('sticky z-30 -mx-4 bg-surface-0/90 px-4 backdrop-blur-md md:-mx-8 md:px-8', className)}>
+    <div style={{ top }} className={cn('sticky z-30 -mx-4 bg-(--ui--surface-dash-sticky-bar) px-4 backdrop-blur-md md:-mx-8 md:px-8', className)}>
       {children}
     </div>
   )
@@ -110,9 +110,9 @@ export function StickyBar({ children, className }) {
 export function Stat({ label, value, hint }) {
   return (
     <div className="min-w-0">
-      <p className="text-11-sb uppercase text-type-3">{label}</p>
-      <p className="mt-1 truncate text-20-m tabular-nums text-type-0">{value}</p>
-      {hint && <p className="mt-0.5 truncate text-12-r text-type-2">{hint}</p>}
+      <p className="text-11-sb uppercase text-(--ui--text-dash-stat-label)">{label}</p>
+      <p className="mt-1 truncate text-20-m tabular-nums text-(--ui--text-dash-stat-value)">{value}</p>
+      {hint && <p className="mt-0.5 truncate text-12-r text-(--ui--text-dash-stat-hint)">{hint}</p>}
     </div>
   )
 }
@@ -124,12 +124,12 @@ export function Chip({ active, count, children, className, ...props }) {
       {...props}
       className={cn(
         'flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-13-m transition',
-        active ? 'bg-primary text-primary-foreground' : 'bg-surface-2 text-type-1 hover:bg-surface-3 hover:text-type-0',
+        active ? 'bg-(--ui--surface-dash-chip-active) text-(--ui--text-dash-chip-active)' : 'bg-(--ui--surface-dash-chip) text-(--ui--text-dash-chip) hover:bg-(--ui--surface-dash-chip-hover) hover:text-(--ui--text-dash-chip-hover)',
         className
       )}
     >
       {children}
-      {count != null && <span className={cn('tabular-nums', active ? 'text-primary-foreground/60' : 'text-type-3')}>{count}</span>}
+      {count != null && <span className={cn('tabular-nums', active ? 'text-(--ui--text-dash-chip-count-active)' : 'text-(--ui--text-dash-chip-count)')}>{count}</span>}
     </button>
   )
 }
@@ -137,11 +137,11 @@ export function Chip({ active, count, children, className, ...props }) {
 /** 20px checkbox with its label: `type-0` fill and a bold check when ticked. */
 export function Checkbox({ checked, onChange, children }) {
   return (
-    <button type="button" role="checkbox" aria-checked={checked} onClick={() => onChange(!checked)} className="group flex items-center gap-2 text-left text-14-r text-type-1">
-      <span className={cn('grid h-5 w-5 shrink-0 place-items-center rounded-md border transition', checked ? 'border-type-0 bg-type-0 text-white' : 'border-type-3 bg-surface-1 group-hover:border-type-1')}>
+    <button type="button" role="checkbox" aria-checked={checked} onClick={() => onChange(!checked)} className="group flex items-center gap-2 text-left text-14-r text-(--ui--text-dash-checkbox-label)">
+      <span className={cn('grid h-5 w-5 shrink-0 place-items-center rounded-md border transition', checked ? 'border-(color:--ui--border-dash-checkbox-checked) bg-(--ui--surface-dash-checkbox-checked) text-(--ui--text-dash-checkbox-tick)' : 'border-(color:--ui--border-dash-checkbox) bg-(--ui--surface-dash-checkbox) group-hover:border-(color:--ui--border-dash-checkbox-hover)')}>
         {checked && <Check size={12} weight="bold" />}
       </span>
-      <span className={cn('flex items-center', checked && 'text-type-0')}>{children}</span>
+      <span className={cn('flex items-center', checked && 'text-(--ui--text-dash-checkbox-label-checked)')}>{children}</span>
     </button>
   )
 }
@@ -149,10 +149,10 @@ export function Checkbox({ checked, onChange, children }) {
 /** Small tag inside rows: Hidden, Edited, Uploaded… */
 export function Tag({ tone = 'muted', children, className }) {
   const tones = {
-    muted: 'bg-surface-2 text-type-2',
-    dark: 'bg-primary text-primary-foreground',
-    success: 'bg-success-bg text-type-success',
-    warn: 'bg-warning-bg text-type-warning',
+    muted: 'bg-(--ui--surface-dash-tag-muted) text-(--ui--text-dash-tag-muted)',
+    dark: 'bg-(--ui--surface-dash-tag-dark) text-(--ui--text-dash-tag-dark)',
+    success: 'bg-(--ui--surface-dash-tag-success) text-(--ui--text-dash-tag-success)',
+    warn: 'bg-(--ui--surface-dash-tag-warn) text-(--ui--text-dash-tag-warn)',
   }
   return <span className={cn('inline-flex h-5 shrink-0 items-center rounded-full px-2 text-11-m', tones[tone], className)}>{children}</span>
 }
@@ -160,14 +160,14 @@ export function Tag({ tone = 'muted', children, className }) {
 /** Dashed empty state. */
 export function Empty({ icon: Icon, title, children, action }) {
   return (
-    <div className="flex flex-col items-center rounded-2xl border border-dashed border-border px-6 py-14 text-center">
+    <div className="flex flex-col items-center rounded-2xl border border-dashed border-(color:--ui--border-dash-empty) px-6 py-14 text-center">
       {Icon && (
-        <span className="grid h-12 w-12 place-items-center rounded-full bg-surface-2 text-type-1">
+        <span className="grid h-12 w-12 place-items-center rounded-full bg-(--ui--surface-dash-empty-icon) text-(--ui--text-dash-empty-icon)">
           <Icon size={22} />
         </span>
       )}
-      <p className="mt-4 text-16-m text-type-0">{title}</p>
-      {children && <p className="mt-1 max-w-[380px] text-14-r-p text-type-2">{children}</p>}
+      <p className="mt-4 text-16-m text-(--ui--text-dash-empty-title)">{title}</p>
+      {children && <p className="mt-1 max-w-[380px] text-14-r-p text-(--ui--text-dash-empty-body)">{children}</p>}
       {action && <div className="mt-5 max-sm:w-full max-sm:[&>*]:h-10 max-sm:[&>*]:w-full">{action}</div>}
     </div>
   )
@@ -177,7 +177,7 @@ const AVATAR_SIZES = { md: 'h-8 w-8 text-12-sb', lg: 'h-12 w-12 text-16-m', xl: 
 
 /** The photographer's initials in a dark circle: 32px (sidebar row), 48px (account menu), 56px (Account page). */
 export function Avatar({ initials, size = 'md', className }) {
-  return <span className={cn('grid shrink-0 place-items-center rounded-full bg-primary text-primary-foreground', AVATAR_SIZES[size], className)}>{initials}</span>
+  return <span className={cn('grid shrink-0 place-items-center rounded-full bg-(--ui--surface-dash-avatar) text-(--ui--text-dash-avatar)', AVATAR_SIZES[size], className)}>{initials}</span>
 }
 
 /** Round icon button (40px, or 32px with `small`). */
@@ -188,7 +188,7 @@ export function IconButton({ label, small, className, children, ...props }) {
       title={label}
       {...props}
       className={cn(
-        'grid shrink-0 place-items-center rounded-full text-type-1 transition hover:bg-surface-2 hover:text-type-0 disabled:pointer-events-none disabled:opacity-40',
+        'grid shrink-0 place-items-center rounded-full text-(--ui--text-dash-icon-button) transition hover:bg-(--ui--surface-dash-icon-button-hover) hover:text-(--ui--text-dash-icon-button-hover) disabled:pointer-events-none disabled:text-(--ui--text-dash-icon-button-disabled)',
         small ? 'h-8 w-8' : 'h-10 w-10',
         className
       )}
@@ -225,11 +225,11 @@ export function Menu({ trigger, items, align = 'right', side = 'bottom', label, 
       <div className={cn('relative', className)}>
         {trigger({ open, toggle: () => setOpen((o) => !o) })}
         <BottomSheet open={open} onClose={() => setOpen(false)} title={label}>
-          {header && <div className="border-b border-border pb-3 mb-1">{header}</div>}
+          {header && <div className="border-b border-(color:--ui--border-dash-menu) pb-3 mb-1">{header}</div>}
           <div role="menu" aria-label={label}>
             {items.map((it, i) =>
               it === null ? (
-                <div key={`d${i}`} className="my-1 h-px bg-border" />
+                <div key={`d${i}`} className="my-1 h-px bg-(--ui--surface-dash-menu-divider)" />
               ) : (
                 <SheetItem key={it.label} role="menuitem" icon={it.icon} danger={it.danger} disabled={it.disabled} onClick={() => { setOpen(false); it.onClick() }}>
                   {it.label}
@@ -255,16 +255,16 @@ export function Menu({ trigger, items, align = 'right', side = 'bottom', label, 
             exit={{ opacity: 0, y: side === 'top' ? 4 : -4, scale: 0.98 }}
             transition={{ duration: 0.16, ease }}
             className={cn(
-              'absolute z-50 max-h-[420px] min-w-[200px] overflow-y-auto rounded-xl border border-border bg-surface-1 p-1 text-type-0 shadow-[0_20px_50px_-20px_rgba(0,0,0,.3)]',
+              'absolute z-50 max-h-[420px] min-w-[200px] overflow-y-auto rounded-xl border border-(color:--ui--border-dash-menu) bg-(--ui--surface-dash-menu) p-1 text-(--ui--text-dash-menu-item) shadow-[0_20px_50px_-20px_rgba(0,0,0,.3)]',
               header && 'w-[264px]',
               side === 'top' ? 'bottom-full mb-2' : 'top-full mt-1.5',
               align === 'right' ? 'right-0' : 'left-0'
             )}
           >
-            {header && <div className="mb-1 border-b border-border px-2.5 pb-3 pt-2.5">{header}</div>}
+            {header && <div className="mb-1 border-b border-(color:--ui--border-dash-menu) px-2.5 pb-3 pt-2.5">{header}</div>}
             {items.map((it, i) =>
               it === null ? (
-                <div key={`d${i}`} className="my-1 h-px bg-border" />
+                <div key={`d${i}`} className="my-1 h-px bg-(--ui--surface-dash-menu-divider)" />
               ) : (
                 <button
                   key={it.label}
@@ -272,8 +272,8 @@ export function Menu({ trigger, items, align = 'right', side = 'bottom', label, 
                   disabled={it.disabled}
                   onClick={() => { setOpen(false); it.onClick() }}
                   className={cn(
-                    'flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-13-r transition hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-40',
-                    it.danger ? 'text-type-error' : 'text-type-0'
+                    'flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-13-r transition hover:bg-(--ui--surface-dash-menu-item-hover) disabled:pointer-events-none disabled:opacity-40',
+                    it.danger ? 'text-(--ui--text-dash-menu-item-danger)' : 'text-(--ui--text-dash-menu-item)'
                   )}
                 >
                   {it.icon && <it.icon size={16} className="shrink-0" />}
@@ -301,13 +301,13 @@ export function PriceInput({ value, onChange, original, label, prefix = '$', pla
   return (
     <label
       className={cn(
-        'relative flex h-9 w-[104px] shrink-0 items-center border transition focus-within:border-type-0 focus-within:ring-4 focus-within:ring-black/5',
-        pill ? 'rounded-full bg-surface-2' : 'rounded-lg bg-surface-1',
-        changed ? 'border-type-2' : pill ? 'border-border' : 'border-input',
+        'relative flex h-9 w-[104px] shrink-0 items-center border transition focus-within:border-(color:--ui--border-dash-price-input-focus) focus-within:ring-4 focus-within:ring-(color:--ui--ring-dash-price-input-focus)',
+        pill ? 'rounded-full bg-(--ui--surface-dash-price-input-pill)' : 'rounded-lg bg-(--ui--surface-dash-price-input)',
+        changed ? 'border-(color:--ui--border-dash-price-input-changed)' : 'border-(color:--ui--border-dash-price-input)',
         className
       )}
     >
-      {(!blankZero || text !== '') && <span className={cn('shrink-0 text-13-r text-type-3', pill ? 'pl-3.5' : 'pl-2.5')}>{prefix}</span>}
+      {(!blankZero || text !== '') && <span className={cn('shrink-0 text-13-r text-(--ui--text-dash-price-input-prefix)', pill ? 'pl-3.5' : 'pl-2.5')}>{prefix}</span>}
       <input
         inputMode="decimal"
         aria-label={label}
@@ -321,7 +321,7 @@ export function PriceInput({ value, onChange, original, label, prefix = '$', pla
           if (Number.isFinite(n)) onChange(n)
         }}
         onBlur={() => { if (text === '') onChange(null) }}
-        className={cn('h-full w-full min-w-0 bg-transparent pr-2.5 text-14-r tabular-nums text-type-0 outline-none placeholder:text-type-3', blankZero && text === '' ? (pill ? 'pl-3.5' : 'pl-2.5') : 'pl-1')}
+        className={cn('h-full w-full min-w-0 bg-transparent pr-2.5 text-14-r tabular-nums text-(--ui--text-dash-price-input) outline-none placeholder:text-(--ui--text-dash-price-input-placeholder)', blankZero && text === '' ? (pill ? 'pl-3.5' : 'pl-2.5') : 'pl-1')}
       />
     </label>
   )
@@ -338,10 +338,10 @@ export function Select({ value, onChange, options, label, pill = false, size = '
   // `pill`: the rounded, filled look of the store editors' side panel. `size="lg"`: 44px, matching
   // `Field` in forms (white fill, 14px text). `placeholder`: shown while `value` matches no option.
   const field = cn(
-    'w-full min-w-0 truncate border pr-8 outline-none transition hover:border-type-3 focus-visible:border-type-0',
+    'w-full min-w-0 truncate border pr-8 outline-none transition hover:border-(color:--ui--border-dash-select-hover) focus-visible:border-(color:--ui--border-dash-select-focus)',
     size === 'lg' ? 'h-11 text-14-r' : 'h-9 text-13-r',
-    pill ? 'rounded-full border-border bg-surface-2 pl-3.5' : cn('rounded-lg border-input', size === 'lg' ? 'bg-surface-1 pl-3.5' : 'bg-surface-0 pl-3'),
-    current || !placeholder ? 'text-type-0' : 'text-type-3'
+    pill ? 'rounded-full border-(color:--ui--border-dash-select) bg-(--ui--surface-dash-select-pill) pl-3.5' : cn('rounded-lg border-(color:--ui--border-dash-select)', size === 'lg' ? 'bg-(--ui--surface-dash-select-lg) pl-3.5' : 'bg-(--ui--surface-dash-select) pl-3'),
+    current || !placeholder ? 'text-(--ui--text-dash-select)' : 'text-(--ui--text-dash-select-placeholder)'
   )
   return (
     <span className={cn('relative inline-flex', className)}>
@@ -373,7 +373,7 @@ export function Select({ value, onChange, options, label, pill = false, size = '
           {options.map((o) => <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>)}
         </select>
       )}
-      <CaretDown size={size === 'lg' ? 14 : 12} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-type-2" />
+      <CaretDown size={size === 'lg' ? 14 : 12} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-(--ui--text-dash-select-caret)" />
     </span>
   )
 }
@@ -388,8 +388,8 @@ function SheetItem({ icon: Icon, selected, danger, disabled, onClick, role, chil
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        'flex h-12 w-full items-center gap-3 rounded-lg px-3 text-left text-16-r transition hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-40',
-        danger ? 'text-type-error' : selected ? 'text-type-0' : 'text-type-1'
+        'flex h-12 w-full items-center gap-3 rounded-lg px-3 text-left text-16-r transition hover:bg-(--ui--surface-dash-sheet-item-hover) disabled:pointer-events-none disabled:opacity-40',
+        danger ? 'text-(--ui--text-dash-sheet-item-danger)' : selected ? 'text-(--ui--text-dash-sheet-item-selected)' : 'text-(--ui--text-dash-sheet-item)'
       )}
     >
       {Icon && <Icon size={20} className="shrink-0" />}

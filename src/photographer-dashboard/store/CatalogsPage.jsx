@@ -252,7 +252,7 @@ const COLS = 'md:grid-cols-[72px_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minma
 function CatalogTable({ rows }) {
   return (
     <div role="table" aria-label="Catalogs" className="mt-4 overflow-hidden rounded-2xl border border-border bg-surface-1">
-      <div role="row" className={cn('hidden h-11 items-center gap-4 border-b border-border bg-surface-2/60 px-4 text-11-sb uppercase text-type-3 md:grid', COLS)}>
+      <div role="row" className={cn('hidden h-11 items-center gap-4 border-b border-border bg-surface-2-60 px-4 text-11-sb uppercase text-type-3 md:grid', COLS)}>
         <span />
         {['Catalog', 'Fulfilment', 'Status', 'Galleries linked', 'Products'].map((l) => (
           <span key={l} role="columnheader" className="truncate">
@@ -266,7 +266,7 @@ function CatalogTable({ rows }) {
           const to = `/dashboard/store/${c.id}`
           const live = usedBy.length > 0
           return (
-            <div key={c.id} role="row" className={cn('flex items-center gap-3 border-b border-border px-3 py-3 transition last:border-b-0 hover:bg-surface-2/50 md:grid md:gap-4 md:px-4', COLS)}>
+            <div key={c.id} role="row" className={cn('flex items-center gap-3 border-b border-border px-3 py-3 transition last:border-b-0 hover:bg-surface-2-60 md:grid md:gap-4 md:px-4', COLS)}>
               <Link to={to} role="cell" aria-label={`Edit ${c.name}`} className="grid h-12 w-16 shrink-0 place-items-center overflow-hidden rounded-lg border border-border bg-surface-2 md:w-[72px]">
                 <CatalogMark c={c} small />
               </Link>

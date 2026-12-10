@@ -196,7 +196,7 @@ function SocialRow({ entry, onChange, onRemove }) {
   const url = socialUrl(entry)
   const id = `social-${entry.platform}`
   return (
-    <div className="rounded-xl border border-input bg-surface-1 transition focus-within:border-type-0 focus-within:ring-4 focus-within:ring-type-0/5">
+    <div className="rounded-xl border border-input bg-surface-1 transition focus-within:border-type-0 focus-within:ring-4 focus-within:ring-focus-halo">
       <div className="flex items-center gap-2 pl-3 pr-1.5">
         <p.icon size={18} className="shrink-0 text-type-1" />
         <label htmlFor={id} className="sr-only">{p.label}</label>

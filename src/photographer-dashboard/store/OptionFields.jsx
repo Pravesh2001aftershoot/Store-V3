@@ -45,7 +45,7 @@ export function ChoiceRow({ type, look, choice, index, onChange, onRemove, canRe
     <li>
       <div className="flex items-center gap-2">
         {type === 'swatch' && (
-          <label className="relative h-9 w-9 shrink-0 cursor-pointer overflow-hidden rounded-full ring-1 ring-black/10" style={{ background: choice.hex }} title="Pick a colour">
+          <label className="relative h-9 w-9 shrink-0 cursor-pointer overflow-hidden rounded-full ring-1 ring-scrim-10" style={{ background: choice.hex }} title="Pick a colour">
             <input type="color" value={choice.hex?.startsWith('#') && choice.hex.length === 7 ? choice.hex : '#1d1d1d'} onChange={(e) => onChange({ hex: e.target.value })} aria-label={`${name} colour`} className="absolute inset-0 cursor-pointer opacity-0" />
           </label>
         )}
@@ -160,7 +160,7 @@ export function FilledField({ label, hint, value, onChange, limit, multiline, pl
   return (
     <div>
       {label && <label htmlFor={id} className="mb-2 block text-14-r text-type-1">{label}</label>}
-      <div className={cn('rounded-lg border bg-surface-2 px-3 pt-2.5 pb-2 transition focus-within:ring-4 focus-within:ring-black/5', error ? 'border-destructive' : 'border-border focus-within:border-type-0')}>
+      <div className={cn('rounded-lg border bg-surface-2 px-3 pt-2.5 pb-2 transition focus-within:ring-4 focus-within:ring-scrim-5', error ? 'border-destructive' : 'border-border focus-within:border-type-0')}>
         <Input
           id={id}
           value={value}
@@ -193,14 +193,14 @@ export function Field({ value, onChange, limit, placeholder, label, className, o
       onChange={(e) => onChange(e.target.value.slice(0, limit))}
       className={cn(
         'h-9 min-w-0 bg-transparent text-14-r text-type-0 outline-none placeholder:text-type-3',
-        onRemove ? 'flex-1 pl-3.5' : 'rounded-full border border-border bg-surface-2 px-3.5 transition focus:border-type-0 focus:ring-4 focus:ring-black/5',
+        onRemove ? 'flex-1 pl-3.5' : 'rounded-full border border-border bg-surface-2 px-3.5 transition focus:border-type-0 focus:ring-4 focus:ring-scrim-5',
         !onRemove && className
       )}
     />
   )
   if (!onRemove) return input
   return (
-    <div className={cn('flex min-w-0 items-center rounded-full border border-border bg-surface-2 transition focus-within:border-type-0 focus-within:ring-4 focus-within:ring-black/5', className)}>
+    <div className={cn('flex min-w-0 items-center rounded-full border border-border bg-surface-2 transition focus-within:border-type-0 focus-within:ring-4 focus-within:ring-scrim-5', className)}>
       {input}
       <button
         type="button"
@@ -237,7 +237,7 @@ export function NumberInput({ value, onChange, min, max, label }) {
       }}
       onBlur={commit}
       onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-      className="h-9 w-[58px] shrink-0 rounded-full border border-border bg-surface-2 px-2 text-center text-14-r tabular-nums text-type-0 outline-none transition focus:border-type-0 focus:ring-4 focus:ring-black/5"
+      className="h-9 w-[58px] shrink-0 rounded-full border border-border bg-surface-2 px-2 text-center text-14-r tabular-nums text-type-0 outline-none transition focus:border-type-0 focus:ring-4 focus:ring-scrim-5"
     />
   )
 }

@@ -67,7 +67,7 @@ export default function SectionEditor({ open, onClose, collection, onCollection,
             style={inset}
           >
             <p className="sticky top-0 z-10 p-3 text-11-sb uppercase text-type-2">
-              <span className="rounded-full bg-surface-1/90 px-2.5 py-1.5 shadow-sm backdrop-blur">Live preview · {collection}</span>
+              <span className="rounded-full bg-surface-1-90 px-2.5 py-1.5 shadow-sm backdrop-blur">Live preview · {collection}</span>
             </p>
             <div className="mx-auto w-full max-w-[1800px] px-4 pb-8 md:px-8">
               <SectionHeader style={scoped.style} words={words} index={index} />

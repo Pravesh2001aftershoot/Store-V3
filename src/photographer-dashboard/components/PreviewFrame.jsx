@@ -94,19 +94,19 @@ export default function PreviewFrame({ src, href = src, target, data, fit = fals
   const url = withEmbed(src)
 
   return (
-    <div className={cn('flex min-h-0 min-w-0 flex-col bg-surface-2', className)}>
+    <div className={cn('flex min-h-0 min-w-0 flex-col bg-(--ui--surface-dash-preview)', className)}>
       {toolbar && (
-        <div className="flex h-14 shrink-0 items-center gap-2 border-b border-border bg-surface-1 px-3">
+        <div className="flex h-14 shrink-0 items-center gap-2 border-b border-(color:--ui--border-dash-preview-toolbar) bg-(--ui--surface-dash-preview-toolbar) px-3">
           {heading ? (
             <div className="min-w-0 flex-1 pl-1">{heading}</div>
           ) : (
             <>
               <span className="flex min-w-0 items-center gap-2 pl-1">
                 <span className="relative flex h-2 w-2 shrink-0">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-40" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-(--ui--surface-dash-preview-live) opacity-40" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-(--ui--surface-dash-preview-live)" />
                 </span>
-                <span className="truncate text-13-m text-type-0">{label}</span>
+                <span className="truncate text-13-m text-(--ui--text-dash-preview-label)">{label}</span>
               </span>
               <span className="flex-1" />
             </>
@@ -119,7 +119,7 @@ export default function PreviewFrame({ src, href = src, target, data, fit = fals
       <div ref={stage} className="relative min-h-0 flex-1 overflow-hidden">
         {box.w > 0 && (
           <div
-            className={cn('absolute left-1/2 top-0 origin-top overflow-hidden bg-surface-0', !fit && 'rounded-xl shadow-[0_1px_2px_rgba(0,0,0,.06),0_24px_60px_-30px_rgba(0,0,0,.35)] ring-1 ring-black/5')}
+            className={cn('absolute left-1/2 top-0 origin-top overflow-hidden bg-(--ui--surface-dash-preview-page)', !fit && 'rounded-xl shadow-[0_1px_2px_rgba(0,0,0,.06),0_24px_60px_-30px_rgba(0,0,0,.35)] ring-1 ring-(color:--ui--ring-dash-preview-page)')}
             style={{ width, height, transform: `translateX(-50%) translateY(${pad}px) scale(${scale})` }}
           >
             <iframe

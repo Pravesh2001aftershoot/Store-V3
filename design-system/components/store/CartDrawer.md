@@ -53,7 +53,7 @@ Width: full width, capped at 440px (`max-w-[440px]`).
 
 | State | Trigger | Background | Text / icon | Border / ring | Other |
 |---|---|---|---|---|---|
-| Default (open) | `drawer` true | Overlay `scrim/30` with 2px blur | | | Panel slides in from the right |
+| Default (open) | `drawer` true | Overlay `scrim-35` with 2px blur | | | Panel slides in from the right |
 | Hover: line row | Pointer over a row | `surface-2` (#f6f6f6) | | | |
 | Hover: close | Pointer over ✕ | `surface-2` → `surface-3` (#e4e4e7) | | | |
 | Hover: Edit | Pointer over Edit | | `type-3` (#919191) → `type-1` (#474747) | | |
@@ -69,7 +69,7 @@ Width: full width, capped at 440px (`max-w-[440px]`).
 
 ## Spacing and layout
 
-- **Overlay**: `fixed inset-0 z-50 bg-scrim/30 backdrop-blur-[2px]`.
+- **Overlay**: `fixed inset-0 z-50 bg-scrim-35 backdrop-blur-[2px]`.
 - **Panel**: `fixed inset-y-0 right-0 z-50 flex w-full max-w-[440px] flex-col`. From `sm`: `inset-y-2 right-2` (8px from the edges) and `rounded-2xl`.
 - **Header**: `flex justify-between`, `px-5 py-4`, `border-b`. Close: 36px circle (`h-9 w-9`), `surface-2`.
 - **Empty state**: `flex-1`, centred, `gap-3` (12px), `px-8` (32px). Icon circle 56px (`h-14 w-14`) `surface-2` with a 22px `Handbag`. Button `mt-2` (8px extra).

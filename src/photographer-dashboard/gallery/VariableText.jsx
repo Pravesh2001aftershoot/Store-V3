@@ -98,7 +98,7 @@ export default function VariableText({ label, value, onChange, placeholder, limi
         </div>
       </div>
 
-      <div className="relative rounded-lg border border-input bg-surface-1 transition focus-within:border-type-0 focus-within:ring-4 focus-within:ring-black/5">
+      <div className="relative rounded-lg border border-input bg-surface-1 transition focus-within:border-type-0 focus-within:ring-4 focus-within:ring-scrim-5">
         {/* Tints behind the text: same box and type as the textarea, text itself transparent. */}
         <div aria-hidden className={cn(field, 'pointer-events-none absolute inset-0 overflow-hidden text-transparent')}>
           {highlight(value)}

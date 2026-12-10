@@ -35,7 +35,7 @@ The component has one look. The colours come from the caller:
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Default | Option's `bg` | Name `type-2` (#71717a) | 1px inset `scrim/10` ring | none | |
+| Default | Option's `bg` | Name `type-2` (#71717a) | 1px inset `scrim-10` ring | none | |
 
 ## Sizes
 
@@ -51,8 +51,8 @@ Tiles are a quarter of the row each (about 84px wide in the 400px pane).
 
 | State | Trigger | Tile | Name | Other |
 |---|---|---|---|---|
-| Default | | 1px inset `scrim/10` ring | `type-2` | |
-| Hover | Pointer over | Ring `scrim/25` | | `transition` (150ms) |
+| Default | | 1px inset `scrim-10` ring | `type-2` | |
+| Hover | Pointer over | Ring `scrim-20` | | `transition` (150ms) |
 | Selected | `value === id` | 2px `type-0` (#181818) outline, 2px offset (`outline outline-2 outline-offset-2`) | `type-0` | `aria-checked="true"`. The hover ring change is dropped. |
 | Focus-visible | Keyboard | Browser default outline on the button | | |
 | Disabled, loading, error, empty | | | | Not handled |
@@ -61,7 +61,7 @@ Tiles are a quarter of the row each (about 84px wide in the 400px pane).
 
 - Group: `grid grid-cols-4 gap-2`.
 - Option: `group flex flex-col items-center gap-1.5`.
-- Tile: `h-10 w-full rounded-lg ring-1 ring-inset ring-scrim/10 ring-offset-2`, `background` set inline.
+- Tile: `h-10 w-full rounded-lg ring-1 ring-inset ring-scrim-10 ring-offset-2`, `background` set inline.
 
 ## Responsive behaviour
 

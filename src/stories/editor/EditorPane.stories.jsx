@@ -32,8 +32,8 @@ function Body({ tab }) {
 const Preview = () => (
   <div className="relative h-screen w-full overflow-hidden">
     <img src={photos[0].src} alt="" className="absolute inset-0 h-full w-full object-cover" />
-    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-    <p className="absolute bottom-10 right-10 text-48-sb text-white">Lexie & Taylor</p>
+    <div className="absolute inset-0 bg-gradient-to-t from-scrim-60 to-transparent" />
+    <p className="absolute bottom-10 right-10 text-48-sb text-static-white">Lexie & Taylor</p>
   </div>
 )
 

@@ -54,7 +54,7 @@ export default function Spread({ spread, size, byId, interactive, selected, lock
         const frameStyle = { left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` }
         if (!interactive) {
           return (
-            <div key={i} className={cn('absolute overflow-hidden', dark ? 'bg-white/10' : 'bg-black/[0.06]')} style={frameStyle}>
+            <div key={i} className={cn('absolute overflow-hidden', dark ? 'bg-static-white-10' : 'bg-scrim-5')} style={frameStyle}>
               {photo && <img src={photo.thumb ?? photo.src} alt="" draggable={false} loading="lazy" className="h-full w-full object-cover" />}
             </div>
           )
@@ -91,7 +91,7 @@ export default function Spread({ spread, size, byId, interactive, selected, lock
             className={cn(
               'group absolute overflow-hidden outline-none transition',
               photo ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer',
-              !photo && (dark ? 'bg-white/10 text-white/60' : 'bg-black/[0.05] text-type-3'),
+              !photo && (dark ? 'bg-static-white-10 text-static-white-60' : 'bg-scrim-5 text-type-3'),
               over === i && 'brightness-90'
             )}
             style={frameStyle}
@@ -111,7 +111,7 @@ export default function Spread({ spread, size, byId, interactive, selected, lock
                 type="button"
                 aria-label={`Remove photo from frame ${i + 1}`}
                 onClick={(e) => { e.stopPropagation(); onClear?.(i) }}
-                className="absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-full bg-black/60 text-white opacity-0 transition hover:bg-black/80 group-hover:opacity-100 group-focus-within:opacity-100 max-sm:opacity-100"
+                className="absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-full bg-scrim-60 text-static-white opacity-0 transition hover:bg-scrim-85 group-hover:opacity-100 group-focus-within:opacity-100 max-sm:opacity-100"
               >
                 <X size={12} weight="bold" />
               </button>
@@ -120,7 +120,7 @@ export default function Spread({ spread, size, byId, interactive, selected, lock
         )
       })}
       {/* The fold between the two pages. */}
-      <span aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 w-6 -translate-x-1/2 bg-gradient-to-r from-transparent via-black/[0.07] to-transparent" />
+      <span aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 w-6 -translate-x-1/2 bg-gradient-to-r from-transparent via-scrim-5 to-transparent" />
     </div>
   )
 }

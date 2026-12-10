@@ -43,7 +43,7 @@ const TOKEN_STATES = ['', 'hover', 'active', 'focus', 'disabled']
 function TokenCell({ name }) {
   return (
     <div className="flex items-center gap-1.5">
-      <span className="h-4 w-4 shrink-0 rounded-sm border border-type-0/10 bg-[conic-gradient(var(--surface-2)_25%,var(--surface-1)_0_50%,var(--surface-2)_0_75%,var(--surface-1)_0)] bg-[length:8px_8px]">
+      <span className="h-4 w-4 shrink-0 rounded-sm border border-focus-halo-strong bg-[conic-gradient(var(--surface-2)_25%,var(--surface-1)_0_50%,var(--surface-2)_0_75%,var(--surface-1)_0)] bg-[length:8px_8px]">
         <span className="block h-full w-full rounded-sm" style={{ background: `var(${name})` }} />
       </span>
       <code className="truncate text-11-r text-type-2">{name.replace('--ui--', '')}</code>
@@ -57,7 +57,7 @@ export const Tokens = {
   render: () => (
     <div className="space-y-6">
       <p className="max-w-[720px] text-13-r text-type-2">
-        <code>--ui--{'{surface|text|border}'}-{'{chip|chip-selected}'}[-{'{state}'}]</code>. Active keeps the hover colour, focus equals default with <code>border-*-focus</code> as the focus ring, disabled is the default colour at 40%.
+        <code>--ui--{'{surface|text|border}'}-{'{chip|chip-selected}'}[-{'{state}'}]</code>. Active keeps the hover colour, focus equals default with <code>border-*-focus</code> as the focus ring, disabled uses the shared disabled greys (grey-500-40 text, grey-600-40 / grey-200-20 fills).
       </p>
       {[['chip', false], ['chip-selected', true]].map(([name, selected]) => (
         <section key={name} className="space-y-2">

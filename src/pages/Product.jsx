@@ -141,7 +141,7 @@ export function ProductView({ product, preview = false, focus }) {
               </motion.div>
             </AnimatePresence>
             {product.badge && <Badge className="absolute left-4 top-4">{product.badge}</Badge>}
-            {!image && !digital && <div className="absolute bottom-4 left-1/2 flex w-max max-w-[calc(100%-1rem)] -translate-x-1/2 gap-1 rounded-full bg-surface-1/85 p-1 shadow-sm ring-1 ring-border backdrop-blur">
+            {!image && !digital && <div className="absolute bottom-4 left-1/2 flex w-max max-w-[calc(100%-1rem)] -translate-x-1/2 gap-1 rounded-full bg-surface-1-90 p-1 shadow-sm ring-1 ring-border backdrop-blur">
               {views.map((v) => (
                 <button
                   key={v.id}

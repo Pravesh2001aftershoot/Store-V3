@@ -54,7 +54,7 @@ Fixed size (the `EditorPane`).
 ## Preview stage
 
 - `fixed right-0 top-0 z-40`, scrolls on its own (`overflow-y-auto overscroll-contain`), `bg-background`. Inset: `left: PANE_W + 16` (416px) on tablet/desktop; `left: 0` and `bottom: 58svh` (or 64px when collapsed) on phones.
-- Sticky label row, 12px padding (`p-3`), `11-SB` uppercase `type-2`: a pill `rounded-full`, `surface-1/90`, `backdrop-blur`, `shadow-sm`, 10px x / 6px y padding, "Live preview · {collection}".
+- Sticky label row, 12px padding (`p-3`), `11-SB` uppercase `type-2`: a pill `rounded-full`, `surface-1-90`, `backdrop-blur`, `shadow-sm`, 10px x / 6px y padding, "Live preview · {collection}".
 - Content `max-w-[1800px]`, 16px sides (32px from `md`), 32px bottom padding: the `SectionHeader` for this collection, then a 3-column grid (8px gap, 90% opacity) of up to 6 photos, each 4:5 on `surface-2`.
 - While open (and not inline) the page behind can't scroll (`document.documentElement.style.overflow = 'hidden'`).
 
@@ -189,6 +189,6 @@ Each is a `TextField`, then a **font row**, then a **Text size** `Segmented` (Sm
 - The `FIELD` trigger class repeats `w-full` and `md:w-full`, and the wrapper repeats `w-full md:flex md:w-full`, to undo `Select`'s `md:w-auto` defaults.
 - `Locked` uses 45% while the cover and footer editors fade disabled groups to 50%, and `Locked` stacks at 16px against the section's 12px.
 - `aria-disabled` doesn't stop keyboard input on locked controls.
-- The stage's sticky pill uses `shadow-sm` and `surface-1/90` with blur, the only frosted element in the editors.
+- The stage's sticky pill uses `shadow-sm` and `surface-1-90` with blur, the only frosted element in the editors.
 - In the dashboard (not docked) the editor ignores the `phone` / `peek` the other Design editors share and uses its own.
 - Headings don't animate between templates (Interaction.md gap 14).

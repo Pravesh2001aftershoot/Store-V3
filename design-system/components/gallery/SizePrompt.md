@@ -10,7 +10,7 @@ The "Download photo" and "Download size" dialog: asks which size one photo downl
 
 ## Anatomy
 
-1. **Overlay**: `scrim/30` with a 2px blur (dialog) or `scrim/40` (sheet).
+1. **Overlay**: `scrim-35` with a 2px blur (dialog) or `scrim-40` (sheet).
 2. **Container**: a centred dialog card (tablet / desktop) or a bottom sheet with a drag handle (phone).
 3. **Header**: title ("Download photo" or "Download size") and a ✕ button.
 4. **Size step** (`step === 'size'`):

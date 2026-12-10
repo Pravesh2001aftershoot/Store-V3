@@ -123,18 +123,18 @@ function FullBleedThumb({ template, photo, gallery, content: C }) {
           draggable={false}
         />
       )}
-      <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, color-mix(in srgb, var(--scrim) 35%, transparent), color-mix(in srgb, var(--scrim) 10%, transparent) 45%, color-mix(in srgb, var(--scrim) 65%, transparent))' }} />
+      <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, var(--scrim-35), var(--scrim-10) 45%, var(--scrim-70))' }} />
       <div className="absolute inset-x-0 top-0 flex items-center justify-between px-8 py-6">
         <img src={gallery.logo} alt="" className="h-9 w-auto brightness-0 invert" draggable={false} />
-        {show.storeLink && <span className="rounded-full border border-static-white/40 px-5 py-2.5 text-[16px] font-medium text-static-white">Print store</span>}
+        {show.storeLink && <span className="rounded-full border border-static-white-40 px-5 py-2.5 text-[16px] font-medium text-static-white">Print store</span>}
       </div>
       <div className="absolute inset-x-0 bottom-0 flex flex-col items-center px-8 pb-16 text-center text-static-white">
-        {show.eyebrow && C.eyebrow && <p className="mb-5 text-16-sb uppercase text-static-white/75">{C.eyebrow}</p>}
+        {show.eyebrow && C.eyebrow && <p className="mb-5 text-16-sb uppercase text-static-white-80">{C.eyebrow}</p>}
         <p className="text-[84px] font-semibold leading-none">{C.title || gallery.client}</p>
-        {show.subtitle && C.subtitle && <p className="mt-5 text-[22px] text-static-white/80">{C.subtitle}</p>}
+        {show.subtitle && C.subtitle && <p className="mt-5 text-[22px] text-static-white-80">{C.subtitle}</p>}
         <div className="mt-10 flex gap-4">
           {show.primaryCta && C.primaryCta && <span className="rounded-full bg-static-white px-9 py-4 text-[20px] font-medium text-static-black">{C.primaryCta}</span>}
-          {show.secondaryCta && C.secondaryCta && <span className="rounded-full border border-static-white/40 px-9 py-4 text-[20px] font-medium">{C.secondaryCta}</span>}
+          {show.secondaryCta && C.secondaryCta && <span className="rounded-full border border-static-white-40 px-9 py-4 text-[20px] font-medium">{C.secondaryCta}</span>}
         </div>
       </div>
     </ScaledThumb>
@@ -483,7 +483,7 @@ function PhotoSource({ media, slot, count, photos, collections, composed, onChos
                     </span>
                   )}
                   {elsewhere >= 0 && (
-                    <span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-scrim/55 text-11-sb text-static-white">{elsewhere + 1}</span>
+                    <span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-scrim-60 text-11-sb text-static-white">{elsewhere + 1}</span>
                   )}
                 </button>
               )

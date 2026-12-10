@@ -444,7 +444,7 @@ export default function PhotosStep({ ws }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
-            className="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-surface-0/80 p-6 backdrop-blur-sm"
+            className="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-surface-0-90 p-6 backdrop-blur-sm"
           >
             <div className="flex flex-col items-center rounded-3xl border-2 border-dashed border-type-0 bg-surface-1 px-12 py-10 text-center shadow-xl">
               <UploadSimple size={32} />
@@ -506,7 +506,7 @@ function NameInput({ naming, setNaming, onCommit }) {
   return (
     <form
       onSubmit={(e) => { e.preventDefault(); finish(true) }}
-      className="flex h-9 shrink-0 items-center gap-1 rounded-full border border-type-0 bg-surface-1 pl-3.5 pr-1 ring-4 ring-black/5"
+      className="flex h-9 shrink-0 items-center gap-1 rounded-full border border-type-0 bg-surface-1 pl-3.5 pr-1 ring-4 ring-scrim-5"
     >
       <FolderSimple size={16} className="text-type-2" />
       <input
@@ -558,12 +558,12 @@ function Tile({ photo: p, selected, selecting, cover, over, dragging, draggable,
         className={cn('h-full w-full object-cover transition duration-300', selected ? 'scale-[0.9]' : 'group-hover:scale-[1.03]')}
       />
       {/* Hover / selection wash */}
-      <span className={cn('pointer-events-none absolute inset-0 transition', selected ? 'bg-type-0/5' : 'bg-black/0 group-hover:bg-black/10')} />
+      <span className={cn('pointer-events-none absolute inset-0 transition', selected ? 'bg-focus-halo' : 'bg-transparent group-hover:bg-scrim-10')} />
       {/* Check */}
       <span
         className={cn(
           'pointer-events-none absolute left-2 top-2 grid h-6 w-6 place-items-center rounded-full border transition',
-          selected ? 'border-type-0 bg-type-0 text-white' : 'border-white/90 bg-black/20 text-transparent backdrop-blur-sm',
+          selected ? 'border-type-0 bg-type-0 text-static-white' : 'border-static-white-90 bg-scrim-20 text-transparent backdrop-blur-sm',
           !selected && !selecting && 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-0'
         )}
       >
@@ -575,10 +575,10 @@ function Tile({ photo: p, selected, selecting, cover, over, dragging, draggable,
             <Star size={10} weight="fill" /> Cover
           </Tag>
         )}
-        {p.uploaded && <Tag className="bg-surface-1/90 backdrop-blur">New</Tag>}
+        {p.uploaded && <Tag className="bg-surface-1-90 backdrop-blur">New</Tag>}
       </span>
       {showCollection && (
-        <span className="pointer-events-none absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/50 to-transparent px-2 pb-1.5 pt-5 text-11-m text-white opacity-0 transition group-hover:opacity-100">
+        <span className="pointer-events-none absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-scrim-60 to-transparent px-2 pb-1.5 pt-5 text-11-m text-static-white opacity-0 transition group-hover:opacity-100">
           {p.collection}
         </span>
       )}
@@ -618,15 +618,15 @@ function SelectionBar({ phone, count, total, removedView, collections, current, 
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 24, opacity: 0 }}
           transition={{ duration: 0.3, ease }}
-          className="fixed inset-x-3 z-50 mx-auto flex max-w-[720px] items-center gap-1 rounded-full bg-type-0 p-1.5 pl-2 text-white shadow-[0_20px_50px_-15px_rgba(0,0,0,.5)]"
+          className="fixed inset-x-3 z-50 mx-auto flex max-w-[720px] items-center gap-1 rounded-full bg-type-0 p-1.5 pl-2 text-static-white shadow-[0_20px_50px_-15px_rgba(0,0,0,.5)]"
           style={{ bottom: 20 }}
         >
-          <button onClick={onClear} aria-label="Clear selection" className="grid h-9 w-9 shrink-0 place-items-center rounded-full transition hover:bg-white/10">
+          <button onClick={onClear} aria-label="Clear selection" className="grid h-9 w-9 shrink-0 place-items-center rounded-full transition hover:bg-static-white-10">
             <X size={16} />
           </button>
           <p className="min-w-0 truncate pl-1 text-13-m tabular-nums">{count} selected</p>
           {count < total && (
-            <button onClick={onAll} className="hidden h-9 shrink-0 rounded-full px-3 text-13-r text-white/70 transition hover:bg-white/10 hover:text-white sm:block">
+            <button onClick={onAll} className="hidden h-9 shrink-0 rounded-full px-3 text-13-r text-static-white-80 transition hover:bg-static-white-10 hover:text-static-white sm:block">
               Select all {total}
             </button>
           )}
@@ -660,7 +660,7 @@ function BarButton({ icon: Icon, label, danger, ...props }) {
     <button
       {...props}
       title={label}
-      className={cn('flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-13-m transition hover:bg-white/10 max-sm:px-2.5', danger && 'text-type-error-on-dark')}
+      className={cn('flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-13-m transition hover:bg-static-white-10 max-sm:px-2.5', danger && 'text-type-error-on-dark')}
     >
       <Icon size={16} />
       <span className="max-sm:sr-only">{label}</span>

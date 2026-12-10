@@ -58,7 +58,7 @@ export default function OrdersPage() {
         <ul className="mt-4 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface-1">
           {shown.map((o) => (
             <li key={o.id}>
-              <Link to={`/dashboard/store/orders/${o.id}`} state={{ from: params.toString() }} className="flex items-start gap-3 px-4 py-3.5 transition active:bg-surface-2/60">
+              <Link to={`/dashboard/store/orders/${o.id}`} state={{ from: params.toString() }} className="flex items-start gap-3 px-4 py-3.5 transition active:bg-surface-2-60">
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-2">
                     <span className="text-14-m tabular-nums text-type-0">{orderNumber(o)}</span>
@@ -79,7 +79,7 @@ export default function OrdersPage() {
         <div className="mt-4 overflow-hidden rounded-2xl border border-border bg-surface-1">
           <table className="w-full table-fixed text-left">
             <thead>
-              <tr className="h-11 border-b border-border bg-surface-2/60 text-11-sb uppercase text-type-3">
+              <tr className="h-11 border-b border-border bg-surface-2-60 text-11-sb uppercase text-type-3">
                 <th className="w-[19%] pl-5 font-normal lg:w-[13%]">Order ID</th>
                 <th className="w-[30%] px-4 font-normal lg:w-[24%] xl:w-[20%]">Customer email</th>
                 <th className="hidden px-4 font-normal xl:table-cell xl:w-[19%]">Gallery</th>
@@ -92,7 +92,7 @@ export default function OrdersPage() {
             </thead>
             <tbody className="divide-y divide-border">
               {shown.map((o) => (
-                <tr key={o.id} onClick={() => open(o)} className="group cursor-pointer text-13-r text-type-1 transition hover:bg-surface-2/40">
+                <tr key={o.id} onClick={() => open(o)} className="group cursor-pointer text-13-r text-type-1 transition hover:bg-surface-2-60">
                   <td className="py-3.5 pl-5">
                     <Link to={`/dashboard/store/orders/${o.id}`} state={{ from: params.toString() }} onClick={(e) => e.stopPropagation()} className="text-14-m tabular-nums text-type-0 underline-offset-4 hover:underline">
                       {orderNumber(o)}

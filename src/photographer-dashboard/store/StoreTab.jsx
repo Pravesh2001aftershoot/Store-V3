@@ -335,7 +335,7 @@ function Table({ head, ids, onReorder, children }) {
     : <div key={id} className="border-b border-border last:border-b-0">{children(id, <span className="hidden w-7 md:block" />)}</div>))
   return (
     <div role="table" className="mt-3 overflow-hidden rounded-2xl border border-border bg-surface-1">
-      <div role="row" className={cn('hidden h-10 items-center gap-3 border-b border-border bg-surface-2/60 px-3 text-11-sb uppercase text-type-3 md:grid', head.cols)}>
+      <div role="row" className={cn('hidden h-10 items-center gap-3 border-b border-border bg-surface-2-60 px-3 text-11-sb uppercase text-type-3 md:grid', head.cols)}>
         <span />
         {head.labels.map((l, i) => <span key={l} role="columnheader" className={cn('truncate', head.right.includes(i) && 'text-right', head.center.includes(i) && 'text-center')}>{l}</span>)}
       </div>
@@ -405,7 +405,7 @@ function Sortable({ id, children }) {
 /** A table row: the whole row opens the item; the handle and the switch don't. */
 function Row({ cols, hidden, onOpen, handle, thumb, title, tags, meta, cells, extra, toggle }) {
   return (
-    <div role="row" className={cn('group flex items-center gap-2 px-2 py-2 transition hover:bg-surface-2/50 md:grid md:gap-3 md:px-3', cols)}>
+    <div role="row" className={cn('group flex items-center gap-2 px-2 py-2 transition hover:bg-surface-2-60 md:grid md:gap-3 md:px-3', cols)}>
       {handle}
       <button onClick={onOpen} role="cell" className="flex min-w-0 flex-1 items-center gap-3 text-left">
         <span className={cn('h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-surface-2 transition', hidden && 'opacity-40 grayscale')}>{thumb}</span>
@@ -619,7 +619,7 @@ function Grid({ ids, onReorder, children }) {
               aria-label="Hold and drag to reorder"
               title="Hold and drag to reorder"
               className={cn(
-                'absolute left-2 top-2 z-10 grid h-8 w-8 cursor-grab touch-none place-items-center rounded-full bg-surface-1/90 text-type-1 shadow-[0_1px_3px_rgba(0,0,0,.12)] backdrop-blur-sm transition hover:text-type-0 active:cursor-grabbing',
+                'absolute left-2 top-2 z-10 grid h-8 w-8 cursor-grab touch-none place-items-center rounded-full bg-surface-1-90 text-type-1 shadow-[0_1px_3px_rgba(0,0,0,.12)] backdrop-blur-sm transition hover:text-type-0 active:cursor-grabbing',
                 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100',
                 drag?.id === id && 'opacity-100'
               )}
@@ -667,7 +667,7 @@ function Card({ hidden, onOpen, handle, media, title, tags, meta, price, extra, 
     <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface-1 transition hover:border-type-3">
       {handle}
       {/* Pills over the image: the muted ones turn white so they read on the light mockup backdrop. */}
-      <div className="pointer-events-none absolute right-2 top-2 z-[5] flex max-w-[calc(100%-56px)] flex-wrap justify-end gap-1 [&>span]:shadow-[0_1px_3px_rgba(0,0,0,.12)] [&>span.bg-surface-2]:bg-surface-1/90 [&>span.bg-surface-2]:text-type-1 [&>span.bg-surface-2]:backdrop-blur-sm">
+      <div className="pointer-events-none absolute right-2 top-2 z-[5] flex max-w-[calc(100%-56px)] flex-wrap justify-end gap-1 [&>span]:shadow-[0_1px_3px_rgba(0,0,0,.12)] [&>span.bg-surface-2]:bg-surface-1-90 [&>span.bg-surface-2]:text-type-1 [&>span.bg-surface-2]:backdrop-blur-sm">
         {tags}
       </div>
       <button onClick={onOpen} className="flex flex-1 flex-col text-left">

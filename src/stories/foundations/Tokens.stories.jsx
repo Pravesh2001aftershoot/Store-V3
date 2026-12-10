@@ -66,9 +66,9 @@ export const Elevation = {
         <div>
           <div className="relative h-28 overflow-hidden rounded-xl">
             <img src="https://picsum.photos/id/1011/600/300" alt="" className="absolute inset-0 h-full w-full object-cover" />
-            <div className="absolute inset-x-3 bottom-3 rounded-full bg-surface-1/90 px-4 py-2 text-13-m text-type-0 backdrop-blur">surface-1/90 + blur</div>
+            <div className="absolute inset-x-3 bottom-3 rounded-full bg-surface-1-90 px-4 py-2 text-13-m text-type-0 backdrop-blur">surface-1/90 + blur</div>
           </div>
-          <Caption name="Translucent overlay" value="bg-surface-1/90 backdrop-blur" use="Sticky bars, tile actions" />
+          <Caption name="Translucent overlay" value="bg-surface-1-90 backdrop-blur" use="Sticky bars, tile actions" />
         </div>
         <div>
           <div className="wall h-28 rounded-xl" />

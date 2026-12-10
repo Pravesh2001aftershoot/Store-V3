@@ -30,7 +30,7 @@ No props. Mounting it turns protection on; unmounting removes every listener.
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Shield | `surface-0/60` (#fafafa at 60%) + `backdrop-blur-2xl` (40px) | | none | none | The cover |
+| Shield | `surface-0-90` (#fafafa at 60%) + `backdrop-blur-2xl` (40px) | | none | none | The cover |
 | Icon circle | `surface-1` (#ffffff) | `type-0` (#181818), 22px | none | `0 1px 2px rgba(0,0,0,.08)` | |
 | Title | | `text-16-sb` (16/20, 600) `type-0` | | | |
 | Line | | `text-13-r` (13/16, 400) `type-2` (#71717a) | | | |
@@ -51,7 +51,7 @@ Fixed size: always the whole viewport.
 | State | Trigger | Background | Text / icon | Border / ring | Other |
 |---|---|---|---|---|---|
 | Hidden | Default | | | | Not rendered. |
-| Shown, timed | Screenshot key | `surface-0/60` + blur | | | Hides after 2.5s; a new key press restarts the timer. |
+| Shown, timed | Screenshot key | `surface-0-90` + blur | | | Hides after 2.5s; a new key press restarts the timer. |
 | Shown, held | Window blur or tab hidden | same | | | Stays until focus returns, then hides 250ms later. |
 | Hover / focus / pressed / selected / disabled / loading / error / empty | | | | | None. It has no controls. |
 

@@ -20,7 +20,7 @@ function Controlled(args) {
         <CropEditor {...args} crop={crop} onChange={setCrop} />
       </div>
       <div className="flex items-center gap-3">
-        <CroppedImage photo={args.photo} crop={crop} aspect={args.aspect} className="h-16 rounded-[3px] ring-1 ring-black/5" />
+        <CroppedImage photo={args.photo} crop={crop} aspect={args.aspect} className="h-16 rounded-[3px] ring-1 ring-scrim-5" />
         <p className="text-12-r text-type-2 tabular-nums">
           Drag to pan, scroll or pinch to zoom · zoom {crop.zoom.toFixed(2)} · x {crop.ox.toFixed(2)} · y {crop.oy.toFixed(2)}
         </p>

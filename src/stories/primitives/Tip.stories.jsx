@@ -12,7 +12,7 @@ export default {
   argTypes: { side: { control: 'inline-radio', options: ['right', 'left'] } },
   render: (args) => (
     <div className={args.side === 'right' ? 'flex p-6' : 'flex justify-end p-6'}>
-      <button type="button" aria-label={args.title} className="group relative grid h-10 w-10 place-items-center rounded-lg text-type-2 hover:bg-surface-2/60 hover:text-type-0">
+      <button type="button" aria-label={args.title} className="group relative grid h-10 w-10 place-items-center rounded-lg text-type-2 hover:bg-surface-2-60 hover:text-type-0">
         <Images size={18} />
         <Tip {...args} />
       </button>

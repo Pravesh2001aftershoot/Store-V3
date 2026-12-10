@@ -258,7 +258,7 @@ function HeroSlot({ label, img, products, onChange }) {
         />
       )}
       <div className="flex items-center gap-3">
-        <div className="w-16 shrink-0 overflow-hidden rounded-lg bg-surface-2 ring-1 ring-black/5">
+        <div className="w-16 shrink-0 overflow-hidden rounded-lg bg-surface-2 ring-1 ring-scrim-5">
           {isProduct
             ? <ProductMockup product={img.product} items={img.photo ? [{ photoId: img.photo }] : undefined} className="aspect-square" scene={false} />
             : <img src={img.upload?.src ?? getPhoto(img.photo).src} alt="" className="aspect-square w-full object-cover" />}

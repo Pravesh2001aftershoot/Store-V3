@@ -26,7 +26,7 @@ The parent button must be `relative`.
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Light (default) | `type-0` (#181818) | `surface-0` (#fafafa) | none | none | Tile download button (`surface-1/90` circle) |
+| Light (default) | `type-0` (#181818) | `surface-0` (#fafafa) | none | none | Tile download button (`surface-1-90` circle) |
 | `dark` | white | `type-0` | none | none | Lightbox download button (on `type-0`) |
 
 ## Sizes

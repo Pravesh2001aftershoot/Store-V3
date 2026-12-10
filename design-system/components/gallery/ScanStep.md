@@ -34,9 +34,9 @@ The internal `state` drives the look: `starting`, `live`, `blocked`, `scanning`.
 
 | Variant | Circle | Guide ring | Message | Actions |
 |---|---|---|---|---|
-| `starting` | `media-backdrop` (#111), 32px `Camera` in `static-white/70` | Dashed | "Starting the camera…" | Ghost "Upload a photo instead" |
+| `starting` | `media-backdrop` (#111), 32px `Camera` in `static-white-80` | Dashed | "Starting the camera…" | Ghost "Upload a photo instead" |
 | `live` | Mirrored camera at full opacity | Dashed | "Centre your face in the circle" / "Look straight at the camera, in good light." | Primary `2xl` "Take selfie", ghost "Upload a photo instead" |
-| `blocked` | `media-backdrop` (#111), 32px `CameraSlash` in `static-white/70` | Dashed | "We can’t use your camera" / "Allow camera access in your browser, or upload a selfie instead." | Primary `2xl` "Upload a selfie", ghost "Try the camera again" |
+| `blocked` | `media-backdrop` (#111), 32px `CameraSlash` in `static-white-80` | Dashed | "We can’t use your camera" / "Allow camera access in your browser, or upload a selfie instead." | Primary `2xl` "Upload a selfie", ghost "Try the camera again" |
 | `scanning` | The still, with the white band sweeping | One arc spinning | "Looking for you…" / "Checking N photos" | None |
 
 ## Sizes
@@ -70,7 +70,7 @@ The camera stops on unmount, on capture, on upload and on retry. A camera that o
 - Frame: `relative mx-auto aspect-square w-full max-w-[300px]`; inner circle `absolute inset-0 overflow-hidden rounded-full bg-media-backdrop`.
 - Video, still: `h-full w-full object-cover`; the video is mirrored (`-scale-x-100`).
 - Guide ring: SVG `absolute -inset-2`, `h-[calc(100%+16px)] w-[calc(100%+16px)]` (8px outside the circle), `pointer-events-none`. Circle `r=49` in a 100 viewBox, `stroke="var(--type-0)"` (#181818), `strokeWidth 0.8` (about 2.5px at 316px), round caps. Dashes `2 4` waiting; `60 248` scanning (one arc of about 70°).
-- Scan band: `absolute inset-x-0`, 64px tall (`h-16`), gradient `transparent → static-white/35 → transparent`.
+- Scan band: `absolute inset-x-0`, 64px tall (`h-16`), gradient `transparent → static-white-35 → transparent`.
 - Message: 24px below the frame (`mt-6`), at least 64px tall so the layout doesn't jump; hint 4px below the title.
 - Actions: 16px below (`mt-4`), `grid w-full gap-2`.
 - Privacy line: 24px below (`mt-6`), `type-3` (#919191).

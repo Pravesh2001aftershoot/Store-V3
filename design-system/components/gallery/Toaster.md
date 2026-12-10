@@ -51,7 +51,7 @@ Fixed size: one row. The action button is 24px tall (`px-2.5 py-1`, 10 / 4px).
 |---|---|---|---|---|---|
 | Default | `notify()` | `type-0` | white | | Stays 2.6s, then leaves. Doesn't take clicks. |
 | With action | `notify(msg, action)` | | | | Takes clicks (`pointer-events-auto`). Stays 5s. |
-| Hover (action) | Pointer over | `static-white/10` | | | Underline, 2px offset. |
+| Hover (action) | Pointer over | `static-white-10` | | | Underline, 2px offset. |
 | Focus-visible (action) | Keyboard focus | | | | No custom style. |
 | Raised | `raised` | | | | Stack at 96px instead of 24px. |
 | Several | More `notify()` calls | | | | Stack in order, 8px apart. |

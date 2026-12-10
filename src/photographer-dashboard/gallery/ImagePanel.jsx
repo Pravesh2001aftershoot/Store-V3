@@ -415,13 +415,13 @@ function PanelTile({
         </Tag>
       )}
       {!selecting && (
-        <div className="absolute inset-0 flex flex-col justify-between bg-black/60 p-2 opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
+        <div className="absolute inset-0 flex flex-col justify-between bg-scrim-60 p-2 opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
           <div className="flex items-start gap-1 pl-8" onClick={(e) => e.stopPropagation()}>
-            <p className="min-w-0 flex-1 truncate pt-1 text-12-m text-white">{p.name ?? 'Photo'}</p>
+            <p className="min-w-0 flex-1 truncate pt-1 text-12-m text-static-white">{p.name ?? 'Photo'}</p>
             <Menu
               label={p.name ?? 'Photo options'}
               trigger={({ toggle }) => (
-                <IconButton small label="Photo options" onClick={toggle} className="h-7 w-7 text-white hover:bg-white/15 hover:text-white">
+                <IconButton small label="Photo options" onClick={toggle} className="h-7 w-7 text-static-white hover:bg-static-white-20 hover:text-static-white">
                   <DotsThreeVertical size={18} weight="bold" />
                 </IconButton>
               )}
@@ -434,11 +434,11 @@ function PanelTile({
             />
           </div>
           {cover ? (
-            <span className="flex items-center gap-1.5 text-12-m text-white"><Star size={14} weight="fill" /> Cover</span>
+            <span className="flex items-center gap-1.5 text-12-m text-static-white"><Star size={14} weight="fill" /> Cover</span>
           ) : (
             <button
               onClick={(e) => { e.stopPropagation(); onCover() }}
-              className="flex min-w-0 max-w-full items-center gap-1.5 self-start rounded-md text-12-m text-white transition hover:text-white/80"
+              className="flex min-w-0 max-w-full items-center gap-1.5 self-start rounded-md text-12-m text-static-white transition hover:text-static-white-80"
             >
               <ImageIcon size={16} className="shrink-0" /> <span className="truncate">Set as cover</span>
             </button>
@@ -453,7 +453,7 @@ function PanelTile({
         onClick={(e) => { e.stopPropagation(); onToggle(e) }}
         className={cn(
           'absolute left-2 top-2 grid h-6 w-6 place-items-center rounded-full border transition',
-          selected ? 'border-type-0 bg-type-0 text-white' : 'border-white/90 bg-black/20 text-transparent backdrop-blur-sm hover:bg-black/40',
+          selected ? 'border-type-0 bg-type-0 text-static-white' : 'border-static-white-90 bg-scrim-20 text-transparent backdrop-blur-sm hover:bg-scrim-40',
           !selected && !selecting && 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100'
         )}
       >
@@ -484,7 +484,7 @@ function SetName({ value, onDone }) {
       onFocus={(e) => e.target.select()}
       onBlur={() => finish(true)}
       onKeyDown={(e) => { if (e.key === 'Enter') finish(true); if (e.key === 'Escape') finish(false) }}
-      className="min-w-0 flex-1 rounded-md bg-surface-2 px-2 py-1 text-14-m text-type-0 outline-none ring-2 ring-type-0/10"
+      className="min-w-0 flex-1 rounded-md bg-surface-2 px-2 py-1 text-14-m text-type-0 outline-none ring-2 ring-focus-halo-strong"
     />
   )
 }

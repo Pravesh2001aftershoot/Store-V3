@@ -54,7 +54,7 @@ export default function Photo({ photo, favorite, onFavorite, hidden, onHide, onO
       {/* Hover actions. Hidden on touch screens: tapping opens the loupe, which carries the same actions. */}
       {!selecting && (
         <>
-          {hoverEffect && <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-scrim/35 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 [@media(hover:none)]:hidden" />}
+          {hoverEffect && <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-scrim-35 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 [@media(hover:none)]:hidden" />}
           {can.hide.on && (
           <IconButton
             onClick={onHide}
@@ -131,7 +131,7 @@ export default function Photo({ photo, favorite, onFavorite, hidden, onHide, onO
           'absolute left-2 top-2 grid h-6 w-6 place-items-center rounded-full border-2 transition duration-200',
           selected
             ? 'border-static-white bg-primary text-primary-foreground shadow-[0_1px_4px_rgba(0,0,0,.3)]'
-            : 'border-static-white/90 bg-scrim/15 text-transparent shadow-[0_1px_4px_rgba(0,0,0,.25)] hover:bg-scrim/30',
+            : 'border-static-white-90 bg-scrim-20 text-transparent shadow-[0_1px_4px_rgba(0,0,0,.25)] hover:bg-scrim-35',
           !selecting && 'opacity-0 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:hidden',
           selecting && 'pointer-events-none' // the whole tile toggles while selecting
         )}

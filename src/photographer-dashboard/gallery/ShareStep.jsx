@@ -126,9 +126,9 @@ function LinksPanel({ ws, access, base }) {
       {/* The cover keeps the photo's own aspect ratio (so its framing and focal point match the gallery cover); it sits at the top of its column. */}
       <div className="relative w-full self-start overflow-hidden bg-type-0" style={{ aspectRatio: w && h ? w / h : 3 / 2 }}>
         <img src={media.photo.src} alt="" className="absolute inset-0 h-full w-full object-cover opacity-90" style={{ objectPosition: `${media.photo.focus.x}% ${media.photo.focus.y}%` }} />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 p-5 text-white">
-          <p className="text-12-sb uppercase text-white/70">{ws.gallery.date}</p>
+        <div className="absolute inset-0 bg-gradient-to-t from-scrim-60 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 p-5 text-static-white">
+          <p className="text-12-sb uppercase text-static-white-80">{ws.gallery.date}</p>
           <p className="mt-1 truncate text-20-m">{cover.config.content.title || ws.gallery.client}</p>
         </div>
       </div>
@@ -334,9 +334,9 @@ function Recipients({ to }) {
       </button>
       {pos && createPortal(
         <div role="tooltip" style={pos} className="pointer-events-none fixed z-50 rounded-lg bg-type-0 px-3 py-2 text-left shadow-lg">
-          <p className="text-12-sb uppercase text-white/60">Sent to {plural(to.length, 'person', 'people')}</p>
+          <p className="text-12-sb uppercase text-static-white-60">Sent to {plural(to.length, 'person', 'people')}</p>
           <ul className="mt-1 max-h-[240px] space-y-0.5 overflow-hidden">
-            {to.map((x) => <li key={x} className="break-all text-13-r text-white">{x}</li>)}
+            {to.map((x) => <li key={x} className="break-all text-13-r text-static-white">{x}</li>)}
           </ul>
         </div>,
         document.body,
@@ -473,7 +473,7 @@ function EmailComposer({ ws, access, base }) {
       <div className="min-w-0 space-y-5">
         <div>
           <p className="mb-1.5 text-13-m text-type-1">To</p>
-          <div className="flex min-h-11 flex-wrap items-center gap-1.5 rounded-lg border border-input bg-surface-1 p-1.5 transition focus-within:border-type-0 focus-within:ring-4 focus-within:ring-black/5">
+          <div className="flex min-h-11 flex-wrap items-center gap-1.5 rounded-lg border border-input bg-surface-1 p-1.5 transition focus-within:border-type-0 focus-within:ring-4 focus-within:ring-scrim-5">
             {added.map((r) => (
               <Chip key={r} label={`Approved ${rolePlural(r).toLowerCase()} · ${access.data[r].approved.people.length}`} title={access.data[r].approved.people.map((p) => p.email).join(', ')} onRemove={() => toggleGroup(r, false)} group />
             ))}
