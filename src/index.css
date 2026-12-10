@@ -118,14 +118,13 @@
   --type-warning: var(--amber-700); /* needs-attention text: pending, near a limit */
   --type-info: var(--blue-600); /* informational text: shipped, links in notes */
   --type-error-on-dark: var(--red-300); /* error / danger text on dark surfaces (dark selection bar) */
-  --type-on-dark: var(--grey-50); /* text on dark fills (primary button) */
-  --type-on-color: var(--grey-0); /* text on coloured fills (negative button) */
+  --type-inverse: var(--grey-50); /* text and icons on dark and coloured fills (primary, negative button) */
   --type-disabled: var(--grey-500-40); /* disabled text and icons on light fills */
-  --type-disabled-on-dark: var(--grey-0-40); /* disabled text and icons on dark or coloured fills */
+  --type-disabled-inverse: var(--grey-0-40); /* disabled text and icons on dark or coloured fills */
 
   /* Brand and states */
   --primary: var(--grey-900);
-  --primary-foreground: var(--type-on-dark);
+  --primary-foreground: var(--type-inverse);
   --primary-hover: var(--grey-800);
   --destructive: var(--red-600);
   --destructive-hover: var(--red-500);
@@ -138,7 +137,7 @@
   --info-bg: var(--blue-50);
 
   /* On colour and static (stay the same in any theme) */
-  --on-color: var(--type-on-color); /* text and icons on coloured fills (negative button) */
+  --on-color: var(--type-inverse); /* text and icons on coloured fills (negative button) */
   --static-white: var(--grey-0); /* white on photos and dark surfaces (light button, dark icon button) */
   --static-black: var(--grey-900); /* text on static-white */
   --scrim: var(--grey-950); /* overlays behind sheets and dialogs, use a named step below (bg-scrim-40), not an opacity modifier */
@@ -176,18 +175,18 @@
      negative, light, link. States: default, hover, active (pressed), focus (keyboard), disabled.
      Active (pressed) keeps the hover colour, plus the 0.98 press scale; focus equals default and
      `border-*-focus` is the focus ring. Disabled is the default colour at 40%. Surface and border point at L0 primitives; text points at
-     the L1 type tokens (type-0, type-1, type-on-dark, type-on-color, type-disabled, type-disabled-on-dark). */
+     the L1 type tokens (type-0, type-1, type-inverse, type-disabled, type-disabled-inverse). */
   /* primary */
   --ui--surface-primary: var(--grey-900);
   --ui--surface-primary-hover: var(--grey-800);
   --ui--surface-primary-active: var(--grey-800);
   --ui--surface-primary-focus: var(--grey-900);
   --ui--surface-primary-disabled: var(--grey-600-40);
-  --ui--text-primary: var(--type-on-dark);
-  --ui--text-primary-hover: var(--type-on-dark);
-  --ui--text-primary-active: var(--type-on-dark);
-  --ui--text-primary-focus: var(--type-on-dark);
-  --ui--text-primary-disabled: var(--type-disabled-on-dark);
+  --ui--text-primary: var(--type-inverse);
+  --ui--text-primary-hover: var(--type-inverse);
+  --ui--text-primary-active: var(--type-inverse);
+  --ui--text-primary-focus: var(--type-inverse);
+  --ui--text-primary-disabled: var(--type-disabled-inverse);
   --ui--border-primary: transparent;
   --ui--border-primary-hover: transparent;
   --ui--border-primary-active: transparent;
@@ -247,11 +246,11 @@
   --ui--surface-negative-active: var(--red-500);
   --ui--surface-negative-focus: var(--red-600);
   --ui--surface-negative-disabled: var(--grey-600-40);
-  --ui--text-negative: var(--type-on-color);
-  --ui--text-negative-hover: var(--type-on-color);
-  --ui--text-negative-active: var(--type-on-color);
-  --ui--text-negative-focus: var(--type-on-color);
-  --ui--text-negative-disabled: var(--type-disabled-on-dark);
+  --ui--text-negative: var(--type-inverse);
+  --ui--text-negative-hover: var(--type-inverse);
+  --ui--text-negative-active: var(--type-inverse);
+  --ui--text-negative-focus: var(--type-inverse);
+  --ui--text-negative-disabled: var(--type-disabled-inverse);
   --ui--border-negative: transparent;
   --ui--border-negative-hover: transparent;
   --ui--border-negative-active: transparent;
@@ -692,10 +691,9 @@
   --color-type-warning: var(--type-warning);
   --color-type-info: var(--type-info);
   --color-type-error-on-dark: var(--type-error-on-dark);
-  --color-type-on-dark: var(--type-on-dark);
-  --color-type-on-color: var(--type-on-color);
+  --color-type-inverse: var(--type-inverse);
   --color-type-disabled: var(--type-disabled);
-  --color-type-disabled-on-dark: var(--type-disabled-on-dark);
+  --color-type-disabled-inverse: var(--type-disabled-inverse);
   --color-surface-3: var(--surface-3);
   --color-control-off: var(--control-off);
   --color-primary-hover: var(--primary-hover);

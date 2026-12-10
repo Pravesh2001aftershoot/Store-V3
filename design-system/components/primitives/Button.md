@@ -45,11 +45,11 @@ Spec names in brackets. Every colour comes from the L1 button tokens (below); th
 | `secondary` (Secondary) | #f6f6f6 fill, #181818 text | #e4e4e7 (grey-150) | Quiet filled actions: Show more, Next step, Move to |
 | `outline` (Tertiary) | white fill, 1px #e4e4e7 border, #181818 text | #f6f6f6 | Secondary actions next to a primary: View cart, Sign out, Export CSV |
 | `ghost` (Clear) | transparent, #474747 text | #f6f6f6 fill, #181818 text | Tertiary actions: Cancel, Reset, Back, Remove |
-| `negative` (Negative) | #dc2626 fill, white text | #ef4444 | Destructive actions: Delete, Remove, Discard changes |
+| `negative` (Negative) | #dc2626 fill, #fafafa text (`type-inverse`) | #ef4444 | Destructive actions: Delete, Remove, Discard changes |
 | `light` (ours) | white fill, #181818 text | `grey-0-90` (white at 90%) | Buttons on a photo or a dark surface |
 | `link` (Text / hyperlink) | no fill, no height or padding, #181818 text | underline, 4px offset | Inline actions: Select all, Clear selection, Learn more |
 
-Every variant: pressed keeps the hover colour and scales to 0.98; keyboard focus draws a 2px outline in the variant's focus border token (#181818); disabled uses the shared disabled transparents: text and icons `type-disabled` (`type-disabled-on-dark` on dark fills), dark fills `grey-600-40`, light fills and borders `grey-200-20`, with no pointer events.
+Every variant: pressed keeps the hover colour and scales to 0.98; keyboard focus draws a 2px outline in the variant's focus border token (#181818); disabled uses the shared disabled transparents: text and icons `type-disabled` (`type-disabled-inverse` on dark fills), dark fills `grey-600-40`, light fills and borders `grey-200-20`, with no pointer events.
 
 ### Tokens (L1)
 
@@ -66,7 +66,7 @@ Each variant reads its own L1 tokens in `src/index.css`, named by the spec's var
 | `link` | `link` | same |
 
 - Surface and border tokens point at L0 primitives (for example `--ui--surface-primary: var(--grey-900)`, `--ui--surface-primary-hover: var(--grey-800)`).
-- Text tokens point at the L1 type tokens: `type-0` for secondary, tertiary, light, link and clear's hover/active (`--ui--text-secondary: var(--type-0)`), `type-1` for clear's default and focus, `type-on-dark` for primary, `type-on-color` for negative, and `type-disabled` / `type-disabled-on-dark` for every `-disabled` text. The tokens are declared on `:root`, so re-pointing `type-*` inside a scope (the Dark footer) doesn't change button text.
+- Text tokens point at the L1 type tokens: `type-0` for secondary, tertiary, light, link and clear's hover/active (`--ui--text-secondary: var(--type-0)`), `type-1` for clear's default and focus, `type-inverse` for primary and negative, and `type-disabled` / `type-disabled-inverse` for every `-disabled` text. The tokens are declared on `:root`, so re-pointing `type-*` inside a scope (the Dark footer) doesn't change button text.
 - `-active` (pressed) equals `-hover`; `-focus` equals the default, and `--ui--border-{variant}-focus` is the focus outline colour (grey-900).
 - `-disabled` uses the shared disabled transparents: text and icons `grey-500-40` (`grey-0-40` on dark fills), dark fills `grey-600-40`, light fills and borders `grey-200-20`.
 - Borders of variants without an edge are `transparent`.
