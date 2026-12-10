@@ -47,7 +47,7 @@ const L1 = [
   },
   {
     title: 'Type',
-    note: 'Text colours, darkest first, then the status text colours. type-2 and type-3 are for secondary text only; status colours are for text and icons, their fills are the matching -bg tokens.',
+    note: 'Text colours, darkest first, then the status text colours, then text on dark and coloured fills and the disabled text colours. type-2 and type-3 are for secondary text only; status colours are for text and icons, their fills are the matching -bg tokens.',
     tokens: [
       ['type-0', 'grey-900', 'Headings, primary text, active states'],
       ['type-1', 'grey-700', 'Secondary text, labels, ghost buttons'],
@@ -58,6 +58,10 @@ const L1 = [
       ['type-warning', 'amber-700', 'Needs-attention text: Pending, near a limit'],
       ['type-info', 'blue-600', 'Informational text: Shipped'],
       ['type-error-on-dark', 'red-300', 'Error / danger text on dark surfaces (the dashboard\'s dark selection bar)'],
+      ['type-on-dark', 'grey-50', 'Text and icons on dark fills (primary button)'],
+      ['type-on-color', 'grey-0', 'Text and icons on coloured fills (negative button)'],
+      ['type-disabled', 'grey-500-40', 'Disabled text and icons on light fills'],
+      ['type-disabled-on-dark', 'grey-0-40', 'Disabled text and icons on dark or coloured fills'],
     ],
   },
   {
@@ -65,7 +69,7 @@ const L1 = [
     note: 'Colour only for meaning.',
     tokens: [
       ['primary', 'grey-900', 'Primary buttons, dark badges, selected pills'],
-      ['primary-foreground', 'grey-50', 'Text on primary'],
+      ['primary-foreground', 'type-on-dark → grey-50', 'Text on primary'],
       ['primary-hover', 'grey-800', 'Primary button hover'],
       ['destructive', 'red-600', 'Remove actions, errors, the Negative button'],
       ['destructive-hover', 'red-500', 'Negative button hover'],
@@ -92,7 +96,7 @@ const L1 = [
     title: 'On colour, static and scrim',
     note: 'On colour sits on coloured fills; static colours stay the same in any theme (on photos and dark surfaces); scrim is the overlay behind sheets, used with opacity.',
     tokens: [
-      ['on-color', 'grey-0', 'Text and icons on coloured fills (negative button)'],
+      ['on-color', 'type-on-color → grey-0', 'Text and icons on coloured fills (negative button)'],
       ['static-white', 'grey-0', 'Light button, dark icon button, light count badge'],
       ['static-black', 'grey-900', 'Text on static-white'],
       ['scrim', 'grey-950', 'Sheet and dialog backdrop, overlays on photos (bg-scrim-40, from-scrim-70)'],

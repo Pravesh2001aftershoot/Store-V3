@@ -25,7 +25,7 @@ This doc describes the tokens, primitives and conventions the UI is built with. 
 Colours are CSS variables on `:root` in `src/index.css`, in two layers:
 
 - **L0 · Primitives**: the raw palette: 25 greys and 20 colour scales. Not Tailwind classes. Components never use them directly.
-- **L1 · Semantic tokens**: what components use, as Tailwind colours (`bg-surface-1`, `text-type-2`, `border-border`). Each one points at an L0 primitive (`--surface-0: var(--grey-50)`), so changing the palette or adding a theme means re-pointing L1, not touching components.
+- **L1 · Semantic tokens**: what components use, as Tailwind colours (`bg-surface-1`, `text-type-2`, `border-border`). Each one points at an L0 primitive (`--surface-0: var(--grey-50)`), or at another L1 token where two names mean the same colour (`--primary-foreground: var(--type-on-dark)`, `--on-color: var(--type-on-color)`, and the Button text tokens), so changing the palette or adding a theme means re-pointing L1, not touching components.
 
 Storybook: Foundations/Colours › L1 · Semantic and L0 · Primitives.
 
@@ -71,6 +71,10 @@ Storybook: Foundations/Colours › L1 · Semantic and L0 · Primitives.
 | `type-warning` | `amber-700` | `#b45309` | Needs-attention text: Pending, near a character limit |
 | `type-info` | `blue-600` | `#2563eb` | Informational text: Shipped |
 | `type-error-on-dark` | `red-300` | `#fca5a5` | Error and danger text on dark surfaces, where `type-error` is too dark to read: the Remove action on the dashboard's dark photo selection bar |
+| `type-on-dark` | `grey-50` | `#fafafa` | Text and icons on dark fills: the primary button |
+| `type-on-color` | `grey-0` | `#ffffff` | Text and icons on coloured fills: the negative button |
+| `type-disabled` | `grey-500-40` | grey-500 at 40% | Disabled text and icons on light fills |
+| `type-disabled-on-dark` | `grey-0-40` | white at 40% | Disabled text and icons on dark or coloured fills |
 
 Status colours split by role: `type-success` / `type-error` / `type-warning` / `type-info` are for **text and icons**; `success` / `destructive` / `warning` / `info` are **accents, fills and borders** (and `destructive` is also the favourite heart, which isn't an error); the `-bg` tokens are the pale fills behind status text.
 
@@ -78,7 +82,7 @@ Status colours split by role: `type-success` / `type-error` / `type-warning` / `
 
 | Token | → L0 | Value | Use |
 |---|---|---|---|
-| `primary` / `primary-foreground` | `grey-900` / `grey-50` | `#181818` / `#fafafa` | Primary buttons, dark badges, selected pills |
+| `primary` / `primary-foreground` | `grey-900` / `type-on-dark` → `grey-50` | `#181818` / `#fafafa` | Primary buttons, dark badges, selected pills |
 | `primary-hover` | `grey-800` | `#303030` | Dark hover fills: primary button, the store cart button, the gallery Shop button |
 | `destructive` | `red-600` | `#dc2626` | Remove actions, errors, the favourite heart, the `negative` button |
 | `destructive-hover` | `red-500` | `#ef4444` | `negative` button hover |
@@ -90,7 +94,7 @@ Status colours split by role: `type-success` / `type-error` / `type-warning` / `
 | `input` | `grey-150` | `#e4e4e7` | Input and outline-button borders |
 | `ring` | `grey-900` | `#181818` | Focus rings |
 | `control-off` | `grey-250` | `#d4d4d8` | Switch track, off |
-| `on-color` | `grey-0` | `#ffffff` | Text and icons on coloured fills (the `negative` button) |
+| `on-color` | `type-on-color` → `grey-0` | `#ffffff` | Text and icons on coloured fills (the `negative` button) |
 | `static-white` / `static-black` | `grey-0` / `grey-900` | `#ffffff` / `#181818` | Colours that stay the same in any theme, on photos and dark surfaces: the `light` button, the `dark` icon button, the `light` count badge |
 | `scrim` | `grey-950` | `#111111` | Base of every dark overlay; use a step below rather than an opacity |
 | `scrim-{3…85}` | `grey-950-{3, 5, 10, 20, 35, 40, 60, 70, 85}` | `#111111` at that % | Dark overlays: sheet and modal backdrops (`scrim-40`), photo washes and gradients (`scrim-35`, `scrim-70`), tile hover (`scrim-20`, `scrim-35`), image edges (`scrim-5`, `scrim-10`) |
@@ -133,19 +137,19 @@ Don't hard-code greys or add one-off shades: use an L1 token, and if none fits, 
 
 ### Button tokens (L1)
 
-The shared `Button` (both sides) has its own L1 tokens, one per variant, role and state: `--ui--{surface|text|border}-{variant}[-{state}]`. Like every L1 token, each points at an L0 primitive. Storybook: Foundations/Button › Tokens (L1).
+The shared `Button` (both sides) has its own L1 tokens, one per variant, role and state: `--ui--{surface|text|border}-{variant}[-{state}]`. Surface and border tokens point at L0 primitives. Text tokens point at the L1 type tokens: `type-0` (secondary, tertiary, light, link, and clear on hover), `type-1` (clear's default), `type-on-dark` (primary), `type-on-color` (negative), `type-disabled` and `type-disabled-on-dark` (every `-disabled` text). They're declared on `:root`, so a scope that re-points `type-*` (the Dark footer) doesn't change button text. Storybook: Foundations/Button › Tokens (L1).
 
 | Token variant (code) | surface: default / hover = active / disabled | text: default / hover | border: default / hover |
 |---|---|---|---|
-| `primary` (`default`) | grey-900 / grey-800 / grey-600-40 | grey-50 | transparent |
-| `secondary` | grey-75 / grey-150 / grey-200-20 | grey-900 | transparent |
-| `tertiary` (`outline`) | grey-0 / grey-75 / grey-200-20 | grey-900 | grey-150 |
-| `clear` (`ghost`) | transparent / grey-75 / transparent | grey-700 / grey-900 | transparent |
-| `negative` | red-600 / red-500 / grey-600-40 | grey-0 | transparent |
-| `light` | grey-0 / grey-0-90 / grey-200-20 | grey-900 | transparent |
-| `link` | transparent | grey-900 | transparent |
+| `primary` (`default`) | grey-900 / grey-800 / grey-600-40 | type-on-dark | transparent |
+| `secondary` | grey-75 / grey-150 / grey-200-20 | type-0 | transparent |
+| `tertiary` (`outline`) | grey-0 / grey-75 / grey-200-20 | type-0 | grey-150 |
+| `clear` (`ghost`) | transparent / grey-75 / transparent | type-1 / type-0 | transparent |
+| `negative` | red-600 / red-500 / grey-600-40 | type-on-color | transparent |
+| `light` | grey-0 / grey-0-90 / grey-200-20 | type-0 | transparent |
+| `link` | transparent | type-0 | transparent |
 
-States: `-active` (pressed) equals `-hover`; `-focus` equals the default, and `--ui--border-{variant}-focus` is the focus outline (grey-900) for every variant; `-disabled` uses the shared disabled transparents: text and icons `grey-500-40` (`grey-0-40` on dark fills), dark fills `grey-600-40`, light fills and borders `grey-200-20`. 105 tokens in all (7 variants × 3 roles × 5 states).
+States: `-active` (pressed) equals `-hover`; `-focus` equals the default, and `--ui--border-{variant}-focus` is the focus outline (grey-900) for every variant; `-disabled` uses the shared disabled transparents: text and icons `type-disabled` (`type-disabled-on-dark` on dark fills), dark fills `grey-600-40`, light fills and borders `grey-200-20`. 105 tokens in all (7 variants × 3 roles × 5 states).
 
 ### IconButton tokens (L1)
 

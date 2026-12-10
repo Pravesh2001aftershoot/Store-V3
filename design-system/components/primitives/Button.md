@@ -49,7 +49,7 @@ Spec names in brackets. Every colour comes from the L1 button tokens (below); th
 | `light` (ours) | white fill, #181818 text | `grey-0-90` (white at 90%) | Buttons on a photo or a dark surface |
 | `link` (Text / hyperlink) | no fill, no height or padding, #181818 text | underline, 4px offset | Inline actions: Select all, Clear selection, Learn more |
 
-Every variant: pressed keeps the hover colour and scales to 0.98; keyboard focus draws a 2px outline in the variant's focus border token (#181818); disabled uses the shared disabled transparents: text and icons `grey-500-40` (`grey-0-40` on dark fills), dark fills `grey-600-40`, light fills and borders `grey-200-20`, with no pointer events.
+Every variant: pressed keeps the hover colour and scales to 0.98; keyboard focus draws a 2px outline in the variant's focus border token (#181818); disabled uses the shared disabled transparents: text and icons `type-disabled` (`type-disabled-on-dark` on dark fills), dark fills `grey-600-40`, light fills and borders `grey-200-20`, with no pointer events.
 
 ### Tokens (L1)
 
@@ -65,7 +65,8 @@ Each variant reads its own L1 tokens in `src/index.css`, named by the spec's var
 | `light` | `light` | same |
 | `link` | `link` | same |
 
-- Each token points at an L0 primitive (for example `--ui--surface-primary: var(--grey-900)`, `--ui--surface-primary-hover: var(--grey-800)`).
+- Surface and border tokens point at L0 primitives (for example `--ui--surface-primary: var(--grey-900)`, `--ui--surface-primary-hover: var(--grey-800)`).
+- Text tokens point at the L1 type tokens: `type-0` for secondary, tertiary, light, link and clear's hover/active (`--ui--text-secondary: var(--type-0)`), `type-1` for clear's default and focus, `type-on-dark` for primary, `type-on-color` for negative, and `type-disabled` / `type-disabled-on-dark` for every `-disabled` text. The tokens are declared on `:root`, so re-pointing `type-*` inside a scope (the Dark footer) doesn't change button text.
 - `-active` (pressed) equals `-hover`; `-focus` equals the default, and `--ui--border-{variant}-focus` is the focus outline colour (grey-900).
 - `-disabled` uses the shared disabled transparents: text and icons `grey-500-40` (`grey-0-40` on dark fills), dark fills `grey-600-40`, light fills and borders `grey-200-20`.
 - Borders of variants without an edge are `transparent`.
