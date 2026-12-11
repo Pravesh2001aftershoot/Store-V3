@@ -65,9 +65,10 @@ Each variant reads its own L1 tokens in `src/index.css`, named by the spec's var
 | `light` | `light` | same |
 | `link` | `link` | same |
 
-- Surface and border tokens point at L0 primitives (for example `--ui--surface-primary: var(--grey-900)`, `--ui--surface-primary-hover: var(--grey-800)`).
+- Surface tokens point at L0 primitives (for example `--ui--surface-primary: var(--grey-900)`, `--ui--surface-primary-hover: var(--grey-800)`).
 - Text tokens point at the L1 type tokens: `type-0` for secondary, tertiary, light, link and clear's hover/active (`--ui--text-secondary: var(--type-0)`), `type-1` for clear's default and focus, `type-inverse` for primary and negative, and `type-disabled` / `type-disabled-inverse` for every `-disabled` text. The tokens are declared on `:root`, so re-pointing `type-*` inside a scope (the Dark footer) doesn't change button text.
-- `-active` (pressed) equals `-hover`; `-focus` equals the default, and `--ui--border-{variant}-focus` is the focus outline colour (grey-900).
+- Border tokens point at the L1 edge tokens: `edge-4` for tertiary default, hover and active (`--ui--border-tertiary: var(--edge-4)`), `edge-focus` for every `-focus`, `edge-disabled` for tertiary disabled. Other borders are `transparent`.
+- `-active` (pressed) equals `-hover`; `-focus` equals the default, and `--ui--border-{variant}-focus` is the focus outline colour (`edge-focus`, grey-900).
 - `-disabled` uses the shared disabled transparents: text and icons `grey-500-40` (`grey-0-40` on dark fills), dark fills `grey-600-40`, light fills and borders `grey-200-20`.
 - Borders of variants without an edge are `transparent`.
 - Storybook: Foundations/Button › Tokens (L1) shows every token with a live swatch.

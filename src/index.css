@@ -174,8 +174,8 @@
      Variants by spec name: primary (Button `default`), secondary, tertiary (`outline`), clear (`ghost`),
      negative, light, link. States: default, hover, active (pressed), focus (keyboard), disabled.
      Active (pressed) keeps the hover colour, plus the 0.98 press scale; focus equals default and
-     `border-*-focus` is the focus ring. Disabled is the default colour at 40%. Surface and border point at L0 primitives; text points at
-     the L1 type tokens (type-0, type-1, type-inverse, type-disabled, type-disabled-inverse). */
+     `border-*-focus` is the focus ring. Disabled is the default colour at 40%. Surface points at L0 primitives; border points at the L1 edge tokens
+     (edge-4, edge-focus, edge-disabled); text points at the L1 type tokens (type-0, type-1, type-inverse, type-disabled, type-disabled-inverse). */
   /* primary */
   --ui--surface-primary: var(--grey-900);
   --ui--surface-primary-hover: var(--grey-800);
@@ -190,7 +190,7 @@
   --ui--border-primary: transparent;
   --ui--border-primary-hover: transparent;
   --ui--border-primary-active: transparent;
-  --ui--border-primary-focus: var(--grey-900);
+  --ui--border-primary-focus: var(--edge-focus);
   --ui--border-primary-disabled: transparent;
   /* secondary */
   --ui--surface-secondary: var(--grey-75);
@@ -206,7 +206,7 @@
   --ui--border-secondary: transparent;
   --ui--border-secondary-hover: transparent;
   --ui--border-secondary-active: transparent;
-  --ui--border-secondary-focus: var(--grey-900);
+  --ui--border-secondary-focus: var(--edge-focus);
   --ui--border-secondary-disabled: transparent;
   /* tertiary */
   --ui--surface-tertiary: var(--grey-0);
@@ -219,11 +219,11 @@
   --ui--text-tertiary-active: var(--type-0);
   --ui--text-tertiary-focus: var(--type-0);
   --ui--text-tertiary-disabled: var(--type-disabled);
-  --ui--border-tertiary: var(--grey-150);
-  --ui--border-tertiary-hover: var(--grey-150);
-  --ui--border-tertiary-active: var(--grey-150);
-  --ui--border-tertiary-focus: var(--grey-900);
-  --ui--border-tertiary-disabled: var(--grey-200-20);
+  --ui--border-tertiary: var(--edge-4);
+  --ui--border-tertiary-hover: var(--edge-4);
+  --ui--border-tertiary-active: var(--edge-4);
+  --ui--border-tertiary-focus: var(--edge-focus);
+  --ui--border-tertiary-disabled: var(--edge-disabled);
   /* clear */
   --ui--surface-clear: transparent;
   --ui--surface-clear-hover: var(--grey-75);
@@ -238,7 +238,7 @@
   --ui--border-clear: transparent;
   --ui--border-clear-hover: transparent;
   --ui--border-clear-active: transparent;
-  --ui--border-clear-focus: var(--grey-900);
+  --ui--border-clear-focus: var(--edge-focus);
   --ui--border-clear-disabled: transparent;
   /* negative */
   --ui--surface-negative: var(--red-600);
@@ -254,7 +254,7 @@
   --ui--border-negative: transparent;
   --ui--border-negative-hover: transparent;
   --ui--border-negative-active: transparent;
-  --ui--border-negative-focus: var(--grey-900);
+  --ui--border-negative-focus: var(--edge-focus);
   --ui--border-negative-disabled: transparent;
   /* light */
   --ui--surface-light: var(--grey-0);
@@ -270,7 +270,7 @@
   --ui--border-light: transparent;
   --ui--border-light-hover: transparent;
   --ui--border-light-active: transparent;
-  --ui--border-light-focus: var(--grey-900);
+  --ui--border-light-focus: var(--edge-focus);
   --ui--border-light-disabled: transparent;
   /* link */
   --ui--surface-link: transparent;
@@ -286,7 +286,7 @@
   --ui--border-link: transparent;
   --ui--border-link-hover: transparent;
   --ui--border-link-active: transparent;
-  --ui--border-link-focus: var(--grey-900);
+  --ui--border-link-focus: var(--edge-focus);
   --ui--border-link-disabled: transparent;
 
   /* IconButton (L1). --ui--{surface|text|border}-icon-{variant}[-{state}] for the shared IconButton
@@ -662,10 +662,24 @@
   --ui--text-dash-storage-link-hover: var(--grey-900);
   --ui--surface-dash-storage-link-hover: var(--grey-75-60);
 
-  /* Lines and focus */
-  --border: var(--grey-150);
-  --input: var(--grey-150);
-  --ring: var(--grey-900);
+  /* Edge (L1): borders, dividers, rings and outlines. edge-0 is the strongest, higher numbers are subtler. */
+  --edge-0: var(--grey-900); /* selected, checked, active edges */
+  --edge-1: var(--grey-700); /* hovered strong edge (checkbox hover) */
+  --edge-2: var(--grey-550); /* spinner arc, changed input */
+  --edge-3: var(--grey-450); /* strong edge: checkbox and radio off, select hover */
+  --edge-4: var(--grey-150); /* default: dividers, cards, inputs, tertiary button */
+  --edge-5: var(--grey-75); /* faint: ring tracks */
+  --edge-disabled: var(--grey-200-20); /* disabled outlined controls */
+  --edge-focus: var(--grey-900); /* keyboard focus outline and rings */
+  --edge-error: var(--red-600); /* field errors, destructive edges */
+  --edge-success: var(--green-700);
+  --edge-warning: var(--amber-700);
+  --edge-accent: var(--blue-600);
+
+  /* Lines and focus (shadcn names, aliases of edge) */
+  --border: var(--edge-4);
+  --input: var(--edge-4);
+  --ring: var(--edge-focus);
 
   /* Aliases (shadcn names) */
   --background: var(--surface-0);
@@ -708,6 +722,18 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-edge-0: var(--edge-0);
+  --color-edge-1: var(--edge-1);
+  --color-edge-2: var(--edge-2);
+  --color-edge-3: var(--edge-3);
+  --color-edge-4: var(--edge-4);
+  --color-edge-5: var(--edge-5);
+  --color-edge-disabled: var(--edge-disabled);
+  --color-edge-focus: var(--edge-focus);
+  --color-edge-error: var(--edge-error);
+  --color-edge-success: var(--edge-success);
+  --color-edge-warning: var(--edge-warning);
+  --color-edge-accent: var(--edge-accent);
   --color-success: var(--success);
   --color-success-bg: var(--success-bg);
   --color-info: var(--info);

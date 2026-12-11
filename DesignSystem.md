@@ -77,6 +77,25 @@ Storybook: Foundations/Colours › L1 · Semantic and L0 · Primitives.
 
 Status colours split by role: `type-success` / `type-error` / `type-warning` / `type-info` are for **text and icons**; `success` / `destructive` / `warning` / `info` are **accents, fills and borders** (and `destructive` is also the favourite heart, which isn't an error); the `-bg` tokens are the pale fills behind status text.
 
+**Edge** (borders, dividers, rings and outlines). Like `type-*`, `edge-0` is the strongest and higher numbers are subtler. Use them as `border-edge-4`, `ring-edge-focus`, `outline-edge-0`. `border`, `input` and `ring` (above and below) are aliases: `border` and `input` → `edge-4`, `ring` → `edge-focus`.
+
+| Token | → L0 | Value | Use |
+|---|---|---|---|
+| `edge-0` | `grey-900` | `#181818` | Selected, checked and active edges |
+| `edge-1` | `grey-700` | `#474747` | Hovered strong edge (checkbox hover) |
+| `edge-2` | `grey-550` | `#71717a` | Spinner arc, changed price input |
+| `edge-3` | `grey-450` | `#919191` | Strong edge: checkbox and radio off, select hover |
+| `edge-4` | `grey-150` | `#e4e4e7` | **Default**: dividers, cards, inputs, the tertiary button |
+| `edge-5` | `grey-75` | `#f6f6f6` | Faint: ring tracks |
+| `edge-disabled` | `grey-200-20` | grey-200 at 20% | Disabled outlined controls (tertiary button, outline icon button) |
+| `edge-focus` | `grey-900` | `#181818` | Keyboard focus outlines and rings (every Button variant's `-focus` border) |
+| `edge-error` | `red-600` | `#dc2626` | Field errors, destructive edges |
+| `edge-success` | `green-700` | `#15803d` | Success edges (not used yet) |
+| `edge-warning` | `amber-700` | `#b45309` | Needs-attention edges (not used yet) |
+| `edge-accent` | `blue-600` | `#2563eb` | Accent edges (not used yet; the UI is monochrome) |
+
+Edges on photos and dark panels keep using `static-white-*` and `scrim-*`. The other components' `--ui--border-*` tokens and the `border-type-*` classes still point at greys directly; moving them onto `edge-*` is a later pass.
+
 ### L1 · Brand, states, lines and controls
 
 | Token | → L0 | Value | Use |
@@ -89,9 +108,9 @@ Status colours split by role: `type-success` / `type-error` / `type-warning` / `
 | `success` / `success-bg` | `green-700` / `green-50` | `#15803d` / `#f0fdf4` | Savings, "Great quality", confirmations |
 | `warning` / `warning-bg` | `amber-700` / `amber-50` | `#b45309` / `#fffbeb` | Needs attention: status dots (hidden website section, album spread with comments) and, as `-bg`, the fill behind `type-warning` text |
 | `info` / `info-bg` | `blue-600` / `blue-50` | `#2563eb` / `#eff6ff` | Lab fulfilment dot on the dashboard's catalog list; the info tag |
-| `border` | `grey-150` | `#e4e4e7` | Dividers and card borders. The default border colour for every element. |
-| `input` | `grey-150` | `#e4e4e7` | Input and outline-button borders |
-| `ring` | `grey-900` | `#181818` | Focus rings |
+| `border` | `edge-4` → `grey-150` | `#e4e4e7` | Dividers and card borders. The default border colour for every element. |
+| `input` | `edge-4` → `grey-150` | `#e4e4e7` | Input borders |
+| `ring` | `edge-focus` → `grey-900` | `#181818` | Focus rings |
 | `control-off` | `grey-250` | `#d4d4d8` | Switch track, off |
 | `on-color` | `type-inverse` → `grey-50` | `#fafafa` | Text and icons on coloured fills (the `negative` button) |
 | `static-white` / `static-black` | `grey-0` / `grey-900` | `#ffffff` / `#181818` | Colours that stay the same in any theme, on photos and dark surfaces: the `light` button, the `dark` icon button, the `light` count badge |
@@ -136,19 +155,19 @@ Don't hard-code greys or add one-off shades: use an L1 token, and if none fits, 
 
 ### Button tokens (L1)
 
-The shared `Button` (both sides) has its own L1 tokens, one per variant, role and state: `--ui--{surface|text|border}-{variant}[-{state}]`. Surface and border tokens point at L0 primitives. Text tokens point at the L1 type tokens: `type-0` (secondary, tertiary, light, link, and clear on hover), `type-1` (clear's default), `type-inverse` (primary and negative), `type-disabled` and `type-disabled-inverse` (every `-disabled` text). They're declared on `:root`, so a scope that re-points `type-*` (the Dark footer) doesn't change button text. Storybook: Foundations/Button › Tokens (L1).
+The shared `Button` (both sides) has its own L1 tokens, one per variant, role and state: `--ui--{surface|text|border}-{variant}[-{state}]`. Surface tokens point at L0 primitives. Border tokens point at the L1 edge tokens: `edge-4` (tertiary), `edge-focus` (every `-focus`), `edge-disabled` (tertiary disabled); the rest are `transparent`. Text tokens point at the L1 type tokens: `type-0` (secondary, tertiary, light, link, and clear on hover), `type-1` (clear's default), `type-inverse` (primary and negative), `type-disabled` and `type-disabled-inverse` (every `-disabled` text). They're declared on `:root`, so a scope that re-points `type-*` (the Dark footer) doesn't change button text. Storybook: Foundations/Button › Tokens (L1).
 
 | Token variant (code) | surface: default / hover = active / disabled | text: default / hover | border: default / hover |
 |---|---|---|---|
 | `primary` (`default`) | grey-900 / grey-800 / grey-600-40 | type-inverse | transparent |
 | `secondary` | grey-75 / grey-150 / grey-200-20 | type-0 | transparent |
-| `tertiary` (`outline`) | grey-0 / grey-75 / grey-200-20 | type-0 | grey-150 |
+| `tertiary` (`outline`) | grey-0 / grey-75 / grey-200-20 | type-0 | edge-4 |
 | `clear` (`ghost`) | transparent / grey-75 / transparent | type-1 / type-0 | transparent |
 | `negative` | red-600 / red-500 / grey-600-40 | type-inverse | transparent |
 | `light` | grey-0 / grey-0-90 / grey-200-20 | type-0 | transparent |
 | `link` | transparent | type-0 | transparent |
 
-States: `-active` (pressed) equals `-hover`; `-focus` equals the default, and `--ui--border-{variant}-focus` is the focus outline (grey-900) for every variant; `-disabled` uses the shared disabled transparents: text and icons `type-disabled` (`type-disabled-inverse` on dark fills), dark fills `grey-600-40`, light fills and borders `grey-200-20`. 105 tokens in all (7 variants × 3 roles × 5 states).
+States: `-active` (pressed) equals `-hover`; `-focus` equals the default, and `--ui--border-{variant}-focus` is the focus outline (`edge-focus`, grey-900) for every variant; `-disabled` uses the shared disabled transparents: text and icons `type-disabled` (`type-disabled-inverse` on dark fills), dark fills `grey-600-40`, light fills and borders `grey-200-20`. 105 tokens in all (7 variants × 3 roles × 5 states).
 
 ### IconButton tokens (L1)
 
