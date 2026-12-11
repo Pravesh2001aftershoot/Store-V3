@@ -298,8 +298,7 @@ const FULFIL = [
 
 const STARTS = [
   { value: 'all', label: 'Pre-configured products' },
-  { value: 'none', label: 'Pre-configured products, switched off' },
-  { value: 'blank', label: 'Blank catalog' },
+  { value: 'blank', label: 'Start from scratch' },
 ]
 
 /** A label over a dashboard `Select`, matching `Field`'s label. */
@@ -314,8 +313,9 @@ function SelectField({ label, ...props }) {
 
 /**
  * New catalog: four plain fields. Name; who fulfils the order (Lab / Self); then the lab to use, or
- * (Self) what it starts with (pre-configured on / off, or blank); and a markup in % — on the lab's cost, or on
- * the store's suggested prices for self-fulfilled pre-configured products. A blank catalog has no markup to set.
+ * (Self) what it starts with: pre-configured products (every product and package on) or from scratch (blank);
+ * and a markup in % — on the lab's cost, or on the store's suggested prices for pre-configured products.
+ * A catalog started from scratch has no markup to set.
  * Duplicate (preset `{ from: id, name }`) only asks for the name: the copy keeps everything, its fulfilment too.
  */
 function NewCatalog({ open, preset, onOpenChange }) {
@@ -337,8 +337,8 @@ function NewCatalog({ open, preset, onOpenChange }) {
     setLab(LABS[0].id)
     setMarkup('')
   }
-  // A blank catalog has no ready-made products to mark up.
-  const askMarkup = !duplicate && (by === 'lab' || start === 'all' || start === 'none')
+  // A catalog started from scratch has no ready-made products to mark up.
+  const askMarkup = !duplicate && (by === 'lab' || start === 'all')
   const range = by === 'lab' ? MARKUP : RETAIL_MARKUP
   const pct = markup === '' ? null : Number(markup)
   const tooHigh = pct != null && pct > range.max * 100

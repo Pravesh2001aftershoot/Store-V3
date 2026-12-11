@@ -61,6 +61,8 @@ function CatalogEditor({ catalogId }) {
   const [pricing, setPricing] = useState(false) // the Markup dialog
   // A lab only makes what's on its sheet, so a lab-fulfilled catalog has no products of the photographer's own.
   const canCreate = !s.labFulfilled
+  // Started from scratch and nothing built yet: one empty state in place of the views, chips and lists.
+  const scratch = canCreate && s.cfg.blank && s.allProducts.length === 0
 
   const live = s.allProducts.filter((p) => !p.hidden)
   const prices = live.map(fromPrice)
@@ -130,6 +132,17 @@ function CatalogEditor({ catalogId }) {
       </div>
       </div>
 
+      {scratch ? (
+        <div className="mt-8">
+          <Empty
+            icon={Storefront}
+            title="Add your first product"
+            action={!phone && <Button size="md" onClick={newProduct} icon={Plus}>New product</Button>}
+          >
+            This catalog starts from scratch. Make a product, set its sizes and prices, then switch it on to sell it. Packages come once you have products to bundle.
+          </Empty>
+        </div>
+      ) : (<>
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
           <div className="min-w-0 flex-1 sm:w-[260px] sm:flex-none">
@@ -224,6 +237,7 @@ function CatalogEditor({ catalogId }) {
         )
       )}
       </motion.div>
+      </>)}
       <CategoryOrder
         open={ordering}
         onClose={() => setOrdering(false)}
@@ -232,9 +246,9 @@ function CatalogEditor({ catalogId }) {
         onSave={(ids) => { s.setCategoryOrder(ids); setOrdering(false); notify('Category order saved') }}
       />
       <MarkupDialog open={pricing} onClose={() => setPricing(false)} s={s} />
-      {(view === 'packages' || (view === 'products' && canCreate)) && <BottomCTA>
-        <Button size="2xl" onClick={view === 'packages' ? newPackage : newProduct} icon={Plus}>
-          {view === 'packages' ? 'New package' : 'New product'}
+      {(scratch || view === 'packages' || (view === 'products' && canCreate)) && <BottomCTA>
+        <Button size="2xl" onClick={view === 'packages' && !scratch ? newPackage : newProduct} icon={Plus}>
+          {view === 'packages' && !scratch ? 'New package' : 'New product'}
         </Button>
       </BottomCTA>}
     </div>
