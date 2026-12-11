@@ -15,7 +15,8 @@ export const Default = {}
 export const Filled = { args: { defaultValue: 'lexie@example.com' } }
 export const Error = { args: { defaultValue: 'lexie@', error: 'Enter a valid email address' } }
 export const Disabled = { args: { defaultValue: 'lexie@example.com', disabled: true } }
-export const WithHint = { name: 'With hint', args: { defaultValue: 'studio@aftershoot.com', disabled: true, hint: 'This is your sign-in email. Contact support to change it.' } }
+export const WithSuffix = { name: 'With suffix', args: { label: 'Markup on lab cost', placeholder: 'Ex. 25', type: 'text', inputMode: 'numeric', suffix: '%' } }
+export const WithHint ={ name: 'With hint', args: { defaultValue: 'studio@aftershoot.com', disabled: true, hint: 'This is your sign-in email. Contact support to change it.' } }
 
 export const Form = {
   name: 'In a form',

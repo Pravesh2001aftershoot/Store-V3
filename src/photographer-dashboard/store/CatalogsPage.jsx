@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowSquareOut, Check, Copy, DotsThreeVertical, File as FileIcon, Funnel, HandHeart, LinkSimple, ListChecks, MagnifyingGlass, Plus, PencilSimple, Rows, SquaresFour, Storefront, Trash, Truck, X } from '@phosphor-icons/react'
-import { Button } from '../../components/ui'
+import { ArrowSquareOut, Check, Copy, DotsThreeVertical, Funnel, LinkSimple, ListChecks, MagnifyingGlass, Plus, PencilSimple, Rows, SquaresFour, Storefront, Trash, X } from '@phosphor-icons/react'
+import { Button, Field } from '../../components/ui'
 import { cn, plural } from '../../lib/utils'
 import { persisted, readJSON } from '../../lib/persisted'
 import { DEFAULT_CATALOG, LIMITS, useCatalogs } from '../../data/storeConfig'
 import { useGalleries } from '../../data/galleries'
-import { LABS, MARKUP, RETAIL_MARKUP, fulfilmentLabel, labById } from '../../data/labs'
-import { InfoTip, LabPicker, MarkupField, RadioCard } from './LabFields'
+import { LABS, MARKUP, RETAIL_MARKUP, labById } from '../../data/labs'
 import { notify } from '../../gallery/lib/actions'
 import { Segmented, TextField } from '../../gallery/templates/cover/controls'
 import Modal from '../components/Modal'
@@ -293,22 +292,31 @@ function CatalogTable({ rows }) {
 }
 
 const FULFIL = [
-  { id: 'lab', icon: Truck, title: 'A print lab', body: 'The lab prints, packs and ships every order. You set a markup.' },
-  { id: 'self', icon: HandHeart, title: 'You (self-fulfilled)', body: 'You print and deliver orders, and set your prices.' },
+  { value: 'lab', label: 'Lab' },
+  { value: 'self', label: 'Self' },
 ]
 
 const STARTS = [
-  { id: 'all', icon: SquaresFour, title: 'Everything', body: 'Every product on, then switch off what you don’t sell' },
-  { id: 'none', icon: Storefront, title: 'Nothing', body: 'Everything off, then switch on what you sell' },
-  { id: 'blank', icon: FileIcon, title: 'A blank sheet', body: 'No ready-made products — build your own from scratch' },
-  { id: 'copy', icon: Copy, title: 'A copy', body: 'Start from another catalog’s prices and packages' },
+  { value: 'all', label: 'Pre-configured products' },
+  { value: 'none', label: 'Pre-configured products, switched off' },
+  { value: 'blank', label: 'Blank catalog' },
 ]
 
+/** A label over a dashboard `Select`, matching `Field`'s label. */
+function SelectField({ label, ...props }) {
+  return (
+    <div>
+      <p className="mb-1.5 text-13-m text-(--ui--text-field-label)">{label}</p>
+      <Select size="lg" label={label.replace('*', '')} className="w-full" {...props} />
+    </div>
+  )
+}
+
 /**
- * New catalog: a name, who fulfils its orders, and what it starts with. A print lab: pick the lab and a
- * markup on its costs. Self-fulfilled: everything, nothing, a blank sheet or a copy, and (everything or
- * nothing) a markup on the store's suggested prices. Duplicate (preset `{ from: id, name }`) only asks for the name: the copy keeps
- * everything, its fulfilment too.
+ * New catalog: four plain fields. Name; who fulfils the order (Lab / Self); then the lab to use, or
+ * (Self) what it starts with (pre-configured on / off, or blank); and a markup in % — on the lab's cost, or on
+ * the store's suggested prices for self-fulfilled pre-configured products. A blank catalog has no markup to set.
+ * Duplicate (preset `{ from: id, name }`) only asks for the name: the copy keeps everything, its fulfilment too.
  */
 function NewCatalog({ open, preset, onOpenChange }) {
   const { catalogs, create } = useCatalogs()
@@ -316,10 +324,8 @@ function NewCatalog({ open, preset, onOpenChange }) {
   const [name, setName] = useState('')
   const [by, setBy] = useState('lab')
   const [start, setStart] = useState('all')
-  const [source, setSource] = useState(DEFAULT_CATALOG)
   const [lab, setLab] = useState(LABS[0].id)
-  const [markup, setMarkup] = useState(MARKUP.default)
-  const [priceMarkup, setPriceMarkup] = useState(RETAIL_MARKUP.default)
+  const [markup, setMarkup] = useState('')
   const [seen, setSeen] = useState(null)
   const duplicate = preset?.from && !['all', 'none', 'blank'].includes(preset.from) ? catalogs.find((c) => c.id === preset.from) : null
   // Reset the form each time it opens.
@@ -328,27 +334,29 @@ function NewCatalog({ open, preset, onOpenChange }) {
     setName(preset?.name ?? '')
     setBy('lab')
     setStart('all')
-    setSource(DEFAULT_CATALOG)
     setLab(LABS[0].id)
-    setMarkup(MARKUP.default)
-    setPriceMarkup(RETAIL_MARKUP.default)
+    setMarkup('')
   }
-  // A blank sheet has no ready-made products to mark up, and a copy keeps its source's markup.
-  const selfMarkup = start === 'all' || start === 'none'
+  // A blank catalog has no ready-made products to mark up.
+  const askMarkup = !duplicate && (by === 'lab' || start === 'all' || start === 'none')
+  const range = by === 'lab' ? MARKUP : RETAIL_MARKUP
+  const pct = markup === '' ? null : Number(markup)
+  const tooHigh = pct != null && pct > range.max * 100
+  const ready = name.trim() && (!askMarkup || (pct != null && !tooHigh))
 
   const submit = (e) => {
     e?.preventDefault()
-    if (!name.trim()) return
+    if (!ready) return
+    const m = (pct ?? 0) / 100
     const c = duplicate ? create(name, duplicate.id)
-      : by === 'lab' ? create(name, 'all', { by: 'lab', lab, markup })
-      : selfMarkup ? create(name, start, { by: 'self', lab: null, priceMarkup })
-      : create(name, start === 'copy' ? source : start)
+      : by === 'lab' ? create(name, 'all', { by: 'lab', lab, markup: m })
+      : askMarkup ? create(name, start, { by: 'self', lab: null, priceMarkup: m })
+      : create(name, start)
     onOpenChange(false)
     notify(`${c.name} created`)
     navigate(`/dashboard/store/${c.id}`)
   }
 
-  const copyOf = catalogs.find((c) => c.id === source)
   return (
     <Modal
       open={open}
@@ -356,51 +364,31 @@ function NewCatalog({ open, preset, onOpenChange }) {
       title={duplicate ? 'Duplicate catalog' : 'New catalog'}
       footer={
         <>
-          <Button variant="ghost" size="md" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button size="md" onClick={submit} disabled={!name.trim()}>{duplicate ? 'Duplicate' : 'Create catalog'}</Button>
+          <Button variant="secondary" size="md" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button size="md" onClick={submit} disabled={!ready}>{duplicate ? 'Duplicate' : 'Create'}</Button>
         </>
       }
     >
-      <form onSubmit={submit} className="space-y-5">
-        <TextField label="Name" value={name} onChange={setName} limit={LIMITS.catalog} placeholder="Weddings" />
+      <form onSubmit={submit} className="space-y-4">
+        <Field label="Name*" value={name} onChange={(e) => setName(e.target.value.slice(0, LIMITS.catalog))} placeholder="Ex. Wedding catalog" autoFocus />
         {!duplicate && (
           <>
-            <div>
-              <p className="mb-1.5 text-13-m text-type-0">Who fulfils orders</p>
-              <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Who fulfils orders">
-                {FULFIL.map((f) => <RadioCard key={f.id} checked={by === f.id} onClick={() => setBy(f.id)} icon={f.icon} title={f.title} body={f.body} />)}
-              </div>
-            </div>
+            <SelectField label="Who fulfils the order*" value={by} onChange={setBy} options={FULFIL} />
             {by === 'lab' ? (
-              <>
-                <div>
-                  <p className="mb-1.5 flex items-center gap-1 text-13-m text-type-0">
-                    Lab
-                    <InfoTip label="About lab products">The lab’s products and costs are already set up. Its products can’t take sizes or options of your own.</InfoTip>
-                  </p>
-                  <LabPicker value={lab} onChange={setLab} />
-                </div>
-                <MarkupField lab={labById[lab]} markup={markup} onChange={setMarkup} />
-              </>
+              <SelectField label="Choose lab*" value={lab} onChange={setLab} options={LABS.map((l) => ({ value: l.id, label: l.name }))} />
             ) : (
-              <div>
-                <p className="mb-1.5 text-13-m text-type-0">Start with</p>
-                <div className="space-y-2" role="radiogroup" aria-label="Start with">
-                  {STARTS.map((s) => <RadioCard key={s.id} checked={start === s.id} onClick={() => setStart(s.id)} icon={s.icon} title={s.title} body={s.body} />)}
-                </div>
-                {start === 'copy' && (
-                  <>
-                    <Select label="Catalog to copy" value={source} onChange={setSource} options={catalogs.map((c) => ({ value: c.id, label: c.name }))} className="mt-2 w-full" />
-                    {copyOf && <p className="mt-1.5 text-12-r text-type-3">The copy keeps its fulfilment: {fulfilmentLabel(copyOf.fulfilment).toLowerCase()}.</p>}
-                  </>
-                )}
-                {selfMarkup && (
-                  <div className="mt-5">
-                    <MarkupField markup={priceMarkup} onChange={setPriceMarkup} />
-                    <p className="mt-1.5 text-12-r text-type-3">On every printed product’s sizes and add-ons. Change it or set your own prices any time.</p>
-                  </div>
-                )}
-              </div>
+              <SelectField label="Start with*" value={start} onChange={setStart} options={STARTS} />
+            )}
+            {askMarkup && (
+              <Field
+                label={by === 'lab' ? 'Set markup on lab cost*' : 'Set markup on suggested prices*'}
+                inputMode="numeric"
+                placeholder="Ex. 25"
+                suffix="%"
+                value={markup}
+                onChange={(e) => setMarkup(e.target.value.replace(/\D/g, '').slice(0, 3))}
+                error={tooHigh ? `Up to ${range.max * 100}%` : undefined}
+              />
             )}
           </>
         )}

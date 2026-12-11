@@ -45,7 +45,7 @@ export default function Modal({ open, onOpenChange, title, children, footer, siz
                 </div>
                 <div className="min-h-0 flex-1 overflow-y-auto px-5 py-3">{children}</div>
                 {/* Phones: the footer actions stack full width, primary on top. */}
-                {footer && <div className={cn('flex items-center justify-end gap-2 border-t border-(color:--ui--border-dash-modal) px-5 py-3.5', PHONE_STACK)}>{footer}</div>}
+                {footer && <div className={cn('flex items-center justify-end gap-2 px-5 pb-5 pt-3', PHONE_STACK)}>{footer}</div>}
               </motion.div>
             </Dialog.Content>
           </Dialog.Portal>

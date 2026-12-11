@@ -23,6 +23,7 @@ A labelled single-line text input with an optional error message, used in checko
 | `label` | node | | The text above the input. Always pass it. |
 | `error` | string or falsy | | Shows the message below the input and turns the border `destructive`. `false`, `''` or `undefined` hide it. |
 | `hint` | string | | A quiet `12-R type-3` line below the input (Account: "This is your sign-in email…"). Hidden while `error` shows. |
+| `suffix` | node | | A unit inside the field on the right (`%`), `14-R` in the placeholder colour; the input gets 36px right padding. Dashboard New catalog's markup. |
 | `className` | string | | Merged with `cn()` on the **wrapper**, not the input. Callers use it for grid spans (`sm:col-span-2`). |
 | `...props` | | | Passed to the `<input>`: `value`, `onChange`, `type` (`email`, `tel`, `date`), `placeholder`, `autoComplete`, `inputMode="numeric"`, `disabled`, `name`. |
 
