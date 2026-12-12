@@ -2,12 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { CaretDown, Check, CopySimple, CornersOut, DotsThree, DotsThreeVertical, EyeSlash, FolderSimple, Image as ImageIcon, PencilSimple, Plus, Star, Trash, X } from '@phosphor-icons/react'
-import { Button } from '../../components/ui'
+import { Button, IconButton } from '../../components/ui'
 import { LIMITS, useGalleries } from '../../data/galleries'
 import { notify } from '../../gallery/lib/actions'
 import { NAME_LIMIT } from '../../gallery/lib/library'
 import { cn, plural } from '../../lib/utils'
-import { IconButton, Menu, Tag, ease } from '../components/ui'
+import { Menu, Tag, ease } from '../components/ui'
 import { InlineName } from '../components/InlineName'
 import { usePhone } from '../lib/hooks'
 import SendToGallery from './SendToGallery'
@@ -224,7 +224,7 @@ function Panel({ ws, onClose }) {
           </button>
         ))}
         <span className="flex-1" />
-        <IconButton small label="Full view" onClick={fullView}>
+        <IconButton variant="clear" size="sm" label="Full view" onClick={fullView}>
           <CornersOut size={20} />
         </IconButton>
       </div>
@@ -242,7 +242,7 @@ function Panel({ ws, onClose }) {
                   {...setDrop(c)}
                   className={cn('mx-1 flex items-center gap-1 rounded-lg px-1 py-2 transition-colors', over?.set === c && 'bg-surface-2 ring-2 ring-inset ring-type-0')}
                 >
-                  <IconButton small label={shut ? `Expand ${c}` : `Collapse ${c}`} aria-expanded={!shut} onClick={() => toggleSet(c)}>
+                  <IconButton variant="clear" size="sm" label={shut ? `Expand ${c}` : `Collapse ${c}`} aria-expanded={!shut} onClick={() => toggleSet(c)}>
                     <CaretDown size={16} className={cn('transition-transform', shut && '-rotate-90')} />
                   </IconButton>
                   <div className="flex min-w-0 flex-1 items-center gap-1.5 text-14-m text-type-0">
@@ -253,13 +253,13 @@ function Panel({ ws, onClose }) {
                     )}
                     <span className="shrink-0 tabular-nums text-type-3">({list.length})</span>
                   </div>
-                  <IconButton small label={`Add images to ${c}`} onClick={() => addTo(c)}>
+                  <IconButton variant="clear" size="sm" label={`Add images to ${c}`} onClick={() => addTo(c)}>
                     <Plus size={16} />
                   </IconButton>
                   <Menu
                     label={`${c} options`}
                     trigger={({ toggle }) => (
-                      <IconButton small label="Set options" onClick={toggle}>
+                      <IconButton variant="clear" size="sm" label="Set options" onClick={toggle}>
                         <DotsThree size={20} weight="bold" />
                       </IconButton>
                     )}
@@ -321,7 +321,7 @@ function Panel({ ws, onClose }) {
                   Select all
                 </Button>
               )}
-              <IconButton small label="Clear selection" onClick={clear}>
+              <IconButton variant="clear" size="sm" label="Clear selection" onClick={clear}>
                 <X size={16} />
               </IconButton>
             </div>
@@ -421,7 +421,7 @@ function PanelTile({
             <Menu
               label={p.name ?? 'Photo options'}
               trigger={({ toggle }) => (
-                <IconButton small label="Photo options" onClick={toggle} className="h-7 w-7 text-static-white hover:bg-static-white-20 hover:text-static-white">
+                <IconButton variant="clear" size="sm" label="Photo options" onClick={toggle} className="h-7 w-7 text-static-white hover:bg-static-white-20 hover:text-static-white">
                   <DotsThreeVertical size={20} weight="bold" />
                 </IconButton>
               )}

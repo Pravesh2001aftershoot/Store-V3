@@ -5,7 +5,7 @@ import {
   ArrowArcLeft, ArrowLeft, CaretLeft, CaretRight, ChatCircle, Check, Copy, DotsThree, Images, Lock,
   PaperPlaneTilt, Plus, SealCheck, Sparkle, SquaresFour, Trash, Truck,
 } from '@phosphor-icons/react'
-import { Button } from '../../components/ui'
+import { Button, IconButton } from '../../components/ui'
 import { cn, plural, uid } from '../../lib/utils'
 import {
   BACKGROUNDS, COVERS, LAYOUTS, LIMITS, SIZES, STATUS, autoDesign, spreadRatio, bgClass, canMove, emptyFrames, isLocked, moveBlocker,
@@ -14,7 +14,7 @@ import {
 import { notify } from '../../gallery/lib/actions'
 import { Section, Segmented } from '../../gallery/templates/cover/controls'
 import { InlineName } from '../components/InlineName'
-import { BottomCTA, IconButton, Menu, Select, Tag, ease } from '../components/ui'
+import { BottomCTA, Menu, Select, Tag, ease } from '../components/ui'
 import { useDocked, usePhone, useTopOffset } from '../lib/hooks'
 import Spread, { LayoutThumb, WithAlbumPhotos } from './Spread'
 
@@ -206,7 +206,7 @@ function Designer({ album, photos, byId, gallery }) {
       <Menu
         label="Album options"
         trigger={({ toggle, open: o }) => (
-          <IconButton label="Album options" onClick={toggle} aria-expanded={o} className={cn(o && 'bg-surface-2 text-type-0')}>
+          <IconButton variant="clear" size="lg" label="Album options" onClick={toggle} aria-expanded={o} className={cn(o && 'bg-surface-2 text-type-0')}>
             <DotsThree size={20} weight="bold" />
           </IconButton>
         )}
@@ -234,7 +234,7 @@ function Designer({ album, photos, byId, gallery }) {
       <div className={cn('flex flex-col items-center justify-center gap-3', docked ? 'min-h-0 flex-1 px-6 py-5' : 'px-4 py-4')}>
         {banner && <div className="w-full max-w-[1000px]">{banner}</div>}
         <div className="flex w-full max-w-[1000px] items-center gap-2" style={docked ? { maxWidth: `min(1000px, calc((100svh - ${top + 260}px) * ${spreadRatio(album.size).toFixed(3)} + 96px))` } : undefined}>
-          {!phone && <IconButton label="Previous spread" disabled={at === 0} onClick={() => setIdx(at - 1)}><CaretLeft size={20} /></IconButton>}
+          {!phone && <IconButton variant="clear" size="lg" label="Previous spread" disabled={at === 0} onClick={() => setIdx(at - 1)}><CaretLeft size={20} /></IconButton>}
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={spread.id}
@@ -247,7 +247,7 @@ function Designer({ album, photos, byId, gallery }) {
               <Spread spread={spread} size={album.size} byId={byId} interactive locked={locked} selected={sel} onFrame={onFrame} onDropPhoto={place} onSwap={swap} onClear={clear} />
             </motion.div>
           </AnimatePresence>
-          {!phone && <IconButton label="Next spread" disabled={at === spreads.length - 1} onClick={() => setIdx(at + 1)}><CaretRight size={20} /></IconButton>}
+          {!phone && <IconButton variant="clear" size="lg" label="Next spread" disabled={at === spreads.length - 1} onClick={() => setIdx(at + 1)}><CaretRight size={20} /></IconButton>}
         </div>
         <div className="flex w-full max-w-[1000px] items-center justify-between gap-3 px-1 text-12-r text-type-2">
           <span className="tabular-nums">Spread {at + 1} of {spreads.length} · {LAYOUTS.find((l) => l.id === spread.layout)?.label}</span>

@@ -1,9 +1,9 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowCounterClockwise, CaretLeft, SidebarSimple } from '@phosphor-icons/react'
-import { Button } from '../../components/ui'
+import { Button, IconButton } from '../../components/ui'
 import { cn } from '../../lib/utils'
-import { IconButton, ease } from '../components/ui'
+import { ease } from '../components/ui'
 import { Segmented } from '../../gallery/templates/cover/controls'
 import PreviewFrame, { PreviewTools } from '../components/PreviewFrame'
 import SaveBar from '../components/SaveBar'
@@ -63,7 +63,7 @@ export default function EditorScreen({ title, panelTitle, tabs, tab, onTab, onRe
 
   const titleBlock = (
     <>
-      <IconButton small label={`Back to ${ctx.backLabel}`} onClick={ctx.onBack}>
+      <IconButton variant="clear" size="sm" label={`Back to ${ctx.backLabel}`} onClick={ctx.onBack}>
         <CaretLeft size={16} />
       </IconButton>
       <h1 className="min-w-0 flex-1 truncate text-14-m text-type-0">{title || 'Untitled'}</h1>
@@ -81,7 +81,7 @@ export default function EditorScreen({ title, panelTitle, tabs, tab, onTab, onRe
         switchClassName={docked ? undefined : 'max-md:hidden'}
       />
       {docked && (
-        <IconButton small label={panel ? 'Hide settings panel' : 'Show settings panel'} aria-pressed={panel} onClick={() => setPanel((v) => !v)}>
+        <IconButton variant="clear" size="sm" label={panel ? 'Hide settings panel' : 'Show settings panel'} aria-pressed={panel} onClick={() => setPanel((v) => !v)}>
           <SidebarSimple size={16} weight={panel ? 'fill' : 'regular'} className="-scale-x-100" />
         </IconButton>
       )}
@@ -93,7 +93,7 @@ export default function EditorScreen({ title, panelTitle, tabs, tab, onTab, onRe
       {resetLabel}
     </Button>
   ) : (
-    <IconButton small label={resetLabel} onClick={onReset}>
+    <IconButton variant="clear" size="sm" label={resetLabel} onClick={onReset}>
       <ArrowCounterClockwise size={16} />
     </IconButton>
   ))

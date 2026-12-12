@@ -4,7 +4,8 @@ import { motion } from 'framer-motion'
 import { EnvelopeSimple, Images, SidebarSimple, TextAa, UserCircle } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import PreviewFrame from '../components/PreviewFrame'
-import { IconButton, Tip, ease } from '../components/ui'
+import { Tip, ease } from '../components/ui'
+import { IconButton } from '../../components/ui'
 import { useDocked, usePhone, useTopOffset } from '../lib/hooks'
 import PortfolioEditor, { PART_META } from './PortfolioEditor'
 
@@ -58,7 +59,7 @@ export default function PortfolioTab() {
           target={target}
           label="Portfolio"
           actions={
-            <IconButton small label={panel ? 'Hide editor panel' : 'Show editor panel'} aria-pressed={panel} onClick={() => setPanel((v) => !v)}>
+            <IconButton variant="clear" size="sm" label={panel ? 'Hide editor panel' : 'Show editor panel'} aria-pressed={panel} onClick={() => setPanel((v) => !v)}>
               <SidebarSimple size={16} weight={panel ? 'fill' : 'regular'} className="-scale-x-100" />
             </IconButton>
           }

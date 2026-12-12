@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowSquareOut, Check, Copy, DotsThreeVertical, Funnel, LinkSimple, ListChecks, MagnifyingGlass, Plus, PencilSimple, Rows, SquaresFour, Storefront, Trash, X } from '@phosphor-icons/react'
-import { Button, Field } from '../../components/ui'
+import { Button, Field, IconButton } from '../../components/ui'
 import { cn, plural } from '../../lib/utils'
 import { persisted, readJSON } from '../../lib/persisted'
 import { DEFAULT_CATALOG, LIMITS, useCatalogs } from '../../data/storeConfig'
@@ -10,7 +10,7 @@ import { LABS, MARKUP, RETAIL_MARKUP, labById } from '../../data/labs'
 import { notify } from '../../gallery/lib/actions'
 import { Segmented, TextField } from '../../gallery/templates/cover/controls'
 import Modal from '../components/Modal'
-import { BottomCTA, Empty, IconButton, Menu, PageHeader, Select } from '../components/ui'
+import { BottomCTA, Empty, Menu, PageHeader, Select } from '../components/ui'
 import { usePhone } from '../lib/hooks'
 
 /**
@@ -130,7 +130,7 @@ function Toolbar({ view, setView, filter, setFilter, q, setQ, count }) {
         label="Filter by fulfilment"
         align="left"
         trigger={({ toggle, open: o }) => (
-          <IconButton label="Filter by fulfilment" onClick={toggle} aria-expanded={o} className={cn('relative', (o || filter !== 'all') && 'bg-surface-2 text-type-0')}>
+          <IconButton variant="clear" size="lg" label="Filter by fulfilment" onClick={toggle} aria-expanded={o} className={cn('relative', (o || filter !== 'all') && 'bg-surface-2 text-type-0')}>
             <Funnel size={20} />
             {filter !== 'all' && <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-type-0" />}
           </IconButton>
@@ -154,7 +154,7 @@ function Toolbar({ view, setView, filter, setFilter, q, setQ, count }) {
           {q && <button onClick={close} aria-label="Clear search" className="text-type-3 hover:text-type-0"><X size={16} /></button>}
         </label>
       ) : (
-        <IconButton label="Search catalogs" onClick={() => setSearching(true)}><MagnifyingGlass size={20} /></IconButton>
+        <IconButton variant="clear" size="lg" label="Search catalogs" onClick={() => setSearching(true)}><MagnifyingGlass size={20} /></IconButton>
       )}
       <p className="ml-auto hidden shrink-0 text-13-r tabular-nums text-type-3 sm:block">{plural(count, 'catalog')}</p>
     </div>

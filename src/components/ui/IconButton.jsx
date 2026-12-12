@@ -13,6 +13,8 @@ const VARIANTS = {
   muted: 'bg-(--ui--surface-icon-muted) text-(--ui--text-icon-muted) hover:bg-(--ui--surface-icon-muted-hover) hover:text-(--ui--text-icon-muted-hover) active:bg-(--ui--surface-icon-muted-active) active:text-(--ui--text-icon-muted-active) focus-visible:bg-(--ui--surface-icon-muted-focus) focus-visible:text-(--ui--text-icon-muted-focus) focus-visible:outline-(--ui--border-icon-muted-focus) disabled:bg-(--ui--surface-icon-muted-disabled) disabled:text-(--ui--text-icon-muted-disabled) aria-disabled:bg-(--ui--surface-icon-muted-disabled) aria-disabled:text-(--ui--text-icon-muted-disabled)',
   // Toolbars and nav rows.
   ghost: 'bg-(--ui--surface-icon-ghost) text-(--ui--text-icon-ghost) hover:bg-(--ui--surface-icon-ghost-hover) hover:text-(--ui--text-icon-ghost-hover) active:bg-(--ui--surface-icon-ghost-active) active:text-(--ui--text-icon-ghost-active) focus-visible:bg-(--ui--surface-icon-ghost-focus) focus-visible:text-(--ui--text-icon-ghost-focus) focus-visible:outline-(--ui--border-icon-ghost-focus) disabled:bg-(--ui--surface-icon-ghost-disabled) disabled:text-(--ui--text-icon-ghost-disabled) aria-disabled:bg-(--ui--surface-icon-ghost-disabled) aria-disabled:text-(--ui--text-icon-ghost-disabled)',
+  // Dashboard toolbars, panel rows and list rows: no fill until hover, grey-700 icon.
+  clear: 'bg-(--ui--surface-icon-clear) text-(--ui--text-icon-clear) hover:bg-(--ui--surface-icon-clear-hover) hover:text-(--ui--text-icon-clear-hover) active:bg-(--ui--surface-icon-clear-active) active:text-(--ui--text-icon-clear-active) focus-visible:bg-(--ui--surface-icon-clear-focus) focus-visible:text-(--ui--text-icon-clear-focus) focus-visible:outline-(--ui--border-icon-clear-focus) disabled:bg-(--ui--surface-icon-clear-disabled) disabled:text-(--ui--text-icon-clear-disabled) aria-disabled:bg-(--ui--surface-icon-clear-disabled) aria-disabled:text-(--ui--text-icon-clear-disabled)',
   // On a light surface, needs an edge (collection heading pencil, footer social links).
   outline: 'border bg-(--ui--surface-icon-outline) text-(--ui--text-icon-outline) hover:bg-(--ui--surface-icon-outline-hover) hover:text-(--ui--text-icon-outline-hover) active:bg-(--ui--surface-icon-outline-active) active:text-(--ui--text-icon-outline-active) focus-visible:bg-(--ui--surface-icon-outline-focus) focus-visible:text-(--ui--text-icon-outline-focus) focus-visible:outline-(--ui--border-icon-outline-focus) disabled:bg-(--ui--surface-icon-outline-disabled) disabled:text-(--ui--text-icon-outline-disabled) aria-disabled:bg-(--ui--surface-icon-outline-disabled) aria-disabled:text-(--ui--text-icon-outline-disabled) border-(--ui--border-icon-outline) hover:border-(--ui--border-icon-outline-hover) active:border-(--ui--border-icon-outline-active) disabled:border-(--ui--border-icon-outline-disabled) shadow-[0_1px_2px_rgba(0,0,0,.06)]',
   // Over a photo (tile actions).
@@ -36,13 +38,14 @@ export const ICON_BUTTON_SIZES = Object.keys(SIZES)
 export const ICON_BUTTON_CORNERS = Object.keys(CORNERS)
 
 /**
- * Round icon-only button. Always pass `aria-label`. Pass the icon as `icon` (a Phosphor component or
+ * Round icon-only button. Always name it: `label` sets both `aria-label` and the hover `title`
+ * (or pass `aria-label` / `title` yourself). Pass the icon as `icon` (a Phosphor component or
  * element, swappable) or as children; either way the size binds it. `interaction` picks its hover motion
  * (`none` is off). With `pressed` (true / false) it's a toggle: it sets `aria-pressed`, and on, it fills
  * dark. `as="a"` renders a link. `corner`: `pill` (round, default), `rounded` (4px) or `sharp`.
  */
 export const IconButton = forwardRef(function IconButton(
-  { variant = 'muted', size = 'md', corner = 'pill', icon, interaction = 'none', pressed, as: Comp = 'button', className, children, ...props },
+  { variant = 'muted', size = 'md', corner = 'pill', icon, label, interaction = 'none', pressed, as: Comp = 'button', className, children, ...props },
   ref
 ) {
   const s = SIZES[size] ?? SIZES.md
@@ -51,6 +54,8 @@ export const IconButton = forwardRef(function IconButton(
       ref={ref}
       type={Comp === 'button' ? 'button' : undefined}
       aria-pressed={pressed == null ? undefined : !!pressed}
+      aria-label={label}
+      title={label}
       className={cn(
         'group grid shrink-0 place-items-center transition-[background-color,border-color,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] disabled:pointer-events-none aria-disabled:pointer-events-none',
         'outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2',

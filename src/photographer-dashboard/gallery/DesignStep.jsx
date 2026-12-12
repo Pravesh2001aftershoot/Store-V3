@@ -11,7 +11,8 @@ import CoverEditor from '../../gallery/templates/cover/CoverEditor'
 import SectionEditor from '../../gallery/templates/set-header/SectionEditor'
 import FooterEditor from '../../gallery/templates/footer/FooterEditor'
 import PreviewFrame from '../components/PreviewFrame'
-import { ease, IconButton } from '../components/ui'
+import { ease } from '../components/ui'
+import { IconButton } from '../../components/ui'
 import { useDocked, usePhone } from '../lib/hooks'
 import { galleryPath } from '../../data/galleries'
 import GridEditor from './GridEditor'
@@ -106,7 +107,7 @@ export default function DesignStep({ ws, title, actions }) {
           actions={
             <>
               {actions}
-              <IconButton small label={panel ? 'Hide editor panel' : 'Show editor panel'} aria-pressed={panel} onClick={() => setPanel((v) => !v)}>
+              <IconButton variant="clear" size="sm" label={panel ? 'Hide editor panel' : 'Show editor panel'} aria-pressed={panel} onClick={() => setPanel((v) => !v)}>
                 <SidebarSimple size={16} weight={panel ? 'fill' : 'regular'} className="-scale-x-100" />
               </IconButton>
             </>

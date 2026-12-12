@@ -3,7 +3,7 @@ import { ArrowClockwise, ArrowSquareOut, DesktopTower, DeviceMobile, DeviceTable
 import { cn } from '../../lib/utils'
 import { PREVIEW_DATA, PREVIEW_MESSAGE, PREVIEW_READY } from '../../lib/embed'
 import { Segmented } from '../../gallery/templates/cover/controls'
-import { IconButton } from './ui'
+import { IconButton } from '../../components/ui'
 
 /** Device widths the preview renders at. The page is then scaled to fit, so breakpoints are true. */
 const DEVICES = [
@@ -25,10 +25,10 @@ export function PreviewTools({ device, onDevice, onReload, href, fit = false, sw
           <Segmented options={DEVICES.map((d) => ({ id: d.id, label: d.label, icon: d.icon }))} value={device} onChange={onDevice} />
         </div>
       )}
-      <IconButton small label="Reload preview" onClick={onReload}>
+      <IconButton variant="clear" size="sm" label="Reload preview" onClick={onReload}>
         <ArrowClockwise size={16} />
       </IconButton>
-      <IconButton small label="Open in a new tab" onClick={() => window.open(href, '_blank', 'noopener')}>
+      <IconButton variant="clear" size="sm" label="Open in a new tab" onClick={() => window.open(href, '_blank', 'noopener')}>
         <ArrowSquareOut size={16} />
       </IconButton>
     </>

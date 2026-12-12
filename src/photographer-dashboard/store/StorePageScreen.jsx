@@ -10,8 +10,7 @@ import { Select } from '../components/ui'
 import { readImage } from './CustomProductEditor'
 import { notify } from '../../gallery/lib/actions'
 import { Section, Switch, TextField } from '../../gallery/templates/cover/controls'
-import { Button } from '../../components/ui'
-import { IconButton } from '../components/ui'
+import { Button, IconButton } from '../../components/ui'
 import EditorScreen, { ScreenContext } from './EditorScreen'
 
 const TABS = [
@@ -134,8 +133,8 @@ function Screen({ catalogId }) {
                       <span className="block truncate text-13-m text-type-0">{SECTION_NAMES[id]}</span>
                       <span className="block truncate text-12-r text-type-2">{copy.sections[id].show ? copy.sections[id].title.replaceAll('{save}', '…') : 'Hidden'}</span>
                     </span>
-                    <IconButton small label={`Move ${SECTION_NAMES[id]} up`} disabled={i === 0} onClick={() => { setOrder(move(copy.order, i, -1)); setSection(id) }}><ArrowUp size={16} /></IconButton>
-                    <IconButton small label={`Move ${SECTION_NAMES[id]} down`} disabled={i === copy.order.length - 1} onClick={() => { setOrder(move(copy.order, i, 1)); setSection(id) }}><ArrowDown size={16} /></IconButton>
+                    <IconButton variant="clear" size="sm" label={`Move ${SECTION_NAMES[id]} up`} disabled={i === 0} onClick={() => { setOrder(move(copy.order, i, -1)); setSection(id) }}><ArrowUp size={16} /></IconButton>
+                    <IconButton variant="clear" size="sm" label={`Move ${SECTION_NAMES[id]} down`} disabled={i === copy.order.length - 1} onClick={() => { setOrder(move(copy.order, i, 1)); setSection(id) }}><ArrowDown size={16} /></IconButton>
                   </li>
                 ))}
               </ul>
@@ -163,9 +162,9 @@ function Screen({ catalogId }) {
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-12-m text-type-2">Question {i + 1}</p>
                     <div className="flex items-center gap-0.5">
-                      <IconButton small label="Move up" disabled={i === 0} onClick={() => setFaq(move(faq, i, -1))}><ArrowUp size={16} /></IconButton>
-                      <IconButton small label="Move down" disabled={i === faq.length - 1} onClick={() => setFaq(move(faq, i, 1))}><ArrowDown size={16} /></IconButton>
-                      <IconButton small label="Remove question" onClick={() => setFaq(faq.filter((x) => x.id !== f.id))}><Trash size={16} /></IconButton>
+                      <IconButton variant="clear" size="sm" label="Move up" disabled={i === 0} onClick={() => setFaq(move(faq, i, -1))}><ArrowUp size={16} /></IconButton>
+                      <IconButton variant="clear" size="sm" label="Move down" disabled={i === faq.length - 1} onClick={() => setFaq(move(faq, i, 1))}><ArrowDown size={16} /></IconButton>
+                      <IconButton variant="clear" size="sm" label="Remove question" onClick={() => setFaq(faq.filter((x) => x.id !== f.id))}><Trash size={16} /></IconButton>
                     </div>
                   </div>
                   <TextField label="Question" value={f.q} onChange={(v) => setFaq(faq.map((x) => (x.id === f.id ? { ...x, q: v } : x)))} limit={LIMITS.question} placeholder="What clients ask" />

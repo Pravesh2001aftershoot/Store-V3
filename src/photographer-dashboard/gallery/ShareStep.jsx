@@ -6,11 +6,11 @@ import {
   ArrowRight, ArrowUpRight, CopySimple, DownloadSimple, Lightbulb, LockSimple, PaperPlaneTilt,
   CaretRight, EnvelopeSimple, PencilSimpleLine, RocketLaunch, UsersThree, X,
 } from '@phosphor-icons/react'
-import { Button } from '../../components/ui'
+import { Button, IconButton } from '../../components/ui'
 import { cn, plural } from '../../lib/utils'
 import { notify } from '../../gallery/lib/actions'
 import { Segmented, TextField } from '../../gallery/templates/cover/controls'
-import { BottomCTA, Checkbox, Empty, IconButton, Select, ease } from '../components/ui'
+import { BottomCTA, Checkbox, Empty, Select, ease } from '../components/ui'
 import { usePhone } from '../lib/hooks'
 import Modal from '../components/Modal'
 import { galleryPath } from '../../data/galleries'
@@ -195,7 +195,7 @@ function LinkField({ url, label }) {
     <div className="flex max-w-[560px] items-center gap-2">
       <div className="flex h-10 min-w-0 flex-1 items-center rounded-full bg-surface-2 pl-4 pr-1">
         <span className="min-w-0 flex-1 truncate text-13-r text-type-1">{url}</span>
-        <IconButton small label={`Copy ${label.toLowerCase()}`} onClick={() => copy(url, 'Link copied')}><CopySimple size={16} /></IconButton>
+        <IconButton variant="clear" size="sm" label={`Copy ${label.toLowerCase()}`} onClick={() => copy(url, 'Link copied')}><CopySimple size={16} /></IconButton>
       </div>
       <a href={url} target="_blank" rel="noreferrer" aria-label={`Open ${label.toLowerCase()}`} title={`Open ${label.toLowerCase()}`} className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-border text-type-1 transition hover:border-type-3 hover:text-type-0">
         <ArrowUpRight size={16} />
@@ -362,7 +362,7 @@ function Code({ label, value }) {
     <span className="flex h-9 items-center gap-2 rounded-full bg-surface-2 pl-3.5 pr-1">
       <span className="text-12-r text-type-2">{label}</span>
       <span className="text-14-m tabular-nums tracking-widest text-type-0">{value}</span>
-      <IconButton small label={`Copy ${label.toLowerCase()}`} onClick={() => copy(value, `${label} copied`)}><CopySimple size={16} /></IconButton>
+      <IconButton variant="clear" size="sm" label={`Copy ${label.toLowerCase()}`} onClick={() => copy(value, `${label} copied`)}><CopySimple size={16} /></IconButton>
     </span>
   )
 }
@@ -626,7 +626,7 @@ function QrPanel({ ws, access, base }) {
         <p className="flex items-start gap-2 rounded-xl border border-border bg-surface-2 py-1 pl-3 pr-1 text-13-r-p text-type-2">
           <Lightbulb size={16} className="mt-2 shrink-0 text-type-1" />
           <span className="min-w-0 flex-1 py-1.5"><span className="text-13-m text-type-1">Tip:</span> Put it on a table card, a print order slip or the last slide of a slideshow.</span>
-          <IconButton small label="Close tip" onClick={() => setTip(false)}><X size={16} /></IconButton>
+          <IconButton variant="clear" size="sm" label="Close tip" onClick={() => setTip(false)}><X size={16} /></IconButton>
         </p>
       )}
       {/* Passwords are always printed; only the download PIN is optional. */}
@@ -670,7 +670,7 @@ function QrCard({ card, label, onDownload }) {
             {card.lines.map((l) => <QrLine key={l} line={l} />)}
           </div>
         )}
-        <IconButton label={`Download ${label.toLowerCase()} QR card`} onClick={onDownload} className="shrink-0">
+        <IconButton variant="clear" size="lg" label={`Download ${label.toLowerCase()} QR card`} onClick={onDownload} className="shrink-0">
           <DownloadSimple size={20} />
         </IconButton>
       </div>

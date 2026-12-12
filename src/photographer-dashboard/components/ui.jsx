@@ -180,24 +180,6 @@ export function Avatar({ initials, size = 'md', className }) {
   return <span className={cn('grid shrink-0 place-items-center rounded-full bg-(--ui--surface-dash-avatar) text-(--ui--text-dash-avatar)', AVATAR_SIZES[size], className)}>{initials}</span>
 }
 
-/** Round icon button (40px, or 32px with `small`). */
-export function IconButton({ label, small, className, children, ...props }) {
-  return (
-    <button
-      aria-label={label}
-      title={label}
-      {...props}
-      className={cn(
-        'grid shrink-0 place-items-center rounded-full text-(--ui--text-dash-icon-button) transition hover:bg-(--ui--surface-dash-icon-button-hover) hover:text-(--ui--text-dash-icon-button-hover) disabled:pointer-events-none disabled:text-(--ui--text-dash-icon-button-disabled)',
-        small ? 'h-8 w-8' : 'h-10 w-10',
-        className
-      )}
-    >
-      {children}
-    </button>
-  )
-}
-
 /**
  * A small popover menu anchored to its trigger. `items`: [{ label, icon, onClick, danger, disabled }]
  * or null for a divider. Closes on outside click and Esc. `header`: content above the items (the

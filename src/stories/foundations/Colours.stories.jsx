@@ -258,6 +258,7 @@ const MAP = [
   { component: 'IconButton', note: 'Focus outline `ring`; disabled 40% opacity.', rows: [
     ['muted', 'bg surface-2 · icon type-0', 'bg surface-3'],
     ['ghost', 'icon type-2', 'bg surface-2 · icon type-0'],
+    ['clear (dashboard)', 'icon type-1', 'bg surface-2 · icon type-0'],
     ['outline', 'bg surface-1 · border input · icon type-1', 'bg surface-2 · icon type-0'],
     ['photo', 'bg surface-1/90 · icon type-0', 'bg surface-1'],
     ['dark', 'icon static-white/80', 'bg static-white/10 · icon static-white'],

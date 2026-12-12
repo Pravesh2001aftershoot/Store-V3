@@ -134,7 +134,7 @@ Every base and state colour of the foundation components is a component L1 token
 |---|---|---|---|
 | `Button` | every variant | its own L1 button tokens: `--ui--{surface|text|border}-{variant}[-{hover|active|focus|disabled}]`, variants `primary` (`default`), `secondary`, `tertiary` (`outline`), `clear` (`ghost`), `negative`, `light`, `link`. See the Button tokens table below and Button.md › Tokens | `-hover` / `-active` |
 | | all | focus outline `--ui--border-{variant}-focus`; pressed 0.98 scale; disabled `-disabled` tokens (shared disabled greys) | |
-| `IconButton` | every variant and `pressed` | its own L1 tokens: `--ui--{surface|text|border}-icon-{variant}[-{hover|active|focus|disabled}]` for `muted`, `ghost`, `outline`, `photo`, `dark`, `pressed`. See the IconButton tokens table below and IconButton.md › Tokens | `-hover` / `-active` |
+| `IconButton` | every variant and `pressed` | its own L1 tokens: `--ui--{surface|text|border}-icon-{variant}[-{hover|active|focus|disabled}]` for `muted`, `ghost`, `clear`, `outline`, `photo`, `dark`, `pressed`. See the IconButton tokens table below and IconButton.md › Tokens | `-hover` / `-active` |
 | `Chip` | default / selected | its own L1 tokens: `--ui--{surface|text|border}-{chip|chip-selected}[-{state}]`: surface grey-75, text grey-700 / surface grey-900, text grey-50. See Chip.md › Tokens | text grey-900 (`-hover`) |
 | `Tabs` | default / selected | `--ui--text-tab` / `--ui--text-tab-selected`, underline `--ui--surface-tab-indicator`, count `--ui--text-tab-count` | `--ui--text-tab-hover` |
 | `Tag` | `neutral` · `dark` · `success` · `warn` · `danger` · `info` | `--ui--surface-tag-{tone}` + `--ui--text-tag-{tone}`; neutral ring `--ui--border-tag-neutral` | |
@@ -173,12 +173,13 @@ States: `-active` (pressed) equals `-hover`; `-focus` equals the default, and `-
 
 ### IconButton tokens (L1)
 
-The shared `IconButton` has its own L1 tokens, built like Button's: `--ui--{surface|text|border}-icon-{variant}[-{state}]`, 90 in all (6 × 3 roles × 5 states). Storybook: Foundations/IconButton › Tokens (L1).
+The shared `IconButton` has its own L1 tokens, built like Button's: `--ui--{surface|text|border}-icon-{variant}[-{state}]`, 105 in all (7 × 3 roles × 5 states). Storybook: Foundations/IconButton › Tokens (L1).
 
 | Token variant | surface: default / hover = active | text (icon): default / hover | border |
 |---|---|---|---|
 | `icon-muted` | grey-75 / grey-150 | grey-900 | transparent |
 | `icon-ghost` | transparent / grey-75 | grey-550 / grey-900 | transparent |
+| `icon-clear` (dashboard) | transparent / `surface-2` (grey-75) | `type-1` (grey-700) / `type-0` (grey-900) | transparent; focus `edge-focus` |
 | `icon-outline` | grey-0 / grey-75 | grey-700 / grey-900 | grey-150 |
 | `icon-photo` | grey-0-90 / grey-0 | grey-900 | transparent |
 | `icon-dark` | transparent / grey-0-10 | grey-0-80 / grey-0 | transparent |

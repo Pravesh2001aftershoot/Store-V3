@@ -4,13 +4,13 @@ import {
   ArrowsClockwise, CaretDown, ChatCircleDots, Check, CopySimple, DownloadSimple, EnvelopeSimple, EyeSlash, FolderSimple,
   Heart, ImageBroken, Info, LockSimple, MagnifyingGlass, Plus, ScanSmiley, ShareFat, Storefront, UserFocus, Warning, X,
 } from '@phosphor-icons/react'
-import { Button, Field } from '../../components/ui'
+import { Button, Field, IconButton } from '../../components/ui'
 import { Segmented, Switch } from '../../gallery/templates/cover/controls'
 import { notify } from '../../gallery/lib/actions'
 import { cn, money } from '../../lib/utils'
 import { getGallery, useGalleryId } from '../../data/galleries'
 import { catalogProduct, useCatalogs } from '../../data/storeConfig'
-import { Checkbox, Chip, IconButton, PageHeader, PriceInput, Select, Tag, ease } from '../components/ui'
+import { Checkbox, Chip, PageHeader, PriceInput, Select, Tag, ease } from '../components/ui'
 import Modal from '../components/Modal'
 import SaveBar from '../components/SaveBar'
 import { usePhone } from '../lib/hooks'
@@ -316,7 +316,7 @@ function LinkRow({ label, slug, ending, onSlug, error, expiry, onExpiry }) {
             />
             <span className="shrink-0">{ending}</span>
           </span>
-          <IconButton small label={`Copy ${label.toLowerCase()}`} onClick={copy}><CopySimple size={16} /></IconButton>
+          <IconButton variant="clear" size="sm" label={`Copy ${label.toLowerCase()}`} onClick={copy}><CopySimple size={16} /></IconButton>
         </div>
         {error && <p className="mt-1.5 text-12-r text-type-error">Enter a gallery name: lowercase letters, numbers and hyphens.</p>}
       </div>
@@ -437,8 +437,8 @@ function Options({ id, d, aud, editCur, pinError, sizesError, sets }) {
             <div className="ml-7 mt-2.5">
               <div className="flex items-center gap-1">
                 <span className="flex h-10 items-center rounded-full border border-input bg-surface-0 px-4 text-16-m tabular-nums tracking-widest text-type-0">{dl.pin.code}</span>
-                <IconButton label="Copy download PIN" onClick={async () => { try { await navigator.clipboard.writeText(dl.pin.code); notify('Download PIN copied') } catch { notify('Couldn’t copy the PIN') } }}><CopySimple size={16} /></IconButton>
-                <IconButton label="New download PIN" onClick={() => { editCur((x) => { x.downloads.pin.code = randomPin() }); notify('New download PIN made') }}><ArrowsClockwise size={16} /></IconButton>
+                <IconButton variant="clear" size="lg" label="Copy download PIN" onClick={async () => { try { await navigator.clipboard.writeText(dl.pin.code); notify('Download PIN copied') } catch { notify('Couldn’t copy the PIN') } }}><CopySimple size={16} /></IconButton>
+                <IconButton variant="clear" size="lg" label="New download PIN" onClick={() => { editCur((x) => { x.downloads.pin.code = randomPin() }); notify('New download PIN made') }}><ArrowsClockwise size={16} /></IconButton>
               </div>
               <p className="mt-1.5 text-12-r text-type-3">Visitors enter this PIN before they can download.</p>
             </div>
@@ -555,7 +555,7 @@ function SignInChoice({ d, role, onMode, onAdd, onRemove }) {
                     <span className="block truncate text-13-m text-type-0">{p.name}</span>
                     <span className="block truncate text-12-r text-type-3">{[p.email, p.phone].filter(Boolean).join(' · ')}</span>
                   </span>
-                  <IconButton small label={`Remove ${p.name}`} onClick={() => onRemove(p.id)}><X size={16} /></IconButton>
+                  <IconButton variant="clear" size="sm" label={`Remove ${p.name}`} onClick={() => onRemove(p.id)}><X size={16} /></IconButton>
                 </li>
               ))}
             </ul>

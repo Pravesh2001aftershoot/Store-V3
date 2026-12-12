@@ -5,7 +5,7 @@ import { ALL_ICONS, ICON_NAMES, PREFERRED_ICONS } from '../../components/ui/icon
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/IconButton.md?raw'
 
-const VARIANTS = ['muted', 'ghost', 'outline', 'photo', 'dark']
+const VARIANTS = ['muted', 'ghost', 'clear', 'outline', 'photo', 'dark']
 const SIZES = ['sm', 'md', 'lg']
 
 export default {

@@ -5,7 +5,8 @@ import { ArrowLeft, ChartBar, Images, PaintBrush, ShareNetwork, SidebarSimple, S
 import { GalleryProvider } from '../../data/galleries'
 import { useGalleryData } from '../../gallery/lib/useGalleryData'
 import { cn } from '../../lib/utils'
-import { IconButton, Tip, ease } from '../components/ui'
+import { Tip, ease } from '../components/ui'
+import { IconButton } from '../../components/ui'
 import { useDocked, useTopOffset } from '../lib/hooks'
 import { useGalleryWorkspace } from './useGalleryWorkspace'
 import PhotosStep from './PhotosStep'
@@ -69,7 +70,7 @@ function Workspace({ data, step }) {
 /** Opens or closes the image panel; sits at the left of Design's preview toolbar. */
 function PanelToggle({ open, onToggle }) {
   return (
-    <IconButton small label={open ? 'Hide images panel' : 'Show images panel'} aria-pressed={open} onClick={onToggle}>
+    <IconButton variant="clear" size="sm" label={open ? 'Hide images panel' : 'Show images panel'} aria-pressed={open} onClick={onToggle}>
       <SidebarSimple size={16} weight={open ? 'fill' : 'regular'} />
     </IconButton>
   )

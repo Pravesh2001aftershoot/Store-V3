@@ -293,7 +293,7 @@
   --ui--border-link-disabled: transparent;
 
   /* IconButton (L1). --ui--{surface|text|border}-icon-{variant}[-{state}] for the shared IconButton
-     (src/components/ui/IconButton.jsx). Variants: muted, ghost, outline, photo, dark, plus `pressed` (a toggle
+     (src/components/ui/IconButton.jsx). Variants: muted, ghost, clear, outline, photo, dark, plus `pressed` (a toggle
      that's on, whatever the variant). Same state rules as Button: active = hover, focus = default with
      `border-icon-*-focus` as the focus ring, disabled = the default colour at 40%. Each points at L0. */
   /* icon-muted */
@@ -328,6 +328,22 @@
   --ui--border-icon-ghost-active: transparent;
   --ui--border-icon-ghost-focus: var(--grey-900);
   --ui--border-icon-ghost-disabled: transparent;
+  /* icon-clear: the dashboard's toolbar and row icons (same colours as the clear Button, on L1) */
+  --ui--surface-icon-clear: transparent;
+  --ui--surface-icon-clear-hover: var(--surface-2);
+  --ui--surface-icon-clear-active: var(--surface-2);
+  --ui--surface-icon-clear-focus: transparent;
+  --ui--surface-icon-clear-disabled: transparent;
+  --ui--text-icon-clear: var(--type-1);
+  --ui--text-icon-clear-hover: var(--type-0);
+  --ui--text-icon-clear-active: var(--type-0);
+  --ui--text-icon-clear-focus: var(--type-1);
+  --ui--text-icon-clear-disabled: var(--type-disabled);
+  --ui--border-icon-clear: transparent;
+  --ui--border-icon-clear-hover: transparent;
+  --ui--border-icon-clear-active: transparent;
+  --ui--border-icon-clear-focus: var(--edge-focus);
+  --ui--border-icon-clear-disabled: transparent;
   /* icon-outline */
   --ui--surface-icon-outline: var(--grey-0);
   --ui--surface-icon-outline-hover: var(--grey-75);
@@ -584,11 +600,6 @@
   /* Avatar */
   --ui--surface-dash-avatar: var(--grey-900);
   --ui--text-dash-avatar: var(--grey-50);
-  /* IconButton */
-  --ui--text-dash-icon-button: var(--grey-700);
-  --ui--text-dash-icon-button-hover: var(--grey-900);
-  --ui--surface-dash-icon-button-hover: var(--grey-75);
-  --ui--text-dash-icon-button-disabled: var(--grey-500-40);
   /* Menu: popover; a disabled item fades to 40% as a whole row */
   --ui--surface-dash-menu: var(--grey-0);
   --ui--border-dash-menu: var(--grey-150);

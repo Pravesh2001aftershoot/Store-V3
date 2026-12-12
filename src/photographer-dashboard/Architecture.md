@@ -13,7 +13,7 @@ src/photographer-dashboard/
 │   ├── InlineName.jsx         Click-to-rename title
 │   ├── StorageCard.jsx        The plan's storage at the foot of the sidebar: card (progress ring round the icon, used / total, plan, Manage storage) or the rail's icon + "N% used"; reads nothing itself, the sidebar passes `PLAN` from `account/account.js`
 │   ├── SaveBar.jsx            "Unsaved changes" bar with Dismiss / Save (dark pill; bottom CTA bar on phones), used by Settings and, on phones, the store item screens
-│   └── ui.jsx                 PageHeader, BottomCTA, PHONE_STACK, Stat, Chip, Tag, Empty, IconButton, Menu, PriceInput, Select, Tip (rail tooltip: step and parts rails, collapsed sidebar)
+│   └── ui.jsx                 PageHeader, BottomCTA, PHONE_STACK, Stat, Chip, Tag, Empty, Menu, PriceInput, Select, Tip (rail tooltip: step and parts rails, collapsed sidebar)
 ├── lib/hooks.js               useMedia, useDocked (≥960px), usePhone (<640px), useWideNav (≥1024px), useTopOffset
 ├── galleries/
 │   ├── GalleriesPage.jsx      Gallery cards, search, card menu

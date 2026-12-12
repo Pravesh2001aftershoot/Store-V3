@@ -5,7 +5,8 @@ import { CurrencyDollar, EnvelopeSimple, GearSix, Images, Panorama, Question, Si
 import { cn } from '../../lib/utils'
 import { useWebsite } from '../../website/data/config'
 import PreviewFrame from '../components/PreviewFrame'
-import { IconButton, Tip, ease } from '../components/ui'
+import { Tip, ease } from '../components/ui'
+import { IconButton } from '../../components/ui'
 import { useDocked, usePhone, useTopOffset } from '../lib/hooks'
 import WebsiteEditor, { PART_META } from './WebsiteEditor'
 
@@ -72,7 +73,7 @@ export default function WebsiteTab() {
           label="Website"
           heading={heading}
           actions={
-            <IconButton small label={panel ? 'Hide editor panel' : 'Show editor panel'} aria-pressed={panel} onClick={() => setPanel((v) => !v)}>
+            <IconButton variant="clear" size="sm" label={panel ? 'Hide editor panel' : 'Show editor panel'} aria-pressed={panel} onClick={() => setPanel((v) => !v)}>
               <SidebarSimple size={16} weight={panel ? 'fill' : 'regular'} className="-scale-x-100" />
             </IconButton>
           }

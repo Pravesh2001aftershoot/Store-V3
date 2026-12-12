@@ -5,7 +5,7 @@ A round, icon-only button for close, back, edit, more and tile actions.
 | | |
 |---|---|
 | Source | `src/components/ui/IconButton.jsx` (`IconButton`, `ICON_BUTTON_VARIANTS`, `ICON_BUTTON_SIZES`), re-exported from `src/components/ui/index.jsx`. Shares the interaction library in `src/components/ui/interactions.jsx` with `Button`. |
-| Used in | `muted`: close / back in `CartDrawer`, `QuickBuy`, `FacePane`, `DownloadPane`, `SizePrompt`, `EditorPane`, the `Builder` close and the store `Layout` menu button (`lg`). `ghost`: back buttons in those panes, the NavBar Grid layout close (`sm`) and account button (`lg`), `CoverEditor` (step back, focal point, remove upload), `FooterEditor` remove profile, `QuickBuy` quantity steppers. `outline`: the collection heading pencil (`SectionHeader`); with `pressed`, the dashboard catalog's Quick buy toggle (`StoreTab`, `sm`). `photo`: tile actions in `Photo`. `outline` `lg` with `as="a"`: the footer's social links (`Footer`). `dark`: the `Lightbox` header buttons and arrows, and the `SelectionBar` cancel. |
+| Used in | `muted`: close / back in `CartDrawer`, `QuickBuy`, `FacePane`, `DownloadPane`, `SizePrompt`, `EditorPane`, the `Builder` close and the store `Layout` menu button (`lg`). `ghost`: back buttons in those panes, the NavBar Grid layout close (`sm`) and account button (`lg`), `CoverEditor` (step back, focal point, remove upload), `FooterEditor` remove profile, `QuickBuy` quantity steppers. `outline`: the collection heading pencil (`SectionHeader`); with `pressed`, the dashboard catalog's Quick buy toggle (`StoreTab`, `sm`). `photo`: tile actions in `Photo`. `outline` `lg` with `as="a"`: the footer's social links (`Footer`). `dark`: the `Lightbox` header buttons and arrows, and the `SelectionBar` cancel. `clear`: every icon button in the photographer dashboard's toolbars, panels and lists (`sm` 32px with 16px icons, `lg` 40px with 20px icons). |
 | Built on | `forwardRef`, `cn()`, `IconSlot` |
 | Story | Foundations/IconButton: Playground, Variants, Sizes, Corners, Disabled, Interactions, Pressed. The `icon` control swaps to any Phosphor icon (preferred first, then A–Z) in every story; with `None`, each story shows its own sample icon (X in the Playground). Size and colour stay the button's. |
 
@@ -18,14 +18,15 @@ A round, icon-only button for close, back, edit, more and tile actions.
 
 | Prop | Type | Default | What it does |
 |---|---|---|---|
-| `variant` | `muted` · `ghost` · `outline` · `photo` · `dark` | `muted` | Colour treatment. |
+| `variant` | `muted` · `ghost` · `clear` · `outline` · `photo` · `dark` | `muted` | Colour treatment. |
 | `size` | `sm` · `md` · `lg` | `md` | 32, 36 or 40px square; binds the icon to 16, 16 or 20px. |
 | `corner` | `pill` · `rounded` · `sharp` | `pill` | Round, the spec's 4px radius, or square corners. Match it to the `Button`s beside it. |
 | `icon` | any Phosphor icon: component (`X`) or element (`<Heart weight="fill" />`) | | The icon, swappable. Takes the place of `children`. Size comes from the button size and colour from the variant, whatever the element was given. |
 | `interaction` | `none` · `slide` · `nudge` · `lift` · `pop` · `rotate` · `wiggle` | `none` | The icon's hover and keyboard-focus motion, from the same library as `Button` (see Button.md › Interactions). `none` turns it off. |
 | `as` | element or component | `'button'` | `as="a"` renders a link (footer social links). `type="button"` is set only on buttons. |
 | `pressed` | boolean | | Makes it a toggle: sets `aria-pressed`, and when `true` fills it `primary` (`bg-primary text-primary-foreground`, no border or shadow) whatever the variant. Leave unset for a plain button. |
-| `aria-label` | string | | **Required.** The button has no visible text. |
+| `label` | string | | Sets both `aria-label` and the hover `title`. Use it or pass `aria-label` (and `title`) yourself: the button has no visible text, so one is **required**. |
+| `aria-label` | string | | Names the button when `label` isn't used. |
 | `className` | string | | Merged last (positioning). |
 | `...props` | | | `onClick`, `disabled`, `title`, `href`, `target`. |
 
@@ -37,6 +38,7 @@ Every colour comes from the L1 icon button tokens (below).
 |---|---|---|---|---|---|
 | `muted` | #f6f6f6 | #181818 | none | #e4e4e7 | Close and back in pane and dialog headers |
 | `ghost` | transparent | #71717a | none | bg #f6f6f6, icon #181818 | Toolbars, nav rows, sheet close |
+| `clear` | transparent | #474747 (`type-1`) | none | bg #f6f6f6 (`surface-2`), icon #181818 (`type-0`) | Photographer dashboard: toolbars, panel headers, list rows (`size="sm"` 32px or `"lg"` 40px) |
 | `outline` | white | #474747 | 1px #e4e4e7, `0 1px 2px rgba(0,0,0,.06)` | bg #f6f6f6, icon #181818 | On a light surface that needs an edge (heading pencil, footer social links) |
 | `photo` | `grey-0-90` (white at 90%) + `backdrop-blur` | #181818 | none | white | Over a photo (tile favourite, download, hide) |
 | `dark` | transparent | white at 80% | none | bg white at 10%, icon white | On a dark surface (lightbox header and arrows, selection bar cancel) |
@@ -46,7 +48,7 @@ Every variant: pressed (`:active`) keeps the hover colour; keyboard focus draws 
 
 ### Tokens (L1)
 
-`--ui--{surface|text|border}-icon-{variant}[-{hover|active|focus|disabled}]` in `src/index.css`, for `muted`, `ghost`, `outline`, `photo`, `dark` and `pressed`: 90 tokens, each pointing at an L0 primitive (for example `--ui--surface-icon-muted: var(--grey-75)`, `--ui--surface-icon-muted-hover: var(--grey-150)`). Same rules as Button: `-active` = `-hover`, `-focus` = default with `--ui--border-icon-{variant}-focus` (grey-900) as the outline, `-disabled` = the shared disabled transparents: text and icons `grey-500-40` (`grey-0-40` on dark fills), dark fills `grey-600-40`, light fills and borders `grey-200-20`, borders `transparent` except `outline`. Storybook: Foundations/IconButton › Tokens (L1).
+`--ui--{surface|text|border}-icon-{variant}[-{hover|active|focus|disabled}]` in `src/index.css`, for `muted`, `ghost`, `clear`, `outline`, `photo`, `dark` and `pressed`: 105 tokens. `clear` points at L1 tokens (`surface-2`, `type-1`, `type-0`, `type-disabled`, `edge-focus`), the same as the `clear` Button; the rest point at an L0 primitive (for example `--ui--surface-icon-muted: var(--grey-75)`, `--ui--surface-icon-muted-hover: var(--grey-150)`). Same rules as Button: `-active` = `-hover`, `-focus` = default with `--ui--border-icon-{variant}-focus` (grey-900) as the outline, `-disabled` = the shared disabled transparents: text and icons `grey-500-40` (`grey-0-40` on dark fills), dark fills `grey-600-40`, light fills and borders `grey-200-20`, borders `transparent` except `outline`. Storybook: Foundations/IconButton › Tokens (L1).
 
 **Overrides.** A caller that sets a colour through `className` takes that property over in every state (`withoutOverridden()` in `src/components/ui/colourOverride.js`, shared with Button): the order screen keeps its ⋯ grey while the menu is open, and a few pane headers set the icon colour.
 
@@ -97,7 +99,7 @@ No visible text. Labels are verbs: "Close", "Back", "Edit the Golden Hour headin
 ## Usage
 
 - **Do:** pass the icon through `icon`, and pick an `interaction` only where motion helps (Pop on a heart, Rotate on a plus).
-- **Do:** use `muted` `md` for pane close/back, `photo` `sm` on tiles, `ghost` in toolbars, `dark` `lg` on the lightbox and selection bar.
+- **Do:** use `muted` `md` for pane close/back, `photo` `sm` on tiles, `ghost` in toolbars, `clear` (`sm` / `lg`) in the dashboard, `dark` `lg` on the lightbox and selection bar.
 - **Don't:** use it for an action that needs a word to be understood; use `Button` with an icon and label instead.
 
 ## Known gaps

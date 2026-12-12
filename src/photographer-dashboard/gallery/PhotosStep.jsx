@@ -4,11 +4,11 @@ import {
   ArrowLeft, ArrowRight, Check, DotsThree, FolderSimple, Plus,
   ImageSquare, MagnifyingGlass, PencilSimple, Star, Trash, UploadSimple, X, EyeSlash, ArrowUUpLeft,
 } from '@phosphor-icons/react'
-import { Button } from '../../components/ui'
+import { Button, IconButton } from '../../components/ui'
 import { cn, plural } from '../../lib/utils'
 import { notify } from '../../gallery/lib/actions'
 import { NAME_LIMIT } from '../../gallery/lib/library'
-import { BottomCTA, Empty, IconButton, Menu, PageHeader, Tag, ease } from '../components/ui'
+import { BottomCTA, Empty, Menu, PageHeader, Tag, ease } from '../components/ui'
 import { usePhone, useTopOffset } from '../lib/hooks'
 
 const MIME = 'application/x-store-v3-photos' // photo ids being dragged inside the dashboard
@@ -356,7 +356,7 @@ export default function PhotosStep({ ws }) {
           <Menu
             label={`${active} options`}
             trigger={({ toggle }) => (
-              <IconButton label="Collection options" onClick={toggle} className="bg-surface-2">
+              <IconButton variant="clear" size="lg" label="Collection options" onClick={toggle} className="bg-surface-2">
                 <DotsThree size={20} weight="bold" />
               </IconButton>
             )}
