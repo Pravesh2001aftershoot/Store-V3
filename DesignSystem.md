@@ -175,17 +175,17 @@ States: `-active` (pressed) equals `-hover`; `-focus` equals the default, and `-
 
 The shared `IconButton` has its own L1 tokens, built like Button's: `--ui--{surface|text|border}-icon-{variant}[-{state}]`, 105 in all (7 × 3 roles × 5 states). Storybook: Foundations/IconButton › Tokens (L1).
 
-| Token variant | surface: default / hover = active | text (icon): default / hover | border |
+| Token variant | surface: default / hover = active / disabled | text (icon): default / hover / disabled | border |
 |---|---|---|---|
-| `icon-muted` | grey-75 / grey-150 | grey-900 | transparent |
-| `icon-ghost` | transparent / grey-75 | grey-550 / grey-900 | transparent |
-| `icon-clear` (dashboard) | transparent / `surface-2` (grey-75) | `type-1` (grey-700) / `type-0` (grey-900) | transparent; focus `edge-focus` |
-| `icon-outline` | grey-0 / grey-75 | grey-700 / grey-900 | grey-150 |
-| `icon-photo` | grey-0-90 / grey-0 | grey-900 | transparent |
-| `icon-dark` | transparent / grey-0-10 | grey-0-80 / grey-0 | transparent |
-| `icon-pressed` (toggle on) | grey-900 | grey-50 | transparent |
+| `icon-muted` (= secondary Button) | `surface-2` (grey-75) / `surface-3` (grey-150) / `surface-disabled` | `type-0` (grey-900) / `type-0` / `type-disabled` | transparent |
+| `icon-ghost` | transparent / `surface-2` / transparent | `type-2` (grey-550) / `type-0` / `type-disabled` | transparent |
+| `icon-clear` (= clear Button, dashboard) | transparent / `surface-2` / transparent | `type-1` (grey-700) / `type-0` / `type-disabled` | transparent |
+| `icon-outline` | `surface-1` (grey-0) / `surface-2` / `surface-disabled` | `type-1` / `type-0` / `type-disabled` | `edge-4` (grey-150); disabled `edge-disabled` |
+| `icon-photo` | `static-white-90` / `static-white` / `surface-disabled` | `type-0` / `type-0` / `type-disabled` | transparent |
+| `icon-dark` | transparent / `static-white-10` / transparent | `static-white-80` / `static-white` / `type-disabled-inverse` | transparent |
+| `icon-pressed` (toggle on) | `primary` (grey-900) / `primary` / `surface-disabled-inverse` | `type-inverse` (grey-50) / `type-inverse` / `type-disabled-inverse` | transparent |
 
-`-focus` equals the default, with `--ui--border-icon-{variant}-focus` (grey-900) as the focus outline; `-disabled` uses the shared disabled transparents: text and icons `grey-500-40` (`grey-0-40` on dark fills), dark fills `grey-600-40`, light fills and borders `grey-200-20`.
+Every token points at an L1 semantic token, the same ones the Button tokens use; none point at L0. `-focus` equals the default, with `--ui--border-icon-{variant}-focus` → `edge-focus` (grey-900) as the focus outline.
 
 ### Chip tokens (L1)
 

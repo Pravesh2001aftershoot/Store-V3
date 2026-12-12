@@ -295,38 +295,39 @@
   /* IconButton (L1). --ui--{surface|text|border}-icon-{variant}[-{state}] for the shared IconButton
      (src/components/ui/IconButton.jsx). Variants: muted, ghost, clear, outline, photo, dark, plus `pressed` (a toggle
      that's on, whatever the variant). Same state rules as Button: active = hover, focus = default with
-     `border-icon-*-focus` as the focus ring, disabled = the default colour at 40%. Each points at L0. */
+     `border-icon-*-focus` as the focus ring, disabled = the shared disabled tokens. Every token points at an L1 semantic token (surface-*, type-*, edge-*,
+     primary, static-white-*), the same ones the Button tokens use; muted matches the secondary Button and clear the clear Button. */
   /* icon-muted */
-  --ui--surface-icon-muted: var(--grey-75);
-  --ui--surface-icon-muted-hover: var(--grey-150);
-  --ui--surface-icon-muted-active: var(--grey-150);
-  --ui--surface-icon-muted-focus: var(--grey-75);
-  --ui--surface-icon-muted-disabled: var(--grey-200-20);
-  --ui--text-icon-muted: var(--grey-900);
-  --ui--text-icon-muted-hover: var(--grey-900);
-  --ui--text-icon-muted-active: var(--grey-900);
-  --ui--text-icon-muted-focus: var(--grey-900);
-  --ui--text-icon-muted-disabled: var(--grey-500-40);
+  --ui--surface-icon-muted: var(--surface-2);
+  --ui--surface-icon-muted-hover: var(--surface-3);
+  --ui--surface-icon-muted-active: var(--surface-3);
+  --ui--surface-icon-muted-focus: var(--surface-2);
+  --ui--surface-icon-muted-disabled: var(--surface-disabled);
+  --ui--text-icon-muted: var(--type-0);
+  --ui--text-icon-muted-hover: var(--type-0);
+  --ui--text-icon-muted-active: var(--type-0);
+  --ui--text-icon-muted-focus: var(--type-0);
+  --ui--text-icon-muted-disabled: var(--type-disabled);
   --ui--border-icon-muted: transparent;
   --ui--border-icon-muted-hover: transparent;
   --ui--border-icon-muted-active: transparent;
-  --ui--border-icon-muted-focus: var(--grey-900);
+  --ui--border-icon-muted-focus: var(--edge-focus);
   --ui--border-icon-muted-disabled: transparent;
   /* icon-ghost */
   --ui--surface-icon-ghost: transparent;
-  --ui--surface-icon-ghost-hover: var(--grey-75);
-  --ui--surface-icon-ghost-active: var(--grey-75);
+  --ui--surface-icon-ghost-hover: var(--surface-2);
+  --ui--surface-icon-ghost-active: var(--surface-2);
   --ui--surface-icon-ghost-focus: transparent;
   --ui--surface-icon-ghost-disabled: transparent;
-  --ui--text-icon-ghost: var(--grey-550);
-  --ui--text-icon-ghost-hover: var(--grey-900);
-  --ui--text-icon-ghost-active: var(--grey-900);
-  --ui--text-icon-ghost-focus: var(--grey-550);
-  --ui--text-icon-ghost-disabled: var(--grey-500-40);
+  --ui--text-icon-ghost: var(--type-2);
+  --ui--text-icon-ghost-hover: var(--type-0);
+  --ui--text-icon-ghost-active: var(--type-0);
+  --ui--text-icon-ghost-focus: var(--type-2);
+  --ui--text-icon-ghost-disabled: var(--type-disabled);
   --ui--border-icon-ghost: transparent;
   --ui--border-icon-ghost-hover: transparent;
   --ui--border-icon-ghost-active: transparent;
-  --ui--border-icon-ghost-focus: var(--grey-900);
+  --ui--border-icon-ghost-focus: var(--edge-focus);
   --ui--border-icon-ghost-disabled: transparent;
   /* icon-clear: the dashboard's toolbar and row icons (same colours as the clear Button, on L1) */
   --ui--surface-icon-clear: transparent;
@@ -345,73 +346,74 @@
   --ui--border-icon-clear-focus: var(--edge-focus);
   --ui--border-icon-clear-disabled: transparent;
   /* icon-outline */
-  --ui--surface-icon-outline: var(--grey-0);
-  --ui--surface-icon-outline-hover: var(--grey-75);
-  --ui--surface-icon-outline-active: var(--grey-75);
-  --ui--surface-icon-outline-focus: var(--grey-0);
-  --ui--surface-icon-outline-disabled: var(--grey-200-20);
-  --ui--text-icon-outline: var(--grey-700);
-  --ui--text-icon-outline-hover: var(--grey-900);
-  --ui--text-icon-outline-active: var(--grey-900);
-  --ui--text-icon-outline-focus: var(--grey-700);
-  --ui--text-icon-outline-disabled: var(--grey-500-40);
-  --ui--border-icon-outline: var(--grey-150);
-  --ui--border-icon-outline-hover: var(--grey-150);
-  --ui--border-icon-outline-active: var(--grey-150);
-  --ui--border-icon-outline-focus: var(--grey-900);
-  --ui--border-icon-outline-disabled: var(--grey-200-20);
+  --ui--surface-icon-outline: var(--surface-1);
+  --ui--surface-icon-outline-hover: var(--surface-2);
+  --ui--surface-icon-outline-active: var(--surface-2);
+  --ui--surface-icon-outline-focus: var(--surface-1);
+  --ui--surface-icon-outline-disabled: var(--surface-disabled);
+  --ui--text-icon-outline: var(--type-1);
+  --ui--text-icon-outline-hover: var(--type-0);
+  --ui--text-icon-outline-active: var(--type-0);
+  --ui--text-icon-outline-focus: var(--type-1);
+  --ui--text-icon-outline-disabled: var(--type-disabled);
+  --ui--border-icon-outline: var(--edge-4);
+  --ui--border-icon-outline-hover: var(--edge-4);
+  --ui--border-icon-outline-active: var(--edge-4);
+  --ui--border-icon-outline-focus: var(--edge-focus);
+  --ui--border-icon-outline-disabled: var(--edge-disabled);
   /* icon-photo */
-  --ui--surface-icon-photo: var(--grey-0-90);
-  --ui--surface-icon-photo-hover: var(--grey-0);
-  --ui--surface-icon-photo-active: var(--grey-0);
-  --ui--surface-icon-photo-focus: var(--grey-0-90);
-  --ui--surface-icon-photo-disabled: var(--grey-200-20);
-  --ui--text-icon-photo: var(--grey-900);
-  --ui--text-icon-photo-hover: var(--grey-900);
-  --ui--text-icon-photo-active: var(--grey-900);
-  --ui--text-icon-photo-focus: var(--grey-900);
-  --ui--text-icon-photo-disabled: var(--grey-500-40);
+  --ui--surface-icon-photo: var(--static-white-90);
+  --ui--surface-icon-photo-hover: var(--static-white);
+  --ui--surface-icon-photo-active: var(--static-white);
+  --ui--surface-icon-photo-focus: var(--static-white-90);
+  --ui--surface-icon-photo-disabled: var(--surface-disabled);
+  --ui--text-icon-photo: var(--type-0);
+  --ui--text-icon-photo-hover: var(--type-0);
+  --ui--text-icon-photo-active: var(--type-0);
+  --ui--text-icon-photo-focus: var(--type-0);
+  --ui--text-icon-photo-disabled: var(--type-disabled);
   --ui--border-icon-photo: transparent;
   --ui--border-icon-photo-hover: transparent;
   --ui--border-icon-photo-active: transparent;
-  --ui--border-icon-photo-focus: var(--grey-900);
+  --ui--border-icon-photo-focus: var(--edge-focus);
   --ui--border-icon-photo-disabled: transparent;
   /* icon-dark */
   --ui--surface-icon-dark: transparent;
-  --ui--surface-icon-dark-hover: var(--grey-0-10);
-  --ui--surface-icon-dark-active: var(--grey-0-10);
+  --ui--surface-icon-dark-hover: var(--static-white-10);
+  --ui--surface-icon-dark-active: var(--static-white-10);
   --ui--surface-icon-dark-focus: transparent;
   --ui--surface-icon-dark-disabled: transparent;
-  --ui--text-icon-dark: var(--grey-0-80);
-  --ui--text-icon-dark-hover: var(--grey-0);
-  --ui--text-icon-dark-active: var(--grey-0);
-  --ui--text-icon-dark-focus: var(--grey-0-80);
-  --ui--text-icon-dark-disabled: var(--grey-0-40);
+  --ui--text-icon-dark: var(--static-white-80);
+  --ui--text-icon-dark-hover: var(--static-white);
+  --ui--text-icon-dark-active: var(--static-white);
+  --ui--text-icon-dark-focus: var(--static-white-80);
+  --ui--text-icon-dark-disabled: var(--type-disabled-inverse);
   --ui--border-icon-dark: transparent;
   --ui--border-icon-dark-hover: transparent;
   --ui--border-icon-dark-active: transparent;
-  --ui--border-icon-dark-focus: var(--grey-900);
+  --ui--border-icon-dark-focus: var(--edge-focus);
   --ui--border-icon-dark-disabled: transparent;
   /* icon-pressed */
-  --ui--surface-icon-pressed: var(--grey-900);
-  --ui--surface-icon-pressed-hover: var(--grey-900);
-  --ui--surface-icon-pressed-active: var(--grey-900);
-  --ui--surface-icon-pressed-focus: var(--grey-900);
-  --ui--surface-icon-pressed-disabled: var(--grey-600-40);
-  --ui--text-icon-pressed: var(--grey-50);
-  --ui--text-icon-pressed-hover: var(--grey-50);
-  --ui--text-icon-pressed-active: var(--grey-50);
-  --ui--text-icon-pressed-focus: var(--grey-50);
-  --ui--text-icon-pressed-disabled: var(--grey-0-40);
+  --ui--surface-icon-pressed: var(--primary);
+  --ui--surface-icon-pressed-hover: var(--primary);
+  --ui--surface-icon-pressed-active: var(--primary);
+  --ui--surface-icon-pressed-focus: var(--primary);
+  --ui--surface-icon-pressed-disabled: var(--surface-disabled-inverse);
+  --ui--text-icon-pressed: var(--type-inverse);
+  --ui--text-icon-pressed-hover: var(--type-inverse);
+  --ui--text-icon-pressed-active: var(--type-inverse);
+  --ui--text-icon-pressed-focus: var(--type-inverse);
+  --ui--text-icon-pressed-disabled: var(--type-disabled-inverse);
   --ui--border-icon-pressed: transparent;
   --ui--border-icon-pressed-hover: transparent;
   --ui--border-icon-pressed-active: transparent;
-  --ui--border-icon-pressed-focus: var(--grey-900);
+  --ui--border-icon-pressed-focus: var(--edge-focus);
   --ui--border-icon-pressed-disabled: transparent;
 
   /* Chip (L1). --ui--{surface|text|border}-{chip|chip-selected}[-{state}] for the shared Chip
      (src/components/ui/atoms.jsx, client side). Same state rules as Button: active = hover, focus = default
-     with `border-*-focus` as the focus ring, disabled = the default colour at 40%. Each points at L0. */
+     with `border-*-focus` as the focus ring, disabled = the shared disabled tokens. Every token points at an L1 semantic token (surface-*, type-*, edge-*,
+     primary, static-white-*), the same ones the Button tokens use; muted matches the secondary Button and clear the clear Button. */
   /* chip */
   --ui--surface-chip: var(--grey-75);
   --ui--surface-chip-hover: var(--grey-75);
