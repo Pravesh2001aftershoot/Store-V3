@@ -33,11 +33,11 @@ export const OnAnIcon = {
         <CountBadge count={12} className="absolute -right-1 -top-1" />
       </span>
       <span className="relative inline-flex text-destructive">
-        <Heart size={22} weight="fill" />
+        <Heart size={24} weight="fill" />
         <CountBadge count={4} size="md" className="absolute -right-2.5 -top-1.5" />
       </span>
       <span className="relative inline-flex rounded-full bg-type-0 p-2 text-static-white">
-        <DownloadSimple size={18} />
+        <DownloadSimple size={20} />
         <CountBadge count={3} tone="light" className="absolute -right-1 -top-1" />
       </span>
     </div>

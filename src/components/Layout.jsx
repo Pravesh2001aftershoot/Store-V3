@@ -36,7 +36,7 @@ function CartButton() {
       className="relative flex h-10 items-center gap-2 rounded-full bg-primary pl-3.5 pr-4 text-14-m text-primary-foreground transition hover:bg-primary-hover"
       aria-label="Open cart"
     >
-      <Handbag size={18} weight="regular" />
+      <Handbag size={20} weight="regular" />
       <span className="hidden sm:inline">Cart</span>
       <span className="grid h-5 min-w-5 place-items-center overflow-hidden rounded-full bg-static-white px-1.5 text-11-sb text-static-black">
         <AnimatePresence mode="popLayout" initial={false}>
@@ -123,7 +123,7 @@ function Header() {
                 to={back}
                 className="hidden items-center gap-1.5 rounded-full px-3 py-2 text-14-r text-type-1 transition hover:bg-surface-2 hover:text-type-0 md:flex"
               >
-                <ArrowLeft size={15} /> Back to gallery
+                <ArrowLeft size={16} /> Back to gallery
               </Link>
               <CartButton />
               <IconButton
@@ -131,7 +131,7 @@ function Header() {
                 size="lg" className="lg:hidden"
                 aria-label="Menu"
               >
-                {menu ? <X size={18} /> : <List size={18} />}
+                {menu ? <X size={20} /> : <List size={20} />}
               </IconButton>
             </div>
           </div>
@@ -157,7 +157,7 @@ function Header() {
                 >
                   <Link to={l.to} className="flex items-center justify-between border-b border-border py-4 text-30-m">
                     {l.label}
-                    <ArrowUpRight size={22} className="text-type-3" />
+                    <ArrowUpRight size={24} className="text-type-3" />
                   </Link>
                 </motion.div>
               ))}

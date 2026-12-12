@@ -30,7 +30,7 @@ export default function CheckoutShell({ step, children, summary = true }) {
             ))}
           </nav>
           <span className="flex items-center gap-1.5 text-12-r text-type-2">
-            <Lock size={14} /> Secure checkout
+            <Lock size={16} /> Secure checkout
           </span>
         </div>
       </header>

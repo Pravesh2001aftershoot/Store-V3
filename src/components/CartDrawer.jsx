@@ -51,7 +51,7 @@ export default function CartDrawer() {
                 {lines.length === 0 ? (
                   <div className="flex flex-1 flex-col items-center justify-center gap-3 px-8 text-center">
                     <div className="grid h-14 w-14 place-items-center rounded-full bg-surface-2">
-                      <Handbag size={22} />
+                      <Handbag size={24} />
                     </div>
                     <p className="text-14-m">Your cart is empty</p>
                     <p className="text-14-r text-type-2">Turn your favourite photos into something you can hold.</p>
@@ -114,7 +114,7 @@ export default function CartDrawer() {
                       {totals.savings > 0 && (
                         <div className="flex items-center justify-between rounded-lg bg-success-bg px-3 py-2 text-13-r text-type-success">
                           <span className="flex items-center gap-1.5">
-                            <Tag size={14} /> Package savings
+                            <Tag size={16} /> Package savings
                           </span>
                           <span className="font-medium">−{money(totals.savings)}</span>
                         </div>

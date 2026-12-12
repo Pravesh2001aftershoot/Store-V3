@@ -225,7 +225,7 @@ function Panel({ ws, onClose }) {
         ))}
         <span className="flex-1" />
         <IconButton small label="Full view" onClick={fullView}>
-          <CornersOut size={18} />
+          <CornersOut size={20} />
         </IconButton>
       </div>
 
@@ -260,7 +260,7 @@ function Panel({ ws, onClose }) {
                     label={`${c} options`}
                     trigger={({ toggle }) => (
                       <IconButton small label="Set options" onClick={toggle}>
-                        <DotsThree size={18} weight="bold" />
+                        <DotsThree size={20} weight="bold" />
                       </IconButton>
                     )}
                     items={[
@@ -411,7 +411,7 @@ function PanelTile({
       </div>
       {cover && (
         <Tag tone="dark" className={cn('pointer-events-none absolute right-2 top-2 gap-1', !selecting && 'group-hover:opacity-0 group-focus-within:opacity-0')}>
-          <Star size={10} weight="fill" /> Cover
+          <Star size={12} weight="fill" /> Cover
         </Tag>
       )}
       {!selecting && (
@@ -422,7 +422,7 @@ function PanelTile({
               label={p.name ?? 'Photo options'}
               trigger={({ toggle }) => (
                 <IconButton small label="Photo options" onClick={toggle} className="h-7 w-7 text-static-white hover:bg-static-white-20 hover:text-static-white">
-                  <DotsThreeVertical size={18} weight="bold" />
+                  <DotsThreeVertical size={20} weight="bold" />
                 </IconButton>
               )}
               items={[
@@ -434,7 +434,7 @@ function PanelTile({
             />
           </div>
           {cover ? (
-            <span className="flex items-center gap-1.5 text-12-m text-static-white"><Star size={14} weight="fill" /> Cover</span>
+            <span className="flex items-center gap-1.5 text-12-m text-static-white"><Star size={16} weight="fill" /> Cover</span>
           ) : (
             <button
               onClick={(e) => { e.stopPropagation(); onCover() }}

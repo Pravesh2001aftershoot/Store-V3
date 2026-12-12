@@ -110,7 +110,7 @@ export default function Checkout() {
                   <span className={cn('grid h-5 w-5 place-items-center rounded-full border transition', active ? 'border-primary bg-primary text-primary-foreground' : 'border-input')}>
                     {active && (
                       <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }}>
-                        <Check size={11} weight="bold" />
+                        <Check size={12} weight="bold" />
                       </motion.span>
                     )}
                   </span>

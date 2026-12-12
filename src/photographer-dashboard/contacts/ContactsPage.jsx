@@ -75,7 +75,7 @@ export default function ContactsPage() {
             <label className="flex h-10 w-full items-center gap-2 rounded-full border border-input bg-surface-1 px-3.5 transition focus-within:border-type-0 lg:max-w-[360px]">
               <MagnifyingGlass size={16} className="shrink-0 text-type-3" />
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name, email or company" aria-label="Search contacts" className="h-full min-w-0 flex-1 bg-transparent text-14-r text-type-0 outline-none placeholder:text-type-3" />
-              {q && <button onClick={() => setQ('')} aria-label="Clear search" className="text-type-3 hover:text-type-0"><X size={14} /></button>}
+              {q && <button onClick={() => setQ('')} aria-label="Clear search" className="text-type-3 hover:text-type-0"><X size={16} /></button>}
             </label>
             <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0 lg:min-w-0">
               {FILTERS.map((f) => (
@@ -315,7 +315,7 @@ function ContactForm({ open, onOpenChange, contact, galleryTitle }) {
         <Field label="Company (optional)" value={f.company} onChange={(e) => set({ company: e.target.value.slice(0, LIMITS.company) })} placeholder="Turner Printing Company" />
         {fromGalleries.length > 0 && (
           <p className="flex items-start gap-2 rounded-xl bg-surface-2 px-3 py-2.5 text-12-r text-type-2">
-            <Images size={14} className="mt-px shrink-0" />
+            <Images size={16} className="mt-px shrink-0" />
             <span>On the approved list of {fromGalleries.join(', ')}. Changes here don’t change who can open {fromGalleries.length > 1 ? 'those galleries' : 'that gallery'}.</span>
           </p>
         )}
@@ -387,7 +387,7 @@ function GalleryPicker({ value, onChange, locked = [] }) {
             >
               <span className="h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-surface-2">
                 <WithGallery id={g.id}>
-                  {({ photo }) => (photo ? <CoverImage photo={photo} className="h-full w-full object-cover" /> : <span className="grid h-full w-full place-items-center text-type-3"><Images size={18} /></span>)}
+                  {({ photo }) => (photo ? <CoverImage photo={photo} className="h-full w-full object-cover" /> : <span className="grid h-full w-full place-items-center text-type-3"><Images size={20} /></span>)}
                 </WithGallery>
               </span>
               <span className="min-w-0 flex-1">
@@ -434,7 +434,7 @@ function UploadZone({ onFile, big, className }) {
       )}
     >
       <span className={cn('grid place-items-center rounded-full bg-surface-2 text-type-1 transition', big ? 'h-20 w-20' : 'h-16 w-16', over && 'scale-105 bg-surface-1')}>
-        <FileCsv size={big ? 36 : 30} />
+        <FileCsv size={24} />
       </span>
       <p className={cn('mt-5 text-type-0', big ? 'text-20-m' : 'text-16-m')}>{over ? 'Drop to upload' : 'Drag your CSV here to upload'}</p>
       <p className="mt-1 max-w-[380px] text-14-r-p text-type-2">Fill in our template, save it as a CSV, then upload it here.</p>

@@ -45,7 +45,7 @@ const buttonVariants = cva(
         lg: 'h-9 text-14-m [&_svg]:size-4',
         xl: 'h-10 text-14-m [&_svg]:size-4',
         // Not in the spec: the 48px touch size our phone CTAs, panes and checkout use.
-        '2xl': 'h-12 text-16-m [&_svg]:size-[18px]',
+        '2xl': 'h-12 text-16-m [&_svg]:size-5',
       },
       // Corner style. `rounded` is the spec's Corner Radius (Figma: 4px at every size, XS–XL).
       corner: {
@@ -73,8 +73,8 @@ const PADDING = {
   '2xl': { both: 'px-6', left: 'pl-4 pr-6', right: 'pl-6 pr-4' },
 }
 // Icon box per size, bound here so callers never pass an icon size.
-const ICON_SLOT = { xs: 'size-3', sm: 'size-4', md: 'size-4', lg: 'size-4', xl: 'size-4', '2xl': 'size-[18px]' }
-const SPINNER = { xs: 'xs', sm: 'sm', md: 'sm', lg: 'sm', xl: 'sm', '2xl': 'sm' }
+const ICON_SLOT = { xs: 'size-3', sm: 'size-4', md: 'size-4', lg: 'size-4', xl: 'size-4', '2xl': 'size-5' }
+const SPINNER = { xs: 'xs', sm: 'sm', md: 'sm', lg: 'sm', xl: 'sm', '2xl': 'md' }
 
 export const BUTTON_VARIANTS = Object.keys(VARIANTS)
 export const BUTTON_SIZES = ['xs', 'sm', 'md', 'lg', 'xl', '2xl']
@@ -86,7 +86,7 @@ export const ICON_POSITIONS = ['none', 'left', 'right']
  * Pill button. `iconPosition` turns the icon on (`left` / `right`) or off (`none`), like Figma's Icon =
  * Text only / Left / Right. `icon` swaps it (a Phosphor component or element) and defaults to Plus once a
  * position is on; passing an `icon` alone puts it on the left. The size binds its box (12px at XS, 16px
- * S–XL, 18px at 2XL). `interaction` picks the icon's hover motion from the library in `interactions.jsx`
+ * S–XL, 20px at 2XL; icons only come in 12 / 16 / 20 / 24px). `interaction` picks the icon's hover motion from the library in `interactions.jsx`
  * (`none` is off). `status`: `loading` swaps the icon for a spinner and blocks clicks; `done` swaps it for
  * a check. Long labels truncate with an ellipsis. `corner`: `pill` (default), `rounded` (4px; 6px at 2XL) or
  * `sharp` (square).

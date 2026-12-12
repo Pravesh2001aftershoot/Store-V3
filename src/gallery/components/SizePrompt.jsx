@@ -195,7 +195,7 @@ function Body({ prompt, sizes, dl, photographer, termsAgreed, galleryPhotos, onB
             onClick={() => setStep('size')}
             aria-label="Back"
           >
-            <ArrowLeft size={14} />
+            <ArrowLeft size={16} />
           </IconButton>
           <div className="min-w-0">
             <p className="text-14-m text-type-0">High res</p>

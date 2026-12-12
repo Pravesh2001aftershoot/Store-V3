@@ -112,7 +112,7 @@ export function Select({ value, onChange, options, title, className, triggerClas
                       )}
                     >
                       {o.label}
-                      {selected && <Check size={18} />}
+                      {selected && <Check size={20} />}
                     </button>
                   </li>
                 )
@@ -125,7 +125,7 @@ export function Select({ value, onChange, options, title, className, triggerClas
           {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
       )}
-      <CaretDown size={14} className="pointer-events-none absolute right-4" />
+      <CaretDown size={16} className="pointer-events-none absolute right-4" />
     </div>
   )
 }

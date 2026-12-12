@@ -58,7 +58,7 @@ export const Sizes = {
           ))}
         </div>
       ))}
-      <p className="text-12-r text-type-2">Icons are bound to the size: 12px at XS, 16px from S to XL, 18px at 2XL. 2XL is ours (phone CTAs), not in the spec.</p>
+      <p className="text-12-r text-type-2">Icons are bound to the size: 12px at XS, 16px from S to XL, 20px at 2XL. 2XL is ours (phone CTAs), not in the spec.</p>
     </div>
   ),
 }

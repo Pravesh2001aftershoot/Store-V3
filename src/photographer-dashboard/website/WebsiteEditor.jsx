@@ -110,9 +110,9 @@ const iconBtn = 'grid h-7 w-7 shrink-0 place-items-center rounded-full text-type
 function RowActions({ i, n, onMove, onRemove, label }) {
   return (
     <>
-      <button onClick={() => onMove(-1)} disabled={i === 0} aria-label={`Move ${label} up`} className={iconBtn}><ArrowUp size={13} /></button>
-      <button onClick={() => onMove(1)} disabled={i === n - 1} aria-label={`Move ${label} down`} className={iconBtn}><ArrowDown size={13} /></button>
-      {onRemove && <button onClick={onRemove} aria-label={`Remove ${label}`} className={cn(iconBtn, 'hover:text-type-error')}><Trash size={13} /></button>}
+      <button onClick={() => onMove(-1)} disabled={i === 0} aria-label={`Move ${label} up`} className={iconBtn}><ArrowUp size={12} /></button>
+      <button onClick={() => onMove(1)} disabled={i === n - 1} aria-label={`Move ${label} down`} className={iconBtn}><ArrowDown size={12} /></button>
+      {onRemove && <button onClick={onRemove} aria-label={`Remove ${label}`} className={cn(iconBtn, 'hover:text-type-error')}><Trash size={12} /></button>}
     </>
   )
 }
@@ -370,7 +370,7 @@ function PortfolioEditor({ w }) {
       <Section title="Featured" hint={featured.length ? `${featured.length} of ${s.count} picked, shown in the order you pick them.` : `Pick up to ${s.count}. With none picked, your newest galleries are shown.`}>
         {featured.length > 0 && (
           <button onClick={() => w.setPortfolio({ featured: [] })} className="flex h-8 items-center gap-1 rounded-full bg-surface-2 px-3 text-12-m text-type-1 transition hover:text-type-0">
-            <X size={11} weight="bold" /> Clear picks
+            <X size={12} weight="bold" /> Clear picks
           </button>
         )}
         <ul className="divide-y divide-border">
@@ -466,7 +466,7 @@ function PricingEditor({ w }) {
         </ul>
         {s.packages.length < LIMITS.packages && (
           <button onClick={add} className="flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-surface-2 text-13-m text-type-0 transition hover:bg-surface-3">
-            <Plus size={14} /> Add package
+            <Plus size={16} /> Add package
           </button>
         )}
       </Section>
@@ -499,7 +499,7 @@ function Features({ list, onChange }) {
               aria-label={`Inclusion ${i + 1}`}
               className="h-9 min-w-0 flex-1 bg-transparent text-13-r text-type-0 outline-none"
             />
-            <button onClick={() => onChange(list.filter((_, k) => k !== i))} aria-label={`Remove ${f}`} className={iconBtn}><X size={11} weight="bold" /></button>
+            <button onClick={() => onChange(list.filter((_, k) => k !== i))} aria-label={`Remove ${f}`} className={iconBtn}><X size={12} weight="bold" /></button>
           </li>
         ))}
       </ul>
@@ -514,7 +514,7 @@ function Features({ list, onChange }) {
             className="h-9 min-w-0 flex-1 rounded-lg border border-input bg-surface-1 px-3 text-13-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-type-0 focus:ring-4 focus:ring-scrim-5"
           />
           <button type="submit" disabled={!draft.trim()} className="flex h-9 items-center gap-1 rounded-full bg-primary px-3.5 text-13-m text-primary-foreground transition disabled:opacity-40">
-            <Plus size={13} /> Add
+            <Plus size={12} /> Add
           </button>
         </form>
       )}
@@ -568,7 +568,7 @@ function FaqEditor({ w }) {
         </ul>
         {s.items.length < LIMITS.faqs && (
           <button onClick={add} className="flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-surface-2 text-13-m text-type-0 transition hover:bg-surface-3">
-            <Plus size={14} /> Add question
+            <Plus size={16} /> Add question
           </button>
         )}
       </Section>

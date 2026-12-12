@@ -212,12 +212,12 @@ function Sidebar({ full, onToggle, onExpand, onClose }) {
         <AccountMenu full={full} name={profile.name} initials={initials} />
         {full && (
           <IconButton variant="ghost" size="sm" aria-label="View your portfolio" title="View your portfolio" onClick={() => window.open('/portfolio', '_blank', 'noreferrer')}>
-            <ArrowSquareOut size={14} />
+            <ArrowSquareOut size={16} />
           </IconButton>
         )}
         {onClose && (
           <IconButton variant="ghost" aria-label="Close menu" onClick={onClose}>
-            <X size={18} />
+            <X size={20} />
           </IconButton>
         )}
       </div>
@@ -238,7 +238,7 @@ function Sidebar({ full, onToggle, onExpand, onClose }) {
             {({ isActive }) => (
               <>
                 {isActive && <motion.span layoutId={`dash-nav-${full}`} className="absolute inset-0 rounded-lg bg-surface-2" transition={{ duration: 0.3, ease }} />}
-                <s.icon size={18} weight={isActive ? 'fill' : 'regular'} className="relative shrink-0" />
+                <s.icon size={20} weight={isActive ? 'fill' : 'regular'} className="relative shrink-0" />
                 {full && <span className="relative flex-1">{s.label}</span>}
                 {full && counts[s.to] != null && <span className="relative text-12-r tabular-nums text-type-3">{counts[s.to]}</span>}
                 {!full && <Tip title={s.label} detail={counts[s.to] != null ? String(counts[s.to]) : undefined} />}
@@ -261,7 +261,7 @@ function Sidebar({ full, onToggle, onExpand, onClose }) {
                   <WithGallery id={g.id}>
                     {({ photo, empty }) => (
                       <span className="h-7 w-7 shrink-0 overflow-hidden rounded-md bg-surface-2">
-                        {empty ? <Images size={14} className="m-auto mt-[7px] text-type-3" /> : <CoverImage photo={photo} className="h-full w-full object-cover" />}
+                        {empty ? <Images size={16} className="m-auto mt-[7px] text-type-3" /> : <CoverImage photo={photo} className="h-full w-full object-cover" />}
                       </span>
                     )}
                   </WithGallery>
@@ -285,7 +285,7 @@ function Sidebar({ full, onToggle, onExpand, onClose }) {
       {onToggle && (
         <div className={cn('flex shrink-0 px-3 pb-3', !full && 'justify-center')}>
           <IconButton variant="ghost" aria-label={full ? 'Collapse sidebar' : 'Expand sidebar'} title={full ? 'Collapse sidebar' : undefined} aria-expanded={full} onClick={onToggle} data-sidebar-toggle className="group relative">
-            <SidebarSimple size={18} />
+            <SidebarSimple size={20} />
             {!full && <Tip title="Expand sidebar" />}
           </IconButton>
         </div>
@@ -318,7 +318,7 @@ function NavGroup({ s, full, counts }) {
           return (
             <Link key={c.to} to={c.to} aria-label={i === 0 ? s.label : c.label} aria-current={on ? 'page' : undefined} className={cn(row, 'group justify-center', i === 0 ? 'h-10' : 'h-9', on ? 'text-type-0' : 'text-type-2 hover:bg-surface-2-60 hover:text-type-0')}>
               {on && pill}
-              <Icon size={i === 0 ? 18 : 16} weight={on ? 'fill' : 'regular'} className="relative shrink-0" />
+              <Icon size={i === 0 ? 20 : 16} weight={on ? 'fill' : 'regular'} className="relative shrink-0" />
               <Tip title={i === 0 ? s.label : c.label} detail={counts[c.to] != null ? String(counts[c.to]) : undefined} />
             </Link>
           )
@@ -336,9 +336,9 @@ function NavGroup({ s, full, counts }) {
         className={cn(row, 'h-10 w-full gap-3 px-3 text-left', inSection ? 'text-type-0' : 'text-type-2 hover:bg-surface-2-60 hover:text-type-0')}
       >
         {inSection && !open && pill}
-        <s.icon size={18} weight={inSection ? 'fill' : 'regular'} className="relative shrink-0" />
+        <s.icon size={20} weight={inSection ? 'fill' : 'regular'} className="relative shrink-0" />
         <span className="relative flex-1">{s.label}</span>
-        <CaretDown size={14} className={cn('relative shrink-0 text-type-3 transition-transform duration-300', open && 'rotate-180')} />
+        <CaretDown size={16} className={cn('relative shrink-0 text-type-3 transition-transform duration-300', open && 'rotate-180')} />
       </button>
       <AnimatePresence initial={false}>
         {open && (
@@ -413,7 +413,7 @@ function AccountMenu({ full, name, initials }) {
           {full && (
             <>
               <span className="min-w-0 flex-1 truncate text-13-m text-type-0">{name}</span>
-              <CaretDown size={14} className={cn('shrink-0 text-type-3 transition-transform duration-300', open && 'rotate-180')} />
+              <CaretDown size={16} className={cn('shrink-0 text-type-3 transition-transform duration-300', open && 'rotate-180')} />
             </>
           )}
         </button>

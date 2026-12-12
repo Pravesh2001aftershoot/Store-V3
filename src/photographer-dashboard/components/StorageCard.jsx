@@ -33,7 +33,7 @@ export default function StorageCard({ plan, used, total, to, compact = false, cl
         aria-label={`Storage: ${summary}, ${plan} plan`}
         className={cn('group relative flex flex-col items-center gap-1 rounded-lg py-2 text-(--ui--text-dash-storage-link) transition hover:bg-(--ui--surface-dash-storage-link-hover) hover:text-(--ui--text-dash-storage-link-hover)', className)}
       >
-        <Database size={18} />
+        <Database size={20} />
         <span className="text-11-m tabular-nums">{Math.round(pct)}% used</span>
         <Tip title={`${plan} plan`} detail={summary} />
       </Link>

@@ -93,7 +93,7 @@ export default function PortfolioTab() {
                 editing === id ? 'bg-primary text-primary-foreground' : 'bg-surface-2 text-type-1 hover:text-type-0'
               )}
             >
-              <span className="grid h-6 w-6 place-items-center rounded-full bg-surface-1 text-type-0"><Icon size={14} /></span>
+              <span className="grid h-6 w-6 place-items-center rounded-full bg-surface-1 text-type-0"><Icon size={16} /></span>
               {PART_META[id].title}
             </button>
           )

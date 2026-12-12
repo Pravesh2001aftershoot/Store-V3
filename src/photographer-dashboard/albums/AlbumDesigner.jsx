@@ -189,7 +189,7 @@ function Designer({ album, photos, byId, gallery }) {
   const header = (
     <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border bg-surface-1 px-2 md:px-3">
       <Link to="/dashboard/albums" aria-label="Back to albums" className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-type-1 transition hover:bg-surface-2 hover:text-type-0">
-        <ArrowLeft size={18} />
+        <ArrowLeft size={20} />
       </Link>
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-2">
@@ -200,7 +200,7 @@ function Designer({ album, photos, byId, gallery }) {
       {docked && !locked && <Button variant="outline" size="md" onClick={redesign} icon={Sparkle}>Auto design</Button>}
       {!phone && primary && (
         <Button size="md" onClick={primary.onClick} title={primaryBlocked || undefined}>
-          <primary.icon size={14} /> {primary.label}
+          <primary.icon size={16} /> {primary.label}
         </Button>
       )}
       <Menu
@@ -217,14 +217,14 @@ function Designer({ album, photos, byId, gallery }) {
 
   const banner = locked ? (
     <div className="flex items-center gap-2 rounded-xl bg-surface-2 px-3 py-2 text-12-r text-type-1">
-      <Lock size={14} className="shrink-0" />
+      <Lock size={16} className="shrink-0" />
       {album.status === 'ordered'
         ? `Sent to the lab ${new Date(album.sentAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}. Duplicate the album to make changes.`
         : 'Approved by your client. Reopen it from ⋯ to make changes.'}
     </div>
   ) : album.status === 'review' ? (
     <div className="flex items-center gap-2 rounded-xl bg-warning-bg px-3 py-2 text-12-r text-type-warning">
-      <ChatCircle size={14} className="shrink-0" />
+      <ChatCircle size={16} className="shrink-0" />
       {open ? `${gallery?.client ?? 'Your client'} left ${plural(open, 'comment')} to resolve.` : 'All comments resolved. Mark the album approved when your client signs off.'}
     </div>
   ) : null
@@ -234,7 +234,7 @@ function Designer({ album, photos, byId, gallery }) {
       <div className={cn('flex flex-col items-center justify-center gap-3', docked ? 'min-h-0 flex-1 px-6 py-5' : 'px-4 py-4')}>
         {banner && <div className="w-full max-w-[1000px]">{banner}</div>}
         <div className="flex w-full max-w-[1000px] items-center gap-2" style={docked ? { maxWidth: `min(1000px, calc((100svh - ${top + 260}px) * ${spreadRatio(album.size).toFixed(3)} + 96px))` } : undefined}>
-          {!phone && <IconButton label="Previous spread" disabled={at === 0} onClick={() => setIdx(at - 1)}><CaretLeft size={18} /></IconButton>}
+          {!phone && <IconButton label="Previous spread" disabled={at === 0} onClick={() => setIdx(at - 1)}><CaretLeft size={20} /></IconButton>}
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={spread.id}
@@ -247,7 +247,7 @@ function Designer({ album, photos, byId, gallery }) {
               <Spread spread={spread} size={album.size} byId={byId} interactive locked={locked} selected={sel} onFrame={onFrame} onDropPhoto={place} onSwap={swap} onClear={clear} />
             </motion.div>
           </AnimatePresence>
-          {!phone && <IconButton label="Next spread" disabled={at === spreads.length - 1} onClick={() => setIdx(at + 1)}><CaretRight size={18} /></IconButton>}
+          {!phone && <IconButton label="Next spread" disabled={at === spreads.length - 1} onClick={() => setIdx(at + 1)}><CaretRight size={20} /></IconButton>}
         </div>
         <div className="flex w-full max-w-[1000px] items-center justify-between gap-3 px-1 text-12-r text-type-2">
           <span className="tabular-nums">Spread {at + 1} of {spreads.length} · {LAYOUTS.find((l) => l.id === spread.layout)?.label}</span>
@@ -300,7 +300,7 @@ function Designer({ album, photos, byId, gallery }) {
       </div>
       {primary && (
         <BottomCTA>
-          <Button size="2xl" onClick={primary.onClick}><primary.icon size={18} /> {primary.label}</Button>
+          <Button size="2xl" onClick={primary.onClick}><primary.icon size={20} /> {primary.label}</Button>
         </BottomCTA>
       )}
     </div>
@@ -374,7 +374,7 @@ function PhotoTray({ photos, used, onPick, locked, picked, gallery }) {
                     <img src={p.thumb ?? p.src} alt="" loading="lazy" draggable={false} className={cn('h-full w-full object-cover transition', n && 'opacity-50')} />
                     {n > 0 && (
                       <span className="absolute bottom-1 right-1 flex h-4 items-center gap-0.5 rounded-full bg-scrim-70 px-1 text-10-m text-static-white">
-                        <Check size={8} weight="bold" />{n > 1 && n}
+                        <Check size={12} weight="bold" />{n > 1 && n}
                       </span>
                     )}
                     <span className="pointer-events-none absolute inset-0 bg-transparent transition group-hover:bg-scrim-10" />

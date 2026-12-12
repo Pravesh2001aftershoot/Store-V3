@@ -296,7 +296,7 @@ function Contact({ w }) {
                 const C = r.href ? 'a' : 'div'
                 return (
                   <C key={r.k} href={r.href} className="flex items-center gap-3 border-b border-border pb-4 text-14-m text-type-0">
-                    <r.icon size={18} className="shrink-0 text-type-2" />
+                    <r.icon size={20} className="shrink-0 text-type-2" />
                     <span className="text-14-r text-type-2">{r.k}</span>
                     <span className="ml-auto truncate text-right">{r.v}</span>
                   </C>
@@ -316,7 +316,7 @@ function Contact({ w }) {
             <div className="rounded-2xl border border-border bg-surface-1 p-5 md:p-8">
               {sent ? (
                 <div className="flex flex-col items-center py-12 text-center">
-                  <CheckCircle size={40} weight="fill" className="text-type-success" />
+                  <CheckCircle size={24} weight="fill" className="text-type-success" />
                   <p className="mt-4 text-20-m text-type-0">Thanks, {form.name.split(' ')[0]}!</p>
                   <p className="mt-1 max-w-[360px] text-14-r-p text-type-2">Your message is on its way. I’ll reply to {form.email} within two working days.</p>
                   <Button size="xl" variant="ghost" className="mt-6" onClick={() => { setSent(false); setTried(false); setForm({ name: '', email: '', date: '', message: '' }) }}>Send another</Button>

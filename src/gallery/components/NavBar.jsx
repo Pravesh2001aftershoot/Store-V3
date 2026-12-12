@@ -146,7 +146,7 @@ function LayoutMenu({ settings, onChange, renderTrigger }) {
             open && 'bg-surface-2 text-type-0'
           )}
         >
-          <SlidersHorizontal size={18} />
+          <SlidersHorizontal size={20} />
           <span className="hidden lg:inline">Layout</span>
         </button>
       )}
@@ -165,7 +165,7 @@ function LayoutMenu({ settings, onChange, renderTrigger }) {
               <div className="flex items-center justify-between">
                 <p className="text-14-sb text-type-0">Grid layout</p>
                 <button onClick={() => setOpen(false)} aria-label="Close" className="grid h-7 w-7 place-items-center rounded-full text-type-2 hover:bg-surface-2">
-                  <X size={14} />
+                  <X size={16} />
                 </button>
               </div>
               <LayoutControls settings={settings} onChange={onChange} />
@@ -362,7 +362,7 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
           onClick={() => onView(view)}
           className="flex shrink-0 items-center gap-1 rounded-full px-2 py-1.5 text-14-r text-type-2 transition hover:bg-surface-2 hover:text-type-0"
         >
-          <CaretLeft size={14} /> All photos
+          <CaretLeft size={16} /> All photos
         </button>
         <span className="h-4 w-px bg-border" />
         {bucket.icon}
@@ -378,7 +378,7 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
             title="Change people"
             className="flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-13-r text-type-2 transition hover:bg-surface-2 hover:text-type-0"
           >
-            <PencilSimple size={14} /> <span className="hidden sm:inline">Change</span>
+            <PencilSimple size={16} /> <span className="hidden sm:inline">Change</span>
           </button>
         )}
         {bucket.count > 0 && (
@@ -405,7 +405,7 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
             title={`Open the set “${x.name}”`}
             className="flex h-full shrink-0 items-center gap-1.5 text-14-r text-type-2 transition hover:text-type-0"
           >
-            <Stack size={15} />
+            <Stack size={16} />
             <span className="max-w-[160px] truncate">{x.name}</span>
             <span className="text-type-3 tabular-nums">{x.count}</span>
           </button>
@@ -433,7 +433,7 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
               aria-haspopup="dialog"
               aria-expanded={facesOpen}
               active={showFaces || facesOpen}
-              icon={<UserFocus size={22} weight={showFaces ? 'bold' : 'regular'} />}
+              icon={<UserFocus size={24} weight={showFaces ? 'bold' : 'regular'} />}
               label="People"
             />
           )}
@@ -442,7 +442,7 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
             aria-pressed={showFavs}
             aria-label={`Favourites, ${favCount}`}
             active={showFavs}
-            icon={<Heart size={22} weight={showFavs || favCount ? 'fill' : 'regular'} className={showFavs || favCount ? 'text-destructive' : undefined} />}
+            icon={<Heart size={24} weight={showFavs || favCount ? 'fill' : 'regular'} className={showFavs || favCount ? 'text-destructive' : undefined} />}
             count={favCount}
             label="Favourites"
           />}
@@ -451,7 +451,7 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
             aria-pressed={showHidden}
             aria-label={`Hidden, ${hiddenCount}`}
             active={showHidden}
-            icon={<EyeSlash size={22} weight={showHidden ? 'bold' : 'regular'} />}
+            icon={<EyeSlash size={24} weight={showHidden ? 'bold' : 'regular'} />}
             count={hiddenCount}
             label="Hidden"
           />}
@@ -459,11 +459,11 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
             settings={settings}
             onChange={onSetting}
             renderTrigger={({ open, toggle }) => (
-              <DockButton onClick={toggle} aria-expanded={open} aria-haspopup="dialog" active={open} icon={<SlidersHorizontal size={22} />} label="Layout" />
+              <DockButton onClick={toggle} aria-expanded={open} aria-haspopup="dialog" active={open} icon={<SlidersHorizontal size={24} />} label="Layout" />
             )}
           />
           {canSelect && (
-            <DockButton onClick={onSelecting} aria-pressed={selecting} icon={<CheckCircle size={22} />} label="Select" />
+            <DockButton onClick={onSelecting} aria-pressed={selecting} icon={<CheckCircle size={24} />} label="Select" />
           )}
         </motion.nav>
       )}
@@ -505,7 +505,7 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
                     (showFaces || facesOpen) && 'bg-surface-2 text-type-0'
                   )}
                 >
-                  <UserFocus size={18} weight={showFaces ? 'bold' : 'regular'} />
+                  <UserFocus size={20} weight={showFaces ? 'bold' : 'regular'} />
                   <span className="hidden lg:inline">People</span>
                 </button>
               )}
@@ -519,7 +519,7 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
                   showHidden && 'bg-surface-2 text-type-0'
                 )}
               >
-                <EyeSlash size={18} weight={showHidden ? 'bold' : 'regular'} />
+                <EyeSlash size={20} weight={showHidden ? 'bold' : 'regular'} />
                 <span className="hidden lg:inline">Hidden</span>
                 <span className="tabular-nums">{hiddenCount}</span>
               </button>}
@@ -533,7 +533,7 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
                   showFavs && 'bg-surface-2 text-type-0'
                 )}
               >
-                <Heart size={18} weight={showFavs || favCount ? 'fill' : 'regular'} className={showFavs || favCount ? 'text-destructive' : undefined} />
+                <Heart size={20} weight={showFavs || favCount ? 'fill' : 'regular'} className={showFavs || favCount ? 'text-destructive' : undefined} />
                 <span className="hidden lg:inline">Favourites</span>
                 <span className="tabular-nums">{favCount}</span>
               </button>}
@@ -553,7 +553,7 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
                 downloadOpen && 'bg-surface-2 text-type-0'
               )}
             >
-              <DownloadSimple size={18} />
+              <DownloadSimple size={20} />
               {!isPhone && <span className="hidden lg:inline">Download</span>}
             </button>
           )}
@@ -565,7 +565,7 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
             // Tablet: an icon-only circle, so the top bar keeps room for the name and tabs. Phone + desktop: labelled.
             className="ml-1 flex h-10 items-center justify-center gap-2 rounded-full bg-primary pl-3.5 pr-4 text-14-m text-primary-foreground transition hover:bg-primary-hover sm:w-10 sm:p-0 lg:w-auto lg:justify-start lg:pl-3.5 lg:pr-4"
           >
-            <Handbag size={18} />
+            <Handbag size={20} />
             <span className="sm:hidden lg:inline">{isPhone ? 'Shop' : 'Shop prints'}</span>
           </Link>
         </div>

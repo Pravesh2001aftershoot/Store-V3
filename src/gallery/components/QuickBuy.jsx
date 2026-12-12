@@ -362,7 +362,7 @@ function ProductStep({ photo, menu, cat, onCat, digital, onPick, onStore }) {
         <span className="flex items-center gap-2">
           <Storefront size={16} /> Albums, sets and packages are in the full store
         </span>
-        <ArrowRight size={14} />
+        <ArrowRight size={16} />
       </button>
     </div>
   )
@@ -430,7 +430,7 @@ function FileStep({ product, variant, entry, owned, inCart, onOption }) {
       <ul className="mt-5 space-y-2 border-t border-border pt-5 text-13-r text-type-1">
         {product.details.map((d) => (
           <li key={d} className="flex items-center gap-2">
-            <Check size={13} weight="bold" className="shrink-0" /> {d}
+            <Check size={12} weight="bold" className="shrink-0" /> {d}
           </li>
         ))}
       </ul>
@@ -440,7 +440,7 @@ function FileStep({ product, variant, entry, owned, inCart, onOption }) {
           owned ? 'bg-success-bg text-type-success' : 'bg-surface-2 text-type-1'
         )}
       >
-        {owned ? <CheckCircle size={17} className="mt-px shrink-0" /> : <DownloadSimple size={17} className="mt-px shrink-0" />}
+        {owned ? <CheckCircle size={16} className="mt-px shrink-0" /> : <DownloadSimple size={16} className="mt-px shrink-0" />}
         {owned
           ? whole ? `You already own every photo in this gallery in ${sizeOf(product, variant).label.toLowerCase()}.` : `You already own this photo in ${sizeOf(product, variant).label.toLowerCase()}. Download it from the photo.`
           : inCart ? 'Already in your cart. Pay at checkout and it unlocks here.'
@@ -481,7 +481,7 @@ function OptionsStep({ product, variant, entry, qty, setQty, onOption }) {
               size="sm"
               className="text-type-0"
             >
-              <Minus size={14} />
+              <Minus size={16} />
             </IconButton>
             <span className="w-7 text-center text-14-m tabular-nums" aria-live="polite">{qty}</span>
             <IconButton
@@ -492,7 +492,7 @@ function OptionsStep({ product, variant, entry, qty, setQty, onOption }) {
               size="sm"
               className="text-type-0"
             >
-              <Plus size={14} />
+              <Plus size={16} />
             </IconButton>
           </div>
         </div>
@@ -515,7 +515,7 @@ function CropStep({ photo, product, variant, entry, setEntry }) {
       <div className="relative overflow-hidden rounded-xl bg-surface-3">
         <CropEditor photo={photo} crop={crop} aspect={aspect} onChange={(c) => update({ crop: c })} className="h-[clamp(160px,45svh,340px)]" />
         <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-static-white-90 px-2.5 py-1 text-11-r text-type-1 backdrop-blur">
-          <Hand size={13} /> Drag to reposition · scroll or pinch to zoom
+          <Hand size={12} /> Drag to reposition · scroll or pinch to zoom
         </div>
         <div className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-static-white-90 px-2.5 py-1 text-11-m tabular-nums text-type-1 backdrop-blur">
           {inches.w} × {inches.h}"
@@ -548,7 +548,7 @@ function CropStep({ photo, product, variant, entry, setEntry }) {
         </div>
         <div className="flex items-center gap-3">
           <button onClick={() => setZoom(crop.zoom - 0.1)} aria-label="Zoom out" className="text-type-2 hover:text-type-0">
-            <MagnifyingGlassMinus size={18} />
+            <MagnifyingGlassMinus size={20} />
           </button>
           <input
             type="range"
@@ -562,7 +562,7 @@ function CropStep({ photo, product, variant, entry, setEntry }) {
             style={{ '--p': `${((crop.zoom - 1) / 2) * 100}%` }}
           />
           <button onClick={() => setZoom(crop.zoom + 0.1)} aria-label="Zoom in" className="text-type-2 hover:text-type-0">
-            <MagnifyingGlassPlus size={18} />
+            <MagnifyingGlassPlus size={20} />
           </button>
         </div>
       </div>
@@ -575,7 +575,7 @@ function CropStep({ photo, product, variant, entry, setEntry }) {
           q.tone === 'low' && 'bg-warning-bg text-type-warning'
         )}
       >
-        {q.tone === 'low' ? <Warning size={17} className="mt-px shrink-0" /> : <CheckCircle size={17} className="mt-px shrink-0" />}
+        {q.tone === 'low' ? <Warning size={16} className="mt-px shrink-0" /> : <CheckCircle size={16} className="mt-px shrink-0" />}
         <div className="flex-1">
           <p className="text-13-m">{q.label}</p>
           <p className="opacity-80">{q.tone === 'low' ? 'Zoom out or choose a smaller size for a sharper print.' : `Prints at ~${dpi} DPI at this size.`}</p>
@@ -601,7 +601,7 @@ function AddedStep({ product, variant, entry, qty, total, itemCount, onCheckout,
           transition={{ delay: 0.15, duration: 0.4, ease }}
           className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-success-bg px-3 py-1.5 text-12-m text-type-success shadow-sm"
         >
-          <CheckCircle size={15} weight="fill" /> In your cart
+          <CheckCircle size={16} weight="fill" /> In your cart
         </motion.div>
       </div>
       <p className="mt-5 text-16-sb">

@@ -61,7 +61,7 @@ export default function PackageCard({ pkg, dark = false }) {
               dark ? 'bg-static-white text-static-black' : 'bg-primary text-primary-foreground'
             )}
           >
-            <ArrowUpRight size={15} weight="bold" />
+            <ArrowUpRight size={16} weight="bold" />
           </span>
         </div>
         <ul className={cn('mt-4 space-y-1.5 text-13-r', dark ? 'text-static-white-80' : 'text-type-1')}>
@@ -69,7 +69,7 @@ export default function PackageCard({ pkg, dark = false }) {
             const p = productById[s.productId]
             return (
               <li key={s.id} className="flex items-center gap-2">
-                <Check size={13} weight="bold" className={dark ? 'text-static-white-40' : 'text-type-3'} />
+                <Check size={12} weight="bold" className={dark ? 'text-static-white-40' : 'text-type-3'} />
                 {s.qty} × {p.name} · {sizeOf(p, defaultVariant(p, s.variant)).label}
               </li>
             )

@@ -90,7 +90,7 @@ function CatalogEditor({ catalogId }) {
   return (
     <div className="mx-auto max-w-[1200px] px-4 pb-40 pt-6 md:px-8 md:pt-8">
       <Link to="/dashboard/store" className="-ml-1 inline-flex items-center gap-1 rounded-full px-1 text-13-m text-type-2 transition hover:text-type-0">
-        <CaretLeft size={13} /> Catalogs
+        <CaretLeft size={12} /> Catalogs
       </Link>
       <PageHeader
         className="mt-3"
@@ -115,7 +115,7 @@ function CatalogEditor({ catalogId }) {
         <div className="no-scrollbar -mx-4 mt-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           {usedBy.map((g) => (
             <Link key={g.id} to={`/dashboard/galleries/${g.id}`} className="flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-surface-2 px-3 text-12-m text-type-1 transition hover:text-type-0">
-              <Images size={13} /> {g.title}
+              <Images size={12} /> {g.title}
             </Link>
           ))}
         </div>
@@ -180,13 +180,13 @@ function CatalogEditor({ catalogId }) {
           ))}
           <span aria-hidden className="mx-0.5 h-9 w-px shrink-0 self-center bg-border" />
           <Chip onClick={() => setOrdering(true)} title="Change the order categories show in the store and the gallery’s Buy panel" className="bg-transparent ring-1 ring-inset ring-border">
-            <ArrowsDownUp size={14} /> Reorder
+            <ArrowsDownUp size={16} /> Reorder
           </Chip>
         </div>
       )}
       {view === 'products' ? (
         <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-          <p className="text-12-r text-type-3">{hint} Tap <Lightning size={11} weight="fill" className="inline align-[-1px]" /> to list a product in the gallery’s Buy panel.</p>
+          <p className="text-12-r text-type-3">{hint} Tap <Lightning size={12} weight="fill" className="inline align-[-1px]" /> to list a product in the gallery’s Buy panel.</p>
           <div className="flex min-h-8 shrink-0 items-center justify-between gap-2">
             <p className="text-12-m text-type-1" title="The gallery’s Buy panel shows these categories in the store’s order. Use Reorder to change it.">
               <span className="tabular-nums text-type-0">{s.quickBuyOn.length}</span> of {LIMITS.quickBuy} quick buy categories
@@ -280,7 +280,7 @@ function Fulfilment({ s, onEdit }) {
   return (
     <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center md:px-5">
       <div className="flex min-w-0 flex-1 items-start gap-3">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface-2 text-type-1"><Icon size={18} /></span>
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface-2 text-type-1"><Icon size={20} /></span>
         <div className="min-w-0">
           <p className="text-14-m text-type-0">{fulfilmentLabel(fulfilment)}</p>
           <p className="text-12-r-p text-type-2">{body}</p>
@@ -409,7 +409,7 @@ function Sortable({ id, children }) {
           title="Drag to reorder"
           className="grid h-10 w-7 shrink-0 cursor-grab touch-none place-items-center rounded-md text-type-3 transition hover:bg-surface-2 hover:text-type-0 active:cursor-grabbing"
         >
-          <DotsSixVertical size={18} weight="bold" />
+          <DotsSixVertical size={20} weight="bold" />
         </button>
       )}
     </Reorder.Item>
@@ -484,7 +484,7 @@ function QuickBuyToggle({ p, s, fallback = null }) {
   return (
     <span title={tip} className="inline-flex">
       <IconButton variant="outline" size="sm" pressed={on} disabled={!on && block === 'full'} onClick={toggle} aria-label={on ? `Remove ${p.name} from quick buy` : `Add ${p.name} to quick buy`}>
-        <Lightning size={15} weight={on ? 'fill' : 'regular'} />
+        <Lightning size={16} weight={on ? 'fill' : 'regular'} />
       </IconButton>
     </span>
   )
@@ -516,7 +516,7 @@ function ProductRow({ p, s, onOpen, handle }) {
       handle={handle}
       thumb={thumbOf(p)}
       title={p.name}
-      tags={<>{i.tags}{i.quick && <Tag tone="dark" className="gap-1 md:hidden"><Lightning size={10} weight="fill" /> Quick buy</Tag>}</>}
+      tags={<>{i.tags}{i.quick && <Tag tone="dark" className="gap-1 md:hidden"><Lightning size={12} weight="fill" /> Quick buy</Tag>}</>}
       meta={<><span className="md:hidden">{i.category} · {i.sizes} · from {money(i.now)}</span><span className="max-md:hidden">{i.kind}</span></>}
       cells={[i.category, i.sizes, i.price]}
       extra={<QuickBuyToggle p={p} s={s} fallback="—" />}
@@ -535,7 +535,7 @@ function PackageRow({ p, s, onOpen, handle }) {
       hidden={p.hidden}
       onOpen={onOpen}
       handle={handle}
-      thumb={<span className="grid h-full w-full place-items-center text-type-1"><PackageIcon size={22} /></span>}
+      thumb={<span className="grid h-full w-full place-items-center text-type-1"><PackageIcon size={24} /></span>}
       title={p.name}
       tags={i.tags}
       meta={<><span className="md:hidden">{items} · {off} · {money(i.price)}</span><span className="max-md:hidden">{p.tagline || (p.slots.length ? 'Bundle' : 'Nothing in it yet')}</span></>}
@@ -731,7 +731,7 @@ function PackageCard({ p, s, onOpen, handle }) {
               <span className="tabular-nums text-type-3">{x.qty}×</span>
               <span className="truncate">{productById[x.productId]?.name}</span>
             </span>
-          )) : <span className="grid place-items-center text-type-3"><PackageIcon size={28} /></span>}
+          )) : <span className="grid place-items-center text-type-3"><PackageIcon size={24} /></span>}
           {p.slots.length > 4 && <span className="px-2.5 text-12-r text-type-3">+{p.slots.length - 4} more</span>}
         </span>
       )}

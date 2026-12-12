@@ -14,10 +14,10 @@ export function PromoField() {
     return (
       <div className="flex items-center justify-between rounded-lg bg-surface-2 px-3 py-2 text-13-r">
         <span className="flex items-center gap-1.5 font-medium">
-          <Tag size={14} /> {promo} · {PROMOS[promo] * 100}% off
+          <Tag size={16} /> {promo} · {PROMOS[promo] * 100}% off
         </span>
         <button onClick={() => dispatch({ type: 'promo', value: null })} className="text-type-2 hover:text-type-0" aria-label="Remove code">
-          <X size={14} />
+          <X size={16} />
         </button>
       </div>
     )
@@ -69,7 +69,7 @@ export function Totals({ showShipping = true, order }) {
       </div>
       {totals.savings + totals.promoOff > 0 && (
         <p className="flex items-center justify-center gap-1.5 rounded-lg bg-success-bg py-2 text-13-r text-type-success">
-          <Tag size={14} /> You’re saving {money(totals.savings + totals.promoOff)} on this order
+          <Tag size={16} /> You’re saving {money(totals.savings + totals.promoOff)} on this order
         </p>
       )}
     </div>

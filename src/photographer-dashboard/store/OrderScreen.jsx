@@ -65,7 +65,7 @@ export default function OrderScreen() {
   return (
     <div className="mx-auto max-w-[1400px] px-4 pb-16 pt-6 md:px-8 md:pt-10">
       <Link to={back} className="inline-flex items-center gap-1.5 text-13-m text-type-2 transition hover:text-type-0">
-        <ArrowLeft size={14} /> Orders
+        <ArrowLeft size={16} /> Orders
       </Link>
       <PageHeader
         className="mt-3"
@@ -141,7 +141,7 @@ function Items({ order, onEdit }) {
         <h2 className="min-w-0 flex-1 truncate text-16-m text-type-0">Items</h2>
         {confirmed && (
           <IconButton variant="ghost" aria-label="Download every photo in this order" title="Download all photos" onClick={all}>
-            <DownloadSimple size={18} />
+            <DownloadSimple size={20} />
           </IconButton>
         )}
       </div>
@@ -261,14 +261,14 @@ function LineAction({ order, line, onEdit }) {
     if (d.digital) return <span className="block w-9" />
     return (
       <IconButton variant="ghost" aria-label={`Adjust the crop of ${d.name}`} title="Adjust crop" onClick={() => onEdit(line.id)}>
-        <Crop size={18} />
+        <Crop size={20} />
       </IconButton>
     )
   }
   if (order.status !== 'confirmed') return <span className="block w-9" />
   return (
     <IconButton variant="ghost" aria-label={`Download the photo for ${d.name}`} title="Download photo" onClick={() => downloadPhoto(d.photo, { label: d.name })}>
-      <DownloadSimple size={18} />
+      <DownloadSimple size={20} />
     </IconButton>
   )
 }
@@ -375,7 +375,7 @@ function Tracking({ order, onAdd, onRemove }) {
         <ul className="-mx-1 divide-y divide-border">
           {order.shipments.map((s, i) => (
             <li key={s.id} className="flex items-center gap-3 px-1 py-2.5">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-surface-2 text-type-1"><Truck size={18} /></span>
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-surface-2 text-type-1"><Truck size={20} /></span>
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-2">
                   <span className="truncate text-14-m text-type-0">Parcel {i + 1} · {s.carrier}</span>
@@ -390,7 +390,7 @@ function Tracking({ order, onAdd, onRemove }) {
                 label={`Parcel ${i + 1} options`}
                 trigger={({ toggle, open }) => (
                   <IconButton variant="ghost" aria-label={`Parcel ${i + 1} options`} aria-expanded={open} onClick={toggle} className={cn(open && 'bg-surface-2 text-type-0')}>
-                    <DotsThreeVertical size={18} weight="bold" />
+                    <DotsThreeVertical size={20} weight="bold" />
                   </IconButton>
                 )}
                 items={[
@@ -438,7 +438,7 @@ function CropDialog({ line, onClose, onSave }) {
           <div className="relative overflow-hidden rounded-2xl bg-surface-2">
             <CropEditor photo={d.photo} crop={crop} aspect={d.aspect} onChange={setCrop} className="h-[42svh] min-h-[280px] md:h-[440px]" />
             <span className="pointer-events-none absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-surface-1-90 px-3 py-1.5 text-12-r text-type-1 backdrop-blur">
-              <Hand size={14} /> Drag to reposition · scroll or pinch to zoom
+              <Hand size={16} /> Drag to reposition · scroll or pinch to zoom
             </span>
           </div>
           <div className="space-y-5">
@@ -453,7 +453,7 @@ function CropDialog({ line, onClose, onSave }) {
               <span className="text-12-r tabular-nums text-type-2">~{dpi} DPI</span>
             </div>
             <p className="flex gap-2 border-t border-border pt-4 text-12-r-p text-type-3">
-              <LockSimple size={14} className="mt-0.5 shrink-0" />
+              <LockSimple size={16} className="mt-0.5 shrink-0" />
               Size, finish and orientation are what the client ordered. Only the crop can change here.
             </p>
           </div>

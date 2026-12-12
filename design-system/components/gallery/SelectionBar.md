@@ -46,7 +46,7 @@ The selection tray shown while multi-selecting photos: a white card docked at th
 | Add to | `Menu` (outline `Button md` + caret) | | | | Favourites, New set |
 | Hairline | `border` | | | | 24px tall, between Hide and Download, and before ✕ |
 | Strip thumb | `surface-2` under the image | | | | Square corners, like the lightbox film strip |
-| Strip ✕ | `IconButton variant="photo" size="sm"` | 14px `X` | | | |
+| Strip ✕ | `IconButton variant="photo" size="sm"` | 16px `X` | | | |
 | Empty strip | | `text-13-r type-2` | 1px dashed `input` | | Nothing selected |
 | Name panel | `surface-1` | `type-0` | 1px `border` | `0 20px 50px -20px rgba(0,0,0,.35)` | New set, tablet / desktop |
 

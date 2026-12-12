@@ -25,5 +25,5 @@ export const AboveATitle = {
 
 export const WithIcon = {
   name: 'With icon',
-  render: (args) => <Eyebrow {...args}><Sparkle size={14} /> New this season</Eyebrow>,
+  render: (args) => <Eyebrow {...args}><Sparkle size={16} /> New this season</Eyebrow>,
 }

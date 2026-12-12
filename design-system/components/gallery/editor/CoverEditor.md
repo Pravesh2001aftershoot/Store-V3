@@ -122,7 +122,7 @@ Three steps, the same for every template. Each step change scrolls the pane body
 - `Section` "Cover photo" (one photo) or "Photos in this layout · 3". Hints: "Tap to replace it. Landscape works best." (Full bleed), "Tap to replace it." (composed, one photo), "Tap a photo to replace it. Each spot keeps its own focal point." (Triptych).
 - One row per spot, 8px apart (`space-y-2`): a `rounded-xl` box with a 1px `border` ring (`type-3` on hover).
   - Main button (`p-2`, `gap-3`, `aria-label` "Change cover photo" / "Change main photo" / "Change photo 2"): a 96 × 64px thumbnail (`h-16 w-24 rounded-lg surface-2`, cropped at the focal point), with a 20px white number badge (`11-SB`, top-left 4px) when there are several spots; the spot name `13-M type-0`; the source `12-R type-2` (truncated): "Gallery · {name}", "Uploaded · {name}" or "From this gallery"; and "Change photo" `12-M type-3`, `type-1` on row hover.
-  - Focal point button: a 36px circle (`h-9 w-9`, `mr-2`), `type-2`, hover `surface-2` / `type-0`, 17px `Crosshair`, `title` "Focal point", `aria-label` "Set focal point for {spot}". Jumps to step 3.
+  - Focal point button: a 36px circle (`h-9 w-9`, `mr-2`), `type-2`, hover `surface-2` / `type-0`, 16px `Crosshair`, `title` "Focal point", `aria-label` "Set focal point for {spot}". Jumps to step 3.
 - Spot names: "Cover photo" (one photo), else "Main photo", "Photo 2", "Photo 3".
 
 ### Step 2: Choose photo (`PhotoSource`)
@@ -136,7 +136,7 @@ Three steps, the same for every template. Each step change scrolls the pane body
 - **Upload** (`Section` "Upload", hint "Use a photo that isn’t in this gallery. Landscape works best." on Full bleed, without the last sentence on composed covers):
   - **Drop zone:** a full-width `<button>`, `rounded-xl`, dashed 1px border, 32px top and bottom padding (`py-8`), 16px sides, 6px gap. Icon 22px `type-2` (`UploadSimple`). Text `13-M type-0`: "Upload from computer", or "Upload a different image" once there's an upload; under it `12-R type-3` "or drop an image here". Opens a hidden `accept="image/*"` input.
   - **Error:** `12-R` `destructive` under the box: "That file isn’t an image. Try a JPG, PNG or WebP." or "We couldn’t read that image. Try another file."
-  - **Uploaded row:** an 80 × 56px thumbnail button (`h-14 w-20 rounded-lg`, `aria-label` "Use uploaded photo", `aria-pressed`): 1px `border` ring (`type-3` on hover), or `ring-2 type-0` with a 2px offset when it's in this spot. Then the file name `13-M` (truncated) over a `12-R type-2` status: "In this spot", "In spot {n} · tap to use here" or "Uploaded · tap to use". Then a 32px round trash button (`type-2`, hover `surface-2` / `type-0`, 15px `Trash`, `aria-label` "Remove uploaded photo").
+  - **Uploaded row:** an 80 × 56px thumbnail button (`h-14 w-20 rounded-lg`, `aria-label` "Use uploaded photo", `aria-pressed`): 1px `border` ring (`type-3` on hover), or `ring-2 type-0` with a 2px offset when it's in this spot. Then the file name `13-M` (truncated) over a `12-R type-2` status: "In this spot", "In spot {n} · tap to use here" or "Uploaded · tap to use". Then a 32px round trash button (`type-2`, hover `surface-2` / `type-0`, 16px `Trash`, `aria-label` "Remove uploaded photo").
   - Uploads are shrunk to a 2400px long edge and stored as JPEG (quality 0.85). If that's too big for `localStorage` it works until reload.
 
 | Drop zone state | Border | Fill | Icon / text |
@@ -150,7 +150,7 @@ Three steps, the same for every template. Each step change scrolls the pane body
 ### Step 3: Focal point (`PhotoFocus`)
 
 - `Section` "Selected photo" (16px top): a 56 × 40px thumbnail (`h-10 w-14 rounded-md`), the source in `13-R type-1` (truncated), and a ghost `md` "Change" button (back to step 2).
-- `Section` "Focal point", hint "Tap or drag to the part that should stay in view when the photo is cropped.": the `FocalPoint` control, then a row with the readout `12-R type-2 tabular-nums` "{x}% across · {y}% down" and a ghost `md` "Center" button (14px `ArrowCounterClockwise`), disabled (40%) while the point is at 50 / 50.
+- `Section` "Focal point", hint "Tap or drag to the part that should stay in view when the photo is cropped.": the `FocalPoint` control, then a row with the readout `12-R type-2 tabular-nums` "{x}% across · {y}% down" and a ghost `md` "Center" button (16px `ArrowCounterClockwise`), disabled (40%) while the point is at 50 / 50.
 - Actions row (`flex gap-2`, 4px top): with another spot after this one, `secondary` `md` "Next: {Photo 2} ›" and `ghost` `md` "✓ Back to photos", each `flex-1`; on the last spot, one `secondary` `md` "✓ Done" (back to step 1).
 
 ## States

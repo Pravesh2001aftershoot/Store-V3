@@ -131,7 +131,7 @@ function Toolbar({ view, setView, filter, setFilter, q, setQ, count }) {
         align="left"
         trigger={({ toggle, open: o }) => (
           <IconButton label="Filter by fulfilment" onClick={toggle} aria-expanded={o} className={cn('relative', (o || filter !== 'all') && 'bg-surface-2 text-type-0')}>
-            <Funnel size={18} />
+            <Funnel size={20} />
             {filter !== 'all' && <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-type-0" />}
           </IconButton>
         )}
@@ -151,10 +151,10 @@ function Toolbar({ view, setView, filter, setFilter, q, setQ, count }) {
             aria-label="Search catalogs"
             className="h-full min-w-0 flex-1 bg-transparent text-14-r text-type-0 outline-none placeholder:text-type-3"
           />
-          {q && <button onClick={close} aria-label="Clear search" className="text-type-3 hover:text-type-0"><X size={14} /></button>}
+          {q && <button onClick={close} aria-label="Clear search" className="text-type-3 hover:text-type-0"><X size={16} /></button>}
         </label>
       ) : (
-        <IconButton label="Search catalogs" onClick={() => setSearching(true)}><MagnifyingGlass size={18} /></IconButton>
+        <IconButton label="Search catalogs" onClick={() => setSearching(true)}><MagnifyingGlass size={20} /></IconButton>
       )}
       <p className="ml-auto hidden shrink-0 text-13-r tabular-nums text-type-3 sm:block">{plural(count, 'catalog')}</p>
     </div>
@@ -202,7 +202,7 @@ function CatalogMark({ c, small }) {
   if (lab) return <span className={cn('truncate px-2 text-type-0', small ? 'text-12-sb' : 'text-24-m')}>{lab.name}</span>
   return (
     <span className={cn('grid place-items-center rounded-full bg-surface-1 text-type-2', small ? 'h-7 w-7' : 'h-20 w-20')}>
-      <ListChecks size={small ? 14 : 32} />
+      <ListChecks size={small ? 16 : 24} />
     </span>
   )
 }
@@ -215,7 +215,7 @@ function MainPill({ small }) {
 function GalleriesPill({ usedBy }) {
   return (
     <span title={usedBy.map((g) => g.title).join(', ') || undefined} className="inline-flex h-7 items-center gap-1.5 rounded-full border border-border bg-surface-1 px-2.5 text-12-m text-type-1">
-      <LinkSimple size={13} className="shrink-0" />
+      <LinkSimple size={12} className="shrink-0" />
       {plural(usedBy.length, 'gallery', 'galleries')}
     </span>
   )

@@ -342,7 +342,7 @@ function FileList({ files, onChange }) {
                 title={`Remove ${fileName(f)}`}
                 className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-type-2 transition hover:bg-surface-2 hover:text-type-0 disabled:pointer-events-none disabled:opacity-30"
               >
-                <X size={14} />
+                <X size={16} />
               </button>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pl-0.5">

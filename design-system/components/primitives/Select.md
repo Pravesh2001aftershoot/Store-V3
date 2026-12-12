@@ -12,9 +12,9 @@ A dropdown that is a native `<select>` on tablet and desktop and opens a bottom 
 
 1. **Wrapper**: a `relative` flex box that holds the trigger and the caret.
 2. **Trigger**: a 40px pill. A native `<select>` (`appearance-none`) on tablet and desktop; a `<button>` showing the current option's label on phones.
-3. **Caret**: a 14px `CaretDown`, 16px from the right edge, that ignores clicks (`pointer-events-none`).
+3. **Caret**: a 16px `CaretDown`, 16px from the right edge, that ignores clicks (`pointer-events-none`).
 4. **Option sheet** (phones only): a `BottomSheet` titled with `title`, holding a list of option rows.
-5. **Option row** (phones only): a 48px full-width button with the label on the left and an 18px `Check` on the right when it is the current value.
+5. **Option row** (phones only): a 48px full-width button with the label on the left and a 20px `Check` on the right when it is the current value.
 
 ## API
 
@@ -44,8 +44,8 @@ There is one built-in style. Two callers restyle it with `triggerClassName`.
 | Scale | Prop value | Height | Padding (x / y) | Gap | Type token | Icon | Radius |
 |---|---|---|---|---|---|---|---|
 | XS | — | — | — | — | — | — | — |
-| S | (`WorkGrid` override `h-9`) | 36px | 14px left / 36px right (`pl-3.5 pr-9`) | — | `text-14-r` (14/20, 400) | 14px caret | `rounded-full` |
-| M | (none, default) | 40px (`h-10`) | 16px left / 40px right (`pl-4 pr-10`) | — | `text-14-r`; `text-14-m` (14/20, 500) in `SectionEditor` | 14px caret | `rounded-full` |
+| S | (`WorkGrid` override `h-9`) | 36px | 14px left / 36px right (`pl-3.5 pr-9`) | — | `text-14-r` (14/20, 400) | 16px caret | `rounded-full` |
+| M | (none, default) | 40px (`h-10`) | 16px left / 40px right (`pl-4 pr-10`) | — | `text-14-r`; `text-14-m` (14/20, 500) in `SectionEditor` | 16px caret | `rounded-full` |
 | L | — | — | — | — | — | — | — |
 
 The component has no `size` prop; the 36px size is a caller override. The 40px right padding leaves room for the caret. Phone option rows are 48px (`h-12`), 12px side padding (`px-3`), `text-16-r` (16/20, 400), `rounded-lg` (12px).
@@ -63,7 +63,7 @@ Colours come from its own L1 tokens in `src/index.css`, each pointing at an L0 p
 | Focus | Trigger focused | No change by default (`outline-none`, no ring). `WorkGrid` and `SectionEditor` add `focus:border-type-0`. `Shop` shows no focus at all. |
 | Open (tablet / desktop) | Click, or Space / arrow keys on the select | The browser's native option list. |
 | Open (phone) | Tap the trigger | The bottom sheet slides up with every option; `aria-expanded="true"` on the trigger. |
-| Selected option (phone) | The row whose `value` equals `value` | Text `type-0` and an 18px `Check` on the right. Other rows are `type-1` (#474747) with no check. `aria-selected` on each row. |
+| Selected option (phone) | The row whose `value` equals `value` | Text `type-0` and a 20px `Check` on the right. Other rows are `type-1` (#474747) with no check. `aria-selected` on each row. |
 | Option hover (phone) | Pointer over a row | Row background `surface-2`. |
 | Pick (phone) | Tap a row | Calls `onChange(value)` and closes the sheet. |
 | Disabled, loading, error | | Not built in. |

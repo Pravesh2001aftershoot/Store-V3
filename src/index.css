@@ -107,6 +107,8 @@
   --surface-1: var(--grey-0); /* cards, inputs, popovers, sheets */
   --surface-2: var(--grey-75); /* hover fills, secondary buttons, chips */
   --surface-3: var(--grey-150); /* secondary / muted icon button hover */
+  --surface-disabled: var(--grey-200-20); /* disabled light fills (secondary, tertiary, light button) */
+  --surface-disabled-inverse: var(--grey-600-40); /* disabled dark and coloured fills (primary, negative button) */
 
   /* Type */
   --type-0: var(--grey-900);
@@ -174,14 +176,15 @@
      Variants by spec name: primary (Button `default`), secondary, tertiary (`outline`), clear (`ghost`),
      negative, light, link. States: default, hover, active (pressed), focus (keyboard), disabled.
      Active (pressed) keeps the hover colour, plus the 0.98 press scale; focus equals default and
-     `border-*-focus` is the focus ring. Disabled is the default colour at 40%. Surface points at L0 primitives; border points at the L1 edge tokens
+     `border-*-focus` is the focus ring. Disabled is the default colour at 40%. Surface points at L1 surface tokens (surface-*, primary, destructive, static-white);
+     border points at the L1 edge tokens
      (edge-4, edge-focus, edge-disabled); text points at the L1 type tokens (type-0, type-1, type-inverse, type-disabled, type-disabled-inverse). */
   /* primary */
-  --ui--surface-primary: var(--grey-900);
-  --ui--surface-primary-hover: var(--grey-800);
-  --ui--surface-primary-active: var(--grey-800);
-  --ui--surface-primary-focus: var(--grey-900);
-  --ui--surface-primary-disabled: var(--grey-600-40);
+  --ui--surface-primary: var(--primary);
+  --ui--surface-primary-hover: var(--primary-hover);
+  --ui--surface-primary-active: var(--primary-hover);
+  --ui--surface-primary-focus: var(--primary);
+  --ui--surface-primary-disabled: var(--surface-disabled-inverse);
   --ui--text-primary: var(--type-inverse);
   --ui--text-primary-hover: var(--type-inverse);
   --ui--text-primary-active: var(--type-inverse);
@@ -193,11 +196,11 @@
   --ui--border-primary-focus: var(--edge-focus);
   --ui--border-primary-disabled: transparent;
   /* secondary */
-  --ui--surface-secondary: var(--grey-75);
-  --ui--surface-secondary-hover: var(--grey-150);
-  --ui--surface-secondary-active: var(--grey-150);
-  --ui--surface-secondary-focus: var(--grey-75);
-  --ui--surface-secondary-disabled: var(--grey-200-20);
+  --ui--surface-secondary: var(--surface-2);
+  --ui--surface-secondary-hover: var(--surface-3);
+  --ui--surface-secondary-active: var(--surface-3);
+  --ui--surface-secondary-focus: var(--surface-2);
+  --ui--surface-secondary-disabled: var(--surface-disabled);
   --ui--text-secondary: var(--type-0);
   --ui--text-secondary-hover: var(--type-0);
   --ui--text-secondary-active: var(--type-0);
@@ -209,11 +212,11 @@
   --ui--border-secondary-focus: var(--edge-focus);
   --ui--border-secondary-disabled: transparent;
   /* tertiary */
-  --ui--surface-tertiary: var(--grey-0);
-  --ui--surface-tertiary-hover: var(--grey-75);
-  --ui--surface-tertiary-active: var(--grey-75);
-  --ui--surface-tertiary-focus: var(--grey-0);
-  --ui--surface-tertiary-disabled: var(--grey-200-20);
+  --ui--surface-tertiary: var(--surface-1);
+  --ui--surface-tertiary-hover: var(--surface-2);
+  --ui--surface-tertiary-active: var(--surface-2);
+  --ui--surface-tertiary-focus: var(--surface-1);
+  --ui--surface-tertiary-disabled: var(--surface-disabled);
   --ui--text-tertiary: var(--type-0);
   --ui--text-tertiary-hover: var(--type-0);
   --ui--text-tertiary-active: var(--type-0);
@@ -226,8 +229,8 @@
   --ui--border-tertiary-disabled: var(--edge-disabled);
   /* clear */
   --ui--surface-clear: transparent;
-  --ui--surface-clear-hover: var(--grey-75);
-  --ui--surface-clear-active: var(--grey-75);
+  --ui--surface-clear-hover: var(--surface-2);
+  --ui--surface-clear-active: var(--surface-2);
   --ui--surface-clear-focus: transparent;
   --ui--surface-clear-disabled: transparent;
   --ui--text-clear: var(--type-1);
@@ -241,11 +244,11 @@
   --ui--border-clear-focus: var(--edge-focus);
   --ui--border-clear-disabled: transparent;
   /* negative */
-  --ui--surface-negative: var(--red-600);
-  --ui--surface-negative-hover: var(--red-500);
-  --ui--surface-negative-active: var(--red-500);
-  --ui--surface-negative-focus: var(--red-600);
-  --ui--surface-negative-disabled: var(--grey-600-40);
+  --ui--surface-negative: var(--destructive);
+  --ui--surface-negative-hover: var(--destructive-hover);
+  --ui--surface-negative-active: var(--destructive-hover);
+  --ui--surface-negative-focus: var(--destructive);
+  --ui--surface-negative-disabled: var(--surface-disabled-inverse);
   --ui--text-negative: var(--type-inverse);
   --ui--text-negative-hover: var(--type-inverse);
   --ui--text-negative-active: var(--type-inverse);
@@ -257,11 +260,11 @@
   --ui--border-negative-focus: var(--edge-focus);
   --ui--border-negative-disabled: transparent;
   /* light */
-  --ui--surface-light: var(--grey-0);
-  --ui--surface-light-hover: var(--grey-0-90);
-  --ui--surface-light-active: var(--grey-0-90);
-  --ui--surface-light-focus: var(--grey-0);
-  --ui--surface-light-disabled: var(--grey-200-20);
+  --ui--surface-light: var(--static-white);
+  --ui--surface-light-hover: var(--static-white-90);
+  --ui--surface-light-active: var(--static-white-90);
+  --ui--surface-light-focus: var(--static-white);
+  --ui--surface-light-disabled: var(--surface-disabled);
   --ui--text-light: var(--type-0);
   --ui--text-light-hover: var(--type-0);
   --ui--text-light-active: var(--type-0);
@@ -709,6 +712,8 @@
   --color-type-disabled: var(--type-disabled);
   --color-type-disabled-inverse: var(--type-disabled-inverse);
   --color-surface-3: var(--surface-3);
+  --color-surface-disabled: var(--surface-disabled);
+  --color-surface-disabled-inverse: var(--surface-disabled-inverse);
   --color-control-off: var(--control-off);
   --color-primary-hover: var(--primary-hover);
   --color-destructive-hover: var(--destructive-hover);

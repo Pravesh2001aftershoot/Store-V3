@@ -111,7 +111,7 @@ export function PackageView({ pkg: given, preview = false }) {
           </div>
 
           <div className="mt-6 flex gap-3 rounded-xl bg-surface-2 p-3.5 text-13-r-p text-type-1">
-            <Info size={18} className="mt-0.5 shrink-0 text-type-2" />
+            <Info size={20} className="mt-0.5 shrink-0 text-type-2" />
             <p>Next you’ll choose photos for each piece, then fine-tune every crop. Albums can hold extra photos for a small fee.</p>
           </div>
           <Button size="2xl" className="mt-4 h-14 w-full" onClick={() => !preview && nav(`/build/package/${pkg.id}`)} icon={ArrowRight} iconPosition="right" interaction="slide">

@@ -108,9 +108,9 @@ No categories with products: the chips and list are replaced by `13-R` (13/16, 4
 
 | State | Trigger | Background | Text | Icon | Copy |
 |---|---|---|---|---|---|
-| Default | Not owned, not in cart | `surface-2` | `type-1` | `DownloadSimple` 17px | "Nothing to ship or crop. Pay at checkout and the download unlocks in this gallery." |
-| In cart | Same product, version (and photo, for one-photo files) already in the cart | `surface-2` | `type-1` | `DownloadSimple` 17px | "Already in your cart. Pay at checkout and it unlocks here." Action button becomes "View cart →". |
-| Owned | `digital.owns(photo, size)` or `digital.ownsGallery(size)` | `success-bg` (#f0fdf4) | `success` | `CheckCircle` 17px | "You already own this photo in {size}. Download it from the photo." or "You already own every photo in this gallery in {size}." Action bar total reads "Yours"; button becomes outline "Close". |
+| Default | Not owned, not in cart | `surface-2` | `type-1` | `DownloadSimple` 16px | "Nothing to ship or crop. Pay at checkout and the download unlocks in this gallery." |
+| In cart | Same product, version (and photo, for one-photo files) already in the cart | `surface-2` | `type-1` | `DownloadSimple` 16px | "Already in your cart. Pay at checkout and it unlocks here." Action button becomes "View cart →". |
+| Owned | `digital.owns(photo, size)` or `digital.ownsGallery(size)` | `success-bg` (#f0fdf4) | `success` | `CheckCircle` 16px | "You already own this photo in {size}. Download it from the photo." or "You already own every photo in this gallery in {size}." Action bar total reads "Yours"; button becomes outline "Close". |
 
 ### Quantity stepper (OptionsStep)
 
@@ -124,9 +124,9 @@ No categories with products: the chips and list are replaced by `13-R` (13/16, 4
 
 | Tone | Trigger (`quality(dpi)`) | Background | Text | Icon | Label |
 |---|---|---|---|---|---|
-| `good` | ≥ 200 DPI | `success-bg` | `success` | `CheckCircle` 17px | "Great quality" |
-| `ok` | 130–199 DPI | `surface-2` | `type-1` | `CheckCircle` 17px | "Good quality" |
-| `low` | < 130 DPI | `warning-bg` (#fffbeb) | `type-warning` (#b45309) | `Warning` 17px | "Low resolution" |
+| `good` | ≥ 200 DPI | `success-bg` | `success` | `CheckCircle` 16px | "Great quality" |
+| `ok` | 130–199 DPI | `surface-2` | `type-1` | `CheckCircle` 16px | "Good quality" |
+| `low` | < 130 DPI | `warning-bg` (#fffbeb) | `type-warning` (#b45309) | `Warning` 16px | "Low resolution" |
 
 Low resolution warns only; it never blocks Add to cart.
 
@@ -164,7 +164,7 @@ Shown only when `product.allowOrientation`. Picking an orientation also resets t
 - Prompt: `13-M` `type-0`, 24px above (`mt-6`), 12px below (`mb-3`).
 - Chip row: `role="tablist"`, `flex gap-1.5` (6px), scrolls sideways with no scrollbar (`no-scrollbar overflow-x-auto`), bleeds to the panel edges (`-mx-5 px-5`), 12px below (`mb-3`). Each chip: 36px tall (`h-9`), `px-3.5` (14px), `rounded-full`, `13-M`, `shrink-0`.
 - Product list: `space-y-2` (8px).
-- Store link: full width, 20px above (`mt-5`), `rounded-xl`, `px-3 py-3` (12px), `13-R` `type-1`; `Storefront` 16px + label with an 8px gap, `ArrowRight` 14px on the right. Hover: `surface-2`, `type-0`.
+- Store link: full width, 20px above (`mt-5`), `rounded-xl`, `px-3 py-3` (12px), `13-R` `type-1`; `Storefront` 16px + label with an 8px gap, `ArrowRight` 16px on the right. Hover: `surface-2`, `type-0`.
 
 ### Product row (`ROW`, shared by `PrintRow` and `FileRow`)
 
@@ -180,7 +180,7 @@ Shown only when `product.allowOrientation`. Picking an orientation also resets t
 - Mockup `aspect-[5/4]`, `rounded-xl`.
 - Tagline + price row: 16px below (`mt-4`), `items-baseline justify-between gap-3`. Tagline `13-R` `type-2`. Price `14-M` plus "all photos" / "this photo" in `12-R` `type-2`. The price does not animate here.
 - Versions (only when the `size` option has more than one value): `OptionGroup compact`, 20px above, divided by `border-t` with 20px padding (`mt-5 pt-5`).
-- What you get: `mt-5 pt-5 border-t`, `space-y-2`, `13-R` `type-1`, each line led by a bold 13px `Check` with an 8px gap.
+- What you get: `mt-5 pt-5 border-t`, `space-y-2`, `13-R` `type-1`, each line led by a bold 12px `Check` with an 8px gap.
 - Note: `mt-5`, `rounded-xl p-3` (12px), `gap-2.5` (10px), `13-R`, icon nudged 1px down (`mt-px`).
 
 ### Size & finish step (`OptionsStep`)
@@ -188,23 +188,23 @@ Shown only when `product.allowOrientation`. Picking an orientation also resets t
 - Mockup `aspect-[5/4]`, `rounded-xl`.
 - Tagline + unit price row like `FileStep`, with the price in `AnimatedNumber` and " each" after it.
 - Options: `mt-5 pt-5 border-t`, `space-y-6` (24px) between groups, every option as `OptionGroup compact`.
-- Quantity row: "Quantity" `13-M` `type-0` over "Copies of this photo" `12-R` `type-2`; stepper on the right: `rounded-full border p-1` (4px), `gap-1` (4px), two 32px buttons (`Minus` / `Plus` 14px), the count `w-7` (28px) centred, `14-M tabular-nums`.
+- Quantity row: "Quantity" `13-M` `type-0` over "Copies of this photo" `12-R` `type-2`; stepper on the right: `rounded-full border p-1` (4px), `gap-1` (4px), two 32px buttons (`Minus` / `Plus` 16px), the count `w-7` (28px) centred, `14-M tabular-nums`.
 
 ### Crop step (`CropStep`)
 
 - Sections `space-y-5` (20px).
 - Crop frame: `rounded-xl`, `bg-surface-3`, `CropEditor` at `h-[clamp(160px,45svh,340px)]`.
-- Hint pill: top-left, 12px in (`left-3 top-3`), `rounded-full bg-static-white-90 backdrop-blur`, `px-2.5 py-1` (10px / 4px), `gap-1.5`, `11-R` (11/16, 400) `type-1`, `Hand` 13px. Not clickable.
+- Hint pill: top-left, 12px in (`left-3 top-3`), `rounded-full bg-static-white-90 backdrop-blur`, `px-2.5 py-1` (10px / 4px), `gap-1.5`, `11-R` (11/16, 400) `type-1`, `Hand` 12px. Not clickable.
 - Size pill: bottom-right, 12px in, same pill, `11-M tabular-nums`: `{w} × {h}"`.
 - Orientation: label `13-M` 8px above (`mb-2`); track `grid-cols-2 gap-1 rounded-xl surface-2 p-1`; each option `rounded-lg py-2` (8px), `gap-2`, a 16px `Rectangle` icon (turned 90° for portrait) and the capitalised word.
-- Zoom: label `13-M` with the value `12-R tabular-nums type-2` on the right ("100%"); below, `MagnifyingGlassMinus` 18px, the `.range` slider (`flex-1`), `MagnifyingGlassPlus` 18px, `gap-3`. Icons `type-2`, `type-0` on hover. Range 1–3, step 0.01; the icon buttons step 0.1.
-- Quality notice: `rounded-xl p-3`, `gap-2.5`, `13-R`; label `13-M`, detail at 80% opacity; a ghost `md` "Reset" button (`ArrowCounterClockwise` 14px) pulled into the corner (`-my-1 -mr-1.5`).
+- Zoom: label `13-M` with the value `12-R tabular-nums type-2` on the right ("100%"); below, `MagnifyingGlassMinus` 20px, the `.range` slider (`flex-1`), `MagnifyingGlassPlus` 20px, `gap-3`. Icons `type-2`, `type-0` on hover. Range 1–3, step 0.01; the icon buttons step 0.1.
+- Quality notice: `rounded-xl p-3`, `gap-2.5`, `13-R`; label `13-M`, detail at 80% opacity; a ghost `md` "Reset" button (`ArrowCounterClockwise` 16px) pulled into the corner (`-my-1 -mr-1.5`).
 - Footnote: `12-R-P` (12/18, 400) `type-3`: the photographer link (`type-0` on hover) + "reviews every crop before your order goes to print."
 
 ### Added step (`AddedStep`)
 
 - Centred column, `pt-2` (8px), `text-center`.
-- Mockup `aspect-[5/4] rounded-xl` with the "In your cart" pill top-left (12px in): `rounded-full success-bg success`, `px-3 py-1.5` (12px / 6px), `gap-1.5`, `12-M` (12/16, 500), `shadow-sm`, filled `CheckCircle` 15px.
+- Mockup `aspect-[5/4] rounded-xl` with the "In your cart" pill top-left (12px in): `rounded-full success-bg success`, `px-3 py-1.5` (12px / 6px), `gap-1.5`, `12-M` (12/16, 500), `shadow-sm`, filled `CheckCircle` 16px.
 - Title `16-SB` 20px below (`mt-5`). Line `13-R type-2` 2px below: "{size} · {total}". Files add a `13-R type-2` note, 8px below, max 320px wide.
 - Buttons: `mt-6` (24px), a one-column grid, `gap-2` (8px), each full width: primary `2xl` Checkout (`icon={ArrowRight} iconPosition="right"`, `slide` interaction), outline `2xl` "View cart (n)", ghost `xl` (40px) "Make / Buy something else with this photo".
 - "Keep browsing the gallery": a text button 8px below, `13-R type-2`, `type-0` and underlined (4px offset) on hover. Closes the panel.

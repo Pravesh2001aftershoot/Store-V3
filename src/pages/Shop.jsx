@@ -78,7 +78,7 @@ export default function Shop() {
           </div>
         </div>
         <span className="inline-flex items-center gap-2 text-14-m">
-          Explore packages <ArrowRight size={14} className="transition group-hover:translate-x-1" />
+          Explore packages <ArrowRight size={16} className="transition group-hover:translate-x-1" />
         </span>
       </Link>
     </div>

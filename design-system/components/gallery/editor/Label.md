@@ -12,7 +12,7 @@ The label line above an editor control, with an optional ⓘ that explains the c
 
 1. **Row**: a flex row, label on the left, aside on the right.
 2. **Text**: the label, `13-M` `type-0`.
-3. **Info icon** (optional, `info`): a 14px `Info` in `type-2`, 6px after the text.
+3. **Info icon** (optional, `info`): a 16px `Info` in `type-2`, 6px after the text.
 4. **Aside** (optional, `aside`): a `12-R` `type-2` value on the right, in `tabular-nums`.
 
 ## API

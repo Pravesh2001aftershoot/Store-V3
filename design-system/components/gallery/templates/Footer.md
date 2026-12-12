@@ -136,7 +136,7 @@ Wordmark: an SVG `viewBox="0 0 (max(3, length) × 58) 76"`, `<text>` at font siz
 ## Spacing and layout
 
 - `PAD` (most templates): `mx-auto w-full max-w-[1800px] px-4 @3xl:px-8` (16px, 32px from a 768px footer).
-- Edit footer: `absolute right-3 top-3 z-10` (12px); below a 448px footer (`@max-md`) it's a 32px square (`w-8 px-0`), icon only. 14px pencil.
+- Edit footer: `absolute right-3 top-3 z-10` (12px); below a 448px footer (`@max-md`) it's a 32px square (`w-8 px-0`), icon only. 16px pencil.
 - Simple: `py-12` (48px), `@3xl:py-16` (64px); column gap 24px (`gap-6`); tagline `max-w-sm` (384px); link row `gap-x-6 gap-y-2`.
 - Statement: `py-16` / `@3xl:py-24` (64 / 96px); grid gap 48px; columns `grid-cols-2 gap-x-8 gap-y-10`, three columns `1fr 1.5fr 1fr` from `@xl`; logo `mb-8`; tagline `max-w-md`; wordmark `mt-16` / `@3xl:mt-24`; small print `mt-8`.
 - Let's talk: `py-16` / `@3xl:py-24`; grid gap 40px; tagline `mt-4 max-w-xl`; right column gap 16px; bottom row `mt-16` (`@3xl:mt-20`), `border-t pt-6`, gap 24px; link and socials row gap 16px (32px from `@xl`).

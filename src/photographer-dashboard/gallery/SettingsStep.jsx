@@ -153,7 +153,7 @@ export default function SettingsStep({ ws }) {
                 if (!on) {
                   return (
                     <Chip key={r.id} onClick={() => { edit((n) => { n.roles.push(r.id) }); setRole(r.id); notify(`${r.label} role added`) }}>
-                      <Plus size={14} /> {r.label}
+                      <Plus size={16} /> {r.label}
                     </Chip>
                   )
                 }
@@ -247,7 +247,7 @@ export default function SettingsStep({ ws }) {
               >
                 <span className="flex-1 text-11-sb uppercase text-type-2 transition group-hover:text-type-0">{g.title}</span>
                 <span className="text-12-r text-type-3">{onCount} of {cards.length + (pair ? 1 : 0)} on</span>
-                <CaretDown size={14} className={cn('text-type-2 transition-transform duration-300', open && 'rotate-180')} />
+                <CaretDown size={16} className={cn('text-type-2 transition-transform duration-300', open && 'rotate-180')} />
               </button>
               <Collapse open={open}>
                 <div className="space-y-3 pb-6">
@@ -347,7 +347,7 @@ function SettingCard({ id, setting: s, on, locked, note, onChange, children }) {
   return (
     <div id={id} className="scroll-mt-24 rounded-2xl border border-border bg-surface-1 p-4">
       <div className="flex items-start gap-3">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface-2 text-type-1"><Icon size={18} /></span>
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface-2 text-type-1"><Icon size={20} /></span>
         <div className="min-w-0 flex-1 pt-0.5">
           <p className="text-14-m text-type-0">{s.title}</p>
           <p className="mt-0.5 text-13-r text-type-2">{s.desc}</p>
@@ -459,7 +459,7 @@ function Options({ id, d, aud, editCur, pinError, sizesError, sets }) {
                 <div className="flex flex-wrap gap-2">
                   {IMAGE_SIZES.map((z) => (
                     <Chip key={z.id} active={dl.image.sizes[z.id]} aria-pressed={dl.image.sizes[z.id]} onClick={() => editCur((x) => { x.downloads.image.sizes[z.id] = !x.downloads.image.sizes[z.id] })}>
-                      {dl.image.sizes[z.id] ? <Check size={14} weight="bold" /> : <Plus size={14} />} {z.label}
+                      {dl.image.sizes[z.id] ? <Check size={16} weight="bold" /> : <Plus size={16} />} {z.label}
                     </Chip>
                   ))}
                 </div>
@@ -525,7 +525,7 @@ function SignInChoice({ d, role, onMode, onAdd, onRemove }) {
   return (
     <div className="rounded-2xl border border-border bg-surface-1 p-4">
       <div className="flex items-start gap-3">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface-2 text-type-1"><EnvelopeSimple size={18} /></span>
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface-2 text-type-1"><EnvelopeSimple size={20} /></span>
         <div className="min-w-0 flex-1 pt-0.5">
           <p className="text-14-m text-type-0">{anyone ? 'How visitors sign in' : `How ${who.toLowerCase()} sign in`}</p>
           <div className="mt-3">
@@ -555,7 +555,7 @@ function SignInChoice({ d, role, onMode, onAdd, onRemove }) {
                     <span className="block truncate text-13-m text-type-0">{p.name}</span>
                     <span className="block truncate text-12-r text-type-3">{[p.email, p.phone].filter(Boolean).join(' · ')}</span>
                   </span>
-                  <IconButton small label={`Remove ${p.name}`} onClick={() => onRemove(p.id)}><X size={14} /></IconButton>
+                  <IconButton small label={`Remove ${p.name}`} onClick={() => onRemove(p.id)}><X size={16} /></IconButton>
                 </li>
               ))}
             </ul>
@@ -648,7 +648,7 @@ function SaveSummary({ changes, onCancel, onSave }) {
           <ul className="space-y-2">
             {other.map((c, i) => (
               <li key={i} className="flex items-start gap-2 text-13-r text-type-1">
-                <Check size={14} className="mt-0.5 shrink-0 text-type-3" /> {c.label}
+                <Check size={16} className="mt-0.5 shrink-0 text-type-3" /> {c.label}
               </li>
             ))}
           </ul>
@@ -677,7 +677,7 @@ function Radios({ label, hideLabel, value, onChange, options }) {
                   {o.tag && <Tag tone={on ? 'dark' : 'muted'}>{o.tag}</Tag>}
                   {o.info && (
                     <span title={o.info} aria-label={o.info} className="grid h-5 w-5 place-items-center text-type-3 hover:text-type-0">
-                      <Info size={14} />
+                      <Info size={16} />
                     </span>
                   )}
                 </span>

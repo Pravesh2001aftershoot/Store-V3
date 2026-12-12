@@ -65,7 +65,7 @@ export default function Photo({ photo, favorite, onFavorite, hidden, onHide, onO
             size="sm"
             className="absolute right-2 top-2 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:hidden"
           >
-            {hidden ? <Eye size={15} /> : <EyeSlash size={15} />}
+            {hidden ? <Eye size={16} /> : <EyeSlash size={16} />}
           </IconButton>
           )}
           <div className="absolute bottom-2 right-2 flex gap-1.5 opacity-0 transition-opacity duration-300 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:hidden">
@@ -78,7 +78,7 @@ export default function Photo({ photo, favorite, onFavorite, hidden, onHide, onO
               variant="photo"
               size="sm"
             >
-              <Heart size={15} weight={favorite ? 'fill' : 'regular'} className={favorite ? 'text-destructive' : undefined} />
+              <Heart size={16} weight={favorite ? 'fill' : 'regular'} className={favorite ? 'text-destructive' : undefined} />
             </IconButton>
             )}
             {(!dl || dl.allowed) && (
@@ -90,7 +90,7 @@ export default function Photo({ photo, favorite, onFavorite, hidden, onHide, onO
                 size="sm"
                 className="relative"
               >
-                <DownloadSimple size={15} />
+                <DownloadSimple size={16} />
                 <LeftBadge left={dl?.left} />
               </IconButton>
             )}
@@ -102,7 +102,7 @@ export default function Photo({ photo, favorite, onFavorite, hidden, onHide, onO
               variant="photo"
               size="sm"
             >
-              <ShareNetwork size={15} />
+              <ShareNetwork size={16} />
             </IconButton>
             )}
             <IconButton
@@ -112,7 +112,7 @@ export default function Photo({ photo, favorite, onFavorite, hidden, onHide, onO
               variant="photo"
               size="sm"
             >
-              <Handbag size={15} />
+              <Handbag size={16} />
             </IconButton>
           </div>
         </>
@@ -142,7 +142,7 @@ export default function Photo({ photo, favorite, onFavorite, hidden, onHide, onO
 
       {favorite && (
         <Heart
-          size={14}
+          size={16}
           weight="fill"
           className={cn(
             'pointer-events-none absolute text-static-white drop-shadow transition-opacity',

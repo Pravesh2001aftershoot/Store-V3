@@ -52,7 +52,7 @@ function HowManyNote({ product, variant }) {
     )
   return (
     <div className="flex gap-3 rounded-xl bg-surface-2 p-3.5 text-13-r-p text-type-1">
-      <Info size={18} className="mt-0.5 shrink-0 text-type-2" />
+      <Info size={20} className="mt-0.5 shrink-0 text-type-2" />
       <p>{text}</p>
     </div>
   )
@@ -149,7 +149,7 @@ export function ProductView({ product, preview = false, focus }) {
                   className={cn('relative flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-12-r transition', view === v.id ? 'text-static-white' : 'text-type-1 hover:text-type-0')}
                 >
                   {view === v.id && <motion.span layoutId="view-pill" className="absolute inset-0 rounded-full bg-primary" transition={{ duration: 0.4, ease }} />}
-                  <v.icon size={14} className="relative" />
+                  <v.icon size={16} className="relative" />
                   <span className="relative">{v.label}</span>
                 </button>
               ))}
@@ -210,9 +210,9 @@ export function ProductView({ product, preview = false, focus }) {
             </Button>
             <p className="flex items-center justify-center gap-1.5 text-12-r text-type-3">
               {digital ? (
-                <><DownloadSimple size={14} /> Download instantly after payment, from your gallery</>
+                <><DownloadSimple size={16} /> Download instantly after payment, from your gallery</>
               ) : (
-                <><Truck size={14} /> Ships in 5–7 business days · Free returns on damaged items</>
+                <><Truck size={16} /> Ships in 5–7 business days · Free returns on damaged items</>
               )}
             </p>
           </div>
@@ -228,7 +228,7 @@ export function ProductView({ product, preview = false, focus }) {
                     <span>{p.name}</span>
                     <span className="flex items-center gap-2 text-type-2">
                       {packageSavePct(p) > 0 && <Badge tone="success">Save {packageSavePct(p)}%</Badge>}
-                      <ArrowRight size={14} className="transition group-hover:translate-x-1" />
+                      <ArrowRight size={16} className="transition group-hover:translate-x-1" />
                     </span>
                   </Link>
                 ))}
@@ -250,7 +250,7 @@ export function ProductView({ product, preview = false, focus }) {
                     <ul className={cn('space-y-1.5', product.description && 'mt-3')}>
                       {product.details.map((d) => (
                         <li key={d} className="flex items-center gap-2">
-                          <Check size={13} weight="bold" /> {d}
+                          <Check size={12} weight="bold" /> {d}
                         </li>
                       ))}
                     </ul>

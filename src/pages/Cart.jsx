@@ -35,7 +35,7 @@ function CartLine({ line }) {
                 <p className="text-16-sb">{lineTitle(line)}</p>
                 {pkg && (
                   <Badge tone="success">
-                    <PackageIcon size={11} /> Package
+                    <PackageIcon size={12} /> Package
                   </Badge>
                 )}
               </div>
@@ -111,7 +111,7 @@ export default function Cart() {
     return (
       <div className="mx-auto flex max-w-[560px] flex-col items-center px-4 py-28 text-center">
         <div className="grid h-16 w-16 place-items-center rounded-full bg-surface-2">
-          <Handbag size={26} />
+          <Handbag size={24} />
         </div>
         <h1 className="mt-6 text-30-m">Your cart is empty</h1>
         <p className="mt-2 text-type-2">Pick a product, choose your favourite photos and we’ll take care of the rest.</p>
@@ -152,9 +152,9 @@ export default function Cart() {
               Checkout
             </Button>
             <div className="space-y-2 border-t border-border pt-4 text-12-r text-type-2">
-              {hasPrints && <p className="flex items-center gap-2"><ShieldCheck size={15} /> Every crop reviewed by your photographer</p>}
-              {shipped && <p className="flex items-center gap-2"><Truck size={15} /> Tracked & insured shipping</p>}
-              {hasFiles && <p className="flex items-center gap-2"><DownloadSimple size={15} /> Downloads unlock as soon as you pay</p>}
+              {hasPrints && <p className="flex items-center gap-2"><ShieldCheck size={16} /> Every crop reviewed by your photographer</p>}
+              {shipped && <p className="flex items-center gap-2"><Truck size={16} /> Tracked & insured shipping</p>}
+              {hasFiles && <p className="flex items-center gap-2"><DownloadSimple size={16} /> Downloads unlock as soon as you pay</p>}
             </div>
           </div>
         </aside>

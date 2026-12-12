@@ -63,11 +63,11 @@ Inner parts:
 | Part | Height | Padding | Type token | Icon | Radius |
 |---|---|---|---|---|---|
 | Title | 20px line | | `16-SB` (16/20, 600), `truncate` | | |
-| Preview / Edit pill | 36px (`h-9`) | 12px x (`px-3`), 6px gap | `12-M` (12/16, 500) | 14px caret | `rounded-full` |
+| Preview / Edit pill | 36px (`h-9`) | 12px x (`px-3`), 6px gap | `12-M` (12/16, 500) | 16px caret | `rounded-full` |
 | ✕ close | 36×36px (`h-9 w-9`) | | | 16px `X` | `rounded-full` |
 | Tab | 40px (`h-10`) | none, 24px between tabs (`gap-6`) | `13-M` (13/20, 500) | | |
-| Reset | 32px (`Button` ghost `md`); 48px on phones | 14px x | `13-M` | 14px `ArrowCounterClockwise` | `rounded-full` |
-| Done | 40px (`Button` `md`); 48px on phones | 20px x | `14-M` (14/20, 500) | 15px bold `Check` | `rounded-full` |
+| Reset | 32px (`Button` ghost `md`); 48px on phones | 14px x | `13-M` | 16px `ArrowCounterClockwise` | `rounded-full` |
+| Done | 40px (`Button` `md`); 48px on phones | 20px x | `14-M` (14/20, 500) | 16px bold `Check` | `rounded-full` |
 
 ## States
 

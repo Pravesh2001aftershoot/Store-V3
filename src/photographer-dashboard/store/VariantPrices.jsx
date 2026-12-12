@@ -27,7 +27,7 @@ export function PriceList({ items, prefix, onChange }) {
               <p className="truncate text-14-r text-type-0" title={v.label}>{v.label}</p>
               {changed ? (
                 <button onClick={() => onChange(v.id, null)} className="inline-flex items-center gap-1 text-12-r text-type-2 hover:text-type-0" title="Back to the original price">
-                  was {show(v.original)} <ArrowCounterClockwise size={11} />
+                  was {show(v.original)} <ArrowCounterClockwise size={12} />
                 </button>
               ) : v.hint && <p className="truncate text-12-r tabular-nums text-type-2">{v.hint}</p>}
             </div>
@@ -126,7 +126,7 @@ export function VariantPrices({ product, onChange, onReset }) {
                 {others.length > 0 && !bySize && <p className="truncate text-12-r text-type-2">{sizeLabel(variant)}</p>}
                 {mine && now !== base && (
                   <button onClick={() => onChange(key, null)} className="inline-flex items-center gap-1 text-12-r text-type-2 hover:text-type-0" title="Back to the starting price">
-                    was {money(base)} <ArrowCounterClockwise size={11} />
+                    was {money(base)} <ArrowCounterClockwise size={12} />
                   </button>
                 )}
               </div>

@@ -72,7 +72,7 @@ Width: full width, capped at 440px (`max-w-[440px]`).
 - **Overlay**: `fixed inset-0 z-50 bg-scrim-35 backdrop-blur-[2px]`.
 - **Panel**: `fixed inset-y-0 right-0 z-50 flex w-full max-w-[440px] flex-col`. From `sm`: `inset-y-2 right-2` (8px from the edges) and `rounded-2xl`.
 - **Header**: `flex justify-between`, `px-5 py-4`, `border-b`. Close: 36px circle (`h-9 w-9`), `surface-2`.
-- **Empty state**: `flex-1`, centred, `gap-3` (12px), `px-8` (32px). Icon circle 56px (`h-14 w-14`) `surface-2` with a 22px `Handbag`. Button `mt-2` (8px extra).
+- **Empty state**: `flex-1`, centred, `gap-3` (12px), `px-8` (32px). Icon circle 56px (`h-14 w-14`) `surface-2` with a 24px `Handbag`. Button `mt-2` (8px extra).
 - **List**: `flex-1 overflow-y-auto p-3 space-y-1`.
 - **Line row**: `flex gap-3` (12px), `rounded-xl` (12px), `p-2` (8px).
   - Thumbnail: `LineThumb`, 80px wide (`w-20`), `rounded-lg`, square.
@@ -80,7 +80,7 @@ Width: full width, capped at 440px (`max-w-[440px]`).
   - Part summaries: `mt-1` (4px), `space-y-0.5` (2px), `12-R type-2`, one `PartSummary` per part.
   - Actions: `mt-1.5` (6px), `gap-x-3 gap-y-1` (12 / 4px), each `12-R type-3` with a 12px icon and a 4px gap.
 - **Footer**: `border-t p-5 space-y-3`.
-  - Savings strip: `rounded-lg` (12px) `px-3 py-2` (12 / 8px), `13-R` (13/16, 400), 14px `Tag`, amount `font-medium`.
+  - Savings strip: `rounded-lg` (12px) `px-3 py-2` (12 / 8px), `13-R` (13/16, 400), 16px `Tag`, amount `font-medium`.
   - Subtotal row: label `16-R` (16/20, 400) `type-1`, value `20-M` (20/24, 500).
   - Note: `12-R type-3`.
   - Buttons: `grid gap-2` (8px), two columns from `sm`. Both `size="lg"` (48px).

@@ -68,7 +68,7 @@ export default function SignIn({ gallery, cover, photos, state }) {
               onClick={changeRole}
               className="mb-6 flex items-center gap-1.5 self-start rounded-full py-1 pr-2 text-13-r text-type-2 transition hover:text-type-0"
             >
-              <ArrowLeft size={14} /> Not {articled(visitor.aud)}? Change
+              <ArrowLeft size={16} /> Not {articled(visitor.aud)}? Change
             </button>
           )}
           <AnimatePresence mode="wait" initial={false} custom={dir}>
@@ -112,7 +112,7 @@ function Heading({ icon: Icon, title, body }) {
     <div>
       {Icon && (
         <span className="mb-5 grid h-12 w-12 place-items-center rounded-full bg-surface-2 text-type-0">
-          <Icon size={22} />
+          <Icon size={24} />
         </span>
       )}
       <h2 className="text-24-m text-type-0">{title}</h2>

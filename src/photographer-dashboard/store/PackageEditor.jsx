@@ -68,7 +68,7 @@ export default function PackageEditor({ id, s, onClose }) {
                 <PriceInput value={live.price} onChange={(n) => s.editPackage(id, { price: n ?? 0 })} label="Package price" />
               </Row>
               {live.price > value && (
-                <p className="mt-2 flex items-center gap-1.5 text-12-r text-type-warning"><Warning size={13} /> More than buying separately, so clients pay {money(value)}</p>
+                <p className="mt-2 flex items-center gap-1.5 text-12-r text-type-warning"><Warning size={12} /> More than buying separately, so clients pay {money(value)}</p>
               )}
             </div>
           ) : (
@@ -183,7 +183,7 @@ function EditContents({ pkg, s }) {
                   aria-label={`Remove ${product.name}`}
                   className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-type-2 transition hover:bg-surface-2 hover:text-type-0"
                 >
-                  <X size={14} />
+                  <X size={16} />
                 </button>
               </div>
               <div className="mt-2 flex items-center gap-2">
@@ -195,7 +195,7 @@ function EditContents({ pkg, s }) {
                 )}
                 <span className="w-14 shrink-0 text-right text-13-r tabular-nums text-type-1">{money(slotValue(slot))}</span>
               </div>
-              {product.hidden && <p className="mt-2 flex items-center gap-1.5 text-12-r text-type-warning"><Warning size={13} /> Hidden from the store, but still sold in this package</p>}
+              {product.hidden && <p className="mt-2 flex items-center gap-1.5 text-12-r text-type-warning"><Warning size={12} /> Hidden from the store, but still sold in this package</p>}
             </li>
           )
         })}

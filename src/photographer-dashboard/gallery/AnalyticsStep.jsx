@@ -92,7 +92,7 @@ export default function AnalyticsStep({ ws }) {
         <label className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full border border-input bg-surface-1 px-3.5 transition focus-within:border-type-0 sm:max-w-[320px]">
           <MagnifyingGlass size={16} className="shrink-0 text-type-3" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search people" aria-label="Search people" className="h-full min-w-0 flex-1 bg-transparent text-14-r text-type-0 outline-none placeholder:text-type-3" />
-          {q && <button onClick={() => setQ('')} aria-label="Clear search" className="text-type-3 hover:text-type-0"><X size={14} /></button>}
+          {q && <button onClick={() => setQ('')} aria-label="Clear search" className="text-type-3 hover:text-type-0"><X size={16} /></button>}
         </label>
         <Select value={sort} onChange={setSort} options={SORTS} label="Sort people" className="w-[150px] shrink-0 sm:w-[170px]" />
         <p className="ml-auto hidden shrink-0 text-13-r tabular-nums text-type-3 sm:block">{plural(people.length, 'person', 'people')}</p>
@@ -116,7 +116,7 @@ export default function AnalyticsStep({ ws }) {
 function Card({ icon: Icon, label, value, hint }) {
   return (
     <div className="min-w-0 rounded-2xl border border-border bg-surface-1 p-4 md:p-5">
-      <span className="grid h-9 w-9 place-items-center rounded-full bg-surface-2 text-type-1"><Icon size={18} /></span>
+      <span className="grid h-9 w-9 place-items-center rounded-full bg-surface-2 text-type-1"><Icon size={20} /></span>
       <p className="mt-3 text-12-sb uppercase text-type-3">{label}</p>
       <p className="mt-0.5 truncate text-24-m tabular-nums text-type-0">{value}</p>
       <p className="mt-0.5 text-12-r text-type-2 sm:truncate">{hint}</p>
@@ -144,7 +144,7 @@ function DownloadSplit({ totals }) {
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         {halves.map((h) => (
           <div key={h.key} className="flex items-center gap-3 rounded-xl bg-surface-0 p-3">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface-1 text-type-1"><h.icon size={18} /></span>
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface-1 text-type-1"><h.icon size={20} /></span>
             <span className="min-w-0 flex-1">
               <span className="flex items-center gap-1.5 text-13-m text-type-0"><span className={cn('h-2 w-2 rounded-full', h.dot)} />{h.label}</span>
               <span className="block truncate text-12-r text-type-2">by {plural(h.people, 'person', 'people')}</span>
@@ -195,13 +195,13 @@ function PeopleList({ people, onOpen }) {
                     {p.name} · {plural(p.visits, 'visit')}<span className="lg:hidden"> · {ago(p.lastActive)}</span>
                   </span>
                 </span>
-                <CaretRight size={14} className="shrink-0 text-type-3 lg:hidden" />
+                <CaretRight size={16} className="shrink-0 text-type-3 lg:hidden" />
               </span>
               {/* Phones and tablets: the counts as a strip under the name. */}
               <span className="mt-3 grid grid-cols-5 gap-2 pl-12 lg:hidden">
                 {COLUMNS.map((c) => (
                   <span key={c.key} className="flex items-center gap-1 text-13-r" aria-label={`${c.n(p)} ${c.label.toLowerCase()}`}>
-                    <c.icon size={14} className="shrink-0 text-type-3" /><Num n={c.n(p)} />
+                    <c.icon size={16} className="shrink-0 text-type-3" /><Num n={c.n(p)} />
                   </span>
                 ))}
                 <Num n={p.spent && money(p.spent)} className="text-13-m" />
@@ -209,7 +209,7 @@ function PeopleList({ people, onOpen }) {
               {COLUMNS.map((c) => <Num key={c.key} n={c.n(p)} className="hidden text-right text-14-r lg:block" />)}
               <Num n={p.spent && money(p.spent)} className="hidden text-right text-14-r lg:block" />
               <span className="hidden text-right text-13-r text-type-2 lg:block">{ago(p.lastActive)}</span>
-              <CaretRight size={14} className="hidden text-type-3 lg:block" />
+              <CaretRight size={16} className="hidden text-type-3 lg:block" />
             </button>
           </li>
         ))}
@@ -321,7 +321,7 @@ function Downloads({ person, photoById }) {
         <ul className="space-y-2">
           {person.fullDownloads.map((d, i) => (
             <li key={i} className="flex items-center gap-3 rounded-xl bg-surface-0 p-3">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface-1 text-type-1"><FileZip size={18} /></span>
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface-1 text-type-1"><FileZip size={20} /></span>
               <span className="min-w-0 flex-1">
                 <span className="block text-13-m text-type-0">Full gallery</span>
                 <span className="block truncate text-12-r text-type-2">{d.size} · every photo</span>

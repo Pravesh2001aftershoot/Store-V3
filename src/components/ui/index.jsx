@@ -105,9 +105,9 @@ export function Accordion({ items, className, defaultOpen = -1, expanded = false
             {it.q}
             <span className="relative grid h-7 w-7 shrink-0 place-items-center rounded-full bg-(--ui--surface-accordion-toggle)">
               <motion.span animate={{ rotate: open(i) ? 90 : 0, opacity: open(i) ? 0 : 1 }} className="absolute">
-                <Plus size={14} weight="bold" />
+                <Plus size={16} weight="bold" />
               </motion.span>
-              <Minus size={14} weight="bold" className={cn('transition-opacity', open(i) ? 'opacity-100' : 'opacity-0')} />
+              <Minus size={16} weight="bold" className={cn('transition-opacity', open(i) ? 'opacity-100' : 'opacity-0')} />
             </span>
           </button>
           <AnimatePresence initial={false}>

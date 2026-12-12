@@ -11,7 +11,7 @@ A button that opens a list of actions: a popover on tablet and desktop, and a bo
 ## Anatomy
 
 1. **Wrapper**: a `relative inline-flex` box holding the trigger and the popover.
-2. **Trigger**: a `Button` with the label and a 14px `CaretDown`, which turns 180° while open.
+2. **Trigger**: a `Button` with the label and a 16px `CaretDown`, which turns 180° while open.
 3. **Popover** (tablet / desktop): a `rounded-xl` `surface-1` card with a 1px `border`, 4px padding and a soft shadow, below or above the trigger.
 4. **Sheet** (phones): a `BottomSheet` titled with `title` (or `label`).
 5. **Item**: icon, label, and an optional hint line under the label.

@@ -349,7 +349,7 @@ function Recipients({ to }) {
 function Chip({ label, title, onRemove, group }) {
   return (
     <span title={title} className={cn('flex h-8 max-w-full items-center gap-1 rounded-full bg-surface-2 pr-1 text-type-0', group ? 'pl-2.5 text-13-m' : 'pl-3 text-13-r')}>
-      {group && <UsersThree size={14} className="shrink-0 text-type-2" />}
+      {group && <UsersThree size={16} className="shrink-0 text-type-2" />}
       <span className="truncate">{label}</span>
       <button type="button" aria-label={`Remove ${label}`} onClick={onRemove} className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-type-2 transition hover:bg-surface-1 hover:text-type-0"><X size={12} /></button>
     </span>
@@ -362,7 +362,7 @@ function Code({ label, value }) {
     <span className="flex h-9 items-center gap-2 rounded-full bg-surface-2 pl-3.5 pr-1">
       <span className="text-12-r text-type-2">{label}</span>
       <span className="text-14-m tabular-nums tracking-widest text-type-0">{value}</span>
-      <IconButton small label={`Copy ${label.toLowerCase()}`} onClick={() => copy(value, `${label} copied`)}><CopySimple size={14} /></IconButton>
+      <IconButton small label={`Copy ${label.toLowerCase()}`} onClick={() => copy(value, `${label} copied`)}><CopySimple size={16} /></IconButton>
     </span>
   )
 }
@@ -626,7 +626,7 @@ function QrPanel({ ws, access, base }) {
         <p className="flex items-start gap-2 rounded-xl border border-border bg-surface-2 py-1 pl-3 pr-1 text-13-r-p text-type-2">
           <Lightbulb size={16} className="mt-2 shrink-0 text-type-1" />
           <span className="min-w-0 flex-1 py-1.5"><span className="text-13-m text-type-1">Tip:</span> Put it on a table card, a print order slip or the last slide of a slideshow.</span>
-          <IconButton small label="Close tip" onClick={() => setTip(false)}><X size={14} /></IconButton>
+          <IconButton small label="Close tip" onClick={() => setTip(false)}><X size={16} /></IconButton>
         </p>
       )}
       {/* Passwords are always printed; only the download PIN is optional. */}
@@ -671,7 +671,7 @@ function QrCard({ card, label, onDownload }) {
           </div>
         )}
         <IconButton label={`Download ${label.toLowerCase()} QR card`} onClick={onDownload} className="shrink-0">
-          <DownloadSimple size={18} />
+          <DownloadSimple size={20} />
         </IconButton>
       </div>
     </div>

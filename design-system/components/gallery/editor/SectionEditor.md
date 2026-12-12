@@ -67,7 +67,7 @@ Fixed size (the `EditorPane`).
 
 ### Collection picker
 
-The client `Select`, titled "Collection", options "{title} · {n} photos". Trigger (`FIELD`): 40px (`h-10`), full width, `rounded-full`, `surface-2` (#f6f6f6), transparent border (`type-0` on focus), 16px left / 40px right padding, `14-M type-0`, a 14px `CaretDown` 16px from the right. Native `<select>` from 768px up; below 768px a button that opens the `BottomSheet` (title "Collection", 48px `16-R` rows, check on the chosen one).
+The client `Select`, titled "Collection", options "{title} · {n} photos". Trigger (`FIELD`): 40px (`h-10`), full width, `rounded-full`, `surface-2` (#f6f6f6), transparent border (`type-0` on focus), 16px left / 40px right padding, `14-M type-0`, a 16px `CaretDown` 16px from the right. Native `<select>` from 768px up; below 768px a button that opens the `BottomSheet` (title "Collection", 48px `16-R` rows, check on the chosen one).
 
 ### Template cards
 

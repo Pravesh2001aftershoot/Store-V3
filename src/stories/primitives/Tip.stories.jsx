@@ -13,7 +13,7 @@ export default {
   render: (args) => (
     <div className={args.side === 'right' ? 'flex p-6' : 'flex justify-end p-6'}>
       <button type="button" aria-label={args.title} className="group relative grid h-10 w-10 place-items-center rounded-lg text-type-2 hover:bg-surface-2-60 hover:text-type-0">
-        <Images size={18} />
+        <Images size={20} />
         <Tip {...args} />
       </button>
     </div>
@@ -26,7 +26,7 @@ export const TitleOnly = {
   render: (args) => (
     <div className="flex p-6">
       <button type="button" aria-label={args.title} className="group relative grid h-10 w-10 place-items-center rounded-full text-type-2 hover:bg-surface-2">
-        <SidebarSimple size={18} />
+        <SidebarSimple size={20} />
         <Tip {...args} />
       </button>
     </div>

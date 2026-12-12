@@ -163,7 +163,7 @@ export function Empty({ icon: Icon, title, children, action }) {
     <div className="flex flex-col items-center rounded-2xl border border-dashed border-(color:--ui--border-dash-empty) px-6 py-14 text-center">
       {Icon && (
         <span className="grid h-12 w-12 place-items-center rounded-full bg-(--ui--surface-dash-empty-icon) text-(--ui--text-dash-empty-icon)">
-          <Icon size={22} />
+          <Icon size={24} />
         </span>
       )}
       <p className="mt-4 text-16-m text-(--ui--text-dash-empty-title)">{title}</p>
@@ -373,7 +373,7 @@ export function Select({ value, onChange, options, label, pill = false, size = '
           {options.map((o) => <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>)}
         </select>
       )}
-      <CaretDown size={size === 'lg' ? 14 : 12} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-(--ui--text-dash-select-caret)" />
+      <CaretDown size={size === 'lg' ? 16 : 12} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-(--ui--text-dash-select-caret)" />
     </span>
   )
 }
@@ -394,7 +394,7 @@ function SheetItem({ icon: Icon, selected, danger, disabled, onClick, role, chil
     >
       {Icon && <Icon size={20} className="shrink-0" />}
       <span className="min-w-0 flex-1 truncate">{children}</span>
-      {selected && <Check size={18} className="shrink-0" />}
+      {selected && <Check size={20} className="shrink-0" />}
     </button>
   )
 }

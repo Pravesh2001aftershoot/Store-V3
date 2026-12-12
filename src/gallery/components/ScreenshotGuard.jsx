@@ -64,7 +64,7 @@ export default function ScreenshotGuard() {
         >
           <div className="flex max-w-[320px] flex-col items-center">
             <span className="grid h-12 w-12 place-items-center rounded-full bg-surface-1 text-type-0 shadow-[0_1px_2px_rgba(0,0,0,.08)]">
-              <ImageBroken size={22} />
+              <ImageBroken size={24} />
             </span>
             <p className="mt-4 text-16-sb text-type-0">Photos are protected</p>
             <p className="mt-1 text-13-r text-type-2">Screenshots are turned off in this gallery.</p>

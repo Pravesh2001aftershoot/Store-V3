@@ -176,7 +176,7 @@ function Categories({ copy }) {
                     <p className="mt-0.5 max-w-[320px] text-13-r text-type-2">{c.blurb}</p>
                   </div>
                   <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-transform duration-500 group-hover:rotate-45">
-                    <ArrowUpRight size={18} weight="bold" />
+                    <ArrowUpRight size={20} weight="bold" />
                   </span>
                 </div>
                 <span className="absolute left-5 top-5 rounded-full bg-surface-1-90 px-3 py-1 text-12-r text-type-1 backdrop-blur md:left-7 md:top-7">

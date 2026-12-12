@@ -120,7 +120,7 @@ function Strip({ photos, onDeselect }) {
                 title="Remove from selection"
                 className="absolute right-1 top-1 opacity-0 transition group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
               >
-                <X size={14} />
+                <X size={16} />
               </IconButton>
             </motion.div>
           ))}

@@ -135,13 +135,13 @@ export const Iconography = {
         ))}
         <div className="text-center">
           <div className="flex gap-3">
-            <Heart size={18} className="text-type-0" /><Heart size={18} weight="fill" className="text-destructive" />
+            <Heart size={20} className="text-type-0" /><Heart size={20} weight="fill" className="text-destructive" />
           </div>
           <p className="mt-2 text-12-r text-type-2">regular · fill (active)</p>
         </div>
         <div className="text-center">
           <div className="flex gap-3 text-type-0">
-            <Plus size={14} weight="bold" /><ArrowRight size={14} weight="bold" /><Check size={14} weight="bold" />
+            <Plus size={16} weight="bold" /><ArrowRight size={16} weight="bold" /><Check size={16} weight="bold" />
           </div>
           <p className="mt-2 text-12-r text-type-2">bold (small marks)</p>
         </div>

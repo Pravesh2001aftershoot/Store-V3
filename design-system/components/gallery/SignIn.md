@@ -57,7 +57,7 @@ Parts:
 | Password field | `surface-1` | `text-20-m` (20/24, 500) centred, `tracking-wider`; placeholder `type-3` | 1px `input`, `rounded-xl` | |
 | Error line | | `text-12-r` `destructive` (#dc2626) | | |
 | Privacy note | | `text-12-r-p` (12/18) `type-3` | | |
-| "Change" link | | `text-13-r type-2`, 14px `ArrowLeft` | | |
+| "Change" link | | `text-13-r type-2`, 16px `ArrowLeft` | | |
 | Footer line | | `text-12-r type-3`, centred | | |
 | Buttons | `Button` `default` | | | |
 

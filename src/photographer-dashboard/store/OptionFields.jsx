@@ -252,7 +252,7 @@ export function RemoveButton({ label, onClick, disabled, trash = false }) {
       title={label}
       className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-type-2 transition hover:bg-surface-2 hover:text-type-0 disabled:pointer-events-none disabled:opacity-30"
     >
-      {trash ? <Trash size={18} /> : <X size={14} />}
+      {trash ? <Trash size={20} /> : <X size={16} />}
     </button>
   )
 }

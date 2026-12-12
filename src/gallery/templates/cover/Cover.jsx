@@ -85,7 +85,7 @@ export default function Cover({ gallery, photo, slots = [photo], config, inset =
             composed ? 'bg-static-white-90 text-static-black shadow-sm hover:bg-static-white' : 'bg-static-white-20 text-static-white hover:bg-static-white-20'
           )}
         >
-          <PencilSimple size={15} /> <span className="max-sm:hidden">Edit cover</span>
+          <PencilSimple size={16} /> <span className="max-sm:hidden">Edit cover</span>
         </button>
       )}
       {show.storeLink && (
@@ -96,7 +96,7 @@ export default function Cover({ gallery, photo, slots = [photo], config, inset =
             composed ? 'bg-static-white-90 text-static-black shadow-sm hover:bg-static-white' : 'border border-static-white-35 text-static-white hover:bg-static-white-10'
           )}
         >
-          <Handbag size={15} /> Print store
+          <Handbag size={16} /> Print store
         </Link>
       )}
     </div>

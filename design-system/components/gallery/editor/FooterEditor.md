@@ -93,7 +93,7 @@ Errors turn the field border and message `destructive` (#dc2626), only while the
 - `Section` "Your profiles", hint "Type a handle or paste a link. Empty ones stay hidden." The whole section drops to 50% while socials are off, but stays clickable.
 - **Empty state:** a dashed `rounded-xl` box, 16px x / 20px y padding, centred `13-R type-2` "No profiles yet. Add one below."
 - **Rows** (`SocialRow`), 10px apart (`space-y-2.5`): a `rounded-xl` box with a 1px `input` (#e4e4e7) border on `surface-1`.
-  - Top line (`gap-2`, 12px left, 6px right padding): the 18px platform icon in `type-1` (#474747); a visually hidden `<label>`; a 40px input (`h-10`, `14-R type-0`, placeholder `type-3`, `maxLength` 120, no autocomplete or spellcheck); a 32px round trash button (`type-2`, hover `surface-2` / `type-0`, 15px `Trash`, `aria-label` "Remove {platform}").
+  - Top line (`gap-2`, 12px left, 6px right padding): the 18px platform icon in `type-1` (#474747); a visually hidden `<label>`; a 40px input (`h-10`, `14-R type-0`, placeholder `type-3`, `maxLength` 120, no autocomplete or spellcheck); a 32px round trash button (`type-2`, hover `surface-2` / `type-0`, 16px `Trash`, `aria-label` "Remove {platform}").
   - Link line: `11-R type-3`, truncated, indented 38px (`pl-9.5`) to line up with the input, pulled up 4px, 6px bottom padding. Shows the resolved link without `https://`, or "{Platform} · hidden until filled in".
   - Focus: border `type-0` and a 4px `focus-halo` ring (`focus-within`).
 - Placeholders: Instagram "@yourstudio", Facebook "yourstudio", TikTok "@yourstudio", Pinterest "yourstudio", YouTube "@yourstudio", X "@yourstudio", Threads "@yourstudio", LinkedIn "in/yourname", Behance "yourstudio", WhatsApp "+1 305 555 0100", Website "yourstudio.com".

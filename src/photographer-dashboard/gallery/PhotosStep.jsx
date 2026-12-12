@@ -328,7 +328,7 @@ export default function PhotosStep({ ws }) {
             <>
               <span className="h-5 w-px shrink-0 bg-border" />
               <Tab active={active === REMOVED} count={library.removed.length} onClick={() => setActive(REMOVED)}>
-                <EyeSlash size={14} /> Removed
+                <EyeSlash size={16} /> Removed
               </Tab>
             </>
           )}
@@ -447,7 +447,7 @@ export default function PhotosStep({ ws }) {
             className="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-surface-0-90 p-6 backdrop-blur-sm"
           >
             <div className="flex flex-col items-center rounded-3xl border-2 border-dashed border-type-0 bg-surface-1 px-12 py-10 text-center shadow-xl">
-              <UploadSimple size={32} />
+              <UploadSimple size={24} />
               <p className="mt-3 text-20-m text-type-0">Drop to add to {target}</p>
               <p className="mt-1 text-13-r text-type-2">JPEG, PNG, WebP or AVIF · resized to 2400px</p>
             </div>
@@ -572,7 +572,7 @@ function Tile({ photo: p, selected, selecting, cover, over, dragging, draggable,
       <span className="pointer-events-none absolute right-2 top-2 flex flex-col items-end gap-1">
         {cover && (
           <Tag tone="dark" className="gap-1">
-            <Star size={10} weight="fill" /> Cover
+            <Star size={12} weight="fill" /> Cover
           </Tag>
         )}
         {p.uploaded && <Tag className="bg-surface-1-90 backdrop-blur">New</Tag>}
@@ -603,7 +603,7 @@ function SearchField({ inputRef, value, onChange }) {
         aria-label="Search photos by file name"
         className="h-full min-w-0 flex-1 bg-transparent text-14-r text-type-0 outline-none placeholder:text-type-3 [&::-webkit-search-cancel-button]:hidden"
       />
-      {value && <button type="button" onClick={() => onChange('')} aria-label="Clear search" className="text-type-3 hover:text-type-0"><X size={14} /></button>}
+      {value && <button type="button" onClick={() => onChange('')} aria-label="Clear search" className="text-type-3 hover:text-type-0"><X size={16} /></button>}
     </label>
   )
 }

@@ -197,10 +197,10 @@ function Images({ def, live, edit }) {
               <img src={img.src} alt={`Image ${i + 1}`} className="h-full w-full object-cover" />
               {i === 0 && <span className="absolute left-1.5 top-1.5 rounded-full bg-primary px-2 py-0.5 text-11-m text-primary-foreground">Cover</span>}
               <div className="absolute inset-x-1.5 bottom-1.5 flex justify-end gap-1">
-                {i > 0 && <ImageAction label="Make cover" onClick={() => { move(i, 0); notify('Cover changed') }}><Star size={13} /></ImageAction>}
-                {i > 0 && <ImageAction label="Move earlier" onClick={() => move(i, i - 1)}><ArrowLeft size={13} /></ImageAction>}
-                {i < def.images.length - 1 && <ImageAction label="Move later" onClick={() => move(i, i + 1)}><ArrowRight size={13} /></ImageAction>}
-                <ImageAction label="Remove image" onClick={() => edit((p) => ({ images: p.images.filter((_, k) => k !== i) }))}><X size={13} /></ImageAction>
+                {i > 0 && <ImageAction label="Make cover" onClick={() => { move(i, 0); notify('Cover changed') }}><Star size={12} /></ImageAction>}
+                {i > 0 && <ImageAction label="Move earlier" onClick={() => move(i, i - 1)}><ArrowLeft size={12} /></ImageAction>}
+                {i < def.images.length - 1 && <ImageAction label="Move later" onClick={() => move(i, i + 1)}><ArrowRight size={12} /></ImageAction>}
+                <ImageAction label="Remove image" onClick={() => edit((p) => ({ images: p.images.filter((_, k) => k !== i) }))}><X size={12} /></ImageAction>
               </div>
             </div>
           ))}
@@ -210,7 +210,7 @@ function Images({ def, live, edit }) {
               disabled={busy}
               className="flex aspect-square flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border text-12-m text-type-2 transition hover:border-type-3 hover:text-type-0 disabled:opacity-50"
             >
-              <UploadSimple size={18} />
+              <UploadSimple size={20} />
               {busy ? 'Adding…' : 'Add images'}
             </button>
           )}

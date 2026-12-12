@@ -134,10 +134,10 @@ function ProfileTab({ p }) {
           <img src={p.profile.photo} alt="" className="h-24 w-20 shrink-0 rounded-lg object-cover ring-1 ring-scrim-5" />
           <div className="flex min-w-0 flex-wrap gap-2 max-sm:w-full max-sm:flex-col max-sm:[&>*]:h-10 max-sm:[&>*]:w-full max-sm:[&>*]:justify-center">
             <button onClick={() => input.current?.click()} className="flex h-9 items-center gap-1.5 rounded-full bg-surface-2 px-3.5 text-13-m text-type-0 transition hover:bg-surface-3">
-              {busy ? <CircleNotch size={14} className="animate-spin" /> : <UploadSimple size={14} />} Upload
+              {busy ? <CircleNotch size={16} className="animate-spin" /> : <UploadSimple size={16} />} Upload
             </button>
             <button onClick={() => setPicking((v) => !v)} aria-expanded={picking} className="flex h-9 items-center gap-1.5 rounded-full bg-surface-2 px-3.5 text-13-m text-type-0 transition hover:bg-surface-3">
-              <Images size={14} /> From your work
+              <Images size={16} /> From your work
             </button>
             {p.state.photo && (
               <button onClick={() => p.setPhoto(null)} className="flex h-9 items-center rounded-full px-3 text-13-m text-type-2 transition hover:bg-surface-2 hover:text-type-0">
@@ -219,7 +219,7 @@ function Disciplines({ p }) {
           <span key={d} className="flex h-8 items-center gap-1 rounded-full bg-surface-2 pl-3 pr-1 text-13-m text-type-0">
             {d}
             <button onClick={() => set(list.filter((x) => x !== d))} disabled={list.length < 2} aria-label={`Remove ${d}`} className="grid h-6 w-6 place-items-center rounded-full text-type-2 transition hover:bg-surface-1 hover:text-type-0 disabled:opacity-30">
-              <X size={11} weight="bold" />
+              <X size={12} weight="bold" />
             </button>
           </span>
         ))}
@@ -234,7 +234,7 @@ function Disciplines({ p }) {
           className="h-10 min-w-0 flex-1 rounded-lg border border-input bg-surface-1 px-3 text-14-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-type-0 focus:ring-4 focus:ring-scrim-5"
         />
         <button type="submit" disabled={!draft.trim()} className="flex h-10 items-center gap-1 rounded-full bg-primary px-4 text-13-m text-primary-foreground transition disabled:opacity-40">
-          <Plus size={14} /> Add
+          <Plus size={16} /> Add
         </button>
       </form>
     </div>
@@ -316,8 +316,8 @@ function WorkTab({ p }) {
                 className="h-8 min-w-0 flex-1 rounded-md bg-transparent px-1 text-13-m text-type-0 outline-none transition focus:bg-surface-1 focus:ring-1 focus:ring-input"
               />
               <span className="text-12-r tabular-nums text-type-3">{g.count}</span>
-              <button onClick={() => moveGenre(g.id, -1)} disabled={i === 0} aria-label="Move up" className="grid h-7 w-7 place-items-center rounded-full text-type-2 hover:bg-surface-1 disabled:opacity-30"><ArrowUp size={13} /></button>
-              <button onClick={() => moveGenre(g.id, 1)} disabled={i === p.allGenres.length - 1} aria-label="Move down" className="grid h-7 w-7 place-items-center rounded-full text-type-2 hover:bg-surface-1 disabled:opacity-30"><ArrowDown size={13} /></button>
+              <button onClick={() => moveGenre(g.id, -1)} disabled={i === 0} aria-label="Move up" className="grid h-7 w-7 place-items-center rounded-full text-type-2 hover:bg-surface-1 disabled:opacity-30"><ArrowUp size={12} /></button>
+              <button onClick={() => moveGenre(g.id, 1)} disabled={i === p.allGenres.length - 1} aria-label="Move down" className="grid h-7 w-7 place-items-center rounded-full text-type-2 hover:bg-surface-1 disabled:opacity-30"><ArrowDown size={12} /></button>
               <Switch checked={!g.hidden} onChange={() => p.toggleGenre(g.id)} label={`Show ${g.label}`} />
             </li>
           ))}

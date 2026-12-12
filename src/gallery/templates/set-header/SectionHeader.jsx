@@ -86,7 +86,7 @@ export default function SectionHeader({ id, style, words, index = 0, onEdit, cla
             'opacity-0 focus-visible:opacity-100 group-hover/heading:opacity-100 [@media(hover:none)]:opacity-100'
           )}
         >
-          <PencilSimple size={15} />
+          <PencilSimple size={16} />
         </IconButton>
       )}
     </header>

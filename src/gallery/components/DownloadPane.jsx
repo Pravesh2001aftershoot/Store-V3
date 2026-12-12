@@ -471,7 +471,7 @@ function SourceRow({ source, on, onPick, isNew }) {
         {cover ? (
           <img src={cover.thumb} alt="" loading="lazy" draggable={false} className="h-full w-full object-cover" />
         ) : (
-          <span className="grid h-full w-full place-items-center text-type-3"><Images size={18} /></span>
+          <span className="grid h-full w-full place-items-center text-type-3"><Images size={20} /></span>
         )}
       </span>
       <span className="min-w-0 flex-1">

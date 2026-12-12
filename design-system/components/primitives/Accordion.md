@@ -39,7 +39,7 @@ One fixed size, no size variants.
 
 | Scale | Prop value | Height | Padding (x / y) | Gap | Type token | Icon | Radius |
 |---|---|---|---|---|---|---|---|
-| L | (none) | Header row 68px for a one-line question (20px + 28px toggle + 20px) | Header 0 / 20px (`py-5`); panel 0 left, 40px right (`pr-10`), 20px bottom (`pb-5`) | 16px between question and toggle (`gap-4`) | Header `text-16-m` (16/20, 500); answer `text-14-r-p` (14/22, 400) | 14px bold `Plus` / `Minus` in a 28px circle | Toggle `rounded-full`; list none |
+| L | (none) | Header row 68px for a one-line question (20px + 28px toggle + 20px) | Header 0 / 20px (`py-5`); panel 0 left, 40px right (`pr-10`), 20px bottom (`pb-5`) | 16px between question and toggle (`gap-4`) | Header `text-16-m` (16/20, 500); answer `text-14-r-p` (14/22, 400) | 16px bold `Plus` / `Minus` in a 28px circle | Toggle `rounded-full`; list none |
 
 ### Tokens (L1)
 

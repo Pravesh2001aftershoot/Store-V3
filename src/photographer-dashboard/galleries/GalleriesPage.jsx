@@ -48,7 +48,7 @@ export default function GalleriesPage() {
         <label className="flex h-10 w-full max-w-[360px] items-center gap-2 rounded-full border border-input bg-surface-1 px-3.5 transition focus-within:border-type-0">
           <MagnifyingGlass size={16} className="shrink-0 text-type-3" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search galleries" aria-label="Search galleries" className="h-full min-w-0 flex-1 bg-transparent text-14-r text-type-0 outline-none placeholder:text-type-3" />
-          {q && <button onClick={() => setQ('')} aria-label="Clear search" className="text-type-3 hover:text-type-0"><X size={14} /></button>}
+          {q && <button onClick={() => setQ('')} aria-label="Clear search" className="text-type-3 hover:text-type-0"><X size={16} /></button>}
         </label>
         <p className="ml-auto shrink-0 text-13-r text-type-3 tabular-nums">{plural(shown.length, 'gallery', 'galleries')}</p>
       </div>
@@ -102,7 +102,7 @@ function GalleryCard({ g, catalog, onSettings, onDelete, canDelete }) {
               {empty ? (
                 <div className="grid h-full place-items-center text-type-3">
                   <span className="flex flex-col items-center gap-2">
-                    <Images size={28} />
+                    <Images size={24} />
                     <span className="text-12-r">No photos yet</span>
                   </span>
                 </div>

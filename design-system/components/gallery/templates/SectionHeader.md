@@ -144,7 +144,7 @@ Side padding is `clamp(12px, 3cqw, 48px)` on every template (about 42px at 1440,
 
 ## Spacing and layout
 
-- Pencil: `absolute top-2` (8px), `right-1` (4px), or `left-1` when the text is right-aligned (or Split is flipped). `h-9 w-9` (36px), `rounded-full`, 1px `input` (#e4e4e7) border, `bg-surface-1`, `shadow-[0_1px_2px_rgba(0,0,0,.06)]`, 15px icon.
+- Pencil: `absolute top-2` (8px), `right-1` (4px), or `left-1` when the text is right-aligned (or Split is flipped). `h-9 w-9` (36px), `rounded-full`, 1px `input` (#e4e4e7) border, `bg-surface-1`, `shadow-[0_1px_2px_rgba(0,0,0,.06)]`, 16px icon.
 - Classic: rule `mb-[clamp(16px,3cqw,40px)]` (unused); label `mb-[clamp(10px,1.4cqw,18px)]`; note `mt-[clamp(12px,1.6cqw,20px)]`.
 - Centered: rule–title gap `clamp(12px, 2.4cqw, 40px)`; rules at least 24px (`min-w-6`); label and note spacing as Classic.
 - Split: column gap `clamp(24px, 5cqw, 96px)`, row gap 16px (`gap-y-4`); note and label 12px apart (`gap-3`). Flip uses `[direction:rtl]` on the grid and resets each cell to `ltr`.

@@ -29,7 +29,7 @@ export function Label({ children, aside, info }) {
         {children}
         {info && (
           <span role="img" title={info} aria-label={info} className="text-type-2">
-            <Info size={14} />
+            <Info size={16} />
           </span>
         )}
       </p>

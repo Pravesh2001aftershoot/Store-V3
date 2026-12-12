@@ -43,6 +43,8 @@ const L1 = [
       ['surface-1', 'grey-0', 'Cards, inputs, popovers, sheets (`card`)'],
       ['surface-2', 'grey-75', 'Hover fills, secondary buttons, chips (`muted`)'],
       ['surface-3', 'grey-150', 'Secondary button and muted icon button hover'],
+      ['surface-disabled', 'grey-200-20', 'Disabled light fills (secondary, tertiary, light button)'],
+      ['surface-disabled-inverse', 'grey-600-40', 'Disabled dark and coloured fills (primary, negative button)'],
     ],
   },
   {

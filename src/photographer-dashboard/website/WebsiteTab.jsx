@@ -108,7 +108,7 @@ export default function WebsiteTab() {
                 w.isHidden(id) && editing !== id && 'opacity-60'
               )}
             >
-              <span className="grid h-6 w-6 place-items-center rounded-full bg-surface-1 text-type-0"><Icon size={14} /></span>
+              <span className="grid h-6 w-6 place-items-center rounded-full bg-surface-1 text-type-0"><Icon size={16} /></span>
               {PART_META[id].title}
             </button>
           )

@@ -180,7 +180,7 @@ function SocialsTab({ footer }) {
                 className="flex h-8 items-center gap-1.5 rounded-full bg-surface-2 pl-2.5 pr-3 text-12-m text-type-1 transition hover:bg-surface-3 hover:text-type-0"
               >
                 <Plus size={12} weight="bold" />
-                <p.icon size={15} />
+                <p.icon size={16} />
                 {p.label}
               </button>
             ))}
@@ -198,7 +198,7 @@ function SocialRow({ entry, onChange, onRemove }) {
   return (
     <div className="rounded-xl border border-input bg-surface-1 transition focus-within:border-type-0 focus-within:ring-4 focus-within:ring-focus-halo">
       <div className="flex items-center gap-2 pl-3 pr-1.5">
-        <p.icon size={18} className="shrink-0 text-type-1" />
+        <p.icon size={20} className="shrink-0 text-type-1" />
         <label htmlFor={id} className="sr-only">{p.label}</label>
         <input
           id={id}
@@ -211,7 +211,7 @@ function SocialRow({ entry, onChange, onRemove }) {
           className="h-10 min-w-0 flex-1 bg-transparent text-14-r text-type-0 outline-none placeholder:text-type-3"
         />
         <IconButton onClick={onRemove} variant="ghost" size="sm" aria-label={`Remove ${p.label}`}>
-          <Trash size={15} />
+          <Trash size={16} />
         </IconButton>
       </div>
       <p className="-mt-1 truncate pb-1.5 pl-9.5 pr-3 text-11-r text-type-3">

@@ -25,7 +25,7 @@ The pill-shaped action button used across the store, gallery, portfolio, website
 | `size` | `xs` · `sm` · `md` · `lg` · `xl` · `2xl` | `md` | Height, padding, type token and icon size, see Sizes. |
 | `corner` | `pill` · `rounded` · `sharp` | `pill` | Corner style, see Corners. |
 | `iconPosition` | `none` · `left` · `right` | `left` when `icon` is passed, otherwise `none` | Turns the icon on, on the left or the right, or off. Figma's Icon = Text only / Left / Right. |
-| `icon` | any Phosphor icon: a component (`Plus`) or an element (`<Check weight="bold" />`) | `Plus` once a position is on | The icon swap. Size and colour always come from the button: the size binds the box (12 / 16 / 18px) and the icon uses the text colour (`currentColor`), whatever `size` or `color` the element was given. `weight` is kept. |
+| `icon` | any Phosphor icon: a component (`Plus`) or an element (`<Check weight="bold" />`) | `Plus` once a position is on | The icon swap. Size and colour always come from the button: the size binds the box (12 / 16 / 20px) and the icon uses the text colour (`currentColor`), whatever `size` or `color` the element was given. `weight` is kept. |
 | `interaction` | `none` · `slide` · `nudge` · `lift` · `pop` · `rotate` · `wiggle` | `none` | The icons' hover motion from the interaction library. `none` turns it off. Works on every variant, `link` included. |
 | `status` | `loading` · `done` | | `loading`: a spinner replaces the icon, `aria-busy`, clicks and key presses do nothing, the variant keeps its colours. `done`: a check replaces the icon. The caller changes the label ("Connecting…", "Downloaded"). |
 | `as` | element or component | `'button'` | `as={Link}` or `as="a"` renders a link with the same styling. Links get `aria-disabled` instead of `disabled`. |
@@ -49,7 +49,7 @@ Spec names in brackets. Every colour comes from the L1 button tokens (below); th
 | `light` (ours) | white fill, #181818 text | `grey-0-90` (white at 90%) | Buttons on a photo or a dark surface |
 | `link` (Text / hyperlink) | no fill, no height or padding, #181818 text | underline, 4px offset | Inline actions: Select all, Clear selection, Learn more |
 
-Every variant: pressed keeps the hover colour and scales to 0.98; keyboard focus draws a 2px outline in the variant's focus border token (#181818); disabled uses the shared disabled transparents: text and icons `type-disabled` (`type-disabled-inverse` on dark fills), dark fills `grey-600-40`, light fills and borders `grey-200-20`, with no pointer events.
+Every variant: pressed keeps the hover colour and scales to 0.98; keyboard focus draws a 2px outline in the variant's focus border token (#181818); disabled uses the shared disabled transparents: text and icons `type-disabled` (`type-disabled-inverse` on dark fills), dark fills `surface-disabled-inverse`, light fills `surface-disabled`, borders `edge-disabled`, with no pointer events.
 
 ### Tokens (L1)
 
@@ -65,11 +65,11 @@ Each variant reads its own L1 tokens in `src/index.css`, named by the spec's var
 | `light` | `light` | same |
 | `link` | `link` | same |
 
-- Surface tokens point at L0 primitives (for example `--ui--surface-primary: var(--grey-900)`, `--ui--surface-primary-hover: var(--grey-800)`).
+- Surface tokens point at L1 surface tokens (for example `--ui--surface-primary: var(--primary)`, `--ui--surface-secondary-hover: var(--surface-3)`): `surface-1` / `-2` / `-3`, `primary` / `primary-hover`, `destructive` / `destructive-hover`, `static-white` / `static-white-90` for light, and `surface-disabled` / `surface-disabled-inverse` for disabled. No Button token points at an L0 primitive.
 - Text tokens point at the L1 type tokens: `type-0` for secondary, tertiary, light, link and clear's hover/active (`--ui--text-secondary: var(--type-0)`), `type-1` for clear's default and focus, `type-inverse` for primary and negative, and `type-disabled` / `type-disabled-inverse` for every `-disabled` text. The tokens are declared on `:root`, so re-pointing `type-*` inside a scope (the Dark footer) doesn't change button text.
 - Border tokens point at the L1 edge tokens: `edge-4` for tertiary default, hover and active (`--ui--border-tertiary: var(--edge-4)`), `edge-focus` for every `-focus`, `edge-disabled` for tertiary disabled. Other borders are `transparent`.
 - `-active` (pressed) equals `-hover`; `-focus` equals the default, and `--ui--border-{variant}-focus` is the focus outline colour (`edge-focus`, grey-900).
-- `-disabled` uses the shared disabled transparents: text and icons `grey-500-40` (`grey-0-40` on dark fills), dark fills `grey-600-40`, light fills and borders `grey-200-20`.
+- `-disabled` uses the disabled tokens: text and icons `type-disabled` (`type-disabled-inverse` on dark fills), dark fills `surface-disabled-inverse`, light fills `surface-disabled`, borders `edge-disabled`.
 - Borders of variants without an edge are `transparent`.
 - Storybook: Foundations/Button › Tokens (L1) shows every token with a live swatch.
 
@@ -86,7 +86,7 @@ From the Figma set. Padding is tighter on the icon's side.
 | M | `md` (default) | 32px | `12-M` (12/16) | 16px | 12 / 12 | 8 / 12 | 12 / 8 |
 | L | `lg` | 36px | `14-M` (14/20) | 16px | 16 / 16 | 12 / 16 | 16 / 12 |
 | XL | `xl` | 40px | `14-M` (14/20) | 16px | 20 / 20 | 12 / 16 | 16 / 12 |
-| 2XL (ours) | `2xl` | 48px | `16-M` (16/20) | 18px | 24 / 24 | 16 / 24 | 24 / 16 |
+| 2XL (ours) | `2xl` | 48px | `16-M` (16/20) | 20px | 24 / 24 | 16 / 24 | 24 / 16 |
 
 `2xl` isn't in the spec. It's the 48px touch size our phone CTAs, panes, sign-in and checkout use. There are no icon-only sizes: use `IconButton`.
 

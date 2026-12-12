@@ -80,7 +80,7 @@ Inner parts:
 | `SizeCard` | About 62px (20px label + 16px hint + 24px padding + 2px border) | 14px / 12px (`px-3.5 py-3`) | 12px (`gap-3`) | Label `14-M` (14/20, 500), hint `12-R` (12/16, 400) | 20px radio, 10px dot | `rounded-xl` (12px) |
 | Price tag | 16px (12px line + 4px padding) | 8px / 2px (`px-2 py-0.5`) | 8px from the label | `11-SB` (11/12, 600, +0.5% tracking) | — | `rounded-full` |
 | `CheckRow` | About 52px (36px text + 16px padding) | 8px / 8px (`px-2 py-2`) | 12px | Label `14-M`, hint `12-R` | 20px box, 12px check; optional 36px thumb | `rounded-xl` |
-| Back (High res step) | 32px (`h-8 w-8`) | — | 12px to the title | — | `ArrowLeft` 14px | `rounded-full` |
+| Back (High res step) | 32px (`h-8 w-8`) | — | 12px to the title | — | `ArrowLeft` 16px | `rounded-full` |
 | Close (dialog) | 36px (`h-9 w-9`) | — | — | — | `X` 16px | `rounded-full` |
 | Footer buttons | 40px (`Button size="md"`) | 20px x | 8px (`gap-2`) | `14-M` | — | `rounded-full` |
 

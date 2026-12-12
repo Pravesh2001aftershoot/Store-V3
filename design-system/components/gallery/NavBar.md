@@ -69,30 +69,30 @@ The bar has one look. Its parts:
 | Row | `<nav aria-label="Collections">`, full bar height, 24px gap (`gap-6`), scrolls sideways with no scrollbar (`.no-scrollbar`). |
 | Tab | `text-14-r` (14/20, 400) `type-2`, full height. Active: `type-0` with a 2px `type-0` underline (`h-0.5`) at the bottom edge. |
 | Sets divider | 16px (`h-4`) 1px `border` hairline, only when there are sets. |
-| Set tab | 6px gap: 15px `Stack` icon, name `text-14-r type-2` truncated at 160px, count `type-3` (#919191) `tabular-nums`. No underline: sets aren't part of scroll-spy. |
+| Set tab | 6px gap: 16px `Stack` icon, name `text-14-r type-2` truncated at 160px, count `type-3` (#919191) `tabular-nums`. No underline: sets aren't part of scroll-spy. |
 
 ### View header (Favourites, Hidden, People, a set)
 
 | Part | Spec |
 |---|---|
-| "‹ All photos" | `text-14-r type-2`, 14px `CaretLeft`, 4px gap, `px-2 py-1.5` (8 / 6px), 32px tall, `rounded-full`. |
+| "‹ All photos" | `text-14-r type-2`, 16px `CaretLeft`, 4px gap, `px-2 py-1.5` (8 / 6px), 32px tall, `rounded-full`. |
 | Divider | 16px 1px `border` hairline. |
 | Face stack (People only) | Up to three 24px avatars overlapping by 8px (`-space-x-2`), each with a 2px `surface-0` ring. |
 | Label + count | `text-14-m` (14/20, 500) `type-0`, then the count in `type-3`. Labels: "Favourites", "Hidden", the set name, or "1 person" / "N people" / "N people together". |
-| "Change" (People only) | `text-13-r` (13/16, 400) `type-2`, 14px `PencilSimple`, 6px gap, `px-3 py-1.5` (12 / 6px), 28px tall. |
+| "Change" (People only) | `text-13-r` (13/16, 400) `type-2`, 16px `PencilSimple`, 6px gap, `px-3 py-1.5` (12 / 6px), 28px tall. |
 | Action | "Clear all" (Favourites), "Unhide all" (Hidden), "Delete set" (a set), "Clear" (People). `text-13-r type-2`, `px-3 py-1.5`, 28px tall. Only shown while the count is above 0. |
 
 ### Action buttons (tablet / desktop)
 
 | Button | Background | Text / icon | Label | Count |
 |---|---|---|---|---|
-| Layout | transparent | `text-14-r type-1` (#474747), 18px `SlidersHorizontal` | "Layout" from `lg` | — |
-| People | transparent | 18px `UserFocus`, bold in the People view | "People" from `lg` | — |
-| Hidden | transparent | 18px `EyeSlash`, bold in the Hidden view | "Hidden" from `lg` | `tabular-nums`, always shown |
-| Favourites | transparent | 18px `Heart`, filled `destructive` (#dc2626) once there's a favourite or the view is open | "Favourites" from `lg` | `tabular-nums`, always shown |
-| Download | transparent | 18px `DownloadSimple` | "Download" from `lg` | — |
+| Layout | transparent | `text-14-r type-1` (#474747), 20px `SlidersHorizontal` | "Layout" from `lg` | — |
+| People | transparent | 20px `UserFocus`, bold in the People view | "People" from `lg` | — |
+| Hidden | transparent | 20px `EyeSlash`, bold in the Hidden view | "Hidden" from `lg` | `tabular-nums`, always shown |
+| Favourites | transparent | 20px `Heart`, filled `destructive` (#dc2626) once there's a favourite or the view is open | "Favourites" from `lg` | `tabular-nums`, always shown |
+| Download | transparent | 20px `DownloadSimple` | "Download" from `lg` | — |
 | Account | transparent | `type-1`, 20px `UserCircle` | none (icon only) | — |
-| Shop | `primary` (#181818) | `text-14-m primary-foreground` (#fafafa), 18px `Handbag` | "Shop prints" from `lg`, icon only on tablet, "Shop" on phones | — |
+| Shop | `primary` (#181818) | `text-14-m primary-foreground` (#fafafa), 20px `Handbag` | "Shop prints" from `lg`, icon only on tablet, "Shop" on phones | — |
 
 All are 40px `rounded-full` pills with an 8px gap and `px-3` (12px); Account is a 40px circle; Shop is `pl-3.5 pr-4` (14 / 16px), with `ml-1` (4px) extra space before it.
 
@@ -119,7 +119,7 @@ All are 40px `rounded-full` pills with an 8px gap and `px-3` (12px); Account is 
 | Part | Spec |
 |---|---|
 | Dock | `rounded-full`, `surface-1-95` with `backdrop-blur-xl`, 1px `border`, 6px padding (`p-1.5`), 2px gap, shadow `0 20px 50px -15px rgba(0,0,0,.3)`. |
-| Dock button | Equal share of the width, 56px tall (`h-14`), `rounded-full`, a 22px icon over the label with a 4px gap, `text-11-m` (11/12, 500) `type-2`. Labels truncate. |
+| Dock button | Equal share of the width, 56px tall (`h-14`), `rounded-full`, a 24px icon over the label with a 4px gap, `text-11-m` (11/12, 500) `type-2`. Labels truncate. |
 | Count badge (Favourites, Hidden) | On the icon's top right (`-right-2.5 -top-1.5`, 10 / 6px out): `CountBadge size="md" max={99}`: an 18px `type-0` pill, min 18px wide, `px-1`, `surface-0` text in `10-SB`, `tabular-nums`. Shown above 0, `99+` past 99. |
 | Icons | People `UserFocus` (bold in the People view), Favourites `Heart` (filled `destructive` with any favourite), Hidden `EyeSlash` (bold in the view), Layout `SlidersHorizontal`, Select `CheckCircle`. |
 

@@ -80,7 +80,7 @@ Fixed size. One row.
 - **Back to gallery**: `rounded-full px-3 py-2` (12 / 8px), `gap-1.5` (6px), `14-R`.
 - **Cart button**: `h-10` (40px), `pl-3.5 pr-4` (14 / 16px), `gap-2` (8px), `rounded-full`, `14-M` (14/20, 500), `bg-type-0 text-static-white`. Badge `h-5 min-w-5` (20px), `px-1.5` (6px), `rounded-full bg-static-white`, `11-SB` (11/12, 600) `type-0`, `overflow-hidden` so the rolling number clips.
 - **Menu button**: `IconButton` `muted` `lg`: 40px circle, `surface-2`, hover `surface-3`, 2px focus `ring`.
-- **Phone menu**: `fixed inset-0`, `z-30` (under the header), `surface-0`, `px-4 pb-8 pt-32` (16 / 32 / 128px). Links are `30-M` (30/32, 500) rows, `py-4` (16px), `border-b`, with a 22px `ArrowUpRight` in `type-3` (#919191). The back link sits at the bottom (`mt-auto`), `14-R type-2`, `gap-2` (8px), 16px `Images` icon.
+- **Phone menu**: `fixed inset-0`, `z-30` (under the header), `surface-0`, `px-4 pb-8 pt-32` (16 / 32 / 128px). Links are `30-M` (30/32, 500) rows, `py-4` (16px), `border-b`, with a 24px `ArrowUpRight` in `type-3` (#919191). The back link sits at the bottom (`mt-auto`), `14-R type-2`, `gap-2` (8px), 16px `Images` icon.
 - **Main**: `pt-[104px]`, to clear the banner and bar.
 - **Footer**: `mt-24` (96px) above, `bg-type-0 text-static-white`. Inner `max-w-[1360px] px-4 md:px-8 pt-16 pb-10` (64 / 40px). Grid `gap-10` (40px), `md:grid-cols-[1.4fr_1fr_1fr_1fr]`.
   - Brand column: inverted `Wordmark` with `mb-6` (24px), tagline `24-M` (24/28, 500) `static-white-90` capped at `max-w-sm` (384px), then `14-R static-white-60` "{studio} · {PhotographerLink}" `mt-4` (16px).

@@ -90,7 +90,7 @@ export function ProjectRow({ g }) {
         <span className="md:hidden">’{String(g.year).slice(2)}</span>
         <span className="hidden md:inline">{g.count} photos</span>
       </p>
-      <ArrowUpRight size={18} className="hidden text-type-3 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-type-0 md:block" />
+      <ArrowUpRight size={20} className="hidden text-type-3 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-type-0 md:block" />
     </Link>
   )
 }

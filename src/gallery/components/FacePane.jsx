@@ -189,7 +189,7 @@ function PickStep({ ids, onToggle, mode, onMode, countOf, notMe, onScan }) {
     <div className="space-y-6">
       <div className="flex items-center gap-3 rounded-xl bg-surface-2 p-4">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-surface-1 text-type-0">
-          <ScanSmiley size={22} />
+          <ScanSmiley size={24} />
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-14-sb text-type-0">Find yourself</p>
@@ -376,12 +376,12 @@ export function ScanStep({ total, onFound }) {
           {still && <img src={still} alt="Your selfie" className="absolute inset-0 h-full w-full object-cover" />}
           {state === 'starting' && (
             <div className="absolute inset-0 grid place-items-center text-static-white-80">
-              <Camera size={32} />
+              <Camera size={24} />
             </div>
           )}
           {state === 'blocked' && (
             <div className="absolute inset-0 grid place-items-center text-static-white-80">
-              <CameraSlash size={32} />
+              <CameraSlash size={24} />
             </div>
           )}
           {scanning && (
@@ -492,7 +492,7 @@ function MatchStep({ selfie, person, count, onYes, onAddOthers, onNotMe }) {
             transition={{ delay: 0.3, duration: 0.35, ease }}
             className="absolute bottom-1 right-1 grid h-8 w-8 place-items-center rounded-full bg-success text-static-white ring-4 ring-surface-1"
           >
-            <Check size={15} weight="bold" />
+            <Check size={16} weight="bold" />
           </motion.span>
         </motion.span>
       </div>

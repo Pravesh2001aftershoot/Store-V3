@@ -137,7 +137,7 @@ export default function DesignStep({ ws, title, actions }) {
             className={cn('flex h-9 shrink-0 items-center gap-2 rounded-full pl-1.5 pr-3.5 text-13-m transition', editing === p.id ? 'bg-primary text-primary-foreground' : 'bg-surface-2 text-type-1 hover:text-type-0')}
           >
             <span className="grid h-6 w-6 place-items-center overflow-hidden rounded-full bg-surface-1 text-type-0">
-              {p.thumb ?? <p.icon size={14} />}
+              {p.thumb ?? <p.icon size={16} />}
             </span>
             {p.title}
           </button>

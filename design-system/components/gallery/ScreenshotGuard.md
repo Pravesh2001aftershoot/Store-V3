@@ -11,7 +11,7 @@ A full-screen blur that covers the gallery whenever a screenshot is likely, for 
 ## Anatomy
 
 1. **Shield**: a fixed full-screen layer, translucent page colour with a heavy backdrop blur.
-2. **Icon circle**: 48px, `surface-1`, with a 22px `ImageBroken` icon.
+2. **Icon circle**: 48px, `surface-1`, with a 24px `ImageBroken` icon.
 3. **Title**: "Photos are protected".
 4. **Line**: "Screenshots are turned off in this gallery."
 

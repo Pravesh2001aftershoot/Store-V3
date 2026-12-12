@@ -9,7 +9,7 @@ const TileButton = ({ left }) => (
   <div className="relative h-[200px] w-[160px] overflow-hidden bg-surface-2">
     <img src={photos[0].thumb} alt="" className="h-full w-full object-cover" />
     <span className="absolute bottom-2 right-2 grid h-8 w-8 place-items-center rounded-full bg-surface-1-90 text-type-0 backdrop-blur">
-      <DownloadSimple size={15} />
+      <DownloadSimple size={16} />
       <LeftBadge left={left} />
     </span>
   </div>

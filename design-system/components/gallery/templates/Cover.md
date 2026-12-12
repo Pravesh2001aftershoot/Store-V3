@@ -168,8 +168,8 @@ They are set as `--mx` and `--my` on the text layer.
 - Title `max-w-full break-words`.
 - Subtitle `16-R` (16/20, 400), 12px above (`mt-3`).
 - CTA row 32px above (`mt-8`), 12px gap (`gap-3`); `flex flex-wrap` (row) or `inline-grid` (stack).
-- Edit cover: `rounded-full px-3 py-2` (12 / 8px), 6px gap, `13-M` (13/20, 500), 15px icon. Below 640px: `p-2.5` (10px), icon only.
-- Print store: `rounded-full px-3.5 py-2` (14 / 8px), 8px gap, `13-M`, 15px `Handbag`, `whitespace-nowrap`.
+- Edit cover: `rounded-full px-3 py-2` (12 / 8px), 6px gap, `13-M` (13/20, 500), 16px icon. Below 640px: `p-2.5` (10px), icon only.
+- Print store: `rounded-full px-3.5 py-2` (14 / 8px), 8px gap, `13-M`, 16px `Handbag`, `whitespace-nowrap`.
 
 ## Responsive behaviour
 

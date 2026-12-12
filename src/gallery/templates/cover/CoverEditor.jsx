@@ -399,7 +399,7 @@ function PhotoOverview({ count, slots, composed, onChange, onFocus }) {
               aria-label={`Set focal point for ${spotName(i, count).toLowerCase()}`}
               title="Focal point"
             >
-              <Crosshair size={17} />
+              <Crosshair size={16} />
             </IconButton>
           </div>
         ))}
@@ -517,7 +517,7 @@ function PhotoSource({ media, slot, count, photos, collections, composed, onChos
               dragging ? 'border-type-0 bg-surface-2' : 'border-border hover:border-type-3 hover:bg-surface-2'
             )}
           >
-            {busy ? <CircleNotch size={22} className="animate-spin text-type-2" /> : <UploadSimple size={22} className="text-type-2" />}
+            {busy ? <CircleNotch size={24} className="animate-spin text-type-2" /> : <UploadSimple size={24} className="text-type-2" />}
             <span className="text-13-m text-type-0">{busy ? 'Preparing image…' : upload ? 'Upload a different image' : 'Upload from computer'}</span>
             <span className="text-12-r text-type-3">or drop an image here</span>
           </button>
@@ -545,7 +545,7 @@ function PhotoSource({ media, slot, count, photos, collections, composed, onChos
                 size="sm"
                 aria-label="Remove uploaded photo"
               >
-                <Trash size={15} />
+                <Trash size={16} />
               </IconButton>
             </div>
           )}
@@ -582,7 +582,7 @@ function PhotoFocus({ media, photo, onChange, onDone, next }) {
       <div className="flex gap-2 pt-1">
         {next && (
           <Button variant="secondary" size="xl" className="flex-1" onClick={next.go}>
-            Next: {next.label} <CaretRight size={14} />
+            Next: {next.label} <CaretRight size={16} />
           </Button>
         )}
         <Button variant={next ? 'ghost' : 'secondary'} size="xl" className="flex-1" onClick={onDone} icon={<Check weight="bold" />}>

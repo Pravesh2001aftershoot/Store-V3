@@ -84,7 +84,7 @@ The swap between entry and applied is instant.
 - A real `<form>`: Enter in the input submits. Apply is `type="submit"`.
 - The input has only a placeholder, no `<label>` or `aria-label`.
 - The error isn't tied to the input (`aria-describedby`, `aria-invalid`) and isn't announced (`aria-live`).
-- ✕ has `aria-label="Remove code"`. Its hit area is the 14px icon only.
+- ✕ has `aria-label="Remove code"`. Its hit area is the 16px icon only.
 
 ## Content
 

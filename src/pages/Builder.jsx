@@ -184,7 +184,7 @@ function TopBar({ title, step, goTo, canGo, total, compareAt, onClose, noCrop })
                 >
                   {active && <motion.span layoutId="step-pill" className="absolute inset-0 rounded-full bg-primary" transition={{ duration: 0.45, ease }} />}
                   <span className={cn('relative grid h-5 w-5 place-items-center rounded-full text-11-m', active ? 'bg-static-white-20' : done ? 'bg-primary text-primary-foreground' : 'bg-surface-2')}>
-                    {done ? <Check size={11} weight="bold" /> : n}
+                    {done ? <Check size={12} weight="bold" /> : n}
                   </span>
                   <span className="relative hidden sm:inline">{s}</span>
                 </button>
@@ -254,7 +254,7 @@ function Lightbox({ index, setIndex, selected, onToggle }) {
                   {photo.name} · {index + 1} / {photos.length}
                 </p>
                 <Dialog.Close className="grid h-10 w-10 place-items-center rounded-full bg-static-white-10 hover:bg-static-white-20">
-                  <X size={18} />
+                  <X size={20} />
                 </Dialog.Close>
               </div>
               <div className="relative flex flex-1 items-center justify-center py-4">
@@ -365,7 +365,7 @@ function PhotosStep({ slot, toggle, selectMany, clear }) {
                 className="absolute left-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-scrim-35 text-static-white opacity-0 backdrop-blur transition group-hover:opacity-100"
                 aria-label="Preview"
               >
-                <ArrowsOut size={14} />
+                <ArrowsOut size={16} />
               </button>
             </motion.div>
           )
@@ -408,7 +408,7 @@ function VariantPanel({ slot, draft, setDraft, twin, locked, onApply }) {
             onClick={() => setDraft(draft ? null : { ...slot.variant })}
             className="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface-2 px-3 py-1 text-12-m text-type-0 transition hover:bg-surface-3"
           >
-            {draft ? 'Cancel' : <><Swap size={13} /> Switch</>}
+            {draft ? 'Cancel' : <><Swap size={12} /> Switch</>}
           </button>
         )}
       </div>
@@ -496,7 +496,7 @@ function CropStep({ slots, items, index, setIndex, updatePhoto, removePhoto, loc
             className="h-[48svh] min-h-[320px] lg:h-[calc(100svh-300px)]"
           />
           <div className="pointer-events-none absolute left-4 top-4 flex items-center gap-1.5 rounded-full bg-static-white-90 px-3 py-1.5 text-12-r text-type-1 backdrop-blur">
-            <Hand size={14} /> Drag to reposition · scroll or pinch to zoom
+            <Hand size={16} /> Drag to reposition · scroll or pinch to zoom
           </div>
           <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2">
             <button onClick={() => setIndex(Math.max(0, index - 1))} disabled={index === 0} className="grid h-10 w-10 place-items-center rounded-full bg-static-white shadow disabled:opacity-40">
@@ -591,7 +591,7 @@ function CropStep({ slots, items, index, setIndex, updatePhoto, removePhoto, loc
             <span className="text-12-r tabular-nums text-type-2">{Math.round(crop.zoom * 100)}%</span>
           </div>
           <div className="flex items-center gap-3">
-            <button onClick={() => setZoom(crop.zoom - 0.1)} className="text-type-2 hover:text-type-0"><MagnifyingGlassMinus size={18} /></button>
+            <button onClick={() => setZoom(crop.zoom - 0.1)} className="text-type-2 hover:text-type-0"><MagnifyingGlassMinus size={20} /></button>
             <input
               type="range"
               min={1}
@@ -602,7 +602,7 @@ function CropStep({ slots, items, index, setIndex, updatePhoto, removePhoto, loc
               className="range flex-1"
               style={{ '--p': `${((crop.zoom - 1) / 2) * 100}%` }}
             />
-            <button onClick={() => setZoom(crop.zoom + 0.1)} className="text-type-2 hover:text-type-0"><MagnifyingGlassPlus size={18} /></button>
+            <button onClick={() => setZoom(crop.zoom + 0.1)} className="text-type-2 hover:text-type-0"><MagnifyingGlassPlus size={20} /></button>
           </div>
         </div>
 
@@ -614,7 +614,7 @@ function CropStep({ slots, items, index, setIndex, updatePhoto, removePhoto, loc
             q.tone === 'low' && 'bg-warning-bg text-type-warning'
           )}
         >
-          {q.tone === 'low' ? <Warning size={17} className="mt-px shrink-0" /> : <CheckCircle size={17} className="mt-px shrink-0" />}
+          {q.tone === 'low' ? <Warning size={16} className="mt-px shrink-0" /> : <CheckCircle size={16} className="mt-px shrink-0" />}
           <div>
             <p className="text-13-m">{q.label}</p>
             <p className="opacity-80">
@@ -655,7 +655,7 @@ function ReviewStep({ state, slots, goCrop, total, compareAt, noCrop }) {
 
       {!pkg && slots.length > 1 && (
         <div className="flex items-start gap-2.5 rounded-xl bg-surface-2 p-4 text-13-r text-type-1">
-          <Swap size={17} className="mt-px shrink-0" />
+          <Swap size={16} className="mt-px shrink-0" />
           <p>
             You switched options for some photos, so this goes into your cart as <b className="font-medium text-type-0">{slots.length} separate items</b>.
           </p>
@@ -723,7 +723,7 @@ function ReviewStep({ state, slots, goCrop, total, compareAt, noCrop }) {
               </div>
               {!s.product.digital && (
                 <button onClick={() => goCrop(si)} className="mt-4 inline-flex items-center gap-1.5 text-13-m text-type-1 hover:text-type-0">
-                  <PencilSimple size={14} /> Edit crops
+                  <PencilSimple size={16} /> Edit crops
                 </button>
               )}
             </div>
@@ -733,9 +733,9 @@ function ReviewStep({ state, slots, goCrop, total, compareAt, noCrop }) {
 
       <div className="flex items-center gap-2 rounded-xl bg-surface-2 p-4 text-13-r text-type-1">
         {noCrop ? (
-          <><DownloadSimple size={18} className="shrink-0" /> The original files unlock in your gallery as soon as you pay.</>
+          <><DownloadSimple size={20} className="shrink-0" /> The original files unlock in your gallery as soon as you pay.</>
         ) : (
-          <><ShieldCheck size={18} className="shrink-0" /> <PhotographerLink className="hover:text-type-0" /> will review your crops and colour before printing.</>
+          <><ShieldCheck size={20} className="shrink-0" /> <PhotographerLink className="hover:text-type-0" /> will review your crops and colour before printing.</>
         )}
       </div>
     </div>
@@ -895,7 +895,7 @@ export default function Builder() {
             exit={{ opacity: 0 }}
             className="fixed left-1/2 top-20 z-40 flex max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-2 rounded-full bg-static-black px-4 py-2 text-13-r text-static-white shadow-lg"
           >
-            <Info size={15} /> {flash}
+            <Info size={16} /> {flash}
           </motion.div>
         )}
       </AnimatePresence>
@@ -980,7 +980,7 @@ export default function Builder() {
                   >
                     <img src={getPhoto(e.photoId).thumb} alt="" className="h-full w-full object-cover" />
                     <span className="absolute inset-0 grid place-items-center bg-scrim-60 text-static-white opacity-0 transition group-hover:opacity-100">
-                      <X size={14} />
+                      <X size={16} />
                     </span>
                   </motion.button>
                 ))}

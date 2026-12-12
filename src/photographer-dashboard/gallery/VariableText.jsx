@@ -172,7 +172,7 @@ export default function VariableText({ label, value, onChange, placeholder, limi
               onClick={() => pick(v)}
               className="flex h-8 shrink-0 items-center gap-1 rounded-full border border-border bg-surface-1 px-3 text-13-m text-type-0"
             >
-              <BracketsCurly size={14} className="text-type-2" /> {v.label}
+              <BracketsCurly size={16} className="text-type-2" /> {v.label}
             </button>
           ))}
         </div>

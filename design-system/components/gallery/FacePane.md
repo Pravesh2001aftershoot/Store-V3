@@ -46,7 +46,7 @@ The steps are the variants.
 | Part | Spec |
 |---|---|
 | Card | `flex items-center gap-3` (12px), `rounded-xl` (12px), `surface-2` (#f6f6f6), 16px padding (`p-4`) |
-| Icon | 44px (`h-11 w-11`) `surface-1` (#ffffff) circle, 22px `ScanSmiley` in `type-0` (#181818) |
+| Icon | 44px (`h-11 w-11`) `surface-1` (#ffffff) circle, 24px `ScanSmiley` in `type-0` (#181818) |
 | Text | "Find yourself" `14-SB` (14/20, 600) `type-0` over "Take a selfie and we’ll show every photo you’re in." `12-R` (12/16, 400) `type-2` (#71717a) |
 | Button | [Button](../primitives/Button.md) `default` `sm` (32px) "Scan". Goes to the scan step and clears the "not me" note. |
 
@@ -70,7 +70,7 @@ Only with two or more people chosen. Label `11-SB` uppercase `type-2`, 8px below
 | Part | Spec |
 |---|---|
 | Faces | The selfie, 96px (`h-24 w-24`) `rounded-full object-cover`, overlapped 20px (`-ml-5`) by the matched [FaceAvatar](FaceAvatar.md) at 128px (`h-32 w-32`). Both have a 4px `surface-1` ring. |
-| Badge | 32px `success` (#15803d) circle, white 15px bold `Check`, 4px `surface-1` ring, 4px in from the avatar's bottom right |
+| Badge | 32px `success` (#15803d) circle, white 16px bold `Check`, 4px `surface-1` ring, 4px in from the avatar's bottom right |
 | Text | 24px below: "We found you in N photos" `20-M` (20/24, 500) `type-0`; 4px below: "Check it’s you before we filter the gallery." `13-R` (13/16, 400) `type-2` |
 | Actions | 24px below, a full-width `grid gap-2` stack: `default` `lg` "Yes, show my photos", `outline` `lg` "Add other people", `ghost` `md` "That’s not me" |
 

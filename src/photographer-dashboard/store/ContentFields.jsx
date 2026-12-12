@@ -99,7 +99,7 @@ function Locked({ value, digital, lab }) {
         {value.details.length > 0 && (
           <ul className="space-y-1.5 px-1 text-13-r text-type-1">
             {value.details.map((d) => (
-              <li key={d} className="flex items-center gap-2"><Check size={13} weight="bold" className="shrink-0" /> {d}</li>
+              <li key={d} className="flex items-center gap-2"><Check size={12} weight="bold" className="shrink-0" /> {d}</li>
             ))}
           </ul>
         )}

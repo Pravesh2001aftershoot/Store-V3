@@ -34,7 +34,7 @@ function Item({ item, sheet, onPick }) {
         sheet ? 'min-h-12 py-2 text-16-r' : 'min-h-10 py-1.5 text-14-r'
       )}
     >
-      {Icon && <Icon size={sheet ? 20 : 18} weight={item.active ? 'fill' : 'regular'} className={cn('shrink-0', item.active ? 'text-(--ui--text-menu-icon-active)' : 'text-(--ui--text-menu-icon)')} />}
+      {Icon && <Icon size={20} weight={item.active ? 'fill' : 'regular'} className={cn('shrink-0', item.active ? 'text-(--ui--text-menu-icon-active)' : 'text-(--ui--text-menu-icon)')} />}
       <span className="flex min-w-0 flex-col">
         <span className="truncate">{item.label}</span>
         {item.hint && <span className={cn('truncate text-(--ui--text-menu-hint)', sheet ? 'text-13-r' : 'text-12-r')}>{item.hint}</span>}

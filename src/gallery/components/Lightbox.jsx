@@ -146,10 +146,10 @@ export default function Lightbox({ photos, index, onIndex, onClose, favorites, o
               />
             </AnimatePresence>
             <IconButton onClick={() => go(-1)} variant="dark" size="lg" className="absolute left-2 top-1/2 -translate-y-1/2 md:left-6" aria-label="Previous photo">
-              <CaretLeft size={22} />
+              <CaretLeft size={24} />
             </IconButton>
             <IconButton onClick={() => go(1)} variant="dark" size="lg" className="absolute right-2 top-1/2 -translate-y-1/2 md:right-6" aria-label="Next photo">
-              <CaretRight size={22} />
+              <CaretRight size={24} />
             </IconButton>
           </div>
           <FilmStrip photos={photos} index={index} onIndex={jump} />

@@ -17,7 +17,7 @@ One gallery tile: the photo at its own aspect ratio, hover actions, the select c
 5. **Hide button** (top right): a 32px circle with an eye-slash (or an eye in the Hidden view).
 6. **Action row** (bottom right): 32px circles for Favourite, Download (with `LeftBadge`), Share and Buy.
 7. **Select check** (top left): a 24px circle with a tick.
-8. **Favourite badge**: a 14px white filled heart, top left (bottom left while selecting).
+8. **Favourite badge**: a 16px white filled heart, top left (bottom left while selecting).
 
 ## API
 
@@ -46,11 +46,11 @@ Which actions show also depends on the visitor's permissions: Hide needs `can.hi
 |---|---|---|---|---|---|
 | Edgy tile (default) | `surface-2` (#f6f6f6) | | none | none | Square-cornered grids |
 | Rounded tile (`rounded`) | `surface-2` | | none | none | `rounded-lg` (12px) corners; the image clips to them |
-| Action / hide button | `surface-1-90` (#ffffff at 90%) + `backdrop-blur` (8px) | `type-0` (#181818), 15px icon | none | none | Tile actions over the photo |
-| Favourited heart (button) | `surface-1-90` | 15px filled heart in `destructive` (#dc2626) | none | none | |
+| Action / hide button | `surface-1-90` (#ffffff at 90%) + `backdrop-blur` (8px) | `type-0` (#181818), 16px icon | none | none | Tile actions over the photo |
+| Favourited heart (button) | `surface-1-90` | 16px filled heart in `destructive` (#dc2626) | none | none | |
 | Select check, off | `scrim-20` | tick `transparent` | 2px `static-white-90` | `0 1px 4px rgba(0,0,0,.25)` | |
 | Select check, on | `primary` (#181818) | 12px bold tick `primary-foreground` (#fafafa) | 2px white | `0 1px 4px rgba(0,0,0,.3)` | |
-| Favourite badge | | 14px filled white heart, `drop-shadow` | | Tailwind `drop-shadow` | A favourite, at a glance |
+| Favourite badge | | 16px filled white heart, `drop-shadow` | | Tailwind `drop-shadow` | A favourite, at a glance |
 
 ## Sizes
 
