@@ -78,8 +78,11 @@ const CHIP_COLOURS = {
   selected: 'bg-(--ui--surface-chip-selected) text-(--ui--text-chip-selected) hover:bg-(--ui--surface-chip-selected-hover) hover:text-(--ui--text-chip-selected-hover) active:bg-(--ui--surface-chip-selected-active) active:text-(--ui--text-chip-selected-active) focus-visible:bg-(--ui--surface-chip-selected-focus) focus-visible:text-(--ui--text-chip-selected-focus) focus-visible:ring-(color:--ui--border-chip-selected-focus) disabled:bg-(--ui--surface-chip-selected-disabled) disabled:text-(--ui--text-chip-selected-disabled)',
 }
 
-/** Pill you pick from a row of options (filters, categories). Use `selected` and put the row in a `role="tablist"` or group. */
-export const Chip = forwardRef(function Chip({ selected = false, size = 'md', className, children, ...props }, ref) {
+/**
+ * Pill you pick from a row of options (filters, categories). Use `selected` and put the row in a
+ * `role="tablist"` or group. `count` shows a number after the label (filter totals).
+ */
+export const Chip = forwardRef(function Chip({ selected = false, size = 'md', count, className, children, ...props }, ref) {
   return (
     <button
       ref={ref}
@@ -95,6 +98,7 @@ export const Chip = forwardRef(function Chip({ selected = false, size = 'md', cl
       {...props}
     >
       {children}
+      {count != null && <span className={cn('tabular-nums', selected ? 'text-(--ui--text-chip-selected-count)' : 'text-(--ui--text-chip-count)')}>{count}</span>}
     </button>
   )
 })
@@ -102,6 +106,8 @@ export const Chip = forwardRef(function Chip({ selected = false, size = 'md', cl
 /* ── Tag ──────────────────────────────────────────────────────────────────── */
 
 const TAG_TONES = {
+  // Quiet labels in dashboard rows: "Hidden", "Edited", "Draft"
+  muted: 'bg-(--ui--surface-tag-muted) text-(--ui--text-tag-muted)',
   // "Free"
   neutral: 'bg-(--ui--surface-tag-neutral) text-(--ui--text-tag-neutral) ring-1 ring-(color:--ui--border-tag-neutral)',
   // A price: "$15", "from $9"
@@ -116,9 +122,16 @@ const TAG_TONES = {
   info: 'bg-(--ui--surface-tag-info) text-(--ui--text-tag-info)',
 }
 
-/** Short status or price label next to a title (SizePrompt price tags, order statuses). Not interactive. */
-export function Tag({ tone = 'neutral', className, children }) {
-  return <span className={cn('inline-flex items-center rounded-full px-2 py-0.5 text-11-sb tabular-nums', TAG_TONES[tone], className)}>{children}</span>
+const TAG_SIZES = {
+  // 16px: next to titles and prices.
+  sm: 'py-0.5',
+  // 20px: inside dashboard list rows and tiles.
+  md: 'h-5',
+}
+
+/** Short status or price label next to a title (SizePrompt price tags, order statuses, dashboard rows). Not interactive. */
+export function Tag({ tone = 'neutral', size = 'sm', className, children }) {
+  return <span className={cn('inline-flex shrink-0 items-center rounded-full px-2 text-11-sb tabular-nums', TAG_SIZES[size], TAG_TONES[tone], className)}>{children}</span>
 }
 
 /* ── CountBadge ───────────────────────────────────────────────────────────── */
@@ -149,13 +162,10 @@ export function CountBadge({ count, max = 999, size = 'sm', tone = 'dark', class
 
 /* ── Checkbox and Radio ───────────────────────────────────────────────────── */
 
-/**
- * The 20px box drawn in DownloadPane and SizePrompt. Visual only: put it inside the element that has
- * `role="checkbox"` / `aria-checked` (a row or card), as those screens do.
- */
-export function Checkbox({ checked, className }) {
+/** The 20px box. `hover` darkens its edge while the row around it is hovered (a `group`). */
+function CheckboxBox({ checked, hover, className }) {
   return (
-    <span aria-hidden className={cn('grid h-5 w-5 shrink-0 place-items-center rounded-sm border transition', checked ? 'border-(color:--ui--border-checkbox-checked) bg-(--ui--surface-checkbox-checked) text-(--ui--text-checkbox-checked)' : 'border-(color:--ui--border-checkbox) bg-(--ui--surface-checkbox)', className)}>
+    <span aria-hidden className={cn('grid h-5 w-5 shrink-0 place-items-center rounded-sm border transition', checked ? 'border-(color:--ui--border-checkbox-checked) bg-(--ui--surface-checkbox-checked) text-(--ui--text-checkbox-checked)' : cn('border-(color:--ui--border-checkbox) bg-(--ui--surface-checkbox)', hover && 'group-hover:border-(color:--ui--border-checkbox-hover)'), className)}>
       <AnimatePresence>
         {checked && (
           <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={{ duration: 0.2, ease }}>
@@ -164,6 +174,30 @@ export function Checkbox({ checked, className }) {
         )}
       </AnimatePresence>
     </span>
+  )
+}
+
+/**
+ * Checkbox, two ways:
+ * - With `onChange`: a complete control, the box plus its label (`children`), `role="checkbox"`. Clicking
+ *   anywhere on it calls `onChange(!checked)` (dashboard settings and forms).
+ * - Without: the 20px box alone, visual only. Put it inside the element that has `role="checkbox"` /
+ *   `aria-checked` (a row or card), as DownloadPane and SizePrompt do.
+ */
+export function Checkbox({ checked, onChange, disabled, className, children }) {
+  if (!onChange) return <CheckboxBox checked={checked} className={className} />
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={checked}
+      disabled={disabled}
+      onClick={() => onChange(!checked)}
+      className={cn('group flex items-center gap-2 text-left text-14-r outline-none transition disabled:pointer-events-none disabled:opacity-40 focus-visible:[&>span:first-child]:ring-2 focus-visible:[&>span:first-child]:ring-(color:--ui--border-checkbox-focus) focus-visible:[&>span:first-child]:ring-offset-2', checked ? 'text-(--ui--text-checkbox-label-checked)' : 'text-(--ui--text-checkbox-label)', className)}
+    >
+      <CheckboxBox checked={checked} hover />
+      {children != null && <span className="flex items-center">{children}</span>}
+    </button>
   )
 }
 

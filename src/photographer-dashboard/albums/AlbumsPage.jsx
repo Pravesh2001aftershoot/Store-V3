@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { BookOpen, Copy, DotsThree, PencilSimple, Plus, Sparkle, SquaresFour, Trash } from '@phosphor-icons/react'
-import { Button } from '../../components/ui'
+import { Button, Chip, IconButton, Menu, Select, Tag } from '../../components/ui'
 import { cn, plural } from '../../lib/utils'
 import { COVERS, LIMITS, SIZES, STATUS, openComments, sizeOf, useAlbums } from '../../data/albums'
 import { GalleryProvider, useGalleries } from '../../data/galleries'
@@ -10,7 +10,7 @@ import { useGalleryData } from '../../gallery/lib/useGalleryData'
 import { notify } from '../../gallery/lib/actions'
 import { Switch, TextField } from '../../gallery/templates/cover/controls'
 import Modal from '../components/Modal'
-import { BottomCTA, Chip, Empty, Menu, PageHeader, Select, Tag } from '../components/ui'
+import { BottomCTA, Empty, PageHeader } from '../components/ui'
 import { usePhone } from '../lib/hooks'
 import Spread, { WithAlbumPhotos } from './Spread'
 
@@ -49,7 +49,7 @@ export default function AlbumsPage() {
 
       <div className="no-scrollbar -mx-4 mt-8 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
         {FILTERS.map((f) => (
-          <Chip key={f} active={filter === f} count={f === 'all' ? albums.length : albums.filter((a) => a.status === f).length} onClick={() => setFilter(f)}>
+          <Chip key={f} selected={filter === f} count={f === 'all' ? albums.length : albums.filter((a) => a.status === f).length} onClick={() => setFilter(f)}>
             {f === 'all' ? 'All' : STATUS[f].label}
           </Chip>
         ))}
@@ -71,7 +71,7 @@ export default function AlbumsPage() {
             <li>
               <button
                 onClick={() => setForm(true)}
-                className="group block w-full rounded-2xl border border-dashed border-border p-4 text-type-2 transition hover:border-type-2 hover:text-type-0"
+                className="group block w-full rounded-2xl border border-dashed border-border p-4 text-type-2 transition hover:border-edge-2 hover:text-type-0"
               >
                 <span className="flex aspect-[2/1] flex-col items-center justify-center gap-3">
                   <span className="grid h-12 w-12 place-items-center rounded-full bg-surface-2 transition group-hover:scale-105"><Plus size={20} /></span>
@@ -116,8 +116,8 @@ function AlbumCard({ a, gallery, onOpen, onDuplicate, onDelete }) {
           </WithAlbumPhotos>
         </div>
         <div className="absolute left-3 top-3 flex gap-1.5">
-          <Tag tone={st.tone} className={st.tone === 'muted' ? 'bg-surface-1 text-type-1' : undefined}>{st.label}</Tag>
-          {notes > 0 && <Tag className="bg-surface-1 text-type-1">{plural(notes, 'comment')}</Tag>}
+          <Tag size="md" tone={st.tone === 'muted' ? 'neutral' : st.tone}>{st.label}</Tag>
+          {notes > 0 && <Tag size="md" tone="neutral">{plural(notes, 'comment')}</Tag>}
         </div>
       </Link>
       <div className="mt-3 flex items-start gap-2">
@@ -131,17 +131,16 @@ function AlbumCard({ a, gallery, onOpen, onDuplicate, onDelete }) {
           </p>
         </Link>
         <Menu
-          label={`${a.title} options`}
+          align="end"
+          title={`${a.title} options`}
           trigger={({ toggle, open }) => (
-            <button onClick={toggle} aria-label={`${a.title} options`} aria-expanded={open} className={cn('-mr-1 grid h-8 w-8 shrink-0 place-items-center rounded-full text-type-2 transition hover:bg-surface-2 hover:text-type-0', open && 'bg-surface-2 text-type-0')}>
-              <DotsThree size={20} weight="bold" />
-            </button>
+            <IconButton variant="ghost" size="sm" icon={DotsThree} label={`${a.title} options`} aria-expanded={open} onClick={toggle} className="-mr-1 shrink-0" />
           )}
           items={[
-            { label: 'Open designer', icon: PencilSimple, onClick: onOpen },
-            { label: 'Duplicate', icon: Copy, onClick: onDuplicate },
+            { label: 'Open designer', icon: PencilSimple, onSelect: onOpen },
+            { label: 'Duplicate', icon: Copy, onSelect: onDuplicate },
             null,
-            { label: 'Delete', icon: Trash, danger: true, onClick: onDelete },
+            { label: 'Delete', icon: Trash, danger: true, onSelect: onDelete },
           ]}
         />
       </div>
@@ -206,7 +205,7 @@ function FormBody({ f, set, gallery, galleries, open, onOpenChange }) {
       <form onSubmit={submit} className="space-y-4">
         <div>
           <p className="mb-1.5 text-13-m text-type-0">Gallery</p>
-          <Select label="Gallery" value={f.galleryId} onChange={(v) => set({ galleryId: v })} options={galleries.map((g) => ({ value: g.id, label: g.title }))} className="w-full" />
+          <Select size="sm" corner="rounded" variant="subtle" label="Gallery" value={f.galleryId} onChange={(v) => set({ galleryId: v })} options={galleries.map((g) => ({ value: g.id, label: g.title }))} className="w-full" />
           <p className="mt-1.5 text-12-r text-type-3">{count ? `${plural(count, 'photo')} to design with` : 'This gallery has no photos yet — upload some first, or start with empty spreads.'}</p>
         </div>
         <TextField label="Album title" value={f.title} onChange={(v) => set({ title: v })} limit={LIMITS.title} placeholder={gallery ? `${gallery.title} — Album` : 'Sam & Alex — Album'} hint="Only you see this" />
@@ -220,10 +219,10 @@ function FormBody({ f, set, gallery, galleries, open, onOpenChange }) {
                 role="radio"
                 aria-checked={f.size === s.id}
                 onClick={() => set({ size: s.id })}
-                className={cn('flex flex-col items-center gap-2 rounded-xl border px-2 py-3 transition', f.size === s.id ? 'border-type-0 ring-4 ring-scrim-5' : 'border-border hover:border-type-3')}
+                className={cn('flex flex-col items-center gap-2 rounded-xl border px-2 py-3 transition', f.size === s.id ? 'border-edge-0 ring-4 ring-scrim-5' : 'border-border hover:border-edge-3')}
               >
                 <span className="flex h-7 items-end">
-                  <span className={cn('block rounded-[2px] border', f.size === s.id ? 'border-type-0 bg-surface-2' : 'border-type-3')} style={{ width: s.w * 2, height: s.h * 2 }} />
+                  <span className={cn('block rounded-[2px] border', f.size === s.id ? 'border-edge-0 bg-surface-2' : 'border-edge-3')} style={{ width: s.w * 2, height: s.h * 2 }} />
                 </span>
                 <span className="text-12-m text-type-0">{s.label}</span>
               </button>
@@ -232,7 +231,7 @@ function FormBody({ f, set, gallery, galleries, open, onOpenChange }) {
         </div>
         <div>
           <p className="mb-1.5 text-13-m text-type-0">Cover</p>
-          <Select label="Cover" value={f.cover} onChange={(v) => set({ cover: v })} options={COVERS.map((c) => ({ value: c.id, label: c.label }))} className="w-full" />
+          <Select size="sm" corner="rounded" variant="subtle" label="Cover" value={f.cover} onChange={(v) => set({ cover: v })} options={COVERS.map((c) => ({ value: c.id, label: c.label }))} className="w-full" />
         </div>
         <div className="rounded-xl border border-border p-3">
           <div className="flex items-start gap-3">
@@ -245,7 +244,7 @@ function FormBody({ f, set, gallery, galleries, open, onOpenChange }) {
           </div>
           <div className="mt-3 flex items-center gap-3 border-t border-border pt-3">
             <p className="flex-1 text-13-r text-type-1">Spreads to start with</p>
-            <Select label="Spreads to start with" value={String(f.spreads)} onChange={(v) => set({ spreads: Number(v) })} options={SPREAD_COUNTS.map((n) => ({ value: String(n), label: `${n} spreads` }))} className="w-[132px]" />
+            <Select size="sm" corner="rounded" variant="subtle" label="Spreads to start with" value={String(f.spreads)} onChange={(v) => set({ spreads: Number(v) })} options={SPREAD_COUNTS.map((n) => ({ value: String(n), label: `${n} spreads` }))} className="w-[132px]" />
           </div>
         </div>
         <button type="submit" hidden />

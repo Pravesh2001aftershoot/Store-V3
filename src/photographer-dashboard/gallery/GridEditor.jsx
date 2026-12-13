@@ -32,7 +32,7 @@ export default function GridEditor({ open, onClose, phone, peek, onPeek, inline,
               key={o.id}
               onClick={() => setGrid('orientation', o.id)}
               aria-pressed={grid.orientation === o.id}
-              className={cn('rounded-xl p-2 text-left ring-1 transition', grid.orientation === o.id ? 'ring-2 ring-type-0' : 'ring-border hover:ring-type-3')}
+              className={cn('rounded-xl p-2 text-left ring-1 transition', grid.orientation === o.id ? 'ring-2 ring-edge-0' : 'ring-border hover:ring-edge-3')}
             >
               <Diagram kind={o.id} />
               <p className="mt-2 text-13-m text-type-0">{o.label}</p>

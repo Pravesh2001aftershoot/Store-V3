@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowSquareOut, DotsThree, GearSix, Images, MagnifyingGlass, PencilSimple, Plus, Storefront, Trash, X, PencilSimpleLine, RocketLaunch } from '@phosphor-icons/react'
-import { Button } from '../../components/ui'
-import { cn, plural } from '../../lib/utils'
+import { Button, IconButton, Menu, Tag } from '../../components/ui'
+import { plural } from '../../lib/utils'
 import { galleryKey, galleryPath, useGalleries } from '../../data/galleries'
 import { useCatalogs } from '../../data/storeConfig'
 import { purgeUploads } from '../../gallery/lib/library'
 import { notify } from '../../gallery/lib/actions'
-import { BottomCTA, Empty, Menu, PageHeader, Tag } from '../components/ui'
+import { BottomCTA, Empty, PageHeader } from '../components/ui'
 import { usePublishing } from '../gallery/Publish'
 import { usePhone } from '../lib/hooks'
 import WithGallery, { CoverImage } from './GalleryCover'
@@ -45,7 +45,7 @@ export default function GalleriesPage() {
       />
 
       <div className="mt-8 flex items-center gap-3">
-        <label className="flex h-10 w-full max-w-[360px] items-center gap-2 rounded-full border border-input bg-surface-1 px-3.5 transition focus-within:border-type-0">
+        <label className="flex h-10 w-full max-w-[360px] items-center gap-2 rounded-full border border-input bg-surface-1 px-3.5 transition focus-within:border-edge-0">
           <MagnifyingGlass size={16} className="shrink-0 text-type-3" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search galleries" aria-label="Search galleries" className="h-full min-w-0 flex-1 bg-transparent text-14-r text-type-0 outline-none placeholder:text-type-3" />
           {q && <button onClick={() => setQ('')} aria-label="Clear search" className="text-type-3 hover:text-type-0"><X size={16} /></button>}
@@ -65,7 +65,7 @@ export default function GalleriesPage() {
             <li>
               <button
                 onClick={() => setForm('new')}
-                className="group flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border text-type-2 transition hover:border-type-2 hover:text-type-0"
+                className="group flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border text-type-2 transition hover:border-edge-2 hover:text-type-0"
               >
                 <span className="grid h-12 w-12 place-items-center rounded-full bg-surface-2 transition group-hover:scale-105"><Plus size={20} /></span>
                 <span className="text-14-m">New gallery</span>
@@ -110,8 +110,8 @@ function GalleryCard({ g, catalog, onSettings, onDelete, canDelete }) {
                 <CoverImage photo={photo} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
               )}
               <div className="absolute left-3 top-3 flex gap-1.5">
-                {g.sample && <Tag tone="dark">Sample</Tag>}
-                {pub.published ? <Tag tone="success">Published</Tag> : <Tag className="bg-surface-1 text-type-1">Draft</Tag>}
+                {g.sample && <Tag size="md" tone="dark">Sample</Tag>}
+                {pub.published ? <Tag size="md" tone="success">Published</Tag> : <Tag size="md" tone="neutral">Draft</Tag>}
               </div>
             </div>
           </Link>
@@ -126,21 +126,20 @@ function GalleryCard({ g, catalog, onSettings, onDelete, canDelete }) {
               </p>
             </Link>
             <Menu
-              label={`${g.title} options`}
+              align="end"
+              title={`${g.title} options`}
               trigger={({ toggle, open }) => (
-                <button onClick={toggle} aria-label={`${g.title} options`} aria-expanded={open} className={cn('-mr-1 grid h-8 w-8 shrink-0 place-items-center rounded-full text-type-2 transition hover:bg-surface-2 hover:text-type-0', open && 'bg-surface-2 text-type-0')}>
-                  <DotsThree size={20} weight="bold" />
-                </button>
+                <IconButton variant="ghost" size="sm" icon={DotsThree} label={`${g.title} options`} aria-expanded={open} onClick={toggle} className="-mr-1 shrink-0" />
               )}
               items={[
-                { label: 'Edit gallery', icon: PencilSimple, onClick: () => navigate(to) },
-                { label: 'Settings', icon: GearSix, onClick: onSettings },
-                { label: 'View as client', icon: ArrowSquareOut, onClick: () => window.open(galleryPath(g.id), '_blank') },
+                { label: 'Edit gallery', icon: PencilSimple, onSelect: () => navigate(to) },
+                { label: 'Settings', icon: GearSix, onSelect: onSettings },
+                { label: 'View as client', icon: ArrowSquareOut, onSelect: () => window.open(galleryPath(g.id), '_blank') },
                 pub.published
-                  ? { label: 'Move to draft', icon: PencilSimpleLine, onClick: pub.unpublish }
-                  : { label: 'Publish', icon: RocketLaunch, onClick: pub.publish },
+                  ? { label: 'Move to draft', icon: PencilSimpleLine, onSelect: pub.unpublish }
+                  : { label: 'Publish', icon: RocketLaunch, onSelect: pub.publish },
                 null,
-                { label: 'Delete', icon: Trash, danger: true, disabled: !canDelete, onClick: onDelete },
+                { label: 'Delete', icon: Trash, danger: true, disabled: !canDelete, onSelect: onDelete },
               ]}
             />
           </div>

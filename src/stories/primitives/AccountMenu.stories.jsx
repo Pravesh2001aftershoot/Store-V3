@@ -1,13 +1,14 @@
 import { CreditCard, Storefront, UserCircleGear } from '@phosphor-icons/react'
-import { Avatar, Menu } from '../../photographer-dashboard/components/ui'
+import { Menu } from '../../components/ui'
+import { Avatar } from '../../photographer-dashboard/components/ui'
 
-// The dashboard's `Menu` with a `header`: the account menu on the sidebar's profile row. A popover
+// The shared `Menu` with a custom `trigger` and a `header`: the account menu on the sidebar's profile row. A popover
 // (264px wide) on tablet and desktop, a bottom sheet titled "Account" on phones.
 
 const items = [
-  { label: 'Profile settings', icon: UserCircleGear, onClick: () => {} },
-  { label: 'Store', icon: Storefront, onClick: () => {} },
-  { label: 'Billing', icon: CreditCard, onClick: () => {} },
+  { label: 'Profile settings', icon: UserCircleGear, onSelect: () => {} },
+  { label: 'Store', icon: Storefront, onSelect: () => {} },
+  { label: 'Billing', icon: CreditCard, onSelect: () => {} },
 ]
 
 const header = (
@@ -23,8 +24,8 @@ const header = (
 export default {
   title: 'Primitives/Dashboard menu',
   component: Menu,
-  args: { label: 'Account', side: 'top', align: 'left' },
-  argTypes: { side: { control: 'inline-radio', options: ['bottom', 'top'] }, align: { control: 'inline-radio', options: ['left', 'right'] } },
+  args: { title: 'Account', side: 'top', align: 'start' },
+  argTypes: { side: { control: 'inline-radio', options: ['bottom', 'top'] }, align: { control: 'inline-radio', options: ['start', 'end'] } },
   render: (args) => (
     <div className={args.side === 'top' ? 'flex min-h-[360px] w-[248px] items-end p-3' : 'min-h-[360px] w-[248px] p-3'}>
       <Menu

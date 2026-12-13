@@ -4,11 +4,11 @@ import {
   ArrowLeft, ArrowRight, Check, DotsThree, FolderSimple, Plus,
   ImageSquare, MagnifyingGlass, PencilSimple, Star, Trash, UploadSimple, X, EyeSlash, ArrowUUpLeft,
 } from '@phosphor-icons/react'
-import { Button, IconButton } from '../../components/ui'
+import { Button, IconButton, Menu, Tag } from '../../components/ui'
 import { cn, plural } from '../../lib/utils'
 import { notify } from '../../gallery/lib/actions'
 import { NAME_LIMIT } from '../../gallery/lib/library'
-import { BottomCTA, Empty, Menu, PageHeader, Tag, ease } from '../components/ui'
+import { BottomCTA, Empty, PageHeader, ease } from '../components/ui'
 import { usePhone, useTopOffset } from '../lib/hooks'
 
 const MIME = 'application/x-store-v3-photos' // photo ids being dragged inside the dashboard
@@ -354,20 +354,21 @@ export default function PhotosStep({ ws }) {
         <SearchField inputRef={search} value={query} onChange={setQuery} />
         {inCollection && (
           <Menu
-            label={`${active} options`}
+            align="end"
+            title={`${active} options`}
             trigger={({ toggle }) => (
-              <IconButton variant="clear" size="lg" label="Collection options" onClick={toggle} className="bg-surface-2">
+              <IconButton variant="muted" size="lg" label="Collection options" onClick={toggle}>
                 <DotsThree size={20} weight="bold" />
               </IconButton>
             )}
             items={[
-              { label: 'Rename', icon: PencilSimple, onClick: () => setNaming({ mode: 'rename', from: active, value: active }) },
-              { label: 'Add photos here', icon: UploadSimple, onClick: () => input.current?.click() },
+              { label: 'Rename', icon: PencilSimple, onSelect: () => setNaming({ mode: 'rename', from: active, value: active }) },
+              { label: 'Add photos here', icon: UploadSimple, onSelect: () => input.current?.click() },
               null,
-              { label: 'Move earlier', icon: ArrowLeft, onClick: () => shift(active, -1), disabled: collections[0] === active },
-              { label: 'Move later', icon: ArrowRight, onClick: () => shift(active, 1), disabled: collections.at(-1) === active },
+              { label: 'Move earlier', icon: ArrowLeft, onSelect: () => shift(active, -1), disabled: collections[0] === active },
+              { label: 'Move later', icon: ArrowRight, onSelect: () => shift(active, 1), disabled: collections.at(-1) === active },
               null,
-              { label: 'Delete collection', icon: Trash, danger: true, onClick: () => deleteCollection(active), disabled: collections.length < 2 },
+              { label: 'Delete collection', icon: Trash, danger: true, onSelect: () => deleteCollection(active), disabled: collections.length < 2 },
             ]}
           />
         )}
@@ -446,7 +447,7 @@ export default function PhotosStep({ ws }) {
             transition={{ duration: 0.15 }}
             className="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-surface-0-90 p-6 backdrop-blur-sm"
           >
-            <div className="flex flex-col items-center rounded-3xl border-2 border-dashed border-type-0 bg-surface-1 px-12 py-10 text-center shadow-xl">
+            <div className="flex flex-col items-center rounded-3xl border-2 border-dashed border-edge-0 bg-surface-1 px-12 py-10 text-center shadow-xl">
               <UploadSimple size={24} />
               <p className="mt-3 text-20-m text-type-0">Drop to add to {target}</p>
               <p className="mt-1 text-13-r text-type-2">JPEG, PNG, WebP or AVIF · resized to 2400px</p>
@@ -506,7 +507,7 @@ function NameInput({ naming, setNaming, onCommit }) {
   return (
     <form
       onSubmit={(e) => { e.preventDefault(); finish(true) }}
-      className="flex h-9 shrink-0 items-center gap-1 rounded-full border border-type-0 bg-surface-1 pl-3.5 pr-1 ring-4 ring-scrim-5"
+      className="flex h-9 shrink-0 items-center gap-1 rounded-full border border-edge-0 bg-surface-1 pl-3.5 pr-1 ring-4 ring-scrim-5"
     >
       <FolderSimple size={16} className="text-type-2" />
       <input
@@ -545,7 +546,7 @@ function Tile({ photo: p, selected, selecting, cover, over, dragging, draggable,
       onDragLeave={onDragLeave}
       onDrop={onDrop}
       className={cn(
-        'group relative h-full w-full cursor-pointer select-none overflow-hidden rounded-none bg-surface-2 outline-none transition-opacity focus-visible:ring-2 focus-visible:ring-type-0 focus-visible:ring-offset-2',
+        'group relative h-full w-full cursor-pointer select-none overflow-hidden rounded-none bg-surface-2 outline-none transition-opacity focus-visible:ring-2 focus-visible:ring-edge-0 focus-visible:ring-offset-2',
         draggable && 'active:cursor-grabbing',
         dragging && 'opacity-40'
       )}
@@ -563,7 +564,7 @@ function Tile({ photo: p, selected, selecting, cover, over, dragging, draggable,
       <span
         className={cn(
           'pointer-events-none absolute left-2 top-2 grid h-6 w-6 place-items-center rounded-full border transition',
-          selected ? 'border-type-0 bg-type-0 text-static-white' : 'border-static-white-90 bg-scrim-20 text-transparent backdrop-blur-sm',
+          selected ? 'border-edge-0 bg-type-0 text-static-white' : 'border-static-white-90 bg-scrim-20 text-transparent backdrop-blur-sm',
           !selected && !selecting && 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-0'
         )}
       >
@@ -571,11 +572,11 @@ function Tile({ photo: p, selected, selecting, cover, over, dragging, draggable,
       </span>
       <span className="pointer-events-none absolute right-2 top-2 flex flex-col items-end gap-1">
         {cover && (
-          <Tag tone="dark" className="gap-1">
+          <Tag size="md" tone="dark" className="gap-1">
             <Star size={12} weight="fill" /> Cover
           </Tag>
         )}
-        {p.uploaded && <Tag className="bg-surface-1-90 backdrop-blur">New</Tag>}
+        {p.uploaded && <Tag size="md" tone="neutral">New</Tag>}
       </span>
       {showCollection && (
         <span className="pointer-events-none absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-scrim-60 to-transparent px-2 pb-1.5 pt-5 text-11-m text-static-white opacity-0 transition group-hover:opacity-100">
@@ -591,7 +592,7 @@ function Tile({ photo: p, selected, selecting, cover, over, dragging, draggable,
 /** Photo search: a 40px pill, 260px wide (full width under the title on phones). Esc clears, then leaves. */
 function SearchField({ inputRef, value, onChange }) {
   return (
-    <label className="flex h-10 items-center gap-2 rounded-full border border-input bg-surface-1 px-3.5 transition focus-within:border-type-0 max-sm:order-last max-sm:w-full sm:w-[260px]">
+    <label className="flex h-10 items-center gap-2 rounded-full border border-input bg-surface-1 px-3.5 transition focus-within:border-edge-0 max-sm:order-last max-sm:w-full sm:w-[260px]">
       <MagnifyingGlass size={16} className="shrink-0 text-type-3" />
       <input
         ref={inputRef}
@@ -639,11 +640,11 @@ function SelectionBar({ phone, count, total, removedView, collections, current, 
           ) : (
             <>
               <Menu
-                label="Move to collection"
-                align="right"
+                title="Move to collection"
+                align="end"
                 side="top"
                 trigger={({ toggle }) => <BarButton icon={FolderSimple} label="Move to" onClick={toggle} />}
-                items={collections.map((c) => ({ label: c, icon: FolderSimple, onClick: () => onMove(c), disabled: c === current }))}
+                items={collections.map((c) => ({ label: c, icon: FolderSimple, onSelect: () => onMove(c), disabled: c === current }))}
               />
               {onCover && <BarButton icon={Star} label="Make cover" onClick={onCover} />}
               <BarButton icon={EyeSlash} label="Remove" onClick={onRemove} />

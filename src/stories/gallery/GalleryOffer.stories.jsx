@@ -11,7 +11,7 @@ function Demo({ sizeId, discount, onPick }) {
       <WithDownloads>
         {(dl) => (
           <div className="w-full max-w-[360px]">
-            <div className="rounded-xl border border-type-0 bg-surface-2 px-3.5 py-3">
+            <div className="rounded-xl border border-edge-0 bg-surface-2 px-3.5 py-3">
               <p className="text-14-m text-type-0">{buyPhoto.name}</p>
               <p className="text-12-r text-type-2">The size card the offer sits under</p>
             </div>

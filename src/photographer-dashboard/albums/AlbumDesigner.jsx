@@ -5,7 +5,7 @@ import {
   ArrowArcLeft, ArrowLeft, CaretLeft, CaretRight, ChatCircle, Check, Copy, DotsThree, Images, Lock,
   PaperPlaneTilt, Plus, SealCheck, Sparkle, SquaresFour, Trash, Truck,
 } from '@phosphor-icons/react'
-import { Button, IconButton } from '../../components/ui'
+import { Button, IconButton, Menu, Select, Tag } from '../../components/ui'
 import { cn, plural, uid } from '../../lib/utils'
 import {
   BACKGROUNDS, COVERS, LAYOUTS, LIMITS, SIZES, STATUS, autoDesign, spreadRatio, bgClass, canMove, emptyFrames, isLocked, moveBlocker,
@@ -14,7 +14,7 @@ import {
 import { notify } from '../../gallery/lib/actions'
 import { Section, Segmented } from '../../gallery/templates/cover/controls'
 import { InlineName } from '../components/InlineName'
-import { BottomCTA, Menu, Select, Tag, ease } from '../components/ui'
+import { BottomCTA, ease } from '../components/ui'
 import { useDocked, usePhone, useTopOffset } from '../lib/hooks'
 import Spread, { LayoutThumb, WithAlbumPhotos } from './Spread'
 
@@ -157,11 +157,11 @@ function Designer({ album, photos, byId, gallery }) {
   const primaryBlocked = next && moveBlocker(album, next)
 
   const menu = [
-    !docked && !locked && { label: 'Auto design', icon: Sparkle, onClick: redesign },
-    canMove(album, 'reopen') && { label: 'Reopen for edits', icon: ArrowArcLeft, onClick: () => run('reopen', 'Album is a draft again') },
-    { label: 'Duplicate album', icon: Copy, onClick: () => { const c = api.duplicate(album.id); if (c) { notify(`${c.title} created`); navigate(`/dashboard/albums/${c.id}`) } } },
+    !docked && !locked && { label: 'Auto design', icon: Sparkle, onSelect: redesign },
+    canMove(album, 'reopen') && { label: 'Reopen for edits', icon: ArrowArcLeft, onSelect: () => run('reopen', 'Album is a draft again') },
+    { label: 'Duplicate album', icon: Copy, onSelect: () => { const c = api.duplicate(album.id); if (c) { notify(`${c.title} created`); navigate(`/dashboard/albums/${c.id}`) } } },
     null,
-    { label: 'Delete album', icon: Trash, danger: true, onClick: () => {
+    { label: 'Delete album', icon: Trash, danger: true, onSelect: () => {
       if (!window.confirm(`Delete “${album.title}”? Its spreads and client comments are removed for good.`)) return
       api.remove(album.id)
       notify(`${album.title} deleted`)
@@ -194,7 +194,7 @@ function Designer({ album, photos, byId, gallery }) {
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-2">
           <InlineName value={album.title} onSave={(v) => api.update(album.id, { title: v })} limit={LIMITS.title} label="Album title" className="h-8 min-w-0 text-14-m text-type-0" />
-          <Tag tone={STATUS[album.status].tone} className="max-sm:hidden">{STATUS[album.status].label}</Tag>
+          <Tag size="md" tone={STATUS[album.status].tone} className="max-sm:hidden">{STATUS[album.status].label}</Tag>
         </div>
       </div>
       {docked && !locked && <Button variant="outline" size="md" onClick={redesign} icon={Sparkle}>Auto design</Button>}
@@ -204,9 +204,10 @@ function Designer({ album, photos, byId, gallery }) {
         </Button>
       )}
       <Menu
-        label="Album options"
+        align="end"
+        title="Album options"
         trigger={({ toggle, open: o }) => (
-          <IconButton variant="clear" size="lg" label="Album options" onClick={toggle} aria-expanded={o} className={cn(o && 'bg-surface-2 text-type-0')}>
+          <IconButton variant="clear" size="lg" label="Album options" onClick={toggle} aria-expanded={o} >
             <DotsThree size={20} weight="bold" />
           </IconButton>
         )}
@@ -320,7 +321,7 @@ function SpreadStrip({ album, at, byId, onPick, onAdd, locked }) {
           aria-current={k === at ? 'true' : undefined}
           className={cn('group relative w-[104px] shrink-0 rounded-md p-1 text-left transition', k === at ? 'bg-surface-2' : 'hover:bg-surface-2-60')}
         >
-          <span className={cn('block overflow-hidden rounded-[3px] ring-1 transition', k === at ? 'ring-2 ring-type-0' : 'ring-border')}>
+          <span className={cn('block overflow-hidden rounded-[3px] ring-1 transition', k === at ? 'ring-2 ring-edge-0' : 'ring-border')}>
             <Spread spread={s} size={album.size} byId={byId} />
           </span>
           <span className="mt-1 flex items-center gap-1 px-0.5 text-11-m tabular-nums text-type-2">
@@ -330,7 +331,7 @@ function SpreadStrip({ album, at, byId, onPick, onAdd, locked }) {
         </button>
       ))}
       {!locked && (
-        <button onClick={onAdd} aria-label="Add spread" className="grid w-[104px] shrink-0 place-items-center rounded-md border border-dashed border-border text-type-2 transition hover:border-type-2 hover:text-type-0" style={{ minHeight: 60 }}>
+        <button onClick={onAdd} aria-label="Add spread" className="grid w-[104px] shrink-0 place-items-center rounded-md border border-dashed border-border text-type-2 transition hover:border-edge-2 hover:text-type-0" style={{ minHeight: 60 }}>
           <span className="flex flex-col items-center gap-1 text-11-m"><Plus size={16} /> Add spread</span>
         </button>
       )}
@@ -410,7 +411,7 @@ function DesignPanel({ album, spread, at, locked, editSpread, update, actions, c
         <div role="radiogroup" aria-label="Background" className="grid grid-cols-3 gap-2">
           {BACKGROUNDS.map((b) => (
             <button key={b.id} role="radio" aria-checked={spread.bg === b.id} onClick={() => editSpread((s) => ({ ...s, bg: b.id }))} className="group flex flex-col items-center gap-1.5">
-              <span className={cn('h-9 w-full rounded-lg ring-1 ring-inset ring-scrim-10', bgClass(b.id), spread.bg === b.id ? 'outline outline-2 outline-offset-2 outline-type-0' : 'group-hover:ring-scrim-20')} />
+              <span className={cn('h-9 w-full rounded-lg ring-1 ring-inset ring-scrim-10', bgClass(b.id), spread.bg === b.id ? 'outline outline-2 outline-offset-2 outline-edge-0' : 'group-hover:ring-scrim-20')} />
               <span className={cn('text-12-m', spread.bg === b.id ? 'text-type-0' : 'text-type-2')}>{b.label}</span>
             </button>
           ))}
@@ -428,11 +429,11 @@ function DesignPanel({ album, spread, at, locked, editSpread, update, actions, c
       <Section title="Album" hint={`${plural(count, 'spread')} · ${count * 2} pages · ${plural(usedCount, 'photo')}${empty ? ` · ${plural(empty, 'empty frame')}` : ''}`}>
         <div>
           <p className="mb-1.5 text-13-m text-type-0">Page size</p>
-          <Select label="Page size" value={album.size} onChange={(v) => update({ size: v })} options={SIZES.map((s) => ({ value: s.id, label: s.label }))} className="w-full" />
+          <Select size="sm" corner="rounded" variant="subtle" label="Page size" value={album.size} onChange={(v) => update({ size: v })} options={SIZES.map((s) => ({ value: s.id, label: s.label }))} className="w-full" />
         </div>
         <div>
           <p className="mb-1.5 text-13-m text-type-0">Cover</p>
-          <Select label="Cover" value={album.cover} onChange={(v) => update({ cover: v })} options={COVERS.map((c) => ({ value: c.id, label: c.label }))} className="w-full" />
+          <Select size="sm" corner="rounded" variant="subtle" label="Cover" value={album.cover} onChange={(v) => update({ cover: v })} options={COVERS.map((c) => ({ value: c.id, label: c.label }))} className="w-full" />
         </div>
       </Section>
     </div>
@@ -495,7 +496,7 @@ function CommentsPanel({ album, spread, at, onJump, api }) {
           onChange={(e) => setText(e.target.value.slice(0, LIMITS.comment))}
           placeholder="Add a note to this spread"
           aria-label="Add a note to this spread"
-          className="h-9 min-w-0 flex-1 rounded-lg border border-input bg-surface-0 px-3 text-13-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-type-0"
+          className="h-9 min-w-0 flex-1 rounded-lg border border-input bg-surface-0 px-3 text-13-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-edge-0"
         />
         <Button size="md" type="submit" disabled={!text.trim()} className="h-9">Add</Button>
       </form>

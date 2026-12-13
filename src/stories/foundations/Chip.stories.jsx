@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Chip } from '../../components/ui'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Chip.md?raw'
-import { StateTokens } from './tokenTable'
+import { PartTokens, StateTokens } from './tokenTable'
 
 const categories = ['Prints', 'Frames', 'Canvas', 'Albums', 'Digital']
 
@@ -35,6 +35,12 @@ export const Sizes = {
     </div>
   ),
 }
+export const WithCount = {
+  name: 'With a count (dashboard filters)',
+  render: () => (
+    <div className="flex items-center gap-1.5"><Chip selected count={11}>All</Chip><Chip count={4}>Wall Art</Chip><Chip count={2}>Albums & Books</Chip></div>
+  ),
+}
 export const ChipRow = { name: 'Row (pick one)', render: () => <Row size="md" /> }
 export const FilterRow = { name: 'Filter row (S)', render: () => <Row size="sm" items={['All', 'Golden Hour', 'Portraits', 'Details', 'Adventures']} /> }
 
@@ -56,6 +62,10 @@ export const Tokens = {
           <StateTokens prefix={name} />
         </section>
       ))}
+      <section className="space-y-2">
+        <div className="flex items-center gap-3"><Chip count={4}>Wall art</Chip><Chip selected count={11}>All</Chip><span className="text-12-r text-type-3">count</span></div>
+        <PartTokens groups={[['count', ['text-chip-count', 'text-chip-selected-count']]]} />
+      </section>
     </div>
   ),
 }

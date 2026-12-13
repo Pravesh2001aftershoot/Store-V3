@@ -43,7 +43,7 @@ One fixed size, no size variants.
 
 ### Tokens (L1)
 
-Colours come from its own L1 tokens in `src/index.css`, each pointing at an L0 primitive: `--ui--border-accordion` (grey-150), `--ui--text-accordion-question` (grey-900), `--ui--text-accordion-answer` (grey-550), `--ui--surface-accordion-toggle` (grey-75). Full list: DesignSystem.md › Foundation component tokens.
+Colours come from its own L1 tokens in `src/index.css`, each pointing at a semantic token: `--ui--border-accordion` (`edge-4`), `--ui--text-accordion-question` (`type-0`), `--ui--text-accordion-answer` (`type-2`), `--ui--surface-accordion-toggle` (`surface-2`). Storybook: Foundations/Accordion › Tokens (L1).
 
 ## States
 

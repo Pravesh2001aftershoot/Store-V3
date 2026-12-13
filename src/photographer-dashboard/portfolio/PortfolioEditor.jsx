@@ -7,7 +7,7 @@ import { Section, Switch, TextField } from '../../gallery/templates/cover/contro
 import { isEmail } from '../../gallery/templates/footer/config'
 import { FACTS, LIMITS, allWorkPhotos, usePortfolio } from '../../portfolio/data/config'
 import { formatDate } from '../../portfolio/data/portfolio'
-import { Chip, Tag } from '../components/ui'
+import { Chip, Tag } from '../../components/ui'
 
 /**
  * The portfolio's parts, as the parts rail and the chips list them. `detail` is the rail tooltip's
@@ -155,7 +155,7 @@ function ProfileTab({ p }) {
                   key={x.id}
                   onClick={() => { p.setPhoto({ id: x.id }); setPicking(false) }}
                   aria-label="Use this photo"
-                  className={cn('aspect-[4/5] overflow-hidden rounded-md ring-offset-2 transition hover:opacity-90', p.state.photo?.id === x.id && 'ring-2 ring-type-0')}
+                  className={cn('aspect-[4/5] overflow-hidden rounded-md ring-offset-2 transition hover:opacity-90', p.state.photo?.id === x.id && 'ring-2 ring-edge-0')}
                 >
                   <img src={x.src} alt="" loading="lazy" className="h-full w-full object-cover" />
                 </button>
@@ -231,7 +231,7 @@ function Disciplines({ p }) {
           maxLength={LIMITS.discipline}
           placeholder="Add a speciality"
           aria-label="Add a speciality"
-          className="h-10 min-w-0 flex-1 rounded-lg border border-input bg-surface-1 px-3 text-14-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-type-0 focus:ring-4 focus:ring-scrim-5"
+          className="h-10 min-w-0 flex-1 rounded-lg border border-input bg-surface-1 px-3 text-14-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-edge-0 focus:ring-4 focus:ring-scrim-5"
         />
         <button type="submit" disabled={!draft.trim()} className="flex h-10 items-center gap-1 rounded-full bg-primary px-4 text-13-m text-primary-foreground transition disabled:opacity-40">
           <Plus size={16} /> Add
@@ -332,13 +332,13 @@ function WorkTab({ p }) {
             onChange={(e) => { setQ(e.target.value); setShown(20) }}
             placeholder="Search galleries"
             aria-label="Search galleries"
-            className="h-full w-full rounded-full border border-input bg-surface-1 pl-9 pr-3 text-14-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-type-0"
+            className="h-full w-full rounded-full border border-input bg-surface-1 pl-9 pr-3 text-14-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-edge-0"
           />
         </label>
         <div className="no-scrollbar -mx-5 flex gap-1.5 overflow-x-auto px-5">
-          <Chip active={genre === 'all'} onClick={() => { setGenre('all'); setShown(20) }} className="h-8 px-3 text-12-m">All</Chip>
+          <Chip selected={genre === 'all'} onClick={() => { setGenre('all'); setShown(20) }} size="sm">All</Chip>
           {p.allGenres.map((g) => (
-            <Chip key={g.id} active={genre === g.id} onClick={() => { setGenre(g.id); setShown(20) }} className="h-8 px-3 text-12-m">{g.label}</Chip>
+            <Chip key={g.id} selected={genre === g.id} onClick={() => { setGenre(g.id); setShown(20) }} size="sm">{g.label}</Chip>
           ))}
         </div>
         <ul className="divide-y divide-border">
@@ -354,7 +354,7 @@ function WorkTab({ p }) {
                     aria-label="Gallery title"
                     onBlur={(e) => { p.setGalleryTitle(g.slug, e.target.value); setRenaming(null) }}
                     onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') setRenaming(null) }}
-                    className="h-7 w-full rounded-md border border-type-0 bg-surface-1 px-2 text-13-m text-type-0 outline-none"
+                    className="h-7 w-full rounded-md border border-edge-0 bg-surface-1 px-2 text-13-m text-type-0 outline-none"
                   />
                 ) : (
                   <button onClick={() => setRenaming(g.slug)} className="block max-w-full truncate text-left text-13-m text-type-0 hover:underline" title="Rename">
@@ -363,7 +363,7 @@ function WorkTab({ p }) {
                 )}
                 <p className="truncate text-12-r text-type-2">{g.genreLabel} · {formatDate(g.date)} · {g.count} photos</p>
               </div>
-              {g.hidden && <Tag>Hidden</Tag>}
+              {g.hidden && <Tag size="md" tone="muted">Hidden</Tag>}
               <Switch checked={!p.state.work.hidden.includes(g.slug)} onChange={() => p.toggleGallery(g.slug)} label={`Show ${g.title}`} />
             </li>
           ))}

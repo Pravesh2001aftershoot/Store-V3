@@ -47,7 +47,7 @@ export const Chosen = {
             <span className="relative w-full">
               <FaceAvatar
                 person={p}
-                className={cn('aspect-square w-full ring-offset-2 ring-offset-surface-1 transition', on ? 'ring-2 ring-type-0' : 'ring-1 ring-border')}
+                className={cn('aspect-square w-full ring-offset-2 ring-offset-surface-1 transition', on ? 'ring-2 ring-edge-0' : 'ring-1 ring-border')}
               />
               {on && (
                 <span className="absolute -bottom-0.5 -right-0.5 grid h-6 w-6 place-items-center rounded-full bg-type-0 text-surface-1 ring-2 ring-surface-1">

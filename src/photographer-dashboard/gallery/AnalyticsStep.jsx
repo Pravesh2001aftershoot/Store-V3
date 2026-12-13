@@ -4,10 +4,10 @@ import {
   CaretRight, ChartBar, ChatCircle, CopySimple, CurrencyDollar, DownloadSimple, EnvelopeSimple,
   FileZip, Heart, Images, MagnifyingGlass, ShareNetwork, ShoppingBag, Users, X,
 } from '@phosphor-icons/react'
-import { Button } from '../../components/ui'
+import { Button, Chip, Select, Tag } from '../../components/ui'
 import { cn, money, plural } from '../../lib/utils'
 import { notify } from '../../gallery/lib/actions'
-import { Chip, Empty, PageHeader, Select, Tag } from '../components/ui'
+import { Empty, PageHeader } from '../components/ui'
 import Modal from '../components/Modal'
 import { ago, buildAnalytics, downloadCount, shortDate, toCSV } from './analytics'
 
@@ -89,12 +89,12 @@ export default function AnalyticsStep({ ws }) {
         <p className="text-13-r text-type-3">Everyone who opened the gallery with their email</p>
       </div>
       <div className="mt-3 flex items-center gap-2">
-        <label className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full border border-input bg-surface-1 px-3.5 transition focus-within:border-type-0 sm:max-w-[320px]">
+        <label className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full border border-input bg-surface-1 px-3.5 transition focus-within:border-edge-0 sm:max-w-[320px]">
           <MagnifyingGlass size={16} className="shrink-0 text-type-3" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search people" aria-label="Search people" className="h-full min-w-0 flex-1 bg-transparent text-14-r text-type-0 outline-none placeholder:text-type-3" />
           {q && <button onClick={() => setQ('')} aria-label="Clear search" className="text-type-3 hover:text-type-0"><X size={16} /></button>}
         </label>
-        <Select value={sort} onChange={setSort} options={SORTS} label="Sort people" className="w-[150px] shrink-0 sm:w-[170px]" />
+        <Select size="sm" corner="rounded" variant="subtle" value={sort} onChange={setSort} options={SORTS} label="Sort people" className="w-[150px] shrink-0 sm:w-[170px]" />
         <p className="ml-auto hidden shrink-0 text-13-r tabular-nums text-type-3 sm:block">{plural(people.length, 'person', 'people')}</p>
       </div>
 
@@ -189,7 +189,7 @@ function PeopleList({ people, onOpen }) {
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2">
                     <span className="truncate text-14-m text-type-0">{p.email}</span>
-                    {p.isClient && <Tag tone="dark">Client</Tag>}
+                    {p.isClient && <Tag size="md" tone="dark">Client</Tag>}
                   </span>
                   <span className="block truncate text-12-r text-type-2">
                     {p.name} · {plural(p.visits, 'visit')}<span className="lg:hidden"> · {ago(p.lastActive)}</span>
@@ -271,7 +271,7 @@ function PersonSheet({ person, photoById, onClose }) {
         <>
           <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 scrollbar-none sm:flex-wrap" role="tablist" aria-label="Activity">
             {TABS.map((t) => (
-              <Chip key={t.id} role="tab" aria-selected={tab === t.id} active={tab === t.id} count={t.n(p)} onClick={() => setTab(t.id)}>{t.label}</Chip>
+              <Chip key={t.id} role="tab" aria-selected={tab === t.id} selected={tab === t.id} count={t.n(p)} onClick={() => setTab(t.id)}>{t.label}</Chip>
             ))}
           </div>
           <div className="mt-4 pb-2" role="tabpanel">

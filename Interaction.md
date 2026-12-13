@@ -107,9 +107,12 @@ These appear on several screens. The screen sections below refer back here inste
 | Backdrop | Open / close | Fade | `opacity 0 → 1`, `0.25s`, framer default easing | framer-motion |
 | Sheet | Open / close | Slides up from the bottom | `y 100% → 0`, `0.35s`, `ease`. Exit `y → 100%` | framer-motion |
 | Sheet | Drag down | Follows the finger, closes past a threshold | `drag="y"`, `dragConstraints {top:0,bottom:0}`, `dragElastic {top:0,bottom:0.6}`. Closes if offset > `80px` or velocity > `500px/s`, otherwise springs back | framer-motion drag |
-| Option row | Hover | Background | Tailwind default | Tailwind |
+| Trigger | Hover / keyboard focus | Edge turns `edge-3` on hover, `edge-focus` on keyboard focus | Tailwind default `transition` | Tailwind |
+| Option row | Hover, press, keyboard focus | Background `surface-2` | Tailwind default | Tailwind |
 
 Esc and backdrop tap also close the sheet. Body scroll is locked while it's open.
+
+`Menu` ([src/components/ui/Menu.jsx](src/components/ui/Menu.jsx)) uses the same sheet below 640px. On tablet and desktop its popover is drawn in a portal fixed to the trigger, so it isn't clipped by a card and stays attached while the page scrolls; a click outside the trigger and the popover, Esc, or picking an item closes it.
 
 ### `ProductCard`: [src/components/ProductCard.jsx](src/components/ProductCard.jsx)
 
@@ -130,8 +133,8 @@ Esc and backdrop tap also close the sheet. Body scroll is locked while it's open
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
-| Swatch | Hover / select | Ring changes | Hover `ring-1 → type-3`. Selected `ring-2 ring-type-0 ring-offset-2`. Tailwind default | Tailwind |
-| Size / segmented / card option | Hover / select | Border and outline | Hover `border → type-3`. Selected `border-type-0` + `0 0 0 1px` shadow. Tailwind default | Tailwind |
+| Swatch | Hover / select | Ring changes | Hover `ring-1 → type-3`. Selected `ring-2 ring-edge-0 ring-offset-2`. Tailwind default | Tailwind |
+| Size / segmented / card option | Hover / select | Border and outline | Hover `border → type-3`. Selected `border-edge-0` + `0 0 0 1px` shadow. Tailwind default | Tailwind |
 | Prices on a variant-priced product | Any option changes | Size tiles re-read their price (that size with the other current choices); cards re-read their difference from the current choice ("+$20" / "−$10" / "Incl."); the header's "+$X" isn't shown. No transition | `choicePrices()` → `prices` | React |
 
 ### `ProductMockup`: [src/components/ProductMockup.jsx](src/components/ProductMockup.jsx)
@@ -217,7 +220,7 @@ Opens from "Edit cover". The pane, sheet, tabs, tab body and footer come from th
 | Upload box (Photo tab) | Hover / drag over | Border `→ type-3` and `surface-2` fill on hover; `type-0` border while a file is dragged over | Tailwind default | Tailwind |
 | Upload box | File being read | The upload icon becomes a spinner | `animate-spin` | Tailwind keyframes |
 | Collection chips (Photo tab) | Chosen | Fill `surface-2 → type-0`, text `→ white`. No sliding pill | Tailwind default | Tailwind |
-| Photo thumbnail (Photo tab) | Hover / chosen | Hover `opacity 85%`; chosen gets `ring-2 ring-type-0 ring-offset-2` and a check badge. Thumbnails load lazily | Tailwind default | Tailwind |
+| Photo thumbnail (Photo tab) | Hover / chosen | Hover `opacity 85%`; chosen gets `ring-2 ring-edge-0 ring-offset-2` and a check badge. Thumbnails load lazily | Tailwind default | Tailwind |
 | Cover photo | Thumbnail or upload chosen | The cover replays its entrance zoom (see Cover above) | n/a | framer-motion |
 
 ### Footer and footer editor: [src/gallery/templates/footer/Footer.jsx](src/gallery/templates/footer/Footer.jsx), [FooterEditor.jsx](src/gallery/templates/footer/FooterEditor.jsx), [FooterSection.jsx](src/gallery/templates/footer/FooterSection.jsx)

@@ -1,6 +1,7 @@
 import { Field } from '../../components/ui'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Field.md?raw'
+import { PartTokens, TokenIntro } from './tokenTable'
 
 export default {
   title: 'Foundations/Field',
@@ -25,6 +26,25 @@ export const Form = {
       <Field label="First name" placeholder="Lexie" />
       <Field label="Last name" placeholder="Taylor" />
       <Field label="Address" placeholder="12 Harbour Street" className="sm:col-span-2" />
+    </div>
+  ),
+}
+
+/** The L1 field tokens: the input per state, plus the label, hint and error text. */
+export const Tokens = {
+  name: 'Tokens (L1)',
+  render: () => (
+    <div className="space-y-4">
+      <TokenIntro><code>--ui--{'{surface|text|border|ring}'}-field[-{'{part|state}'}]</code>.</TokenIntro>
+      <PartTokens
+        groups={[
+          ['input', ['surface-field', 'border-field', 'text-field', 'text-field-placeholder']],
+          ['focus', ['border-field-focus', 'ring-field-focus']],
+          ['error', ['border-field-error', 'text-field-error']],
+          ['disabled', ['surface-field-disabled', 'text-field-disabled']],
+          ['label and hint', ['text-field-label', 'text-field-hint']],
+        ]}
+      />
     </div>
   ),
 }

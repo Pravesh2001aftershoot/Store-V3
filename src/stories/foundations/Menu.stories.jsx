@@ -1,7 +1,8 @@
-import { Heart, StackPlus, Trash } from '@phosphor-icons/react'
-import { Menu } from '../../components/ui'
+import { DotsThree, Heart, PencilSimple, StackPlus, Trash } from '@phosphor-icons/react'
+import { IconButton, Menu } from '../../components/ui'
 import { specDocs } from '../../../.storybook/specDocs'
 import menuSpec from '../../../design-system/components/primitives/Menu.md?raw'
+import { PartTokens, TokenIntro } from './tokenTable'
 
 const items = [
   { id: 'fav', icon: Heart, label: 'Favourites', onSelect: () => {} },
@@ -39,7 +40,49 @@ export const Open = {
 
 export const Above = { name: 'Opens above (docked bars)', args: { side: 'top' }, play: Open.play }
 
+const rowItems = [
+  { label: 'Edit', icon: PencilSimple, onSelect: () => {} },
+  { label: 'Duplicate', icon: StackPlus, onSelect: () => {} },
+  null,
+  { label: 'Delete', icon: Trash, danger: true, onSelect: () => {} },
+]
+
+/** Your own trigger (`trigger={({ open, toggle }) => …}`): a list row's ⋯. `null` draws a divider; `danger` is red. With a `header`: see Primitives/Dashboard menu. */
+export const CustomTrigger = {
+  name: 'Custom trigger, divider and danger item',
+  render: () => (
+    <div className="flex min-h-[260px] justify-end p-6">
+      <Menu
+        title="Album options"
+        align="end"
+        items={rowItems}
+        trigger={({ open, toggle }) => <IconButton variant="ghost" size="sm" icon={DotsThree} label="Album options" aria-expanded={open} onClick={toggle} />}
+      />
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: 'Album options' }))
+  },
+}
+
 export const Phone = {
   name: 'Phone (bottom sheet)',
   globals: { viewport: { value: 'phone' } },
+}
+
+/** The L1 menu tokens: the popover and its items per state. A disabled item fades to 40% as a whole row. */
+export const Tokens = {
+  name: 'Tokens (L1)',
+  render: () => (
+    <div className="space-y-4">
+      <TokenIntro><code>--ui--{'{surface|text|border}'}-menu[-{'{part}'}][-{'{state}'}]</code>. On phones the items open in the BottomSheet (see Select › Tokens).</TokenIntro>
+      <PartTokens
+        groups={[
+          ['popover', ['surface-menu', 'border-menu', 'surface-menu-divider']],
+          ['item', ['surface-menu-item', 'surface-menu-item-hover', 'surface-menu-item-active', 'surface-menu-item-focus', 'text-menu-item', 'text-menu-item-danger', 'text-menu-hint']],
+          ['item icon', ['text-menu-icon', 'text-menu-icon-active']],
+        ]}
+      />
+    </div>
+  ),
 }

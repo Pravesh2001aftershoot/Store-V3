@@ -356,7 +356,7 @@ function SizeCard({ size, on, onPick, price, disabled, hint }) {
       disabled={disabled}
       className={cn(
         'flex w-full items-center gap-3 rounded-xl border px-3.5 py-3 text-left outline-none transition focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50',
-        on ? 'border-type-0 bg-surface-2' : 'border-border hover:bg-surface-2'
+        on ? 'border-edge-0 bg-surface-2' : 'border-border hover:bg-surface-2'
       )}
     >
       <span className="min-w-0 flex-1">

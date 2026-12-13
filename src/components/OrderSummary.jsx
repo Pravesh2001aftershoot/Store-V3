@@ -36,7 +36,7 @@ export function PromoField() {
           value={code}
           onChange={(e) => setCode(e.target.value)}
           placeholder="Discount code"
-          className="h-10 flex-1 rounded-lg border border-input bg-surface-1 px-3 text-14-r uppercase outline-none placeholder:normal-case placeholder:text-type-3 focus:border-type-0"
+          className="h-10 flex-1 rounded-lg border border-input bg-surface-1 px-3 text-14-r uppercase outline-none placeholder:normal-case placeholder:text-type-3 focus:border-edge-0"
         />
         <Button size="xl" type="submit" variant="secondary" className="rounded-lg">
           Apply

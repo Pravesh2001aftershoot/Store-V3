@@ -10,8 +10,8 @@ import { PriceList, VariantPrices } from './VariantPrices'
 import { optionLook } from '../../lib/looks'
 import { AddButton, AddChoiceButton, ChoiceRow, FilledField, NumberInput, QuickBuyField, OptionCard, RemoveButton, blankChoice, blankOption, nextId } from './OptionFields'
 import { Section, Slider, Switch } from '../../gallery/templates/cover/controls'
-import { Button } from '../../components/ui'
-import { Checkbox, PriceInput, Select } from '../components/ui'
+import { Button, Checkbox, Select } from '../../components/ui'
+import { PriceInput } from '../components/ui'
 
 /**
  * Edits one product in the "Customize Product" panel: Details (visibility, name, tagline, badge),
@@ -327,7 +327,7 @@ function FileList({ files, onChange }) {
         {files.map((f) => (
           <li key={f.id} className="space-y-2.5 rounded-xl border border-border p-2.5">
             <div className="flex items-center gap-2">
-              <Select
+              <Select size="sm" corner="rounded" variant="subtle"
                 label={`${fileName(f)} resolution`}
                 value={f.edge ? String(f.edge) : 'original'}
                 onChange={(v) => set(f.id, { edge: v === 'original' ? null : Number(v) })}

@@ -10,8 +10,8 @@ import { cn } from '../lib/utils'
 import { persisted, readJSON } from '../lib/persisted'
 import Toaster from '../gallery/components/Toaster'
 import { usePortfolio } from '../portfolio/data/config'
-import { IconButton } from '../components/ui'
-import { Avatar, Menu, Tip, ease } from './components/ui'
+import { IconButton, Menu } from '../components/ui'
+import { Avatar, Tip, ease } from './components/ui'
 import { PHONE_BAR_H, usePhone, useWideNav } from './lib/hooks'
 import GalleriesPage from './galleries/GalleriesPage'
 import WithGallery, { CoverImage } from './galleries/GalleryCover'
@@ -381,10 +381,9 @@ function AccountMenu({ full, name, initials }) {
   const email = accountEmail(name)
   return (
     <Menu
-      label="Account"
+      title="Account"
       className={full ? 'min-w-0 flex-1' : undefined}
       side="bottom"
-      align="left"
       header={
         <div className="flex flex-col items-start gap-2.5">
           <Avatar initials={initials} size="lg" />
@@ -394,7 +393,7 @@ function AccountMenu({ full, name, initials }) {
           </div>
         </div>
       }
-      items={ACCOUNT_ITEMS.map((it) => ({ label: it.label, icon: it.icon, onClick: () => navigate(accountPath(it.tab)) }))}
+      items={ACCOUNT_ITEMS.map((it) => ({ label: it.label, icon: it.icon, onSelect: () => navigate(accountPath(it.tab)) }))}
       trigger={({ open, toggle }) => (
         <button
           type="button"

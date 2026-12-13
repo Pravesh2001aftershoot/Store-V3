@@ -5,13 +5,14 @@ A pill you pick from a row of options: categories and filters.
 | | |
 |---|---|
 | Source | `src/components/ui/atoms.jsx` (`export const Chip`) |
-| Used in | QuickBuy category chips (M, inside a `role="tablist"` with `role="tab"` and `aria-selected`) and the cover photo picker's collection filters (S, `aria-pressed`). |
+| Used in | QuickBuy category chips (M, inside a `role="tablist"` with `role="tab"` and `aria-selected`) and the cover photo picker's collection filters (S, `aria-pressed`). Dashboard (the dashboard's own Chip was merged into it): category, status and type filters with a `count` (Store, Albums, Contacts, Analytics, variant sizes), download size chips in Settings, the portfolio genre filter (S). |
 | Built on | `forwardRef`, `cn()` |
 
 ## Anatomy
 
 1. **Container**: a `rounded-full` inline-flex button.
 2. **Label**: `children`, optionally with a leading icon (6px gap).
+3. **Count** (optional): `count` after the label, `tabular-nums`, 6px gap.
 
 ## API
 
@@ -19,6 +20,7 @@ A pill you pick from a row of options: categories and filters.
 |---|---|---|---|
 | `selected` | boolean | `false` | The chosen chip. Sets `aria-pressed`. |
 | `size` | `sm` · `md` | `md` | Height, padding and type token. |
+| `count` | number | | A number after the label (filter totals): `type-3`, `static-white-60` when selected. |
 | `...props` | | | `onClick`, `disabled`. Renders `type="button"`. |
 
 ## Variants
@@ -30,7 +32,7 @@ A pill you pick from a row of options: categories and filters.
 
 ### Tokens (L1)
 
-`--ui--{surface|text|border}-{chip|chip-selected}[-{hover|active|focus|disabled}]` in `src/index.css`: 30 tokens, each pointing at a semantic token (the same ones the Button tokens use). `chip`: `surface-2` fill in every state (`surface-disabled` when disabled), text `type-1`, `type-0` on hover and pressed, `type-disabled` when disabled. `chip-selected`: `primary` fill (`surface-disabled-inverse` when disabled), text `type-inverse` (`type-disabled-inverse`). Borders are transparent; `-focus` adds the `edge-focus` ring. Storybook: Foundations/Chip › Tokens (L1).
+`--ui--{surface|text|border}-{chip|chip-selected}[-{hover|active|focus|disabled}]` in `src/index.css`: 30 tokens, each pointing at a semantic token (the same ones the Button tokens use). `chip`: `surface-2` fill in every state (`surface-disabled` when disabled), text `type-1`, `type-0` on hover and pressed, `type-disabled` when disabled. `chip-selected`: `primary` fill (`surface-disabled-inverse` when disabled), text `type-inverse` (`type-disabled-inverse`). Borders are transparent; `-focus` adds the `edge-focus` ring. The count: `--ui--text-chip-count` → `type-3`, `--ui--text-chip-selected-count` → `static-white-60`. Storybook: Foundations/Chip › Tokens (L1).
 
 ## Sizes
 

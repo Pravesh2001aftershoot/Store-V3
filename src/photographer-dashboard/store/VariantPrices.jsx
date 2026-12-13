@@ -5,8 +5,8 @@ import { notify } from '../../gallery/lib/actions'
 import { allVariants, getValue, optionsPrice, variantCount } from '../../lib/pricing'
 import { LIMITS, canPriceVariants } from '../../data/storeConfig'
 import { Section } from '../../gallery/templates/cover/controls'
-import { Button } from '../../components/ui'
-import { Chip, PriceInput } from '../components/ui'
+import { Button, Chip } from '../../components/ui'
+import { PriceInput } from '../components/ui'
 
 /**
  * A list of prices in a filled card (a digital product's Price section): swatch / name, a sub-line (a "was $X ↺" link
@@ -94,7 +94,7 @@ export function VariantPrices({ product, onChange, onReset }) {
         <div role="group" aria-label="Size" className="flex flex-wrap gap-2">
           {sizes.map((v) => {
             const n = setCount(v.id)
-            return <Chip key={v.id} active={v.id === size} count={n || undefined} onClick={() => setSize(v.id)}>{v.label}</Chip>
+            return <Chip key={v.id} selected={v.id === size} count={n || undefined} onClick={() => setSize(v.id)}>{v.label}</Chip>
           })}
         </div>
       )}

@@ -6,11 +6,10 @@ import { getPhoto, photos } from '../../data/gallery'
 import ProductMockup from '../../components/ProductMockup'
 import { cn } from '../../lib/utils'
 import { Segmented } from '../../gallery/templates/cover/controls'
-import { Select } from '../components/ui'
 import { readImage } from './CustomProductEditor'
 import { notify } from '../../gallery/lib/actions'
 import { Section, Switch, TextField } from '../../gallery/templates/cover/controls'
-import { Button, IconButton } from '../../components/ui'
+import { Button, IconButton, Select } from '../../components/ui'
 import EditorScreen, { ScreenContext } from './EditorScreen'
 
 const TABS = [
@@ -248,7 +247,7 @@ function HeroSlot({ label, img, products, onChange }) {
         onChange={(kind) => kind !== img.kind && (kind === 'photo' || products.length) && onChange({ kind })}
       />
       {isProduct && (
-        <Select
+        <Select size="sm" corner="rounded" variant="subtle"
           label="Product"
           className="w-full"
           value={img.product.id}
@@ -288,7 +287,7 @@ function HeroSlot({ label, img, products, onChange }) {
                 onClick={() => { onChange({ photo: x.id, upload: null }); setOpen(false) }}
                 aria-label="Use this photo"
                 aria-pressed={!img.upload && img.photo === x.id}
-                className={cn('aspect-square overflow-hidden rounded-md ring-offset-2 transition hover:opacity-90', !img.upload && img.photo === x.id && 'ring-2 ring-type-0')}
+                className={cn('aspect-square overflow-hidden rounded-md ring-offset-2 transition hover:opacity-90', !img.upload && img.photo === x.id && 'ring-2 ring-edge-0')}
               >
                 <img src={x.thumb ?? x.src} alt="" loading="lazy" className="h-full w-full object-cover" />
               </button>

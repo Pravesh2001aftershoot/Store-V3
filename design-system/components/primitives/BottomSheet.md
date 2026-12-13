@@ -44,7 +44,7 @@ One fixed size, no size variants. Height follows the content.
 
 ### Tokens (L1)
 
-Colours come from its own L1 tokens in `src/index.css`, each pointing at an L0 primitive: `--ui--surface-sheet` (grey-0), `--ui--surface-sheet-backdrop` (grey-1000 at 40%), `--ui--surface-sheet-handle` (grey-150), `--ui--text-sheet-title` (grey-900), `--ui--text-sheet-close` (grey-550), `--ui--surface-sheet-close-hover` (grey-75). Full list: DesignSystem.md › Foundation component tokens.
+`--ui--*-sheet-*` in `src/index.css`, each pointing at a semantic token: `surface-sheet` → `surface-1`, `surface-sheet-backdrop` → `scrim-40`, `surface-sheet-handle` → `surface-3`, `text-sheet-title` → `type-0`. The ✕ is the shared `IconButton` (`ghost`, `sm`: 32px with a 16px icon), so it uses the `icon-ghost` tokens. Storybook: Foundations/Select › Tokens (L1).
 
 ## States
 
@@ -54,9 +54,9 @@ Colours come from its own L1 tokens in `src/index.css`, each pointing at an L0 p
 | Open | `open` becomes `true` | Backdrop fades in, sheet slides up. Page scroll is locked (`document.body.style.overflow = 'hidden'`), restored on close. |
 | Dragging | Drag the sheet down | It follows the finger with 60% resistance (`dragElastic` bottom 0.6). It can't be dragged up (top 0). |
 | Drag release | Let go | Closes if dragged more than 80px down or flicked faster than 500px/s; otherwise springs back. |
-| ✕ hover | Pointer over ✕ | ✕ background `surface-2` (#f6f6f6). |
+| ✕ hover | Pointer over ✕ | `IconButton` `ghost`: background `surface-2` (#f6f6f6), icon `type-0`. |
 | Close | Backdrop tap, ✕, Esc, or drag | Sheet slides down, backdrop fades out, `onClose` runs. |
-| Focus-visible | Keyboard focus on ✕ | No custom style; the browser default outline. |
+| Focus-visible | Keyboard focus on ✕ | The `IconButton` focus outline: 2px `edge-focus`, 2px offset. |
 | Disabled, loading, error, empty | | Not built in. With no `children`, it shows just the handle and header. |
 
 ## Spacing and layout

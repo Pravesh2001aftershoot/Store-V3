@@ -225,7 +225,7 @@ function PickStep({ ids, onToggle, mode, onMode, countOf, notMe, onScan }) {
                     person={p}
                     className={cn(
                       'aspect-square w-full ring-offset-2 ring-offset-surface-1 transition',
-                      on ? 'ring-2 ring-type-0' : 'ring-1 ring-border group-hover:ring-type-3'
+                      on ? 'ring-2 ring-edge-0' : 'ring-1 ring-border group-hover:ring-edge-3'
                     )}
                   />
                   <AnimatePresence>

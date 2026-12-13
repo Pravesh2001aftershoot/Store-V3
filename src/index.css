@@ -447,11 +447,16 @@
   --ui--border-chip-selected-active: transparent;
   --ui--border-chip-selected-focus: var(--edge-focus);
   --ui--border-chip-selected-disabled: transparent;
+  /* count after the label */
+  --ui--text-chip-count: var(--type-3);
+  --ui--text-chip-selected-count: var(--static-white-60);
 
   /* Static foundation components (L1): Tag, Badge, CountBadge. --ui--{surface|text|border}-{component}-{tone}.
      Not interactive, so there are no states; a border token exists only for tones that draw an edge. Every
      token points at an L1 semantic token, the same ones the Button tokens use. */
-  /* Tag (src/components/ui/atoms.jsx): tones neutral, dark, success, warn, danger, info */
+  /* Tag (src/components/ui/atoms.jsx): tones muted, neutral, dark, success, warn, danger, info */
+  --ui--surface-tag-muted: var(--surface-2);
+  --ui--text-tag-muted: var(--type-2);
   --ui--surface-tag-neutral: var(--surface-1);
   --ui--text-tag-neutral: var(--type-1);
   --ui--border-tag-neutral: var(--edge-4);
@@ -481,18 +486,75 @@
   --ui--surface-count-badge-light: var(--static-white);
   --ui--text-count-badge-light: var(--static-black);
 
+  /* Form and list controls (L1): Checkbox, Radio, Field, Select, BottomSheet, Menu. Same rules as Button:
+     --ui--{surface|text|border|ring}-{component}[-{part}][-{state}], every token pointing at an L1 semantic token
+     (the ones the Button tokens use). States are declared only where the control has them. */
+  /* Checkbox (atoms.jsx): the box off, hovered and checked; the focus ring and the label (when it has onChange) */
+  --ui--surface-checkbox: var(--surface-1);
+  --ui--border-checkbox: var(--edge-3);
+  --ui--border-checkbox-hover: var(--edge-1);
+  --ui--border-checkbox-focus: var(--edge-focus);
+  --ui--surface-checkbox-checked: var(--primary);
+  --ui--border-checkbox-checked: var(--edge-0);
+  --ui--text-checkbox-checked: var(--type-inverse);
+  --ui--text-checkbox-label: var(--type-1);
+  --ui--text-checkbox-label-checked: var(--type-0);
+  /* Radio (atoms.jsx; visual only): off and checked, the dot shows when checked */
+  --ui--border-radio: var(--edge-3);
+  --ui--border-radio-checked: var(--edge-0);
+  --ui--surface-radio-dot: var(--primary);
+  /* Field (index.jsx): the input per state, plus label, hint and error text */
+  --ui--surface-field: var(--surface-1);
+  --ui--surface-field-disabled: var(--surface-2);
+  --ui--border-field: var(--edge-4);
+  --ui--border-field-focus: var(--edge-focus);
+  --ui--border-field-error: var(--edge-error);
+  --ui--ring-field-focus: var(--focus-halo);
+  --ui--text-field: var(--type-0);
+  --ui--text-field-placeholder: var(--type-3);
+  --ui--text-field-disabled: var(--type-2);
+  --ui--text-field-label: var(--type-1);
+  --ui--text-field-hint: var(--type-3);
+  --ui--text-field-error: var(--type-error);
+  /* Select (Select.jsx): the trigger per variant (outline, muted, subtle) and state, and the phone sheet's options */
+  --ui--surface-select: var(--surface-1);
+  --ui--surface-select-muted: var(--surface-2);
+  --ui--surface-select-subtle: var(--surface-0);
+  --ui--border-select: var(--edge-4);
+  --ui--border-select-muted: transparent;
+  --ui--border-select-hover: var(--edge-3);
+  --ui--border-select-focus: var(--edge-focus);
+  --ui--text-select: var(--type-0);
+  --ui--text-select-placeholder: var(--type-3);
+  --ui--text-select-caret: var(--type-2);
+  --ui--surface-select-option: transparent;
+  --ui--surface-select-option-hover: var(--surface-2);
+  --ui--surface-select-option-active: var(--surface-2);
+  --ui--surface-select-option-focus: var(--surface-2);
+  --ui--text-select-option: var(--type-1);
+  --ui--text-select-option-selected: var(--type-0);
+  /* BottomSheet (Select.jsx): the phone sheet behind Select and Menu; its close button is an IconButton (ghost) */
+  --ui--surface-sheet: var(--surface-1);
+  --ui--surface-sheet-backdrop: var(--scrim-40);
+  --ui--surface-sheet-handle: var(--surface-3);
+  --ui--text-sheet-title: var(--type-0);
+  /* Menu (Menu.jsx): the popover and its divider, and items per state (a disabled item fades to 40% as a whole row) */
+  --ui--surface-menu: var(--surface-1);
+  --ui--border-menu: var(--edge-4);
+  --ui--surface-menu-divider: var(--edge-4);
+  --ui--surface-menu-item: transparent;
+  --ui--surface-menu-item-hover: var(--surface-2);
+  --ui--surface-menu-item-active: var(--surface-2);
+  --ui--surface-menu-item-focus: var(--surface-2);
+  --ui--text-menu-item: var(--type-0);
+  --ui--text-menu-item-danger: var(--type-error);
+  --ui--text-menu-icon: var(--type-1);
+  --ui--text-menu-icon-active: var(--type-error);
+  --ui--text-menu-hint: var(--type-2);
+
   /* Other foundation components (L1). --ui--{surface|text|border|ring}-{component}[-{part}][-{state}] for the
-     shared components in src/components/ui/ (both sides). Each points at an L0 primitive. */
-  /* Checkbox: off and checked */
-  --ui--surface-checkbox: var(--grey-0);
-  --ui--border-checkbox: var(--grey-450);
-  --ui--surface-checkbox-checked: var(--grey-900);
-  --ui--border-checkbox-checked: var(--grey-900);
-  --ui--text-checkbox-checked: var(--grey-50);
-  /* Radio: off and checked; the dot shows when checked */
-  --ui--border-radio: var(--grey-450);
-  --ui--border-radio-checked: var(--grey-900);
-  --ui--surface-radio-dot: var(--grey-900);
+     rest of the shared components in src/components/ui/ (both sides): Tabs, Accordion, CollapsibleCard, Eyebrow
+     and Spinner. Each points at an L1 semantic token. */
   /* Tabs (L1). --ui--text-{tab|tab-selected}[-{state}] for the label, plus parts: --ui--text-tab-count and
      --ui--surface-tab-indicator (the 2px underline). Same state rules as Button: active = hover, focus = hover
      (with an underline on the label), disabled = type-disabled. Every token points at an L1 semantic token. */
@@ -508,188 +570,101 @@
   --ui--text-tab-selected-disabled: var(--type-disabled);
   --ui--text-tab-count: var(--type-3);
   --ui--surface-tab-indicator: var(--edge-0);
-  /* Field: text input with label, hint and error */
-  --ui--surface-field: var(--grey-0);
-  --ui--surface-field-disabled: var(--grey-75);
-  --ui--border-field: var(--grey-150);
-  --ui--border-field-focus: var(--grey-900);
-  --ui--border-field-error: var(--red-600);
-  --ui--ring-field-focus: var(--grey-950-5);
-  --ui--text-field: var(--grey-900);
-  --ui--text-field-placeholder: var(--grey-450);
-  --ui--text-field-disabled: var(--grey-550);
-  --ui--text-field-label: var(--grey-700);
-  --ui--text-field-hint: var(--grey-450);
-  --ui--text-field-error: var(--red-600);
-  /* Select: trigger and the phone sheet's options (the desktop trigger inherits its text colour) */
-  --ui--surface-select: var(--grey-0);
-  --ui--border-select: var(--grey-150);
-  --ui--text-select: var(--grey-900);
-  --ui--text-select-option: var(--grey-700);
-  --ui--text-select-option-selected: var(--grey-900);
-  --ui--surface-select-option-hover: var(--grey-75);
-  /* BottomSheet: phone sheet used by Select and Menu */
-  --ui--surface-sheet: var(--grey-0);
-  --ui--surface-sheet-backdrop: var(--grey-950-40);
-  --ui--surface-sheet-handle: var(--grey-150);
-  --ui--text-sheet-title: var(--grey-900);
-  --ui--text-sheet-close: var(--grey-550);
-  --ui--surface-sheet-close-hover: var(--grey-75);
-  /* Menu: popover and items (a disabled item fades to 40% as a whole) */
-  --ui--surface-menu: var(--grey-0);
-  --ui--border-menu: var(--grey-150);
-  --ui--text-menu-item: var(--grey-900);
-  --ui--text-menu-icon: var(--grey-700);
-  --ui--text-menu-icon-active: var(--red-600);
-  --ui--text-menu-hint: var(--grey-550);
-  --ui--surface-menu-item-hover: var(--grey-75);
-  --ui--surface-menu-item-focus: var(--grey-75);
   /* Accordion: FAQ list */
-  --ui--border-accordion: var(--grey-150);
-  --ui--text-accordion-question: var(--grey-900);
-  --ui--text-accordion-answer: var(--grey-550);
-  --ui--surface-accordion-toggle: var(--grey-75);
+  --ui--border-accordion: var(--edge-4);
+  --ui--text-accordion-question: var(--type-0);
+  --ui--text-accordion-answer: var(--type-2);
+  --ui--surface-accordion-toggle: var(--surface-2);
   /* CollapsibleCard: bordered card with a collapsible body */
-  --ui--surface-card: var(--grey-0);
-  --ui--border-card: var(--grey-150);
-  --ui--border-card-focus: var(--grey-900);
-  --ui--text-card-title: var(--grey-900);
-  --ui--text-card-aside: var(--grey-450);
-  --ui--text-card-caret: var(--grey-550);
+  --ui--surface-card: var(--surface-1);
+  --ui--border-card: var(--edge-4);
+  --ui--border-card-focus: var(--edge-focus);
+  --ui--text-card-title: var(--type-0);
+  --ui--text-card-aside: var(--type-3);
+  --ui--text-card-caret: var(--type-2);
   /* Eyebrow */
-  --ui--text-eyebrow: var(--grey-550);
+  --ui--text-eyebrow: var(--type-2);
   /* Spinner: default tone (the `current` tone follows the text colour) */
-  --ui--border-spinner-track: color-mix(in srgb, var(--grey-450) 30%, transparent);
-  --ui--border-spinner-arc: var(--grey-550);
+  --ui--border-spinner-track: color-mix(in srgb, var(--edge-3) 30%, transparent);
+  --ui--border-spinner-arc: var(--edge-2);
 
   /* Photographer dashboard components (L1). --ui--{surface|text|border|ring}-dash-{component}[-{part}][-{state}]
-     for src/photographer-dashboard/components/ (dashboard only). Each points at an L0 primitive. */
+     for src/photographer-dashboard/components/ (dashboard only). Each points at an L1 semantic token. */
   /* Tip: rail tooltip */
-  --ui--surface-dash-tip: var(--grey-900);
-  --ui--text-dash-tip-title: var(--grey-0);
-  --ui--text-dash-tip-detail: var(--grey-0-60);
+  --ui--surface-dash-tip: var(--primary);
+  --ui--text-dash-tip-title: var(--type-inverse);
+  --ui--text-dash-tip-detail: var(--static-white-60);
   /* PageHeader */
-  --ui--text-dash-page-title: var(--grey-900);
+  --ui--text-dash-page-title: var(--type-0);
   /* BottomCTA: phone bottom action bar */
-  --ui--surface-dash-bottom-cta: var(--grey-0-95);
-  --ui--border-dash-bottom-cta: var(--grey-150);
+  --ui--surface-dash-bottom-cta: var(--surface-1-95);
+  --ui--border-dash-bottom-cta: var(--edge-4);
   /* StickyBar */
-  --ui--surface-dash-sticky-bar: var(--grey-50-90);
+  --ui--surface-dash-sticky-bar: var(--surface-0-90);
   /* Stat */
-  --ui--text-dash-stat-label: var(--grey-450);
-  --ui--text-dash-stat-value: var(--grey-900);
-  --ui--text-dash-stat-hint: var(--grey-550);
-  /* Chip: filter chip with a count; `active` when chosen */
-  --ui--surface-dash-chip: var(--grey-75);
-  --ui--surface-dash-chip-hover: var(--grey-150);
-  --ui--text-dash-chip: var(--grey-700);
-  --ui--text-dash-chip-hover: var(--grey-900);
-  --ui--surface-dash-chip-active: var(--grey-900);
-  --ui--text-dash-chip-active: var(--grey-50);
-  --ui--text-dash-chip-count: var(--grey-450);
-  --ui--text-dash-chip-count-active: var(--grey-0-60);
-  /* Checkbox: box and label */
-  --ui--surface-dash-checkbox: var(--grey-0);
-  --ui--border-dash-checkbox: var(--grey-450);
-  --ui--border-dash-checkbox-hover: var(--grey-700);
-  --ui--surface-dash-checkbox-checked: var(--grey-900);
-  --ui--border-dash-checkbox-checked: var(--grey-900);
-  --ui--text-dash-checkbox-tick: var(--grey-0);
-  --ui--text-dash-checkbox-label: var(--grey-700);
-  --ui--text-dash-checkbox-label-checked: var(--grey-900);
-  /* Tag: tones muted, dark, success, warn */
-  --ui--surface-dash-tag-muted: var(--grey-75);
-  --ui--text-dash-tag-muted: var(--grey-550);
-  --ui--surface-dash-tag-dark: var(--grey-900);
-  --ui--text-dash-tag-dark: var(--grey-50);
-  --ui--surface-dash-tag-success: var(--green-50);
-  --ui--text-dash-tag-success: var(--green-700);
-  --ui--surface-dash-tag-warn: var(--amber-50);
-  --ui--text-dash-tag-warn: var(--amber-700);
+  --ui--text-dash-stat-label: var(--type-3);
+  --ui--text-dash-stat-value: var(--type-0);
+  --ui--text-dash-stat-hint: var(--type-2);
   /* Empty */
-  --ui--border-dash-empty: var(--grey-150);
-  --ui--surface-dash-empty-icon: var(--grey-75);
-  --ui--text-dash-empty-icon: var(--grey-700);
-  --ui--text-dash-empty-title: var(--grey-900);
-  --ui--text-dash-empty-body: var(--grey-550);
+  --ui--border-dash-empty: var(--edge-4);
+  --ui--surface-dash-empty-icon: var(--surface-2);
+  --ui--text-dash-empty-icon: var(--type-1);
+  --ui--text-dash-empty-title: var(--type-0);
+  --ui--text-dash-empty-body: var(--type-2);
   /* Avatar */
-  --ui--surface-dash-avatar: var(--grey-900);
-  --ui--text-dash-avatar: var(--grey-50);
-  /* Menu: popover; a disabled item fades to 40% as a whole row */
-  --ui--surface-dash-menu: var(--grey-0);
-  --ui--border-dash-menu: var(--grey-150);
-  --ui--surface-dash-menu-divider: var(--grey-150);
-  --ui--text-dash-menu-item: var(--grey-900);
-  --ui--text-dash-menu-item-danger: var(--red-600);
-  --ui--surface-dash-menu-item-hover: var(--grey-75);
-  /* Sheet item: Menu and Select rows on phones */
-  --ui--text-dash-sheet-item: var(--grey-700);
-  --ui--text-dash-sheet-item-selected: var(--grey-900);
-  --ui--text-dash-sheet-item-danger: var(--red-600);
-  --ui--surface-dash-sheet-item-hover: var(--grey-75);
+  --ui--surface-dash-avatar: var(--primary);
+  --ui--text-dash-avatar: var(--type-inverse);
   /* PriceInput: plain and `pill` */
-  --ui--surface-dash-price-input: var(--grey-0);
-  --ui--surface-dash-price-input-pill: var(--grey-75);
-  --ui--border-dash-price-input: var(--grey-150);
-  --ui--border-dash-price-input-changed: var(--grey-550);
-  --ui--border-dash-price-input-focus: var(--grey-900);
-  --ui--ring-dash-price-input-focus: var(--grey-950-5);
-  --ui--text-dash-price-input: var(--grey-900);
-  --ui--text-dash-price-input-prefix: var(--grey-450);
-  --ui--text-dash-price-input-placeholder: var(--grey-450);
-  /* Select: md, lg and `pill` */
-  --ui--surface-dash-select: var(--grey-50);
-  --ui--surface-dash-select-lg: var(--grey-0);
-  --ui--surface-dash-select-pill: var(--grey-75);
-  --ui--border-dash-select: var(--grey-150);
-  --ui--border-dash-select-hover: var(--grey-450);
-  --ui--border-dash-select-focus: var(--grey-900);
-  --ui--text-dash-select: var(--grey-900);
-  --ui--text-dash-select-placeholder: var(--grey-450);
-  --ui--text-dash-select-caret: var(--grey-550);
+  --ui--surface-dash-price-input: var(--surface-1);
+  --ui--surface-dash-price-input-pill: var(--surface-2);
+  --ui--border-dash-price-input: var(--edge-4);
+  --ui--border-dash-price-input-changed: var(--edge-2);
+  --ui--border-dash-price-input-focus: var(--edge-focus);
+  --ui--ring-dash-price-input-focus: var(--focus-halo);
+  --ui--text-dash-price-input: var(--type-0);
+  --ui--text-dash-price-input-prefix: var(--type-3);
+  --ui--text-dash-price-input-placeholder: var(--type-3);
   /* InlineName */
-  --ui--surface-dash-inline-name-hover: var(--grey-75);
-  --ui--surface-dash-inline-name-edit: var(--grey-75);
-  --ui--ring-dash-inline-name-edit: var(--grey-950-10);
-  --ui--text-dash-inline-name-icon: var(--grey-450);
+  --ui--surface-dash-inline-name-hover: var(--surface-2);
+  --ui--surface-dash-inline-name-edit: var(--surface-2);
+  --ui--ring-dash-inline-name-edit: var(--focus-halo-strong);
+  --ui--text-dash-inline-name-icon: var(--type-3);
   /* Modal */
-  --ui--surface-dash-modal-backdrop: var(--grey-950-40);
-  --ui--surface-dash-modal: var(--grey-0);
-  --ui--border-dash-modal: var(--grey-150);
-  --ui--text-dash-modal-title: var(--grey-900);
-  --ui--text-dash-modal-close: var(--grey-700);
-  --ui--surface-dash-modal-close-hover: var(--grey-75);
+  --ui--surface-dash-modal-backdrop: var(--scrim-40);
+  --ui--surface-dash-modal: var(--surface-1);
+  --ui--border-dash-modal: var(--edge-4);
+  --ui--text-dash-modal-title: var(--type-0);
   /* PreviewFrame */
-  --ui--surface-dash-preview: var(--grey-75);
-  --ui--surface-dash-preview-toolbar: var(--grey-0);
-  --ui--border-dash-preview-toolbar: var(--grey-150);
-  --ui--surface-dash-preview-live: var(--green-700);
-  --ui--text-dash-preview-label: var(--grey-900);
-  --ui--surface-dash-preview-page: var(--grey-50);
-  --ui--ring-dash-preview-page: var(--grey-950-5);
+  --ui--surface-dash-preview: var(--surface-2);
+  --ui--surface-dash-preview-toolbar: var(--surface-1);
+  --ui--border-dash-preview-toolbar: var(--edge-4);
+  --ui--surface-dash-preview-live: var(--success);
+  --ui--text-dash-preview-label: var(--type-0);
+  --ui--surface-dash-preview-page: var(--surface-0);
+  --ui--ring-dash-preview-page: var(--scrim-5);
   /* SaveBar: phone bar and the dark desktop pill */
-  --ui--surface-dash-save-bar: var(--grey-0-95);
-  --ui--border-dash-save-bar: var(--grey-150);
-  --ui--text-dash-save-bar: var(--grey-700);
-  --ui--surface-dash-save-pill: var(--grey-900);
-  --ui--text-dash-save-pill: var(--grey-0);
-  --ui--text-dash-save-pill-dismiss: var(--grey-0-80);
-  --ui--text-dash-save-pill-dismiss-hover: var(--grey-0);
-  --ui--surface-dash-save-pill-dismiss-hover: var(--grey-0-10);
-  --ui--surface-dash-save-dot: var(--grey-450);
-  --ui--surface-dash-save-dot-on-pill: var(--grey-0-60);
-  --ui--surface-dash-save-dot-blocker: var(--red-600);
+  --ui--surface-dash-save-bar: var(--surface-1-95);
+  --ui--border-dash-save-bar: var(--edge-4);
+  --ui--text-dash-save-bar: var(--type-1);
+  --ui--surface-dash-save-pill: var(--primary);
+  --ui--text-dash-save-pill: var(--type-inverse);
+  --ui--text-dash-save-pill-dismiss: var(--static-white-80);
+  --ui--text-dash-save-pill-dismiss-hover: var(--static-white);
+  --ui--surface-dash-save-pill-dismiss-hover: var(--static-white-10);
+  --ui--surface-dash-save-dot: var(--type-3);
+  --ui--surface-dash-save-dot-on-pill: var(--static-white-60);
+  --ui--surface-dash-save-dot-blocker: var(--destructive);
   /* StorageCard */
-  --ui--surface-dash-storage-card: var(--grey-0);
-  --ui--border-dash-storage-card: var(--grey-150);
-  --ui--border-dash-storage-ring-track: var(--grey-75);
-  --ui--border-dash-storage-ring: var(--grey-900);
-  --ui--surface-dash-storage-icon: var(--grey-75);
-  --ui--text-dash-storage-icon: var(--grey-700);
-  --ui--text-dash-storage-summary: var(--grey-900);
-  --ui--text-dash-storage-link: var(--grey-550);
-  --ui--text-dash-storage-link-hover: var(--grey-900);
-  --ui--surface-dash-storage-link-hover: var(--grey-75-60);
+  --ui--surface-dash-storage-card: var(--surface-1);
+  --ui--border-dash-storage-card: var(--edge-4);
+  --ui--border-dash-storage-ring-track: var(--edge-5);
+  --ui--border-dash-storage-ring: var(--edge-0);
+  --ui--surface-dash-storage-icon: var(--surface-2);
+  --ui--text-dash-storage-icon: var(--type-1);
+  --ui--text-dash-storage-summary: var(--type-0);
+  --ui--text-dash-storage-link: var(--type-2);
+  --ui--text-dash-storage-link-hover: var(--type-0);
+  --ui--surface-dash-storage-link-hover: var(--surface-2-60);
 
   /* Edge (L1): borders, dividers, rings and outlines. edge-0 is the strongest, higher numbers are subtler. */
   --edge-0: var(--grey-900); /* selected, checked, active edges */

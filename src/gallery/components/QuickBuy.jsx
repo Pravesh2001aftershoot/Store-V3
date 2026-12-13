@@ -368,7 +368,7 @@ function ProductStep({ photo, menu, cat, onCat, digital, onPick, onStore }) {
   )
 }
 
-const ROW = 'group flex w-full items-center gap-3.5 rounded-xl border border-border bg-surface-1 p-2 pr-3 text-left transition hover:border-type-3'
+const ROW = 'group flex w-full items-center gap-3.5 rounded-xl border border-border bg-surface-1 p-2 pr-3 text-left transition hover:border-edge-3'
 
 function PrintRow({ p, photo, onPick }) {
   const items = [{ photoId: photo.id, crop: DEFAULT_CROP, orientation: defaultOrientation(p, photo) }]

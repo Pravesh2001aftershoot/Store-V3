@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Images, Sparkle, Trash } from '@phosphor-icons/react'
-import { Button } from '../../components/ui'
+import { Button, Select } from '../../components/ui'
 import { cn } from '../../lib/utils'
 import { galleryKey, LIMITS, useGalleries } from '../../data/galleries'
 import { useCatalogs } from '../../data/storeConfig'
@@ -9,7 +9,6 @@ import { purgeUploads } from '../../gallery/lib/library'
 import { notify } from '../../gallery/lib/actions'
 import { TextField } from '../../gallery/templates/cover/controls'
 import Modal from '../components/Modal'
-import { Select } from '../components/ui'
 
 const STARTS = [
   { id: 'empty', icon: Images, title: 'Empty', body: 'Upload your own photos' },
@@ -81,7 +80,7 @@ export default function GalleryForm({ open, onOpenChange, gallery }) {
         </div>
         <div>
           <p className="mb-1.5 text-13-m text-type-0">Print store catalog</p>
-          <Select label="Print store catalog" value={f.catalogId} onChange={(v) => set({ catalogId: v })} options={catalogs.map((c) => ({ value: c.id, label: c.name }))} className="w-full" />
+          <Select size="sm" corner="rounded" variant="subtle" label="Print store catalog" value={f.catalogId} onChange={(v) => set({ catalogId: v })} options={catalogs.map((c) => ({ value: c.id, label: c.name }))} className="w-full" />
           <p className="mt-1.5 text-12-r text-type-3">The products, packages and prices this gallery’s clients can order.</p>
         </div>
         {!editing && (
@@ -95,7 +94,7 @@ export default function GalleryForm({ open, onOpenChange, gallery }) {
                   role="radio"
                   aria-checked={f.start === s.id}
                   onClick={() => set({ start: s.id })}
-                  className={cn('flex flex-col items-start gap-2 rounded-xl border p-3 text-left transition', f.start === s.id ? 'border-type-0 ring-4 ring-scrim-5' : 'border-border hover:border-type-3')}
+                  className={cn('flex flex-col items-start gap-2 rounded-xl border p-3 text-left transition', f.start === s.id ? 'border-edge-0 ring-4 ring-scrim-5' : 'border-border hover:border-edge-3')}
                 >
                   <s.icon size={20} weight={f.start === s.id ? 'fill' : 'regular'} />
                   <span>

@@ -61,9 +61,9 @@ function TemplatesTab({ footer, gallery, photo }) {
                 onClick={() => footer.applyTemplate(t.id)}
                 aria-pressed={active}
                 aria-label={`${t.name} template`}
-                className="absolute inset-0 z-1 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-type-0 focus-visible:ring-offset-2"
+                className="absolute inset-0 z-1 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-edge-0 focus-visible:ring-offset-2"
               />
-              <div className={cn('relative rounded-xl p-0.5 ring-1 transition', active ? 'ring-2 ring-type-0' : 'ring-border group-hover:ring-type-3')}>
+              <div className={cn('relative rounded-xl p-0.5 ring-1 transition', active ? 'ring-2 ring-edge-0' : 'ring-border group-hover:ring-edge-3')}>
                 <FitThumb>
                   <Footer gallery={gallery} photo={photo} config={{ ...config, layout: { ...t.layout, photoId: config.layout.photoId }, show: t.show }} />
                 </FitThumb>
@@ -196,7 +196,7 @@ function SocialRow({ entry, onChange, onRemove }) {
   const url = socialUrl(entry)
   const id = `social-${entry.platform}`
   return (
-    <div className="rounded-xl border border-input bg-surface-1 transition focus-within:border-type-0 focus-within:ring-4 focus-within:ring-focus-halo">
+    <div className="rounded-xl border border-input bg-surface-1 transition focus-within:border-edge-0 focus-within:ring-4 focus-within:ring-focus-halo">
       <div className="flex items-center gap-2 pl-3 pr-1.5">
         <p.icon size={20} className="shrink-0 text-type-1" />
         <label htmlFor={id} className="sr-only">{p.label}</label>
@@ -240,7 +240,7 @@ function StyleTab({ footer, photos }) {
             <button
               onClick={() => footer.setLayout({ photoId: null })}
               aria-pressed={!L.photoId}
-              className={cn('grid aspect-square place-items-center rounded-lg bg-surface-2 px-1 text-center text-11-m text-type-1 transition', !L.photoId ? 'ring-2 ring-type-0 ring-offset-2' : 'hover:bg-surface-3')}
+              className={cn('grid aspect-square place-items-center rounded-lg bg-surface-2 px-1 text-center text-11-m text-type-1 transition', !L.photoId ? 'ring-2 ring-edge-0 ring-offset-2' : 'hover:bg-surface-3')}
             >
               Cover photo
             </button>
@@ -252,7 +252,7 @@ function StyleTab({ footer, photos }) {
                   onClick={() => footer.setLayout({ photoId: p.id })}
                   aria-pressed={active}
                   aria-label={`Use ${p.name}`}
-                  className={cn('relative aspect-square overflow-hidden rounded-lg bg-surface-2 transition', active ? 'ring-2 ring-type-0 ring-offset-2' : 'hover:opacity-85')}
+                  className={cn('relative aspect-square overflow-hidden rounded-lg bg-surface-2 transition', active ? 'ring-2 ring-edge-0 ring-offset-2' : 'hover:opacity-85')}
                 >
                   <img src={p.thumb ?? p.src} alt="" loading="lazy" draggable={false} className="h-full w-full object-cover" />
                 </button>

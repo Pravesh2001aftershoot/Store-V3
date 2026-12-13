@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { CreditCard, DownloadSimple } from '@phosphor-icons/react'
-import { Button, CollapsibleCard, Field, IconButton, Tabs, Tag } from '../../components/ui'
+import { Button, CollapsibleCard, Field, IconButton, Select, Tabs, Tag } from '../../components/ui'
 import { notify } from '../../gallery/lib/actions'
 import { cn, money } from '../../lib/utils'
 import { useDraft } from '../../lib/useDraft'
 import { usePortfolio } from '../../portfolio/data/config'
-import { Avatar, PageHeader, Select, Stat, StickyBar } from '../components/ui'
+import { Avatar, PageHeader, Stat, StickyBar } from '../components/ui'
 import { Rows, SelectField, Section, ToggleRow } from './parts'
 import StoreSettingsTab from './StoreSettingsTab'
 import SaveBar from '../components/SaveBar'
@@ -211,7 +211,7 @@ function BillingTab() {
 
       {/* Transactions: a card that collapses from its header, with a category dropdown */}
       <CollapsibleCard title="Transactions" aside={`${rows.length} charges`} className="mt-8">
-        <Select
+        <Select size="sm" corner="rounded" variant="subtle"
           label="Category"
           value={category}
           onChange={pickCategory}

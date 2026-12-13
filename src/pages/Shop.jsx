@@ -36,7 +36,8 @@ export default function Shop() {
           </p>
         </div>
         <Select
-          title="Sort by"
+          label="Sort by"
+          className="w-full md:w-auto"
           value={sort}
           onChange={setSort}
           options={[

@@ -1,5 +1,5 @@
 // Shared "Tokens (L1)" tables for the Foundations stories (Button, IconButton, Chip, Tabs, Tag, Badge,
-// CountBadge). Each cell shows a live swatch of the component token (the checker shows transparency), its name,
+// CountBadge, Field, Select, Menu, Checkbox, Radio). Each cell shows a live swatch of the component token (the checker shows transparency), its name,
 // and the semantic token it points at, read from the stylesheet.
 
 export const TOKEN_STATES = ['', 'hover', 'active', 'focus', 'disabled']
@@ -77,4 +77,25 @@ export function StateTokens({ prefix, roles = ['surface', 'text', 'border'] }) {
 /** Static components (no states): one row per tone, one column per role. Roles a tone doesn't paint show "—". */
 export function ToneTokens({ component, tones, roles = ['surface', 'text', 'border'] }) {
   return <Table head={['Tone', ...roles]} rows={tones.map((t) => [t, roles.map((r) => `--ui--${r}-${component}-${t}`)])} />
+}
+
+/** Components built from parts (Field, Select, Menu, Checkbox, Radio): one block per part, listing its tokens. */
+export function PartTokens({ groups }) {
+  return (
+    <div className="space-y-3">
+      {groups.map(([title, names]) => (
+        <section key={title} className="space-y-2">
+          <span className="text-12-r text-type-3">{title}</span>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-x-6 gap-y-3 rounded-xl border border-border bg-surface-1 p-3">
+            {names.map((n) => <TokenCell key={n} name={`--ui--${n}`} />)}
+          </div>
+        </section>
+      ))}
+    </div>
+  )
+}
+
+/** The intro line above a parts story. */
+export function TokenIntro({ children }) {
+  return <p className="max-w-[720px] text-13-r text-type-2">{children} Each cell shows the token and the semantic token it points at.</p>
 }

@@ -2,7 +2,8 @@ import { Fragment, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { BracketsCurly, Plus } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
-import { ease, Menu } from '../components/ui'
+import { Button, Menu } from '../../components/ui'
+import { ease } from '../components/ui'
 import { usePhone } from '../lib/hooks'
 import { VARIABLES, VARIABLE_RE, isVariable } from './share'
 
@@ -82,23 +83,19 @@ export default function VariableText({ label, value, onChange, placeholder, limi
         <div className="flex items-center gap-2">
           <span className="text-11-r tabular-nums text-type-3">{value.length}/{limit}</span>
           <Menu
-            label="Insert a variable"
-            items={VARIABLES.map((v) => ({ label: v.label, icon: BracketsCurly, onClick: () => insert(v.key) }))}
+            align="end"
+            title="Insert a variable"
+            items={VARIABLES.map((v) => ({ label: v.label, icon: BracketsCurly, onSelect: () => insert(v.key) }))}
             trigger={({ toggle }) => (
-              <button
-                type="button"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={toggle}
-                className="flex h-7 items-center gap-1 rounded-full px-2 text-12-m text-type-2 transition hover:bg-surface-2 hover:text-type-0"
-              >
-                <Plus size={12} weight="bold" /> Variable
-              </button>
+              <Button variant="ghost" size="sm" icon={Plus} onMouseDown={(e) => e.preventDefault()} onClick={toggle}>
+                Variable
+              </Button>
             )}
           />
         </div>
       </div>
 
-      <div className="relative rounded-lg border border-input bg-surface-1 transition focus-within:border-type-0 focus-within:ring-4 focus-within:ring-scrim-5">
+      <div className="relative rounded-lg border border-input bg-surface-1 transition focus-within:border-edge-0 focus-within:ring-4 focus-within:ring-scrim-5">
         {/* Tints behind the text: same box and type as the textarea, text itself transparent. */}
         <div aria-hidden className={cn(field, 'pointer-events-none absolute inset-0 overflow-hidden text-transparent')}>
           {highlight(value)}

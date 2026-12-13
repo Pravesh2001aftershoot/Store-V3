@@ -1,87 +1,85 @@
 # Select
 
-A dropdown that is a native `<select>` on tablet and desktop and opens a bottom sheet of options on phones.
+A dropdown that is a native `<select>` on tablet and desktop and opens a bottom sheet of options on phones. One component for both sides: the photographer dashboard's own Select was merged into it.
 
 | | |
 |---|---|
-| Source | `src/components/ui/Select.jsx` (`export function Select`), re-exported from `src/components/ui/index.jsx` |
-| Used in | 5 places: `Shop` (Sort by), portfolio `WorkGrid` (Sort by), and the gallery heading editor `SectionEditor` (3: Collection, Font family, Weight) |
+| Source | `src/components/ui/Select.jsx` (`export function Select`, plus `SELECT_SIZE_NAMES`, `SELECT_CORNER_NAMES`, `SELECT_VARIANT_NAMES`), re-exported from `src/components/ui/index.jsx` |
+| Used in | Client: `Shop` (Sort by), portfolio `WorkGrid` (Sort by), the gallery heading editor `SectionEditor` (Collection, Font family, Weight). Dashboard: 27 places (catalog and package lines, Web size, analytics and billing filters, carriers, contact type, gallery and set pickers, Account fields) |
 | Built on | Native `<select>`; on phones a `<button>` plus `BottomSheet` (same file); Phosphor `CaretDown` and `Check`; a local `useIsPhone()` media-query hook; `cn()` |
 
 ## Anatomy
 
-1. **Wrapper**: a `relative` flex box that holds the trigger and the caret.
-2. **Trigger**: a 40px pill. A native `<select>` (`appearance-none`) on tablet and desktop; a `<button>` showing the current option's label on phones.
-3. **Caret**: a 16px `CaretDown`, 16px from the right edge, that ignores clicks (`pointer-events-none`).
-4. **Option sheet** (phones only): a `BottomSheet` titled with `title`, holding a list of option rows.
+1. **Wrapper**: a `relative inline-flex` box that holds the trigger and the caret. It takes `className` (layout only: width, margin, flex).
+2. **Trigger**: `w-full` inside the wrapper. A native `<select>` (`appearance-none`) on tablet and desktop; a `<button>` showing the current option's label (or the placeholder) on phones.
+3. **Caret**: a `CaretDown` (12px at `sm`, 16px otherwise) in `--ui--text-select-caret`, vertically centred, ignoring clicks.
+4. **Option sheet** (phones only): a `BottomSheet` titled with `label`, holding a list of option rows.
 5. **Option row** (phones only): a 48px full-width button with the label on the left and a 20px `Check` on the right when it is the current value.
 
 ## API
 
 | Prop | Type | Default | What it does |
 |---|---|---|---|
-| `value` | string or number | | The current value. Must match an option's `value`. |
+| `value` | string or number | | The current value. Should match an option's `value`. |
 | `onChange` | `(value) => void` | | Called with the picked option's value. Receives the value itself, not an event. |
-| `options` | `[{ value, label }]` | | The choices, in order. |
-| `title` | string | | Names the control: `aria-label` on the native select, the sheet's title and the list's `aria-label` on phones. Every caller passes one ("Sort by", "Collection", "Font family", "Weight"). |
-| `className` | string | | Merged with `cn()` on the wrapper. Used to control width (`w-full md:flex md:w-full`, `w-auto shrink-0 md:w-auto`). |
-| `triggerClassName` | string | | Merged with `cn()` on the trigger (both the native select and the phone button). Used to restyle the pill; see Variants. |
-
-No `disabled`, `placeholder` or `name` props.
+| `options` | `[{ value, label, disabled? }]` | | The choices, in order. A `disabled` option can't be picked (greyed in the native list, 40% in the sheet). |
+| `label` | string | | Names the control: `aria-label` on the select and the phone button, the sheet's title and the list's `aria-label`. Always pass one. |
+| `placeholder` | string | | Shown in `type-3` while `value` matches no option (a disabled first option on desktop, the button text on phones). |
+| `size` | `sm` · `md` · `lg` | `md` | Height, type and caret; see Sizes. |
+| `corner` | `pill` · `rounded` | `pill` | `rounded-full`, or `rounded-lg` (8px) for dashboard forms and rows. |
+| `variant` | `outline` · `muted` · `subtle` | `outline` | The fill and edge; see Variants. |
+| `className` | string | | On the wrapper, for layout only (`w-full`, `w-[200px] max-sm:w-full`, `min-w-0 flex-1`). Don't restyle the trigger. |
 
 ## Variants
 
-There is one built-in style. Two callers restyle it with `triggerClassName`.
-
-| Variant | Background | Text / icon | Border | Shadow | Use for |
-|---|---|---|---|---|---|
-| Default (`Shop`) | `surface-1` (#ffffff) | `type-0` (#181818) text and caret (inherited on desktop, set on the phone button) | 1px `border` (#e4e4e7) | none | Sort controls in a page header |
-| Toolbar (`WorkGrid`) | `surface-1`; `surface-2` (#f6f6f6) on hover | `type-0` | 1px `input` (#e4e4e7); `type-0` on focus | none | The portfolio toolbar, next to the 36px search and view toggle |
-| Filled field (`SectionEditor`, `FIELD` const) | `surface-2` | `type-0`, `text-14-m` | transparent; `type-0` on focus | none | Dropdowns inside the heading editor pane, under a `13-M` label |
+| Variant | Background | Text / caret | Border | Use for |
+|---|---|---|---|---|
+| `outline` (default) | `surface-1` (#ffffff) | `type-0` text, `type-2` caret | 1px `edge-4` (#e4e4e7) | Sort controls (`Shop`, `WorkGrid`), dashboard forms at `lg` |
+| `muted` | `surface-2` (#f6f6f6) | `type-0`, `type-2` caret | transparent | Dropdowns inside editor panes (`SectionEditor`, the store editors' side panel) |
+| `subtle` | `surface-0` (#fafafa) | `type-0`, `type-2` caret | 1px `edge-4` | Dashboard rows and lists (`sm`, `rounded`) |
 
 ## Sizes
 
-| Scale | Prop value | Height | Padding (x / y) | Gap | Type token | Icon | Radius |
-|---|---|---|---|---|---|---|---|
-| XS | — | — | — | — | — | — | — |
-| S | (`WorkGrid` override `h-9`) | 36px | 14px left / 36px right (`pl-3.5 pr-9`) | — | `text-14-r` (14/20, 400) | 16px caret | `rounded-full` |
-| M | (none, default) | 40px (`h-10`) | 16px left / 40px right (`pl-4 pr-10`) | — | `text-14-r`; `text-14-m` (14/20, 500) in `SectionEditor` | 16px caret | `rounded-full` |
-| L | — | — | — | — | — | — | — |
+| Scale | Prop value | Height | Padding (left / right) | Type token | Caret | Use |
+|---|---|---|---|---|---|---|
+| S | `sm` | 36px (`h-9`) | 12px / 32px (`pl-3 pr-8`) | `text-13-r` | 12px, 12px from the right | Dashboard rows, toolbars (`WorkGrid`) |
+| M | `md` (default) | 40px (`h-10`) | 16px / 40px (`pl-4 pr-10`) | `text-14-r` | 16px, 16px from the right | Client sort and editor dropdowns |
+| L | `lg` | 44px (`h-11`) | 14px / 36px (`pl-3.5 pr-9`) | `text-14-r` | 16px, 12px from the right | Next to a 44px `Field` in forms |
 
-The component has no `size` prop; the 36px size is a caller override. The 40px right padding leaves room for the caret. Phone option rows are 48px (`h-12`), 12px side padding (`px-3`), `text-16-r` (16/20, 400), `rounded-lg` (12px).
+The right padding leaves room for the caret. Phone option rows are 48px (`h-12`), 12px side padding (`px-3`), `text-16-r` (16/20, 400), `rounded-lg`.
 
 ### Tokens (L1)
 
-Colours come from its own L1 tokens in `src/index.css`, each pointing at an L0 primitive: `--ui--surface-select` (grey-0), `--ui--border-select` (grey-150), `--ui--text-select` (grey-900), `--ui--text-select-option` (grey-700), `--ui--text-select-option-selected` (grey-900), `--ui--surface-select-option-hover` (grey-75). The desktop trigger inherits its text colour; the phone sheet is `BottomSheet`'s tokens. Full list: DesignSystem.md › Foundation component tokens.
+`--ui--{surface|text|border}-select[-{part}][-{state}]` in `src/index.css`, each pointing at a semantic token. Trigger: `surface-select` → `surface-1`, `surface-select-muted` → `surface-2`, `surface-select-subtle` → `surface-0`; `border-select` → `edge-4`, `border-select-muted` → transparent, `border-select-hover` → `edge-3`, `border-select-focus` → `edge-focus`; `text-select` → `type-0`, `text-select-placeholder` → `type-3`, `text-select-caret` → `type-2`. Phone options: transparent, `surface-2` on hover, press and keyboard focus; `type-1` text, `type-0` when selected. The sheet itself uses the `BottomSheet` tokens. Storybook: Foundations/Select › Tokens (L1) and › Sizes, corners and variants.
 
 ## States
 
 | State | Trigger | What changes |
 |---|---|---|
 | Default | | As in Variants. |
-| Hover | Pointer over the trigger | No change by default. `WorkGrid` adds `hover:bg-surface-2`. |
-| Focus | Trigger focused | No change by default (`outline-none`, no ring). `WorkGrid` and `SectionEditor` add `focus:border-type-0`. `Shop` shows no focus at all. |
+| Hover | Pointer over the trigger | The border turns `edge-3` (#a1a1aa) (`--ui--border-select-hover`); a `muted` select gains that edge. |
+| Focus | Keyboard focus on the trigger | The border turns `edge-focus` (#181818) (`--ui--border-select-focus`). |
+| Placeholder | `value` matches no option and `placeholder` is set | The placeholder in `type-3`. |
 | Open (tablet / desktop) | Click, or Space / arrow keys on the select | The browser's native option list. |
 | Open (phone) | Tap the trigger | The bottom sheet slides up with every option; `aria-expanded="true"` on the trigger. |
 | Selected option (phone) | The row whose `value` equals `value` | Text `type-0` and a 20px `Check` on the right. Other rows are `type-1` (#474747) with no check. `aria-selected` on each row. |
-| Option hover (phone) | Pointer over a row | Row background `surface-2`. |
+| Option hover / press / focus (phone) | Pointer, press or keyboard on a row | Row background `surface-2`. |
+| Disabled option | `disabled: true` | Can't be picked; 40% in the sheet. |
 | Pick (phone) | Tap a row | Calls `onChange(value)` and closes the sheet. |
-| Disabled, loading, error | | Not built in. |
-| Empty | `value` matches no option | Phone: the trigger shows no text. Tablet / desktop: the native select shows the first option. |
+| Disabled select, loading, error | | Not built in. |
 
 ## Spacing and layout
 
-- Phone: the wrapper is `flex w-full`, so the trigger is full width by default (`Shop`). `WorkGrid` keeps it at its content width (`w-auto shrink-0`) because it shares a toolbar row.
-- From 768px (`md:`) the wrapper is `inline-flex w-auto` and the trigger `w-auto`, so it is as wide as its longest option plus padding. `SectionEditor` keeps it full width (`md:w-full`) so two dropdowns fill a 2-column row (`grid-cols-2 gap-3`).
-- The caret is absolutely placed `right-4` (16px), vertically centred by the wrapper's `items-center`.
+- The wrapper is `inline-flex` and as wide as its content unless `className` sets a width. Callers set `w-full` in forms and grids, `w-full md:w-auto` for `Shop`'s sort (full width on phones), `shrink-0` in toolbars.
+- The caret is absolutely placed and vertically centred (`top-1/2 -translate-y-1/2`).
 - The phone sheet follows `BottomSheet` (`z-[80]`), so a select inside a dialog or an editor pane opens on top of it.
 
 ## Responsive behaviour
 
 | Width | Behaviour |
 |---|---|
-| Phone (< 768, see Known gaps) | A `<button>` trigger opens a `BottomSheet` of options, per the CLAUDE.md rule that dropdowns open as a bottom sheet on phones. Full width unless the caller sets `w-auto`. |
-| Tablet (768–1023) and desktop (≥ 1024) | Native `<select>` with the browser's own popup. Auto width unless the caller sets one. |
+| Phone (< 768, see Known gaps) | A `<button>` trigger opens a `BottomSheet` of options, per the CLAUDE.md rule that dropdowns open as a bottom sheet on phones. As wide as the caller sets it. |
+| Tablet (768–1023) and desktop (≥ 1024) | Native `<select>` with the browser's own popup. |
 
 The switch happens live: `useIsPhone()` listens to `matchMedia('(max-width: 767px)')`.
 
@@ -96,30 +94,28 @@ The native select has no motion.
 
 ## Accessibility
 
-- Tablet / desktop: a native `<select>` with `aria-label={title}`, so it has full keyboard and screen reader support.
-- Phone: the trigger is a `<button>` with `aria-haspopup="dialog"` and `aria-expanded`. It has no `aria-label`, so its name is the current option's label, not the title.
-- The sheet is a `role="dialog"` labelled by `title`. The list is a `<ul role="listbox">` labelled by `title`; each row is a `<button role="option" aria-selected>`.
+- Tablet / desktop: a native `<select>` with `aria-label={label}`, so it has full keyboard and screen reader support.
+- Phone: the trigger is a `<button>` with `aria-label={label}`, `aria-haspopup="dialog"` and `aria-expanded`.
+- The sheet is a `role="dialog"` labelled by `label`. The list is a `<ul role="listbox">` labelled by `label`; each row is a `<button role="option" aria-selected>`.
 - Phone list keyboard support is Tab between rows and Enter / Space to pick. There are no arrow keys, and focus doesn't move into the sheet when it opens (see `BottomSheet`).
 - The caret is decorative.
 
 ## Content
 
-- `title` is a short noun phrase: "Sort by", "Collection", "Font family", "Weight". It is the sheet heading on phones, so write it as a title.
+- `label` is a short noun phrase: "Sort by", "Collection", "Font family", "Weight". It is the sheet heading on phones, so write it as a title.
 - Option labels are short and in sentence case. Real sets: "Featured", "Price: low to high", "Price: high to low" (`Shop`); "Newest", "Oldest", "Most photos" (`WorkGrid`); "Sans", "Serif", "Classic", "Mono" and "Light", "Regular", "Bold" (`SectionEditor`); "{collection} · N photos" (Collection).
 
 ## Usage
 
-- **Do:** use it for every client-side dropdown so phones get the bottom sheet automatically.
-- **Do:** always pass `title`; it is the only accessible name on desktop and the sheet heading on phones.
-- **Do:** add a focus style in `triggerClassName` (`focus:border-type-0`) until the default has one.
+- **Do:** use it for every dropdown, client side and dashboard, so phones get the bottom sheet automatically.
+- **Do:** always pass `label`; it is the accessible name and the sheet heading on phones.
+- **Do:** change the look with `size`, `corner` and `variant`; `className` is for layout only.
 - **Don't:** build a new sheet or popover for a list of options; reuse this.
 - **Don't:** use it for actions (a ⋯ menu). It always shows a current value.
 
 ## Known gaps
 
-- The phone switch is at 767px (`max-width: 767px`), not the 640px phone breakpoint in CLAUDE.md and `useBreakpoint()`. Between 640 and 767px it shows a sheet while the rest of the page uses its tablet layout. `SizePrompt` has its own `useIsPhone()` at 639px.
-- No default focus style: the trigger is `outline-none` with no ring, so `Shop`'s select shows no keyboard focus.
+- The phone switch is at 767px (`max-width: 767px`), not the 640px phone breakpoint in CLAUDE.md and `useBreakpoint()`. Between 640 and 767px it shows a sheet while the rest of the page (and the dashboard) uses its tablet layout. `SizePrompt` has its own `useIsPhone()` at 639px.
 - The native select passes `e.target.value` (always a string) while the sheet passes the option's own value. Number values (Weight: 300, 400, 600) arrive as numbers on phones and strings on desktop; `SectionEditor` wraps them in `Number()`.
-- No `disabled` or `placeholder` support, and an unmatched `value` looks different on phone (blank) and desktop (first option).
-- The phone trigger isn't named by `title`, and the listbox has no arrow-key support.
-- The trigger border defaults to `border` (#e4e4e7), while `Field` and the `outline` button use `input` (#e4e4e7).
+- No `disabled` prop on the whole select. Without a `placeholder`, an unmatched `value` shows blank on phones and the first option on desktop.
+- The phone listbox has no arrow-key support.

@@ -104,7 +104,7 @@ export default function Checkout() {
                   onClick={() => dispatch({ type: 'shipping', value: s.id })}
                   className={cn(
                     'flex w-full items-center gap-3 rounded-xl border p-4 text-left transition',
-                    active ? 'border-type-0 shadow-[0_0_0_1px_var(--type-0)]' : 'border-border hover:border-type-3'
+                    active ? 'border-edge-0 shadow-[0_0_0_1px_var(--type-0)]' : 'border-border hover:border-edge-3'
                   )}
                 >
                   <span className={cn('grid h-5 w-5 place-items-center rounded-full border transition', active ? 'border-primary bg-primary text-primary-foreground' : 'border-input')}>

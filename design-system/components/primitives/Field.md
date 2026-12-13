@@ -50,7 +50,7 @@ With a label and no error the field is 70px tall (20 + 6 + 44).
 
 ### Tokens (L1)
 
-Colours come from its own L1 tokens in `src/index.css`, each pointing at an L0 primitive: `--ui--surface-field` (grey-0), `--ui--surface-field-disabled` (grey-75), `--ui--border-field` (grey-150), `--ui--border-field-focus` (grey-900), `--ui--border-field-error` (red-600), `--ui--ring-field-focus` (grey-900 at 5%), `--ui--text-field` (grey-900), `--ui--text-field-placeholder` (grey-450), `--ui--text-field-disabled` (grey-550), `--ui--text-field-label` (grey-700), `--ui--text-field-hint` (grey-450), `--ui--text-field-error` (red-600). Full list: DesignSystem.md › Foundation component tokens.
+`--ui--{surface|text|border|ring}-field[-{part|state}]` in `src/index.css`, each pointing at a semantic token. Input: `surface-1` fill, `edge-4` border, `type-0` text, `type-3` placeholder. Focus: `edge-focus` border and a 4px `focus-halo` ring. Error: `edge-error` border, `type-error` message. Disabled: `surface-2` fill, `type-2` text. Label `type-1`, hint `type-3`. Storybook: Foundations/Field › Tokens (L1).
 
 ## States
 

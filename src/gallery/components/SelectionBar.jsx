@@ -33,7 +33,7 @@ function NameForm({ defaultName, count, onCreate, onCancel, sheet }) {
         enterKeyHint="done"
         // 16px on phones so iOS doesn't zoom the page when the field takes focus.
         className={cn(
-          'mt-3 w-full rounded-lg border border-input bg-surface-1 px-3 text-type-0 outline-none transition focus:border-type-0',
+          'mt-3 w-full rounded-lg border border-input bg-surface-1 px-3 text-type-0 outline-none transition focus:border-edge-0',
           sheet ? 'h-12 text-16-r' : 'h-10 text-14-r'
         )}
       />

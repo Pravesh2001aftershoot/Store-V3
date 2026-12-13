@@ -4,12 +4,12 @@ import {
   AddressBook, ArrowsClockwise, CheckCircle, FolderPlus, DotsThree, DownloadSimple, EnvelopeSimple, FileCsv, Images, MagnifyingGlass,
   PencilSimple, Plus, Trash, UploadSimple, WarningCircle, X,
 } from '@phosphor-icons/react'
-import { Button, Checkbox, Field } from '../../components/ui'
+import { Button, Checkbox, Chip, Field, IconButton, Menu, Select } from '../../components/ui'
 import { cn, plural } from '../../lib/utils'
 import { useGalleries } from '../../data/galleries'
 import { notify } from '../../gallery/lib/actions'
 import Modal from '../components/Modal'
-import { BottomCTA, Chip, Empty, Menu, PageHeader, Select } from '../components/ui'
+import { BottomCTA, Empty, PageHeader } from '../components/ui'
 import { usePhone } from '../lib/hooks'
 import { initials } from '../gallery/access'
 import WithGallery, { CoverImage } from '../galleries/GalleryCover'
@@ -72,14 +72,14 @@ export default function ContactsPage() {
       ) : (
         <>
           <div className="mt-8 flex flex-col gap-3 lg:flex-row lg:items-center">
-            <label className="flex h-10 w-full items-center gap-2 rounded-full border border-input bg-surface-1 px-3.5 transition focus-within:border-type-0 lg:max-w-[360px]">
+            <label className="flex h-10 w-full items-center gap-2 rounded-full border border-input bg-surface-1 px-3.5 transition focus-within:border-edge-0 lg:max-w-[360px]">
               <MagnifyingGlass size={16} className="shrink-0 text-type-3" />
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name, email or company" aria-label="Search contacts" className="h-full min-w-0 flex-1 bg-transparent text-14-r text-type-0 outline-none placeholder:text-type-3" />
               {q && <button onClick={() => setQ('')} aria-label="Clear search" className="text-type-3 hover:text-type-0"><X size={16} /></button>}
             </label>
             <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0 lg:min-w-0">
               {FILTERS.map((f) => (
-                <Chip key={f} active={filter === f} count={f === 'all' ? contacts.length : contacts.filter((c) => c.type === f).length} onClick={() => setFilter(f)}>
+                <Chip key={f} selected={filter === f} count={f === 'all' ? contacts.length : contacts.filter((c) => c.type === f).length} onClick={() => setFilter(f)}>
                   {f === 'all' ? 'All' : TYPES.find((t) => t.id === f).plural}
                 </Chip>
               ))}
@@ -190,18 +190,17 @@ function GalleryNote({ ids, title }) {
 function RowMenu({ c, onEdit, onLink, onDelete }) {
   return (
     <Menu
-      label={`${c.name} options`}
+      align="end"
+      title={`${c.name} options`}
       trigger={({ toggle, open }) => (
-        <button onClick={toggle} aria-label={`${c.name} options`} aria-expanded={open} className={cn('grid h-8 w-8 place-items-center rounded-full text-type-2 transition hover:bg-surface-2 hover:text-type-0', open && 'bg-surface-2 text-type-0')}>
-          <DotsThree size={20} weight="bold" />
-        </button>
+        <IconButton variant="ghost" size="sm" icon={DotsThree} label={`${c.name} options`} aria-expanded={open} onClick={toggle} />
       )}
       items={[
-        { label: 'Edit', icon: PencilSimple, onClick: onEdit },
-        ...(onLink ? [{ label: 'Add to gallery', icon: FolderPlus, onClick: onLink }] : []),
-        { label: 'Email', icon: EnvelopeSimple, onClick: () => { window.location.href = `mailto:${c.email}` } },
+        { label: 'Edit', icon: PencilSimple, onSelect: onEdit },
+        ...(onLink ? [{ label: 'Add to gallery', icon: FolderPlus, onSelect: onLink }] : []),
+        { label: 'Email', icon: EnvelopeSimple, onSelect: () => { window.location.href = `mailto:${c.email}` } },
         null,
-        { label: c.approved.length ? 'Remove from contacts' : 'Delete', icon: Trash, danger: true, onClick: onDelete },
+        { label: c.approved.length ? 'Remove from contacts' : 'Delete', icon: Trash, danger: true, onSelect: onDelete },
       ]}
     />
   )
@@ -305,7 +304,7 @@ function ContactForm({ open, onOpenChange, contact, galleryTitle }) {
       <form onSubmit={submit} className="space-y-4 pb-1" noValidate>
         <div>
           <p className="mb-1.5 text-13-m text-type-1">Contact type</p>
-          <Select label="Contact type" value={f.type} onChange={(v) => set({ type: v })} options={TYPES.map((t) => ({ value: t.id, label: t.label }))} className="w-full [&>*:first-child]:h-11 [&>*:first-child]:bg-surface-1 [&>*:first-child]:text-14-r" />
+          <Select size="lg" corner="rounded" label="Contact type" value={f.type} onChange={(v) => set({ type: v })} options={TYPES.map((t) => ({ value: t.id, label: t.label }))} className="w-full" />
         </div>
         <Field label="Name" value={f.name} onChange={(e) => set({ name: e.target.value.slice(0, LIMITS.name) })} placeholder="Alex Turner" autoFocus error={show('name')} />
         <div className="grid gap-4 sm:grid-cols-2">
@@ -429,7 +428,7 @@ function UploadZone({ onFile, big, className }) {
       className={cn(
         'flex flex-col items-center justify-center rounded-2xl border border-dashed px-6 text-center transition',
         big ? 'min-h-[420px] py-14' : 'min-h-[320px] py-10',
-        over ? 'border-type-0 bg-surface-2' : 'border-border bg-surface-2-60',
+        over ? 'border-edge-0 bg-surface-2' : 'border-border bg-surface-2-60',
         className
       )}
     >

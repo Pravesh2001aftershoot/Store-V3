@@ -36,7 +36,7 @@ One.
 
 ### Tokens (L1)
 
-Colours come from its own L1 tokens in `src/index.css`, each pointing at an L0 primitive: `--ui--border-radio` (grey-450), `--ui--border-radio-checked` (grey-900), `--ui--surface-radio-dot` (grey-900). Full list: DesignSystem.md › Foundation component tokens.
+`--ui--border-radio[-checked]` and `--ui--surface-radio-dot` in `src/index.css`, each pointing at a semantic token: ring `edge-3`, `edge-0` when checked; dot `primary`. Visual only, like `Checkbox`. Storybook: Foundations/Radio › Tokens (L1).
 
 ## States
 
@@ -46,7 +46,7 @@ Colours come from its own L1 tokens in `src/index.css`, each pointing at an L0 p
 | On | `type-0` (#181818) | `type-0` (10px, or 8px at `sm`) |
 | Disabled | The card fades to 50% | |
 
-A picked card also turns `border-type-0 bg-surface-2`.
+A picked card also turns `border-edge-0 bg-surface-2`.
 
 ## Spacing and layout
 

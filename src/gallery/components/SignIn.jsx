@@ -147,7 +147,7 @@ function RoleStep({ gallery, roles, onPick }) {
               key={r}
               role="listitem"
               onClick={() => onPick(r)}
-              className="group flex items-center gap-3.5 rounded-xl border border-border bg-surface-1 p-4 text-left transition hover:border-type-3 hover:bg-surface-0 active:scale-[0.99]"
+              className="group flex items-center gap-3.5 rounded-xl border border-border bg-surface-1 p-4 text-left transition hover:border-edge-3 hover:bg-surface-0 active:scale-[0.99]"
             >
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-2 text-type-0">
                 <Icon size={20} />
@@ -203,7 +203,7 @@ function EmailStep({ gallery, aud, d, approved, initial, onPass }) {
           aria-invalid={!!error}
           // 16px on phones so iOS doesn't zoom the page when the field takes focus.
           className={cn(
-            'h-12 w-full rounded-lg border bg-surface-1 px-3.5 text-16-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-type-0 focus:ring-4 focus:ring-focus-halo md:text-14-r',
+            'h-12 w-full rounded-lg border bg-surface-1 px-3.5 text-16-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-edge-0 focus:ring-4 focus:ring-focus-halo md:text-14-r',
             error ? 'border-destructive' : 'border-input'
           )}
         />
@@ -247,7 +247,7 @@ function PasswordStep({ gallery, code: expected, onPass }) {
         aria-invalid={wrong > 0 && !code}
         placeholder="Password"
         className={cn(
-          'mt-6 h-14 w-full rounded-xl border bg-surface-1 text-center text-20-m tracking-wider text-type-0 outline-none transition placeholder:text-type-3 focus:border-type-0',
+          'mt-6 h-14 w-full rounded-xl border bg-surface-1 text-center text-20-m tracking-wider text-type-0 outline-none transition placeholder:text-type-3 focus:border-edge-0',
           wrong > 0 && !code ? 'border-destructive' : 'border-input'
         )}
       />

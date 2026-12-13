@@ -41,7 +41,7 @@ One fixed size, no size variants.
 
 ### Tokens (L1)
 
-Colours come from its own L1 tokens in `src/index.css`, each pointing at an L0 primitive: `--ui--text-eyebrow` (grey-550). Full list: DesignSystem.md › Foundation component tokens.
+Colours come from its own L1 tokens in `src/index.css`, each pointing at a semantic token: `--ui--text-eyebrow` (`type-2`). Storybook: Foundations/Eyebrow › Tokens (L1).
 
 ## States
 

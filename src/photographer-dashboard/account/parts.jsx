@@ -1,6 +1,6 @@
 import { Switch } from '../../gallery/templates/cover/controls'
 import { cn } from '../../lib/utils'
-import { Select } from '../components/ui'
+import { Select } from '../../components/ui'
 
 // Layout pieces shared by the Account tabs (Profile, Store settings, Billing).
 
@@ -41,7 +41,7 @@ export function SelectField({ label, ...props }) {
   return (
     <div>
       <span className="mb-1.5 block text-13-m text-type-1">{label}</span>
-      <Select label={label} size="lg" className="w-full" {...props} />
+      <Select size="lg" corner="rounded" label={label} className="w-full" {...props} />
     </div>
   )
 }

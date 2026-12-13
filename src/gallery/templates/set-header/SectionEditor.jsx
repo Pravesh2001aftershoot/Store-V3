@@ -109,17 +109,15 @@ export default function SectionEditor({ open, onClose, collection, onCollection,
 // ── Templates ───────────────────────────────────────────────────────────────
 
 /** Which collection is being edited. Native select on tablet/desktop, a bottom sheet on phones. */
-const FIELD = 'h-10 w-full rounded-full border-transparent bg-surface-2 pl-4 pr-10 text-14-m text-type-0 focus:border-type-0 md:w-full'
-
 function CollectionPicker({ collection, onCollection, sections }) {
   return (
     <Select
-      title="Collection"
+      label="Collection"
       value={collection}
       onChange={onCollection}
       options={sections.map((s) => ({ value: s.title, label: `${s.title} · ${s.end - s.start} photos` }))}
-      className="w-full md:flex md:w-full"
-      triggerClassName={FIELD}
+      variant="muted"
+      className="w-full"
     />
   )
 }
@@ -154,7 +152,7 @@ function TemplatesTab({ headings, scoped, picker, words, index }) {
               aria-label={`${t.name} template`}
               className="group block w-full text-left outline-none"
             >
-              <div className={cn('relative rounded-xl p-0.5 ring-1 transition group-focus-visible:ring-2 group-focus-visible:ring-type-0', active ? 'ring-2 ring-type-0' : 'ring-border group-hover:ring-type-3')}>
+              <div className={cn('relative rounded-xl p-0.5 ring-1 transition group-focus-visible:ring-2 group-focus-visible:ring-edge-0', active ? 'ring-2 ring-edge-0' : 'ring-border group-hover:ring-edge-3')}>
                 {/* Rendered at a desktop 1280px, as before; a taller heading (large title, long note) shrinks to fit. */}
                 <FitThumb aspect="3/1" className="bg-background">
                   <SectionHeader style={preview} words={sample} index={index} />
@@ -192,23 +190,23 @@ function FontRow({ font, weight, onChange }) {
       <div className="min-w-0">
         <Label>Font family</Label>
         <Select
-          title="Font family"
+          label="Font family"
           value={font}
           onChange={(f) => onChange({ font: f })}
           options={FONTS.map((f) => ({ value: f.id, label: f.label }))}
-          className="w-full md:flex md:w-full"
-          triggerClassName={FIELD}
+          variant="muted"
+          className="w-full"
         />
       </div>
       <div className="min-w-0">
         <Label>Weight</Label>
         <Select
-          title="Weight"
+          label="Weight"
           value={weight}
           onChange={(w) => onChange({ weight: Number(w) })}
           options={WEIGHTS.map((w) => ({ value: w.id, label: w.label }))}
-          className="w-full md:flex md:w-full"
-          triggerClassName={FIELD}
+          variant="muted"
+          className="w-full"
         />
       </div>
     </div>

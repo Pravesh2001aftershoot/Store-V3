@@ -7,9 +7,9 @@ import ContentFields from './ContentFields'
 import { VariantPrices } from './VariantPrices'
 import { AddButton, FilledField, NumberInput, OptionCard, QuickBuyField, RemoveButton, blankOption, nextId } from './OptionFields'
 import { Section, Switch } from '../../gallery/templates/cover/controls'
-import { Button } from '../../components/ui'
+import { Button, Select } from '../../components/ui'
 import ProductMockup from '../../components/ProductMockup'
-import { PriceInput, Select } from '../components/ui'
+import { PriceInput } from '../components/ui'
 
 const TABS = [
   { id: 'details', label: 'Details' },
@@ -106,7 +106,7 @@ function Details({ def, live, s, edit, onClose }) {
         <FilledField label="Badge" value={def.badge} onChange={(v) => edit({ badge: v })} limit={LIMITS.badge} placeholder="Eg. New" hint="A small label on the product card. Empty for none" />
         <div>
           <p className="mb-2 text-14-r text-type-1">Category</p>
-          <Select pill label="Category" value={def.category} options={s.categories.filter((c) => c.id !== 'digital').map((c) => ({ value: c.id, label: c.name }))} onChange={(v) => edit({ category: v })} className="w-full" />
+          <Select size="sm" corner="pill" variant="muted" label="Category" value={def.category} options={s.categories.filter((c) => c.id !== 'digital').map((c) => ({ value: c.id, label: c.name }))} onChange={(v) => edit({ category: v })} className="w-full" />
           <p className="mt-1.5 text-11-r text-type-2">Where it’s listed in the store</p>
         </div>
       </Section>
@@ -208,7 +208,7 @@ function Images({ def, live, edit }) {
             <button
               onClick={() => input.current?.click()}
               disabled={busy}
-              className="flex aspect-square flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border text-12-m text-type-2 transition hover:border-type-3 hover:text-type-0 disabled:opacity-50"
+              className="flex aspect-square flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border text-12-m text-type-2 transition hover:border-edge-3 hover:text-type-0 disabled:opacity-50"
             >
               <UploadSimple size={20} />
               {busy ? 'Adding…' : 'Add images'}
@@ -226,7 +226,7 @@ function Images({ def, live, edit }) {
           <div className="min-w-0 flex-1 space-y-3">
             <div>
               <p className="mb-1.5 text-13-m text-type-0">Look</p>
-              <Select label="Preview look" value={def.style} options={LOOKS.map((l) => ({ value: l.id, label: l.label }))} onChange={(v) => edit({ style: v })} className="w-full" />
+              <Select size="sm" corner="rounded" variant="subtle" label="Preview look" value={def.style} options={LOOKS.map((l) => ({ value: l.id, label: l.label }))} onChange={(v) => edit({ style: v })} className="w-full" />
             </div>
             <Row label="Landscape photos" hint="Clients can turn the crop sideways">
               <Switch checked={def.allowOrientation} onChange={(on) => edit({ allowOrientation: on })} label="Allow landscape photos" />
@@ -266,7 +266,7 @@ function Sizes({ def, sizes, edit }) {
   return (
     <>
       <Section title="How photos work">
-        <Select pill label="How photos work" value={def.mode} options={MODES.map((m) => ({ value: m.id, label: m.label }))} onChange={(v) => edit({ mode: v })} className="w-full" />
+        <Select size="sm" corner="pill" variant="muted" label="How photos work" value={def.mode} options={MODES.map((m) => ({ value: m.id, label: m.label }))} onChange={(v) => edit({ mode: v })} className="w-full" />
         {def.mode === 'set' && (
           <Row label="Photos per item" hint="The client picks photos in multiples of this">
             <NumberInput value={def.setSize} onChange={(n) => edit({ setSize: n })} min={2} max={LIMITS.setSize} label="Photos per item" />

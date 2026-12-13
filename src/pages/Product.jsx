@@ -161,7 +161,7 @@ export function ProductView({ product, preview = false, focus }) {
                 onClick={() => setShot(null)}
                 aria-label="Preview with your photo"
                 aria-pressed={shot == null}
-                className={cn('h-16 w-16 shrink-0 overflow-hidden rounded-xl transition', shot == null ? 'ring-2 ring-type-0 ring-offset-2' : 'opacity-70 ring-1 ring-border hover:opacity-100')}
+                className={cn('h-16 w-16 shrink-0 overflow-hidden rounded-xl transition', shot == null ? 'ring-2 ring-edge-0 ring-offset-2' : 'opacity-70 ring-1 ring-border hover:opacity-100')}
               >
                 <ProductMockup product={product} variant={variant} className="h-full w-full" />
               </button>
@@ -171,7 +171,7 @@ export function ProductView({ product, preview = false, focus }) {
                   onClick={() => setShot(i)}
                   aria-label={`Image ${i + 1}`}
                   aria-pressed={shot === i}
-                  className={cn('h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-surface-2 transition', shot === i ? 'ring-2 ring-type-0 ring-offset-2' : 'opacity-70 ring-1 ring-border hover:opacity-100')}
+                  className={cn('h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-surface-2 transition', shot === i ? 'ring-2 ring-edge-0 ring-offset-2' : 'opacity-70 ring-1 ring-border hover:opacity-100')}
                 >
                   <img src={img.src} alt="" className="h-full w-full object-cover" />
                 </button>

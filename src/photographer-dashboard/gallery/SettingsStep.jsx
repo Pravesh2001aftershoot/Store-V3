@@ -4,13 +4,13 @@ import {
   ArrowsClockwise, CaretDown, ChatCircleDots, Check, CopySimple, DownloadSimple, EnvelopeSimple, EyeSlash, FolderSimple,
   Heart, ImageBroken, Info, LockSimple, MagnifyingGlass, Plus, ScanSmiley, ShareFat, Storefront, UserFocus, Warning, X,
 } from '@phosphor-icons/react'
-import { Button, Field, IconButton } from '../../components/ui'
+import { Button, Checkbox, Chip, Field, IconButton, Select, Tag } from '../../components/ui'
 import { Segmented, Switch } from '../../gallery/templates/cover/controls'
 import { notify } from '../../gallery/lib/actions'
 import { cn, money } from '../../lib/utils'
 import { getGallery, useGalleryId } from '../../data/galleries'
 import { catalogProduct, useCatalogs } from '../../data/storeConfig'
-import { Checkbox, Chip, PageHeader, PriceInput, Select, Tag, ease } from '../components/ui'
+import { PageHeader, PriceInput, ease } from '../components/ui'
 import Modal from '../components/Modal'
 import SaveBar from '../components/SaveBar'
 import { usePhone } from '../lib/hooks'
@@ -224,7 +224,7 @@ export default function SettingsStep({ ws }) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search settings"
             aria-label="Search settings"
-            className="h-full w-full rounded-full border border-input bg-surface-1 pl-10 pr-4 text-14-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-type-0"
+            className="h-full w-full rounded-full border border-input bg-surface-1 pl-10 pr-4 text-14-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-edge-0"
           />
         </label>
       </div>
@@ -302,7 +302,7 @@ function LinkRow({ label, slug, ending, onSlug, error, expiry, onExpiry }) {
     <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px]">
       <div className="min-w-0">
         <p className="mb-1.5 text-12-m text-type-2">{label}</p>
-        <div className={cn('flex h-10 items-center rounded-full border bg-surface-0 pl-4 pr-1 transition focus-within:border-type-0', error ? 'border-destructive' : 'border-input')}>
+        <div className={cn('flex h-10 items-center rounded-full border bg-surface-0 pl-4 pr-1 transition focus-within:border-edge-0', error ? 'border-destructive' : 'border-input')}>
           <span className="flex min-w-0 flex-1 items-center text-13-r text-type-3">
             <span className="min-w-0 shrink truncate">{LINK_HOST}</span>
             {/* Fills the space left in the field and keeps that width; a long name scrolls inside it. */}
@@ -335,7 +335,7 @@ function ExpiryField({ label, value, onChange }) {
         value={value}
         min={new Date().toISOString().slice(0, 10)}
         onChange={(e) => onChange(e.target.value)}
-        className="h-10 w-full rounded-full border border-input bg-surface-0 px-4 text-13-r text-type-0 outline-none transition focus:border-type-0"
+        className="h-10 w-full rounded-full border border-input bg-surface-0 px-4 text-13-r text-type-0 outline-none transition focus:border-edge-0"
       />
     </label>
   )
@@ -387,7 +387,7 @@ function Options({ id, d, aud, editCur, pinError, sizesError, sets }) {
           aria-label="Password"
           aria-invalid={pinError}
           className={cn(
-            'h-10 w-[240px] rounded-full border bg-surface-0 px-4 text-14-m text-type-0 outline-none transition placeholder:text-14-r placeholder:text-type-3 focus:border-type-0 max-sm:w-full',
+            'h-10 w-[240px] rounded-full border bg-surface-0 px-4 text-14-m text-type-0 outline-none transition placeholder:text-14-r placeholder:text-type-3 focus:border-edge-0 max-sm:w-full',
             pinError ? 'border-destructive' : 'border-input'
           )}
         />
@@ -417,7 +417,7 @@ function Options({ id, d, aud, editCur, pinError, sizesError, sets }) {
     return (
       <div>
         <Checkbox checked={d.hideImages.bulk} onChange={(v) => editCur((x) => { x.hideImages.bulk = v })}>
-          Allow hiding in bulk <Tag className="ml-1">Optional</Tag>
+          Allow hiding in bulk <Tag size="md" tone="muted" className="ml-1">Optional</Tag>
         </Checkbox>
         <p className="ml-7 mt-1 text-12-r text-type-3">Visitors can select several photos and hide them together.</p>
       </div>
@@ -431,7 +431,7 @@ function Options({ id, d, aud, editCur, pinError, sizesError, sets }) {
         <p className="rounded-xl bg-surface-2 px-3 py-2.5 text-12-r-p text-type-2">These rules apply to every download: one photo, a selection or the whole gallery.</p>
         <div>
           <Checkbox checked={dl.pin.on} onChange={(v) => editCur((x) => { x.downloads.pin.on = v; if (v && !x.downloads.pin.code) x.downloads.pin.code = randomPin() })}>
-            Require a download PIN <Tag className="ml-1">Optional</Tag>
+            Require a download PIN <Tag size="md" tone="muted" className="ml-1">Optional</Tag>
           </Checkbox>
           {dl.pin.on && (
             <div className="ml-7 mt-2.5">
@@ -446,7 +446,7 @@ function Options({ id, d, aud, editCur, pinError, sizesError, sets }) {
         </div>
         <div>
           <Checkbox checked={dl.personalUse} onChange={(v) => editCur((x) => { x.downloads.personalUse = v })}>
-            Personal use only <Tag className="ml-1">Optional</Tag>
+            Personal use only <Tag size="md" tone="muted" className="ml-1">Optional</Tag>
           </Checkbox>
           <p className="ml-7 mt-1 text-12-r text-type-3">Before their first download, visitors agree to use photos for personal, non-commercial use only. They’re asked to contact you for commercial use.</p>
         </div>
@@ -458,7 +458,7 @@ function Options({ id, d, aud, editCur, pinError, sizesError, sets }) {
                 <p className="mb-2 text-12-m text-type-2">Sizes</p>
                 <div className="flex flex-wrap gap-2">
                   {IMAGE_SIZES.map((z) => (
-                    <Chip key={z.id} active={dl.image.sizes[z.id]} aria-pressed={dl.image.sizes[z.id]} onClick={() => editCur((x) => { x.downloads.image.sizes[z.id] = !x.downloads.image.sizes[z.id] })}>
+                    <Chip key={z.id} selected={dl.image.sizes[z.id]} aria-pressed={dl.image.sizes[z.id]} onClick={() => editCur((x) => { x.downloads.image.sizes[z.id] = !x.downloads.image.sizes[z.id] })}>
                       {dl.image.sizes[z.id] ? <Check size={16} weight="bold" /> : <Plus size={16} />} {z.label}
                     </Chip>
                   ))}
@@ -668,13 +668,13 @@ function Radios({ label, hideLabel, value, onChange, options }) {
           const on = o.id === value
           return (
             <button key={o.id} type="button" role="radio" aria-checked={on} onClick={() => onChange(o.id)} className="group flex w-full items-start gap-2.5 text-left">
-              <span className={cn('mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border transition', on ? 'border-type-0' : 'border-type-3 group-hover:border-type-1')}>
+              <span className={cn('mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border transition', on ? 'border-edge-0' : 'border-edge-3 group-hover:border-edge-1')}>
                 {on && <span className="h-2.5 w-2.5 rounded-full bg-type-0" />}
               </span>
               <span className="min-w-0">
                 <span className={cn('flex flex-wrap items-center gap-1.5 text-14-r', on ? 'text-type-0' : 'text-type-1')}>
                   {o.label}
-                  {o.tag && <Tag tone={on ? 'dark' : 'muted'}>{o.tag}</Tag>}
+                  {o.tag && <Tag size="md" tone={on ? 'dark' : 'muted'}>{o.tag}</Tag>}
                   {o.info && (
                     <span title={o.info} aria-label={o.info} className="grid h-5 w-5 place-items-center text-type-3 hover:text-type-0">
                       <Info size={16} />
@@ -697,7 +697,7 @@ function WebSizeOptions({ web, edit }) {
     <div className="space-y-3">
       <div>
         <span className="mb-1.5 block text-12-m text-type-2">Web size</span>
-        <Select
+        <Select size="sm" corner="rounded" variant="subtle"
           label="Web size"
           value={String(web.edge)}
           onChange={(v) => edit((w) => { w.edge = Number(v) })}
@@ -752,7 +752,7 @@ function LimitField({ label, hint, value, onChange, disabled }) {
         onChange={(e) => { const v = e.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 5); onChange(v && String(Math.min(Number(v), LIMIT_MAX))) }}
         placeholder="No limit"
         aria-label={label}
-        className="h-10 w-[160px] rounded-full border border-input bg-surface-0 px-4 text-14-r tabular-nums text-type-0 outline-none transition placeholder:text-type-3 focus:border-type-0 disabled:cursor-not-allowed disabled:bg-surface-2"
+        className="h-10 w-[160px] rounded-full border border-input bg-surface-0 px-4 text-14-r tabular-nums text-type-0 outline-none transition placeholder:text-type-3 focus:border-edge-0 disabled:cursor-not-allowed disabled:bg-surface-2"
       />
       {hint && <span className="mt-1.5 block text-12-r text-type-3">{hint}</span>}
     </label>

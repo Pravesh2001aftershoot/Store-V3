@@ -165,7 +165,7 @@ export function TextField({ label, hint, value, onChange, limit, multiline, requ
       </div>
       <div
         className={cn(
-          'rounded-lg border bg-surface-1 transition focus-within:border-type-0 focus-within:ring-4 focus-within:ring-focus-halo',
+          'rounded-lg border bg-surface-1 transition focus-within:border-edge-0 focus-within:ring-4 focus-within:ring-focus-halo',
           problem ? 'border-destructive' : 'border-input'
         )}
       >
@@ -226,7 +226,7 @@ export function FocalPoint({ photo, value, onChange }) {
           const m = e.shiftKey ? 5 : 1
           onChange({ x: clamp(value.x + d[0] * m), y: clamp(value.y + d[1] * m) })
         }}
-        className="group relative cursor-crosshair touch-none select-none overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-type-0 focus-visible:ring-offset-2"
+        className="group relative cursor-crosshair touch-none select-none overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-edge-0 focus-visible:ring-offset-2"
         style={{ aspectRatio: ratio, width: `min(100%, ${Math.round(220 * ratio)}px)` }}
       >
         <img src={photo.thumb ?? photo.src} alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
@@ -252,7 +252,7 @@ export function Swatches({ options, value, onChange, label }) {
       {options.map((o) => (
         <button key={o.id} role="radio" aria-checked={value === o.id} onClick={() => onChange(o.id)} className="group flex flex-col items-center gap-1.5">
           <span
-            className={cn('h-10 w-full rounded-lg ring-1 ring-inset ring-scrim-10 ring-offset-2 transition', value === o.id ? 'outline outline-2 outline-offset-2 outline-type-0' : 'group-hover:ring-scrim-20')}
+            className={cn('h-10 w-full rounded-lg ring-1 ring-inset ring-scrim-10 ring-offset-2 transition', value === o.id ? 'outline outline-2 outline-offset-2 outline-edge-0' : 'group-hover:ring-scrim-20')}
             style={{ background: o.bg }}
           />
           <span className={cn('text-12-m', value === o.id ? 'text-type-0' : 'text-type-2')}>{o.label}</span>

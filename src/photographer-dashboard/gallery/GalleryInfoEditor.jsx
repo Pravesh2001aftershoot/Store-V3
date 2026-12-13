@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { Trash } from '@phosphor-icons/react'
-import { Button } from '../../components/ui'
+import { Button, Select } from '../../components/ui'
 import { LIMITS, useGalleries } from '../../data/galleries'
 import { useCatalogs } from '../../data/storeConfig'
 import { Section, TextField } from '../../gallery/templates/cover/controls'
 import EditorPane from '../../gallery/templates/editor/EditorPane'
-import { Select } from '../components/ui'
 import { useDeleteGallery } from '../galleries/GalleryForm'
 
 /**
@@ -68,7 +67,7 @@ export default function GalleryInfoEditor({ open, onClose, phone, peek, onPeek, 
         <TextField label="Date" value={f.date} onChange={(v) => set({ date: v })} limit={LIMITS.date} placeholder={new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })} hint="As you’d like it written" />
       </Section>
       <Section title="Print store" hint="The products, packages and prices this gallery’s clients can order.">
-        <Select label="Print store catalog" value={f.catalogId} onChange={(v) => set({ catalogId: v })} options={catalogs.map((c) => ({ value: c.id, label: c.name }))} className="w-full" />
+        <Select size="sm" corner="rounded" variant="subtle" label="Print store catalog" value={f.catalogId} onChange={(v) => set({ catalogId: v })} options={catalogs.map((c) => ({ value: c.id, label: c.name }))} className="w-full" />
       </Section>
       <Section title="Delete gallery" hint={galleries.length > 1 ? 'Removes its photos, design and client link.' : 'You need at least one gallery.'}>
         <Button type="button" variant="outline" size="md" className="text-type-error max-sm:h-10 max-sm:w-full" disabled={galleries.length < 2} onClick={del} icon={Trash}>

@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Select } from '../../components/ui'
+import { SELECT_CORNER_NAMES, SELECT_SIZE_NAMES, SELECT_VARIANT_NAMES } from '../../components/ui/Select'
 import { specDocs } from '../../../.storybook/specDocs'
 import selectSpec from '../../../design-system/components/primitives/Select.md?raw'
+import { PartTokens, TokenIntro } from './tokenTable'
 
 const options = [
   { value: 'featured', label: 'Featured' },
@@ -19,8 +21,14 @@ export default {
   title: 'Foundations/Select',
   component: Select,
   parameters: specDocs(selectSpec),
-  args: { options, value: 'featured', title: 'Sort by' },
-  argTypes: { value: { control: 'select', options: options.map((o) => o.value) }, onChange: { control: false } },
+  args: { options, value: 'featured', label: 'Sort by', size: 'md', corner: 'pill', variant: 'outline' },
+  argTypes: {
+    value: { control: 'select', options: options.map((o) => o.value) },
+    size: { control: 'inline-radio', options: SELECT_SIZE_NAMES },
+    corner: { control: 'inline-radio', options: SELECT_CORNER_NAMES },
+    variant: { control: 'inline-radio', options: SELECT_VARIANT_NAMES },
+    onChange: { control: false },
+  },
   render: (args) => <Controlled {...args} />,
 }
 
@@ -28,7 +36,50 @@ export const Desktop = {
   name: 'Tablet and desktop (native select)',
 }
 
+/** Sizes, corners and variants. Client sort controls use the defaults; dashboard forms and rows use `rounded`. */
+export const Looks = {
+  name: 'Sizes, corners and variants',
+  render: () => (
+    <div className="grid max-w-[720px] gap-4 sm:grid-cols-3">
+      {[
+        ['md · pill · outline', { size: 'md' }],
+        ['sm · pill · outline', { size: 'sm' }],
+        ['md · pill · muted', { variant: 'muted' }],
+        ['sm · rounded · subtle', { size: 'sm', corner: 'rounded', variant: 'subtle' }],
+        ['sm · pill · muted', { size: 'sm', variant: 'muted' }],
+        ['lg · rounded · outline', { size: 'lg', corner: 'rounded' }],
+      ].map(([name, p]) => (
+        <div key={name} className="space-y-1.5">
+          <p className="text-12-r text-type-2">{name}</p>
+          <Controlled options={options} value="featured" label={name} className="w-full" {...p} />
+        </div>
+      ))}
+      <div className="space-y-1.5">
+        <p className="text-12-r text-type-2">placeholder</p>
+        <Controlled options={options} value="" label="Placeholder" placeholder="Choose an order" size="lg" corner="rounded" className="w-full" />
+      </div>
+    </div>
+  ),
+}
+
 export const Phone = {
   name: 'Phone (bottom sheet)',
   globals: { viewport: { value: 'phone' } },
+}
+
+/** The L1 select tokens: the trigger, the phone sheet's options per state, and the BottomSheet. */
+export const Tokens = {
+  name: 'Tokens (L1)',
+  render: () => (
+    <div className="space-y-4">
+      <TokenIntro><code>--ui--{'{surface|text|border}'}-select[-{'{part}'}][-{'{state}'}]</code> and <code>--ui--*-sheet-*</code>. The sheet's close button is an <code>IconButton</code> (<code>ghost</code>), so it uses the IconButton tokens.</TokenIntro>
+      <PartTokens
+        groups={[
+          ['trigger', ['surface-select', 'surface-select-muted', 'surface-select-subtle', 'border-select', 'border-select-muted', 'border-select-hover', 'border-select-focus', 'text-select', 'text-select-placeholder', 'text-select-caret']],
+          ['option (phone sheet)', ['surface-select-option', 'surface-select-option-hover', 'surface-select-option-active', 'surface-select-option-focus', 'text-select-option', 'text-select-option-selected']],
+          ['BottomSheet', ['surface-sheet', 'surface-sheet-backdrop', 'surface-sheet-handle', 'text-sheet-title']],
+        ]}
+      />
+    </div>
+  ),
 }

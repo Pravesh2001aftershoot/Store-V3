@@ -2,6 +2,7 @@ import { PaperPlaneTilt } from '@phosphor-icons/react'
 import { Button, CollapsibleCard } from '../../components/ui'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/CollapsibleCard.md?raw'
+import { PartTokens, TokenIntro } from './tokenTable'
 
 const Rows = () => (
   <>
@@ -36,4 +37,15 @@ export const Flush = {
   name: 'Flush (inside another card)',
   args: { title: 'Price summary', flush: true },
   decorators: [(Story) => <div className="rounded-2xl border border-border bg-surface-1 p-5"><Story /></div>],
+}
+
+/** The L1 CollapsibleCard tokens. Each points at a semantic token (no states of its own). */
+export const Tokens = {
+  name: 'Tokens (L1)',
+  render: () => (
+    <div className="space-y-4">
+      <TokenIntro><code>--ui--{'{surface|text|border}'}-card[-{'{part}'}][-focus]</code>.</TokenIntro>
+      <PartTokens groups={[['card', ['surface-card', 'border-card', 'border-card-focus']], ['header', ['text-card-title', 'text-card-aside', 'text-card-caret']]]} />
+    </div>
+  ),
 }

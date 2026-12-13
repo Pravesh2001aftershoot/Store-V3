@@ -375,7 +375,7 @@ function FileChoices({ sizes, value, onPick, notes, price, className }) {
           onClick={() => onPick(z.id)}
           className={cn(
             'flex w-full items-center gap-3 rounded-xl border px-3 py-2 text-left outline-none transition focus-visible:ring-2 focus-visible:ring-ring',
-            value === z.id ? 'border-type-0 bg-surface-2' : 'border-border hover:bg-surface-2'
+            value === z.id ? 'border-edge-0 bg-surface-2' : 'border-border hover:bg-surface-2'
           )}
         >
           <Radio size="sm" checked={value === z.id} />
@@ -578,7 +578,7 @@ function PinStep({ photographer, onUnlock }) {
         aria-invalid={wrong > 0 && !code}
         placeholder="••••"
         className={cn(
-          'mt-6 h-14 w-full max-w-[220px] rounded-xl border bg-surface-1 text-center text-24-m tabular-nums tracking-[0.5em] text-type-0 outline-none transition placeholder:text-type-3 focus:border-type-0',
+          'mt-6 h-14 w-full max-w-[220px] rounded-xl border bg-surface-1 text-center text-24-m tabular-nums tracking-[0.5em] text-type-0 outline-none transition placeholder:text-type-3 focus:border-edge-0',
           wrong > 0 && !code ? 'border-destructive' : 'border-input'
         )}
       />

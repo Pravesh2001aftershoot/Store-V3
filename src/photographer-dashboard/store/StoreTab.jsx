@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Reorder, animate, motion, useDragControls, useMotionValue } from 'framer-motion'
 import { ArrowCounterClockwise, ArrowSquareOut, ArrowsDownUp, CaretLeft, PencilSimpleLine, DotsSixVertical, HandHeart, Images, Lightning, Package as PackageIcon, Plus, Rows, SquaresFour, Storefront, Truck } from '@phosphor-icons/react'
-import { Button, IconButton } from '../../components/ui'
+import { Button, Chip, IconButton, Tag } from '../../components/ui'
 import { ProductImage } from '../../components/ProductMockup'
 import { productById } from '../../data/catalog'
 import { cn, money, plural } from '../../lib/utils'
@@ -12,7 +12,7 @@ import { LIMITS, useCatalogs, useStoreConfig } from '../../data/storeConfig'
 import { useGalleries } from '../../data/galleries'
 import { notify } from '../../gallery/lib/actions'
 import { Segmented, Switch } from '../../gallery/templates/cover/controls'
-import { BottomCTA, Chip, Empty, PageHeader, Stat, Tag, ease } from '../components/ui'
+import { BottomCTA, Empty, PageHeader, Stat, ease } from '../components/ui'
 import { usePhone } from '../lib/hooks'
 import { InlineName } from '../components/InlineName'
 import Modal from '../components/Modal'
@@ -171,17 +171,17 @@ function CatalogEditor({ catalogId }) {
       >
       {view === 'products' && (
         <div className="no-scrollbar -mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-          <Chip active={cat === 'all'} count={s.allProducts.length} onClick={() => setCat('all')}>All</Chip>
+          <Chip selected={cat === 'all'} count={s.allProducts.length} onClick={() => setCat('all')}>All</Chip>
           {s.categories.map((c) => (
-            <Chip key={c.id} active={cat === c.id} count={catCount[c.id]} onClick={() => setCat(c.id)}>
+            <Chip key={c.id} selected={cat === c.id} count={catCount[c.id]} onClick={() => setCat(c.id)}>
               {c.name}
               {qbCats.has(c.id) && <Lightning size={12} weight="fill" aria-label="In quick buy" />}
             </Chip>
           ))}
           <span aria-hidden className="mx-0.5 h-9 w-px shrink-0 self-center bg-border" />
-          <Chip onClick={() => setOrdering(true)} title="Change the order categories show in the store and the gallery’s Buy panel" className="bg-transparent ring-1 ring-inset ring-border">
-            <ArrowsDownUp size={16} /> Reorder
-          </Chip>
+          <Button variant="outline" size="lg" icon={ArrowsDownUp} onClick={() => setOrdering(true)} title="Change the order categories show in the store and the gallery’s Buy panel" className="shrink-0">
+            Reorder
+          </Button>
         </div>
       )}
       {view === 'products' ? (
@@ -455,7 +455,7 @@ function productInfo(p, s) {
     own, now, was, category,
     sizes: plural(sizes, p.digital ? 'file' : 'size'),
     kind: p.digital ? (p.mode === 'gallery' ? 'Every photo' : 'Unlocks High res') : MODE[p.mode],
-    tags: <>{p.hidden && <Tag>Hidden</Tag>}{own && !p.hidden && <Tag tone="dark">Yours</Tag>}{s.isEdited(p.id) && !p.hidden && <Tag tone="success">Edited</Tag>}{p.badge && !p.hidden && <Tag className="max-sm:hidden">{p.badge}</Tag>}</>,
+    tags: <>{p.hidden && <Tag size="md" tone="muted">Hidden</Tag>}{own && !p.hidden && <Tag size="md" tone="dark">Yours</Tag>}{s.isEdited(p.id) && !p.hidden && <Tag size="md" tone="success">Edited</Tag>}{p.badge && !p.hidden && <Tag size="md" tone="muted" className="max-sm:hidden">{p.badge}</Tag>}</>,
     price: <><span className="tabular-nums text-type-0">{money(now)}</span>{now !== was && <s className="ml-1 text-12-r tabular-nums text-type-3">{money(was)}</s>}</>,
     toggle: <Switch checked={!p.hidden} onChange={(on) => { s.editProduct(p.id, { hidden: !on }); notify(on ? `${p.name} is back in the store` : `${p.name} hidden from the store`) }} label={`Show ${p.name} in the store`} />,
     quick: s.inQuickBuy(p),
@@ -498,7 +498,7 @@ function packageInfo(p, s) {
   const value = packageValue(p)
   return {
     price, value,
-    tags: <>{p.hidden && <Tag>{p.slots.length ? 'Hidden' : 'Empty'}</Tag>}{s.isCustom(p.id) && !p.hidden && <Tag tone="dark">Yours</Tag>}{s.isPackageEdited(p.id) && !p.hidden && !s.isCustom(p.id) && <Tag tone="success">Edited</Tag>}{p.popular && !p.hidden && <Tag tone="dark" className="max-sm:hidden">Popular</Tag>}</>,
+    tags: <>{p.hidden && <Tag size="md" tone="muted">{p.slots.length ? 'Hidden' : 'Empty'}</Tag>}{s.isCustom(p.id) && !p.hidden && <Tag size="md" tone="dark">Yours</Tag>}{s.isPackageEdited(p.id) && !p.hidden && !s.isCustom(p.id) && <Tag size="md" tone="success">Edited</Tag>}{p.popular && !p.hidden && <Tag size="md" tone="dark" className="max-sm:hidden">Popular</Tag>}</>,
     toggle: <Switch checked={!p.hidden} onChange={(on) => { s.editPackage(p.id, { hidden: !on }); notify(on ? `${p.name} is back in the store` : `${p.name} hidden from the store`) }} label={`Show ${p.name} in the store`} />,
   }
 }
@@ -516,7 +516,7 @@ function ProductRow({ p, s, onOpen, handle }) {
       handle={handle}
       thumb={thumbOf(p)}
       title={p.name}
-      tags={<>{i.tags}{i.quick && <Tag tone="dark" className="gap-1 md:hidden"><Lightning size={12} weight="fill" /> Quick buy</Tag>}</>}
+      tags={<>{i.tags}{i.quick && <Tag size="md" tone="dark" className="gap-1 md:hidden"><Lightning size={12} weight="fill" /> Quick buy</Tag>}</>}
       meta={<><span className="md:hidden">{i.category} · {i.sizes} · from {money(i.now)}</span><span className="max-md:hidden">{i.kind}</span></>}
       cells={[i.category, i.sizes, i.price]}
       extra={<QuickBuyToggle p={p} s={s} fallback="—" />}
@@ -678,7 +678,7 @@ function GridItem({ id, items, dragging, children }) {
  */
 function Card({ hidden, onOpen, handle, media, title, tags, meta, price, extra, toggle }) {
   return (
-    <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface-1 transition hover:border-type-3">
+    <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface-1 transition hover:border-edge-3">
       {handle}
       {/* Pills over the image: the muted ones turn white so they read on the light mockup backdrop. */}
       <div className="pointer-events-none absolute right-2 top-2 z-[5] flex max-w-[calc(100%-56px)] flex-wrap justify-end gap-1 [&>span]:shadow-[0_1px_3px_rgba(0,0,0,.12)] [&>span.bg-surface-2]:bg-surface-1-90 [&>span.bg-surface-2]:text-type-1 [&>span.bg-surface-2]:backdrop-blur-sm">

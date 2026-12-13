@@ -69,7 +69,7 @@ const PADDING = {
   sm: { both: 'px-3', left: 'pl-2 pr-3', right: 'pl-3 pr-2' },
   md: { both: 'px-3', left: 'pl-2 pr-3', right: 'pl-3 pr-2' },
   lg: { both: 'px-4', left: 'pl-3 pr-4', right: 'pl-4 pr-3' },
-  xl: { both: 'px-5', left: 'pl-3 pr-4', right: 'pl-4 pr-3' },
+  xl: { both: 'px-5', left: 'pl-4 pr-5', right: 'pl-5 pr-4' },
   '2xl': { both: 'px-6', left: 'pl-4 pr-6', right: 'pl-6 pr-4' },
 }
 // Icon box per size, bound here so callers never pass an icon size.

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { X } from '@phosphor-icons/react'
 import { ease, PHONE_STACK } from './ui'
 import { cn } from '../../lib/utils'
+import { IconButton } from '../../components/ui'
 import { usePhone } from '../lib/hooks'
 
 /**
@@ -39,8 +40,8 @@ export default function Modal({ open, onOpenChange, title, children, footer, siz
                   <div className="min-w-0 flex-1">
                     <Dialog.Title className="text-20-m text-(--ui--text-dash-modal-title)">{title}</Dialog.Title>
                   </div>
-                  <Dialog.Close className="-mr-1 -mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full text-(--ui--text-dash-modal-close) transition hover:bg-(--ui--surface-dash-modal-close-hover)" aria-label="Close">
-                    <X size={16} />
+                  <Dialog.Close asChild>
+                    <IconButton variant="clear" size="md" icon={X} label="Close" className="-mr-1 -mt-1 shrink-0" />
                   </Dialog.Close>
                 </div>
                 <div className="min-h-0 flex-1 overflow-y-auto px-5 py-3">{children}</div>

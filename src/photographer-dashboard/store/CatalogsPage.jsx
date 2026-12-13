@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowSquareOut, Check, Copy, DotsThreeVertical, Funnel, LinkSimple, ListChecks, MagnifyingGlass, Plus, PencilSimple, Rows, SquaresFour, Storefront, Trash, X } from '@phosphor-icons/react'
-import { Button, Field, IconButton } from '../../components/ui'
+import { Button, Field, IconButton, Menu, Select } from '../../components/ui'
 import { cn, plural } from '../../lib/utils'
 import { persisted, readJSON } from '../../lib/persisted'
 import { DEFAULT_CATALOG, LIMITS, useCatalogs } from '../../data/storeConfig'
@@ -10,7 +10,7 @@ import { LABS, MARKUP, RETAIL_MARKUP, labById } from '../../data/labs'
 import { notify } from '../../gallery/lib/actions'
 import { Segmented, TextField } from '../../gallery/templates/cover/controls'
 import Modal from '../components/Modal'
-import { BottomCTA, Empty, Menu, PageHeader, Select } from '../components/ui'
+import { BottomCTA, Empty, PageHeader } from '../components/ui'
 import { usePhone } from '../lib/hooks'
 
 /**
@@ -96,7 +96,7 @@ export default function CatalogsPage() {
           {!phone && !narrowed && <li>
             <button
               onClick={() => setForm({ from: 'all' })}
-              className="group flex h-full min-h-[260px] w-full flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border text-type-2 transition hover:border-type-2 hover:text-type-0"
+              className="group flex h-full min-h-[260px] w-full flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border text-type-2 transition hover:border-edge-2 hover:text-type-0"
             >
               <span className="grid h-12 w-12 place-items-center rounded-full bg-surface-2 transition group-hover:scale-105"><Plus size={20} /></span>
               <span className="text-14-m">New catalog</span>
@@ -127,19 +127,18 @@ function Toolbar({ view, setView, filter, setFilter, q, setQ, count }) {
       <div className="w-[88px] shrink-0"><Segmented options={VIEWS} value={view} onChange={setView} /></div>
       <span className="mx-1 h-6 w-px shrink-0 bg-border" />
       <Menu
-        label="Filter by fulfilment"
-        align="left"
+        title="Filter by fulfilment"
         trigger={({ toggle, open: o }) => (
-          <IconButton variant="clear" size="lg" label="Filter by fulfilment" onClick={toggle} aria-expanded={o} className={cn('relative', (o || filter !== 'all') && 'bg-surface-2 text-type-0')}>
+          <IconButton variant="clear" size="lg" label="Filter by fulfilment" onClick={toggle} aria-expanded={o} className="relative">
             <Funnel size={20} />
             {filter !== 'all' && <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-type-0" />}
           </IconButton>
         )}
-        items={FILTERS.map((f) => ({ label: f.label, icon: filter === f.id ? Check : Blank, onClick: () => setFilter(f.id) }))}
+        items={FILTERS.map((f) => ({ label: f.label, icon: filter === f.id ? Check : Blank, onSelect: () => setFilter(f.id) }))}
       />
       <span className="mx-1 h-6 w-px shrink-0 bg-border" />
       {open ? (
-        <label className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full border border-input bg-surface-1 px-3.5 transition focus-within:border-type-0 sm:max-w-[320px]">
+        <label className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full border border-input bg-surface-1 px-3.5 transition focus-within:border-edge-0 sm:max-w-[320px]">
           <MagnifyingGlass size={16} className="shrink-0 text-type-3" />
           <input
             ref={input}
@@ -167,19 +166,18 @@ function CatalogMenu({ c, onRename, onDuplicate, onDelete }) {
   const main = c.id === DEFAULT_CATALOG
   return (
     <Menu
-      label={`${c.name} options`}
+      align="end"
+      title={`${c.name} options`}
       trigger={({ toggle, open }) => (
-        <button onClick={toggle} aria-label={`${c.name} options`} aria-expanded={open} className={cn('grid h-8 w-8 shrink-0 place-items-center rounded-full text-type-2 transition hover:bg-surface-2 hover:text-type-0', open && 'bg-surface-2 text-type-0')}>
-          <DotsThreeVertical size={20} weight="bold" />
-        </button>
+        <IconButton variant="ghost" size="sm" icon={DotsThreeVertical} label={`${c.name} options`} aria-expanded={open} onClick={toggle} className="shrink-0" />
       )}
       items={[
-        { label: 'Edit catalog', icon: PencilSimple, onClick: () => navigate(`/dashboard/store/${c.id}`) },
-        { label: 'Rename', icon: PencilSimple, onClick: onRename },
-        { label: 'Duplicate', icon: Copy, onClick: onDuplicate },
-        { label: 'Preview store', icon: ArrowSquareOut, onClick: () => window.open(`/store?catalog=${c.id}`, '_blank') },
+        { label: 'Edit catalog', icon: PencilSimple, onSelect: () => navigate(`/dashboard/store/${c.id}`) },
+        { label: 'Rename', icon: PencilSimple, onSelect: onRename },
+        { label: 'Duplicate', icon: Copy, onSelect: onDuplicate },
+        { label: 'Preview store', icon: ArrowSquareOut, onSelect: () => window.open(`/store?catalog=${c.id}`, '_blank') },
         null,
-        { label: main ? 'Main catalog can’t be deleted' : 'Delete', icon: Trash, danger: true, disabled: main, onClick: onDelete },
+        { label: main ? 'Main catalog can’t be deleted' : 'Delete', icon: Trash, danger: true, disabled: main, onSelect: onDelete },
       ]}
     />
   )
@@ -224,7 +222,7 @@ function GalleriesPill({ usedBy }) {
 function CatalogCard({ c, sum, usedBy, actions }) {
   const to = `/dashboard/store/${c.id}`
   return (
-    <div className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface-1 transition hover:border-type-3">
+    <div className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface-1 transition hover:border-edge-3">
       <Link to={to} aria-label={`Edit ${c.name}`} className="relative grid aspect-[3/2] place-items-center bg-surface-2">
         <span className="absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
           <GalleriesPill usedBy={usedBy} />
@@ -306,7 +304,7 @@ function SelectField({ label, ...props }) {
   return (
     <div>
       <p className="mb-1.5 text-13-m text-(--ui--text-field-label)">{label}</p>
-      <Select size="lg" label={label.replace('*', '')} className="w-full" {...props} />
+      <Select size="lg" corner="rounded" label={label.replace('*', '')} className="w-full" {...props} />
     </div>
   )
 }

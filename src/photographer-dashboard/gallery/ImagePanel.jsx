@@ -2,12 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { CaretDown, Check, CopySimple, CornersOut, DotsThree, DotsThreeVertical, EyeSlash, FolderSimple, Image as ImageIcon, PencilSimple, Plus, Star, Trash, X } from '@phosphor-icons/react'
-import { Button, IconButton } from '../../components/ui'
+import { Button, IconButton, Menu, Tag } from '../../components/ui'
 import { LIMITS, useGalleries } from '../../data/galleries'
 import { notify } from '../../gallery/lib/actions'
 import { NAME_LIMIT } from '../../gallery/lib/library'
 import { cn, plural } from '../../lib/utils'
-import { Menu, Tag, ease } from '../components/ui'
+import { ease } from '../components/ui'
 import { InlineName } from '../components/InlineName'
 import { usePhone } from '../lib/hooks'
 import SendToGallery from './SendToGallery'
@@ -208,7 +208,7 @@ function Panel({ ws, onClose }) {
         <div className="min-w-0 flex-1 text-18-m text-type-0">
           <InlineName value={ws.gallery.title} limit={LIMITS.title} label="Album name" onSave={(v) => update(ws.gallery.id, { title: v })} />
         </div>
-        {ws.meta.status === 'published' ? <Tag tone="success" className="shrink-0">Published</Tag> : <Tag className="shrink-0">Draft</Tag>}
+        {ws.meta.status === 'published' ? <Tag size="md" tone="success" className="shrink-0">Published</Tag> : <Tag size="md" tone="muted" className="shrink-0">Draft</Tag>}
       </div>
 
       {/* Images / Videos, Full view */}
@@ -240,7 +240,7 @@ function Panel({ ws, onClose }) {
               <section key={c}>
                 <div
                   {...setDrop(c)}
-                  className={cn('mx-1 flex items-center gap-1 rounded-lg px-1 py-2 transition-colors', over?.set === c && 'bg-surface-2 ring-2 ring-inset ring-type-0')}
+                  className={cn('mx-1 flex items-center gap-1 rounded-lg px-1 py-2 transition-colors', over?.set === c && 'bg-surface-2 ring-2 ring-inset ring-edge-0')}
                 >
                   <IconButton variant="clear" size="sm" label={shut ? `Expand ${c}` : `Collapse ${c}`} aria-expanded={!shut} onClick={() => toggleSet(c)}>
                     <CaretDown size={16} className={cn('transition-transform', shut && '-rotate-90')} />
@@ -257,15 +257,16 @@ function Panel({ ws, onClose }) {
                     <Plus size={16} />
                   </IconButton>
                   <Menu
-                    label={`${c} options`}
+                    align="end"
+                    title={`${c} options`}
                     trigger={({ toggle }) => (
                       <IconButton variant="clear" size="sm" label="Set options" onClick={toggle}>
                         <DotsThree size={20} weight="bold" />
                       </IconButton>
                     )}
                     items={[
-                      { label: 'Rename', icon: PencilSimple, onClick: () => setNaming(c) },
-                      { label: 'Delete set', icon: Trash, danger: true, onClick: () => deleteSet(c), disabled: library.collections.length < 2 },
+                      { label: 'Rename', icon: PencilSimple, onSelect: () => setNaming(c) },
+                      { label: 'Delete set', icon: Trash, danger: true, onSelect: () => deleteSet(c), disabled: library.collections.length < 2 },
                     ]}
                   />
                 </div>
@@ -329,8 +330,7 @@ function Panel({ ws, onClose }) {
             <div className="flex gap-2 max-sm:flex-col">
               <div className="flex-1 [&>div]:w-full">
                 <Menu
-                  label="Move to"
-                  align="left"
+                  title="Move to"
                   side="top"
                   trigger={({ toggle: open }) => (
                     <Button variant="secondary" size="xl" className="w-full px-3" onClick={open} icon={FolderSimple}>
@@ -341,11 +341,11 @@ function Panel({ ws, onClose }) {
                     ...library.collections.map((c) => ({
                       label: c,
                       icon: FolderSimple,
-                      onClick: () => moveSelected(c),
+                      onSelect: () => moveSelected(c),
                       disabled: selectedList.every((p) => p.collection === c),
                     })),
                     null,
-                    { label: 'Another gallery…', icon: CopySimple, onClick: () => setSending(selectedList) },
+                    { label: 'Another gallery…', icon: CopySimple, onSelect: () => setSending(selectedList) },
                   ]}
                 />
               </div>
@@ -394,7 +394,7 @@ function PanelTile({
       {...drop}
       style={{ flexGrow: ratio, flexBasis: 0, aspectRatio: ratio }}
       className={cn(
-        'group relative min-w-0 select-none bg-surface-2 outline-none transition-opacity focus-visible:ring-2 focus-visible:ring-type-0',
+        'group relative min-w-0 select-none bg-surface-2 outline-none transition-opacity focus-visible:ring-2 focus-visible:ring-edge-0',
         selecting && 'cursor-pointer',
         draggable && 'active:cursor-grabbing',
         dragging && 'opacity-40'
@@ -410,7 +410,7 @@ function PanelTile({
         />
       </div>
       {cover && (
-        <Tag tone="dark" className={cn('pointer-events-none absolute right-2 top-2 gap-1', !selecting && 'group-hover:opacity-0 group-focus-within:opacity-0')}>
+        <Tag size="md" tone="dark" className={cn('pointer-events-none absolute right-2 top-2 gap-1', !selecting && 'group-hover:opacity-0 group-focus-within:opacity-0')}>
           <Star size={12} weight="fill" /> Cover
         </Tag>
       )}
@@ -419,17 +419,16 @@ function PanelTile({
           <div className="flex items-start gap-1 pl-8" onClick={(e) => e.stopPropagation()}>
             <p className="min-w-0 flex-1 truncate pt-1 text-12-m text-static-white">{p.name ?? 'Photo'}</p>
             <Menu
-              label={p.name ?? 'Photo options'}
-              trigger={({ toggle }) => (
-                <IconButton variant="clear" size="sm" label="Photo options" onClick={toggle} className="h-7 w-7 text-static-white hover:bg-static-white-20 hover:text-static-white">
-                  <DotsThreeVertical size={20} weight="bold" />
-                </IconButton>
+              align="end"
+              title={p.name ?? 'Photo options'}
+              trigger={({ open, toggle }) => (
+                <IconButton variant="dark" size="sm" icon={DotsThreeVertical} label="Photo options" aria-expanded={open} onClick={toggle} />
               )}
               items={[
-                ...moveTargets.map((c) => ({ label: `Move to ${c}`, icon: FolderSimple, onClick: () => onMove(c) })),
-                { label: 'Copy or move to gallery…', icon: CopySimple, onClick: onSend },
+                ...moveTargets.map((c) => ({ label: `Move to ${c}`, icon: FolderSimple, onSelect: () => onMove(c) })),
+                { label: 'Copy or move to gallery…', icon: CopySimple, onSelect: onSend },
                 null,
-                { label: 'Remove from gallery', icon: EyeSlash, danger: true, onClick: onRemove },
+                { label: 'Remove from gallery', icon: EyeSlash, danger: true, onSelect: onRemove },
               ]}
             />
           </div>
@@ -453,7 +452,7 @@ function PanelTile({
         onClick={(e) => { e.stopPropagation(); onToggle(e) }}
         className={cn(
           'absolute left-2 top-2 grid h-6 w-6 place-items-center rounded-full border transition',
-          selected ? 'border-type-0 bg-type-0 text-static-white' : 'border-static-white-90 bg-scrim-20 text-transparent backdrop-blur-sm hover:bg-scrim-40',
+          selected ? 'border-edge-0 bg-type-0 text-static-white' : 'border-static-white-90 bg-scrim-20 text-transparent backdrop-blur-sm hover:bg-scrim-40',
           !selected && !selecting && 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100'
         )}
       >

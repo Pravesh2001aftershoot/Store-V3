@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { CaretDown, Check, X } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
+import { IconButton } from './IconButton'
 
 const ease = [0.22, 1, 0.36, 1]
 const PHONE = '(max-width: 767px)'
@@ -64,9 +65,7 @@ export function BottomSheet({ open, onClose, title, children }) {
             {title && (
               <div className="mb-3 flex items-center justify-between">
                 <p className="text-16-sb text-(--ui--text-sheet-title)">{title}</p>
-                <button onClick={onClose} aria-label="Close" className="grid h-8 w-8 place-items-center rounded-full text-(--ui--text-sheet-close) hover:bg-(--ui--surface-sheet-close-hover)">
-                  <X size={16} />
-                </button>
+                <IconButton variant="ghost" size="sm" icon={X} label="Close" onClick={onClose} />
               </div>
             )}
             {children}
@@ -78,25 +77,55 @@ export function BottomSheet({ open, onClose, title, children }) {
   )
 }
 
+const SELECT_SIZES = {
+  // Dense rows and editor side panels.
+  sm: { box: 'h-9 pl-3 pr-8 text-13-r', caret: 12, at: 'right-3' },
+  // Default: sort and filter controls.
+  md: { box: 'h-10 pl-4 pr-10 text-14-r', caret: 16, at: 'right-4' },
+  // Forms, next to a 44px Field.
+  lg: { box: 'h-11 pl-3.5 pr-9 text-14-r', caret: 16, at: 'right-3' },
+}
+const SELECT_CORNERS = { pill: 'rounded-full', rounded: 'rounded-lg' }
+// Fill and edge per variant. Every one reads an L1 select token (src/index.css).
+const SELECT_VARIANTS = {
+  outline: 'bg-(--ui--surface-select) border-(color:--ui--border-select)',
+  muted: 'bg-(--ui--surface-select-muted) border-(color:--ui--border-select-muted)',
+  subtle: 'bg-(--ui--surface-select-subtle) border-(color:--ui--border-select)',
+}
+
+export const SELECT_SIZE_NAMES = Object.keys(SELECT_SIZES)
+export const SELECT_CORNER_NAMES = Object.keys(SELECT_CORNERS)
+export const SELECT_VARIANT_NAMES = Object.keys(SELECT_VARIANTS)
+
 /**
- * Dropdown: native <select> on tablet/desktop, a bottom sheet of options on phones.
- * options: [{ value, label }] · triggerClassName restyles the trigger (both the button and the native select).
+ * Dropdown: native <select> on tablet/desktop, a bottom sheet of options on phones (< 768).
+ * options: [{ value, label, disabled? }] · label names it (aria-label and the sheet title) ·
+ * placeholder shows while `value` matches no option · size sm 36px / md 40px / lg 44px ·
+ * corner pill | rounded · variant outline (white) | muted (grey fill, no edge) | subtle (page fill).
+ * className is for layout only (width, margin): the select is as wide as its wrapper.
  */
-export function Select({ value, onChange, options, title, className, triggerClassName }) {
+export function Select({ value, onChange, options, label, placeholder, size = 'md', corner = 'pill', variant = 'outline', className }) {
   const isPhone = useIsPhone()
   const [open, setOpen] = useState(false)
   const current = options.find((o) => o.value === value)
-  const trigger = 'h-10 w-full rounded-full border border-(color:--ui--border-select) bg-(--ui--surface-select) pl-4 pr-10 text-14-r outline-none md:w-auto'
+  const s = SELECT_SIZES[size]
+  const trigger = cn(
+    'w-full min-w-0 truncate border outline-none transition hover:border-(color:--ui--border-select-hover) focus-visible:border-(color:--ui--border-select-focus)',
+    s.box,
+    SELECT_CORNERS[corner],
+    SELECT_VARIANTS[variant],
+    current || !placeholder ? 'text-(--ui--text-select)' : 'text-(--ui--text-select-placeholder)'
+  )
 
   return (
-    <div className={cn('relative flex w-full items-center md:inline-flex md:w-auto', className)}>
+    <div className={cn('relative inline-flex items-center', className)}>
       {isPhone ? (
         <>
-          <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open} className={cn(trigger, 'text-left text-(--ui--text-select)', triggerClassName)}>
-            {current?.label}
+          <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open} aria-label={label} className={cn(trigger, 'text-left')}>
+            {current?.label ?? placeholder}
           </button>
-          <BottomSheet open={open} onClose={() => setOpen(false)} title={title}>
-            <ul role="listbox" aria-label={title}>
+          <BottomSheet open={open} onClose={() => setOpen(false)} title={label}>
+            <ul role="listbox" aria-label={label}>
               {options.map((o) => {
                 const selected = o.value === value
                 return (
@@ -105,14 +134,15 @@ export function Select({ value, onChange, options, title, className, triggerClas
                       type="button"
                       role="option"
                       aria-selected={selected}
+                      disabled={o.disabled}
                       onClick={() => { onChange(o.value); setOpen(false) }}
                       className={cn(
-                        'flex h-12 w-full items-center justify-between rounded-lg px-3 text-left text-16-r transition hover:bg-(--ui--surface-select-option-hover)',
+                        'flex h-12 w-full items-center justify-between gap-3 rounded-lg bg-(--ui--surface-select-option) px-3 text-left text-16-r outline-none transition hover:bg-(--ui--surface-select-option-hover) active:bg-(--ui--surface-select-option-active) focus-visible:bg-(--ui--surface-select-option-focus) disabled:pointer-events-none disabled:opacity-40',
                         selected ? 'text-(--ui--text-select-option-selected)' : 'text-(--ui--text-select-option)'
                       )}
                     >
-                      {o.label}
-                      {selected && <Check size={20} />}
+                      <span className="min-w-0 truncate">{o.label}</span>
+                      {selected && <Check size={20} className="shrink-0" />}
                     </button>
                   </li>
                 )
@@ -121,11 +151,12 @@ export function Select({ value, onChange, options, title, className, triggerClas
           </BottomSheet>
         </>
       ) : (
-        <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={title} className={cn(trigger, 'appearance-none', triggerClassName)}>
-          {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        <select value={current ? value : ''} onChange={(e) => onChange(e.target.value)} aria-label={label} className={cn(trigger, 'appearance-none')}>
+          {!current && placeholder && <option value="" disabled>{placeholder}</option>}
+          {options.map((o) => <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>)}
         </select>
       )}
-      <CaretDown size={16} className="pointer-events-none absolute right-4" />
+      <CaretDown size={s.caret} className={cn('pointer-events-none absolute top-1/2 -translate-y-1/2 text-(--ui--text-select-caret)', s.at)} />
     </div>
   )
 }

@@ -211,7 +211,7 @@ function SlotPill({ slot, active, onClick, index }) {
       onClick={onClick}
       className={cn(
         'flex w-full shrink-0 items-center gap-3 rounded-xl border p-2 text-left transition',
-        active ? 'border-type-0 bg-surface-1 shadow-[0_0_0_1px_var(--type-0)]' : 'border-border bg-surface-1 hover:border-type-3',
+        active ? 'border-edge-0 bg-surface-1 shadow-[0_0_0_1px_var(--type-0)]' : 'border-border bg-surface-1 hover:border-edge-3',
         'max-lg:w-auto max-lg:pr-4'
       )}
     >
@@ -528,7 +528,7 @@ function CropStep({ slots, items, index, setIndex, updatePhoto, removePhoto, loc
                 )}
                 <button
                   onClick={() => setIndex(i)}
-                  className={cn('relative overflow-hidden rounded-md transition', i === index ? 'ring-2 ring-type-0 ring-offset-2' : 'opacity-70 hover:opacity-100')}
+                  className={cn('relative overflow-hidden rounded-md transition', i === index ? 'ring-2 ring-edge-0 ring-offset-2' : 'opacity-70 hover:opacity-100')}
                 >
                   <CroppedImage photo={getPhoto(e.photoId)} crop={e.crop} aspect={cellAspect(s.product, s.variant, e.orientation)} className="h-16" />
                 </button>

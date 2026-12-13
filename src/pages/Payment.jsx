@@ -111,7 +111,7 @@ export default function Payment() {
                   role="radio"
                   aria-checked={on}
                   onClick={() => setMethod(m.id)}
-                  className={cn('flex w-full items-center gap-3 rounded-xl border p-4 text-left outline-none transition focus-visible:ring-2 focus-visible:ring-ring', on ? 'border-type-0 bg-surface-2' : 'border-border hover:bg-surface-2')}
+                  className={cn('flex w-full items-center gap-3 rounded-xl border p-4 text-left outline-none transition focus-visible:ring-2 focus-visible:ring-ring', on ? 'border-edge-0 bg-surface-2' : 'border-border hover:bg-surface-2')}
                 >
                   <m.icon size={20} weight={on ? 'fill' : 'regular'} className="shrink-0 text-type-0" />
                   <span className="min-w-0 flex-1">

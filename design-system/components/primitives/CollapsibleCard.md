@@ -38,7 +38,7 @@ Body and footer sit in one clipping wrapper that animates its height.
 
 ### Tokens (L1)
 
-Colours come from its own L1 tokens in `src/index.css`, each pointing at an L0 primitive: `--ui--surface-card` (grey-0), `--ui--border-card` (grey-150), `--ui--border-card-focus` (grey-900), `--ui--text-card-title` (grey-900), `--ui--text-card-aside` (grey-450), `--ui--text-card-caret` (grey-550). Full list: DesignSystem.md › Foundation component tokens.
+Colours come from its own L1 tokens in `src/index.css`, each pointing at a semantic token: `--ui--surface-card` (`surface-1`), `--ui--border-card` (`edge-4`), `--ui--border-card-focus` (`edge-focus`), `--ui--text-card-title` (`type-0`), `--ui--text-card-aside` (`type-3`), `--ui--text-card-caret` (`type-2`). Storybook: Foundations/CollapsibleCard › Tokens (L1).
 
 ## States
 

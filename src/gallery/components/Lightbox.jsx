@@ -183,7 +183,7 @@ function FilmStrip({ photos, index, onIndex }) {
             onClick={() => onIndex(i)}
             aria-label={`View ${p.name}`}
             aria-current={current ? 'true' : undefined}
-            className={`shrink-0 overflow-hidden rounded-none ring-2 ring-offset-2 ring-offset-type-0 transition ${
+            className={`shrink-0 overflow-hidden rounded-none ring-2 ring-offset-2 ring-offset-edge-0 transition ${
               current ? 'opacity-100 ring-static-white' : 'opacity-50 ring-transparent hover:opacity-80'
             }`}
           >

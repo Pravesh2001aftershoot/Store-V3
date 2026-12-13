@@ -334,7 +334,7 @@ function Contact({ w }) {
                       value={form.message}
                       onChange={set('message')}
                       rows={5}
-                      className={cn('w-full resize-none rounded-lg border border-input bg-surface-1 px-3.5 py-3 text-14-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-type-0 focus:ring-4 focus:ring-focus-halo', tried && errors.message && 'border-destructive')}
+                      className={cn('w-full resize-none rounded-lg border border-input bg-surface-1 px-3.5 py-3 text-14-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-edge-0 focus:ring-4 focus:ring-focus-halo', tried && errors.message && 'border-destructive')}
                       placeholder="Where, when, and what you have in mind"
                     />
                     {tried && errors.message && <span className="mt-1 block text-12-r text-type-error">{errors.message}</span>}

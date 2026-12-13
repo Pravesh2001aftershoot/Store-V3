@@ -3,8 +3,7 @@ import { Plus, Trash, X } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import { LIMITS } from '../../data/storeConfig'
 import { CHOICE_LOOKS, OPTION_LOOKS, defaultChoiceLook } from '../../lib/looks'
-import { Button } from '../../components/ui'
-import { Select } from '../components/ui'
+import { Button, Select } from '../../components/ui'
 import { Switch } from '../../gallery/templates/cover/controls'
 
 // Option and choice fields shared by the product editors: the photographer's own products build every
@@ -57,7 +56,7 @@ export function ChoiceRow({ type, look, choice, index, onChange, onRemove, canRe
       )}
       {CHOICE_LOOKS[look] && (
         <div className="mt-2 w-[calc(100%-2.75rem)]">
-          <Select pill label={`${name}: in the picture`} value={choice.look ?? CHOICE_LOOKS[look][0].value} options={CHOICE_LOOKS[look]} onChange={(v) => onChange({ look: v })} className="w-full" />
+          <Select size="sm" corner="pill" variant="muted" label={`${name}: in the picture`} value={choice.look ?? CHOICE_LOOKS[look][0].value} options={CHOICE_LOOKS[look]} onChange={(v) => onChange({ look: v })} className="w-full" />
         </div>
       )}
     </li>
@@ -103,11 +102,11 @@ export function OptionCard({ option: o, onChange, onRemove }) {
       <div className="mt-3 grid grid-cols-2 gap-3">
         <div className="min-w-0">
           <p className="mb-1.5 text-12-m text-type-1">Style*</p>
-          <Select pill label="Style" value={o.type} options={OPTION_TYPES} onChange={setType} className="w-full" />
+          <Select size="sm" corner="pill" variant="muted" label="Style" value={o.type} options={OPTION_TYPES} onChange={setType} className="w-full" />
         </div>
         <div className="min-w-0">
           <p className="mb-1.5 text-12-m text-type-1">Picture*</p>
-          <Select pill label="Picture" value={look} options={PICTURE_OPTIONS} onChange={setLook} className="w-full" />
+          <Select size="sm" corner="pill" variant="muted" label="Picture" value={look} options={PICTURE_OPTIONS} onChange={setLook} className="w-full" />
         </div>
       </div>
       {look === 'none' && <p className="mt-3 text-13-r text-type-2">The product picture stays the same whichever choice the client picks</p>}
@@ -160,7 +159,7 @@ export function FilledField({ label, hint, value, onChange, limit, multiline, pl
   return (
     <div>
       {label && <label htmlFor={id} className="mb-2 block text-14-r text-type-1">{label}</label>}
-      <div className={cn('rounded-lg border bg-surface-2 px-3 pt-2.5 pb-2 transition focus-within:ring-4 focus-within:ring-scrim-5', error ? 'border-destructive' : 'border-border focus-within:border-type-0')}>
+      <div className={cn('rounded-lg border bg-surface-2 px-3 pt-2.5 pb-2 transition focus-within:ring-4 focus-within:ring-scrim-5', error ? 'border-destructive' : 'border-border focus-within:border-edge-0')}>
         <Input
           id={id}
           value={value}
@@ -193,14 +192,14 @@ export function Field({ value, onChange, limit, placeholder, label, className, o
       onChange={(e) => onChange(e.target.value.slice(0, limit))}
       className={cn(
         'h-9 min-w-0 bg-transparent text-14-r text-type-0 outline-none placeholder:text-type-3',
-        onRemove ? 'flex-1 pl-3.5' : 'rounded-full border border-border bg-surface-2 px-3.5 transition focus:border-type-0 focus:ring-4 focus:ring-scrim-5',
+        onRemove ? 'flex-1 pl-3.5' : 'rounded-full border border-border bg-surface-2 px-3.5 transition focus:border-edge-0 focus:ring-4 focus:ring-scrim-5',
         !onRemove && className
       )}
     />
   )
   if (!onRemove) return input
   return (
-    <div className={cn('flex min-w-0 items-center rounded-full border border-border bg-surface-2 transition focus-within:border-type-0 focus-within:ring-4 focus-within:ring-scrim-5', className)}>
+    <div className={cn('flex min-w-0 items-center rounded-full border border-border bg-surface-2 transition focus-within:border-edge-0 focus-within:ring-4 focus-within:ring-scrim-5', className)}>
       {input}
       <button
         type="button"
@@ -237,7 +236,7 @@ export function NumberInput({ value, onChange, min, max, label }) {
       }}
       onBlur={commit}
       onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-      className="h-9 w-[58px] shrink-0 rounded-full border border-border bg-surface-2 px-2 text-center text-14-r tabular-nums text-type-0 outline-none transition focus:border-type-0 focus:ring-4 focus:ring-scrim-5"
+      className="h-9 w-[58px] shrink-0 rounded-full border border-border bg-surface-2 px-2 text-center text-14-r tabular-nums text-type-0 outline-none transition focus:border-edge-0 focus:ring-4 focus:ring-scrim-5"
     />
   )
 }

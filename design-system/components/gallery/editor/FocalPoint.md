@@ -46,7 +46,7 @@ One size; the box height is capped.
 | Default | | Crosshair and marker at `value`. Thirds guide hidden. |
 | Hover | Pointer over the photo | Thirds guide fades in (`opacity-0 → 100`, `group-hover`). |
 | Pressed / dragging | Pointer down (captured), then move | The point jumps to the pointer and follows it, even outside the box (pointer capture). Thirds guide stays on (`group-active`). |
-| Focus-visible | Keyboard | 2px `type-0` ring with a 2px offset (`focus-visible:ring-2 ring-type-0 ring-offset-2`). |
+| Focus-visible | Keyboard | 2px `type-0` ring with a 2px offset (`focus-visible:ring-2 ring-edge-0 ring-offset-2`). |
 | Keyboard move | Arrow keys | ±2% per press; with Shift ±10%. The page doesn't scroll (`preventDefault`). |
 | Centred | `value` is 50 / 50 | No change here; `CoverEditor` disables its "Center" button. |
 | Disabled, loading, error, empty | | Not handled. A photo is required. |

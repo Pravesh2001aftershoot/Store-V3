@@ -32,7 +32,7 @@ export const TooTall = { name: 'Content taller than the frame', args: { aspect: 
 export const InACard = {
   name: 'In a template card',
   render: () => (
-    <button className="w-full rounded-xl p-2 text-left ring-1 ring-border transition hover:ring-type-3">
+    <button className="w-full rounded-xl p-2 text-left ring-1 ring-border transition hover:ring-edge-3">
       <FitThumb aspect="3/1"><Sample /></FitThumb>
       <p className="mt-2 px-1 text-13-m text-type-0">Classic</p>
     </button>

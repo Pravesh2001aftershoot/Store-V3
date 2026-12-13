@@ -8,7 +8,8 @@ import EditorPane from '../../gallery/templates/editor/EditorPane'
 import { Section, Segmented, Switch, TextField } from '../../gallery/templates/cover/controls'
 import { LIMITS, PORTFOLIO_COUNTS, SECTIONS, formatPrice, landscapePhotos, newId, portraitPhotos } from '../../website/data/config'
 import { formatDate } from '../../portfolio/data/portfolio'
-import { Checkbox, PriceInput, Tag, ease } from '../components/ui'
+import { Checkbox, Tag } from '../../components/ui'
+import { PriceInput, ease } from '../components/ui'
 
 /** The website's parts, as the parts rail and the chips list them. `target` is where the preview scrolls. */
 export const PART_META = {
@@ -181,7 +182,7 @@ function PhotoPicker({ current, photos, selected, onPick, onDefault, defaultLabe
                 onClick={() => { onPick(x); setOpen(false) }}
                 aria-label="Use this photo"
                 aria-pressed={selected === x.id}
-                className={cn('overflow-hidden rounded-md ring-offset-2 transition hover:opacity-90', wide ? 'aspect-[3/2]' : 'aspect-[4/5]', selected === x.id && 'ring-2 ring-type-0')}
+                className={cn('overflow-hidden rounded-md ring-offset-2 transition hover:opacity-90', wide ? 'aspect-[3/2]' : 'aspect-[4/5]', selected === x.id && 'ring-2 ring-edge-0')}
               >
                 <img src={x.src} alt="" loading="lazy" className="h-full w-full object-cover" />
               </button>
@@ -261,7 +262,7 @@ function HeroEditor({ w }) {
               key={o.id}
               onClick={() => w.setHero({ layout: o.id })}
               aria-pressed={s.layout === o.id}
-              className={cn('rounded-xl p-2 text-left ring-1 transition', s.layout === o.id ? 'ring-2 ring-type-0' : 'ring-border hover:ring-type-3')}
+              className={cn('rounded-xl p-2 text-left ring-1 transition', s.layout === o.id ? 'ring-2 ring-edge-0' : 'ring-border hover:ring-edge-3')}
             >
               <HeroSketch kind={o.id} />
               <p className="mt-2 text-13-m text-type-0">{o.label}</p>
@@ -383,7 +384,7 @@ function PortfolioEditor({ w }) {
                   <p className="truncate text-13-m text-type-0">{g.title}</p>
                   <p className="truncate text-12-r text-type-2">{g.genreLabel} · {formatDate(g.date)}</p>
                 </div>
-                {on && <Tag tone="dark">{featured.indexOf(g.slug) + 1}</Tag>}
+                {on && <Tag size="md" tone="dark">{featured.indexOf(g.slug) + 1}</Tag>}
                 <Checkbox checked={on} onChange={() => (on || !full ? toggle(g.slug) : notify(`Up to ${s.count} galleries — untick one first`))}>
                   <span className="sr-only">Feature {g.title}</span>
                 </Checkbox>
@@ -511,7 +512,7 @@ function Features({ list, onChange }) {
             maxLength={LIMITS.feature}
             placeholder="Add an inclusion"
             aria-label="Add an inclusion"
-            className="h-9 min-w-0 flex-1 rounded-lg border border-input bg-surface-1 px-3 text-13-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-type-0 focus:ring-4 focus:ring-scrim-5"
+            className="h-9 min-w-0 flex-1 rounded-lg border border-input bg-surface-1 px-3 text-13-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-edge-0 focus:ring-4 focus:ring-scrim-5"
           />
           <button type="submit" disabled={!draft.trim()} className="flex h-9 items-center gap-1 rounded-full bg-primary px-3.5 text-13-m text-primary-foreground transition disabled:opacity-40">
             <Plus size={12} /> Add

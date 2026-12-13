@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowRight, CopySimple } from '@phosphor-icons/react'
-import { Button } from '../../components/ui'
+import { Button, Select } from '../../components/ui'
 import { useGalleries } from '../../data/galleries'
 import { notify } from '../../gallery/lib/actions'
 import { collectionsOf, sendToGallery } from '../../gallery/lib/library'
 import { cn, plural } from '../../lib/utils'
 import Modal from '../components/Modal'
-import { Select } from '../components/ui'
 
 const MODES = [
   { id: 'copy', icon: CopySimple, title: 'Copy', body: 'They stay in this gallery too' },
@@ -70,11 +69,11 @@ export default function SendToGallery({ photos, galleryId, onClose, onMoved }) {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <p className="mb-1.5 text-13-m text-type-0">Gallery</p>
-              <Select label="Gallery" value={target.id} onChange={setTo} options={others.map((g) => ({ value: g.id, label: g.title }))} className="w-full" />
+              <Select size="sm" corner="rounded" variant="subtle" label="Gallery" value={target.id} onChange={setTo} options={others.map((g) => ({ value: g.id, label: g.title }))} className="w-full" />
             </div>
             <div>
               <p className="mb-1.5 text-13-m text-type-0">Set</p>
-              <Select label="Set" value={set} onChange={setSet} options={sets.map((c) => ({ value: c, label: c }))} className="w-full" />
+              <Select size="sm" corner="rounded" variant="subtle" label="Set" value={set} onChange={setSet} options={sets.map((c) => ({ value: c, label: c }))} className="w-full" />
             </div>
           </div>
           <div>
@@ -87,7 +86,7 @@ export default function SendToGallery({ photos, galleryId, onClose, onMoved }) {
                   role="radio"
                   aria-checked={mode === m.id}
                   onClick={() => setMode(m.id)}
-                  className={cn('flex flex-col items-start gap-2 rounded-xl border p-3 text-left transition', mode === m.id ? 'border-type-0 ring-4 ring-scrim-5' : 'border-border hover:border-type-3')}
+                  className={cn('flex flex-col items-start gap-2 rounded-xl border p-3 text-left transition', mode === m.id ? 'border-edge-0 ring-4 ring-scrim-5' : 'border-border hover:border-edge-3')}
                 >
                   <m.icon size={20} weight={mode === m.id ? 'bold' : 'regular'} />
                   <span>

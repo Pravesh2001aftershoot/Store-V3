@@ -110,7 +110,7 @@ export default function WorkGrid() {
                 onChange={(e) => set('q', e.target.value)}
                 placeholder="Search galleries"
                 aria-label="Search galleries"
-                className="h-full w-full rounded-full border border-input bg-surface-1 pl-9 pr-8 text-14-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-type-0"
+                className="h-full w-full rounded-full border border-input bg-surface-1 pl-9 pr-8 text-14-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-edge-0"
               />
               {q && (
                 <button onClick={() => set('q', '')} aria-label="Clear search" className="absolute right-1.5 grid h-6 w-6 place-items-center rounded-full text-type-2 hover:bg-surface-2">
@@ -124,9 +124,9 @@ export default function WorkGrid() {
               value={sort}
               onChange={(v) => change('sort', v)}
               options={SORTS.map((s) => ({ value: s.id, label: s.label }))}
-              title="Sort by"
-              className="w-auto shrink-0 md:w-auto"
-              triggerClassName="h-9 w-auto border-input pl-3.5 pr-9 text-type-0 transition hover:bg-surface-2 focus:border-type-0"
+              label="Sort by"
+              size="sm"
+              className="shrink-0"
             />
 
             <div className="flex h-9 shrink-0 rounded-full bg-surface-2 p-0.5" role="group" aria-label="View">

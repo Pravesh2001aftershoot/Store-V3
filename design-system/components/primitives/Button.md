@@ -85,7 +85,7 @@ From the Figma set. Padding is tighter on the icon's side.
 | S | `sm` | 28px | `12-M` (12/16) | 16px | 12 / 12 | 8 / 12 | 12 / 8 |
 | M | `md` (default) | 32px | `12-M` (12/16) | 16px | 12 / 12 | 8 / 12 | 12 / 8 |
 | L | `lg` | 36px | `14-M` (14/20) | 16px | 16 / 16 | 12 / 16 | 16 / 12 |
-| XL | `xl` | 40px | `14-M` (14/20) | 16px | 20 / 20 | 12 / 16 | 16 / 12 |
+| XL | `xl` | 40px | `14-M` (14/20) | 16px | 20 / 20 | 16 / 20 | 20 / 16 |
 | 2XL (ours) | `2xl` | 48px | `16-M` (16/20) | 20px | 24 / 24 | 16 / 24 | 24 / 16 |
 
 `2xl` isn't in the spec. It's the 48px touch size our phone CTAs, panes, sign-in and checkout use. There are no icon-only sizes: use `IconButton`.

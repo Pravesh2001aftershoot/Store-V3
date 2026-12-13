@@ -6,11 +6,11 @@ import {
   ArrowRight, ArrowUpRight, CopySimple, DownloadSimple, Lightbulb, LockSimple, PaperPlaneTilt,
   CaretRight, EnvelopeSimple, PencilSimpleLine, RocketLaunch, UsersThree, X,
 } from '@phosphor-icons/react'
-import { Button, IconButton } from '../../components/ui'
+import { Button, Checkbox, IconButton, Select } from '../../components/ui'
 import { cn, plural } from '../../lib/utils'
 import { notify } from '../../gallery/lib/actions'
 import { Segmented, TextField } from '../../gallery/templates/cover/controls'
-import { BottomCTA, Checkbox, Empty, Select, ease } from '../components/ui'
+import { BottomCTA, Empty, ease } from '../components/ui'
 import { usePhone } from '../lib/hooks'
 import Modal from '../components/Modal'
 import { galleryPath } from '../../data/galleries'
@@ -197,7 +197,7 @@ function LinkField({ url, label }) {
         <span className="min-w-0 flex-1 truncate text-13-r text-type-1">{url}</span>
         <IconButton variant="clear" size="sm" label={`Copy ${label.toLowerCase()}`} onClick={() => copy(url, 'Link copied')}><CopySimple size={16} /></IconButton>
       </div>
-      <a href={url} target="_blank" rel="noreferrer" aria-label={`Open ${label.toLowerCase()}`} title={`Open ${label.toLowerCase()}`} className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-border text-type-1 transition hover:border-type-3 hover:text-type-0">
+      <a href={url} target="_blank" rel="noreferrer" aria-label={`Open ${label.toLowerCase()}`} title={`Open ${label.toLowerCase()}`} className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-border text-type-1 transition hover:border-edge-3 hover:text-type-0">
         <ArrowUpRight size={16} />
       </a>
     </div>
@@ -473,7 +473,7 @@ function EmailComposer({ ws, access, base }) {
       <div className="min-w-0 space-y-5">
         <div>
           <p className="mb-1.5 text-13-m text-type-1">To</p>
-          <div className="flex min-h-11 flex-wrap items-center gap-1.5 rounded-lg border border-input bg-surface-1 p-1.5 transition focus-within:border-type-0 focus-within:ring-4 focus-within:ring-scrim-5">
+          <div className="flex min-h-11 flex-wrap items-center gap-1.5 rounded-lg border border-input bg-surface-1 p-1.5 transition focus-within:border-edge-0 focus-within:ring-4 focus-within:ring-scrim-5">
             {added.map((r) => (
               <Chip key={r} label={`Approved ${rolePlural(r).toLowerCase()} · ${access.data[r].approved.people.length}`} title={access.data[r].approved.people.map((p) => p.email).join(', ')} onRemove={() => toggleGroup(r, false)} group />
             ))}
@@ -506,7 +506,7 @@ function EmailComposer({ ws, access, base }) {
 
         <div>
           <p className="mb-1.5 text-13-m text-type-1">Template</p>
-          <Select value={tpl.id} onChange={pick} options={templateOptions} label="Email template" className="w-full" />
+          <Select size="sm" corner="rounded" variant="subtle" value={tpl.id} onChange={pick} options={templateOptions} label="Email template" className="w-full" />
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5">
             {edited && <span className="text-12-r text-type-3">Changed from “{tpl.name}”</span>}
             <button type="button" className={link} onClick={() => (templates.full ? notify(`You can save up to ${TEMPLATE_LIMIT} templates. Delete one first`) : setSaving(true))}>

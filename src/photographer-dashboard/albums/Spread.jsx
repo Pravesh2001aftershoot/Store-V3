@@ -128,7 +128,7 @@ export default function Spread({ spread, size, byId, interactive, selected, lock
 /** A layout's frames as a small diagram, for the layout picker. */
 export function LayoutThumb({ layout, active }) {
   return (
-    <span className={cn('relative block aspect-[2/1] w-full rounded-md border bg-surface-1', active ? 'border-type-0' : 'border-border')}>
+    <span className={cn('relative block aspect-[2/1] w-full rounded-md border bg-surface-1', active ? 'border-edge-0' : 'border-border')}>
       {layout.frames.map(([x, y, w, h], i) => (
         <span key={i} className={cn('absolute rounded-[2px]', active ? 'bg-type-0' : 'bg-type-3/60')} style={{ left: `calc(${x}% + 1px)`, top: `calc(${y}% + 1px)`, width: `calc(${w}% - 2px)`, height: `calc(${h}% - 2px)` }} />
       ))}

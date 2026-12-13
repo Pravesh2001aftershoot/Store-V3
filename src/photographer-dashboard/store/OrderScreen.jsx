@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ArrowCounterClockwise, ArrowLeft, ArrowSquareOut, Copy, Crop, DotsThreeVertical, DownloadSimple, Hand, LockSimple, Package, PaperPlaneTilt, Receipt, Trash, Truck } from '@phosphor-icons/react'
-import { Button, Checkbox, CollapsibleCard, Field, IconButton, Tag } from '../../components/ui'
+import { Button, Checkbox, CollapsibleCard, Field, IconButton, Menu, Select, Tag } from '../../components/ui'
 import CropEditor from '../../components/CropEditor'
 import CroppedImage from '../../components/CroppedImage'
 import { Slider } from '../../gallery/templates/cover/controls'
@@ -9,7 +9,7 @@ import { downloadPhoto, downloadPhotos, notify } from '../../gallery/lib/actions
 import { DEFAULT_CROP, printDpi, quality } from '../../lib/crop'
 import { cn, money, plural } from '../../lib/utils'
 import Modal from '../components/Modal'
-import { BottomCTA, Empty, Menu, PageHeader, Select } from '../components/ui'
+import { BottomCTA, Empty, PageHeader } from '../components/ui'
 import { usePhone } from '../lib/hooks'
 import {
   CARRIERS, LIMITS, METHODS, clampLineCrop, describeLine, fmtDateTime, galleryTitleOf, isDigitalLine, lineStatus, orderNumber, totals, useOrders,
@@ -387,16 +387,17 @@ function Tracking({ order, onAdd, onRemove }) {
                 <ArrowSquareOut size={16} />
               </IconButton>
               <Menu
-                label={`Parcel ${i + 1} options`}
+                align="end"
+                title={`Parcel ${i + 1} options`}
                 trigger={({ toggle, open }) => (
-                  <IconButton variant="ghost" aria-label={`Parcel ${i + 1} options`} aria-expanded={open} onClick={toggle} className={cn(open && 'bg-surface-2 text-type-0')}>
+                  <IconButton variant="ghost" aria-label={`Parcel ${i + 1} options`} aria-expanded={open} onClick={toggle} >
                     <DotsThreeVertical size={20} weight="bold" />
                   </IconButton>
                 )}
                 items={[
-                  { label: 'Copy tracking link', icon: Copy, disabled: !s.url, onClick: () => { navigator.clipboard?.writeText(s.url); notify('Tracking link copied') } },
+                  { label: 'Copy tracking link', icon: Copy, disabled: !s.url, onSelect: () => { navigator.clipboard?.writeText(s.url); notify('Tracking link copied') } },
                   null,
-                  { label: 'Remove', icon: Trash, danger: true, onClick: () => window.confirm(`Remove the tracking link for parcel ${i + 1}?`) && onRemove(s) },
+                  { label: 'Remove', icon: Trash, danger: true, onSelect: () => window.confirm(`Remove the tracking link for parcel ${i + 1}?`) && onRemove(s) },
                 ]}
               />
             </li>
@@ -507,7 +508,7 @@ function AddTracking({ open, order, onClose, onAdd }) {
       <div className="space-y-4">
         <div>
           <span className="mb-1.5 block text-13-m text-type-1">Carrier</span>
-          <Select label="Carrier" size="lg" value={carrier} onChange={setCarrier} options={CARRIERS} className="w-full" />
+          <Select size="lg" corner="rounded" label="Carrier" value={carrier} onChange={setCarrier} options={CARRIERS} className="w-full" />
         </div>
         <Field label="Tracking number" value={number} maxLength={LIMITS.tracking} onChange={(e) => setNumber(e.target.value)} placeholder="1Z999AA10123456784" error={tried && errors.number} autoFocus />
         <Field

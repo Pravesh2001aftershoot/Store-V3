@@ -13,7 +13,7 @@ src/photographer-dashboard/
 │   ├── InlineName.jsx         Click-to-rename title
 │   ├── StorageCard.jsx        The plan's storage at the foot of the sidebar: card (progress ring round the icon, used / total, plan, Manage storage) or the rail's icon + "N% used"; reads nothing itself, the sidebar passes `PLAN` from `account/account.js`
 │   ├── SaveBar.jsx            "Unsaved changes" bar with Dismiss / Save (dark pill; bottom CTA bar on phones), used by Settings and, on phones, the store item screens
-│   └── ui.jsx                 PageHeader, BottomCTA, PHONE_STACK, Stat, Chip, Tag, Empty, Menu, PriceInput, Select, Tip (rail tooltip: step and parts rails, collapsed sidebar)
+│   └── ui.jsx                 PageHeader, BottomCTA, PHONE_STACK, StickyBar, Stat, Empty, Avatar, PriceInput, Tip (rail tooltip: step and parts rails, collapsed sidebar). Select, Menu, Chip, Tag, Checkbox and IconButton come from the shared src/components/ui/
 ├── lib/hooks.js               useMedia, useDocked (≥960px), usePhone (<640px), useWideNav (≥1024px), useTopOffset
 ├── galleries/
 │   ├── GalleriesPage.jsx      Gallery cards, search, card menu
@@ -99,7 +99,7 @@ Settings modules (outside this folder, owned by their module):
 
 ## Colour tokens
 
-The components in `components/` read dashboard L1 colour tokens, `--ui--{surface|text|border|ring}-dash-{component}[-{part}][-{state}]` (111), defined in the shared `src/index.css` next to the client-side and shared-component tokens. Each points at an L0 primitive. The full list is in DesignSystem.md › Colour tokens (L1). Screens outside `components/` still use the general L1 tokens (`surface-*`, `type-*`, …) directly.
+The components in `components/` read dashboard L1 colour tokens, `--ui--{surface|text|border|ring}-dash-{component}[-{part}][-{state}]` (62), defined in the shared `src/index.css` next to the client-side and shared-component tokens. Each points at a semantic token (`surface-*`, `type-*`, `edge-*`, …). Select, Menu, Chip, Tag, Checkbox and IconButton are the shared components and read the shared `--ui--*` tokens. The full list is in DesignSystem.md › Colour tokens (L1). Screens outside `components/` still use the general L1 tokens (`surface-*`, `type-*`, …) directly.
 
 ## Routing
 

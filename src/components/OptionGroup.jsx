@@ -34,7 +34,7 @@ export default function OptionGroup({ option, value, onChange, compact = false, 
               className={cn(
                 'relative grid place-items-center rounded-full transition',
                 compact ? 'h-8 w-8' : 'h-10 w-10',
-                value === v.id ? 'ring-2 ring-type-0 ring-offset-2' : 'ring-1 ring-border hover:ring-type-3'
+                value === v.id ? 'ring-2 ring-edge-0 ring-offset-2' : 'ring-1 ring-border hover:ring-edge-3'
               )}
             >
               <span className={cn('rounded-full ring-1 ring-inset ring-scrim-10', compact ? 'h-6 w-6' : 'h-8 w-8')} style={{ background: v.hex }} />
@@ -52,7 +52,7 @@ export default function OptionGroup({ option, value, onChange, compact = false, 
               className={cn(
                 'flex items-start justify-between gap-2 rounded-xl border bg-surface-1 text-left transition',
                 compact ? 'px-3 py-2.5' : 'px-3.5 py-3',
-                value === v.id ? 'border-type-0 shadow-[0_0_0_1px_var(--type-0)]' : 'border-border hover:border-type-3'
+                value === v.id ? 'border-edge-0 shadow-[0_0_0_1px_var(--type-0)]' : 'border-border hover:border-edge-3'
               )}
             >
               <span>
@@ -77,7 +77,7 @@ export default function OptionGroup({ option, value, onChange, compact = false, 
               className={cn(
                 'relative rounded-xl border text-left transition',
                 compact ? 'px-2.5 py-2' : 'px-3 py-2.5',
-                value === v.id ? 'border-type-0 bg-surface-1 shadow-[0_0_0_1px_var(--type-0)]' : 'border-border bg-surface-1 hover:border-type-3'
+                value === v.id ? 'border-edge-0 bg-surface-1 shadow-[0_0_0_1px_var(--type-0)]' : 'border-border bg-surface-1 hover:border-edge-3'
               )}
             >
               <span className={cn('block text-type-0', compact ? 'text-13-m' : 'text-14-m')}>{v.label}</span>
@@ -96,7 +96,7 @@ export default function OptionGroup({ option, value, onChange, compact = false, 
               className={cn(
                 'flex items-start justify-between gap-2 rounded-xl border bg-surface-1 text-left transition',
                 compact ? 'px-3 py-2.5' : 'px-3.5 py-3',
-                value === v.id ? 'border-type-0 shadow-[0_0_0_1px_var(--type-0)]' : 'border-border hover:border-type-3'
+                value === v.id ? 'border-edge-0 shadow-[0_0_0_1px_var(--type-0)]' : 'border-border hover:border-edge-3'
               )}
             >
               <span>

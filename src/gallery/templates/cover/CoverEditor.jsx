@@ -60,7 +60,7 @@ function TemplatesTab({ cover, photo, slots, gallery }) {
     const active = cover.template === t.id
     return (
       <button key={t.id} onClick={() => cover.applyTemplate(t.id)} aria-pressed={active} className="group text-left">
-        <div className={cn('relative rounded-xl p-0.5 ring-1 transition', active ? 'ring-2 ring-type-0' : 'ring-border group-hover:ring-type-3')}>
+        <div className={cn('relative rounded-xl p-0.5 ring-1 transition', active ? 'ring-2 ring-edge-0' : 'ring-border group-hover:ring-edge-3')}>
           {thumb}
           {active && (
             <span className="absolute right-2 top-2 grid h-5 w-5 place-items-center rounded-full bg-static-white text-static-black shadow">
@@ -380,7 +380,7 @@ function PhotoOverview({ count, slots, composed, onChange, onFocus }) {
     >
       <div className="space-y-2">
         {slots.slice(0, count).map((p, i) => (
-          <div key={i} className="group flex items-center gap-1 rounded-xl ring-1 ring-border transition hover:ring-type-3">
+          <div key={i} className="group flex items-center gap-1 rounded-xl ring-1 ring-border transition hover:ring-edge-3">
             <button onClick={() => onChange(i)} className="flex min-w-0 flex-1 items-center gap-3 p-2 text-left" aria-label={`Change ${spotName(i, count).toLowerCase()}`}>
               <span className="relative block h-16 w-24 shrink-0 overflow-hidden rounded-lg bg-surface-2">
                 <img src={p.thumb ?? p.src} alt="" draggable={false} className="h-full w-full object-cover" style={{ objectPosition: `${p.focus.x}% ${p.focus.y}%` }} />
@@ -474,7 +474,7 @@ function PhotoSource({ media, slot, count, photos, collections, composed, onChos
                   onClick={() => pick(p.id)}
                   aria-pressed={active}
                   aria-label={`Use ${p.name}`}
-                  className={cn('relative aspect-square overflow-hidden rounded-lg bg-surface-2 transition', active ? 'ring-2 ring-type-0 ring-offset-2' : 'hover:opacity-85')}
+                  className={cn('relative aspect-square overflow-hidden rounded-lg bg-surface-2 transition', active ? 'ring-2 ring-edge-0 ring-offset-2' : 'hover:opacity-85')}
                 >
                   <img src={p.thumb ?? p.src} alt="" loading="lazy" className="h-full w-full object-cover" draggable={false} />
                   {active && (
@@ -514,7 +514,7 @@ function PhotoSource({ media, slot, count, photos, collections, composed, onChos
             disabled={busy}
             className={cn(
               'flex w-full flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed px-4 py-8 text-center transition',
-              dragging ? 'border-type-0 bg-surface-2' : 'border-border hover:border-type-3 hover:bg-surface-2'
+              dragging ? 'border-edge-0 bg-surface-2' : 'border-border hover:border-edge-3 hover:bg-surface-2'
             )}
           >
             {busy ? <CircleNotch size={24} className="animate-spin text-type-2" /> : <UploadSimple size={24} className="text-type-2" />}
@@ -528,7 +528,7 @@ function PhotoSource({ media, slot, count, photos, collections, composed, onChos
               <button
                 onClick={() => pick(UPLOAD_ID)}
                 aria-pressed={photo.id === UPLOAD_ID}
-                className={cn('relative h-14 w-20 shrink-0 overflow-hidden rounded-lg ring-offset-2 transition', photo.id === UPLOAD_ID ? 'ring-2 ring-type-0' : 'ring-1 ring-border hover:ring-type-3')}
+                className={cn('relative h-14 w-20 shrink-0 overflow-hidden rounded-lg ring-offset-2 transition', photo.id === UPLOAD_ID ? 'ring-2 ring-edge-0' : 'ring-1 ring-border hover:ring-edge-3')}
                 aria-label="Use uploaded photo"
               >
                 <img src={upload.thumb} alt="" className="h-full w-full object-cover" draggable={false} />

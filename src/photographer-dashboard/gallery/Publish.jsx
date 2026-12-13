@@ -1,9 +1,8 @@
 import { CaretDown, PencilSimpleLine, RocketLaunch } from '@phosphor-icons/react'
-import { Button } from '../../components/ui'
+import { Button, Menu } from '../../components/ui'
 import { cn } from '../../lib/utils'
 import { notify } from '../../gallery/lib/actions'
 import { useGalleries } from '../../data/galleries'
-import { Menu } from '../components/ui'
 
 // Publishing a gallery. Every gallery starts as a draft; publishing it once is what unlocks the Share
 // step (links, email, QR codes). Moving it back to draft later keeps sharing unlocked and the links the
@@ -44,22 +43,16 @@ export default function PublishControl({ meta }) {
   }
   return (
     <Menu
-      label="Gallery status"
+      align="end"
+      title="Gallery status"
       items={[p.published
-        ? { label: 'Move to draft', icon: PencilSimpleLine, onClick: p.unpublish }
-        : { label: 'Publish', icon: RocketLaunch, onClick: p.publish }]}
+        ? { label: 'Move to draft', icon: PencilSimpleLine, onSelect: p.unpublish }
+        : { label: 'Publish', icon: RocketLaunch, onSelect: p.publish }]}
       trigger={({ open, toggle }) => (
-        <button
-          type="button"
-          onClick={toggle}
-          aria-expanded={open}
-          aria-label={`Gallery status: ${p.published ? 'Published' : 'Draft'}`}
-          className={cn('flex h-8 items-center gap-1.5 rounded-full border border-border px-3 text-13-m text-type-0 transition hover:bg-surface-2', open && 'bg-surface-2')}
-        >
+        <Button variant="outline" size="md" iconPosition="right" icon={CaretDown} onClick={toggle} aria-expanded={open} aria-label={`Gallery status: ${p.published ? 'Published' : 'Draft'}`}>
           <StatusDot published={p.published} />
           {p.published ? 'Published' : 'Draft'}
-          <CaretDown size={12} className="text-type-2" />
-        </button>
+        </Button>
       )}
     />
   )

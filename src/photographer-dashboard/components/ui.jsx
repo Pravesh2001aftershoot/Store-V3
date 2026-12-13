@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { cn } from '../../lib/utils'
-import { CaretDown, Check } from '@phosphor-icons/react'
-import { BottomSheet } from '../../components/ui/Select'
 import { usePhone, useTopOffset } from '../lib/hooks'
 
 // Small building blocks used across the dashboard tabs. Everything is built from the app's tokens
@@ -117,46 +115,6 @@ export function Stat({ label, value, hint }) {
   )
 }
 
-/** Pill chip used for filters. `count` shows after the label. */
-export function Chip({ active, count, children, className, ...props }) {
-  return (
-    <button
-      {...props}
-      className={cn(
-        'flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-13-m transition',
-        active ? 'bg-(--ui--surface-dash-chip-active) text-(--ui--text-dash-chip-active)' : 'bg-(--ui--surface-dash-chip) text-(--ui--text-dash-chip) hover:bg-(--ui--surface-dash-chip-hover) hover:text-(--ui--text-dash-chip-hover)',
-        className
-      )}
-    >
-      {children}
-      {count != null && <span className={cn('tabular-nums', active ? 'text-(--ui--text-dash-chip-count-active)' : 'text-(--ui--text-dash-chip-count)')}>{count}</span>}
-    </button>
-  )
-}
-
-/** 20px checkbox with its label: `type-0` fill and a bold check when ticked. */
-export function Checkbox({ checked, onChange, children }) {
-  return (
-    <button type="button" role="checkbox" aria-checked={checked} onClick={() => onChange(!checked)} className="group flex items-center gap-2 text-left text-14-r text-(--ui--text-dash-checkbox-label)">
-      <span className={cn('grid h-5 w-5 shrink-0 place-items-center rounded-md border transition', checked ? 'border-(color:--ui--border-dash-checkbox-checked) bg-(--ui--surface-dash-checkbox-checked) text-(--ui--text-dash-checkbox-tick)' : 'border-(color:--ui--border-dash-checkbox) bg-(--ui--surface-dash-checkbox) group-hover:border-(color:--ui--border-dash-checkbox-hover)')}>
-        {checked && <Check size={12} weight="bold" />}
-      </span>
-      <span className={cn('flex items-center', checked && 'text-(--ui--text-dash-checkbox-label-checked)')}>{children}</span>
-    </button>
-  )
-}
-
-/** Small tag inside rows: Hidden, Edited, Uploaded… */
-export function Tag({ tone = 'muted', children, className }) {
-  const tones = {
-    muted: 'bg-(--ui--surface-dash-tag-muted) text-(--ui--text-dash-tag-muted)',
-    dark: 'bg-(--ui--surface-dash-tag-dark) text-(--ui--text-dash-tag-dark)',
-    success: 'bg-(--ui--surface-dash-tag-success) text-(--ui--text-dash-tag-success)',
-    warn: 'bg-(--ui--surface-dash-tag-warn) text-(--ui--text-dash-tag-warn)',
-  }
-  return <span className={cn('inline-flex h-5 shrink-0 items-center rounded-full px-2 text-11-m', tones[tone], className)}>{children}</span>
-}
-
 /** Dashed empty state. */
 export function Empty({ icon: Icon, title, children, action }) {
   return (
@@ -178,96 +136,6 @@ const AVATAR_SIZES = { md: 'h-8 w-8 text-12-sb', lg: 'h-12 w-12 text-16-m', xl: 
 /** The photographer's initials in a dark circle: 32px (sidebar row), 48px (account menu), 56px (Account page). */
 export function Avatar({ initials, size = 'md', className }) {
   return <span className={cn('grid shrink-0 place-items-center rounded-full bg-(--ui--surface-dash-avatar) text-(--ui--text-dash-avatar)', AVATAR_SIZES[size], className)}>{initials}</span>
-}
-
-/**
- * A small popover menu anchored to its trigger. `items`: [{ label, icon, onClick, danger, disabled }]
- * or null for a divider. Closes on outside click and Esc. `header`: content above the items (the
- * account menu's avatar, name and email), followed by a divider; the popover is then 264px wide.
- */
-export function Menu({ trigger, items, align = 'right', side = 'bottom', label, header, className }) {
-  const phone = usePhone()
-  const [open, setOpen] = useState(false)
-  const ref = useRef(null)
-  useEffect(() => {
-    if (!open || phone) return
-    const close = (e) => !ref.current?.contains(e.target) && setOpen(false)
-    const esc = (e) => e.key === 'Escape' && setOpen(false)
-    document.addEventListener('pointerdown', close)
-    document.addEventListener('keydown', esc)
-    return () => {
-      document.removeEventListener('pointerdown', close)
-      document.removeEventListener('keydown', esc)
-    }
-  }, [open, phone])
-
-  // Phones: the options open as a bottom sheet titled with the menu's label.
-  if (phone) {
-    return (
-      <div className={cn('relative', className)}>
-        {trigger({ open, toggle: () => setOpen((o) => !o) })}
-        <BottomSheet open={open} onClose={() => setOpen(false)} title={label}>
-          {header && <div className="border-b border-(color:--ui--border-dash-menu) pb-3 mb-1">{header}</div>}
-          <div role="menu" aria-label={label}>
-            {items.map((it, i) =>
-              it === null ? (
-                <div key={`d${i}`} className="my-1 h-px bg-(--ui--surface-dash-menu-divider)" />
-              ) : (
-                <SheetItem key={it.label} role="menuitem" icon={it.icon} danger={it.danger} disabled={it.disabled} onClick={() => { setOpen(false); it.onClick() }}>
-                  {it.label}
-                </SheetItem>
-              )
-            )}
-          </div>
-        </BottomSheet>
-      </div>
-    )
-  }
-
-  return (
-    <div ref={ref} className={cn('relative', className)}>
-      {trigger({ open, toggle: () => setOpen((o) => !o) })}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            role="menu"
-            aria-label={label}
-            initial={{ opacity: 0, y: side === 'top' ? 4 : -4, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: side === 'top' ? 4 : -4, scale: 0.98 }}
-            transition={{ duration: 0.16, ease }}
-            className={cn(
-              'absolute z-50 max-h-[420px] min-w-[200px] overflow-y-auto rounded-xl border border-(color:--ui--border-dash-menu) bg-(--ui--surface-dash-menu) p-1 text-(--ui--text-dash-menu-item) shadow-[0_20px_50px_-20px_rgba(0,0,0,.3)]',
-              header && 'w-[264px]',
-              side === 'top' ? 'bottom-full mb-2' : 'top-full mt-1.5',
-              align === 'right' ? 'right-0' : 'left-0'
-            )}
-          >
-            {header && <div className="mb-1 border-b border-(color:--ui--border-dash-menu) px-2.5 pb-3 pt-2.5">{header}</div>}
-            {items.map((it, i) =>
-              it === null ? (
-                <div key={`d${i}`} className="my-1 h-px bg-(--ui--surface-dash-menu-divider)" />
-              ) : (
-                <button
-                  key={it.label}
-                  role="menuitem"
-                  disabled={it.disabled}
-                  onClick={() => { setOpen(false); it.onClick() }}
-                  className={cn(
-                    'flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-13-r transition hover:bg-(--ui--surface-dash-menu-item-hover) disabled:pointer-events-none disabled:opacity-40',
-                    it.danger ? 'text-(--ui--text-dash-menu-item-danger)' : 'text-(--ui--text-dash-menu-item)'
-                  )}
-                >
-                  {it.icon && <it.icon size={16} className="shrink-0" />}
-                  <span className="truncate">{it.label}</span>
-                </button>
-              )
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  )
 }
 
 /**
@@ -306,77 +174,5 @@ export function PriceInput({ value, onChange, original, label, prefix = '$', pla
         className={cn('h-full w-full min-w-0 bg-transparent pr-2.5 text-14-r tabular-nums text-(--ui--text-dash-price-input) outline-none placeholder:text-(--ui--text-dash-price-input-placeholder)', blankZero && text === '' ? (pill ? 'pl-3.5' : 'pl-2.5') : 'pl-1')}
       />
     </label>
-  )
-}
-
-/**
- * A select styled like the dashboard's fields: native on tablet and desktop, a bottom sheet of
- * options on phones (never the OS picker). options: [{ value, label, disabled }].
- */
-export function Select({ value, onChange, options, label, pill = false, size = 'md', placeholder, className }) {
-  const phone = usePhone()
-  const [open, setOpen] = useState(false)
-  const current = options.find((o) => o.value === value)
-  // `pill`: the rounded, filled look of the store editors' side panel. `size="lg"`: 44px, matching
-  // `Field` in forms (white fill, 14px text). `placeholder`: shown while `value` matches no option.
-  const field = cn(
-    'w-full min-w-0 truncate border pr-8 outline-none transition hover:border-(color:--ui--border-dash-select-hover) focus-visible:border-(color:--ui--border-dash-select-focus)',
-    size === 'lg' ? 'h-11 text-14-r' : 'h-9 text-13-r',
-    pill ? 'rounded-full border-(color:--ui--border-dash-select) bg-(--ui--surface-dash-select-pill) pl-3.5' : cn('rounded-lg border-(color:--ui--border-dash-select)', size === 'lg' ? 'bg-(--ui--surface-dash-select-lg) pl-3.5' : 'bg-(--ui--surface-dash-select) pl-3'),
-    current || !placeholder ? 'text-(--ui--text-dash-select)' : 'text-(--ui--text-dash-select-placeholder)'
-  )
-  return (
-    <span className={cn('relative inline-flex', className)}>
-      {phone ? (
-        <>
-          <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open} aria-label={label} className={cn(field, 'text-left')}>
-            {current?.label ?? placeholder}
-          </button>
-          <BottomSheet open={open} onClose={() => setOpen(false)} title={label}>
-            <ul role="listbox" aria-label={label}>
-              {options.map((o) => (
-                <li key={o.value}>
-                  <SheetItem
-                    role="option"
-                    selected={o.value === value}
-                    disabled={o.disabled}
-                    onClick={() => { onChange(o.value); setOpen(false) }}
-                  >
-                    {o.label}
-                  </SheetItem>
-                </li>
-              ))}
-            </ul>
-          </BottomSheet>
-        </>
-      ) : (
-        <select value={current ? value : ''} onChange={(e) => onChange(e.target.value)} aria-label={label} className={cn(field, 'appearance-none')}>
-          {!current && placeholder && <option value="" disabled>{placeholder}</option>}
-          {options.map((o) => <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>)}
-        </select>
-      )}
-      <CaretDown size={size === 'lg' ? 16 : 12} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-(--ui--text-dash-select-caret)" />
-    </span>
-  )
-}
-
-/** One 48px row in a phone bottom sheet (Select options, Menu items). */
-function SheetItem({ icon: Icon, selected, danger, disabled, onClick, role, children }) {
-  return (
-    <button
-      type="button"
-      role={role}
-      aria-selected={role === 'option' ? selected : undefined}
-      disabled={disabled}
-      onClick={onClick}
-      className={cn(
-        'flex h-12 w-full items-center gap-3 rounded-lg px-3 text-left text-16-r transition hover:bg-(--ui--surface-dash-sheet-item-hover) disabled:pointer-events-none disabled:opacity-40',
-        danger ? 'text-(--ui--text-dash-sheet-item-danger)' : selected ? 'text-(--ui--text-dash-sheet-item-selected)' : 'text-(--ui--text-dash-sheet-item)'
-      )}
-    >
-      {Icon && <Icon size={20} className="shrink-0" />}
-      <span className="min-w-0 flex-1 truncate">{children}</span>
-      {selected && <Check size={20} className="shrink-0" />}
-    </button>
   )
 }

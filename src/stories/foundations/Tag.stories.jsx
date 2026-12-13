@@ -3,14 +3,14 @@ import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Tag.md?raw'
 import { ToneTokens } from './tokenTable'
 
-const TAG_TONES = ['neutral', 'dark', 'success', 'warn', 'danger', 'info']
+const TAG_TONES = ['muted', 'neutral', 'dark', 'success', 'warn', 'danger', 'info']
 
 export default {
   title: 'Foundations/Tag',
   component: Tag,
   parameters: specDocs(spec),
-  args: { children: 'Free', tone: 'neutral' },
-  argTypes: { tone: { control: 'inline-radio', options: ['neutral', 'dark', 'success', 'warn', 'danger', 'info'] } },
+  args: { children: 'Free', tone: 'neutral', size: 'sm' },
+  argTypes: { tone: { control: 'inline-radio', options: TAG_TONES }, size: { control: 'inline-radio', options: ['sm', 'md'] } },
 }
 
 export const Playground = {}
@@ -33,6 +33,15 @@ export const Statuses = {
       <Tag tone="neutral">Cancelled</Tag>
       <Tag tone="danger">Failed</Tag>
       <Tag tone="info">Shipped</Tag>
+    </div>
+  ),
+}
+export const Sizes = {
+  name: 'Sizes (S · M)',
+  render: () => (
+    <div className="space-y-3">
+      <div className="flex items-center gap-2"><Tag>Free</Tag><Tag tone="dark">$15</Tag><span className="text-12-r text-type-2">S · 16px · next to titles and prices</span></div>
+      <div className="flex items-center gap-2"><Tag size="md" tone="muted">Hidden</Tag><Tag size="md" tone="success">Published</Tag><Tag size="md" tone="dark">Yours</Tag><span className="text-12-r text-type-2">M · 20px · dashboard rows and tiles</span></div>
     </div>
   ),
 }

@@ -5,7 +5,7 @@ A short status or price label next to a title. Not interactive.
 | | |
 |---|---|
 | Source | `src/components/ui/atoms.jsx` (`export function Tag`) |
-| Used in | The price tags on `SizePrompt` size cards ("Free", "$15", "from $9", "Yours"); order and item statuses in the dashboard's Orders (`OrderParts.jsx`); the plan status in Account. |
+| Used in | The price tags on `SizePrompt` size cards ("Free", "$15", "from $9", "Yours"); order and item statuses in the dashboard's Orders (`OrderParts.jsx`); the plan status in Account. At `size="md"` in dashboard rows and tiles (the dashboard's own Tag was merged into it): Hidden, Edited, Yours, Published, Draft, album statuses, Cover, Optional, New. |
 | Built on | `cn()` |
 
 ## Anatomy
@@ -16,7 +16,8 @@ A `rounded-full` inline-flex pill holding one or two words.
 
 | Prop | Type | Default | What it does |
 |---|---|---|---|
-| `tone` | `neutral` · `dark` · `success` · `warn` · `danger` · `info` | `neutral` | Colour treatment. |
+| `tone` | `muted` · `neutral` · `dark` · `success` · `warn` · `danger` · `info` | `neutral` | Colour treatment. |
+| `size` | `sm` · `md` | `sm` | Height: 16px or 20px. |
 | `children` | node | | The text. |
 | `className` | string | | Merged last. |
 
@@ -24,8 +25,9 @@ A `rounded-full` inline-flex pill holding one or two words.
 
 | Tone | Background | Text | Border | Use for |
 |---|---|---|---|---|
-| `neutral` | `surface-1` (#ffffff) | `type-1` (#474747) | 1px `border` ring (#e4e4e7) | "Free" |
-| `dark` | `primary` (#181818) | `primary-foreground` (#fafafa) | none | Prices: "$15", "from $9" |
+| `muted` | `surface-2` (#f6f6f6) | `type-2` (#717171) | none | Quiet labels in dashboard rows: Hidden, Edited, Optional |
+| `neutral` | `surface-1` (#ffffff) | `type-1` (#474747) | 1px `edge-4` ring (#e4e4e7) | "Free"; Draft and comment counts on grey dashboard cards |
+| `dark` | `primary` (#181818) | `type-inverse` (#fafafa) | none | Prices: "$15", "from $9"; Yours, Cover |
 | `success` | `success-bg` (#f0fdf4) | `type-success` (#15803d) | none | "Yours", Confirmed, Delivered |
 | `warn` | `warning-bg` (#fffbeb, amber-50) | `type-warning` (#b45309, amber-700) | none | Needs attention: Pending, Awaiting payment |
 | `danger` | `destructive-bg` (#fef2f2, red-50) | `type-error` (#dc2626) | none | Went wrong: Failed, Not charged |
@@ -33,11 +35,16 @@ A `rounded-full` inline-flex pill holding one or two words.
 
 ## Sizes
 
-One size: about 20px tall, 8px × 2px padding (`px-2 py-0.5`), `11-SB` with `tabular-nums`. No size variants.
+Both sizes: 8px side padding, `11-SB` with `tabular-nums`, `rounded-full`.
+
+| Scale | Prop value | Height | Use |
+|---|---|---|---|
+| S | `sm` (default) | 16px (`py-0.5`) | Next to titles and prices |
+| M | `md` | 20px (`h-5`) | Dashboard list rows and tiles |
 
 ### Tokens (L1)
 
-`--ui--{surface|text|border}-tag-{tone}` in `src/index.css`, each pointing at a semantic token (the same ones the Button tokens use). No states, since a tag isn't interactive; only `neutral` has a border. `neutral`: `surface-1` / `type-1` / `edge-4`. `dark`: `primary` / `type-inverse`. `success`: `success-bg` / `type-success`. `warn`: `warning-bg` / `type-warning`. `danger`: `destructive-bg` / `type-error`. `info`: `info-bg` / `type-info`. Storybook: Foundations/Tag › Tokens (L1).
+`--ui--{surface|text|border}-tag-{tone}` in `src/index.css`, each pointing at a semantic token (the same ones the Button tokens use). No states, since a tag isn't interactive; only `neutral` has a border. `muted`: `surface-2` / `type-2`. `neutral`: `surface-1` / `type-1` / `edge-4`. `dark`: `primary` / `type-inverse`. `success`: `success-bg` / `type-success`. `warn`: `warning-bg` / `type-warning`. `danger`: `destructive-bg` / `type-error`. `info`: `info-bg` / `type-info`. Storybook: Foundations/Tag › Tokens (L1).
 
 ## States
 

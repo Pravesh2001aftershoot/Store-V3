@@ -5,22 +5,26 @@ The 20px tick box used in checkbox rows.
 | | |
 |---|---|
 | Source | `src/components/ui/atoms.jsx` (`export function Checkbox`) |
-| Used in | `DownloadPane` source rows and `SizePrompt` check rows ("Remember my choice", personal use). |
+| Used in | Visual box: `DownloadPane` source rows, `SizePrompt` check rows ("Remember my choice", personal use), the dashboard's contact and order pickers. Full control (`onChange`, merged from the dashboard's own Checkbox): gallery Settings options, Share's Include and QR options, the website gallery picker, product Watermark. |
 | Built on | framer-motion, Phosphor `Check` |
 
 ## Anatomy
 
-1. **Box**: 20 × 20px, `rounded-sm` (8px), 1px border.
-2. **Tick**: a 12px bold `Check`, shown when checked.
+1. **Box**: 20 × 20px, `rounded-sm`, 1px border.
+2. **Tick**: a 12px bold `Check`, shown when checked (scales in).
+3. **Label** (with `onChange`): `children`, `14-R`, 8px from the box.
 
 ## API
 
 | Prop | Type | Default | What it does |
 |---|---|---|---|
 | `checked` | boolean | | Ticked or not. |
-| `className` | string | | Merged last (for example `mt-0.5` to line up with a two-line label). |
+| `onChange` | `(checked) => void` | | Makes it a complete control: a `role="checkbox"` button (box plus label) that calls `onChange(!checked)` on click. |
+| `children` | node | | The label (with `onChange`). |
+| `disabled` | boolean | | With `onChange`: 40%, no clicks. |
+| `className` | string | | Layout only (for example `mt-0.5` to line up with a two-line label). |
 
-It is visual only (`aria-hidden`). The row or card around it carries `role="checkbox"`, `aria-checked` and the click.
+Without `onChange` it is visual only (`aria-hidden`): the row or card around it carries `role="checkbox"`, `aria-checked` and the click.
 
 ## Variants
 
@@ -32,16 +36,17 @@ One size: 20px. No size variants.
 
 ### Tokens (L1)
 
-Colours come from its own L1 tokens in `src/index.css`, each pointing at an L0 primitive: `--ui--surface-checkbox` (grey-0), `--ui--border-checkbox` (grey-450), `--ui--surface-checkbox-checked` (grey-900), `--ui--border-checkbox-checked` (grey-900), `--ui--text-checkbox-checked` (grey-50). Full list: DesignSystem.md › Foundation component tokens.
+`--ui--{surface|text|border}-checkbox[-{part}][-{state}]` in `src/index.css`, each pointing at a semantic token: off `surface-1` fill and `edge-3` border (`border-checkbox-hover` → `edge-1` when the control is hovered); checked `primary` fill, `edge-0` border and a `type-inverse` tick; with `onChange`, the label `text-checkbox-label` → `type-1` (`-label-checked` → `type-0`) and the keyboard ring `border-checkbox-focus` → `edge-focus`. The visual-only box has no hover or focus of its own: its row shows those. Storybook: Foundations/Checkbox › Tokens (L1).
 
 ## States
 
 | State | Background | Border | Tick |
 |---|---|---|---|
-| Off | `surface-1` (#ffffff) | `type-3` (#919191) | none |
-| On | `primary` (#181818) | `primary` | `primary-foreground` (#fafafa), 12px bold |
-| Disabled | The row fades to 40% | | |
-| Focus | The row shows the 2px focus ring | | |
+| Off | `surface-1` (#ffffff) | `edge-3` (#a1a1aa) | none |
+| Hover (with `onChange`) | | `edge-1` (#474747) | |
+| On | `primary` (#181818) | `edge-0` | `type-inverse` (#fafafa), 12px bold; the label turns `type-0` |
+| Disabled | 40% (the row, or the whole control with `onChange`) | | |
+| Focus | The row shows the 2px focus ring; with `onChange`, a 2px `edge-focus` ring with a 2px offset round the box | | |
 
 ## Spacing and layout
 
@@ -60,7 +65,7 @@ Same at every width.
 
 ## Accessibility
 
-The surrounding element needs `role="checkbox"` and `aria-checked`, and a visible label.
+With `onChange` it is a `role="checkbox"` button with `aria-checked`, named by its label. Without, the surrounding element needs `role="checkbox"` and `aria-checked`, and a visible label.
 
 ## Content
 
@@ -68,8 +73,9 @@ None of its own.
 
 ## Usage
 
-- **Do:** use inside a full-width tappable row, so the label is part of the hit area.
-- **Don't:** use it alone as a control; it isn't focusable.
+- **Do:** pass `onChange` and a label for a plain labelled checkbox (settings, forms).
+- **Do:** use the visual box inside a full-width tappable row or card when the row has more than a label (a hint, a thumbnail).
+- **Don't:** use the visual box alone as a control; it isn't focusable.
 
 ## Known gaps
 

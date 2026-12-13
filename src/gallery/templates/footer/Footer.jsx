@@ -30,6 +30,12 @@ const DARK_TOKENS = {
   '--primary': 'var(--grey-50)',
   '--primary-foreground': 'var(--grey-900)',
   '--ring': 'var(--grey-50)',
+  '--edge-0': 'var(--grey-50)',
+  '--edge-1': 'var(--grey-150)',
+  '--edge-2': 'var(--grey-450)',
+  '--edge-3': 'var(--grey-550)',
+  '--edge-4': 'var(--grey-800)',
+  '--edge-focus': 'var(--grey-50)',
 }
 
 /** Everything the templates draw, resolved once: empty or invalid pieces come back null. */
@@ -426,7 +432,7 @@ function WordmarkTemplate({ d, gallery, onGallery }) {
         {d.email && (
           <div className="@4xl:col-span-5 @4xl:col-start-8">
             <Label>Get in touch</Label>
-            <a href={`mailto:${d.email}`} className="group flex items-center justify-between gap-4 border-b border-border pb-3 text-16-m transition hover:border-type-0">
+            <a href={`mailto:${d.email}`} className="group flex items-center justify-between gap-4 border-b border-border pb-3 text-16-m transition hover:border-edge-0">
               <span className="min-w-0 [overflow-wrap:anywhere]"><EmailText email={d.email} /></span>
               <ArrowUpRight size={16} className="shrink-0 text-type-2 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-type-0" />
             </a>

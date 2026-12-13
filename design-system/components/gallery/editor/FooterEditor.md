@@ -56,7 +56,7 @@ Fixed size (the `EditorPane`).
 |---|---|---|
 | Default | 1px `border` | |
 | Hover | 1px `type-3` (#919191) | |
-| Focus-visible | | The overlay button shows `ring-2 ring-type-0 ring-offset-2` |
+| Focus-visible | | The overlay button shows `ring-2 ring-edge-0 ring-offset-2` |
 | Selected (`layout.template === id`) | 2px `type-0` (#181818) | 20px white circle, 8px from the top right, 12px bold `Check` in `type-0`, `shadow`. Stays selected after edits. |
 
 Clicking a card applies its `layout` and `show`; words, socials and the card photo stay.
@@ -109,8 +109,8 @@ Errors turn the field border and message `destructive` (#dc2626), only while the
 - **Background** (`Section`): `Swatches` "Background": White (`surface-1`), Page (`surface-0`), Grey (`surface-2`), Dark (`type-0`). Dark re-maps the colour tokens inside the footer only.
 - **Card photo** (`Section`, Photo card only), hint "The photo beside your text. Tap one to use it.":
   - Grid: 4 columns, 6px gap.
-  - First tile "Cover photo": a square `rounded-lg` `surface-2` tile with centred `11-M type-1` text; hover `surface-3`; selected (no `photoId`) `ring-2 ring-type-0 ring-offset-2`.
-  - Photo tiles: square, `rounded-lg`, `surface-2`, lazy-loaded; hover 85% opacity; selected `ring-2 ring-type-0 ring-offset-2` (no check badge). `aria-label` "Use {name}", `aria-pressed`.
+  - First tile "Cover photo": a square `rounded-lg` `surface-2` tile with centred `11-M type-1` text; hover `surface-3`; selected (no `photoId`) `ring-2 ring-edge-0 ring-offset-2`.
+  - Photo tiles: square, `rounded-lg`, `surface-2`, lazy-loaded; hover 85% opacity; selected `ring-2 ring-edge-0 ring-offset-2` (no check badge). `aria-label` "Use {name}", `aria-pressed`.
   - "Show more ({remaining})": a hand-built 32px full-width `rounded-full` `surface-2` button, `13-M type-0`, hover `surface-3`; adds 24 more.
 
 ## States
