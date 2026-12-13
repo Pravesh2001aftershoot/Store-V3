@@ -49,18 +49,19 @@ One visual variant: underline. For a pill row use `Chip`; for 2–4 equal option
 
 ### Tokens (L1)
 
-Colours come from its own L1 tokens in `src/index.css`, each pointing at an L0 primitive: `--ui--text-tab` (grey-550), `--ui--text-tab-hover` (grey-900), `--ui--text-tab-focus` (grey-900), `--ui--text-tab-selected` (grey-900), `--ui--text-tab-count` (grey-450), `--ui--surface-tab-indicator` (grey-900). Full list: DesignSystem.md › Foundation component tokens.
+`--ui--text-{tab|tab-selected}[-{hover|active|focus|disabled}]` in `src/index.css` for the label, plus two parts: `--ui--text-tab-count` (`type-3`) and `--ui--surface-tab-indicator` (the 2px underline, `edge-0`). 12 tokens, each pointing at a semantic token. Unselected: `type-2`, `type-0` on hover, pressed and focus, `type-disabled` when disabled. Selected: `type-0` in every state, `type-disabled` when disabled. Focus also underlines the label. Storybook: Foundations/Tabs › Tokens (L1).
 
 ## States
 
 | State | Trigger | Text | Underline |
 |---|---|---|---|
 | Default | | `type-2` (#71717a) | none |
-| Hover | Pointer over | `type-0` (#181818) | none |
+| Hover / pressed | Pointer over / down | `type-0` (#181818) | none |
 | Focus-visible | Keyboard | `type-0`, underlined text | none |
-| Selected | `value === id` | `type-0` | 2px `type-0` bar, `aria-selected="true"` |
+| Selected | `value === id` | `type-0` in every state | 2px `edge-0` bar, `aria-selected="true"` |
+| Disabled | `disabled` on a `Tab` | `type-disabled`, no pointer events | none |
 
-There is no disabled state.
+`Tabs` never disables a tab; a standalone `Tab` can take `disabled`.
 
 ## Spacing and layout
 

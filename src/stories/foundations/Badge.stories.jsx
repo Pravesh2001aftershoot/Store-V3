@@ -2,6 +2,7 @@ import { Check } from '@phosphor-icons/react'
 import { Badge } from '../../components/ui'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Badge.md?raw'
+import { ToneTokens } from './tokenTable'
 
 const TONES = ['default', 'dark', 'success', 'muted']
 
@@ -35,6 +36,18 @@ export const OnPhoto = {
     <div className="relative h-48 w-72 overflow-hidden rounded-xl">
       <img src="https://picsum.photos/id/1011/600/400" alt="" className="absolute inset-0 h-full w-full object-cover" />
       <Badge {...args} className="absolute left-3 top-3">New</Badge>
+    </div>
+  ),
+}
+
+/** The L1 badge tokens: --ui--{surface|text|border}-badge-{tone}. No states; only `default` has a border. */
+export const Tokens = {
+  name: 'Tokens (L1)',
+  render: () => (
+    <div className="space-y-4">
+      <p className="max-w-[720px] text-13-r text-type-2"><code>--ui--{'{surface|text|border}'}-badge-{'{tone}'}</code>, each pointing at a semantic token. <code>default</code> sits on photos, so it uses <code>static-white-90</code> / <code>static-black</code>.</p>
+      <div className="flex flex-wrap gap-2">{TONES.map((t) => <Badge key={t} tone={t}>{t}</Badge>)}</div>
+      <ToneTokens component="badge" tones={TONES} />
     </div>
   ),
 }

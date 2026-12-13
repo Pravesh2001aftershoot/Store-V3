@@ -2,6 +2,7 @@ import { DownloadSimple, Heart } from '@phosphor-icons/react'
 import { CountBadge, IconButton } from '../../components/ui'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/CountBadge.md?raw'
+import { ToneTokens } from './tokenTable'
 
 export default {
   title: 'Foundations/CountBadge',
@@ -40,6 +41,18 @@ export const OnAnIcon = {
         <DownloadSimple size={20} />
         <CountBadge count={3} tone="light" className="absolute -right-1 -top-1" />
       </span>
+    </div>
+  ),
+}
+
+/** The L1 count badge tokens: --ui--{surface|text}-count-badge-{tone}. No states and no border. */
+export const Tokens = {
+  name: 'Tokens (L1)',
+  render: () => (
+    <div className="space-y-4">
+      <p className="max-w-[720px] text-13-r text-type-2"><code>--ui--{'{surface|text}'}-count-badge-{'{tone}'}</code>, each pointing at a semantic token. <code>light</code> sits on dark buttons, so it uses <code>static-white</code> / <code>static-black</code>.</p>
+      <div className="flex gap-3"><CountBadge count={3} /><span className="rounded-full bg-static-black p-1"><CountBadge count={3} tone="light" /></span></div>
+      <ToneTokens component="count-badge" tones={['dark', 'light']} roles={['surface', 'text']} />
     </div>
   ),
 }

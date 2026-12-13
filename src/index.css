@@ -412,72 +412,77 @@
 
   /* Chip (L1). --ui--{surface|text|border}-{chip|chip-selected}[-{state}] for the shared Chip
      (src/components/ui/atoms.jsx, client side). Same state rules as Button: active = hover, focus = default
-     with `border-*-focus` as the focus ring, disabled = the shared disabled tokens. Every token points at an L1 semantic token (surface-*, type-*, edge-*,
-     primary, static-white-*), the same ones the Button tokens use; muted matches the secondary Button and clear the clear Button. */
+     with `border-*-focus` as the focus ring, disabled = the shared disabled tokens. Every token points at an L1
+     semantic token, the same ones the Button tokens use: `chip` reads like the clear Button on a surface-2 pill,
+     `chip-selected` like the primary Button. */
   /* chip */
-  --ui--surface-chip: var(--grey-75);
-  --ui--surface-chip-hover: var(--grey-75);
-  --ui--surface-chip-active: var(--grey-75);
-  --ui--surface-chip-focus: var(--grey-75);
-  --ui--surface-chip-disabled: var(--grey-200-20);
-  --ui--text-chip: var(--grey-700);
-  --ui--text-chip-hover: var(--grey-900);
-  --ui--text-chip-active: var(--grey-900);
-  --ui--text-chip-focus: var(--grey-700);
-  --ui--text-chip-disabled: var(--grey-500-40);
+  --ui--surface-chip: var(--surface-2);
+  --ui--surface-chip-hover: var(--surface-2);
+  --ui--surface-chip-active: var(--surface-2);
+  --ui--surface-chip-focus: var(--surface-2);
+  --ui--surface-chip-disabled: var(--surface-disabled);
+  --ui--text-chip: var(--type-1);
+  --ui--text-chip-hover: var(--type-0);
+  --ui--text-chip-active: var(--type-0);
+  --ui--text-chip-focus: var(--type-1);
+  --ui--text-chip-disabled: var(--type-disabled);
   --ui--border-chip: transparent;
   --ui--border-chip-hover: transparent;
   --ui--border-chip-active: transparent;
-  --ui--border-chip-focus: var(--grey-900);
+  --ui--border-chip-focus: var(--edge-focus);
   --ui--border-chip-disabled: transparent;
   /* chip-selected */
-  --ui--surface-chip-selected: var(--grey-900);
-  --ui--surface-chip-selected-hover: var(--grey-900);
-  --ui--surface-chip-selected-active: var(--grey-900);
-  --ui--surface-chip-selected-focus: var(--grey-900);
-  --ui--surface-chip-selected-disabled: var(--grey-600-40);
-  --ui--text-chip-selected: var(--grey-50);
-  --ui--text-chip-selected-hover: var(--grey-50);
-  --ui--text-chip-selected-active: var(--grey-50);
-  --ui--text-chip-selected-focus: var(--grey-50);
-  --ui--text-chip-selected-disabled: var(--grey-0-40);
+  --ui--surface-chip-selected: var(--primary);
+  --ui--surface-chip-selected-hover: var(--primary);
+  --ui--surface-chip-selected-active: var(--primary);
+  --ui--surface-chip-selected-focus: var(--primary);
+  --ui--surface-chip-selected-disabled: var(--surface-disabled-inverse);
+  --ui--text-chip-selected: var(--type-inverse);
+  --ui--text-chip-selected-hover: var(--type-inverse);
+  --ui--text-chip-selected-active: var(--type-inverse);
+  --ui--text-chip-selected-focus: var(--type-inverse);
+  --ui--text-chip-selected-disabled: var(--type-disabled-inverse);
   --ui--border-chip-selected: transparent;
   --ui--border-chip-selected-hover: transparent;
   --ui--border-chip-selected-active: transparent;
-  --ui--border-chip-selected-focus: var(--grey-900);
+  --ui--border-chip-selected-focus: var(--edge-focus);
   --ui--border-chip-selected-disabled: transparent;
 
-  /* Foundation components (L1). --ui--{surface|text|border|ring}-{component}[-{part}][-{state}] for the shared
-     components in src/components/ui/ (both sides). Each points at an L0 primitive. */
-  /* Tag: tones neutral, dark, success, warn, danger, info; the neutral tag has a 1px border (ring) */
-  --ui--surface-tag-neutral: var(--grey-0);
-  --ui--text-tag-neutral: var(--grey-700);
-  --ui--border-tag-neutral: var(--grey-150);
-  --ui--surface-tag-dark: var(--grey-900);
-  --ui--text-tag-dark: var(--grey-50);
-  --ui--surface-tag-success: var(--green-50);
-  --ui--text-tag-success: var(--green-700);
-  --ui--surface-tag-warn: var(--amber-50);
-  --ui--text-tag-warn: var(--amber-700);
-  --ui--surface-tag-danger: var(--red-50);
-  --ui--text-tag-danger: var(--red-600);
-  --ui--surface-tag-info: var(--blue-50);
-  --ui--text-tag-info: var(--blue-600);
-  /* Badge: tones default, dark, success, muted */
-  --ui--surface-badge-default: var(--grey-0-90);
-  --ui--text-badge-default: var(--grey-900);
-  --ui--border-badge-default: var(--grey-150);
-  --ui--surface-badge-dark: var(--grey-900);
-  --ui--text-badge-dark: var(--grey-50);
-  --ui--surface-badge-success: var(--green-50);
-  --ui--text-badge-success: var(--green-700);
-  --ui--surface-badge-muted: var(--grey-75);
-  --ui--text-badge-muted: var(--grey-700);
-  /* CountBadge: tones dark, light */
-  --ui--surface-count-badge-dark: var(--grey-900);
-  --ui--text-count-badge-dark: var(--grey-50);
-  --ui--surface-count-badge-light: var(--grey-0);
-  --ui--text-count-badge-light: var(--grey-900);
+  /* Static foundation components (L1): Tag, Badge, CountBadge. --ui--{surface|text|border}-{component}-{tone}.
+     Not interactive, so there are no states; a border token exists only for tones that draw an edge. Every
+     token points at an L1 semantic token, the same ones the Button tokens use. */
+  /* Tag (src/components/ui/atoms.jsx): tones neutral, dark, success, warn, danger, info */
+  --ui--surface-tag-neutral: var(--surface-1);
+  --ui--text-tag-neutral: var(--type-1);
+  --ui--border-tag-neutral: var(--edge-4);
+  --ui--surface-tag-dark: var(--primary);
+  --ui--text-tag-dark: var(--type-inverse);
+  --ui--surface-tag-success: var(--success-bg);
+  --ui--text-tag-success: var(--type-success);
+  --ui--surface-tag-warn: var(--warning-bg);
+  --ui--text-tag-warn: var(--type-warning);
+  --ui--surface-tag-danger: var(--destructive-bg);
+  --ui--text-tag-danger: var(--type-error);
+  --ui--surface-tag-info: var(--info-bg);
+  --ui--text-tag-info: var(--type-info);
+  /* Badge (src/components/ui/index.jsx): tones default (frosted, sits on photos), dark, success, muted */
+  --ui--surface-badge-default: var(--static-white-90);
+  --ui--text-badge-default: var(--static-black);
+  --ui--border-badge-default: var(--edge-4);
+  --ui--surface-badge-dark: var(--primary);
+  --ui--text-badge-dark: var(--type-inverse);
+  --ui--surface-badge-success: var(--success-bg);
+  --ui--text-badge-success: var(--type-success);
+  --ui--surface-badge-muted: var(--surface-2);
+  --ui--text-badge-muted: var(--type-1);
+  /* CountBadge (src/components/ui/atoms.jsx): tones dark, light (light sits on dark buttons, so it stays white) */
+  --ui--surface-count-badge-dark: var(--primary);
+  --ui--text-count-badge-dark: var(--type-inverse);
+  --ui--surface-count-badge-light: var(--static-white);
+  --ui--text-count-badge-light: var(--static-black);
+
+  /* Other foundation components (L1). --ui--{surface|text|border|ring}-{component}[-{part}][-{state}] for the
+     shared components in src/components/ui/ (both sides). Each points at an L0 primitive. */
   /* Checkbox: off and checked */
   --ui--surface-checkbox: var(--grey-0);
   --ui--border-checkbox: var(--grey-450);
@@ -488,13 +493,21 @@
   --ui--border-radio: var(--grey-450);
   --ui--border-radio-checked: var(--grey-900);
   --ui--surface-radio-dot: var(--grey-900);
-  /* Tabs: underline tabs */
-  --ui--text-tab: var(--grey-550);
-  --ui--text-tab-hover: var(--grey-900);
-  --ui--text-tab-focus: var(--grey-900);
-  --ui--text-tab-selected: var(--grey-900);
-  --ui--text-tab-count: var(--grey-450);
-  --ui--surface-tab-indicator: var(--grey-900);
+  /* Tabs (L1). --ui--text-{tab|tab-selected}[-{state}] for the label, plus parts: --ui--text-tab-count and
+     --ui--surface-tab-indicator (the 2px underline). Same state rules as Button: active = hover, focus = hover
+     (with an underline on the label), disabled = type-disabled. Every token points at an L1 semantic token. */
+  --ui--text-tab: var(--type-2);
+  --ui--text-tab-hover: var(--type-0);
+  --ui--text-tab-active: var(--type-0);
+  --ui--text-tab-focus: var(--type-0);
+  --ui--text-tab-disabled: var(--type-disabled);
+  --ui--text-tab-selected: var(--type-0);
+  --ui--text-tab-selected-hover: var(--type-0);
+  --ui--text-tab-selected-active: var(--type-0);
+  --ui--text-tab-selected-focus: var(--type-0);
+  --ui--text-tab-selected-disabled: var(--type-disabled);
+  --ui--text-tab-count: var(--type-3);
+  --ui--surface-tab-indicator: var(--edge-0);
   /* Field: text input with label, hint and error */
   --ui--surface-field: var(--grey-0);
   --ui--surface-field-disabled: var(--grey-75);

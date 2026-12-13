@@ -1,6 +1,9 @@
 import { Tag } from '../../components/ui'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Tag.md?raw'
+import { ToneTokens } from './tokenTable'
+
+const TAG_TONES = ['neutral', 'dark', 'success', 'warn', 'danger', 'info']
 
 export default {
   title: 'Foundations/Tag',
@@ -42,6 +45,18 @@ export const NextToALabel = {
           <span className="text-14-m text-type-0">{l}</span><Tag tone={tone}>{t}</Tag>
         </div>
       ))}
+    </div>
+  ),
+}
+
+/** The L1 tag tokens: --ui--{surface|text|border}-tag-{tone}. No states (a tag isn't interactive); only `neutral` has a border. */
+export const Tokens = {
+  name: 'Tokens (L1)',
+  render: () => (
+    <div className="space-y-4">
+      <p className="max-w-[720px] text-13-r text-type-2"><code>--ui--{'{surface|text|border}'}-tag-{'{tone}'}</code>, each pointing at a semantic token.</p>
+      <div className="flex flex-wrap gap-2">{TAG_TONES.map((t) => <Tag key={t} tone={t}>{t}</Tag>)}</div>
+      <ToneTokens component="tag" tones={TAG_TONES} />
     </div>
   ),
 }

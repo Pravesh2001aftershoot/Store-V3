@@ -38,7 +38,7 @@ A `rounded-full` pill that grows with the number, centred text, `tabular-nums`.
 
 ### Tokens (L1)
 
-Colours come from its own L1 tokens in `src/index.css`, each pointing at an L0 primitive: `--ui--surface-count-badge-dark` (grey-900), `--ui--text-count-badge-dark` (grey-50), `--ui--surface-count-badge-light` (grey-0), `--ui--text-count-badge-light` (grey-900). Full list: DesignSystem.md › Foundation component tokens.
+`--ui--{surface|text}-count-badge-{tone}` in `src/index.css`, each pointing at a semantic token. No states and no border. `dark`: `primary` / `type-inverse`. `light` (on dark buttons, so it stays white in any theme): `static-white` / `static-black`. Storybook: Foundations/CountBadge › Tokens (L1).
 
 ## States
 

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Tab, Tabs } from '../../components/ui'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Tabs.md?raw'
+import { StateTokens, TokenCell } from './tokenTable'
 
 const collections = ['Golden Hour', 'Portraits', 'Details', 'Adventures'].map((c) => ({ id: c, label: c }))
 const genres = [
@@ -54,4 +55,29 @@ export const SingleTab = {
       </nav>
     )
   },
+}
+
+/** The L1 tab tokens: --ui--text-{tab|tab-selected}[-{state}], plus the count and the underline. */
+export const Tokens = {
+  name: 'Tokens (L1)',
+  render: () => (
+    <div className="space-y-6">
+      <p className="max-w-[720px] text-13-r text-type-2">
+        <code>--ui--text-{'{tab|tab-selected}'}[-{'{state}'}]</code> for the label; tabs paint no fill or border of their own. Active keeps the hover colour, focus equals hover plus an underline on the label, disabled uses <code>type-disabled</code>. Each cell shows the token and the semantic token it points at.
+      </p>
+      {[['tab', 'unselected'], ['tab-selected', 'selected']].map(([prefix, label]) => (
+        <section key={prefix} className="space-y-2">
+          <span className="text-12-r text-type-3">{label}</span>
+          <StateTokens prefix={prefix} roles={['text']} />
+        </section>
+      ))}
+      <section className="space-y-2">
+        <span className="text-12-r text-type-3">parts</span>
+        <div className="flex flex-wrap gap-6 rounded-xl border border-border bg-surface-1 p-3">
+          <TokenCell name="--ui--text-tab-count" />
+          <TokenCell name="--ui--surface-tab-indicator" />
+        </div>
+      </section>
+    </div>
+  ),
 }

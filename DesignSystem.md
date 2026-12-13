@@ -189,20 +189,58 @@ Every token points at an L1 semantic token, the same ones the Button tokens use;
 
 ### Chip tokens (L1)
 
-The shared `Chip` (client side) has its own L1 tokens: `--ui--{surface|text|border}-{chip|chip-selected}[-{state}]`, 30 in all. `chip`: surface grey-75, text grey-700 (grey-900 on hover and pressed). `chip-selected`: surface grey-900, text grey-50. `-focus` equals the default, with `--ui--border-*-focus` (grey-900) as the focus ring; `-disabled` uses the shared disabled transparents: text and icons `grey-500-40` (`grey-0-40` on dark fills), dark fills `grey-600-40`, light fills and borders `grey-200-20`; borders are `transparent`. Storybook: Foundations/Chip › Tokens (L1).
+The shared `Chip` (client side) has its own L1 tokens: `--ui--{surface|text|border}-{chip|chip-selected}[-{state}]`, 30 in all, each pointing at a semantic token (the same ones the Button tokens use).
+
+| Token variant | surface: default / hover = active / disabled | text: default / hover / disabled | border |
+|---|---|---|---|
+| `chip` | `surface-2` (grey-75) / `surface-2` / `surface-disabled` | `type-1` (grey-700) / `type-0` (grey-900) / `type-disabled` | transparent |
+| `chip-selected` | `primary` (grey-900) / `primary` / `surface-disabled-inverse` | `type-inverse` (grey-50) / `type-inverse` / `type-disabled-inverse` | transparent |
+
+`-focus` equals the default, with `--ui--border-*-focus` → `edge-focus` as the focus ring. Storybook: Foundations/Chip › Tokens (L1).
+
+### Tabs tokens (L1)
+
+The shared `Tab` / `Tabs` paint only text and the underline, so they have text tokens per state and two parts: `--ui--text-{tab|tab-selected}[-{state}]` plus `--ui--text-tab-count` and `--ui--surface-tab-indicator`, 12 in all.
+
+| Token | default | hover = active | focus | disabled |
+|---|---|---|---|---|
+| `text-tab` | `type-2` (grey-550) | `type-0` (grey-900) | `type-0` + underline | `type-disabled` |
+| `text-tab-selected` | `type-0` | `type-0` | `type-0` + underline | `type-disabled` |
+| `text-tab-count` | `type-3` (grey-450) | | | |
+| `surface-tab-indicator` (2px underline) | `edge-0` (grey-900) | | | |
+
+Storybook: Foundations/Tabs › Tokens (L1).
+
+### Tag, Badge and CountBadge tokens (L1)
+
+These don't take input, so they have no states: `--ui--{surface|text|border}-{component}-{tone}`, with a border token only for a tone that draws an edge. Each points at a semantic token.
+
+| Component · tone | surface | text | border |
+|---|---|---|---|
+| `Tag` `neutral` | `surface-1` | `type-1` | `edge-4` (1px ring) |
+| `Tag` `dark` | `primary` | `type-inverse` | |
+| `Tag` `success` | `success-bg` | `type-success` | |
+| `Tag` `warn` | `warning-bg` | `type-warning` | |
+| `Tag` `danger` | `destructive-bg` | `type-error` | |
+| `Tag` `info` | `info-bg` | `type-info` | |
+| `Badge` `default` (on photos) | `static-white-90` + blur | `static-black` | `edge-4` (1px) |
+| `Badge` `dark` | `primary` | `type-inverse` | |
+| `Badge` `success` | `success-bg` | `type-success` | |
+| `Badge` `muted` | `surface-2` | `type-1` | |
+| `CountBadge` `dark` | `primary` | `type-inverse` | |
+| `CountBadge` `light` (on dark buttons) | `static-white` | `static-black` | |
+
+`Badge` `default` and `CountBadge` `light` sit on photos and dark buttons, so they use the `static-*` tokens, which stay the same in any theme. Storybook: Foundations/Tag, Badge and CountBadge › Tokens (L1).
+
 
 ### Foundation component tokens (L1)
 
-The other shared components in `src/components/ui/` (both sides) read their own L1 tokens too, named `--ui--{surface|text|border|ring}-{component}[-{part}][-{state}]`, each pointing at an L0 primitive: 85 tokens. Button, IconButton and Chip have their own sections above. The photographer dashboard's own components (`src/photographer-dashboard/components/`) have a separate `--ui--*-dash-*` set (111 tokens), listed in the dashboard's DesignSystem.md › Colour tokens (L1). Menu items keep a whole-row 40% fade when disabled (text, icon and hint fade together), and the desktop Select trigger inherits its text colour. Storybook shows each component on its own page.
+The other shared components in `src/components/ui/` (both sides) read their own L1 tokens too, named `--ui--{surface|text|border|ring}-{component}[-{part}][-{state}]`, each pointing at an L0 primitive: 53 tokens. Button, IconButton, Chip, Tabs, Tag, Badge and CountBadge have their own sections above and point at semantic tokens instead. The photographer dashboard's own components (`src/photographer-dashboard/components/`) have a separate `--ui--*-dash-*` set (111 tokens), listed in the dashboard's DesignSystem.md › Colour tokens (L1). Menu items keep a whole-row 40% fade when disabled (text, icon and hint fade together), and the desktop Select trigger inherits its text colour. Storybook shows each component on its own page.
 
 | Component | Tokens (`--ui--` omitted) → L0 |
 |---|---|
-| `Tag` |  |
-| `Badge` |  |
-| `CountBadge` |  |
 | `Checkbox` | `surface-checkbox` → grey-0, `border-checkbox` → grey-450, `surface-checkbox-checked` → grey-900, `border-checkbox-checked` → grey-900, `text-checkbox-checked` → grey-50 |
 | `Radio` | `border-radio` → grey-450, `border-radio-checked` → grey-900, `surface-radio-dot` → grey-900 |
-| `Tabs` | `text-tab` → grey-550, `text-tab-hover` → grey-900, `text-tab-focus` → grey-900, `text-tab-selected` → grey-900, `text-tab-count` → grey-450, `surface-tab-indicator` → grey-900 |
 | `Field` | `surface-field` → grey-0, `surface-field-disabled` → grey-75, `border-field` → grey-150, `border-field-focus` → grey-900, `border-field-error` → red-600, `ring-field-focus` → grey-950-5, `text-field` → grey-900, `text-field-placeholder` → grey-450, `text-field-disabled` → grey-550, `text-field-label` → grey-700, `text-field-hint` → grey-450, `text-field-error` → red-600 |
 | `Select` | `surface-select` → grey-0, `border-select` → grey-150, `text-select` → grey-900, `text-select-option` → grey-700, `text-select-option-selected` → grey-900, `surface-select-option-hover` → grey-75 |
 | `BottomSheet` | `surface-sheet` → grey-0, `surface-sheet-backdrop` → grey-950-40, `surface-sheet-handle` → grey-150, `text-sheet-title` → grey-900, `text-sheet-close` → grey-550, `surface-sheet-close-hover` → grey-75 |

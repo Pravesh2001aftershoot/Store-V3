@@ -48,7 +48,7 @@ Two callers resize it through `className`: `PackageDetail` sets `text-12-m` (12/
 
 ### Tokens (L1)
 
-Colours come from its own L1 tokens in `src/index.css`, each pointing at an L0 primitive: `--ui--surface-badge-default` (grey-0 at 90%), `--ui--text-badge-default` (grey-900), `--ui--border-badge-default` (grey-150), `--ui--surface-badge-dark` (grey-900), `--ui--text-badge-dark` (grey-50), `--ui--surface-badge-success` (green-50), `--ui--text-badge-success` (green-700), `--ui--surface-badge-muted` (grey-75), `--ui--text-badge-muted` (grey-700). Full list: DesignSystem.md › Foundation component tokens.
+`--ui--{surface|text|border}-badge-{tone}` in `src/index.css`, each pointing at a semantic token. No states; only `default` has a border. `default` (on photos, so it stays white in any theme): `static-white-90` / `static-black` / `edge-4`, plus `backdrop-blur`. `dark`: `primary` / `type-inverse`. `success`: `success-bg` / `type-success`. `muted`: `surface-2` / `type-1`. Storybook: Foundations/Badge › Tokens (L1).
 
 ## States
 

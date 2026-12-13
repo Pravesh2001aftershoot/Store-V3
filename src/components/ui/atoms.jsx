@@ -19,6 +19,12 @@ const TAB_SIZES = {
   md: { row: 'h-12', tab: 'text-14-r' },
 }
 
+// Each state reads the L1 tab tokens (--ui--text-{tab|tab-selected}[-{state}], src/index.css).
+const TAB_COLOURS = {
+  default: 'text-(--ui--text-tab) hover:text-(--ui--text-tab-hover) active:text-(--ui--text-tab-active) focus-visible:text-(--ui--text-tab-focus) disabled:text-(--ui--text-tab-disabled)',
+  selected: 'text-(--ui--text-tab-selected) hover:text-(--ui--text-tab-selected-hover) active:text-(--ui--text-tab-selected-active) focus-visible:text-(--ui--text-tab-selected-focus) disabled:text-(--ui--text-tab-selected-disabled)',
+}
+
 /**
  * One underline tab. Fills its row's height. Tabs that share a `group` slide one underline between them.
  * Use it on its own inside a `<nav>` (pass `aria-current`), or through `Tabs` for a tablist.
@@ -28,7 +34,7 @@ export const Tab = forwardRef(function Tab({ selected = false, group, size = 'md
     <button
       ref={ref}
       type="button"
-      className={cn('relative h-full shrink-0 text-(--ui--text-tab) transition hover:text-(--ui--text-tab-hover) outline-none focus-visible:text-(--ui--text-tab-focus) focus-visible:underline', TAB_SIZES[size].tab, selected && 'text-(--ui--text-tab-selected)', className)}
+      className={cn('relative h-full shrink-0 transition outline-none focus-visible:underline disabled:pointer-events-none', TAB_SIZES[size].tab, TAB_COLOURS[selected ? 'selected' : 'default'], className)}
       {...props}
     >
       {selected && <motion.span layoutId={group} className="absolute inset-x-0 bottom-0 h-0.5 bg-(--ui--surface-tab-indicator)" transition={{ duration: 0.4, ease }} />}
@@ -41,7 +47,7 @@ export const Tab = forwardRef(function Tab({ selected = false, group, size = 'md
 })
 
 /**
- * Text tabs with a 2px `type-0` underline that slides between tabs.
+ * Text tabs with a 2px `edge-0` underline that slides between tabs.
  * `items`: [{ id, label, count? }]. The row is a tablist; put it on a bottom border so the line sits on it.
  */
 export function Tabs({ items, value, onChange, size = 'md', label, className }) {
