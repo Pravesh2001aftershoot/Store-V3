@@ -1,9 +1,8 @@
 import { useMemo, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ListBullets, MagnifyingGlass, SquaresFour, X } from '@phosphor-icons/react'
-import { cn } from '../../lib/utils'
-import { Select, Tab, Tooltip } from '../../components/ui'
+import { ListBullets, MagnifyingGlass, SquaresFour } from '@phosphor-icons/react'
+import { Button, Field, Select, Tab, Tabs } from '../../components/ui'
 import { useInfinite } from '../../gallery/lib/hooks'
 import { usePortfolio } from '../data/config'
 import { ProjectCard, ProjectRow } from './ProjectCard'
@@ -103,21 +102,17 @@ export default function WorkGrid() {
 
           {SHOW_CONTROLS && (
           <div className="flex items-center gap-2 py-3 lg:py-0">
-            <label className="relative flex h-9 min-w-0 flex-1 items-center lg:w-64 lg:flex-none">
-              <MagnifyingGlass size={16} className="pointer-events-none absolute left-3 text-type-3" />
-              <input
-                value={q}
-                onChange={(e) => set('q', e.target.value)}
-                placeholder="Search galleries"
-                aria-label="Search galleries"
-                className="h-full w-full rounded-full border border-input bg-surface-1 pl-9 pr-8 text-14-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-edge-0"
-              />
-              {q && (
-                <button onClick={() => set('q', '')} aria-label="Clear search" className="absolute right-1.5 grid h-6 w-6 place-items-center rounded-full text-type-2 hover:bg-surface-2">
-                  <X size={12} />
-                </button>
-              )}
-            </label>
+            <Field
+              size="sm"
+              corner="pill"
+              icon={MagnifyingGlass}
+              value={q}
+              onChange={(e) => set('q', e.target.value)}
+              onClear={() => set('q', '')}
+              placeholder="Search galleries"
+              aria-label="Search galleries"
+              className="min-w-0 flex-1 lg:w-64 lg:flex-none"
+            />
 
             {/* Native select on tablet/desktop; a bottom sheet of options on phones. */}
             <Select
@@ -129,23 +124,19 @@ export default function WorkGrid() {
               className="shrink-0"
             />
 
-            <div className="flex h-9 shrink-0 rounded-full bg-surface-2 p-0.5" role="group" aria-label="View">
-              {[
-                { id: 'grid', Icon: SquaresFour, label: 'Grid view' },
-                { id: 'list', Icon: ListBullets, label: 'List view' },
-              ].map(({ id, Icon, label }) => (
-                <button
-                  key={id}
-                  onClick={() => change('view', id)}
-                  aria-pressed={view === id}
-                  aria-label={label}
-                  className={cn('grid w-9 place-items-center rounded-full text-type-2 transition hover:text-type-0', view === id && 'bg-surface-1 text-type-0 shadow-[0_1px_2px_rgba(0,0,0,.08)]')}
-                >
-                  <Icon size={16} />
-                  <Tooltip title={label} />
-                </button>
-              ))}
-            </div>
+            <Tabs
+              variant="fill"
+              size="sm"
+              role="radiogroup"
+              label="View"
+              value={view}
+              onChange={(v) => change('view', v)}
+              items={[
+                { id: 'grid', icon: SquaresFour, iconOnly: true, label: 'Grid view' },
+                { id: 'list', icon: ListBullets, iconOnly: true, label: 'List view' },
+              ]}
+              className="shrink-0"
+            />
           </div>
           )}
         </div>
@@ -156,9 +147,9 @@ export default function WorkGrid() {
         <div className="py-24 text-center">
           <p className="text-16-m text-type-0">No galleries match “{q}”</p>
           <p className="mt-1 text-14-r text-type-2">Try a client name, a place or a year.</p>
-          <button onClick={() => { set('q', ''); set('genre', 'all') }} className="mt-5 rounded-full bg-surface-2 px-4 py-2 text-14-m text-type-0 transition hover:bg-surface-3">
+          <Button variant="secondary" size="lg" onClick={() => { set('q', ''); set('genre', 'all') }} className="mt-5 max-sm:w-full">
             Clear filters
-          </button>
+          </Button>
         </div>
       ) : (
         <div className="pt-6 md:pt-8">

@@ -504,7 +504,7 @@ Portfolio cards and photos are square-cornered: work is shown edge to edge, like
 
 | Part | Spec |
 |---|---|
-| Header | Sticky, 64px, solid `surface-1` with a `border-b` (no transparency or blur). Site title `16-SB`, section links `14-R type-1` pills (hover `surface-2`) from `md`, Enquire `md` button. |
+| Header | Sticky, 64px, solid `surface-1` with a `border-b` (no transparency or blur). Site title `16-SB`, section links as `ghost` `lg` `Button`s (hover `surface-2`) from `md`, Enquire `md` button. |
 | Page width | `max-w-[1400px]`, 16px gutters, 32px from `md`. Sections `py-20`, `md:py-28`; Portfolio and FAQ sit on `surface-1` with a `border-t` to alternate with `surface-0`. |
 | Section head | `12-SB` uppercase `type-3` eyebrow, `36-SB` heading (`48-SB` from `md`), `16-R-P type-2` intro. Pricing's head is centred (max 640px). |
 | Hero | Full-bleed: `min(86svh, 860px)` tall (at least 480px), photo with a `scrim-70 → transparent` bottom gradient, white `48-SB` / `72-SB` headline, `static-white-80` subline, `light` button. Split: 6 / 6 columns from `lg`, photo `rounded-lg` 4:3 (4:5 from `lg`), `48-SB` → `60-SB` → `72-SB` headline. |
@@ -680,7 +680,7 @@ The screens use these atoms instead of writing the patterns by hand: pane close 
 - **Tile hover actions.** Shown on hover or focus only. Hidden on touch devices (`[@media(hover:none)]:hidden`); the lightbox is the touch path to the same actions.
 - **Quality tones.** `good` uses success colours, `ok` is neutral, and `low` uses amber. Low resolution is a warning and never blocks the order.
 - **Prices.** Format with `money()`, which drops the decimals for whole dollars. Strike-through compare-at prices use `type-3`, and savings use `success`.
-- **Empty states.** Title in `20-M` or `30-M`, a one-line `type-2` explanation, and one or two calls to action. The portfolio's no-results state is smaller (`16-M` title, `14-R` hint, one "Clear filters" pill).
+- **Empty states.** Title in `20-M` or `30-M`, a one-line `type-2` explanation, and one or two calls to action. The portfolio's no-results state is smaller (`16-M` title, `14-R` hint, one "Clear filters" `secondary` `Button`, full width on phones).
 - **Footer backgrounds.** White (`surface-1`, default for every template), Page (`surface-0`), Grey (`surface-2`) and Dark. Dark re-points these L1 variables to other L0 greys on the footer element only: `surface-0-90` `grey-900`, `surface-2` `grey-800`, `type-0` `grey-50`, `type-1` `grey-150`, `type-2` `grey-450`, `type-3` `grey-550`, `border` `grey-800`, `input` `grey-700`, `primary` `grey-50` / `primary-foreground` `grey-900`, `ring` `grey-50`. Because Tailwind's colours are `@theme inline`, every token class inside the footer picks them up.
 - **Wordmark.** The studio name as an SVG `<text>` with `textLength`, so it fills the width exactly at any size. Medium weight, `-3` letter spacing; `border` colour for a faint mark, `type-0` for a solid one.
 - **Match the cover.** Collection headings follow the cover's title style by default (full-bleed: Geist bold, the cover's alignment; composed: Geist light uppercase, centred or to one side). Prefer this default so the cover and grid read as one piece; custom type is the exception.

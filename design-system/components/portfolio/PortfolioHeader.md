@@ -6,7 +6,7 @@ The sticky top bar on portfolio pages: a way back, the photographer's name, sect
 |---|---|
 | Source | `src/portfolio/components/PortfolioHeader.jsx` (`export default PortfolioHeader`) |
 | Used in | `PortfolioPage` (`/portfolio`: back to the client gallery, links Work / About / Contact), `ProjectPage` (`/portfolio/:slug`: back to `/portfolio#work`, link Contact; and its "This gallery isn’t available" state, back to `/portfolio`, no links) |
-| Built on | react-router `Link`, `Button` (`sm`), Phosphor `CaretLeft`, `usePortfolio()` |
+| Built on | react-router `Link`, Foundations `Button` (back link and section links `ghost`, Enquire `md`) and `IconButton` (the back link on phones), Phosphor `CaretLeft`, `usePortfolio()` |
 
 ## Anatomy
 
@@ -40,8 +40,8 @@ Enquire is the `default` Button: `primary` (#181818), `primary-foreground` (#faf
 |---|---|---|---|---|
 | XS | — | — | — | — |
 | S | Enquire (`sm`) | 32px | 14px | `13-M` (13/20, 500) |
-| M | Back link | 40px (`h-10`) | 8px (`px-2`) | `14-R` (14/20) |
-| M | Section link | 36px (20 + `py-2`) | 12px (`px-3`) | `14-R` |
+| M | Back link (`Button` `ghost` `xl` with CaretLeft, rendered as a `Link`) | 40px | Button `xl` padding | `14-M` |
+| M | Section link (`Button` `ghost` `lg`, rendered as `<a>`) | 36px | 16px | `14-M` |
 | L | Bar | 64px (`h-16`) | 16px, 32px from `md` | Name `16-SB` (16/20, 600) |
 
 Caret icon 16px.
@@ -51,11 +51,10 @@ Caret icon 16px.
 | State | Trigger | What changes |
 |---|---|---|
 | Default | | As above. |
-| Hover: back link | Pointer over | Fill `→ surface-2` (#f6f6f6), text `type-2 → type-0`. |
-| Hover: section link | Pointer over | Fill `→ surface-2`, text `type-1 → type-0`. |
+| Hover: back link, section link | Pointer over | `Button` `ghost` hover: fill `→ surface-2`, text `type-1 → type-0`. |
 | Hover: Enquire | Pointer over | `#181818 → #303030` (`primary-hover`). |
 | Hover: name | | No change. |
-| Focus-visible | Keyboard | Enquire: Button ring. Back link, name and section links have no focus style of their own (browser outline). |
+| Focus-visible | Keyboard | Back link, section links and Enquire: Button ring. The name has no focus style of its own (browser outline). |
 | Pressed | `:active` | Enquire scales to 0.98. |
 | Active section | | Not tracked; no current-section highlight. |
 | Enquire off | `contact.enquire` false | Not rendered. |
@@ -65,7 +64,7 @@ Caret icon 16px.
 ## Spacing and layout
 
 - `sticky top-0 z-40`. Inner row `mx-auto flex h-16 max-w-[1800px] items-center gap-3 px-4 md:px-8` (12px gap).
-- Back link `-ml-2` (pulls 8px left so the caret lines up with the gutter), `rounded-full`, 4px gap.
+- Back link `-ml-2` (pulls 8px left so the caret lines up with the gutter).
 - Divider `h-5 w-px bg-border`, hidden below `sm`.
 - Name `min-w-0 truncate`.
 - Nav `ml-auto`, 4px gap (`gap-1`), pills `rounded-full`.
@@ -86,7 +85,7 @@ Phone rules (CLAUDE.md): Enquire is a compact toolbar button in a header row, wh
 
 | What moves | Property | Duration | Easing | Trigger |
 |---|---|---|---|---|
-| Back link, section links | fill, colour | 150ms | Tailwind default (`transition`) | Hover |
+| Back link, section links | fill, colour | 300ms | Button curve `[0.22, 1, 0.36, 1]` | Hover |
 | Enquire | Button hover and press | 300ms | CSS default | Hover, press |
 
 The bar doesn't hide on scroll.
@@ -94,7 +93,7 @@ The bar doesn't hide on scroll.
 ## Accessibility
 
 - `<header>` landmark; the section links are in `<nav aria-label="Sections">`.
-- On phones the back link is only a caret icon with no accessible name (the label is `hidden`, not visually hidden).
+- On phones the back link is an `IconButton` `ghost` `lg` (40px) named by its label ("Gallery" / "Portfolio"), so it keeps its name where only the caret shows.
 - Enquire is a link (`<a href="mailto:…">`) styled as a button.
 - Section links have no `aria-current`.
 
@@ -110,7 +109,6 @@ The bar doesn't hide on scroll.
 
 ## Known gaps
 
-- The back link has no accessible name on phones (`hidden sm:inline` removes the label from the accessibility tree too).
 - No `focus-visible` styles on the text links.
 - No active-section state and no section links on phones.
 - The header always shows; with the sticky work toolbar under it, about 112px of a phone screen is chrome.

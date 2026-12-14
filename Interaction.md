@@ -551,8 +551,8 @@ Shared by both portfolio pages. It is sticky at `top-0` and does not hide on scr
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
-| Back link (Gallery / Portfolio) | Hover | Background `→ surface-2`, text `type-2 → type-0` | Tailwind default | Tailwind |
-| Section links (`md` and up) | Hover | Background `→ surface-2`, text `type-1 → type-0` | Tailwind default | Tailwind |
+| Back link (Gallery / Portfolio) | Hover / press | [Button](#button-srccomponentsuibuttonjsx) `ghost`: background `→ surface-2`. Caret only on phones | Button | Tailwind |
+| Section links (`md` and up) | Hover / press | [Button](#button-srccomponentsuibuttonjsx) `ghost`: background `→ surface-2` | Button | Tailwind |
 | "Enquire" | Hover / press | [Button](#button-srccomponentsuibuttonjsx) (`sm`). Opens `mailto:` | n/a | Tailwind |
 
 ### Hero: [src/portfolio/components/Hero.jsx](src/portfolio/components/Hero.jsx)
@@ -582,7 +582,7 @@ Shared by both portfolio pages. It is sticky at `top-0` and does not hide on scr
 | Gallery card (grid view) | Mounts (first batch, each new batch, filter change) | Fade up | `opacity 0 → 1`, `y 16 → 0`, `0.6s`, `ease`. No stagger. Cards that stay mounted across a filter change don't replay | framer-motion |
 | Gallery card / row | Hover | See [ProjectCard and ProjectRow](#projectcard-and-projectrow-srcportfoliocomponentsprojectcardjsx) | n/a | Tailwind |
 | Infinite scroll | Sentinel within `1200px` of the viewport | Reveals the next batch (12 in grid view, 30 in list view) after a `350ms` simulated delay. Footer text reads "Loading more galleries…", then "Showing all N galleries" | `useInfinite` from `gallery/lib/hooks.js`. Resets to one batch when genre, sort, search or view changes | IntersectionObserver |
-| "Clear filters" (no results) | Hover | Background `surface-2 → surface-3` | Tailwind default | Tailwind |
+| "Clear filters" (no results) | Click | [Button](#button-srccomponentsuibuttonjsx) `secondary`, full width on phones. Clears the search and the genre | Button | Tailwind |
 
 ### `ProjectCard` and `ProjectRow`: [src/portfolio/components/ProjectCard.jsx](src/portfolio/components/ProjectCard.jsx)
 
