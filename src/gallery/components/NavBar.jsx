@@ -2,51 +2,24 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { CaretLeft, CheckCircle, DownloadSimple, EyeSlash, Handbag, Heart, PencilSimple, SignOut, SlidersHorizontal, Stack, UserCircle, UserFocus, X } from '@phosphor-icons/react'
+import { CaretLeft, CheckCircle, DownloadSimple, EyeSlash, Handbag, Heart, PencilSimple, SignOut, SlidersHorizontal, Stack, UserCircle, UserFocus } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import { ORIENTATION, SIZE, SPACING } from '../lib/settings'
 import { useBreakpoint } from '../lib/hooks'
 import { FaceStack, MATCH } from './FacePane'
-import { BottomSheet, IconButton, CountBadge, Tab, Tooltip } from '../../components/ui'
+import { Avatar, Button, CountBadge, IconButton, Menu, Popover, Tab, Tabs, Tooltip } from '../../components/ui'
 import { roleLabel } from '../../photographer-dashboard/gallery/access'
 
 const ease = [0.22, 1, 0.36, 1]
 
-function Segmented({ label, options, value, onChange }) {
+/** One grid setting: its name, the options as a fill `Tabs` radiogroup, and the chosen option's hint. */
+function LayoutSetting({ label, options, value, onChange }) {
+  const hint = options.find((o) => o.id === value)?.hint
   return (
     <div>
       <p className="mb-2 text-11-sb uppercase text-type-2">{label}</p>
-      <div className="relative grid gap-1 rounded-full bg-surface-2 p-1" style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}>
-        {/* One pill that slides sideways with a CSS transform. It runs on the compositor, so the grid
-            re-laying out underneath can't stall it, and it never moves vertically when the page
-            height (and scroll) changes — which a shared-layout animation would pick up. */}
-        <span
-          aria-hidden
-          className="absolute bottom-1 left-1 top-1 rounded-full bg-surface-1 shadow-[0_1px_2px_rgba(0,0,0,.08)]"
-          style={{
-            width: `calc((100% - 8px - ${(options.length - 1) * 4}px) / ${options.length})`,
-            transform: `translateX(calc(${Math.max(0, options.findIndex((o) => o.id === value))} * (100% + 4px)))`,
-            transition: `transform 350ms cubic-bezier(${ease.join(',')})`,
-          }}
-        />
-        {options.map((o) => (
-          <button
-            key={o.id}
-            onClick={() => onChange(o.id)}
-            aria-pressed={value === o.id}
-            className={cn(
-              'relative h-8 rounded-full text-13-m text-type-1 transition hover:text-type-0',
-              value === o.id && 'text-type-0'
-            )}
-          >
-            {o.label}
-            <Tooltip title={o.hint} />
-          </button>
-        ))}
-      </div>
-      {options.find((o) => o.id === value)?.hint && (
-        <p className="mt-1.5 text-12-r text-type-3">{options.find((o) => o.id === value).hint}</p>
-      )}
+      <Tabs variant="fill" size="sm" role="radiogroup" label={label} items={options} value={value} onChange={onChange} />
+      {hint && <p className="mt-1.5 text-12-r text-type-3">{hint}</p>}
     </div>
   )
 }
@@ -54,166 +27,96 @@ function Segmented({ label, options, value, onChange }) {
 function LayoutControls({ settings, onChange }) {
   return (
     <>
-      <Segmented label="Orientation" options={ORIENTATION} value={settings.orientation} onChange={(v) => onChange('orientation', v)} />
-      <Segmented label="Thumbnail size" options={SIZE} value={settings.size} onChange={(v) => onChange('size', v)} />
-      <Segmented label="Spacing" options={SPACING} value={settings.spacing} onChange={(v) => onChange('spacing', v)} />
+      <LayoutSetting label="Orientation" options={ORIENTATION} value={settings.orientation} onChange={(v) => onChange('orientation', v)} />
+      <LayoutSetting label="Thumbnail size" options={SIZE} value={settings.size} onChange={(v) => onChange('size', v)} />
+      <LayoutSetting label="Spacing" options={SPACING} value={settings.spacing} onChange={(v) => onChange('spacing', v)} />
     </>
-  )
-}
-
-/** Phone: the layout controls in the shared `BottomSheet` (drag down, tap the backdrop or press Esc to close). */
-function LayoutSheet({ open, onClose, settings, onChange }) {
-  return (
-    <BottomSheet open={open} onClose={onClose} title="Grid layout">
-      <div className="space-y-5 pt-2">
-        <LayoutControls settings={settings} onChange={onChange} />
-      </div>
-    </BottomSheet>
-  )
-}
-
-/** Grid properties: a popover on tablet/desktop, a bottom sheet on phones. */
-function LayoutMenu({ settings, onChange, renderTrigger }) {
-  const [open, setOpen] = useState(false)
-  const ref = useRef(null)
-  const isPhone = useBreakpoint() === 'mobile'
-  useEffect(() => {
-    if (!open) return
-    // The sheet is portalled outside `ref`, so it handles its own outside taps via the backdrop.
-    const close = (e) => !isPhone && !ref.current?.contains(e.target) && setOpen(false)
-    const esc = (e) => e.key === 'Escape' && setOpen(false)
-    document.addEventListener('pointerdown', close)
-    document.addEventListener('keydown', esc)
-    return () => {
-      document.removeEventListener('pointerdown', close)
-      document.removeEventListener('keydown', esc)
-    }
-  }, [open, isPhone])
-
-  return (
-    <div ref={ref} className={cn('relative', renderTrigger && 'flex flex-1')}>
-      {renderTrigger ? renderTrigger({ open, toggle: () => setOpen((o) => !o) }) : (
-        <button
-          onClick={() => setOpen((o) => !o)}
-          aria-expanded={open}
-          aria-label="Grid layout"
-          className={cn(
-            'flex h-10 items-center gap-2 rounded-full px-3 text-14-r text-type-1 transition hover:bg-surface-2 hover:text-type-0',
-            open && 'bg-surface-2 text-type-0'
-          )}
-        >
-          <SlidersHorizontal size={20} />
-          <span className="hidden lg:inline">Layout</span>
-        </button>
-      )}
-      {isPhone ? (
-        <LayoutSheet open={open} onClose={() => setOpen(false)} settings={settings} onChange={onChange} />
-      ) : (
-        <AnimatePresence>
-          {open && (
-            <motion.div
-              initial={{ opacity: 0, y: -6, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -6, scale: 0.98 }}
-              transition={{ duration: 0.2, ease }}
-              className="absolute right-0 top-12 z-50 w-[min(320px,calc(100vw-32px))] origin-top-right space-y-5 rounded-lg border border-border bg-surface-1 p-4 shadow-[0_20px_50px_-20px_rgba(0,0,0,.25)]"
-            >
-              <div className="flex items-center justify-between">
-                <p className="text-14-sb text-type-0">Grid layout</p>
-                <button onClick={() => setOpen(false)} aria-label="Close" className="grid h-7 w-7 place-items-center rounded-full text-type-2 hover:bg-surface-2">
-                  <X size={16} />
-                </button>
-              </div>
-              <LayoutControls settings={settings} onChange={onChange} />
-            </motion.div>
-          )}
-        </AnimatePresence>
-      )}
-    </div>
   )
 }
 
 /**
- * Who's signed in, and Sign out. An icon button in the top bar; the details open in a popover on
- * tablet / desktop and a bottom sheet on phones. Only shown after a sign-in (`account` from the gallery).
+ * A top-bar action: an icon and its label on desktop; the icon alone on tablet and phone (an `IconButton`),
+ * unless it has a `count`, which stays beside the icon. `active` holds its pressed look (toggle on, panel open).
+ */
+function BarButton({ wide, icon, label, count, title, active, ...props }) {
+  if (!wide && count == null) {
+    return <IconButton variant="ghost" size="lg" icon={icon} label={props['aria-label'] ?? label} title={title} active={active} {...props} />
+  }
+  const text = [wide && label, count].filter((x) => x != null && x !== false).join(' ')
+  return (
+    <Button variant="ghost" size="xl" icon={icon} title={title} active={active} {...props}>
+      {text}
+    </Button>
+  )
+}
+
+/** Grid properties: a `Popover` on tablet / desktop (titled, with ✕), a bottom sheet on phones. */
+function LayoutMenu({ settings, onChange, renderTrigger, wide, className }) {
+  return (
+    <Popover
+      label="Grid layout"
+      heading
+      padded
+      width={320}
+      align="end"
+      className={className}
+      trigger={({ open, toggle }) => renderTrigger ? renderTrigger({ open, toggle }) : (
+        <BarButton
+          wide={wide}
+          icon={SlidersHorizontal}
+          label="Layout"
+          aria-label="Grid layout"
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          active={open}
+          onClick={toggle}
+        />
+      )}
+    >
+      {({ sheet }) => (
+        <div className={cn('space-y-5', sheet && 'pt-2')}>
+          <LayoutControls settings={settings} onChange={onChange} />
+        </div>
+      )}
+    </Popover>
+  )
+}
+
+/**
+ * Who's signed in, and Sign out: a `Menu` from an icon button in the top bar (a popover on tablet / desktop,
+ * a bottom sheet on phones). Only shown after a sign-in (`account` from the gallery).
  */
 function AccountMenu({ account }) {
-  const [open, setOpen] = useState(false)
-  const ref = useRef(null)
-  const isPhone = useBreakpoint() === 'mobile'
-  useEffect(() => {
-    if (!open || isPhone) return
-    const close = (e) => !ref.current?.contains(e.target) && setOpen(false)
-    const esc = (e) => e.key === 'Escape' && setOpen(false)
-    document.addEventListener('pointerdown', close)
-    document.addEventListener('keydown', esc)
-    return () => {
-      document.removeEventListener('pointerdown', close)
-      document.removeEventListener('keydown', esc)
-    }
-  }, [open, isPhone])
-
   const who = account.email || 'Signed in'
   const role = account.role ? roleLabel(account.role) : null
-  const body = (
-    <>
-      <div className="flex items-center gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-2 text-14-m uppercase text-type-0">
-          {account.email ? account.email[0] : <UserCircle size={20} />}
-        </span>
-        <div className="min-w-0">
-          <p className="truncate text-14-m text-type-0">{who}</p>
-          <p className="text-12-r text-type-2">{role ? `Viewing as ${role.toLowerCase()}` : 'Signed in to this gallery'}</p>
-        </div>
-      </div>
-      <button
-        onClick={() => { setOpen(false); account.onSignOut() }}
-        className={cn(
-          'mt-4 flex w-full items-center justify-center gap-2 rounded-full border border-input text-type-0 transition hover:bg-surface-2',
-          isPhone ? 'h-12 text-16-m' : 'h-10 text-14-m'
-        )}
-      >
-        <SignOut size={16} /> Sign out
-      </button>
-    </>
-  )
-
   return (
-    <div ref={ref} className="relative">
-      <IconButton
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        aria-haspopup="dialog"
-        aria-label="Your account"
-        title={who}
-        variant="ghost"
-        size="lg"
-        className={cn('text-type-1', open && 'bg-surface-2 text-type-0')}
-      >
-        <UserCircle size={20} />
-      </IconButton>
-      {isPhone ? (
-        <BottomSheet open={open} onClose={() => setOpen(false)} title="Your account">
-          <div className="pt-4">{body}</div>
-        </BottomSheet>
-      ) : (
-        <AnimatePresence>
-          {open && (
-            <motion.div
-              role="dialog"
-              aria-label="Your account"
-              initial={{ opacity: 0, y: -6, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -6, scale: 0.98 }}
-              transition={{ duration: 0.2, ease }}
-              className="absolute right-0 top-12 z-50 w-[280px] origin-top-right rounded-lg border border-border bg-surface-1 p-4 shadow-[0_20px_50px_-20px_rgba(0,0,0,.25)]"
-            >
-              {body}
-            </motion.div>
-          )}
-        </AnimatePresence>
+    <Menu
+      title="Your account"
+      align="end"
+      header={
+        <div className="flex items-center gap-3">
+          <Avatar initials={account.email ? account.email[0].toUpperCase() : <UserCircle size={20} />} />
+          <div className="min-w-0">
+            <p className="truncate text-14-m text-type-0">{who}</p>
+            <p className="text-12-r text-type-2">{role ? `Viewing as ${role.toLowerCase()}` : 'Signed in to this gallery'}</p>
+          </div>
+        </div>
+      }
+      items={[{ id: 'sign-out', label: 'Sign out', icon: SignOut, onSelect: account.onSignOut }]}
+      trigger={({ open, toggle }) => (
+        <IconButton
+          onClick={toggle}
+          aria-expanded={open}
+          aria-haspopup="menu"
+          label="Your account"
+          title={who}
+          variant="ghost"
+          size="lg"
+          active={open}
+          icon={UserCircle}
+        />
       )}
-    </div>
+    />
   )
 }
 
@@ -276,7 +179,9 @@ function useDockVisible(navRef, enabled) {
 export default function NavBar({ navRef, collections, collection, onCollection, gallery, counts, settings, onSetting, favCount, hiddenCount, sets = [], onDeleteSet, view, onView, onClearFavs, onUnhideAll, selecting, onSelecting, onFaces, facesOpen, faceFilter, faceCount, onClearFaces, onDownload, downloadOpen, canFavorite = true, canHide = true, account }) {
   // Keep the active tab in view when it changes (the tab row scrolls sideways on small screens).
   const tabsRef = useRef(null)
-  const isPhone = useBreakpoint() === 'mobile'
+  const bp = useBreakpoint()
+  const isPhone = bp === 'mobile'
+  const wide = bp === 'desktop'
   // The selection bar takes the dock's place while selecting.
   const dockVisible = useDockVisible(navRef, isPhone) && !selecting
   useEffect(() => {
@@ -314,12 +219,9 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
 
   const tabs = bucket ? (
       <div className="flex min-w-0 items-center gap-2">
-        <button
-          onClick={() => onView(view)}
-          className="flex shrink-0 items-center gap-1 rounded-full px-2 py-1.5 text-14-r text-type-2 transition hover:bg-surface-2 hover:text-type-0"
-        >
-          <CaretLeft size={16} /> All photos
-        </button>
+        <Button variant="ghost" size="lg" icon={CaretLeft} onClick={() => onView(view)} className="shrink-0">
+          All photos
+        </Button>
         <span className="h-4 w-px bg-border" />
         {bucket.icon}
         <p className={cn('truncate text-14-m text-type-0', bucket.icon && 'max-sm:shrink-0')} title={bucket.title}>
@@ -327,23 +229,17 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
           <span className={cn(bucket.icon && 'hidden sm:inline')}>{bucket.label} </span>
           <span className="text-type-3">{bucket.count}</span>
         </p>
-        {bucket.edit && (
-          <button
-            onClick={bucket.edit}
-            aria-label="Change people"
-            className="flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-13-r text-type-2 transition hover:bg-surface-2 hover:text-type-0"
-          >
-            <PencilSimple size={16} /> <span className="hidden sm:inline">Change</span>
-            <Tooltip title="Change people" />
-          </button>
-        )}
+        {bucket.edit && (isPhone ? (
+          <IconButton variant="ghost" size="sm" icon={PencilSimple} label="Change people" onClick={bucket.edit} className="shrink-0" />
+        ) : (
+          <Button variant="ghost" size="md" icon={PencilSimple} title="Change people" aria-label="Change people" onClick={bucket.edit} className="shrink-0">
+            Change
+          </Button>
+        ))}
         {bucket.count > 0 && (
-          <button
-            onClick={() => (!bucket.confirm || window.confirm(bucket.confirm)) && bucket.run()}
-            className="shrink-0 rounded-full px-3 py-1.5 text-13-r text-type-2 transition hover:bg-surface-2 hover:text-type-0"
-          >
+          <Button variant="ghost" size="md" onClick={() => (!bucket.confirm || window.confirm(bucket.confirm)) && bucket.run()} className="shrink-0">
             {bucket.action}
-          </button>
+          </Button>
         )}
       </div>
     ) : (
@@ -355,16 +251,9 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
         ))}
         {sets.length > 0 && <span aria-hidden className="my-auto h-4 w-px shrink-0 bg-border" />}
         {sets.map((x) => (
-          <button
-            key={x.id}
-            onClick={() => onView(`set:${x.id}`)}
-            title={`Open the set “${x.name}”`}
-            className="flex h-full shrink-0 items-center gap-1.5 text-14-r text-type-2 transition hover:text-type-0"
-          >
-            <Stack size={16} />
-            <span className="max-w-[160px] truncate">{x.name}</span>
-            <span className="text-type-3 tabular-nums">{x.count}</span>
-          </button>
+          <Tab key={x.id} icon={Stack} count={x.count} title={`Open the set “${x.name}”`} onClick={() => onView(`set:${x.id}`)}>
+            <span className="block max-w-[160px] truncate">{x.name}</span>
+          </Tab>
         ))}
       </nav>
     )
@@ -414,6 +303,7 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
           <LayoutMenu
             settings={settings}
             onChange={onSetting}
+            className="min-w-0 flex-1"
             renderTrigger={({ open, toggle }) => (
               <DockButton onClick={toggle} aria-expanded={open} aria-haspopup="dialog" active={open} icon={<SlidersHorizontal size={24} />} label="Layout" />
             )}
@@ -448,82 +338,75 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
         <div className="flex shrink-0 items-center gap-1">
           {!isPhone && (
             <>
-              <LayoutMenu settings={settings} onChange={onSetting} />
+              <LayoutMenu settings={settings} onChange={onSetting} wide={wide} />
               {onFaces && (
-                <button
+                <BarButton
+                  wide={wide}
                   onClick={onFaces}
                   aria-haspopup="dialog"
                   aria-expanded={facesOpen}
                   aria-label="Find people"
-                  className={cn(
-                    'flex h-10 items-center gap-2 rounded-full px-3 text-14-r text-type-1 transition hover:bg-surface-2 hover:text-type-0',
-                    (showFaces || facesOpen) && 'bg-surface-2 text-type-0'
-                  )}
-                >
-                  <UserFocus size={20} weight={showFaces ? 'bold' : 'regular'} />
-                  <span className="hidden lg:inline">People</span>
-                  <Tooltip title="Find people" />
-                </button>
+                  title="Find people"
+                  active={showFaces || facesOpen}
+                  icon={<UserFocus weight={showFaces ? 'bold' : 'regular'} />}
+                  label="People"
+                />
               )}
-              {canHide && <button
-                onClick={() => onView('hidden')}
-                aria-pressed={showHidden}
-                aria-label={showHidden ? 'Show all photos' : 'Show hidden photos'}
-                className={cn(
-                  'flex h-10 items-center gap-2 rounded-full px-3 text-14-r text-type-1 transition hover:bg-surface-2 hover:text-type-0',
-                  showHidden && 'bg-surface-2 text-type-0'
-                )}
-              >
-                <EyeSlash size={20} weight={showHidden ? 'bold' : 'regular'} />
-                <span className="hidden lg:inline">Hidden</span>
-                <span className="tabular-nums">{hiddenCount}</span>
-                <Tooltip title={showHidden ? 'Show all photos' : 'Show hidden photos'} />
-              </button>}
-              {canFavorite && <button
-                onClick={() => onView('favs')}
-                aria-pressed={showFavs}
-                aria-label={showFavs ? 'Show all photos' : 'Show favourites'}
-                className={cn(
-                  'flex h-10 items-center gap-2 rounded-full px-3 text-14-r text-type-1 transition hover:bg-surface-2 hover:text-type-0',
-                  showFavs && 'bg-surface-2 text-type-0'
-                )}
-              >
-                <Heart size={20} weight={showFavs || favCount ? 'fill' : 'regular'} className={showFavs || favCount ? 'text-destructive' : undefined} />
-                <span className="hidden lg:inline">Favourites</span>
-                <span className="tabular-nums">{favCount}</span>
-                <Tooltip title={showFavs ? 'Show all photos' : 'Show favourites'} />
-              </button>}
+              {canHide && (
+                <BarButton
+                  wide={wide}
+                  onClick={() => onView('hidden')}
+                  aria-pressed={showHidden}
+                  aria-label={showHidden ? 'Show all photos' : 'Show hidden photos'}
+                  title={showHidden ? 'Show all photos' : 'Show hidden photos'}
+                  active={showHidden}
+                  icon={<EyeSlash weight={showHidden ? 'bold' : 'regular'} />}
+                  label="Hidden"
+                  count={hiddenCount}
+                />
+              )}
+              {canFavorite && (
+                <BarButton
+                  wide={wide}
+                  onClick={() => onView('favs')}
+                  aria-pressed={showFavs}
+                  aria-label={showFavs ? 'Show all photos' : 'Show favourites'}
+                  title={showFavs ? 'Show all photos' : 'Show favourites'}
+                  active={showFavs}
+                  icon={<Heart weight={showFavs || favCount ? 'fill' : 'regular'} className={showFavs || favCount ? 'text-destructive' : undefined} />}
+                  label="Favourites"
+                  count={favCount}
+                />
+              )}
             </>
           )}
           {onDownload && (
-            <button
+            // Phone: an icon button beside Shop (the dock is full). Tablet: icon only. Desktop: labelled.
+            <BarButton
+              wide={wide}
               onClick={onDownload}
               aria-haspopup="dialog"
               aria-expanded={downloadOpen}
               aria-label="Download photos"
-              // Phone: an icon button beside Shop (the dock is full). Tablet: icon only. Desktop: labelled.
-              className={cn(
-                'flex h-10 items-center justify-center gap-2 rounded-full text-14-r text-type-1 transition hover:bg-surface-2 hover:text-type-0',
-                isPhone ? 'w-10' : 'px-3',
-                downloadOpen && 'bg-surface-2 text-type-0'
-              )}
-            >
-              <DownloadSimple size={20} />
-              {!isPhone && <span className="hidden lg:inline">Download</span>}
-              <Tooltip title="Download photos" />
-            </button>
+              title="Download photos"
+              active={downloadOpen}
+              icon={DownloadSimple}
+              label="Download"
+            />
           )}
           {account && <AccountMenu account={account} />}
-          <Link
+          {/* Tablet: icon only, so the top bar keeps room for the name and tabs. Phone + desktop: labelled. */}
+          <Button
+            as={Link}
             to="/store"
+            size="xl"
+            icon={Handbag}
             aria-label="Shop prints"
-            // Tablet: an icon-only circle, so the top bar keeps room for the name and tabs. Phone + desktop: labelled.
-            className="ml-1 flex h-10 items-center justify-center gap-2 rounded-full bg-primary pl-3.5 pr-4 text-14-m text-primary-foreground transition hover:bg-primary-hover sm:w-10 sm:p-0 lg:w-auto lg:justify-start lg:pl-3.5 lg:pr-4"
+            title="Shop prints"
+            className={cn('ml-1', bp === 'tablet' && 'w-10 px-0')}
           >
-            <Handbag size={20} />
-            <span className="sm:hidden lg:inline">{isPhone ? 'Shop' : 'Shop prints'}</span>
-            <Tooltip title="Shop prints" />
-          </Link>
+            {bp === 'tablet' ? null : isPhone ? 'Shop' : 'Shop prints'}
+          </Button>
         </div>
       </div>
 

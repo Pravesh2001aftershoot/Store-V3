@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowLeft, Briefcase, CalendarX, CaretRight, EnvelopeSimple, LockSimple, UserCircle, UsersThree } from '@phosphor-icons/react'
-import { Avatar, Button } from '../../components/ui'
-import { cn } from '../../lib/utils'
+import { ArrowLeft, Briefcase, CalendarX, EnvelopeSimple, LockSimple, UserCircle, UsersThree } from '@phosphor-icons/react'
+import { Avatar, Button, ChoiceCard, Field } from '../../components/ui'
 import { rolePlural } from '../../photographer-dashboard/gallery/access'
 import { formatDate } from '../../photographer-dashboard/gallery/share'
 import { SCAN_MATCH, personById, withFaces } from '../data/faces'
@@ -64,12 +63,9 @@ export default function SignIn({ gallery, cover, photos, state }) {
       <div className="relative z-10 -mt-4 flex flex-1 flex-col rounded-t-2xl bg-surface-1 md:mt-0 md:w-[480px] md:flex-none md:rounded-none lg:w-[540px]">
         <div className="mx-auto flex w-full max-w-[400px] flex-1 flex-col justify-center px-5 py-8 md:px-8 md:py-12">
           {canChangeRole && (
-            <button
-              onClick={changeRole}
-              className="mb-6 flex items-center gap-1.5 self-start rounded-full py-1 pr-2 text-13-r text-type-2 transition hover:text-type-0"
-            >
-              <ArrowLeft size={16} /> Not {articled(visitor.aud)}? Change
-            </button>
+            <Button variant="ghost" size="md" icon={ArrowLeft} onClick={changeRole} className="-ml-2 mb-6 self-start">
+              Not {articled(visitor.aud)}? Change
+            </Button>
           )}
           <AnimatePresence mode="wait" initial={false} custom={dir}>
             <motion.div
@@ -143,21 +139,16 @@ function RoleStep({ gallery, roles, onPick }) {
           const info = ROLE_INFO[r]
           const Icon = info?.icon ?? UserCircle
           return (
-            <button
-              key={r}
-              role="listitem"
-              onClick={() => onPick(r)}
-              className="group flex items-center gap-3.5 rounded-xl border border-border bg-surface-1 p-4 text-left transition hover:border-edge-3 hover:bg-surface-0 active:scale-[0.99]"
-            >
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-2 text-type-0">
-                <Icon size={20} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-14-m text-type-0">I’m {articled(r)}</span>
-                <span className="block text-12-r text-type-2">{info?.hint(gallery)}</span>
-              </span>
-              <CaretRight size={16} className="shrink-0 text-type-3 transition group-hover:translate-x-0.5 group-hover:text-type-0" />
-            </button>
+            <div key={r} role="listitem">
+              <ChoiceCard
+                control="action"
+                size="lg"
+                icon={Icon}
+                title={`I’m ${articled(r)}`}
+                description={info?.hint(gallery)}
+                onClick={() => onPick(r)}
+              />
+            </div>
           )
         })}
       </div>
@@ -190,24 +181,20 @@ function EmailStep({ gallery, aud, d, approved, initial, onPass }) {
           ? `Use the email address ${gallery.photographer} sent this gallery to.`
           : `${gallery.photographer} asks for your email before you view ${gallery.title}.`}
       />
-      <label className="mt-6 block">
-        <span className="mb-1.5 block text-13-m text-type-1">Email</span>
-        <input
-          type="email"
-          inputMode="email"
-          autoComplete="email"
-          autoFocus
-          value={email}
-          onChange={(e) => { setEmail(e.target.value.slice(0, 120)); setError(null) }}
-          placeholder="you@example.com"
-          aria-invalid={!!error}
-          // 16px on phones so iOS doesn't zoom the page when the field takes focus.
-          className={cn(
-            'h-12 w-full rounded-lg border bg-surface-1 px-3.5 text-16-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-edge-0 focus:ring-4 focus:ring-focus-halo md:text-14-r',
-            error ? 'border-destructive' : 'border-input'
-          )}
-        />
-      </label>
+      <Field
+        label="Email"
+        size="xl"
+        type="email"
+        inputMode="email"
+        autoComplete="email"
+        autoFocus
+        value={email}
+        onChange={(e) => { setEmail(e.target.value.slice(0, 120)); setError(null) }}
+        placeholder="you@example.com"
+        aria-invalid={!!error}
+        error={!!error}
+        className="mt-6"
+      />
       <p className="mt-1.5 min-h-[18px] text-12-r text-type-error" aria-live="polite">{error}</p>
       <Button type="submit" size="2xl" className="mt-3 w-full" disabled={!email.trim()}>
         Continue
@@ -232,25 +219,29 @@ function PasswordStep({ gallery, code: expected, onPass }) {
   return (
     <form onSubmit={(e) => { e.preventDefault(); tryCode(code) }}>
       <Heading icon={LockSimple} title="Enter the password" body={`${gallery.photographer} shared a password for this gallery with you.`} />
-      <motion.input
+      {/* Remounted per wrong try (`key`) to replay the shake. */}
+      <motion.div
         key={wrong}
-        autoFocus
-        value={code}
-        onChange={(e) => {
-          setCode(e.target.value.replace(/[^A-Za-z0-9]/g, '').slice(0, 20))
-        }}
         animate={wrong ? { x: [0, -10, 10, -6, 6, 0] } : undefined}
         transition={{ duration: 0.4, ease }}
-        type="password"
-        autoComplete="off"
-        aria-label="Gallery password"
-        aria-invalid={wrong > 0 && !code}
-        placeholder="Password"
-        className={cn(
-          'mt-6 h-14 w-full rounded-xl border bg-surface-1 text-center text-20-m tracking-wider text-type-0 outline-none transition placeholder:text-type-3 focus:border-edge-0',
-          wrong > 0 && !code ? 'border-destructive' : 'border-input'
-        )}
-      />
+        className="mt-6"
+      >
+        <Field
+          size="xl"
+          align="center"
+          autoFocus
+          value={code}
+          onChange={(e) => {
+            setCode(e.target.value.replace(/[^A-Za-z0-9]/g, '').slice(0, 20))
+          }}
+          type="password"
+          autoComplete="off"
+          aria-label="Gallery password"
+          aria-invalid={wrong > 0 && !code}
+          error={wrong > 0 && !code}
+          placeholder="Password"
+        />
+      </motion.div>
       <p className="mt-2 min-h-[18px] text-12-r text-type-error" aria-live="polite">
         {wrong > 0 && !code ? `That password isn’t right. Check the message from ${gallery.photographer}.` : ''}
       </p>

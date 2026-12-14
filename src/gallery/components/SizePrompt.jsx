@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowLeft } from '@phosphor-icons/react'
-import { Button, ChoiceCard, ChoiceGroup, Dialog, IconButton, Tag, Checkbox } from '../../components/ui'
+import { Button, ChoiceCard, ChoiceGroup, Dialog, IconButton, Tag } from '../../components/ui'
 import { cn, money } from '../../lib/utils'
 import { usePortfolio } from '../../portfolio/data/config'
 import { Allowance } from './DownloadPane'
@@ -311,18 +311,16 @@ function SizeCard({ size, on, onPick, price, disabled, hint }) {
 
 function CheckRow({ on, onToggle, label, hint, thumb }) {
   return (
-    <button
-      role="checkbox"
-      aria-checked={on}
+    <ChoiceCard
+      control="checkbox"
+      variant="row"
+      indicator="start"
+      selected={on}
       onClick={onToggle}
-      className="-mx-2 mt-3 flex w-[calc(100%+16px)] items-start gap-3 rounded-xl px-2 py-2 text-left outline-none transition hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      <Checkbox checked={on} className="mt-0.5" />
-      <span className="min-w-0 flex-1">
-        <span className="block text-14-m text-type-0">{label}</span>
-        <span className="block truncate text-12-r text-type-2">{hint}</span>
-      </span>
-      {thumb && <img src={thumb} alt="" draggable={false} className="h-9 w-9 shrink-0 rounded-md bg-surface-2 object-cover" />}
-    </button>
+      title={label}
+      description={<span className="block truncate">{hint}</span>}
+      aside={thumb && <img src={thumb} alt="" draggable={false} className="h-9 w-9 rounded-md bg-surface-2 object-cover" />}
+      className="-mx-3.5 mt-3 w-[calc(100%+28px)]"
+    />
   )
 }

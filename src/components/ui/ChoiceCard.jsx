@@ -1,6 +1,7 @@
 import { forwardRef } from 'react'
+import { CaretRight } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
-import { Radio } from './atoms'
+import { Checkbox, Radio } from './atoms'
 
 // One choice from a list (a radio card), and the radiogroup around a set of them. Read the L1 choice tokens
 // (--ui--{surface|text|border}-choice-*, src/index.css). Spec: design-system/components/primitives/ChoiceCard.md
@@ -15,7 +16,8 @@ const SIZES = {
   lg: { box: 'gap-3 p-4', title: 'text-14-m', icon: 20, radio: 'md' },
 }
 export const CHOICE_SIZES = Object.keys(SIZES)
-export const CHOICE_VARIANTS = ['card', 'plain']
+export const CHOICE_VARIANTS = ['card', 'row', 'plain']
+export const CHOICE_CONTROLS = ['radio', 'checkbox', 'action']
 export const CHOICE_LAYOUTS = ['row', 'tile']
 
 const CARD = cn(
@@ -25,35 +27,51 @@ const CARD = cn(
   'focus-visible:ring-2 focus-visible:ring-(color:--ui--border-choice-focus)'
 )
 
+// No edge: a list row that fills on hover and while it's ticked (DownloadPane sources, SizePrompt checks).
+const ROW = cn(
+  'rounded-xl hover:bg-(--ui--surface-choice-hover) aria-checked:bg-(--ui--surface-choice-selected)',
+  'focus-visible:ring-2 focus-visible:ring-(color:--ui--border-choice-focus)'
+)
+
 /**
- * A radio card: `role="radio"` with `aria-checked`, picked from a `ChoiceGroup`.
+ * A choice card. `control` says what kind:
+ * - `radio` (default): `role="radio"` with `aria-checked`, picked from a `ChoiceGroup`.
+ * - `checkbox`: `role="checkbox"` with `aria-checked` and a checkbox for its indicator; toggles on its own.
+ * - `action`: a plain button that moves on when tapped (SignIn's role picker, Quick buy's products); a › takes
+ *   the indicator's place and nudges on hover. `selected` doesn't apply.
  * - `title` (node; put a `Tag` or ⓘ in it if needed), `description` (a quieter line), `icon` (a Phosphor component;
  *   filled while selected), `media` (any visual, e.g. a size glyph, in place of the icon), `aside` (right-hand
  *   content: a price), `children` (extra content under the description).
- * - `indicator`: where the radio dot sits, `start`, `end` (default) or `none`.
+ * - `indicator`: where the radio dot / checkbox / › sits, `start`, `end` (default) or `none`.
  * - `layout`: `row` (default) or `tile` (icon or media on top, for 2–4 across); `center` centres a tile.
- * - `variant`: `card` (default, bordered) or `plain` (no box: a radio list row, as in the dashboard's settings).
+ * - `variant`: `card` (default, bordered), `row` (no edge; fills on hover and while selected: a list row in a
+ *   pane) or `plain` (no box: a radio list row, as in the dashboard's settings).
  * - `size`: `sm` · `md` (default) · `lg`. `disabled` fades to 50%.
  */
 export const ChoiceCard = forwardRef(function ChoiceCard(
-  { selected = false, title, description, icon: Icon, media, aside, indicator = 'end', layout = 'row', center = false, variant = 'card', size = 'md', disabled, className, children, ...props },
+  { selected = false, control = 'radio', title, description, icon: Icon, media, aside, indicator = 'end', layout = 'row', center = false, variant = 'card', size = 'md', disabled, className, children, ...props },
   ref
 ) {
   const s = SIZES[size] ?? SIZES.md
   const plain = variant === 'plain'
   const tile = layout === 'tile'
-  const radio = indicator !== 'none' && <Radio checked={selected} size={plain ? 'md' : s.radio} className={plain ? 'mt-0.5' : undefined} />
+  const action = control === 'action'
+  const radio = indicator !== 'none' && (
+    action ? <CaretRight size={16} className="shrink-0 text-(--ui--text-choice-description) transition group-hover:translate-x-0.5 group-hover:text-(--ui--text-choice-title)" />
+    : control === 'checkbox' ? <Checkbox checked={selected} className={plain ? 'mt-0.5' : undefined} />
+    : <Radio checked={selected} size={plain ? 'md' : s.radio} className={plain ? 'mt-0.5' : undefined} />
+  )
   const visual = media ?? (Icon && <Icon size={tile ? 20 : s.icon} weight={selected ? 'fill' : 'regular'} className="shrink-0 text-(--ui--text-choice-title)" />)
   return (
     <button
       ref={ref}
       type="button"
-      role="radio"
-      aria-checked={selected}
+      role={action ? undefined : control}
+      aria-checked={action ? undefined : selected}
       disabled={disabled}
       className={cn(
         'group flex w-full text-left outline-none transition disabled:pointer-events-none disabled:opacity-50',
-        plain ? 'items-start gap-2.5 rounded-lg focus-visible:ring-2 focus-visible:ring-(color:--ui--border-choice-focus) focus-visible:ring-offset-2' : cn(CARD, s.box),
+        plain ? 'items-start gap-2.5 rounded-lg focus-visible:ring-2 focus-visible:ring-(color:--ui--border-choice-focus) focus-visible:ring-offset-2' : cn(variant === 'row' ? ROW : CARD, s.box),
         tile ? cn('flex-col gap-2', center ? 'items-center text-center' : 'items-start') : !plain && 'items-center',
         className
       )}

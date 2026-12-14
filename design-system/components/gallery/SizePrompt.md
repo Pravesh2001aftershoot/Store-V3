@@ -79,7 +79,7 @@ Inner parts:
 |---|---|---|---|---|---|---|
 | `SizeCard` | About 62px (20px label + 16px hint + 24px padding + 2px border) | 14px / 12px (`px-3.5 py-3`) | 12px (`gap-3`) | Label `14-M` (14/20, 500), hint `12-R` (12/16, 400) | 20px radio, 10px dot | `rounded-xl` (12px) |
 | Price tag | 16px (12px line + 4px padding) | 8px / 2px (`px-2 py-0.5`) | 8px from the label | `11-SB` (11/12, 600, +0.5% tracking) | — | `rounded-full` |
-| `CheckRow` | About 52px (36px text + 16px padding) | 8px / 8px (`px-2 py-2`) | 12px | Label `14-M`, hint `12-R` | 20px box, 12px check; optional 36px thumb | `rounded-xl` |
+| `CheckRow` (`ChoiceCard control="checkbox" variant="row"`, `md`) | About 60px (36px text + 24px padding) | 14px / 12px | 12px | Label `14-M`, hint `12-R` | 20px box at the start, 12px check; optional 36px thumb as `aside` | `rounded-xl` |
 | Back (High res step) | 32px (`h-8 w-8`) | — | 12px to the title | — | `ArrowLeft` 16px | `rounded-full` |
 | Close (dialog) | 36px (`h-9 w-9`) | — | — | — | `X` 16px | `rounded-full` |
 | Footer buttons | 40px (`Button size="md"`) | 20px x | 8px (`gap-2`) | `14-M` | — | `rounded-full` |
@@ -110,10 +110,10 @@ Inner parts:
 
 | State | Trigger | Row | Box |
 |---|---|---|---|
-| Default | | transparent | 1px `type-3` border on `surface-1` |
+| Default | | transparent | `Checkbox` box: 0.5px edge on `surface-1` |
 | Hover | Pointer over | `surface-2` | |
-| Focus-visible | Keyboard | 2px `ring` | |
-| Checked (`aria-checked`) | Tap | | `type-0` fill and border, 12px bold `Check` in `surface-1`, pops in |
+| Focus-visible | Keyboard | 2px `edge-focus` ring | |
+| Checked (`aria-checked`) | Tap | `surface-2` (`row` selected fill) | `type-0` fill and border, 12px bold `Check` in `surface-1`, pops in |
 | Hidden | Change mode on "Ask every time", or a size the photo must buy | Row not rendered | |
 
 ### Primary button
@@ -160,7 +160,7 @@ Inner parts:
 - Allowance card: 16px above (`mt-4`). See `Allowance` in `DownloadPane.jsx`: `rounded-xl surface-2 p-4`, `14-SB` title, 6px `type-0` bar on `surface-1`, `12-R-P` `type-2` note.
 - "Size" label: `11-SB` uppercase `type-2`, 8px below (`mb-2`); 20px above in download mode (`mt-5`), 16px in change mode (`mt-4`).
 - Cards: `role="radiogroup"`, 8px apart (`space-y-2`).
-- `CheckRow`: 12px above (`mt-3`), bleeds 8px each side (`-mx-2`, `w-[calc(100%+16px)]`) so its hover fill lines up with the cards. Box 2px below the top (`mt-0.5`), `rounded-sm` (8px). Hint truncates to one line. Thumb 36px, `rounded-md` (10px), `surface-2`.
+- `CheckRow`: a Foundations `ChoiceCard` (`control="checkbox" variant="row" indicator="start"`). 12px above (`mt-3`), bleeds 14px each side (`-mx-3.5`, `w-[calc(100%+28px)]`) so its text lines up with the cards'. Hint truncates to one line. Thumb 36px, `rounded-md`, `surface-2`, in the `aside`.
 - Commercial-use line: 4px above (`mt-1`), indented 32px (`pl-8`) to line up with the checkbox label, `12-R` `type-2`.
 - Footer: 20px above (`mt-5`), `flex justify-end gap-2` (8px).
 
@@ -197,7 +197,7 @@ All eased transitions use the app curve `ease = [0.22, 1, 0.36, 1]`.
 
 - `Dialog` (Radix) at every width: modal, focus trapped, Esc, ✕ and backdrop close; on phones the handle drag closes too. The title names it. Focus goes to the dialog itself on open (`initialFocus={false}`), not ✕.
 - Size and file cards are `<button role="radio" aria-checked>` inside `role="radiogroup"` (`aria-label="Size"` / `"File size"`). Each card is a tab stop; arrow keys don't move between them. Disabled cards use `disabled`.
-- Checkbox rows are `<button role="checkbox" aria-checked>`; the label and hint are inside the button, so they are its name.
+- Checkbox rows are `ChoiceCard control="checkbox"`: `<button role="checkbox" aria-checked>`; the label and hint are inside the button, so they are its name.
 - Close (`aria-label="Close"`) and the High res ← (`aria-label="Back"`) are icon-only and labelled.
 - Focus-visible: cards, checkbox rows, the ← and the dialog ✕ (`IconButton`) show a 2px `ring`.
 - Thumbs are `alt=""` and `draggable={false}`.

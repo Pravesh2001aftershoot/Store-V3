@@ -4,7 +4,6 @@ import { motion, AnimatePresence } from 'framer-motion'
 import {
   ArrowCounterClockwise,
   ArrowRight,
-  CaretRight,
   CheckCircle,
   Hand,
   MagnifyingGlassMinus,
@@ -20,7 +19,7 @@ import { gallery } from '../../data/gallery'
 import { cellAspect, choicePrices, defaultOrientation, defaultVariant, frameInches, fromPrice, sizeOf, unitPrice } from '../../lib/pricing'
 import { DEFAULT_CROP, printDpi, quality } from '../../lib/crop'
 import { useStore } from '../../state/store'
-import { Alert, AnimatedNumber, Badge, Button, Dialog, DialogClose, DialogBody, DialogHeader, Chip, Slider, StepProgress, Stepper, Tabs } from '../../components/ui'
+import { Alert, AnimatedNumber, Badge, Button, ChoiceCard, Dialog, DialogClose, DialogBody, DialogHeader, Chip, Slider, StepProgress, Stepper, Tabs } from '../../components/ui'
 import ProductMockup from '../../components/ProductMockup'
 import OptionGroup from '../../components/OptionGroup'
 import CropEditor from '../../components/CropEditor'
@@ -298,56 +297,60 @@ function ProductStep({ photo, menu, cat, onCat, digital, onPick, onStore }) {
         <p className="mt-6 text-13-r text-type-2">Nothing to make from one photo here yet. Prints, albums and packages are in the full store.</p>
       )}
 
-      <button
+      <ChoiceCard
+        control="action"
+        variant="row"
+        size="sm"
+        icon={Storefront}
+        title="Albums, sets and packages are in the full store"
         onClick={onStore}
-        className="mt-5 flex w-full items-center justify-between rounded-xl px-3 py-3 text-13-r text-type-1 transition hover:bg-surface-2 hover:text-type-0"
-      >
-        <span className="flex items-center gap-2">
-          <Storefront size={16} /> Albums, sets and packages are in the full store
-        </span>
-        <ArrowRight size={16} />
-      </button>
+        className="mt-5"
+      />
     </div>
   )
 }
 
-const ROW = 'group flex w-full items-center gap-3.5 rounded-xl border border-border bg-surface-1 p-2 pr-3 text-left transition hover:border-edge-3'
+/** A product row: its mockup on this photo, name (+ badge), tagline and price; a tap opens it. */
+function ProductRow({ p, mockup, price, onPick }) {
+  return (
+    <ChoiceCard
+      control="action"
+      size="sm"
+      onClick={() => onPick(p)}
+      media={mockup}
+      title={<>{p.name}{p.badge && <Badge tone="muted">{p.badge}</Badge>}</>}
+      description={<span className="line-clamp-2">{p.tagline}</span>}
+    >
+      {price}
+    </ChoiceCard>
+  )
+}
 
 function PrintRow({ p, photo, onPick }) {
   const items = [{ photoId: photo.id, crop: DEFAULT_CROP, orientation: defaultOrientation(p, photo) }]
   return (
-    <button onClick={() => onPick(p)} className={ROW}>
-      <ProductMockup product={p} items={items} className="aspect-square w-[84px] shrink-0 rounded-lg" />
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <p className="text-14-sb text-type-0">{p.name}</p>
-          {p.badge && <Badge tone="muted">{p.badge}</Badge>}
-        </div>
-        <p className="mt-0.5 line-clamp-2 text-12-r text-type-2">{p.tagline}</p>
-        <p className="mt-1 text-13-m text-type-0">From {money(fromPrice(p))}</p>
-      </div>
-      <CaretRight size={16} className="shrink-0 text-type-3 transition group-hover:translate-x-0.5 group-hover:text-type-0" />
-    </button>
+    <ProductRow
+      p={p}
+      onPick={onPick}
+      mockup={<ProductMockup product={p} items={items} className="aspect-square w-[84px] shrink-0 rounded-lg" />}
+      price={<p className="mt-1 text-13-m text-type-0">From {money(fromPrice(p))}</p>}
+    />
   )
 }
 
 /** A file for this photo (Digital Download): "Yours" once bought. */
 function FileRow({ p, photo, mine, onPick }) {
   return (
-    <button onClick={() => onPick(p)} className={ROW}>
-      <ProductMockup product={p} items={[{ photoId: photo.id }]} scene={false} className="aspect-square w-[84px] shrink-0 rounded-lg bg-surface-2" />
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <p className="text-14-sb text-type-0">{p.name}</p>
-          {p.badge && <Badge tone="muted">{p.badge}</Badge>}
-        </div>
-        <p className="mt-0.5 line-clamp-2 text-12-r text-type-2">{p.tagline}</p>
+    <ProductRow
+      p={p}
+      onPick={onPick}
+      mockup={<ProductMockup product={p} items={[{ photoId: photo.id }]} scene={false} className="aspect-square w-[84px] shrink-0 rounded-lg bg-surface-2" />}
+      price={
         <p className={cn('mt-1 text-13-m', mine ? 'text-type-success' : 'text-type-0')}>
           {mine ? 'Yours: download it from the photo' : `${p.options[0].values.length > 1 ? 'From ' : ''}${money(fromPrice(p))} this photo`}
         </p>
-      </div>
-      <CaretRight size={16} className="shrink-0 text-type-3 transition group-hover:translate-x-0.5 group-hover:text-type-0" />
-    </button>
+      }
+    />
   )
 }
 
@@ -521,7 +524,7 @@ function AddedStep({ product, variant, entry, qty, total, itemCount, onCheckout,
         </Button>
       </div>
       <DialogClose asChild>
-        <button className="mt-2 text-13-r text-type-2 underline-offset-4 transition hover:text-type-0 hover:underline">Keep browsing the gallery</button>
+        <Button variant="ghost" size="lg" className="mt-2">Keep browsing the gallery</Button>
       </DialogClose>
     </div>
   )

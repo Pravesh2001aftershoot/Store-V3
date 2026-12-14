@@ -83,12 +83,12 @@ Only with more than one paid version and the High res tab chosen. Opens under th
 
 | Part | Spec |
 |---|---|
-| List | `role="group"` `aria-label="What to download"`; groups 20px apart (`space-y-5`); rows 2px apart (`space-y-0.5`), pulled out 8px each side (`-mx-2`) so their fill lines up with the content |
+| List | `role="group"` `aria-label="What to download"`; groups 20px apart (`space-y-5`); rows 2px apart (`space-y-0.5`), pulled out 14px each side (`-mx-3.5`) so the covers line up with the content |
 | Group heading | `11-SB` uppercase `type-2`, 8px side padding, 6px below |
-| Row | `role="checkbox"`, full width, `rounded-xl`, 8px padding (`px-2 py-2`), 12px gap |
+| Row | A Foundations `ChoiceCard` (`control="checkbox" variant="row"`, `md`): `role="checkbox"`, full width, `rounded-xl`, 14px / 12px padding, 12px gap; fills `surface-2` on hover and while ticked. Empty sources are `disabled` (50%). |
 | Cover | 44px square (`h-11 w-11`), `rounded-lg` (12px), `surface-2`, first photo `object-cover`; a 20px `Images` icon in `type-3` when empty |
 | Text | Name `14-M` (14/20, 500) `type-0`; under it `12-R tabular-nums type-2` "N photos" (or `empty`, or "No photos"), then `type-3` "· all downloaded before" / "· N downloaded before" |
-| Checkbox | 20px (`h-5 w-5`), `rounded-sm` (8px), 1px border. Off: `type-3` border on `surface-1`. On: `type-0` fill and border, 12px bold `Check` in `surface-1` |
+| Checkbox | The card's indicator, at the end: the 20px `Checkbox` box. On: `type-0` fill and border, 12px bold `Check` |
 | Notes | Under the list, `12-R type-3`, 4px apart: the overlap line and the hidden-photos line |
 
 ### Footer (`PickFooter`)

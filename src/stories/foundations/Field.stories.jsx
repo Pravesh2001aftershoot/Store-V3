@@ -34,7 +34,7 @@ export const Corners = {
 export const Sizes = {
   render: () => (
     <div className="grid gap-3">
-      {FIELD_SIZE_NAMES.map((z) => <Field key={z} size={z} aria-label={z} placeholder={`${z} · ${{ sm: 36, md: 40, lg: 44 }[z]}px`} />)}
+      {FIELD_SIZE_NAMES.map((z) => <Field key={z} size={z} aria-label={z} placeholder={`${z} · ${{ sm: 36, md: 40, lg: 44, xl: 48 }[z] ?? 'inline'}px`} />)}
     </div>
   ),
 }

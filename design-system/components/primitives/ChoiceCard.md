@@ -1,12 +1,12 @@
 # ChoiceCard
 
-A radio card: one choice picked from a short list, showing a title, a description and, optionally, an icon, a price and a radio dot. `ChoiceGroup` is the radiogroup around a set of them.
+A choice card: one choice picked from a short list, showing a title, a description and, optionally, an icon, a price and a radio dot. `control` makes it a radio (default), a checkbox, or an action that moves on when tapped. `ChoiceGroup` is the radiogroup around a set of radio cards.
 
 | | |
 |---|---|
-| Source | `src/components/ui/ChoiceCard.jsx` (`export const ChoiceCard`, `export function ChoiceGroup`, `CHOICE_SIZES`, `CHOICE_VARIANTS`, `CHOICE_LAYOUTS`) |
-| Used in | Client: `SizePrompt` (download sizes, File size), `DownloadPane` (`FileChoices`, `sm`, radio at the start, price aside), `Payment` (payment method, `lg`, icon), `OptionGroup` `card` options (no radio, price difference aside). Dashboard: `GalleryForm` "Start with" and `SendToGallery` "Copy or move" (tiles), `AlbumsPage` page size (centred tiles with a size glyph), `SettingsStep` `Radios` (`plain`). `Swatches` uses `ChoiceGroup`. |
-| Built on | `Radio`, `cn()` |
+| Source | `src/components/ui/ChoiceCard.jsx` (`export const ChoiceCard`, `export function ChoiceGroup`, `CHOICE_SIZES`, `CHOICE_VARIANTS`, `CHOICE_LAYOUTS`, `CHOICE_CONTROLS`) |
+| Used in | Client: `SizePrompt` (download sizes, File size), `DownloadPane` (`FileChoices`, `sm`, radio at the start, price aside), `Payment` (payment method, `lg`, icon), `OptionGroup` `card` options (no radio, price difference aside). Checkbox rows (`control="checkbox" variant="row"`): `DownloadPane` `SourceRow` (cover thumbnail as `media`), `SizePrompt` `CheckRow` (box at the start, photo as `aside`). Actions (`control="action"`): `SignIn` role picker (`lg`, icon), `QuickBuy` product rows (`sm`, mockup as `media`, price as `children`) and its store link (`row`, `sm`), `GalleryOffer` (`sm`, Sparkle). Dashboard: `GalleryForm` "Start with" and `SendToGallery` "Copy or move" (tiles), `AlbumsPage` page size (centred tiles with a size glyph), `SettingsStep` `Radios` (`plain`). `Swatches` uses `ChoiceGroup`. |
+| Built on | `Radio`, `Checkbox` (box only), Phosphor `CaretRight`, `cn()` |
 
 ## Anatomy
 
@@ -23,16 +23,17 @@ A radio card: one choice picked from a short list, showing a title, a descriptio
 
 | Prop | Type | Default | What it does |
 |---|---|---|---|
-| `selected` | boolean | `false` | Sets `aria-checked` and the selected look. |
+| `control` | `radio` · `checkbox` · `action` | `radio` | `radio`: `role="radio"`, a radio dot, picked from a `ChoiceGroup`. `checkbox`: `role="checkbox"`, the 20px `Checkbox` box; toggles on its own (no group). `action`: a plain button with no role or `aria-checked`; a 16px `CaretRight` (`type-2`, `type-0` and 2px right on hover) takes the indicator's place. |
+| `selected` | boolean | `false` | Sets `aria-checked` and the selected look (radio and checkbox; ignored for `action`). |
 | `title` | node | | The choice's name. |
 | `description` | node | | Second line. |
 | `icon` | Phosphor component | | Leading (row) or top (tile) icon; `fill` weight while selected. |
 | `media` | node | | Any visual in place of the icon. |
 | `aside` | node | | Right-hand content (`13-M tabular-nums`). |
-| `indicator` | `start` · `end` · `none` | `end` | Where the radio dot sits. |
+| `indicator` | `start` · `end` · `none` | `end` | Where the radio dot, checkbox or › sits. |
 | `layout` | `row` · `tile` | `row` | `tile` stacks the icon above the text, for 2–4 across. |
 | `center` | boolean | `false` | Centres a tile's content. |
-| `variant` | `card` · `plain` | `card` | `plain`: no box; a radio list row. |
+| `variant` | `card` · `row` · `plain` | `card` | `row`: no edge; fills on hover and while selected (a list in a pane). `plain`: no box; a radio list row. |
 | `size` | `sm` · `md` · `lg` | `md` | See Sizes. |
 | `disabled` | boolean | | 50% opacity, not clickable. |
 | `children` | node | | Extra content under the description. |
@@ -45,6 +46,7 @@ A radio card: one choice picked from a short list, showing a title, a descriptio
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
 | Card | `surface-1` (#ffffff); hover and selected `surface-2` (#f6f6f6) | Title `type-0`, description `type-2` (#71717a) | 1px `edge-4`; hover `edge-3`; selected `edge-0` (#181818) | none | Every boxed choice |
+| Row | none; hover and selected `surface-2` (#f6f6f6) | Title `type-0`, description `type-2` | none | none | Lists of things to tick in a pane (DownloadPane sources, SizePrompt checks), the Quick buy store link |
 | Plain | none | Title `type-1` (#474747), `type-0` when selected; description `type-2` | none | none | Dashboard settings lists |
 
 Layouts: `row` (default: dot, icon, text, aside in a line) and `tile` (icon or media on top, text under it; optionally centred).
@@ -92,7 +94,7 @@ Colour transitions (150ms). The dot pops in (`Radio`, 0.2s, app curve).
 ## Accessibility
 
 - `ChoiceGroup`: `role="radiogroup"` with `aria-label`; ←/→/↑/↓ move focus to the next enabled choice and pick it (wrapping).
-- `ChoiceCard`: `role="radio"` with `aria-checked`, a native button (Enter / Space pick it).
+- `ChoiceCard`: a native button (Enter / Space pick it). `radio`: `role="radio"` with `aria-checked`. `checkbox`: `role="checkbox"` with `aria-checked`; its accessible name is the title and description. `action`: a plain button; put a list of them in a `role="list"` with each card in a `role="listitem"` wrapper (SignIn).
 
 ## Content
 
@@ -100,7 +102,8 @@ Titles are the option's name ("High res", "Card", "Upload photos"); descriptions
 
 ## Usage
 
-- **Do:** use it for 2–5 choices that need a second line, an icon or a price.
+- **Do:** use it for 2–5 choices that need a second line, an icon or a price; `checkbox` for a list of things to tick that need a thumbnail or second line; `action` for a card that opens the next step.
+- **Don't:** use `action` for a plain text link or a single primary step (use `Button`).
 - **Don't:** use it for short equal options (use `Tabs variant="fill"`) or long lists (use `Select`).
 
 ## Known gaps

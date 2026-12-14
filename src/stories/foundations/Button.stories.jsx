@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, DownloadSimple, Plus, ShoppingBag, Trash, UploadSimple, Bell, Heart, ArrowCounterClockwise } from '@phosphor-icons/react'
+import { ArrowRight, DownloadSimple, Plus, ShoppingBag, Trash, UploadSimple, Bell, Heart, ArrowCounterClockwise, EyeSlash, SlidersHorizontal } from '@phosphor-icons/react'
 import { Button, BUTTON_VARIANTS, BUTTON_SIZES, BUTTON_CORNERS, ICON_POSITIONS, INTERACTION_NAMES } from '../../components/ui'
 import { ALL_ICONS, ICON_NAMES, PREFERRED_ICONS } from '../../components/ui/icons'
 import { specDocs } from '../../../.storybook/specDocs'
@@ -16,7 +16,7 @@ export default {
   title: 'Foundations/Button',
   component: Button,
   parameters: specDocs(spec),
-  args: { children: 'Add to cart', variant: 'default', size: 'md', corner: 'pill', iconPosition: 'none', icon: 'Plus', interaction: 'none', status: 'none', disabled: false },
+  args: { children: 'Add to cart', variant: 'default', size: 'md', corner: 'pill', iconPosition: 'none', icon: 'Plus', interaction: 'none', status: 'none', active: false, disabled: false },
   argTypes: {
     variant: { control: 'inline-radio', options: BUTTON_VARIANTS },
     size: { control: 'inline-radio', options: BUTTON_SIZES },
@@ -136,6 +136,19 @@ function LoadingDemo(args) {
 }
 /** `status="loading"` swaps the icon for a spinner and blocks clicks; `done` swaps it for a check. Click it. */
 export const Loading = { name: 'Loading and done', render: (args) => <LoadingDemo {...args} /> }
+
+function ActiveDemo() {
+  const [hidden, setHidden] = useState(false)
+  const [open, setOpen] = useState(true)
+  return (
+    <div className="flex items-center gap-1">
+      <Button variant="ghost" size="xl" icon={SlidersHorizontal} active={open} aria-expanded={open} onClick={() => setOpen((o) => !o)}>Layout</Button>
+      <Button variant="ghost" size="xl" icon={EyeSlash} active={hidden} aria-pressed={hidden} onClick={() => setHidden((h) => !h)}>Hidden 3</Button>
+    </div>
+  )
+}
+/** `active` holds the variant's pressed look: a toolbar toggle that's on (Hidden) or a trigger whose popover is open (Layout). The gallery nav's top-bar actions. It sets no ARIA. */
+export const Active = { name: 'Active (toolbar toggle)', render: () => <ActiveDemo /> }
 
 export const Truncation = {
   name: 'Long label (truncates)',

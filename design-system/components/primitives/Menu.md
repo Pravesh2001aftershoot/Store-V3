@@ -5,8 +5,8 @@ A button that opens a list of actions: a popover on tablet and desktop, and a bo
 | | |
 |---|---|
 | Source | `src/components/ui/Menu.jsx` (`export function Menu`; internal `Item`), re-exported from `src/components/ui/index.jsx` |
-| Used in | Client: `SelectionBar` ("Add to" → Favourites / New set). Dashboard (with a custom `trigger`): gallery, album, catalog and contact card ⋯, collection and set options, Move to, the photo tile ⋮, the catalog fulfilment filter, the Publish status, + Variable, parcel options, and the sidebar account menu (with a `header`) |
-| Built on | `Button` (default trigger), `BottomSheet` (phones), `createPortal` (the popover), framer-motion (`motion`, `AnimatePresence`), Phosphor `CaretDown`, a local `useIsPhone()` (`max-width: 639px`), `cn()` |
+| Used in | Client: `SelectionBar` ("Add to" → Favourites / New set), the gallery `NavBar` account menu (a ghost `IconButton` trigger, `header` with the `Avatar`, email and "Viewing as …", one item: Sign out). Dashboard (with a custom `trigger`): gallery, album, catalog and contact card ⋯, collection and set options, Move to, the photo tile ⋮, the catalog fulfilment filter, the Publish status, + Variable, parcel options, and the sidebar account menu (with a `header`) |
+| Built on | `Popover` (the popover, the phone sheet, placement, outside click and Esc; `role="menu"`, 264px wide with a `header`), `Button` (default trigger), Phosphor `CaretDown`, `cn()` |
 
 ## Anatomy
 
@@ -51,7 +51,7 @@ A button that opens a list of actions: a popover on tablet and desktop, and a bo
 | M | popover item | min 40px | 12px / 6px | 12px | `text-14-r`, hint `text-12-r` | 20px | `rounded-lg` (8px) |
 | L | sheet item | min 48px | 12px / 8px | 12px | `text-16-r`, hint `text-13-r` | 20px | `rounded-lg` |
 
-Popover width: `w-max`, 220–320px (264px with a `header`), up to 420px tall (it scrolls), 8px from the trigger.
+Popover width: `w-max`, 220–320px (264px with a `header`), up to 520px tall (less on short screens; it scrolls), 8px from the trigger.
 
 ### Tokens (L1)
 
@@ -76,7 +76,7 @@ Popover width: `w-max`, 220–320px (264px with a `header`), up to 420px tall (i
 
 ## Accessibility
 
-- Trigger: `aria-haspopup="menu"` (`"dialog"` on phones), `aria-expanded`, `aria-controls` while the popover is open. A custom `trigger` must name itself (`label` on an `IconButton`) and pass `aria-expanded={open}`.
+- Trigger: `aria-haspopup="menu"`, `aria-expanded`, `aria-controls` while the popover is open. A custom `trigger` must name itself (`label` on an `IconButton`) and pass `aria-expanded={open}`.
 - List: `role="menu"` labelled with `title`; items are `role="menuitem"` buttons; an item's `title` shows as a longer hint in a `Tooltip`; dividers are `role="separator"`.
 - No arrow-key navigation yet; Tab moves through the items.
 

@@ -4,9 +4,9 @@ The "Buy" side panel that turns one gallery photo into a print or a high-res fil
 
 | | |
 |---|---|
-| Source | `src/gallery/components/QuickBuy.jsx` (`export default QuickBuy`; inner `Flow`, `ProductStep`, `PrintRow`, `FileRow`, `FileStep`, `OptionsStep`, `CropStep`, `AddedStep`) |
+| Source | `src/gallery/components/QuickBuy.jsx` (`export default QuickBuy`; inner `Flow`, `ProductStep`, `ProductRow`, `PrintRow`, `FileRow`, `FileStep`, `OptionsStep`, `CropStep`, `AddedStep`) |
 | Used in | `GalleryPage` (one instance, driven by `panel.kind === 'buy'`). Opened by the tile's Buy button (`Photo`, `aria-label="Buy a print of this photo"`), the lightbox's "Buy print" pill (`Lightbox`), and "Buy for $X" in [SizePrompt](./SizePrompt.md) (opens on `digital-download` with that version picked) |
-| Built on | The Foundations [Dialog](../primitives/Dialog.md) (`variant="panel" size="lg"`, `initialFocus`, its own `DialogHeader` with the step bars, a `DialogBody` for the steps, `DialogClose` on Keep shopping), framer-motion (`AnimatePresence`, variants, `layoutId`), `useReducer` state machine, the Foundations `Button`, `IconButton`, `Badge`, `Chip`, `AnimatedNumber`, `StepProgress`, `Stepper`, `Tabs` (fill), `Slider` and `Alert`, `ProductMockup`, `OptionGroup`, `CropEditor`, `PhotographerLink`, Phosphor icons |
+| Built on | The Foundations [Dialog](../primitives/Dialog.md) (`variant="panel" size="lg"`, `initialFocus`, its own `DialogHeader` with the step bars, a `DialogBody` for the steps, `DialogClose` on Keep shopping), framer-motion (`AnimatePresence`, variants, `layoutId`), `useReducer` state machine, the Foundations `Button`, `IconButton`, `ChoiceCard` (`control="action"`: product rows and the store link), `Badge`, `Chip`, `AnimatedNumber`, `StepProgress`, `Stepper`, `Tabs` (fill), `Slider` and `Alert`, `ProductMockup`, `OptionGroup`, `CropEditor`, `PhotographerLink`, Phosphor icons |
 
 ## Anatomy
 
@@ -94,9 +94,9 @@ Fixed size; one row.
 
 | State | Trigger | Border | Caret | Price line |
 |---|---|---|---|---|
-| Default | | 1px `border` (#e4e4e7) | `CaretRight` 16px `type-3` | `13-M` `type-0` |
-| Hover | Pointer over (`group-hover`) | `type-3` | Moves 2px right (`translate-x-0.5`), turns `type-0` | No change |
-| Focus-visible | Keyboard | Browser default outline | | |
+| Default | | 0.5px `edge-4`, `surface-1` | `CaretRight` 16px `type-2` | `13-M` `type-0` |
+| Hover | Pointer over | `edge-3`, `surface-2` | Moves 2px right, turns `type-0` | No change |
+| Focus-visible | Keyboard | 2px `edge-focus` ring | | |
 | Owned ("Yours", `FileRow` only) | `digital.owns(photo)` | No change | No change | `success` (#15803d): "Yours: download it from the photo" |
 | Badge | `p.badge` set | | | A `Badge tone="muted"` after the name: `surface-2` / `type-1`, `11-M`, 10px / 2px padding, pill |
 
@@ -173,14 +173,14 @@ Shown only when `product.allowOrientation`. Picking an orientation also resets t
 - Prompt: `13-M` `type-0`, 24px above (`mt-6`), 12px below (`mb-3`).
 - Chip row: `role="tablist"`, `flex gap-1.5` (6px), scrolls sideways with no scrollbar (`no-scrollbar overflow-x-auto`), bleeds to the panel edges (`-mx-5 px-5`), 12px below (`mb-3`). Each chip: 36px tall (`h-9`), `px-3.5` (14px), `rounded-full`, `13-M`, `shrink-0`.
 - Product list: `space-y-2` (8px).
-- Store link: full width, 20px above (`mt-5`), `rounded-xl`, `px-3 py-3` (12px), `13-R` `type-1`; `Storefront` 16px + label with an 8px gap, `ArrowRight` 16px on the right. Hover: `surface-2`, `type-0`.
+- Store link: a `ChoiceCard control="action" variant="row" size="sm"`, full width, 20px above (`mt-5`): `Storefront` 16px, the label in `13-M type-0`, a 16px `CaretRight` on the right. No edge; hover fills `surface-2`.
 
-### Product row (`ROW`, shared by `PrintRow` and `FileRow`)
+### Product row (`ProductRow`, shared by `PrintRow` and `FileRow`)
 
-- `flex items-center gap-3.5` (14px), `rounded-xl`, 1px `border`, `surface-1`, padding 8px with 12px on the right (`p-2 pr-3`), left-aligned text.
+- A Foundations `ChoiceCard` (`control="action" size="sm"`): `rounded-xl`, 0.5px `edge-4`, `surface-1`, 12px / 8px padding, 12px gap; the mockup is its `media`, the price line its `children`, a 16px › at the end.
 - Mockup: 84×84 (`w-[84px] aspect-square`), `rounded-lg`. `PrintRow` draws the product in its scene; `FileRow` passes `scene={false}` on `surface-2`.
-- Name `14-SB` (14/20, 600) `type-0`, then the optional badge, 8px apart (`gap-2`).
-- Tagline: 2px below (`mt-0.5`), `12-R` `type-2`, clamped to 2 lines.
+- Name `13-M` `type-0` (the card's `sm` title), then the optional badge, 6px apart.
+- Tagline: the card's description, `12-R` `type-2`, clamped to 2 lines.
 - Price: 4px below (`mt-1`), `13-M`.
 - Row height: 100px (84px mockup + 16px padding) for typical content.
 
@@ -216,7 +216,7 @@ Shown only when `product.allowOrientation`. Picking an orientation also resets t
 - Mockup `aspect-[5/4] rounded-xl` with the "In your cart" pill top-left (12px in): `rounded-full success-bg success`, `px-3 py-1.5` (12px / 6px), `gap-1.5`, `12-M` (12/16, 500), `shadow-sm`, filled `CheckCircle` 16px.
 - Title `16-SB` 20px below (`mt-5`). Line `13-R type-2` 2px below: "{size} · {total}". Files add a `13-R type-2` note, 8px below, max 320px wide.
 - Buttons: `mt-6` (24px), a one-column grid, `gap-2` (8px), each full width: primary `2xl` Checkout (`icon={ArrowRight} iconPosition="right"`, `slide` interaction), outline `2xl` "View cart (n)", ghost `xl` (40px) "Make / Buy something else with this photo".
-- "Keep browsing the gallery": a text button 8px below, `13-R type-2`, `type-0` and underlined (4px offset) on hover. Closes the panel.
+- "Keep browsing the gallery": a ghost `Button` `lg` (36px) 8px below, in a `DialogClose`. Closes the panel.
 
 ## Responsive behaviour
 
@@ -251,7 +251,7 @@ All eased transitions use the app curve `ease = [0.22, 1, 0.36, 1]`.
 - Back and Close are icon-only with `aria-label="Back"` / `"Close"`.
 - The progress (`StepProgress`) is a `role="group"` named "Step N of M: {label}"; its bars and labels are `aria-hidden`.
 - Category chips are `role="tab"` with `aria-selected` inside a `role="tablist"` (`aria-label="Categories"`); the list is a `role="tabpanel"`. There's no arrow-key navigation and no `aria-controls`; each chip is its own tab stop.
-- Product rows are native `<button>`s; the mockup thumbnails are decorative. The photo row thumb has `alt=""`.
+- Product rows are `ChoiceCard`s (native buttons, `type="button"`); the mockup thumbnails are decorative. The photo row thumb has `alt=""`.
 - The quantity `Stepper`: the count is a `role="spinbutton"` named "Quantity" (↑ / ↓ step it); its buttons are labelled "Fewer" / "More" and use `disabled` at the limits.
 - Orientation is a `radiogroup` ("Orientation") of `role="radio"` tabs with `aria-checked`.
 - The quality notice is `role="status"`, or `role="alert"` at low resolution.
@@ -290,7 +290,6 @@ All eased transitions use the app curve `ease = [0.22, 1, 0.36, 1]`.
 - Hard-coded colours: Close hover `surface-3`, crop frame `bg-surface-3`, crop pills `bg-static-white-90`.
 - The overlay fade sets no `transition`, so it uses framer's default rather than the app curve.
 - On phones the action bar button is auto width beside the price, not full width as CLAUDE.md phone rule 1 asks.
-- Product rows and the store link have no focus-visible ring of their own. Header Back / Close (`IconButton`), category chips (`Chip size="md"`) and the quantity `Stepper` buttons (`IconButton` `ghost` `sm`) use the 2px `ring`.
 - `FileRow` checks `digital.owns(photo)` with no version, while `FileStep` checks the picked version (`owns(photo, size)`). A photo owned in a smaller version can read "Yours" on the row and not on Details.
 - The whole-gallery branches (`mode === 'gallery'`) are only reachable through `startProduct`; `quickBuyEligible` keeps the Whole Gallery Download out of the list and no caller starts on it today.
 - `digital.ownsAll` is passed in by `GalleryPage` but never read.

@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Bank, Copy, CreditCard, ArrowsLeftRight, GoogleLogo, Images, UploadSimple } from '@phosphor-icons/react'
-import { ChoiceCard, ChoiceGroup, CHOICE_SIZES, Tag } from '../../components/ui'
+import { Bank, Copy, CreditCard, ArrowsLeftRight, GoogleLogo, Images, UploadSimple, Briefcase, Storefront, UsersThree } from '@phosphor-icons/react'
+import { ChoiceCard, ChoiceGroup, CHOICE_CONTROLS, CHOICE_SIZES, CHOICE_VARIANTS, Tag } from '../../components/ui'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/ChoiceCard.md?raw'
 import { PartTokens, TokenIntro } from './tokenTable'
@@ -19,11 +19,12 @@ export default {
   title: 'Foundations/ChoiceCard',
   component: ChoiceCard,
   parameters: specDocs(spec),
-  args: { title: 'High res', description: 'Original resolution, no watermark', selected: false, indicator: 'end', layout: 'row', variant: 'card', size: 'md', disabled: false },
+  args: { title: 'High res', description: 'Original resolution, no watermark', selected: false, control: 'radio', indicator: 'end', layout: 'row', variant: 'card', size: 'md', disabled: false },
   argTypes: {
     indicator: { control: 'inline-radio', options: ['start', 'end', 'none'] },
     layout: { control: 'inline-radio', options: ['row', 'tile'] },
-    variant: { control: 'inline-radio', options: ['card', 'plain'] },
+    control: { control: 'inline-radio', options: CHOICE_CONTROLS, description: '`radio` (in a ChoiceGroup), `checkbox` (toggles on its own) or `action` (moves on when tapped; a › in place of the indicator).' },
+    variant: { control: 'inline-radio', options: CHOICE_VARIANTS },
     size: { control: 'inline-radio', options: CHOICE_SIZES },
     icon: { control: false },
   },
@@ -83,6 +84,38 @@ export const Tiles = {
 /** `variant="plain"`: a radio list with no box (dashboard settings). */
 export const Plain = {
   render: () => <Group variant="plain" indicator="start" label="Who can see it" className="gap-3" items={[{ id: 'everyone', title: <>Everyone with the link <Tag size="md" tone="dark">Default</Tag></>, description: 'No sign-in' }, { id: 'email', title: 'Signed-in guests', description: 'They enter their email first' }, { id: 'pin', title: 'PIN', description: 'A 4-digit code you share' }]} />,
+}
+
+function Checks() {
+  const [on, setOn] = useState(['all'])
+  const toggle = (id) => setOn((xs) => (xs.includes(id) ? xs.filter((x) => x !== id) : [...xs, id]))
+  return (
+    <div className="space-y-1">
+      {[
+        { id: 'all', title: 'All photos', description: '248 photos' },
+        { id: 'wall', title: 'For the wall', description: '12 photos · all downloaded before' },
+        { id: 'empty', title: 'Empty set', description: 'No photos', disabled: true },
+      ].map(({ id, ...it }) => (
+        <ChoiceCard key={id} control="checkbox" variant="row" selected={on.includes(id)} onClick={() => toggle(id)} {...it} />
+      ))}
+    </div>
+  )
+}
+/** `control="checkbox"`, `variant="row"`: a list of things to tick, no edge; a row fills while ticked (DownloadPane sources, SizePrompt's checks). */
+export const CheckboxRows = { name: 'Checkbox rows (DownloadPane, SizePrompt)', render: () => <Checks /> }
+
+/** `control="action"`: a card that moves on when tapped, with a › at the end (SignIn's role picker, Quick buy's products and its store link, the whole-gallery offer). */
+export const Actions = {
+  name: 'Actions (SignIn, Quick buy)',
+  render: () => (
+    <div className="space-y-5">
+      <div className="grid gap-2">
+        <ChoiceCard control="action" size="lg" icon={UsersThree} title="I’m a guest" description="I was at the wedding" />
+        <ChoiceCard control="action" size="lg" icon={Briefcase} title="I’m a vendor" description="I worked on the day" />
+      </div>
+      <ChoiceCard control="action" variant="row" size="sm" icon={Storefront} title="Albums, sets and packages are in the full store" />
+    </div>
+  ),
 }
 
 export const Tokens = {

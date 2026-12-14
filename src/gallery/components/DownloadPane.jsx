@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Check, FileZip, Handbag, Images, Info, LockSimple } from '@phosphor-icons/react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../../state/store'
-import { Button, ChoiceCard, ChoiceGroup, Dialog, DialogBody, DialogHeader, Checkbox, Tabs } from '../../components/ui'
+import { Button, ChoiceCard, ChoiceGroup, Dialog, DialogBody, DialogHeader, Tabs } from '../../components/ui'
 import { cn, money } from '../../lib/utils'
 import { downloadPhotos } from '../lib/actions'
 import { addOrderToCart, fitAllowance } from '../lib/downloads'
@@ -292,7 +292,7 @@ function PickStep({ sources, chosen, onToggle, overlap, size, onSize, sizePref, 
         {groups.map((g) => (
           <div key={g.title ?? 'main'}>
             {g.title && <p className="mb-1.5 px-2 text-11-sb uppercase text-type-2">{g.title}</p>}
-            <div className="-mx-2 space-y-0.5">
+            <div className="-mx-3.5 space-y-0.5">
               {g.items.map((s) => (
                 <SourceRow key={s.id} source={s} on={chosen.includes(s.id)} onPick={() => onToggle(s.id)} isNew={dl.isNew} />
               ))}
@@ -399,32 +399,29 @@ function SourceRow({ source, on, onPick, isNew }) {
   const before = n - source.photos.filter(isNew).length
   const cover = source.photos[0]
   return (
-    <button
-      role="checkbox"
-      aria-checked={on}
+    <ChoiceCard
+      control="checkbox"
+      variant="row"
+      selected={on}
       onClick={onPick}
       disabled={!n}
-      className={cn(
-        'flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left outline-none transition hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40',
-        on && 'bg-surface-2'
-      )}
-    >
-      <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-surface-2">
-        {cover ? (
-          <img src={cover.thumb} alt="" loading="lazy" draggable={false} className="h-full w-full object-cover" />
-        ) : (
-          <span className="grid h-full w-full place-items-center text-type-3"><Images size={20} /></span>
-        )}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-14-m text-type-0">{source.label}</span>
-        <span className="block truncate text-12-r tabular-nums text-type-2">
+      media={
+        <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-surface-2">
+          {cover ? (
+            <img src={cover.thumb} alt="" loading="lazy" draggable={false} className="h-full w-full object-cover" />
+          ) : (
+            <span className="grid h-full w-full place-items-center text-type-3"><Images size={20} /></span>
+          )}
+        </span>
+      }
+      title={<span className="min-w-0 truncate">{source.label}</span>}
+      description={
+        <span className="block truncate tabular-nums">
           {n ? plural(n) : source.empty ?? 'No photos'}
           {before > 0 && <span className="text-type-3"> · {before === n ? 'all' : before.toLocaleString()} downloaded before</span>}
         </span>
-      </span>
-      <Checkbox checked={on} />
-    </button>
+      }
+    />
   )
 }
 

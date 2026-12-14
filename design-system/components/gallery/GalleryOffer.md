@@ -1,90 +1,80 @@
 # GalleryOffer
 
-A one-line dashed button that nudges the visitor toward buying the whole gallery in High res, with its sale price.
+A card that nudges the visitor toward buying the whole gallery in High res, with its sale price. A Foundations `ChoiceCard` with `control="action"`.
 
 | | |
 |---|---|
 | Source | `src/gallery/components/BuyDownloads.jsx` (`export function GalleryOffer`) |
 | Used in | [SizePrompt](./SizePrompt.md) (size step with one paid file; High res step with several) and `DownloadPane` `PickStep` (under the order summary or allowance card) |
-| Built on | A native `<button>`, Phosphor `Sparkle`, `money()` from `src/lib/utils.js` |
+| Built on | [ChoiceCard](../primitives/ChoiceCard.md) (`control="action" size="sm" icon={Sparkle}`), `money()` from `src/lib/utils.js` |
 
 ## Anatomy
 
-1. **Container**: a full-width button with a dashed border.
+1. **Container**: a full-width `ChoiceCard` (bordered card).
 2. **Sparkle icon**: 16px, left.
-3. **Offer**: "Whole gallery in {version}: {$price}" in `type-0`.
-4. **Full price** (optional): struck through in `type-3`.
-5. **Count**: " · all {N photos}" in `type-2`.
+3. **Title**: "Whole gallery in {version}: {$price}", then the full price struck through when discounted.
+4. **Description**: "All {N photos}".
+5. **›**: the action card's 16px `CaretRight` on the right.
 
 ## API
 
 | Prop | Type | Default | What it does |
 |---|---|---|---|
 | `quote` | object from `useDownloads().quote(...)`, or `null` | | Reads `gallery` (sale price), `galleryWas` (full price), `whole` and `label`. Renders nothing when there's no `gallery` price or the order is already the whole gallery (`whole`). |
-| `galleryCount` | number | | Photos in the gallery, for "all N photos". |
+| `galleryCount` | number | | Photos in the gallery, for "All N photos". |
 | `onPick` | `() => void` | | Click. SizePrompt calls `onBuyGallery('file:{version}')`, which closes it and opens the Download pane on Whole gallery in that version. The Download pane ticks Whole gallery and switches Web size to the original. |
 
 ## Variants
 
-One variant.
+One variant: the `ChoiceCard` `card` look.
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Default | transparent | Offer `type-0` (#181818); rest `type-2` (#71717a); icon `type-2` | 1px dashed `border` (#e4e4e7) | none | The whole-gallery upsell under a size or order card |
+| Default | `surface-1`; hover `surface-2` | Title `13-M type-0`; description `12-R type-2`; icon `type-0`; › `type-2` | 0.5px `edge-4`; hover `edge-3` | none | The whole-gallery upsell under a size or order card |
 
 ## Sizes
 
-Fixed size; one row.
-
-| Scale | Prop value | Height | Padding (x / y) | Gap | Type token | Icon | Radius |
-|---|---|---|---|---|---|---|---|
-| M (only) | — | 40px on one line (18px line + 20px padding + 2px border); grows when the text wraps | 14px / 10px (`px-3.5 py-2.5`) | 10px (`gap-2.5`) | `12-R-P` (12/18, 400) | 16px | `rounded-xl` (12px) |
+Fixed: `ChoiceCard` `sm` (12px / 8px padding, 12px gap, 16px icon, `rounded-xl`). About 52px tall; grows when the title wraps.
 
 ## States
 
 | State | Trigger | Background | Text / icon | Border / ring | Other |
 |---|---|---|---|---|---|
-| Default | | transparent | As in Variants | 1px dashed `border` | |
-| Hover | Pointer over | `surface-2` (#f6f6f6) | | | |
-| Focus-visible | Keyboard | | | 2px `ring` (#181818), no outline | |
-| Discounted | `quote.galleryWas` set | | Full price after the offer, struck through (`<s>`), `type-3` (#919191), 4px left margin (`ml-1`) | | |
+| Default | | `surface-1` | As in Variants | `edge-4` | |
+| Hover | Pointer over | `surface-2` | › `type-0`, 2px right | `edge-3` | |
+| Focus-visible | Keyboard | | | 2px `edge-focus` ring | |
+| Discounted | `quote.galleryWas` set | | Full price after the offer, struck through (`<s>`), `12-R type-3`, 4px left margin | | |
 | Hidden | No `quote`, no `quote.gallery`, or `quote.whole` | | | | Renders nothing |
-| Pressed / disabled / loading / error | | | | | None |
 
 Callers also hide it when the photo or gallery is already owned, when `onBuyGallery` isn't passed (SizePrompt), and when Whole gallery is already ticked (Download pane).
 
 ## Spacing and layout
 
-- `mt-3` (12px) above, built in. The Download pane wraps it in `-mt-3` to cancel that inside its spaced column.
-- `flex w-full items-center gap-2.5 rounded-xl border border-dashed border-border px-3.5 py-2.5 text-left`.
-- Icon `shrink-0`. Text `min-w-0 flex-1`, wraps when long.
+- `mt-3` (12px) above (layout `className`). The Download pane wraps it in `-mt-3` to cancel that inside its spaced column.
 
 ## Responsive behaviour
 
 | Width | Behaviour |
 |---|---|
-| Phone (< 640) | Full width of the sheet or pane; the text wraps to two lines when needed. It's an inline upsell row, not a primary action, so it doesn't move to the bottom bar. |
-| Tablet (640–1023) | Same, inside the 400px dialog or 440px pane. |
-| Desktop (≥ 1024) | Same. |
+| Phone (< 640) | Full width of the sheet or pane; the title wraps when needed. It's an inline upsell card, not a primary action, so it doesn't move to the bottom bar. |
+| Tablet / desktop | Same, inside the 400px dialog or 440px pane. |
 
 ## Motion
 
 | What moves | Property | Duration | Easing | Trigger |
 |---|---|---|---|---|
-| Container | background, ring (`transition`) | Tailwind default (150ms) | CSS default | Hover, focus |
+| Card | background, border (`transition`) | 150ms | CSS default | Hover, focus |
+| › | `translateX 0 → 2px` | 150ms | CSS default | Hover |
 
 ## Accessibility
 
-- A native `<button>`; its name is the whole visible text ("Whole gallery in original resolution: $119 $149 · all 240 photos").
+- A native button (`type="button"`); its name is the visible text ("Whole gallery in original resolution: $119 $149 All 240 photos").
 - The struck full price uses `<s>`; there's no hidden "was" text, so the two prices are read back to back.
-- The icon is decorative and has no label.
-- `outline-none` with a `focus-visible` 2px `ring`.
-- No `type="button"`. It isn't inside a form today.
+- The icon and › are decorative.
 
 ## Content
 
-- "Whole gallery in {label in lower case}: {$gallery}", then the struck "{$galleryWas}" when discounted, then " · all {N} photo(s)".
-- Example: "Whole gallery in 3,600px long edge: $119 ~~$149~~ · all 240 photos".
+- Title "Whole gallery in {label in lower case}: {$gallery}", then the struck "{$galleryWas}" when discounted; description "All {N} photo(s)".
 
 ## Usage
 
@@ -97,4 +87,3 @@ Callers also hide it when the photo or gallery is already owned, when `onBuyGall
 
 - Its 12px top margin is built in, so the Download pane has to cancel it with `-mt-3`.
 - The struck price has no accessible "was" label.
-- No `type="button"`.

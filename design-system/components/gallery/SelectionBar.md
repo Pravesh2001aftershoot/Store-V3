@@ -6,7 +6,7 @@ The selection tray shown while multi-selecting photos: a white card docked at th
 |---|---|
 | Source | `src/gallery/components/SelectionBar.jsx` (`export default SelectionBar`; internal `Strip`, `NameForm`, `NamePanel`) |
 | Used in | `GalleryPage` (`src/gallery/GalleryPage.jsx`), shown while `selecting` |
-| Built on | `Button`, `IconButton`, `Menu`, `BottomSheet` (`src/components/ui`), framer-motion (`motion`, `AnimatePresence`), `useBreakpoint` (`src/gallery/lib/hooks.js`), `MAX_SETS` (`src/gallery/lib/actions.js`, `2`), Phosphor icons, `cn()` |
+| Built on | `Button`, `IconButton`, `Field`, `Menu`, `BottomSheet` (`src/components/ui`), framer-motion (`motion`, `AnimatePresence`), `useBreakpoint` (`src/gallery/lib/hooks.js`), `MAX_SETS` (`src/gallery/lib/actions.js`, `2`), Phosphor icons, `cn()` |
 
 ## Anatomy
 
@@ -60,7 +60,7 @@ The selection tray shown while multi-selecting photos: a white card docked at th
 | Strip gap | 8px | 8px |
 | Icon buttons | 40px | 40px |
 | Phone top bar | 64px + safe area, 16px sides, `surface-0`, `border-b` | — |
-| Name field / Create set | 48px (sheet, `2xl` Button full width) | 40px field, 32px `md` Buttons |
+| Name field / Create set | 48px `Field size="xl"` (16px text so iOS doesn't zoom) and a `2xl` Button, full width (sheet) | 40px `Field size="md"`, 32px `md` Buttons |
 
 ## States
 
@@ -111,7 +111,7 @@ CLAUDE.md phone rules:
 - Icon actions: `aria-label` and `title` ("Hide the selected photos", "Download", "Share"); ✕ is "Cancel selection" / "Cancel (Esc)".
 - Add to: see `Menu` (`aria-haspopup`, `aria-expanded`, `role="menu"` / `menuitem`).
 - Keys while open: Esc closes the menu or the name form if open, otherwise leaves selection. ⌘/Ctrl+A selects all, except while naming or typing.
-- Name field: `aria-label="Set name"`, `maxLength` 40, `enterKeyHint="done"`.
+- Name field: a Foundations `Field`, `aria-label="Set name"`, `maxLength` 40, `enterKeyHint="done"`; its text is selected on open.
 
 ## Content
 

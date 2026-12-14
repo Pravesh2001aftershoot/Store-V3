@@ -6,7 +6,7 @@ The gallery's full-screen photo viewer (the loupe): one photo on a dark backgrou
 |---|---|
 | Source | `src/gallery/components/Lightbox.jsx` (`export default Lightbox`; internal `FilmStrip`, `useCoarsePointer`) |
 | Used in | `GalleryPage` (`src/gallery/GalleryPage.jsx`). The Builder has its own, separate `Lightbox` in `src/pages/Builder.jsx`. |
-| Built on | framer-motion (`motion`, `AnimatePresence`, variants, `drag`), `LeftBadge` / `downloadLabel` (`Photo.jsx`), `useDownloadAction`, `usePermissions`, `downloadPhoto` / `sharePhoto`, Phosphor icons |
+| Built on | The Foundations `Button` (`light`, Buy print) and `IconButton` (`dark`, header), framer-motion (`motion`, `AnimatePresence`, variants, `drag`), `LeftBadge` / `downloadLabel` (`Photo.jsx`), `useDownloadAction`, `usePermissions`, `downloadPhoto` / `sharePhoto`, Phosphor icons |
 
 ## Anatomy
 
@@ -37,7 +37,7 @@ Header actions follow the visitor's permissions: Favourite needs `can.favorites.
 | Header icon button | transparent | `static-white-80`, 20px icon | none | none | Favourite, Hide, Download, Share, Close |
 | Favourited heart | transparent | filled heart in `destructive` (#dc2626) | none | none | |
 | Prev / next | transparent | `static-white-80`, 24px caret | none | none | |
-| Buy print | white | `type-0`, `text-14-m` (14/20, 500), 16px `Handbag` | none | none | The one filled action |
+| Buy print | `Button variant="light" size="xl"`: `static-white` | `type-0`, `text-14-m`, 16px `Handbag` | none | none | The one filled action |
 | Position / name | | `text-13-r` (13/16, 400) `static-white-60`, `tabular-nums` | | | |
 | Film-strip thumb | | | 2px ring, `transparent`; current: white with a 2px `type-0` offset | none | |
 
@@ -58,9 +58,9 @@ Fixed size: the viewer always fills the screen. Thumbs keep each photo's aspect 
 |---|---|---|---|---|---|
 | Default | `index` set | `type-0` | | | Body scroll locked (`overflow: hidden`). |
 | Hover (icon buttons, prev / next) | Pointer over | `static-white-10` | white | | |
-| Hover (Buy print) | Pointer over | `static-white-90` | | | |
+| Hover (Buy print) | Pointer over | `--ui--surface-light-hover` | | | |
 | Hover (film-strip thumb) | Pointer over | | | | Opacity 50% → 80%. |
-| Focus-visible | Keyboard focus | | | | Icon buttons (`IconButton variant="dark" size="lg"`): 2px `ring` with a 2px offset. Buy print: browser default outline. |
+| Focus-visible | Keyboard focus | | | | Icon buttons (`IconButton variant="dark" size="lg"`): 2px `ring` with a 2px offset. Buy print: `Button`'s 2px outline with a 2px offset. |
 | Pressed | | | | | None. |
 | Selected / on: favourited | Photo in `favorites` | | Filled `destructive` heart | | `aria-pressed="true"`. |
 | Selected / on: hidden | Photo in `hidden` | | `Eye` icon (Unhide) instead of `EyeSlash` | | `aria-pressed="true"`. |
@@ -84,7 +84,7 @@ Fixed size: the viewer always fills the screen. Thumbs keep each photo's aspect 
 
 | Width | Behaviour |
 |---|---|
-| Phone (< 640) | Header shows only the position (name hidden) and Buy print shows only its icon. Swipe moves between photos on coarse pointers. Thumbs are 56px tall. Photo has 8px side padding. |
+| Phone (< 640) | Header shows only the position (name hidden) and Buy print reads "Buy" (" print" is `max-sm:hidden`). Swipe moves between photos on coarse pointers. Thumbs are 56px tall. Photo has 8px side padding. |
 | Tablet (640–1023) | Name and "Buy print" label show. Thumbs 56px below `md` (768), 80px from `md`; padding steps up at `md`. Touch tablets can swipe. |
 | Desktop (≥ 1024) | As tablet from `md`: 80px thumbs, 80px side padding, carets 24px from the edges. |
 
@@ -106,7 +106,7 @@ CLAUDE.md phone rules: the header buttons are compact icon toolbar buttons and B
 - Viewer: `role="dialog" aria-modal="true"`, `aria-label` is the photo name.
 - Keys (while open): Esc closes, ← / → step back and forward.
 - Labels: "Favourite" (`aria-pressed`), "Hide photo" / "Unhide photo" (`aria-pressed`, `title` "Hide" / "Unhide"), Download from `downloadLabel(left)` ("Download photo · N downloads left"), "Share photo", "Close", "Previous photo", "Next photo".
-- Buy print has no `aria-label`. On phones its text is `max-sm:hidden` (`display: none`), so the button has no accessible name there.
+- Buy print's name is its text: "Buy print", or "Buy" on phones.
 - Film strip: `<nav aria-label="Film strip">`; thumbs are buttons labelled "View {name}", the current one `aria-current="true"`. Thumb images are `alt=""`.
 - Focus isn't moved into the viewer on open, isn't trapped, and isn't returned to the tile on close.
 
@@ -124,7 +124,6 @@ CLAUDE.md phone rules: the header buttons are compact icon toolbar buttons and B
 ## Known gaps
 
 - The photo slide uses `easeOut` and the viewer fade uses framer's default, not the app curve `[0.22, 1, 0.36, 1]`.
-- On phones Buy print loses its visible text and has no `aria-label`, so it has no accessible name.
 - No focus management: focus isn't moved in, trapped or restored. It isn't a Radix dialog, unlike the other gallery panes.
 - The `FilmStrip` comment says the rail is vertical on desktop; the code always lays it out horizontally.
 - Film-strip thumbs use `rounded-none` while tiles can be rounded (`corners: 'rounded'`).

@@ -5,7 +5,7 @@ The single-line text input on both sides: labelled form fields (checkout, paymen
 | | |
 |---|---|
 | Source | `src/components/ui/Field.jsx` (`export const Field`, plus `FIELD_SIZE_NAMES`, `FIELD_VARIANT_NAMES`), re-exported from `src/components/ui/index.jsx` |
-| Used in | Client: `Checkout` (12), `Payment` (4), `WebsitePage` contact form (3). Dashboard: form fields (contacts, account, catalogs, orders, approved people), every search (galleries, contacts, photos, settings, analytics, catalogs, portfolio galleries), the gallery settings inputs (password, download limits, expiry date), add-a-line inputs (website inclusions, portfolio specialities, album notes), and the store editors' option, choice and highlight names and `NumberInput` |
+| Used in | Client: `Checkout` (12), `Payment` (4), `WebsitePage` contact form (3), gallery `SignIn` (email, password: `xl`), `SelectionBar` set name (`md`; `xl` in the sheet). Dashboard: form fields (contacts, account, catalogs, orders, approved people), every search (galleries, contacts, photos, settings, analytics, catalogs, portfolio galleries), the gallery settings inputs (password, download limits, expiry date), add-a-line inputs (website inclusions, portfolio specialities, album notes), and the store editors' option, choice and highlight names and `NumberInput` |
 | Built on | A native `<label>` (a `<span>` when there's no `label`) wrapping an `<input>`; the ✕ is the shared `IconButton`; corners from `corners.js` |
 
 ## Anatomy
@@ -25,7 +25,7 @@ The single-line text input on both sides: labelled form fields (checkout, paymen
 | Prop | Type | Default | What it does |
 |---|---|---|---|
 | `label` | node | | The text above the input. Leave it out only where the caller shows its own label or the field explains itself (a search); then pass `aria-label`. |
-| `size` | `sm` · `md` · `lg` · `inline` | `lg` | Height and type: 36px `13-R`, 40px `14-R`, 44px `14-R`, the same steps as `Select`. `inline` has no height or type of its own: it takes the text size of where it sits, for renaming a title or set name in place (`InlineName`, the image panel's set name, portfolio gallery titles). |
+| `size` | `sm` · `md` · `lg` · `xl` · `inline` | `lg` | Height and type: 36px `13-R`, 40px `14-R`, 44px `14-R`, the same steps as `Select`; `xl` 48px, `16-R` on phones and `14-R` from 768px. `inline` has no height or type of its own: it takes the text size of where it sits, for renaming a title or set name in place (`InlineName`, the image panel's set name, portfolio gallery titles). |
 | `variant` | `outline` · `muted` · `subtle` | `outline` | Fill and edge, matching `Select`: white with an edge; grey fill with no edge (editor side panels); page fill with an edge (settings cards). |
 | `corner` | `rounded` · `pill` · `sharp` | `rounded` | Corner style, the same as `Button`: `rounded` is 4px, 6px at `lg`. `pill` widens the side padding to 16px. |
 | `icon` | Phosphor icon | | A leading 16px icon (`MagnifyingGlass` for search). |
@@ -66,6 +66,7 @@ Text `type-0`, placeholder `type-3`, label `type-1`, icon `type-3` in every vari
 | S | `sm` | 36px (`h-9`) | 12px; 16px as a pill | `text-13-r` | 4px | Dense toolbars and rows, editor panels |
 | M | `md` | 40px (`h-10`) | 12px; 16px as a pill | `text-14-r` | 4px | Searches, settings inputs |
 | L | `lg` (default) | 44px (`h-11`) | 14px; 16px as a pill | `text-14-r` | 6px | Labelled form fields |
+| XL | `xl` | 48px (`h-12`) | 14px; 16px as a pill | `text-16-r` below 768px (iOS doesn't zoom on focus), `text-14-r` from 768px | 6px | Touch forms that stand alone: the gallery `SignIn` email and password, the set name in `SelectionBar`'s sheet |
 
 Icon, prefix and suffix sit 8px from the text. With an end button the right padding is 2 / 4 / 6px, which centres the 32px button. The label is `text-13-m` 6px above; errors and hints `text-12-r` 4px below. A labelled `lg` field with no error is 70px tall (20 + 6 + 44).
 

@@ -1,4 +1,5 @@
 import { Sparkle } from '@phosphor-icons/react'
+import { ChoiceCard } from '../../components/ui'
 import { money } from '../../lib/utils'
 
 // Buying high-res downloads from inside the gallery. High res is sold by the store's Digital Download
@@ -44,15 +45,19 @@ export function OrderSummary({ quote, galleryCount, compact = false }) {
 export function GalleryOffer({ quote, galleryCount, onPick }) {
   if (!quote?.gallery || quote.whole) return null
   return (
-    <button
+    <ChoiceCard
+      control="action"
+      size="sm"
+      icon={Sparkle}
       onClick={onPick}
-      className="mt-3 flex w-full items-center gap-2.5 rounded-xl border border-dashed border-border px-3.5 py-2.5 text-left outline-none transition hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      <Sparkle size={16} className="shrink-0 text-type-2" />
-      <span className="min-w-0 flex-1 text-12-r-p text-type-2">
-        <span className="text-type-0">Whole gallery in {quote.label.toLowerCase()}: {money(quote.gallery)}</span>
-        {quote.galleryWas && <s className="ml-1 text-type-3">{money(quote.galleryWas)}</s>} · all {plural(galleryCount)}
-      </span>
-    </button>
+      title={
+        <span>
+          Whole gallery in {quote.label.toLowerCase()}: {money(quote.gallery)}
+          {quote.galleryWas && <s className="ml-1 text-12-r text-type-3">{money(quote.galleryWas)}</s>}
+        </span>
+      }
+      description={`All ${plural(galleryCount)}`}
+      className="mt-3"
+    />
   )
 }

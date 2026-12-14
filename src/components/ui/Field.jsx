@@ -13,6 +13,9 @@ const FIELD_SIZES = {
   md: { box: 'h-10 text-14-r', pad: 'px-3', end: 'pr-1' },
   // Forms (default).
   lg: { box: 'h-11 text-14-r', pad: 'px-3.5', end: 'pr-1.5' },
+  // Touch forms that stand alone (gallery sign-in, naming a set in a sheet): 48px, and 16px text below 768px
+  // so iOS doesn't zoom the page when the field takes focus.
+  xl: { box: 'h-12 text-16-r md:text-14-r', pad: 'px-3.5', end: 'pr-1.5' },
   // Renaming text in place (a title, a set name): no height of its own, the text size of where it sits.
   inline: { box: 'py-0.5', pad: 'px-2', end: 'pr-0.5' },
 }
@@ -32,7 +35,7 @@ const affix = 'pointer-events-none shrink-0 text-(--ui--text-field-affix)'
 /**
  * Text input. `label` (optional; without it pass `aria-label`), `hint` a quiet line under it (hidden while
  * `error` shows; `error={true}` only reddens the edge), `disabled` greys it for read-only values.
- * size sm 36px · md 40px · lg 44px (default) · inline (renaming in place: the text size of where it sits) ·
+ * size sm 36px · md 40px · lg 44px (default) · xl 48px (touch forms; 16px text on phones so iOS doesn't zoom) · inline (renaming in place: the text size of where it sits) ·
  * variant outline (white) | muted (grey fill, no edge) | subtle (page fill) · `corner`: `rounded` (4px; 6px at lg,
  * default), `pill` or `sharp` · `icon`: a leading Phosphor icon · `prefix` / `suffix`: text before or after the
  * value (`$`, `%`) · `onClear`: a ✕ while there's a value · `trailing`: any 32px control at the end ·
@@ -75,7 +78,7 @@ export const Field = forwardRef(function Field(
           multiline ? s.box.replace(/\bh-\S+/, '') : s.box,
           corner === 'pill' && size !== 'inline' && !multiline ? 'px-4' : s.pad,
           end && s.end,
-          cornerClass(corner, size === 'lg'),
+          cornerClass(corner, size === 'lg' || size === 'xl'),
           FIELD_VARIANTS[variant] ?? FIELD_VARIANTS.outline,
           modified && 'border-(color:--ui--border-field-modified)',
           error && 'border-(color:--ui--border-field-error)'

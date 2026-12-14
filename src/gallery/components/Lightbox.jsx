@@ -5,7 +5,7 @@ import { downloadPhoto, sharePhoto } from '../lib/actions'
 import { useDownloadAction } from '../lib/downloads'
 import { LeftBadge, downloadLabel } from './Photo'
 import { usePermissions } from '../lib/visitor'
-import { IconButton } from '../../components/ui'
+import { Button, IconButton } from '../../components/ui'
 
 const SWIPE_DISTANCE = 60 // px dragged before release counts as a swipe
 const SWIPE_VELOCITY = 400 // px/s flick counts as a swipe even if short
@@ -114,9 +114,9 @@ export default function Lightbox({ photos, index, onIndex, onClose, favorites, o
                   <ShareNetwork size={20} />
                 </IconButton>
               )}
-              <button onClick={() => onBuy(photo)} className="mx-1 flex h-10 items-center gap-2 rounded-full bg-static-white px-4 text-14-m text-static-black transition hover:bg-static-white-90">
-                <Handbag size={16} /> <span className="max-sm:hidden">Buy print</span>
-              </button>
+              <Button variant="light" size="xl" icon={Handbag} onClick={() => onBuy(photo)} className="mx-1">
+                Buy<span className="max-sm:hidden"> print</span>
+              </Button>
               <IconButton onClick={onClose} variant="dark" size="lg" aria-label="Close">
                 <X size={20} />
               </IconButton>

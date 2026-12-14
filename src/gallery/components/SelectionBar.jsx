@@ -4,7 +4,7 @@ import { DownloadSimple, EyeSlash, Heart, ShareNetwork, StackPlus, X } from '@ph
 import { cn } from '../../lib/utils'
 import { MAX_SETS } from '../lib/actions'
 import { useBreakpoint } from '../lib/hooks'
-import { BottomSheet, Button, IconButton, Menu } from '../../components/ui'
+import { BottomSheet, Button, Field, IconButton, Menu } from '../../components/ui'
 
 const ease = [0.22, 1, 0.36, 1]
 
@@ -23,7 +23,7 @@ function NameForm({ defaultName, count, onCreate, onCancel, sheet }) {
       <p className={cn('text-type-2', sheet ? 'text-14-r' : 'mt-0.5 text-12-r')}>
         {count} photo{count === 1 ? '' : 's'} · you can keep up to {MAX_SETS} sets
       </p>
-      <input
+      <Field
         ref={input}
         value={name}
         onChange={(e) => setName(e.target.value)}
@@ -31,11 +31,9 @@ function NameForm({ defaultName, count, onCreate, onCancel, sheet }) {
         aria-label="Set name"
         placeholder={defaultName}
         enterKeyHint="done"
-        // 16px on phones so iOS doesn't zoom the page when the field takes focus.
-        className={cn(
-          'mt-3 w-full rounded-lg border border-input bg-surface-1 px-3 text-type-0 outline-none transition focus:border-edge-0',
-          sheet ? 'h-12 text-16-r' : 'h-10 text-14-r'
-        )}
+        // xl in the sheet: 48px, 16px text so iOS doesn't zoom the page when the field takes focus.
+        size={sheet ? 'xl' : 'md'}
+        className="mt-3"
       />
       <div className={cn('flex gap-2', sheet ? 'mt-4 flex-col' : 'mt-3 justify-end')}>
         {/* The sheet closes from its X, the backdrop or a drag down, so it only needs the primary action. */}

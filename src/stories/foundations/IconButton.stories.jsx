@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { X, ArrowLeft, PencilSimple, Heart, DownloadSimple, DotsThree, Lightning } from '@phosphor-icons/react'
+import { X, ArrowLeft, PencilSimple, Heart, DownloadSimple, DotsThree, Lightning, UserCircle } from '@phosphor-icons/react'
 import { IconButton, ICON_BUTTON_CORNERS, INTERACTION_NAMES } from '../../components/ui'
 import { ALL_ICONS, ICON_NAMES, PREFERRED_ICONS } from '../../components/ui/icons'
 import { specDocs } from '../../../.storybook/specDocs'
@@ -110,6 +110,17 @@ export const Pressed = { name: 'Pressed (toggle)', render: (args) => <PressedDem
 const TOKEN_ROWS = [...VARIANTS, 'pressed']
 
 /** The L1 tokens behind every variant, the pressed toggle and each state. The checker shows transparency. */
+/** `active`: the variant's own pressed look held on, with no ARIA. A trigger whose popover is open (the gallery nav's account menu); pass `aria-expanded`. */
+export const Active = {
+  name: 'Active (popover open)',
+  render: () => (
+    <div className="flex items-center gap-2">
+      <IconButton variant="ghost" size="lg" icon={UserCircle} label="Your account" aria-expanded={false} />
+      <IconButton variant="ghost" size="lg" icon={UserCircle} label="Your account" aria-expanded active />
+    </div>
+  ),
+}
+
 export const Tokens = {
   name: 'Tokens (L1)',
   render: () => (

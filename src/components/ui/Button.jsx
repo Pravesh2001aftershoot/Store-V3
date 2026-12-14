@@ -58,6 +58,17 @@ const buttonVariants = cva(
   }
 )
 
+// `active`: the variant's pressed look held on, for a toolbar toggle that's on or a trigger whose popover is open.
+const ACTIVE = {
+  default: 'bg-(--ui--surface-primary-active) text-(--ui--text-primary-active)',
+  secondary: 'bg-(--ui--surface-secondary-active) text-(--ui--text-secondary-active)',
+  outline: 'bg-(--ui--surface-tertiary-active) text-(--ui--text-tertiary-active)',
+  ghost: 'bg-(--ui--surface-clear-active) text-(--ui--text-clear-active)',
+  negative: 'bg-(--ui--surface-negative-active) text-(--ui--text-negative-active)',
+  light: 'bg-(--ui--surface-light-active) text-(--ui--text-light-active)',
+  link: 'bg-(--ui--surface-link-active) text-(--ui--text-link-active)',
+}
+
 // A caller that sets a colour through `className` takes that property over (see colourOverride.js).
 const variantClasses = (variant, className) => withoutOverridden(VARIANTS[variant] ?? VARIANTS.default, className)
 
@@ -87,10 +98,12 @@ export const ICON_POSITIONS = ['none', 'left', 'right']
  * S–XL, 20px at 2XL; icons only come in 12 / 16 / 20 / 24px). `interaction` picks the icon's hover motion from the library in `interactions.jsx`
  * (`none` is off). `status`: `loading` swaps the icon for a spinner and blocks clicks; `done` swaps it for
  * a check. Long labels truncate with an ellipsis. `corner`: `pill` (default), `rounded` (4px; 6px at 2XL) or
- * `sharp` (square). `title` shows as a `Tooltip` above it (not the browser's own).
+ * `sharp` (square). `title` shows as a `Tooltip` above it (not the browser's own). `active` holds the variant's
+ * pressed look (a ghost fills `surface-2`): a toolbar toggle that's on, or a trigger whose popover is open. It
+ * sets no ARIA: pass `aria-pressed` or `aria-expanded` yourself.
  */
 export const Button = forwardRef(function Button(
-  { className, variant = 'default', size = 'md', corner = 'pill', iconPosition, icon, interaction = 'none', status, title, children, as: Comp = 'button', disabled, ...props },
+  { className, variant = 'default', size = 'md', corner = 'pill', iconPosition, icon, interaction = 'none', status, title, active = false, children, as: Comp = 'button', disabled, ...props },
   ref
 ) {
   const s = PADDING[size] ? size : 'md'
@@ -112,7 +125,7 @@ export const Button = forwardRef(function Button(
   return (
     <Comp
       ref={ref}
-      className={cn(buttonVariants({ size: s, corner }), variantClasses(variant, className), pad, className)}
+      className={cn(buttonVariants({ size: s, corner }), variantClasses(variant, className), active && withoutOverridden(ACTIVE[variant] ?? ACTIVE.default, className), pad, className)}
       // Loading keeps the variant's look (no disabled styling) but takes no clicks or key presses.
       {...(isNative ? { disabled } : { 'aria-disabled': disabled || undefined })}
       {...props}

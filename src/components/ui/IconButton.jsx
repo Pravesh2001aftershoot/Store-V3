@@ -31,6 +31,15 @@ const SIZES = {
 }
 // Corner style, as on Button: `rounded` is the spec's 4px at every size here (32–40px).
 import { CORNERS, CORNER_NAMES } from './corners'
+// `active`: the variant's pressed look held on (its popover is open), with no ARIA of its own.
+const ACTIVE = {
+  muted: 'bg-(--ui--surface-icon-muted-active) text-(--ui--text-icon-muted-active)',
+  ghost: 'bg-(--ui--surface-icon-ghost-active) text-(--ui--text-icon-ghost-active)',
+  clear: 'bg-(--ui--surface-icon-clear-active) text-(--ui--text-icon-clear-active)',
+  outline: 'bg-(--ui--surface-icon-outline-active) text-(--ui--text-icon-outline-active)',
+  photo: 'bg-(--ui--surface-icon-photo-active) text-(--ui--text-icon-photo-active)',
+  dark: 'bg-(--ui--surface-icon-dark-active) text-(--ui--text-icon-dark-active)',
+}
 // A toggle that is on (`pressed`): the icon-pressed tokens, whatever the variant (Quick buy on a catalog's product).
 const PRESSED = 'bg-(--ui--surface-icon-pressed) text-(--ui--text-icon-pressed) hover:bg-(--ui--surface-icon-pressed-hover) hover:text-(--ui--text-icon-pressed-hover) active:bg-(--ui--surface-icon-pressed-active) active:text-(--ui--text-icon-pressed-active) focus-visible:bg-(--ui--surface-icon-pressed-focus) focus-visible:text-(--ui--text-icon-pressed-focus) focus-visible:outline-(--ui--border-icon-pressed-focus) disabled:bg-(--ui--surface-icon-pressed-disabled) disabled:text-(--ui--text-icon-pressed-disabled) aria-disabled:bg-(--ui--surface-icon-pressed-disabled) aria-disabled:text-(--ui--text-icon-pressed-disabled) border-transparent shadow-none'
 
@@ -44,10 +53,11 @@ export const ICON_BUTTON_CORNERS = CORNER_NAMES
  * or `false` for none. Pass the icon as `icon` (a Phosphor component or
  * element, swappable) or as children; either way the size binds it. `interaction` picks its hover motion
  * (`none` is off). With `pressed` (true / false) it's a toggle: it sets `aria-pressed`, and on, it fills
- * dark. `as="a"` renders a link. `corner`: `pill` (round, default), `rounded` (4px) or `sharp`.
+ * dark. `active` holds the variant's own pressed look instead, with no ARIA (a trigger whose popover is open:
+ * pass `aria-expanded`). `as="a"` renders a link. `corner`: `pill` (round, default), `rounded` (4px) or `sharp`.
  */
 export const IconButton = forwardRef(function IconButton(
-  { variant = 'muted', size = 'md', corner = 'pill', icon, label, title, tooltip = 'top', interaction = 'none', pressed, as: Comp = 'button', className, children, ...props },
+  { variant = 'muted', size = 'md', corner = 'pill', icon, label, title, tooltip = 'top', interaction = 'none', pressed, active = false, as: Comp = 'button', className, children, ...props },
   ref
 ) {
   const s = SIZES[size] ?? SIZES.md
@@ -63,6 +73,7 @@ export const IconButton = forwardRef(function IconButton(
         withoutOverridden(VARIANTS[variant] ?? VARIANTS.muted, className),
         CORNERS[corner] ?? CORNERS.pill,
         s.box,
+        active && withoutOverridden(ACTIVE[variant] ?? ACTIVE.muted, className),
         pressed && withoutOverridden(PRESSED, className),
         className
       )}

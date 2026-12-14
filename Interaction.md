@@ -54,6 +54,7 @@ These appear on several screens. The screen sections below refer back here inste
 | Circle | Hover / press | Fill (and icon colour) per variant from the `--ui--*-icon-*` tokens; `muted` #f6f6f6 → #e4e4e7. Pressed keeps the hover colour | `duration-300`, `[0.22, 1, 0.36, 1]` | Tailwind |
 | Circle | Keyboard focus | 2px outline in `--ui--border-icon-{variant}-focus` with a 2px offset, like `Button` | | Tailwind |
 | Circle | Disabled | The shared disabled greys (`-disabled` tokens: `grey-500-40` text, `grey-600-40` / `grey-200-20` fills), no pointer events | | Tailwind |
+| Circle | `active` (its popover is open) | Holds the variant's pressed fill (`ghost`: `surface-2`) until the popover closes. `Button` takes the same `active` prop (the gallery nav's Layout, People, Hidden, Favourites and Download) | `duration-300` | Tailwind |
 
 ### `Chip`: [src/components/ui/atoms.jsx](src/components/ui/atoms.jsx)
 
@@ -112,7 +113,7 @@ These appear on several screens. The screen sections below refer back here inste
 
 Esc and backdrop tap also close the sheet. Body scroll is locked while it's open.
 
-`Menu` ([src/components/ui/Menu.jsx](src/components/ui/Menu.jsx)) uses the same sheet below 640px. On tablet and desktop its popover is drawn in a portal fixed to the trigger, so it isn't clipped by a card and stays attached while the page scrolls; a click outside the trigger and the popover, Esc, or picking an item closes it.
+`Popover` ([src/components/ui/Popover.jsx](src/components/ui/Popover.jsx)) and `Menu` (built on it) use the same sheet below 640px. On tablet and desktop the popover is drawn in a portal fixed to the trigger, so it isn't clipped by a card and stays attached while the page scrolls; a click outside the trigger and the popover, Esc, the heading ✕ (`Popover heading`), or picking a `Menu` item closes it. It opens with `opacity 0 → 1`, `y ±4 → 0`, `scale 0.98 → 1`, `0.15s`, app curve.
 
 ### `ProductCard`: [src/components/ProductCard.jsx](src/components/ProductCard.jsx)
 
@@ -139,7 +140,7 @@ Esc and backdrop tap also close the sheet. Body scroll is locked while it's open
 
 ### `ChoiceCard` and `Swatches`: [src/components/ui/ChoiceCard.jsx](src/components/ui/ChoiceCard.jsx), [Swatches.jsx](src/components/ui/Swatches.jsx)
 
-Radio cards and colour pickers on both sides: OptionGroup, Download photo, the Download pane's High res list, Payment, the editors' colour swatches, and on the dashboard New gallery, Copy or move, New album page sizes and the settings radios.
+Radio cards and colour pickers on both sides: OptionGroup, Download photo, the Download pane's High res list, Payment, the editors' colour swatches, and on the dashboard New gallery, Copy or move, New album page sizes and the settings radios. Checkbox cards (`control="checkbox"`): the Download pane's sources and Download photo's checks. Action cards (`control="action"`): the sign-in role picker, Quick buy's products and store link, and the whole-gallery offer.
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
@@ -147,6 +148,8 @@ Radio cards and colour pickers on both sides: OptionGroup, Download photo, the D
 | Card / swatch | Click or tap | Picks it (`role="radio"`, `aria-checked`); the old one clears. The radio dot, when shown, fills | Selected: `edge-0` border on `surface-2`; swatch 2px `edge-0` ring | Tailwind |
 | Group | ← → ↑ ↓ while one has focus | Focus moves to the next or previous option (wrapping round) and picks it; disabled ones are skipped | n/a | React |
 | Card / swatch | Keyboard focus | 2px `edge-focus` ring | n/a | Tailwind |
+| Checkbox card | Click or tap | Toggles it (`role="checkbox"`, `aria-checked`); the box fills and the check pops in. A `row` card fills `surface-2` while ticked | Check `scale 0 → 1`, 0.2s, app curve | framer-motion |
+| Action card | Hover / click or tap | Hover: fill `surface-2` (card: border `edge-3`), the › turns `type-0` and nudges 2px right. Click runs the action | Tailwind default | Tailwind |
 
 ### `ProductMockup`: [src/components/ProductMockup.jsx](src/components/ProductMockup.jsx)
 
@@ -292,7 +295,7 @@ Shown in front of the gallery when its Settings were saved and a step is left (s
 |---|---|---|---|---|
 | Cover photo | Screen opens | Fades in and settles from a slight zoom | `opacity 0 → 1`, `scale 1.06 → 1`, `1.2s`, `ease` | framer-motion |
 | Step | A step is passed / "Change" | The next step slides in from the right (back: from the left) | `opacity 0 → 1`, `x ±24 → 0`, `0.3s`, `ease`, `mode="wait"`. Exit reverses it | framer-motion |
-| Role card | Tap | Saves the role and moves to the next step. Hover: border `→ type-3`, background `→ surface-0`, caret nudges 2px right; press `scale 0.99` | Tailwind default | Tailwind |
+| Role card | Tap | Saves the role and moves to the next step. A `ChoiceCard control="action"`: hover border `→ edge-3`, background `→ surface-2`, › nudges 2px right | Tailwind default | Tailwind |
 | "Not the client? Change" | Tap | Clears the role, email, password and face scan and goes back to the role cards. Only after a role was picked from the cards | n/a | n/a |
 | Email → Continue | Submit (Enter or button) | Disabled while empty. Invalid: "Enter a valid email address". Approved only and not on the list: "This email isn't on the list for {roles}…". Errors turn the field `border-destructive` and clear on typing | n/a | n/a |
 | Password field | Open gallery (Enter or button) | Letters and numbers, masked, 20 max; Open gallery is disabled under 4. Wrong: the field shakes, clears and shows "That password isn't right…" | `x [0, -10, 10, -6, 6, 0]`, `0.4s`, `ease` | framer-motion |
@@ -318,18 +321,18 @@ Buttons for actions the photographer turned off (Favourites, Hidden, People, Dow
 | Collection tab text | Hover / active | Colour `type-2 → type-0` | Tailwind default | Tailwind |
 | Collection tab row | Active tab changes | The row scrolls sideways to centre the active tab | `row.scrollTo({ behavior: 'smooth' })` | Browser native |
 | Collection tab | Tap | The page scrolls so the section heading sits under the nav. Scroll-spy is locked until `scrollend`, wheel or touch (1.5s fallback) | `window.scrollTo({ behavior: 'smooth' })` | Browser native |
-| People button | Click | Opens the Find people pane. `surface-2` while the pane or the People view is open; the icon turns bold in the People view | Tailwind default | Tailwind |
-| Download button | Click | Opens the [Download pane](#download-srcgallerycomponentsdownloadpanejsx) on the current view (Favourites, a set or People) or Whole gallery. `surface-2` while the pane is open. Labelled "Download" from `lg` up, icon only on tablet, a 40px icon beside Shop in the phone top bar. Not shown when the photographer has turned downloads off | Tailwind default | Tailwind |
+| People button | Click | Opens the Find people pane. `surface-2` (`active`) while the pane or the People view is open; the icon turns bold in the People view | Tailwind default | Tailwind |
+| Download button | Click | Opens the [Download pane](#download-srcgallerycomponentsdownloadpanejsx) on the current view (Favourites, a set or People) or Whole gallery. `surface-2` (`active`) while the pane is open. Labelled "Download" from `lg` up, an icon button on tablet, a 40px icon beside Shop in the phone top bar. Not shown when the photographer has turned downloads off | Tailwind default | Tailwind |
 | Layout / Hidden / Favourites buttons | Hover / pressed | Background `→ surface-2`. Text labels show from `lg` up; on tablet they're icon plus count. On phones they move to the [dock](#phone-dock) instead. "Shop prints" is an icon-only circle on tablet and a labelled "Shop" pill on phones | Tailwind default | Tailwind |
 | Hidden button | Hover / pressed | Background `→ surface-2`; the eye-slash icon turns bold while the Hidden view is open | Tailwind default | Tailwind |
 | Favourites / Hidden toggle, set tab | Click | Opens that view (or goes back to all photos if it's already open) and jumps back to the top of the grid if scrolled past it. Any selection is cleared | `scrollTo({ behavior: 'instant' })` | Browser native |
 | Set tab | Hover | Text `type-2 → type-0`. No underline: sets aren't part of scroll-spy | Tailwind default | Tailwind |
 | Bucket header (Favourites, Hidden or a set) | View opens | Replaces the tab row instantly: "‹ All photos", name and count, and Clear all / Unhide all / Delete set | n/a | n/a |
 | Delete set / Clear all / Unhide all | Click | A browser `confirm()` dialog; on OK the action runs and the gallery returns to all photos | n/a | Browser native |
-| Layout popover (tablet and desktop) | Open / close | Drops down from the top right | `opacity 0 → 1`, `y -6 → 0`, `scale 0.98 → 1`, `0.2s`, `ease`. Exit reverses it. `origin-top-right` | framer-motion |
+| Layout popover (tablet and desktop) | Open / close | A [Popover](#bottomsheet-and-select-srccomponentsuiselectjsx) titled "Grid layout" with a ✕, 320px, lined up with the Layout button's right edge. Closes on the ✕, the button, a click outside or Esc | `opacity 0 → 1`, `y -4 → 0`, `scale 0.98 → 1`, `0.15s`, `ease`. Exit reverses it | framer-motion |
 | Layout sheet (phone) | Open / close / drag | The shared [BottomSheet](#bottomsheet-and-select-srccomponentsuiselectjsx): backdrop `0.25s`, sheet `y 100% → 0` `0.35s`, drag-to-close at `80px` or `500px/s` | n/a | framer-motion |
-| Segmented control pill (Orientation / Size / Spacing) | Option chosen | The white pill slides sideways to the selected option. One pill behind the buttons, moved by `translateX(index × (100% + 4px))`, not a `layoutId`: the grid re-lays out and the page height (and scroll) changes at the same moment, which a shared-layout animation would read as vertical movement, and a CSS transform keeps running while the grid re-renders | CSS `transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1)` | CSS |
-| Account button | Click | Shown only after a sign-in. Opens a popover (tablet / desktop, same motion as the Layout popover, 280px) or a [bottom sheet](#bottomsheet-and-select-srccomponentsuiselectjsx) (phone) with the email and "Viewing as {role}". **Sign out** clears the session and shows the sign-in screen again. Outside tap or Esc closes the popover | `opacity 0 → 1`, `y -6 → 0`, `scale 0.98 → 1`, `0.2s`, `ease` | framer-motion |
+| Layout setting (Orientation / Thumbnail size / Spacing) | Option chosen | A fill `Tabs` radiogroup: the white thumb slides to the chosen option and the grid re-lays out straight away. The chosen option's hint shows under it | `layoutId`, `0.35s`, `ease` | framer-motion |
+| Account button | Click | Shown only after a sign-in. Opens a [Menu](#menu-srccomponentsuimenujsx) (264px popover on tablet / desktop, a bottom sheet on phones) headed by the avatar, the email and "Viewing as {role}", with one item: **Sign out**, which closes the menu, clears the session and shows the sign-in screen again. The button keeps its `surface-2` fill while the menu is open. Outside tap or Esc closes the popover | `opacity 0 → 1`, `y -4 → 0`, `scale 0.98 → 1`, `0.15s`, `ease` | framer-motion |
 | Photographer name | Hover / click | Text `type-2 → type-0` and an underline appears. Click opens [`/portfolio`](#portfolio-portfolio-srcportfolioportfoliopagejsx) | Tailwind default | Tailwind |
 
 #### Phone dock
@@ -845,7 +848,7 @@ These are observations, not changes. They are useful when tidying up motion.
 6. **The Home hero image 3** has both an entrance `y` (`40 → 0`) and a scroll-linked `y` (`0 → -200px`) on the same element.
 7. **Portfolio hover scrub is mouse-only.** Touch visitors see only the cover, and there is no keyboard equivalent.
 8. **Portfolio photos don't fade in.** Gallery tiles fade in over `500ms` when loaded; portfolio covers and gallery-page photos appear abruptly over the grey placeholder.
-9. **Two toggle styles.** The portfolio grid/list toggle jumps between options, while the gallery layout menu's segmented control slides a pill with `layoutId`.
+9. **Two toggle styles.** The portfolio grid/list toggle jumps between options, while the gallery layout menu's fill `Tabs` slide a thumb with `layoutId`.
 10. **Portfolio header is always visible.** The store header hides on scroll down; the portfolio header stays put, and the work toolbar stacks under it, so about 170px of the viewport is chrome while browsing work on mobile (120px on desktop).
 11. **Cover editor collection chips don't slide.** They switch instantly, while the editor's tab bar and segmented controls slide a pill with `layoutId`.
 12. **Footer changes don't animate.** Switching footer templates or backgrounds swaps the layout instantly, while the cover's text block glides between positions. Adding or removing a social profile has no motion either.
