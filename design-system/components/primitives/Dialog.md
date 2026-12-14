@@ -4,7 +4,7 @@ Every modal surface on both sides: a centred dialog (a sheet from the bottom on 
 
 | | |
 |---|---|
-| Source | `src/components/ui/Dialog.jsx` (`Dialog`, `DialogHeader`, `DialogClose`, `DIALOG_VARIANTS`, `DIALOG_SIZES`, `DIALOG_SIDES`) |
+| Source | `src/components/ui/Dialog.jsx` (`Dialog`, `DialogHeader`, `DialogBody`, `DialogFooter`, `DialogClose`, `DIALOG_VARIANTS`, `DIALOG_SIZES`, `DIALOG_SIDES`) |
 | Story | Foundations/Dialog |
 | Used in | **Centre:** every dashboard dialog (new gallery, gallery settings, add person, save changes, save as template, copy or move photos, contacts: add / edit / add to a gallery / import, new album, catalogs: new / duplicate / rename, markup, reorder categories, order crop (`lg`) and tracking link, disconnect a payment account, analytics person) and the gallery's Download photo (`SizePrompt`, `sm`). **Panel:** Download (`DownloadPane`), Find people (`FacePane`), Buy (`QuickBuy`, `lg`), the store cart (`CartDrawer`), and the dashboard's phone menu (`side="left" size="sm"`). |
 | Built on | `@radix-ui/react-dialog`, framer-motion, `IconButton` |
@@ -15,9 +15,22 @@ Every modal surface on both sides: a centred dialog (a sheet from the bottom on 
 1. **Backdrop**: `--ui--surface-dialog-backdrop` with a 2px blur over the page. A click on it closes the Dialog.
 2. **Surface**: `--ui--surface-dialog`. A card, a sheet or a panel (see Variants).
 3. **Handle** (phone sheet only): a 40 × 4px pill, 12px from the top. Drag it down to close.
-4. **Header** (`DialogHeader`): an optional ← back (`IconButton` ghost), the title, an optional description line, and ✕ (`IconButton` muted). `children` sit under the row (Quick buy's step bars). Panels draw a divider under it.
-5. **Body**: scrolls. `children`.
-6. **Footer** (optional): actions on the right, 8px apart.
+4. **Header** (`DialogHeader`, fixed), left to right: an optional ← back (`IconButton` ghost); an optional **icon** (a 40px `surface-2` circle with a 20px icon, or any element such as an `Avatar`); the **title** with its **sub-text** (`description`) under it; an **actions** slot (more `IconButton`s, text `Button`s, a `Menu`), 4px apart; and ✕ (`IconButton` muted, hidden with `closable={false}`). `children` sit under the row (Quick buy's step bars). Panels draw a divider under it.
+5. **Body** (`DialogBody`): a slot for any content. It takes the height between header and footer and is the only part that scrolls.
+6. **Footer** (`DialogFooter`, fixed, optional): two slots, **start** on the left and **end** on the right (`children` also go to the right), 12px apart; inside each slot 8px. Either takes a `Checkbox`, `IconButton`s, text `Button`s, a note or a total. Panels draw a divider above it.
+
+Build a Dialog from these three parts as its children, or pass `title` and `footer` to `Dialog` and it lays out the same three parts around `children`:
+
+```jsx
+<Dialog open={open} onClose={close}>
+  <DialogHeader title="Add to a gallery" description="Pick where Jane Cooper's photos go" />
+  <DialogBody>{/* anything */}</DialogBody>
+  <DialogFooter>
+    <Button variant="ghost" onClick={close}>Cancel</Button>
+    <Button onClick={add}>Add</Button>
+  </DialogFooter>
+</Dialog>
+```
 
 ## API
 
@@ -29,7 +42,7 @@ Every modal surface on both sides: a centred dialog (a sheet from the bottom on 
 | `variant` | `center` · `panel` | `center` | See Variants. |
 | `size` | `sm` · `md` · `lg` | `md` | Width (see Sizes). |
 | `side` | `right` · `left` | `right` | Panels only. |
-| `title` | node | | Draws the header, a scrolling body and the footer. Without it, `children` fill the surface and render their own `DialogHeader`. |
+| `title` | node | | Shortcut: builds `DialogHeader`, `DialogBody` (around `children`) and `DialogFooter` (around `footer`). Without it, `children` are the parts themselves. |
 | `description` | node | | A line under the title. |
 | `onBack` | `() => void` | | Shows ← before the title. |
 | `header` | node | | Under the header row. |
@@ -38,7 +51,12 @@ Every modal surface on both sides: a centred dialog (a sheet from the bottom on 
 | `initialFocus` | bool | `true` for `center`, `false` for `panel` | Focus the first field (input, textarea, select) on open. Otherwise, or with no field, focus goes to the surface itself, never ✕. |
 | `className`, `bodyClassName` | string | | Layout only. |
 
-`DialogHeader`: `title`, `description`, `onBack`, `backLabel` (`Back`), `children`. `DialogClose`: wrap a button that closes the Dialog (`<DialogClose asChild>`).
+| Part | Props |
+|---|---|
+| `DialogHeader` | `title`, `description` (sub-text), `icon` (Phosphor component or element), `actions` (slot before ✕), `onBack`, `backLabel` (`Back`), `closable` (`true`), `children` (under the row), `className` |
+| `DialogBody` | `padded` (default `true`: 20px sides; 12px top and bottom in a card, 16px in a panel; 20px at the bottom when it's the last part), `className`, `ref` (to reset its scroll), any `div` props |
+| `DialogFooter` | `start` (left slot), `end` or `children` (right slot), `stack` (`true`: on phones `start` sits on top and the `end` buttons stack full width, primary on top, so write the secondary first; `false`: one row on phones, for icon buttons or "Clear" + one action), `className` |
+| `DialogClose` | Wraps a button that closes the Dialog (`<DialogClose asChild>`) |
 
 ## Variants
 
@@ -60,11 +78,11 @@ All motion uses the app curve `[0.22, 1, 0.36, 1]`. The backdrop fades in and ou
 
 Centre widths never go past the screen less 32px.
 
-Header: 20px side padding. Centre: 20px top, title `20-M` (`16-SB` at `sm` and in the phone sheet), and the title wraps. Panel: 16px top, 12px bottom, title `16-SB`, one line, truncated. Description `12-R`. Body: 20px side padding (12px top and bottom in a card, 16px in a panel; 20px under the last line when there's no footer). Footer: 12px top, 20px bottom.
+Header: 20px side padding. Centre: 20px top, title `20-M` (`16-SB` at `sm` and in the phone sheet), and the title wraps. Panel: 16px top, 12px bottom, title `16-SB`, one line, truncated. Description `12-R`. Body: 20px side padding (12px top and bottom in a card, 16px in a panel; 20px under the last line when there's no footer). Footer: 20px sides; a card 12px top and 20px bottom; a panel 12px top, 12px plus the safe area at the bottom, and a divider above.
 
 ### Tokens (L1)
 
-`--ui--surface-dialog` (`surface-1`), `--ui--surface-dialog-backdrop` (`scrim-35`), `--ui--surface-dialog-handle` (`surface-3`), `--ui--border-dialog-header` (`edge-4`), `--ui--text-dialog-title` (`type-0`), `--ui--text-dialog-description` (`type-2`). The ✕ and ← are `IconButton`s and read the icon button tokens. Storybook: Foundations/Dialog › Tokens (L1).
+`--ui--surface-dialog` (`surface-1`), `--ui--surface-dialog-backdrop` (`scrim-35`), `--ui--surface-dialog-handle` (`surface-3`), `--ui--border-dialog-header` (`edge-4`), `--ui--text-dialog-title` (`type-0`), `--ui--text-dialog-description` (`type-2`), `--ui--surface-dialog-icon` (`surface-2`, the header icon circle), `--ui--text-dialog-icon` (`type-0`). The ✕ and ← are `IconButton`s and read the icon button tokens. Storybook: Foundations/Dialog › Tokens (L1).
 
 ## States
 
@@ -87,7 +105,9 @@ Header: 20px side padding. Centre: 20px top, title `20-M` (`16-SB` at `sm` and i
 ## Do and don't
 
 - Do use `center` for a short form or a choice, and `panel` for a flow with steps or a list (download, buy, cart).
-- Do let a flow render its own `DialogHeader` when its title changes per step.
+- Do build from `DialogHeader`, `DialogBody` and `DialogFooter` when the parts change with a step (Download, Find people, Buy).
+- Do keep header `actions` to one or two on phones: the title gets the rest of a 390px row. Put more in a ⋯ `Menu`.
+- Don't put the primary action in the header; it goes in the footer's `end`.
 - Don't build a backdrop and panel by hand. Use `BottomSheet` for a phone list of options (Select, Menu, the gallery's Grid layout).
 
 ## Gaps

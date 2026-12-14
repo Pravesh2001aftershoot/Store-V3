@@ -654,6 +654,8 @@
   --ui--border-dialog-header: var(--edge-4);
   --ui--text-dialog-title: var(--type-0);
   --ui--text-dialog-description: var(--type-2);
+  --ui--surface-dialog-icon: var(--surface-2);
+  --ui--text-dialog-icon: var(--type-0);
   /* Tooltip: the label beside a control on hover or keyboard focus */
   --ui--surface-tooltip: var(--primary);
   --ui--text-tooltip-title: var(--type-inverse);

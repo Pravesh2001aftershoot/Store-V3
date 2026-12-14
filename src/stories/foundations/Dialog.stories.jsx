@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Button, ChoiceCard, ChoiceGroup, Dialog, DialogClose, DialogHeader, DIALOG_SIDES, DIALOG_SIZES, DIALOG_VARIANTS, Field, StepProgress } from '../../components/ui'
+import { DotsThree, DownloadSimple, Envelope, LinkSimple, ShareNetwork, Trash, UsersThree } from '@phosphor-icons/react'
+import { Button, Checkbox, ChoiceCard, ChoiceGroup, Dialog, DialogBody, DialogClose, DialogFooter, DialogHeader, DIALOG_SIDES, DIALOG_SIZES, DIALOG_VARIANTS, Field, IconButton, StepProgress } from '../../components/ui'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Dialog.md?raw'
 import { PartTokens, TokenIntro } from './tokenTable'
@@ -49,6 +50,106 @@ export default {
   ),
 }
 
+/**
+ * The three parts put together by hand: `DialogHeader` (fixed), `DialogBody` (a slot: anything goes in it, and
+ * it's the only part that scrolls) and `DialogFooter` (fixed). Same result as passing `title` and `footer`.
+ */
+export const Composed = {
+  name: 'Composed (header · body slot · footer)',
+  render: function ComposedDemo() {
+    const [open, setOpen] = useState(true)
+    return (
+      <div className="grid min-h-[640px] place-items-center bg-surface-0 p-6">
+        <Button variant="outline" onClick={() => setOpen(true)}>Open</Button>
+        <Dialog open={open} onClose={() => setOpen(false)}>
+          <DialogHeader title="Add to a gallery" description="Pick where Jane Cooper's photos go" />
+          <DialogBody>
+            <div className="grid min-h-[200px] place-items-center rounded-xl border border-dashed border-border text-13-r text-type-2">
+              Body slot: any content
+            </div>
+          </DialogBody>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button onClick={() => setOpen(false)}>Add</Button>
+          </DialogFooter>
+        </Dialog>
+      </div>
+    )
+  },
+}
+
+/**
+ * Every slot filled. Header: `icon` on the left, title and `description` (sub-text), and `actions` before ✕
+ * (icon buttons or text buttons). Footer: `start` on the left (a checkbox, icon buttons) and `end` on the right.
+ * On phones `start` sits above the stacked `end` buttons.
+ */
+export const Slots = {
+  name: 'Slots (icon, header actions, footer start / end)',
+  render: function SlotsDemo() {
+    const [open, setOpen] = useState(true)
+    const [notify, setNotify] = useState(true)
+    return (
+      <div className="grid min-h-[640px] place-items-center bg-surface-0 p-6">
+        <Button variant="outline" onClick={() => setOpen(true)}>Open</Button>
+        <Dialog open={open} onClose={() => setOpen(false)}>
+          <DialogHeader
+            icon={UsersThree}
+            title="Share with clients"
+            description="Lexie & Taylor — Engagement · 356 photos"
+            actions={
+              <>
+                <Button variant="ghost" size="sm">Preview</Button>
+                <IconButton variant="clear" icon={LinkSimple} label="Copy link" />
+                <IconButton variant="clear" icon={DotsThree} label="More" />
+              </>
+            }
+          />
+          <DialogBody>
+            <div className="grid min-h-[180px] place-items-center rounded-xl border border-dashed border-border text-13-r text-type-2">
+              Body slot: any content
+            </div>
+          </DialogBody>
+          <DialogFooter start={<Checkbox checked={notify} onChange={setNotify}>Email them now</Checkbox>}>
+            <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button icon={Envelope} onClick={() => setOpen(false)}>Send</Button>
+          </DialogFooter>
+        </Dialog>
+      </div>
+    )
+  },
+}
+
+/** `start` with icon buttons and `stack={false}`: one row on phones too. */
+export const FooterIcons = {
+  name: 'Footer · icon buttons (one row on phones)',
+  render: function FooterIconsDemo() {
+    const [open, setOpen] = useState(true)
+    return (
+      <div className="grid min-h-[640px] place-items-center bg-surface-0 p-6">
+        <Button variant="outline" onClick={() => setOpen(true)}>Open</Button>
+        <Dialog open={open} onClose={() => setOpen(false)} size="sm">
+          <DialogHeader title="IMG_2040.jpg" description="6000 × 4000 · 12.4 MB" />
+          <DialogBody>
+            <div className="aspect-[3/2] rounded-xl bg-surface-2" />
+          </DialogBody>
+          <DialogFooter
+            stack={false}
+            start={
+              <>
+                <IconButton variant="clear" icon={DownloadSimple} label="Download" />
+                <IconButton variant="clear" icon={ShareNetwork} label="Share" />
+                <IconButton variant="clear" icon={Trash} label="Delete" />
+              </>
+            }
+          >
+            <Button onClick={() => setOpen(false)}>Done</Button>
+          </DialogFooter>
+        </Dialog>
+      </div>
+    )
+  },
+}
+
 /** Centred card with a footer. On phones (under 640px) it's a sheet from the bottom: drag the handle down to close. */
 export const Center = {}
 export const Small = { name: 'Center · sm (400px)', args: { size: 'sm', title: 'Download photo' } }
@@ -80,10 +181,12 @@ export const FlowHeader = {
           <DialogHeader title={step ? 'Fine art print' : 'Buy'} onBack={step ? () => setStep(0) : undefined}>
             <StepProgress steps={['Product', 'Options', 'Crop']} current={step} className="mt-3" />
           </DialogHeader>
-          <div className="flex-1 space-y-3 overflow-y-auto p-5">
+          <DialogBody className="space-y-3">
+            <p className="text-14-r text-type-1">Step {step + 1} of 3.</p>
+          </DialogBody>
+          <DialogFooter stack={false} start={<DialogClose asChild><Button variant="ghost">Close</Button></DialogClose>}>
             <Button onClick={() => setStep((s) => Math.min(s + 1, 2))}>Next step</Button>
-            <DialogClose asChild><Button variant="ghost">Close (DialogClose)</Button></DialogClose>
-          </div>
+          </DialogFooter>
         </Dialog>
       </div>
     )
@@ -109,7 +212,7 @@ export const Tokens = {
   render: () => (
     <div className="space-y-4">
       <TokenIntro><code>--ui--{'{surface|text|border}'}-dialog-*</code>, for the centred card, the phone sheet and the panels.</TokenIntro>
-      <PartTokens groups={[['dialog', ['surface-dialog', 'surface-dialog-backdrop', 'surface-dialog-handle', 'border-dialog-header', 'text-dialog-title', 'text-dialog-description']]]} />
+      <PartTokens groups={[['dialog', ['surface-dialog', 'surface-dialog-backdrop', 'surface-dialog-handle', 'border-dialog-header', 'text-dialog-title', 'text-dialog-description', 'surface-dialog-icon', 'text-dialog-icon']]]} />
     </div>
   ),
 }

@@ -20,7 +20,7 @@ import { gallery } from '../../data/gallery'
 import { cellAspect, choicePrices, defaultOrientation, defaultVariant, frameInches, fromPrice, sizeOf, unitPrice } from '../../lib/pricing'
 import { DEFAULT_CROP, printDpi, quality } from '../../lib/crop'
 import { useStore } from '../../state/store'
-import { Alert, AnimatedNumber, Badge, Button, Dialog, DialogClose, DialogHeader, Chip, Slider, StepProgress, Stepper, Tabs } from '../../components/ui'
+import { Alert, AnimatedNumber, Badge, Button, Dialog, DialogClose, DialogBody, DialogHeader, Chip, Slider, StepProgress, Stepper, Tabs } from '../../components/ui'
 import ProductMockup from '../../components/ProductMockup'
 import OptionGroup from '../../components/OptionGroup'
 import CropEditor from '../../components/CropEditor'
@@ -167,7 +167,7 @@ function Flow({ photo, start, startVariant, digital, onClose }) {
       </DialogHeader>
 
       {/* body */}
-      <div ref={bodyRef} className="relative flex-1 overflow-y-auto overflow-x-hidden">
+      <DialogBody ref={bodyRef} padded={false} className="relative overflow-x-hidden">
         {/* each step starts at the top, once the previous one has animated out */}
         <AnimatePresence mode="wait" initial={false} custom={dir} onExitComplete={() => bodyRef.current?.scrollTo(0, 0)}>
           <motion.div
@@ -212,7 +212,7 @@ function Flow({ photo, start, startVariant, digital, onClose }) {
             )}
           </motion.div>
         </AnimatePresence>
-      </div>
+      </DialogBody>
 
       {/* action bar */}
       {(step === QB.OPTIONS || step === QB.CROP) && (

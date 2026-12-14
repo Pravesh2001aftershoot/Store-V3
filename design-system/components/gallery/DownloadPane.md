@@ -6,7 +6,7 @@ The right-hand side panel where a gallery visitor downloads many photos at once:
 |---|---|
 | Source | `src/gallery/components/DownloadPane.jsx` (`export default function DownloadPane`; inner `Pane`, `PickStep`, `FileChoices`, `SingleSize`, `SourceRow`, `PickFooter`, `PinStep`, `PreparingStep`, `DoneStep`, `AddedStep`; also exports [`Allowance`](Allowance.md)) |
 | Used in | `GalleryPage` (one instance). Opened from the `NavBar` Download button (on the current view: Favourites, People, a set, else Whole gallery), the `SelectionBar` Download ("Selected photos"), a tile or lightbox download that needs the PIN or is past the limit ("This photo"), and `SizePrompt`'s "Whole gallery in {version}" offer (Whole gallery, in that version) |
-| Built on | The Foundations [Dialog](../primitives/Dialog.md) (`variant="panel"`, its own `DialogHeader`), framer-motion (`motion`, `AnimatePresence`, `layoutId`), [Button](../primitives/Button.md), [Allowance](Allowance.md), `OrderSummary` and `GalleryOffer` from `BuyDownloads.jsx`, `useStore` (cart), `useNavigate`, `downloadPhotos`, `addOrderToCart`, `fitAllowance`, Phosphor icons |
+| Built on | The Foundations [Dialog](../primitives/Dialog.md) (`variant="panel"`: its own `DialogHeader` and a `DialogBody` that scrolls each step), framer-motion (`motion`, `AnimatePresence`, `layoutId`), [Button](../primitives/Button.md), [Allowance](Allowance.md), `OrderSummary` and `GalleryOffer` from `BuyDownloads.jsx`, `useStore` (cart), `useNavigate`, `downloadPhotos`, `addOrderToCart`, `fitAllowance`, Phosphor icons |
 
 ## Anatomy
 

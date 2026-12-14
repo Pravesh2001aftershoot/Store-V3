@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowClockwise, Camera, CameraSlash, Check, ScanSmiley, UploadSimple } from '@phosphor-icons/react'
-import { Avatar, AvatarStack, Button, Dialog, DialogHeader, Tabs } from '../../components/ui'
+import { Avatar, AvatarStack, Button, Dialog, DialogBody, DialogFooter, DialogHeader, Tabs } from '../../components/ui'
 import { cn } from '../../lib/utils'
 import { SCAN_MATCH, people, personById, withFaces } from '../data/faces'
 
@@ -60,7 +60,7 @@ function Pane({ photos, filter, onApply }) {
         onBack={step !== 'pick' ? () => go('pick', -1) : undefined}
       />
 
-      <div ref={bodyRef} className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
+      <DialogBody ref={bodyRef} padded={false} className="relative overflow-x-hidden">
         <AnimatePresence mode="wait" initial={false} custom={dir} onExitComplete={() => bodyRef.current?.scrollTo(0, 0)}>
           <motion.div
             key={step}
@@ -92,20 +92,21 @@ function Pane({ photos, filter, onApply }) {
             )}
           </motion.div>
         </AnimatePresence>
-      </div>
+      </DialogBody>
 
       {step === 'pick' && (
-        <div className="flex items-center gap-2 border-t border-border px-5 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3">
-          {ids.length > 0 && (
+        <DialogFooter
+          stack={false}
+          start={ids.length > 0 && (
             <Button variant="ghost" size="md" onClick={() => setIds([])} className="-ml-2">
               Clear
             </Button>
           )}
-          <span className="flex-1" />
+        >
           <Button size="xl" disabled={!ids.length || !matches} onClick={() => onApply(ids, ids.length > 1 ? mode : 'any')}>
             {!ids.length ? 'Choose people' : !matches ? 'No photos together' : `Show ${matches} photo${matches === 1 ? '' : 's'}`}
           </Button>
-        </div>
+        </DialogFooter>
       )}
     </>
   )

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react'
+import { createContext, forwardRef, isValidElement, useContext, useEffect, useRef, useState } from 'react'
 import * as RD from '@radix-ui/react-dialog'
 import { AnimatePresence, motion, useDragControls } from 'framer-motion'
 import { ArrowLeft, X } from '@phosphor-icons/react'
@@ -38,27 +38,90 @@ function usePhone() {
   return phone
 }
 
-/**
- * The header row: an optional ← back, the title (and a `description` line under it), and ✕. `children` sit
- * under the row (Quick buy's step bars). A Dialog with a `title` draws one itself; a flow whose title changes
- * with its step renders `<DialogHeader>` inside the Dialog instead. Panels get a divider under it.
+/*
+ * A Dialog is three parts, top to bottom: `DialogHeader` (fixed), `DialogBody` (the slot: anything, and the only
+ * part that scrolls) and `DialogFooter` (fixed). Put them inside `<Dialog>` yourself, or pass `title` / `footer`
+ * to `Dialog` and it lays out the same three parts around `children`.
  */
-export function DialogHeader({ title, description, onBack, backLabel = 'Back', children, className }) {
+
+/**
+ * The header, fixed above the body. Left to right:
+ * - `onBack`: a ← button (`backLabel`, "Back").
+ * - `icon`: a Phosphor icon in a 40px `surface-2` circle (or any element: an Avatar, a thumbnail).
+ * - `title`, and `description`: the sub-text under it.
+ * - `actions`: a slot for more controls before ✕: `IconButton`s, text `Button`s, a `Menu`.
+ * - ✕, unless `closable={false}`.
+ * `children` sit under the row (Quick buy's step bars). Panels get a divider under it.
+ */
+export function DialogHeader({ title, description, icon: Icon, actions, onBack, backLabel = 'Back', closable = true, children, className }) {
   const { variant, size, sheet } = useContext(Ctx)
   const panel = variant === 'panel'
+  const big = !panel && !sheet && size !== 'sm'
   return (
     <div className={cn('shrink-0 px-5', panel ? 'border-b border-(--ui--border-dialog-header) pb-3 pt-4' : sheet ? 'pb-2 pt-1' : 'pb-2 pt-5', className)}>
-      <div className={cn('flex gap-2', panel ? 'items-center' : 'items-start')}>
-        {onBack && <IconButton variant="ghost" icon={ArrowLeft} label={backLabel} onClick={onBack} className="-ml-1.5 text-(--ui--text-dialog-title)" />}
-        <div className={cn('min-w-0 flex-1', !panel && 'pt-1')}>
-          <RD.Title className={cn('text-(--ui--text-dialog-title)', panel ? 'truncate text-16-sb' : size === 'sm' || sheet ? 'text-16-sb' : 'text-20-m')}>{title}</RD.Title>
+      <div className={cn('flex gap-3', panel || Icon ? 'items-center' : 'items-start')}>
+        {onBack && <IconButton variant="ghost" icon={ArrowLeft} label={backLabel} onClick={onBack} className="-ml-1.5 -mr-1 text-(--ui--text-dialog-title)" />}
+        {Icon && (
+          <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-(--ui--surface-dialog-icon) text-(--ui--text-dialog-icon)">
+            {isValidElement(Icon) ? Icon : <Icon size={20} />}
+          </span>
+        )}
+        <div className={cn('min-w-0 flex-1', !panel && !Icon && 'pt-1')}>
+          <RD.Title className={cn('text-(--ui--text-dialog-title)', panel ? 'truncate text-16-sb' : big ? 'text-20-m' : 'text-16-sb')}>{title}</RD.Title>
           {description && <p className={cn('text-12-r text-(--ui--text-dialog-description)', panel && 'truncate')}>{description}</p>}
         </div>
-        <RD.Close asChild>
-          <IconButton icon={X} label="Close" className={cn('shrink-0', !panel && '-mr-1')} />
-        </RD.Close>
+        {(actions || closable) && (
+          <div className={cn('flex shrink-0 items-center gap-1', !panel && '-mr-1')}>
+            {actions}
+            {closable && (
+              <RD.Close asChild>
+                <IconButton icon={X} label="Close" />
+              </RD.Close>
+            )}
+          </div>
+        )}
       </div>
       {children}
+    </div>
+  )
+}
+
+/**
+ * The body: a slot for any content. It takes the height left between the header and footer and scrolls on its
+ * own. `padded` (default) gives it the Dialog's 20px sides (12px top and bottom in a card, 16px in a panel, 20px
+ * at the bottom when nothing follows it); `padded={false}` for content that runs edge to edge or pads itself.
+ * Forwards its ref (to reset the scroll between steps).
+ */
+export const DialogBody = forwardRef(function DialogBody({ padded = true, className, children, ...props }, ref) {
+  const { variant } = useContext(Ctx)
+  return (
+    <div ref={ref} className={cn('min-h-0 flex-1 overflow-y-auto', padded && cn('px-5', variant === 'panel' ? 'py-4' : 'py-3 last:pb-5'), className)} {...props}>
+      {children}
+    </div>
+  )
+})
+
+/**
+ * The footer, fixed under the body, with two slots: `start` (left) and `end` (right; `children` go here too).
+ * Either takes anything: a `Checkbox`, `IconButton`s, text `Button`s, a note or a total.
+ * - `stack` (default `true`): on phones, `start` sits on top and the `end` buttons stack full width, primary on
+ *   top (write the secondary first). `stack={false}` keeps one row on phones (icon buttons, "Clear" + one action).
+ * Panels get a divider above it and room for the phone's home bar.
+ */
+export function DialogFooter({ start, end, stack = true, className, children }) {
+  const { variant } = useContext(Ctx)
+  const right = end ?? children
+  return (
+    <div
+      className={cn(
+        'flex shrink-0 items-center gap-3 px-5',
+        variant === 'panel' ? 'border-t border-(--ui--border-dialog-header) pb-[calc(12px+env(safe-area-inset-bottom))] pt-3' : 'pb-5 pt-3',
+        stack && 'max-sm:flex-col max-sm:items-stretch',
+        className
+      )}
+    >
+      {start && <div className="flex min-w-0 items-center gap-2">{start}</div>}
+      {right && <div className={cn('ml-auto flex shrink-0 items-center gap-2', stack && cn('max-sm:ml-0', PHONE_STACK))}>{right}</div>}
     </div>
   )
 }
@@ -80,9 +143,10 @@ function openFocus(e, surface, focus) {
  * - `variant="panel"`: full height from `side` (`right` default, `left`). `size` `md` 440 · `lg` 460px, inset
  *   8px with rounded corners from 640px and the whole screen below it; `sm` is a 300px drawer (the dashboard
  *   menu). `z-50`.
- * - With a `title` it draws the header (plus `description`, `onBack`, and `header` under the row), a scrolling
- *   body around `children` and a `footer` of actions (right-aligned; stacked full width on phones). Without one,
- *   `children` fill it as they are and render their own `DialogHeader`; pass `label` if there's no header at all.
+ * - Compose it: `<DialogHeader>`, `<DialogBody>` (any content; it scrolls) and `<DialogFooter>` as children.
+ *   Pass `label` if there's no header at all.
+ * - Or the shortcut: with a `title` it builds those three parts itself: the header (plus `description`, `onBack`,
+ *   and `header` under the row), `children` in the body and `footer` in the footer.
  * - `initialFocus`: focus the first field on open (default for `center`, off for panels). Otherwise focus
  *   goes to the surface, so Tab starts at the top.
  */
@@ -177,8 +241,8 @@ export function Dialog({
                   {title != null ? (
                     <>
                       <DialogHeader title={title} description={description} onBack={onBack}>{header}</DialogHeader>
-                      <div className={cn('min-h-0 flex-1 overflow-y-auto px-5', panel ? 'py-4' : 'py-3', !footer && !panel && 'pb-5', bodyClassName)}>{children}</div>
-                      {footer && <div className={cn('flex shrink-0 items-center justify-end gap-2 px-5 pb-5 pt-3', PHONE_STACK)}>{footer}</div>}
+                      <DialogBody className={bodyClassName}>{children}</DialogBody>
+                      {footer && <DialogFooter>{footer}</DialogFooter>}
                     </>
                   ) : (
                     children

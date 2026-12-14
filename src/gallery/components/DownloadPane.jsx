@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Check, FileZip, Handbag, Images, Info, LockSimple } from '@phosphor-icons/react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../../state/store'
-import { Button, ChoiceCard, ChoiceGroup, Dialog, DialogHeader, Checkbox, Tabs } from '../../components/ui'
+import { Button, ChoiceCard, ChoiceGroup, Dialog, DialogBody, DialogHeader, Checkbox, Tabs } from '../../components/ui'
 import { cn, money } from '../../lib/utils'
 import { downloadPhotos } from '../lib/actions'
 import { addOrderToCart, fitAllowance } from '../lib/downloads'
@@ -139,7 +139,7 @@ function Pane({ onClose, sources, initial, initialSize, dl, sizePref, onSizePref
         onBack={step === 'pin' ? back : undefined}
       />
 
-      <div ref={bodyRef} className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
+      <DialogBody ref={bodyRef} padded={false} className="relative overflow-x-hidden">
         <AnimatePresence mode="wait" initial={false} custom={dir} onExitComplete={() => bodyRef.current?.scrollTo(0, 0)}>
           <motion.div
             key={step}
@@ -191,7 +191,7 @@ function Pane({ onClose, sources, initial, initialSize, dl, sizePref, onSizePref
             {step === 'done' && <DoneStep job={flow.job} dl={dl} onAgain={back} onClose={onClose} />}
           </motion.div>
         </AnimatePresence>
-      </div>
+      </DialogBody>
 
       {step === 'pick' && (
         <PickFooter picked={picked} photos={photos} fit={fit} dl={dl} sizeLabel={sizeLabel} quote={quote} onStart={start} />
