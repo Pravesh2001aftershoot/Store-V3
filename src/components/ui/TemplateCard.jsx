@@ -1,7 +1,8 @@
 import { Check } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 
-// A template you pick from a list of live previews (the gallery editors' Templates tabs). Spec:
+// A template you pick from a list of live previews (the gallery editors' Templates tabs). Colours come from its own
+// component tokens, --ui--{surface|text|border|ring}-template-card[-{part}][-{state}] (src/index.css), each pointing at L1. Spec:
 // design-system/components/primitives/TemplateCard.md
 
 /**
@@ -19,17 +20,17 @@ export function TemplateCard({ name, selected = false, onClick, label, className
         onClick={onClick}
         aria-pressed={selected}
         aria-label={label ?? `${name} template`}
-        className="absolute inset-0 z-1 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-edge-focus focus-visible:ring-offset-2"
+        className="absolute inset-0 z-1 rounded-xl outline-none ring-offset-(color:--ui--ring-template-card-offset) focus-visible:ring-2 focus-visible:ring-(--ui--border-template-card-focus) focus-visible:ring-offset-2"
       />
-      <div className={cn('relative rounded-xl p-0.5 transition', selected ? 'ring-2 ring-edge-0' : 'ring-1 ring-border group-hover:ring-edge-3')}>
+      <div className={cn('relative rounded-xl p-0.5 transition', selected ? 'ring-2 ring-(--ui--border-template-card-selected)' : 'ring-1 ring-(--ui--border-template-card) group-hover:ring-(--ui--border-template-card-hover)')}>
         {children}
         {selected && (
-          <span aria-hidden className="absolute right-2 top-2 grid h-5 w-5 place-items-center rounded-full bg-primary text-primary-foreground shadow ring-2 ring-surface-1">
+          <span aria-hidden className="absolute right-2 top-2 grid h-5 w-5 place-items-center rounded-full bg-(--ui--surface-template-card-check) text-(--ui--text-template-card-check) shadow ring-2 ring-(--ui--border-template-card-check)">
             <Check size={12} weight="bold" />
           </span>
         )}
       </div>
-      <p className="mt-2 text-13-m text-type-0">{name}</p>
+      <p className="mt-2 text-13-m text-(--ui--text-template-card-name)">{name}</p>
     </div>
   )
 }

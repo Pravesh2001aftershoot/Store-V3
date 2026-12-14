@@ -36,7 +36,7 @@ One size: 20px. No size variants.
 
 ### Tokens (L1)
 
-`--ui--{surface|text|border}-checkbox[-{part}][-{state}]` in `src/index.css`, each pointing at a semantic token: off `surface-1` fill and `edge-3` border (`border-checkbox-hover` → `edge-1` when the control is hovered); checked `primary` fill, `edge-0` border and a `type-inverse` tick; with `onChange`, the label `text-checkbox-label` → `type-1` (`-label-checked` → `type-0`) and the keyboard ring `border-checkbox-focus` → `edge-focus`. The visual-only box has no hover or focus of its own: its row shows those. Storybook: Foundations/Checkbox › Tokens (L1).
+`--ui--{surface|text|border}-checkbox[-{part}][-{state}]` in `src/index.css`, each pointing at a semantic token: off `surface-1` fill and `edge-3` border (`border-checkbox-hover` → `edge-1` when the control is hovered); checked `primary` fill, `edge-0` border and a `type-inverse` tick; with `onChange`, the label `text-checkbox-label` → `type-1` (`-label-checked` → `type-0`) and the keyboard ring `border-checkbox-focus` → `edge-focus`, with its 2px offset gap `ring-checkbox-offset` → `surface-1`. The visual-only box has no hover or focus of its own: its row shows those. Storybook: Foundations/Checkbox › Tokens (L1).
 
 ## States
 

@@ -446,6 +446,7 @@
   --ui--border-chip-hover: transparent;
   --ui--border-chip-active: transparent;
   --ui--border-chip-focus: var(--edge-focus);
+  --ui--ring-chip-offset: var(--surface-1); /* the 2px gap inside the focus ring */
   --ui--border-chip-disabled: transparent;
   /* chip-selected */
   --ui--surface-chip-selected: var(--primary);
@@ -510,6 +511,7 @@
   --ui--border-checkbox: var(--edge-3);
   --ui--border-checkbox-hover: var(--edge-1);
   --ui--border-checkbox-focus: var(--edge-focus);
+  --ui--ring-checkbox-offset: var(--surface-1); /* the 2px gap inside the focus ring */
   --ui--surface-checkbox-checked: var(--primary);
   --ui--border-checkbox-checked: var(--edge-0);
   --ui--text-checkbox-checked: var(--type-inverse);
@@ -635,6 +637,7 @@
   --ui--border-choice-hover: var(--edge-3);
   --ui--border-choice-selected: var(--edge-0);
   --ui--border-choice-focus: var(--edge-focus);
+  --ui--ring-choice-offset: var(--surface-1); /* the 2px gap inside the focus ring */
   --ui--text-choice-title: var(--type-0);
   --ui--text-choice-title-plain: var(--type-1);
   --ui--text-choice-description: var(--type-2);
@@ -644,6 +647,7 @@
   --ui--border-swatch-hover: var(--scrim-20);
   --ui--border-swatch-selected: var(--edge-0);
   --ui--border-swatch-focus: var(--edge-focus);
+  --ui--ring-swatch-offset: var(--surface-1); /* the 2px gap inside the focus ring */
   --ui--text-swatch: var(--type-2);
   --ui--text-swatch-selected: var(--type-0);
   /* Section and Label (Section.jsx): settings group title, hint and divider; a control's label, ⓘ and value */
@@ -766,6 +770,27 @@
   --ui--text-account-button: var(--type-0);
   --ui--text-account-button-caret: var(--type-3);
   --ui--border-account-button-focus: var(--edge-focus);
+  /* PhotoTile: a pickable photo (cover and footer editors' photo pickers) */
+  --ui--surface-photo-tile: var(--surface-2); /* the tile behind a photo, and a text tile */
+  --ui--surface-photo-tile-hover: var(--surface-3); /* a text tile on hover */
+  --ui--text-photo-tile: var(--type-1); /* a text tile's label */
+  --ui--border-photo-tile-selected: var(--edge-0); /* the 2px ring while picked */
+  --ui--border-photo-tile-focus: var(--edge-focus);
+  --ui--ring-photo-tile-offset: var(--surface-1); /* the 2px gap between tile and ring */
+  --ui--surface-photo-tile-check: var(--static-white); /* ✓ badge while picked */
+  --ui--text-photo-tile-check: var(--static-black);
+  --ui--surface-photo-tile-badge: var(--scrim-60); /* number badge (spot in use) */
+  --ui--text-photo-tile-badge: var(--static-white);
+  /* TemplateCard: a template picked from live previews (gallery editors' Templates tabs) */
+  --ui--border-template-card: var(--border); /* 1px frame ring */
+  --ui--border-template-card-hover: var(--edge-3);
+  --ui--border-template-card-selected: var(--edge-0); /* 2px while picked */
+  --ui--border-template-card-focus: var(--edge-focus);
+  --ui--ring-template-card-offset: var(--surface-1);
+  --ui--surface-template-card-check: var(--primary); /* ✓ badge while picked */
+  --ui--text-template-card-check: var(--primary-foreground);
+  --ui--border-template-card-check: var(--surface-1); /* the badge's 2px edge */
+  --ui--text-template-card-name: var(--type-0);
 
   /* Edge (L1): borders, dividers, rings and outlines. edge-0 is the strongest, higher numbers are subtler. */
   --edge-0: var(--grey-900); /* selected, checked, active edges */

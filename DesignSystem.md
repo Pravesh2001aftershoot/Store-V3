@@ -128,7 +128,7 @@ Aliases (shadcn names): `background` = `surface-0`, `foreground` = `type-0`, `ca
 
 ### Component colour map (L1)
 
-Every base and state colour of the foundation components is a component token (`--ui--*`) that points at an L1 semantic token, never straight at L0; none use raw white, black, hex or Tailwind palette classes (shadows are the one exception: they're elevation, not colour). Storybook: Foundations/Colours › Component colour map shows the same map with live swatches.
+Every base and state colour of the foundation components is a component token (`--ui--*`) that points at an L1 semantic token, never straight at L0. That includes the gap a focus ring leaves (`ring-offset`): each component sets it with its own `--ui--ring-{component}-offset` token (→ `surface-1`) instead of Tailwind's built-in white (Chip, Checkbox, ChoiceCard, Swatches, PhotoTile, TemplateCard); none use raw white, black, hex or Tailwind palette classes (shadows are the one exception: they're elevation, not colour). Storybook: Foundations/Colours › Component colour map shows the same map with live swatches.
 
 | Component | Variant / state | Base | Hover |
 |---|---|---|---|
@@ -237,12 +237,15 @@ The `fill` variant reads the same text tokens and adds three parts: `--ui--surfa
 
 Storybook: Foundations/Slider, Progress, Stepper and Alert › Tokens (L1).
 
-### ChoiceCard, Swatches, Section, Avatar, Toast, Tooltip and Dialog tokens (L1)
+### ChoiceCard, Swatches, Section, Avatar, Toast, Tooltip, Dialog, AccountButton, TemplateCard and PhotoTile tokens (L1)
 
 | Component | Tokens (`--ui--` omitted) → semantic token |
 |---|---|
 | `ChoiceCard` | `surface-choice` → `surface-1`, `surface-choice-hover` / `-selected` → `surface-2`, `border-choice` → `edge-4`, `border-choice-hover` → `edge-3`, `border-choice-selected` → `edge-0`, `border-choice-focus` → `edge-focus`, `text-choice-title` → `type-0`, `text-choice-title-plain` → `type-1`, `text-choice-description` → `type-2`, `text-choice-aside` → `type-0` |
 | `Swatches` | `border-swatch` → `scrim-10`, `border-swatch-hover` → `scrim-20`, `border-swatch-selected` → `edge-0`, `border-swatch-focus` → `edge-focus`, `text-swatch` → `type-2`, `text-swatch-selected` → `type-0` |
+| `AccountButton` | `surface-account-button` → transparent, `surface-account-button-hover` → `surface-2-60`, `surface-account-button-active` (open or current) → `surface-2`, `text-account-button` → `type-0`, `text-account-button-caret` → `type-3`, `border-account-button-focus` → `edge-focus` |
+| `TemplateCard` | `border-template-card` → `border`, `-hover` → `edge-3`, `-selected` → `edge-0`, `-focus` → `edge-focus`, `ring-template-card-offset` → `surface-1`; ✓ badge `surface-template-card-check` → `primary`, `text-template-card-check` → `primary-foreground`, `border-template-card-check` → `surface-1`; name `text-template-card-name` → `type-0` |
+| `PhotoTile` | `surface-photo-tile` → `surface-2`, `-hover` → `surface-3`, `text-photo-tile` → `type-1`, `border-photo-tile-selected` → `edge-0`, `border-photo-tile-focus` → `edge-focus`, `ring-photo-tile-offset` → `surface-1`; ✓ badge `surface-photo-tile-check` → `static-white`, `text-photo-tile-check` → `static-black`; number badge `surface-photo-tile-badge` → `scrim-60`, `text-photo-tile-badge` → `static-white` |
 | `Section` / `Label` | `text-section-title` → `type-2`, `text-section-hint` → `type-3`, `border-section` → `edge-4`, `text-label` → `type-0`, `text-label-info` / `text-label-aside` → `type-2` |
 | `Avatar` | `surface-avatar` → `surface-2`, `text-avatar` → `type-1`, `surface-avatar-dark` → `primary`, `text-avatar-dark` → `type-inverse`, `border-avatar-ring` → `surface-1` |
 | `Toast` | `surface-toast` → `static-black`, `text-toast` → `static-white`, `surface-toast-action-hover` → `static-white-10` |

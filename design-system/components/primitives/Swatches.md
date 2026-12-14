@@ -60,6 +60,7 @@ Colours come from the caller:
 | Ring, hover | `--ui--border-swatch-hover` → `scrim-20` |
 | Chosen outline | `--ui--border-swatch-selected` → `edge-0` |
 | Focus ring | `--ui--border-swatch-focus` → `edge-focus` |
+| Focus ring gap | `--ui--ring-swatch-offset` → `surface-1` |
 | Name | `--ui--text-swatch` → `type-2`; chosen `--ui--text-swatch-selected` → `type-0` |
 
 ## States

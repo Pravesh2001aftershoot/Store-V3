@@ -56,6 +56,20 @@ Fills its grid cell at every width; the editors set the columns (3 in the cover 
 - **Do:** use it for picking one photo out of many, in a grid with `gap-1.5`.
 - **Don't:** use it for selecting several photos (the gallery's `Photo` tile does multi-select).
 
+## Tokens
+
+Its own component tokens in `src/index.css`, each pointing at an L1 semantic token:
+
+| Token | → L1 | Used for |
+|---|---|---|
+| `--ui--surface-photo-tile` | `surface-2` | The tile behind a photo, and a text tile |
+| `--ui--surface-photo-tile-hover` | `surface-3` | A text tile on hover |
+| `--ui--text-photo-tile` | `type-1` | A text tile's label |
+| `--ui--border-photo-tile-selected` | `edge-0` | The 2px ring while picked |
+| `--ui--border-photo-tile-focus` | `edge-focus` | The keyboard focus ring |
+| `--ui--ring-photo-tile-offset` | `surface-1` | The 2px gap between the tile and its ring |
+| `--ui--surface-photo-tile-check` / `--ui--text-photo-tile-check` | `static-white` / `static-black` | The ✓ badge |
+| `--ui--surface-photo-tile-badge` / `--ui--text-photo-tile-badge` | `scrim-60` / `static-white` | The number badge |
+
 ## Known gaps
 
-- No `--ui--*` L1 tokens yet: it reads `surface-2`, `surface-3`, `edge-0`, `edge-focus`, `scrim-60` and `static-white` directly.

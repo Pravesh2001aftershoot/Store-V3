@@ -40,7 +40,7 @@ export function Swatches({ options, value, onChange, label, shape = 'tile', size
             aria-checked={on}
             aria-label={circle ? o.label : undefined}
             onClick={() => onChange(o.id)}
-            className={cn('group rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-(color:--ui--border-swatch-focus) focus-visible:ring-offset-2', circle ? cn('grid place-items-center rounded-full', s.circle) : 'flex flex-col items-center gap-1.5')}
+            className={cn('group rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-(color:--ui--border-swatch-focus) focus-visible:ring-offset-2 ring-offset-(color:--ui--ring-swatch-offset)', circle ? cn('grid place-items-center rounded-full', s.circle) : 'flex flex-col items-center gap-1.5')}
           >
             <span className={cn(circle ? cn('rounded-full', s.dot) : cn('w-full rounded-lg', s.tile), fill)} style={o.bg ? { background: o.bg } : undefined} />
             {!circle && <span className={cn('text-12-m', on ? 'text-(--ui--text-swatch-selected)' : 'text-(--ui--text-swatch)')}>{o.label}</span>}

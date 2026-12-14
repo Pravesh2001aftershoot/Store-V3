@@ -61,7 +61,7 @@ Layouts: `row` (default: dot, icon, text, aside in a line) and `tile` (icon or m
 
 ### Tokens (L1)
 
-`--ui--surface-choice[-hover|-selected]`, `--ui--border-choice[-hover|-selected|-focus]`, `--ui--text-choice-{title|title-plain|description|aside}` in `src/index.css`. The dot reads the Radio tokens. Storybook: Foundations/ChoiceCard › Tokens (L1).
+`--ui--surface-choice[-hover|-selected]`, `--ui--border-choice[-hover|-selected|-focus]`, `--ui--ring-choice-offset` (→ `surface-1`, the plain row's focus-ring gap), `--ui--text-choice-{title|title-plain|description|aside}` in `src/index.css`. The dot reads the Radio tokens. Storybook: Foundations/ChoiceCard › Tokens (L1).
 
 ## States
 

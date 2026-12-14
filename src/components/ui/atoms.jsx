@@ -162,7 +162,7 @@ export const Chip = forwardRef(function Chip({ selected = false, size = 'md', co
       className={cn(
         'inline-flex shrink-0 items-center gap-1.5 transition disabled:pointer-events-none',
         cornerClass(corner),
-        'outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
+        'outline-none ring-offset-(color:--ui--ring-chip-offset) focus-visible:ring-2 focus-visible:ring-offset-2',
         CHIP_SIZES[size],
         withoutOverridden(CHIP_COLOURS[selected ? 'selected' : 'default'], className),
         className
@@ -305,7 +305,7 @@ export function Checkbox({ checked, onChange, disabled, className, children }) {
       aria-checked={checked}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={cn('group flex items-center gap-2 text-left text-14-r outline-none transition disabled:pointer-events-none disabled:opacity-40 focus-visible:[&>span:first-child]:ring-2 focus-visible:[&>span:first-child]:ring-(color:--ui--border-checkbox-focus) focus-visible:[&>span:first-child]:ring-offset-2', checked ? 'text-(--ui--text-checkbox-label-checked)' : 'text-(--ui--text-checkbox-label)', className)}
+      className={cn('group flex items-center gap-2 text-left text-14-r outline-none transition disabled:pointer-events-none disabled:opacity-40 focus-visible:[&>span:first-child]:ring-2 focus-visible:[&>span:first-child]:ring-(color:--ui--border-checkbox-focus) focus-visible:[&>span:first-child]:ring-offset-2 [&>span:first-child]:ring-offset-(color:--ui--ring-checkbox-offset)', checked ? 'text-(--ui--text-checkbox-label-checked)' : 'text-(--ui--text-checkbox-label)', className)}
     >
       <CheckboxBox checked={checked} hover />
       {children != null && <span className="flex items-center">{children}</span>}

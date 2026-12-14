@@ -47,7 +47,7 @@ A pill you pick from a row of options: categories and filters.
 | State | Trigger | What changes |
 |---|---|---|
 | Hover | Pointer over (unselected) | Text `--ui--text-chip-hover` (#181818). |
-| Focus-visible | Keyboard | 2px ring in the `--ui--border-*-focus` token (#181818) with a 2px offset (`ring-(color:--ui--border-chip-focus)`). |
+| Focus-visible | Keyboard | 2px ring in the `--ui--border-*-focus` token (#181818) with a 2px offset (`ring-(color:--ui--border-chip-focus)`); the offset gap is `--ui--ring-chip-offset` → `surface-1`. |
 | Selected | `selected` | The `chip-selected` tokens: #181818 fill, #fafafa text. |
 | Disabled | `disabled` | The `-disabled` tokens (`type-disabled` / `surface-disabled`, or the `-inverse` pair when selected), no pointer events. |
 

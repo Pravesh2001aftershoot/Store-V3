@@ -71,7 +71,7 @@ export const ChoiceCard = forwardRef(function ChoiceCard(
       disabled={disabled}
       className={cn(
         'group flex w-full text-left outline-none transition disabled:pointer-events-none disabled:opacity-50',
-        plain ? 'items-start gap-2.5 rounded-lg focus-visible:ring-2 focus-visible:ring-(color:--ui--border-choice-focus) focus-visible:ring-offset-2' : cn(variant === 'row' ? ROW : CARD, s.box),
+        plain ? 'items-start gap-2.5 rounded-lg focus-visible:ring-2 focus-visible:ring-(color:--ui--border-choice-focus) focus-visible:ring-offset-2 ring-offset-(color:--ui--ring-choice-offset)' : cn(variant === 'row' ? ROW : CARD, s.box),
         tile ? cn('flex-col gap-2', center ? 'items-center text-center' : 'items-start') : !plain && 'items-center',
         className
       )}

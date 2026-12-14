@@ -64,7 +64,21 @@ The same at every width; the editors decide the columns (the cover editor keeps 
 - **Do:** render the real section in the preview, at desktop size, scaled down (`FitThumb`).
 - **Don't:** use it for a plain choice without a preview (use `ChoiceCard`).
 
+## Tokens
+
+Its own component tokens in `src/index.css`, each pointing at an L1 semantic token:
+
+| Token | → L1 | Used for |
+|---|---|---|
+| `--ui--border-template-card` | `border` | The 1px frame ring |
+| `--ui--border-template-card-hover` | `edge-3` | The frame ring on hover |
+| `--ui--border-template-card-selected` | `edge-0` | The 2px frame ring while picked |
+| `--ui--border-template-card-focus` | `edge-focus` | The keyboard focus ring |
+| `--ui--ring-template-card-offset` | `surface-1` | The 2px gap inside the focus ring |
+| `--ui--surface-template-card-check` / `--ui--text-template-card-check` | `primary` / `primary-foreground` | The ✓ badge |
+| `--ui--border-template-card-check` | `surface-1` | The badge's 2px edge |
+| `--ui--text-template-card-name` | `type-0` | The name |
+
 ## Known gaps
 
-- No `--ui--*` L1 tokens yet: it reads the semantic `border`, `edge-3`, `edge-0`, `edge-focus`, `primary` tokens directly.
 - Arrow keys don't move between cards; each is its own Tab stop.
