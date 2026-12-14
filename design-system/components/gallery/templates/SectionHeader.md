@@ -175,7 +175,7 @@ No entrance motion and no transition between templates, fonts or spacing.
 ## Accessibility
 
 - `<header>` with the section `id`; the title is an `<h2>`.
-- The pencil is a `<button>` with `aria-label="Edit the <title> heading"` and `title="Edit heading"`. It's reachable by keyboard and shows on focus.
+- The pencil is a `<button>` with `aria-label="Edit the <title> heading"` and the `Tooltip` "Edit heading" (its `title`). It's reachable by keyboard and shows on focus.
 - Rules and the chapter number are `aria-hidden`.
 - The label is a `<p>` before or after the title depending on the template, so the reading order changes with the template.
 

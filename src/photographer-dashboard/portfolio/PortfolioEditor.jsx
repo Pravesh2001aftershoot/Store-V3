@@ -7,7 +7,7 @@ import { TextField } from '../../gallery/templates/cover/controls'
 import { isEmail } from '../../gallery/templates/footer/config'
 import { FACTS, LIMITS, allWorkPhotos, usePortfolio } from '../../portfolio/data/config'
 import { formatDate } from '../../portfolio/data/portfolio'
-import { Button, Chip, Field, Section, Switch, Tag } from '../../components/ui'
+import { Button, Chip, Field, Section, Switch, Tag, Tooltip } from '../../components/ui'
 
 /**
  * The portfolio's parts, as the parts rail and the chips list them. `detail` is the rail tooltip's
@@ -340,8 +340,9 @@ function WorkTab({ p }) {
                     className="-mx-2 text-13-m"
                   />
                 ) : (
-                  <button onClick={() => setRenaming(g.slug)} className="block max-w-full truncate text-left text-13-m text-type-0 hover:underline" title="Rename">
+                  <button onClick={() => setRenaming(g.slug)} className="block max-w-full truncate text-left text-13-m text-type-0 hover:underline">
                     {g.title}
+                    <Tooltip title="Rename" />
                   </button>
                 )}
                 <p className="truncate text-12-r text-type-2">{g.genreLabel} · {formatDate(g.date)} · {g.count} photos</p>

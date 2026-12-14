@@ -25,7 +25,7 @@ A round, icon-only button for close, back, edit, more and tile actions.
 | `interaction` | `none` · `slide` · `nudge` · `lift` · `pop` · `rotate` · `wiggle` | `none` | The icon's hover and keyboard-focus motion, from the same library as `Button` (see Button.md › Interactions). `none` turns it off. |
 | `as` | element or component | `'button'` | `as="a"` renders a link (footer social links). `type="button"` is set only on buttons. |
 | `pressed` | boolean | | Makes it a toggle: sets `aria-pressed`, and when `true` fills it `primary` (`bg-primary text-primary-foreground`, no border or shadow) whatever the variant. Leave unset for a plain button. |
-| `label` | string | | Sets both `aria-label` and the hover `title`. Use it or pass `aria-label` (and `title`) yourself: the button has no visible text, so one is **required**. |
+| `label` | string | | Sets `aria-label` and shows as the button's `Tooltip`. Use it or pass `aria-label` yourself (that shows too): the button has no visible text, so one is **required**. `title` gives the tooltip shorter words than the name; `tooltip` is its side (`top`, default) or `false` for none. |
 | `aria-label` | string | | Names the button when `label` isn't used. |
 | `className` | string | | Merged last (positioning). |
 | `...props` | | | `onClick`, `disabled`, `title`, `href`, `target`. |
@@ -90,7 +90,7 @@ Same at every width. Icon buttons are exempt from the phone full-width rule (CLA
 ## Accessibility
 
 - Native `<button type="button">`; Enter and Space work.
-- Always pass `aria-label`; add `title` where a tooltip helps.
+- Always name it (`label` or `aria-label`); the name shows as a `Tooltip` on hover and keyboard focus.
 - Use `aria-pressed` for toggles (favourite, hide).
 
 ## Content

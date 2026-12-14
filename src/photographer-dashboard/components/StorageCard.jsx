@@ -1,8 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Database } from '@phosphor-icons/react'
-import { Button, Tag } from '../../components/ui'
+import { Button, Tag, Tooltip } from '../../components/ui'
 import { cn } from '../../lib/utils'
-import { Tip } from './ui'
 
 /** "38.4" for 38.4, "100" for 100: storage figures keep one decimal only when they need it. */
 const gb = (n) => `${Math.round(n * 10) / 10}`
@@ -35,7 +34,7 @@ export default function StorageCard({ plan, used, total, to, compact = false, cl
       >
         <Database size={20} />
         <span className="text-11-m tabular-nums">{Math.round(pct)}% used</span>
-        <Tip title={`${plan} plan`} detail={summary} />
+        <Tooltip side="right" title={`${plan} plan`} detail={summary} />
       </Link>
     )
   }

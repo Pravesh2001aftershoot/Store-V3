@@ -6,6 +6,8 @@ Radio cards and radio rows (New gallery's Start with, Copy or move, New album's 
 
 Breakpoints: **phone** under 640px, **rail** 640–1023px and **full sidebar** from 1024px (until the collapse toggle is used), **docked** editors from 960px.
 
+
+**Tooltips.** Every tooltip is the shared `Tooltip` (`src/components/ui/Tooltip.jsx`): icon buttons show their name above them, the rails show name and hint beside each icon. Mouse hover opens one after 400ms (at once when moving from another), keyboard focus at once; a click, `Esc`, moving away, scroll or resize closes it. None on phones or touch. A disabled quick buy toggle still explains itself: its tooltip sits on a wrapper.
 ## Shell
 
 | Action | Result |
@@ -18,7 +20,7 @@ Breakpoints: **phone** under 640px, **rail** 640–1023px and **full sidebar** f
 | Collapse / expand toggle (sidebar icon at the foot of the sidebar, 640px and up) | Collapses the full sidebar to the icon rail, or expands the rail to the full sidebar; the width slides (0.3s). The choice is remembered in this browser at every width; until it's first used, the sidebar is full from 1024px and a rail from 640px. Tooltip: "Collapse sidebar" / "Expand sidebar". Not shown in the phone drawer. |
 | Store on the rail | The Store icon opens Catalogs. While you're in Store, an Orders icon (`Receipt`) shows under it. |
 | Open a gallery (640px and up) | The sidebar is hidden while you're inside the gallery; the editor fills the width. The rail's Back goes back to the list and brings the sidebar back. On phones the top bar and ☰ stay. |
-| Hover or focus an item on the rail | A dark tooltip slides in to its right (0.2s): sections show their name and count ("Galleries · 1"), Store's pages too ("Orders · 34"), the avatar shows your name over "Account", the storage item shows "Starter plan" over "38.4 / 100 GB used", and the toggle shows "Expand sidebar". Moving away or blurring hides it. The avatar's tooltip hides while its menu is open. The rail shows no recent galleries. |
+| Hover or focus an item on the rail | A dark tooltip (the shared `Tooltip`) slides in to its right (0.2s; after 400ms on hover, at once on keyboard focus or when moving from one item to the next): sections show their name and count ("Galleries · 1"), Store's pages too ("Orders · 34"), the avatar shows your name over "Account", the storage item shows "Starter plan" over "38.4 / 100 GB used", and the toggle shows "Expand sidebar". Moving away or blurring hides it. The avatar's tooltip hides while its menu is open. The rail shows no recent galleries. |
 | Phone: tap ☰ in the top bar | The sidebar slides in from the left as a drawer over a dimmed page. Tapping the page, ✕ (end of the profile row) or any link closes it. |
 | A recent gallery | Opens it (its Photos step). The open one is highlighted. "All N galleries" appears after five. |
 | Profile at the top | Opens the account menu below the row (avatar, name and email on top; **Profile settings**, **Store**, **Billing**). The row stays highlighted while the menu is open or you're on Account. Outside click or Esc closes it; on phones it's a bottom sheet titled "Account". The ↗ icon beside it (full sidebar only) opens the portfolio in a new tab. The caret beside the name turns while the menu is open. On the rail, the initials disc opens the same menu. |

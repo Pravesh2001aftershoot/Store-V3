@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowSquareOut, Check, Copy, DotsThreeVertical, Funnel, LinkSimple, ListChecks, MagnifyingGlass, Plus, PencilSimple, Rows, SquaresFour, Storefront, Trash } from '@phosphor-icons/react'
-import { Button, Field, IconButton, Menu, Select } from '../../components/ui'
+import { Button, Field, IconButton, Menu, Select, Tooltip } from '../../components/ui'
 import { cn, plural } from '../../lib/utils'
 import { persisted, readJSON } from '../../lib/persisted'
 import { DEFAULT_CATALOG, LIMITS, useCatalogs } from '../../data/storeConfig'
@@ -213,9 +213,10 @@ function MainPill({ small }) {
 
 function GalleriesPill({ usedBy }) {
   return (
-    <span title={usedBy.map((g) => g.title).join(', ') || undefined} className="inline-flex h-7 items-center gap-1.5 rounded-full border border-border bg-surface-1 px-2.5 text-12-m text-type-1">
+    <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-border bg-surface-1 px-2.5 text-12-m text-type-1">
       <LinkSimple size={12} className="shrink-0" />
       {plural(usedBy.length, 'gallery', 'galleries')}
+      <Tooltip title={usedBy.map((g) => g.title).join(', ') || undefined} />
     </span>
   )
 }

@@ -8,7 +8,7 @@ import EditorPane from '../../gallery/templates/editor/EditorPane'
 import { Segmented, TextField } from '../../gallery/templates/cover/controls'
 import { LIMITS, PORTFOLIO_COUNTS, SECTIONS, formatPrice, landscapePhotos, newId, portraitPhotos } from '../../website/data/config'
 import { formatDate } from '../../portfolio/data/portfolio'
-import { Button, Checkbox, Field, Section, Switch, Tag } from '../../components/ui'
+import { Button, Checkbox, Field, Section, Switch, Tag, Tooltip } from '../../components/ui'
 import { PriceInput, ease } from '../components/ui'
 
 /** The website's parts, as the parts rail and the chips list them. `target` is where the preview scrolls. */
@@ -220,9 +220,10 @@ function SiteEditor({ w, onPart }) {
             const hidden = w.isHidden(id)
             return (
               <li key={id} className={cn('flex items-center gap-1 rounded-xl bg-surface-2 p-1.5 pl-3 transition', hidden && 'opacity-60')}>
-                <button onClick={() => onPart(id)} className="min-w-0 flex-1 py-1 text-left" title={`Edit ${meta.title}`}>
+                <button onClick={() => onPart(id)} className="min-w-0 flex-1 py-1 text-left">
                   <span className="block truncate text-13-m text-type-0 hover:underline">{meta.title}</span>
                   <span className="block truncate text-12-r text-type-2">{hidden ? 'Hidden' : meta.detail}</span>
+                  <Tooltip title={`Edit ${meta.title}`} />
                 </button>
                 {k >= 0 ? (
                   <RowActions i={k} n={movable.length} label={meta.title} onMove={(by) => w.moveSection(id, by)} />

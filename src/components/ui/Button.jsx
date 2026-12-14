@@ -6,6 +6,7 @@ import { Spinner } from './atoms'
 import { IconSlot } from './interactions'
 import { withoutOverridden } from './colourOverride'
 import { CORNERS, CORNER_NAMES } from './corners'
+import { Tooltip } from './Tooltip'
 
 // Button. Dimensions (sizes, padding, icon sizes, type) follow the Confluence spec "Button: Specifications,
 // States, and Change Log" and the Figma "Button - Suggested" set (sizes XS–XL). Colours come from the L1 button
@@ -86,10 +87,10 @@ export const ICON_POSITIONS = ['none', 'left', 'right']
  * S–XL, 20px at 2XL; icons only come in 12 / 16 / 20 / 24px). `interaction` picks the icon's hover motion from the library in `interactions.jsx`
  * (`none` is off). `status`: `loading` swaps the icon for a spinner and blocks clicks; `done` swaps it for
  * a check. Long labels truncate with an ellipsis. `corner`: `pill` (default), `rounded` (4px; 6px at 2XL) or
- * `sharp` (square).
+ * `sharp` (square). `title` shows as a `Tooltip` above it (not the browser's own).
  */
 export const Button = forwardRef(function Button(
-  { className, variant = 'default', size = 'md', corner = 'pill', iconPosition, icon, interaction = 'none', status, children, as: Comp = 'button', disabled, ...props },
+  { className, variant = 'default', size = 'md', corner = 'pill', iconPosition, icon, interaction = 'none', status, title, children, as: Comp = 'button', disabled, ...props },
   ref
 ) {
   const s = PADDING[size] ? size : 'md'
@@ -123,6 +124,7 @@ export const Button = forwardRef(function Button(
         <span className="min-w-0 truncate [&>svg]:mr-1 [&>svg]:inline-block [&>svg]:align-[-0.15em]">{children}</span>
       )}
       {right && slot(right, 'right')}
+      {title && <Tooltip title={title} />}
     </Comp>
   )
 })

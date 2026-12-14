@@ -4,6 +4,7 @@ import { Check } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import { withoutOverridden } from './colourOverride'
 import { cornerClass } from './corners'
+import { Tooltip } from './Tooltip'
 
 // Small shared atoms. Each one is the pattern already hand-written in the gallery, store and portfolio,
 // pulled into one component with the same classes, so screens can adopt it without a visual change.
@@ -36,7 +37,7 @@ const TAB_COLOURS = {
  * `icon` (a Phosphor component) sits before the label; with `iconOnly` the label is dropped (pass `aria-label`).
  * Use it on its own inside a `<nav>` (pass `aria-current`), or through `Tabs` for a tablist or radiogroup.
  */
-export const Tab = forwardRef(function Tab({ selected = false, group, variant = 'underline', size = 'md', corner = 'pill', icon: Icon, iconOnly = false, count, className, children, ...props }, ref) {
+export const Tab = forwardRef(function Tab({ selected = false, group, variant = 'underline', size = 'md', corner = 'pill', icon: Icon, iconOnly = false, count, title, className, children, ...props }, ref) {
   const s = TAB_SIZES[size] ?? TAB_SIZES.md
   const fill = variant === 'fill'
   const content = (
@@ -62,6 +63,7 @@ export const Tab = forwardRef(function Tab({ selected = false, group, variant = 
       >
         {selected && <motion.span layoutId={group} className={cn('absolute inset-0 bg-(--ui--surface-tab-fill-thumb) shadow-[0_1px_2px_rgba(0,0,0,.08)]', cornerClass(corner))} transition={{ duration: 0.35, ease }} />}
         {content}
+        {title && <Tooltip title={title} />}
       </button>
     )
   }
@@ -74,6 +76,7 @@ export const Tab = forwardRef(function Tab({ selected = false, group, variant = 
     >
       {selected && <motion.span layoutId={group} className="absolute inset-x-0 bottom-0 h-0.5 bg-(--ui--surface-tab-indicator)" transition={{ duration: 0.4, ease }} />}
       {content}
+      {title && <Tooltip title={title} />}
     </button>
   )
 })
@@ -85,7 +88,7 @@ export const Tab = forwardRef(function Tab({ selected = false, group, variant = 
  * - `variant="fill"`: a `surface-2` track, one equal column per item, a white thumb behind the chosen one.
  *   Fills its container's width. `corner` shapes the track and thumb.
  * `role`: `tablist` (default, for panels) or `radiogroup` (a setting: items become `role="radio"` with `aria-checked`).
- * `hint` becomes the item's `title`; an `iconOnly` item uses its `label` as `aria-label` and `title`.
+ * `hint` shows as the item's `Tooltip`; an `iconOnly` item uses its `label` as `aria-label` and tooltip.
  */
 export function Tabs({ items, value, onChange, variant = 'underline', size = 'md', corner = 'pill', role = 'tablist', label, className }) {
   const id = useId()
@@ -148,9 +151,9 @@ const CHIP_COLOURS = {
 /**
  * Pill you pick from a row of options (filters, categories). Use `selected` and put the row in a
  * `role="tablist"` or group. `count` shows a number after the label (filter totals).
- * `corner`: `pill` (default), `rounded` (4px) or `sharp`.
+ * `corner`: `pill` (default), `rounded` (4px) or `sharp`. `title` shows as its `Tooltip`.
  */
-export const Chip = forwardRef(function Chip({ selected = false, size = 'md', corner = 'pill', count, className, children, ...props }, ref) {
+export const Chip = forwardRef(function Chip({ selected = false, size = 'md', corner = 'pill', count, title, className, children, ...props }, ref) {
   return (
     <button
       ref={ref}
@@ -168,6 +171,7 @@ export const Chip = forwardRef(function Chip({ selected = false, size = 'md', co
     >
       {children}
       {count != null && <span className={cn('tabular-nums', selected ? 'text-(--ui--text-chip-selected-count)' : 'text-(--ui--text-chip-count)')}>{count}</span>}
+      {title && <Tooltip title={title} />}
     </button>
   )
 })

@@ -647,6 +647,10 @@
   --ui--surface-toast: var(--static-black);
   --ui--text-toast: var(--static-white);
   --ui--surface-toast-action-hover: var(--static-white-10);
+  /* Tooltip: the label beside a control on hover or keyboard focus */
+  --ui--surface-tooltip: var(--primary);
+  --ui--text-tooltip-title: var(--type-inverse);
+  --ui--text-tooltip-detail: var(--static-white-60);
   /* Alert (Alert.jsx): fill and text (icon follows the text) per tone */
   --ui--surface-alert-neutral: var(--surface-2);
   --ui--text-alert-neutral: var(--type-1);
@@ -678,10 +682,6 @@
 
   /* Photographer dashboard components (L1). --ui--{surface|text|border|ring}-dash-{component}[-{part}][-{state}]
      for src/photographer-dashboard/components/ (dashboard only). Each points at an L1 semantic token. */
-  /* Tip: rail tooltip */
-  --ui--surface-dash-tip: var(--primary);
-  --ui--text-dash-tip-title: var(--type-inverse);
-  --ui--text-dash-tip-detail: var(--static-white-60);
   /* PageHeader */
   --ui--text-dash-page-title: var(--type-0);
   /* BottomCTA: phone bottom action bar */

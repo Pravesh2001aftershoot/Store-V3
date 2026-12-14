@@ -154,6 +154,7 @@ From the library in `src/components/ui/interactions.jsx` (shared with `IconButto
 
 ## Accessibility
 
+- `title` shows as a `Tooltip` above the button (not the browser's own). A disabled button shows none.
 - Native `<button>` by default, so Enter and Space work. Pass `type="button"` inside forms unless it submits.
 - Icons are `aria-hidden`; the label carries the name.
 - Focus edge uses `focus-visible`, so it shows for the keyboard and not for clicks.

@@ -65,6 +65,7 @@ Colours change over 150ms (CSS default `transition`).
 
 ## Accessibility
 
+- `title` shows as a `Tooltip` above the chip.
 - `aria-pressed` reflects `selected`. Wrap the row in `role="group"` with an `aria-label` (or a tablist when the chips switch a panel, as QuickBuy does).
 
 ## Content

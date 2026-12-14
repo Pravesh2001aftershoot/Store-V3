@@ -4,7 +4,7 @@ import { money } from '../../lib/utils'
 import { notify } from '../../gallery/lib/actions'
 import { allVariants, getValue, optionsPrice, variantCount } from '../../lib/pricing'
 import { LIMITS, canPriceVariants } from '../../data/storeConfig'
-import { Button, Chip, Section } from '../../components/ui'
+import { Button, Chip, Section, Tooltip } from '../../components/ui'
 import { PriceInput } from '../components/ui'
 
 /**
@@ -25,8 +25,9 @@ export function PriceList({ items, prefix, onChange }) {
             <div className="min-w-0 flex-1">
               <p className="truncate text-14-r text-type-0" title={v.label}>{v.label}</p>
               {changed ? (
-                <button onClick={() => onChange(v.id, null)} className="inline-flex items-center gap-1 text-12-r text-type-2 hover:text-type-0" title="Back to the original price">
+                <button onClick={() => onChange(v.id, null)} className="inline-flex items-center gap-1 text-12-r text-type-2 hover:text-type-0">
                   was {show(v.original)} <ArrowCounterClockwise size={12} />
+                  <Tooltip title="Back to the original price" />
                 </button>
               ) : v.hint && <p className="truncate text-12-r tabular-nums text-type-2">{v.hint}</p>}
             </div>
@@ -124,8 +125,9 @@ export function VariantPrices({ product, onChange, onReset }) {
                 <p className="truncate text-14-r text-type-0" title={name}>{name}</p>
                 {others.length > 0 && !bySize && <p className="truncate text-12-r text-type-2">{sizeLabel(variant)}</p>}
                 {mine && now !== base && (
-                  <button onClick={() => onChange(key, null)} className="inline-flex items-center gap-1 text-12-r text-type-2 hover:text-type-0" title="Back to the starting price">
+                  <button onClick={() => onChange(key, null)} className="inline-flex items-center gap-1 text-12-r text-type-2 hover:text-type-0">
                     was {money(base)} <ArrowCounterClockwise size={12} />
+                    <Tooltip title="Back to the starting price" />
                   </button>
                 )}
               </div>

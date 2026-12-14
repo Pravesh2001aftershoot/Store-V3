@@ -4,7 +4,7 @@ import {
   AddressBook, ArrowsClockwise, CheckCircle, FolderPlus, DotsThree, DownloadSimple, EnvelopeSimple, FileCsv, Images, MagnifyingGlass,
   PencilSimple, Plus, Trash, UploadSimple, WarningCircle,
 } from '@phosphor-icons/react'
-import { Avatar, Button, Checkbox, Chip, Field, IconButton, Menu, Select } from '../../components/ui'
+import { Avatar, Button, Checkbox, Chip, Field, IconButton, Menu, Select, Tooltip } from '../../components/ui'
 import { cn, plural } from '../../lib/utils'
 import { useGalleries } from '../../data/galleries'
 import { notify } from '../../gallery/lib/actions'
@@ -169,12 +169,12 @@ function GalleryNote({ ids, title }) {
   return (
     <Link
       to={`/dashboard/galleries/${ids[0]}`}
-      title={ids.map(title).join(', ')}
       className="mt-0.5 flex min-w-0 items-center gap-1 text-12-r text-type-2 hover:text-type-0"
     >
       <Images size={12} className="shrink-0" />
       <span className="truncate">{first}</span>
       {ids.length > 1 && <span className="shrink-0 tabular-nums text-type-3">+{ids.length - 1}</span>}
+      <Tooltip title={ids.map(title).join(', ')} />
     </Link>
   )
 }

@@ -6,7 +6,7 @@ import {
   ArrowRight, ArrowUpRight, CopySimple, DownloadSimple, Lightbulb, LockSimple, PaperPlaneTilt,
   CaretRight, EnvelopeSimple, PencilSimpleLine, RocketLaunch, UsersThree, X,
 } from '@phosphor-icons/react'
-import { Button, Checkbox, IconButton, Select } from '../../components/ui'
+import { Button, Checkbox, IconButton, Select, Tooltip } from '../../components/ui'
 import { cn, plural } from '../../lib/utils'
 import { notify } from '../../gallery/lib/actions'
 import { Segmented, TextField } from '../../gallery/templates/cover/controls'
@@ -197,8 +197,9 @@ function LinkField({ url, label }) {
         <span className="min-w-0 flex-1 truncate text-13-r text-type-1">{url}</span>
         <IconButton variant="clear" size="sm" label={`Copy ${label.toLowerCase()}`} onClick={() => copy(url, 'Link copied')}><CopySimple size={16} /></IconButton>
       </div>
-      <a href={url} target="_blank" rel="noreferrer" aria-label={`Open ${label.toLowerCase()}`} title={`Open ${label.toLowerCase()}`} className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-border text-type-1 transition hover:border-edge-3 hover:text-type-0">
+      <a href={url} target="_blank" rel="noreferrer" aria-label={`Open ${label.toLowerCase()}`} className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-border text-type-1 transition hover:border-edge-3 hover:text-type-0">
         <ArrowUpRight size={16} />
+        <Tooltip title={`Open ${label.toLowerCase()}`} />
       </a>
     </div>
   )
@@ -348,10 +349,11 @@ function Recipients({ to }) {
 /** A recipient in the To field: one address, or a whole approved group. ✕ removes it. */
 function Chip({ label, title, onRemove, group }) {
   return (
-    <span title={title} className={cn('flex h-8 max-w-full items-center gap-1 rounded-full bg-surface-2 pr-1 text-type-0', group ? 'pl-2.5 text-13-m' : 'pl-3 text-13-r')}>
+    <span className={cn('flex h-8 max-w-full items-center gap-1 rounded-full bg-surface-2 pr-1 text-type-0', group ? 'pl-2.5 text-13-m' : 'pl-3 text-13-r')}>
       {group && <UsersThree size={16} className="shrink-0 text-type-2" />}
       <span className="truncate">{label}</span>
       <button type="button" aria-label={`Remove ${label}`} onClick={onRemove} className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-type-2 transition hover:bg-surface-1 hover:text-type-0"><X size={12} /></button>
+      <Tooltip title={title} />
     </span>
   )
 }

@@ -1,5 +1,6 @@
 import { cn } from '../../lib/utils'
 import { ChoiceGroup } from './ChoiceCard'
+import { Tooltip } from './Tooltip'
 
 // A colour or surface picker. Reads the L1 swatch tokens (--ui--{border|text}-swatch-*, src/index.css).
 // Spec: design-system/components/primitives/Swatches.md
@@ -15,7 +16,7 @@ export const SWATCH_SHAPES = ['tile', 'circle']
 /**
  * Pick one colour. `options`: [{ id, label, bg? (any CSS background), className? (a fill class) }].
  * - `shape="tile"` (default): rounded tiles with the label under each, in a grid of `columns` (4).
- * - `shape="circle"`: round swatches in a wrapping row; the label is the tooltip and accessible name
+ * - `shape="circle"`: round swatches in a wrapping row; the label is its `Tooltip` and accessible name
  *   (frame colours on product options).
  * The chosen one gets a 2px `edge-0` outline with a 2px gap. `size`: `sm` · `md` (default). ←/→ move between them.
  */
@@ -38,12 +39,12 @@ export function Swatches({ options, value, onChange, label, shape = 'tile', size
             role="radio"
             aria-checked={on}
             aria-label={circle ? o.label : undefined}
-            title={o.label}
             onClick={() => onChange(o.id)}
             className={cn('group rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-(color:--ui--border-swatch-focus) focus-visible:ring-offset-2', circle ? cn('grid place-items-center rounded-full', s.circle) : 'flex flex-col items-center gap-1.5')}
           >
             <span className={cn(circle ? cn('rounded-full', s.dot) : cn('w-full rounded-lg', s.tile), fill)} style={o.bg ? { background: o.bg } : undefined} />
             {!circle && <span className={cn('text-12-m', on ? 'text-(--ui--text-swatch-selected)' : 'text-(--ui--text-swatch)')}>{o.label}</span>}
+            {circle && <Tooltip title={o.label} />}
           </button>
         )
       })}

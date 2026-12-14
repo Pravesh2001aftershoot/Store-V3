@@ -21,7 +21,7 @@ The label line above an editor control, with an optional ⓘ that explains the c
 | Prop | Type | Default | What it does |
 |---|---|---|---|
 | `children` | node | | The label text. |
-| `info` | string | | Adds the ⓘ. The text becomes its `title` (native tooltip) and `aria-label`. |
+| `info` | string | | Adds the ⓘ. The text becomes its `Tooltip` and `aria-label`. |
 | `aside` | node | | A value on the right, such as a count. No caller uses it today. |
 
 ## Variants
@@ -52,7 +52,7 @@ For a label tied to a text input, use `Field`'s own `label` (a real `<label>`), 
 
 ## States
 
-No interactive states. The ⓘ shows its native tooltip on hover (desktop) or long-press (some touch browsers). It has no focus state and can't be reached by keyboard.
+The ⓘ is focusable (`tabIndex=0`, 2px `--ui--text-label-info` ring on keyboard focus) and shows its `Tooltip` on hover or focus. Nothing else is interactive.
 
 ## Spacing and layout
 
@@ -88,6 +88,6 @@ Short noun phrases, sentence case: "Flip sides", "Show logo", "Print store link"
 ## Known gaps
 
 - Not a real `<label>`; screen readers get the name only where the caller repeats it as an `aria-label`.
-- The ⓘ tooltip isn't keyboard-reachable and relies on the browser's `title` tooltip.
+- The ⓘ tooltip doesn't show on phones, so the explanation isn't reachable there.
 - `aside` is unused.
 - The "label + `-mt-1.5` hint" pattern is repeated by hand in three editors instead of being a prop.

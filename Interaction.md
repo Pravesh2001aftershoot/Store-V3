@@ -279,7 +279,7 @@ Opens from the pencil on any collection heading. The editor uses the shared shel
 | Label / title / note fields | Typing | Same as the cover editor's text fields. The heading on the page and in the stage update as you type | Tailwind default | Tailwind |
 | "Match the cover’s title" switch (top of the Text tab, above Position) | Toggle | Knob slides as in the cover editor. While on, the text alignment and the title's font family, weight and text size fade to `45%` opacity and ignore clicks; label and note type stay editable | `transition-opacity`, Tailwind default | framer-motion + Tailwind |
 | Font family / Weight dropdowns (under each of Label, Title, Note) | Option chosen | That piece's type changes on every heading instantly. A native select on tablet/desktop, a bottom sheet titled "Font family" / "Weight" on phones | n/a | n/a |
-| ⓘ after Text alignment, Space around, Text size | Hover / long-press | Shows the control's explanation as a native tooltip | n/a | n/a |
+| ⓘ after Text alignment, Space around, Text size | Hover, or Tab to it | Shows the control's explanation in a `Tooltip` above it. Not on phones | Fade in `0.2s`, app curve | framer-motion |
 | Segmented controls (text alignment, title side, space around, text size) | Option chosen | Same as the cover editor | `layoutId="tabs-{id}"`, `0.35s`, `ease` | framer-motion |
 | Headings (page and stage) | Template, type or spacing change | Update instantly; no transition between templates | n/a | n/a |
 | Headings | Cover changes while Match cover is on | The title's font, weight, case and size, and the alignment, follow the cover instantly | n/a | n/a |
@@ -485,6 +485,18 @@ The gallery's `Toaster` renders the Foundations `ToastStack` at the bottom; the 
 |---|---|---|---|---|
 | Toast pill | Download / share / favourite / hide / set feedback | Rises in, drops out. A toast with an action ("Change" after a remembered-size download) has a white `13-SB` text button that takes clicks (`static-white-10` on hover) and stays 5s instead of 2.6s; Change opens "Download size" ([Download photo](#download-photo-srcgallerycomponentssizepromptjsx)), which downloads nothing unless asked | Enter `opacity 0 → 1`, `y 12 → 0`. Exit `opacity → 0`, `y → 8`. `0.2s`, `ease` (`[0.22, 1, 0.36, 1]`) | framer-motion |
 | Toast stack | Selection tray shows / hides | Moves up above the tray (`224px`), and back down. On phones it otherwise sits at `96px`, above the dock | `bottom 24px → 224px` (`96px` on phones), `duration-300` | Tailwind |
+
+### Tooltip: [src/components/ui/Tooltip.jsx](src/components/ui/Tooltip.jsx)
+
+Every control's tooltip, on both sides: icon buttons (photo tile actions, lightbox, selection bar, pane close and back), the top bar's People / Hidden / Favourites / Download / Shop prints (useful at tablet width, where they're icons only), Change people, the layout options, the portfolio links, the select check, the portfolio grid / list switch, circle colour swatches and ⓘ icons.
+
+| Element | Trigger | Animation | Values | Library |
+|---|---|---|---|---|
+| Tooltip | Mouse rests on the control | Opens after 400ms: fades in and moves 4px out from the control. Moving to the next control within 600ms opens its tooltip at once | `opacity 0 → 1`, 4px slide, `0.2s`, app curve | framer-motion |
+| Tooltip | Tab to the control | Opens at once | Same | framer-motion |
+| Tooltip | Pointer leaves, a click, blur, `Esc`, scroll or resize | Fades out | `0.12s` | framer-motion |
+| Placement | Not enough room on its side | Opens on the opposite side; stays 8px inside the window | n/a | n/a |
+| Touch, under 640px | Any | No tooltip | n/a | n/a |
 
 ### Quick buy panel: [src/gallery/components/QuickBuy.jsx](src/gallery/components/QuickBuy.jsx)
 

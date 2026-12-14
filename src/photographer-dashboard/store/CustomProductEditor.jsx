@@ -6,7 +6,7 @@ import EditorScreen from './EditorScreen'
 import ContentFields from './ContentFields'
 import { VariantPrices } from './VariantPrices'
 import { AddButton, FilledField, NumberInput, OptionCard, QuickBuyField, RemoveButton, blankOption, nextId } from './OptionFields'
-import { Button, Section, Select, Switch } from '../../components/ui'
+import { Button, Section, Select, Switch, Tooltip } from '../../components/ui'
 import ProductMockup from '../../components/ProductMockup'
 import { PriceInput } from '../components/ui'
 
@@ -239,8 +239,9 @@ function Images({ def, live, edit }) {
 
 function ImageAction({ label, onClick, children }) {
   return (
-    <button onClick={onClick} aria-label={label} title={label} className="grid h-7 w-7 place-items-center rounded-full bg-surface-1-90 text-type-0 shadow-sm backdrop-blur transition hover:bg-surface-1">
+    <button onClick={onClick} aria-label={label} className="grid h-7 w-7 place-items-center rounded-full bg-surface-1-90 text-type-0 shadow-sm backdrop-blur transition hover:bg-surface-1">
       {children}
+      <Tooltip title={label} />
     </button>
   )
 }

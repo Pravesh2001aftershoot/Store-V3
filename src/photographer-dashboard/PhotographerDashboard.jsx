@@ -10,8 +10,8 @@ import { cn } from '../lib/utils'
 import { persisted, readJSON } from '../lib/persisted'
 import Toaster from '../gallery/components/Toaster'
 import { usePortfolio } from '../portfolio/data/config'
-import { IconButton, Menu } from '../components/ui'
-import { Tip, ease } from './components/ui'
+import { IconButton, Menu, Tooltip } from '../components/ui'
+import { ease } from './components/ui'
 import { Avatar } from '../components/ui'
 import { PHONE_BAR_H, usePhone, useWideNav } from './lib/hooks'
 import GalleriesPage from './galleries/GalleriesPage'
@@ -242,7 +242,7 @@ function Sidebar({ full, onToggle, onExpand, onClose }) {
                 <s.icon size={20} weight={isActive ? 'fill' : 'regular'} className="relative shrink-0" />
                 {full && <span className="relative flex-1">{s.label}</span>}
                 {full && counts[s.to] != null && <span className="relative text-12-r tabular-nums text-type-3">{counts[s.to]}</span>}
-                {!full && <Tip title={s.label} detail={counts[s.to] != null ? String(counts[s.to]) : undefined} />}
+                {!full && <Tooltip side="right" title={s.label} detail={counts[s.to] != null ? String(counts[s.to]) : undefined} />}
               </>
             )}
           </NavLink>
@@ -285,9 +285,8 @@ function Sidebar({ full, onToggle, onExpand, onClose }) {
       </div>
       {onToggle && (
         <div className={cn('flex shrink-0 px-3 pb-3', !full && 'justify-center')}>
-          <IconButton variant="ghost" aria-label={full ? 'Collapse sidebar' : 'Expand sidebar'} title={full ? 'Collapse sidebar' : undefined} aria-expanded={full} onClick={onToggle} data-sidebar-toggle className="group relative">
+          <IconButton variant="ghost" label={full ? 'Collapse sidebar' : 'Expand sidebar'} tooltip={full ? 'top' : 'right'} aria-expanded={full} onClick={onToggle} data-sidebar-toggle>
             <SidebarSimple size={20} />
-            {!full && <Tip title="Expand sidebar" />}
           </IconButton>
         </div>
       )}
@@ -320,7 +319,7 @@ function NavGroup({ s, full, counts }) {
             <Link key={c.to} to={c.to} aria-label={i === 0 ? s.label : c.label} aria-current={on ? 'page' : undefined} className={cn(row, 'group justify-center', i === 0 ? 'h-10' : 'h-9', on ? 'text-type-0' : 'text-type-2 hover:bg-surface-2-60 hover:text-type-0')}>
               {on && pill}
               <Icon size={i === 0 ? 20 : 16} weight={on ? 'fill' : 'regular'} className="relative shrink-0" />
-              <Tip title={i === 0 ? s.label : c.label} detail={counts[c.to] != null ? String(counts[c.to]) : undefined} />
+              <Tooltip side="right" title={i === 0 ? s.label : c.label} detail={counts[c.to] != null ? String(counts[c.to]) : undefined} />
             </Link>
           )
         })}
@@ -409,7 +408,7 @@ function AccountMenu({ full, name, initials }) {
           )}
         >
           <Avatar initials={initials} size="sm" tone="dark" />
-          {!full && !open && <Tip title={name} detail="Account" />}
+          {!full && !open && <Tooltip side="right" title={name} detail="Account" />}
           {full && (
             <>
               <span className="min-w-0 flex-1 truncate text-13-m text-type-0">{name}</span>

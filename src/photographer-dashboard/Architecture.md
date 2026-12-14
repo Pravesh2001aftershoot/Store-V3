@@ -13,7 +13,7 @@ src/photographer-dashboard/
 │   ├── InlineName.jsx         Click-to-rename title (edits in the shared `Field`, `size="inline"`)
 │   ├── StorageCard.jsx        The plan's storage at the foot of the sidebar: card (progress ring round the icon, used / total, plan, Manage storage) or the rail's icon + "N% used"; reads nothing itself, the sidebar passes `PLAN` from `account/account.js`
 │   ├── SaveBar.jsx            "Unsaved changes" bar with Dismiss / Save (dark pill; bottom CTA bar on phones), used by Settings and, on phones, the store item screens
-│   └── ui.jsx                 PageHeader, BottomCTA, PHONE_STACK, StickyBar, Stat, Empty, PriceInput (money input on the shared `Field`), Tip (rail tooltip: step and parts rails, collapsed sidebar). Select, Menu, Chip, Tag, Checkbox, IconButton, Avatar, ChoiceCard, Section, Swatches and Slider come from the shared src/components/ui/
+│   └── ui.jsx                 PageHeader, BottomCTA, PHONE_STACK, StickyBar, Stat, Empty, PriceInput (money input on the shared `Field`). Select, Menu, Chip, Tag, Checkbox, IconButton, Tooltip (the rails' tooltips), Avatar, ChoiceCard, Section, Swatches and Slider come from the shared src/components/ui/
 ├── lib/hooks.js               useMedia, useDocked (≥960px), usePhone (<640px), useWideNav (≥1024px), useTopOffset
 ├── galleries/
 │   ├── GalleriesPage.jsx      Gallery cards, search, card menu

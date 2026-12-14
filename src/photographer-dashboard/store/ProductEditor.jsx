@@ -9,7 +9,7 @@ import ContentFields from './ContentFields'
 import { PriceList, VariantPrices } from './VariantPrices'
 import { optionLook } from '../../lib/looks'
 import { AddButton, AddChoiceButton, ChoiceRow, FilledField, NumberInput, QuickBuyField, OptionCard, RemoveButton, blankChoice, blankOption, nextId } from './OptionFields'
-import { Button, Checkbox, Section, Select, Slider, Switch } from '../../components/ui'
+import { Button, Checkbox, Section, Select, Slider, Switch, Tooltip } from '../../components/ui'
 import { PriceInput } from '../components/ui'
 
 /**
@@ -338,10 +338,10 @@ function FileList({ files, onChange }) {
                 onClick={() => onChange(files.filter((g) => g.id !== f.id))}
                 disabled={files.length === 1}
                 aria-label={`Remove ${fileName(f)}`}
-                title={`Remove ${fileName(f)}`}
                 className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-type-2 transition hover:bg-surface-2 hover:text-type-0 disabled:pointer-events-none disabled:opacity-30"
               >
                 <X size={16} />
+                <Tooltip title={`Remove ${fileName(f)}`} />
               </button>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pl-0.5">

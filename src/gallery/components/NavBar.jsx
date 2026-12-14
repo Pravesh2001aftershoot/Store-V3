@@ -7,7 +7,7 @@ import { cn } from '../../lib/utils'
 import { ORIENTATION, SIZE, SPACING } from '../lib/settings'
 import { useBreakpoint } from '../lib/hooks'
 import { FaceStack, MATCH } from './FacePane'
-import { BottomSheet, IconButton, CountBadge, Tab } from '../../components/ui'
+import { BottomSheet, IconButton, CountBadge, Tab, Tooltip } from '../../components/ui'
 import { roleLabel } from '../../photographer-dashboard/gallery/access'
 
 const ease = [0.22, 1, 0.36, 1]
@@ -34,13 +34,13 @@ function Segmented({ label, options, value, onChange }) {
             key={o.id}
             onClick={() => onChange(o.id)}
             aria-pressed={value === o.id}
-            title={o.hint}
             className={cn(
               'relative h-8 rounded-full text-13-m text-type-1 transition hover:text-type-0',
               value === o.id && 'text-type-0'
             )}
           >
             {o.label}
+            <Tooltip title={o.hint} />
           </button>
         ))}
       </div>
@@ -375,10 +375,10 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
           <button
             onClick={bucket.edit}
             aria-label="Change people"
-            title="Change people"
             className="flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-13-r text-type-2 transition hover:bg-surface-2 hover:text-type-0"
           >
             <PencilSimple size={16} /> <span className="hidden sm:inline">Change</span>
+            <Tooltip title="Change people" />
           </button>
         )}
         {bucket.count > 0 && (
@@ -478,10 +478,10 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
           <p className="truncate text-16-sb text-type-0">{gallery.client}</p>
           <Link
             to="/portfolio"
-            title={`View ${gallery.photographer}’s portfolio`}
             className="block truncate text-12-r text-type-2 underline-offset-2 transition hover:text-type-0 hover:underline"
           >
             {gallery.photographer}
+            <Tooltip title={`View ${gallery.photographer}’s portfolio`} />
           </Link>
         </div>
 
@@ -499,7 +499,6 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
                   aria-haspopup="dialog"
                   aria-expanded={facesOpen}
                   aria-label="Find people"
-                  title="Find people"
                   className={cn(
                     'flex h-10 items-center gap-2 rounded-full px-3 text-14-r text-type-1 transition hover:bg-surface-2 hover:text-type-0',
                     (showFaces || facesOpen) && 'bg-surface-2 text-type-0'
@@ -507,13 +506,13 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
                 >
                   <UserFocus size={20} weight={showFaces ? 'bold' : 'regular'} />
                   <span className="hidden lg:inline">People</span>
+                  <Tooltip title="Find people" />
                 </button>
               )}
               {canHide && <button
                 onClick={() => onView('hidden')}
                 aria-pressed={showHidden}
                 aria-label={showHidden ? 'Show all photos' : 'Show hidden photos'}
-                title={showHidden ? 'Show all photos' : 'Show hidden photos'}
                 className={cn(
                   'flex h-10 items-center gap-2 rounded-full px-3 text-14-r text-type-1 transition hover:bg-surface-2 hover:text-type-0',
                   showHidden && 'bg-surface-2 text-type-0'
@@ -522,12 +521,12 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
                 <EyeSlash size={20} weight={showHidden ? 'bold' : 'regular'} />
                 <span className="hidden lg:inline">Hidden</span>
                 <span className="tabular-nums">{hiddenCount}</span>
+                <Tooltip title={showHidden ? 'Show all photos' : 'Show hidden photos'} />
               </button>}
               {canFavorite && <button
                 onClick={() => onView('favs')}
                 aria-pressed={showFavs}
                 aria-label={showFavs ? 'Show all photos' : 'Show favourites'}
-                title={showFavs ? 'Show all photos' : 'Show favourites'}
                 className={cn(
                   'flex h-10 items-center gap-2 rounded-full px-3 text-14-r text-type-1 transition hover:bg-surface-2 hover:text-type-0',
                   showFavs && 'bg-surface-2 text-type-0'
@@ -536,6 +535,7 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
                 <Heart size={20} weight={showFavs || favCount ? 'fill' : 'regular'} className={showFavs || favCount ? 'text-destructive' : undefined} />
                 <span className="hidden lg:inline">Favourites</span>
                 <span className="tabular-nums">{favCount}</span>
+                <Tooltip title={showFavs ? 'Show all photos' : 'Show favourites'} />
               </button>}
             </>
           )}
@@ -545,7 +545,6 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
               aria-haspopup="dialog"
               aria-expanded={downloadOpen}
               aria-label="Download photos"
-              title="Download photos"
               // Phone: an icon button beside Shop (the dock is full). Tablet: icon only. Desktop: labelled.
               className={cn(
                 'flex h-10 items-center justify-center gap-2 rounded-full text-14-r text-type-1 transition hover:bg-surface-2 hover:text-type-0',
@@ -555,18 +554,19 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
             >
               <DownloadSimple size={20} />
               {!isPhone && <span className="hidden lg:inline">Download</span>}
+              <Tooltip title="Download photos" />
             </button>
           )}
           {account && <AccountMenu account={account} />}
           <Link
             to="/store"
             aria-label="Shop prints"
-            title="Shop prints"
             // Tablet: an icon-only circle, so the top bar keeps room for the name and tabs. Phone + desktop: labelled.
             className="ml-1 flex h-10 items-center justify-center gap-2 rounded-full bg-primary pl-3.5 pr-4 text-14-m text-primary-foreground transition hover:bg-primary-hover sm:w-10 sm:p-0 lg:w-auto lg:justify-start lg:pl-3.5 lg:pr-4"
           >
             <Handbag size={20} />
             <span className="sm:hidden lg:inline">{isPhone ? 'Shop' : 'Shop prints'}</span>
+            <Tooltip title="Shop prints" />
           </Link>
         </div>
       </div>

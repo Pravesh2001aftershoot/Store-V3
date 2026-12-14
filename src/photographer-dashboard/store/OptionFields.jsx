@@ -3,7 +3,7 @@ import { Plus, Trash, X } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import { LIMITS } from '../../data/storeConfig'
 import { CHOICE_LOOKS, OPTION_LOOKS, defaultChoiceLook } from '../../lib/looks'
-import { Button, Field, IconButton, Select, Switch } from '../../components/ui'
+import { Button, Field, IconButton, Select, Switch, Tooltip } from '../../components/ui'
 
 // Option and choice fields shared by the product editors: the photographer's own products build every
 // option with them, and catalog products use them for the choices and options added on top.
@@ -43,8 +43,9 @@ export function ChoiceRow({ type, look, choice, index, onChange, onRemove, canRe
     <li>
       <div className="flex items-center gap-2">
         {type === 'swatch' && (
-          <label className="relative h-9 w-9 shrink-0 cursor-pointer overflow-hidden rounded-full ring-1 ring-scrim-10" style={{ background: choice.hex }} title="Pick a colour">
+          <label className="relative h-9 w-9 shrink-0 cursor-pointer overflow-hidden rounded-full ring-1 ring-scrim-10" style={{ background: choice.hex }}>
             <input type="color" value={choice.hex?.startsWith('#') && choice.hex.length === 7 ? choice.hex : '#1d1d1d'} onChange={(e) => onChange({ hex: e.target.value })} aria-label={`${name} colour`} className="absolute inset-0 cursor-pointer opacity-0" />
+            <Tooltip title="Pick a colour" />
           </label>
         )}
         <Field size="sm" variant="muted" corner="pill" value={choice.label} onChange={(e) => onChange({ label: e.target.value })} maxLength={LIMITS.choiceLabel} placeholder={`Choice ${index + 1}`} aria-label={`Choice ${index + 1} name`} className="min-w-0 flex-1" />
@@ -217,10 +218,10 @@ export function RemoveButton({ label, onClick, disabled, trash = false }) {
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
-      title={label}
       className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-type-2 transition hover:bg-surface-2 hover:text-type-0 disabled:pointer-events-none disabled:opacity-30"
     >
       {trash ? <Trash size={20} /> : <X size={16} />}
+      <Tooltip title={label} />
     </button>
   )
 }

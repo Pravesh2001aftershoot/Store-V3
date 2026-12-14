@@ -4,7 +4,7 @@ import {
   ArrowLeft, ArrowRight, Check, DotsThree, FolderSimple, Plus,
   ImageSquare, MagnifyingGlass, PencilSimple, Star, Trash, UploadSimple, X, EyeSlash, ArrowUUpLeft,
 } from '@phosphor-icons/react'
-import { Button, Field, IconButton, Menu, Tag } from '../../components/ui'
+import { Button, Field, IconButton, Menu, Tag, Tooltip } from '../../components/ui'
 import { cn, plural } from '../../lib/utils'
 import { notify } from '../../gallery/lib/actions'
 import { NAME_LIMIT } from '../../gallery/lib/library'
@@ -656,11 +656,11 @@ function BarButton({ icon: Icon, label, danger, ...props }) {
   return (
     <button
       {...props}
-      title={label}
       className={cn('flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-13-m transition hover:bg-static-white-10 max-sm:px-2.5', danger && 'text-type-error-on-dark')}
     >
       <Icon size={16} />
       <span className="max-sm:sr-only">{label}</span>
+      <Tooltip title={label} />
     </button>
   )
 }

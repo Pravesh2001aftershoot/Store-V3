@@ -4,7 +4,7 @@ import {
   ArrowsClockwise, CaretDown, ChatCircleDots, Check, CopySimple, DownloadSimple, EnvelopeSimple, EyeSlash, FolderSimple,
   Heart, ImageBroken, Info, LockSimple, MagnifyingGlass, Plus, ScanSmiley, ShareFat, Storefront, UserFocus, Warning, X,
 } from '@phosphor-icons/react'
-import { Button, Checkbox, ChoiceCard, ChoiceGroup, Chip, Field, IconButton, Select, Switch, Tag } from '../../components/ui'
+import { Button, Checkbox, ChoiceCard, ChoiceGroup, Chip, Field, IconButton, Select, Switch, Tag, Tooltip } from '../../components/ui'
 import { Segmented } from '../../gallery/templates/cover/controls'
 import { notify } from '../../gallery/lib/actions'
 import { cn, money } from '../../lib/utils'
@@ -164,12 +164,12 @@ export default function SettingsStep({ ws }) {
                     <button
                       type="button"
                       disabled={keep}
-                      title={keep ? `Role-based access needs at least ${MIN_ROLES} roles` : undefined}
                       aria-label={`Remove ${r.label} role`}
                       onClick={() => edit((n) => { n.roles = n.roles.filter((x) => x !== r.id) })}
                       className="grid h-6 w-6 place-items-center rounded-full transition hover:bg-static-white-20 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <X size={12} />
+                      <Tooltip title={keep ? `Role-based access needs at least ${MIN_ROLES} roles` : undefined} />
                     </button>
                   </span>
                 )
@@ -661,8 +661,9 @@ function Radios({ label, hideLabel, value, onChange, options }) {
                 {o.label}
                 {o.tag && <Tag size="md" tone={o.id === value ? 'dark' : 'muted'}>{o.tag}</Tag>}
                 {o.info && (
-                  <span title={o.info} aria-label={o.info} className="grid h-5 w-5 place-items-center text-type-3 hover:text-type-0">
+                  <span aria-label={o.info} className="grid h-5 w-5 place-items-center text-type-3 hover:text-type-0">
                     <Info size={16} />
+                    <Tooltip title={o.info} />
                   </span>
                 )}
               </>

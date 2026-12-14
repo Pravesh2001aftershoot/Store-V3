@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ListBullets, MagnifyingGlass, SquaresFour, X } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
-import { Select, Tab } from '../../components/ui'
+import { Select, Tab, Tooltip } from '../../components/ui'
 import { useInfinite } from '../../gallery/lib/hooks'
 import { usePortfolio } from '../data/config'
 import { ProjectCard, ProjectRow } from './ProjectCard'
@@ -139,10 +139,10 @@ export default function WorkGrid() {
                   onClick={() => change('view', id)}
                   aria-pressed={view === id}
                   aria-label={label}
-                  title={label}
                   className={cn('grid w-9 place-items-center rounded-full text-type-2 transition hover:text-type-0', view === id && 'bg-surface-1 text-type-0 shadow-[0_1px_2px_rgba(0,0,0,.08)]')}
                 >
                   <Icon size={16} />
+                  <Tooltip title={label} />
                 </button>
               ))}
             </div>

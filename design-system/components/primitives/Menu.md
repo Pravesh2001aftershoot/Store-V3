@@ -77,7 +77,7 @@ Popover width: `w-max`, 220–320px (264px with a `header`), up to 420px tall (i
 ## Accessibility
 
 - Trigger: `aria-haspopup="menu"` (`"dialog"` on phones), `aria-expanded`, `aria-controls` while the popover is open. A custom `trigger` must name itself (`label` on an `IconButton`) and pass `aria-expanded={open}`.
-- List: `role="menu"` labelled with `title`; items are `role="menuitem"` buttons, with `title` for a longer hint; dividers are `role="separator"`.
+- List: `role="menu"` labelled with `title`; items are `role="menuitem"` buttons; an item's `title` shows as a longer hint in a `Tooltip`; dividers are `role="separator"`.
 - No arrow-key navigation yet; Tab moves through the items.
 
 ## Responsive behaviour

@@ -1,4 +1,5 @@
 import { Info } from '@phosphor-icons/react'
+import { Tooltip } from './Tooltip'
 import { cn } from '../../lib/utils'
 
 // Settings layout: a titled group of controls, and a control label. Used by every editor pane (cover, footer,
@@ -25,7 +26,7 @@ export function Section({ title, hint, children, className }) {
 
 /**
  * A control's label row: the name (`13-M`) on the left, an optional `aside` (a value, `12-R tabular-nums`) on the
- * right. `info` adds an ⓘ after the name that explains the control on hover / long-press.
+ * right. `info` adds an ⓘ after the name that explains the control in a `Tooltip` on hover or keyboard focus.
  */
 export function Label({ children, aside, info }) {
   return (
@@ -33,8 +34,9 @@ export function Label({ children, aside, info }) {
       <p className="flex items-center gap-1.5 text-13-m text-(--ui--text-label)">
         {children}
         {info && (
-          <span role="img" title={info} aria-label={info} className="text-(--ui--text-label-info)">
+          <span role="img" tabIndex={0} aria-label={info} className="rounded-full text-(--ui--text-label-info) outline-none focus-visible:ring-2 focus-visible:ring-(color:--ui--text-label-info)">
             <Info size={16} />
+            <Tooltip title={info} />
           </span>
         )}
       </p>

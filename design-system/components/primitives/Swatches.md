@@ -14,7 +14,7 @@ Pick one colour: rounded tiles with a name under each (backgrounds), or round sw
 1. **Group**: a `ChoiceGroup`. Tiles sit in a grid of `columns`; circles in a wrapping row.
 2. **Option**: a `role="radio"` button.
 3. **Fill**: a tile (`rounded-lg`, full width) or a circle, filled with the option's `bg` (any CSS background) or `className` (a fill class), with a faint inset ring.
-4. **Name** (tiles only): `12-M` under the tile. Circles have no visible name: the label is the tooltip and accessible name.
+4. **Name** (tiles only): `12-M` under the tile. Circles have no visible name: the label is their `Tooltip` and accessible name.
 
 ## API
 

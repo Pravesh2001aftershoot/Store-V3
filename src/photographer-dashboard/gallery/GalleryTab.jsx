@@ -5,8 +5,8 @@ import { ArrowLeft, ChartBar, Images, PaintBrush, ShareNetwork, SidebarSimple, S
 import { GalleryProvider } from '../../data/galleries'
 import { useGalleryData } from '../../gallery/lib/useGalleryData'
 import { cn } from '../../lib/utils'
-import { Tip, ease } from '../components/ui'
-import { IconButton } from '../../components/ui'
+import { ease } from '../components/ui'
+import { IconButton, Tooltip } from '../../components/ui'
 import { useDocked, useTopOffset } from '../lib/hooks'
 import { useGalleryWorkspace } from './useGalleryWorkspace'
 import PhotosStep from './PhotosStep'
@@ -96,7 +96,7 @@ function StepRail({ step, ws, top }) {
           className="group relative grid h-11 w-11 place-items-center rounded-xl text-type-2 transition-colors hover:bg-surface-2 hover:text-type-0"
         >
           <ArrowLeft size={20} />
-          <Tip side="right" title="Back" detail="All galleries" />
+          <Tooltip side="right" title="Back" detail="All galleries" />
         </Link>
       </div>
       <span aria-hidden className="mx-auto my-2 block h-px w-8 bg-border" />
@@ -117,7 +117,7 @@ function StepRail({ step, ws, top }) {
               >
                 {active && <motion.span layoutId="gallery-step" className="absolute inset-0 rounded-xl bg-primary" transition={{ duration: 0.35, ease }} />}
                 <Icon size={20} weight={active ? 'fill' : 'regular'} className="relative" />
-                <Tip side="right" title={s.label} detail={s.hint} />
+                <Tooltip side="right" title={s.label} detail={s.hint} />
               </Link>
             </li>
           )
@@ -170,7 +170,7 @@ function PartsRail({ step, ws, top }) {
                   >
                     {on && <motion.span layoutId="design-part" className="absolute inset-0 rounded-xl bg-surface-2" transition={{ duration: 0.3, ease }} />}
                     <PartIcon size={20} weight={on ? 'fill' : 'regular'} className="relative" />
-                    <Tip side="left" title={p.title} detail={p.detail} />
+                    <Tooltip side="left" title={p.title} detail={p.detail} />
                   </Link>
                   {/* Gallery info, then the gallery's look. */}
                   {p.id === 'info' && <span aria-hidden className="block h-px w-8 bg-border" />}

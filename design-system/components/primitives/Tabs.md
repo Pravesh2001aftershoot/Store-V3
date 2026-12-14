@@ -25,7 +25,7 @@ Fill:
 
 | Prop | Type | Default | What it does |
 |---|---|---|---|
-| `items` | `[{ id, label, count?, icon?, iconOnly?, hint?, disabled? }]` | | The tabs. `icon`: a Phosphor component before the label. `iconOnly`: show only the icon; `label` becomes its `aria-label` and `title`. `hint`: the tab's `title`. |
+| `items` | `[{ id, label, count?, icon?, iconOnly?, hint?, disabled? }]` | | The tabs. `icon`: a Phosphor component before the label. `iconOnly`: show only the icon; `label` becomes its `aria-label` and `title`. `hint`: shown as the tab's `Tooltip`. |
 | `value` | id | | The chosen tab. |
 | `onChange` | `(id) => void` | | Called with the tab's id. |
 | `variant` | `underline` · `fill` | `underline` | See Variants. |
@@ -105,7 +105,7 @@ Icons are 16px at both sizes, 6px from the label.
 ## Accessibility
 
 - `role="tablist"` with `aria-label`; each tab `role="tab"` with `aria-selected`. With `role="radiogroup"`, each tab is `role="radio"` with `aria-checked` (settings, QuickBuy orientation).
-- `iconOnly` tabs carry their label as `aria-label` and `title`.
+- `iconOnly` tabs carry their label as `aria-label` and show it as a `Tooltip`; a `hint` shows as the tab's `Tooltip` too. `Tab` takes a `title` for the same.
 - Arrow-key movement between tabs isn't built in (Tab moves between them).
 - When the tabs are page navigation rather than panels, use `Tab` inside a `<nav>` and pass `aria-current` instead of `role="tab"`, as the gallery collections and portfolio genres do.
 

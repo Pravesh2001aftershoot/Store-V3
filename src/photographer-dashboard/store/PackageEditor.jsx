@@ -151,7 +151,7 @@ function Contents({ live }) {
                 <p className="truncate text-12-r text-type-2">{variantLabel(product, slot.variant)}</p>
               </div>
               {product.hidden && (
-                <span title="Hidden from the store, but still sold in this package" className="text-type-warning"><Warning size={16} /></span>
+                <span className="text-type-warning"><Warning size={16} /><Tooltip title="Hidden from the store, but still sold in this package" /></span>
               )}
             </li>
           )

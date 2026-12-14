@@ -2,6 +2,7 @@ import { forwardRef } from 'react'
 import { cn } from '../../lib/utils'
 import { IconSlot } from './interactions'
 import { withoutOverridden } from './colourOverride'
+import { Tooltip } from './Tooltip'
 
 // Round icon-only button (the spec's "dedicated icon button component"). Same token model as Button
 // (--ui--*-icon-*), focus ring and interaction library. Spec: design-system/components/primitives/IconButton.md
@@ -38,14 +39,15 @@ export const ICON_BUTTON_SIZES = Object.keys(SIZES)
 export const ICON_BUTTON_CORNERS = CORNER_NAMES
 
 /**
- * Round icon-only button. Always name it: `label` sets both `aria-label` and the hover `title`
- * (or pass `aria-label` / `title` yourself). Pass the icon as `icon` (a Phosphor component or
+ * Round icon-only button. Always name it: `label` (or `aria-label`) is its name and shows as its `Tooltip`;
+ * `title` gives the tooltip shorter words than the name. `tooltip`: the side it opens on (`top`, default),
+ * or `false` for none. Pass the icon as `icon` (a Phosphor component or
  * element, swappable) or as children; either way the size binds it. `interaction` picks its hover motion
  * (`none` is off). With `pressed` (true / false) it's a toggle: it sets `aria-pressed`, and on, it fills
  * dark. `as="a"` renders a link. `corner`: `pill` (round, default), `rounded` (4px) or `sharp`.
  */
 export const IconButton = forwardRef(function IconButton(
-  { variant = 'muted', size = 'md', corner = 'pill', icon, label, interaction = 'none', pressed, as: Comp = 'button', className, children, ...props },
+  { variant = 'muted', size = 'md', corner = 'pill', icon, label, title, tooltip = 'top', interaction = 'none', pressed, as: Comp = 'button', className, children, ...props },
   ref
 ) {
   const s = SIZES[size] ?? SIZES.md
@@ -55,7 +57,6 @@ export const IconButton = forwardRef(function IconButton(
       type={Comp === 'button' ? 'button' : undefined}
       aria-pressed={pressed == null ? undefined : !!pressed}
       aria-label={label}
-      title={label}
       className={cn(
         'group grid shrink-0 place-items-center transition-[background-color,border-color,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] disabled:pointer-events-none aria-disabled:pointer-events-none',
         'outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2',
@@ -68,6 +69,9 @@ export const IconButton = forwardRef(function IconButton(
       {...props}
     >
       {icon ? <IconSlot icon={icon} side="center" slot={s.slot} interaction={interaction} /> : children}
+      {tooltip !== false && (title ?? label ?? props['aria-label']) && (
+        <Tooltip title={title ?? label ?? props['aria-label']} side={tooltip === true ? 'top' : tooltip} />
+      )}
     </Comp>
   )
 })

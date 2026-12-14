@@ -4,8 +4,8 @@ import { motion } from 'framer-motion'
 import { EnvelopeSimple, Images, SidebarSimple, TextAa, UserCircle } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import PreviewFrame from '../components/PreviewFrame'
-import { Tip, ease } from '../components/ui'
-import { IconButton } from '../../components/ui'
+import { ease } from '../components/ui'
+import { IconButton, Tooltip } from '../../components/ui'
 import { useDocked, usePhone, useTopOffset } from '../lib/hooks'
 import PortfolioEditor, { PART_META } from './PortfolioEditor'
 
@@ -127,7 +127,7 @@ function PartsRail({ part, onPick }) {
               >
                 {on && <motion.span layoutId="portfolio-part" className="absolute inset-0 rounded-xl bg-surface-2" transition={{ duration: 0.3, ease }} />}
                 <Icon size={20} weight={on ? 'fill' : 'regular'} className="relative" />
-                <Tip side="left" title={PART_META[id].title} detail={PART_META[id].detail} />
+                <Tooltip side="left" title={PART_META[id].title} detail={PART_META[id].detail} />
               </button>
             </li>
           )

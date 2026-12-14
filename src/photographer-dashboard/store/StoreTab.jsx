@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Reorder, animate, motion, useDragControls, useMotionValue } from 'framer-motion'
 import { ArrowCounterClockwise, ArrowSquareOut, ArrowsDownUp, CaretLeft, PencilSimpleLine, DotsSixVertical, HandHeart, Images, Lightning, Package as PackageIcon, Plus, Rows, SquaresFour, Storefront, Truck } from '@phosphor-icons/react'
-import { Button, Chip, IconButton, Switch, Tag } from '../../components/ui'
+import { Button, Chip, IconButton, Switch, Tag, Tooltip } from '../../components/ui'
 import { ProductImage } from '../../components/ProductMockup'
 import { productById } from '../../data/catalog'
 import { cn, money, plural } from '../../lib/utils'
@@ -200,13 +200,15 @@ function CatalogEditor({ catalogId }) {
             <div className="flex min-w-0 items-center gap-2.5">
               <Switch checked={!s.quickBuyOff} onChange={setQuickBuyOn} label="Quick buy" />
               {s.quickBuyOff ? (
-                <p className="text-12-m text-type-1" title="Clients see every product made from one photo in the gallery’s Buy panel, in the store’s order.">
+                <p className="text-12-m text-type-1">
                   Quick buy off<span className="text-type-3"> · Buy panel lists every one-photo product</span>
+                  <Tooltip title="Clients see every product made from one photo in the gallery’s Buy panel, in the store’s order." />
                 </p>
               ) : (
-                <p className="text-12-m text-type-1" title="The gallery’s Buy panel shows these categories in the store’s order. Use Reorder to change it.">
+                <p className="text-12-m text-type-1">
                   <span className="tabular-nums text-type-0">{s.quickBuyOn.length}</span> of {LIMITS.quickBuy} quick buy categories
                   {!s.quickBuyCustom && <span className="text-type-3"> · Default</span>}
+                  <Tooltip title="The gallery’s Buy panel shows these categories in the store’s order. Use Reorder to change it." />
                 </p>
               )}
             </div>
@@ -424,10 +426,10 @@ function Sortable({ id, children }) {
         <button
           onPointerDown={(e) => controls.start(e)}
           aria-label="Drag to reorder"
-          title="Drag to reorder"
           className="grid h-10 w-7 shrink-0 cursor-grab touch-none place-items-center rounded-md text-type-3 transition hover:bg-surface-2 hover:text-type-0 active:cursor-grabbing"
         >
           <DotsSixVertical size={20} weight="bold" />
+          <Tooltip title="Drag to reorder" />
         </button>
       )}
     </Reorder.Item>
@@ -488,11 +490,11 @@ function productInfo(p, s) {
  */
 function QuickBuyToggle({ p, s, fallback = null }) {
   if (s.quickBuyOff) {
-    return fallback && <span title="Quick buy is off: the Buy panel lists every product made from one photo" className="text-13-r text-type-3">{fallback}</span>
+    return fallback && <span className="text-13-r text-type-3">{fallback}<Tooltip title="Quick buy is off: the Buy panel lists every product made from one photo" /></span>
   }
   const block = s.quickBuyBlock(p)
   if (block === 'ineligible') {
-    return fallback && <span title="Needs more than one photo, so it can’t be in quick buy" className="text-13-r text-type-3">{fallback}</span>
+    return fallback && <span className="text-13-r text-type-3">{fallback}<Tooltip title="Needs more than one photo, so it can’t be in quick buy" /></span>
   }
   const on = s.inQuickBuy(p)
   const cat = s.categories.find((c) => c.id === p.category)?.name
@@ -504,10 +506,12 @@ function QuickBuyToggle({ p, s, fallback = null }) {
     if (s.setProductQuickBuy(p, !on)) notify(on ? `${p.name} removed from quick buy` : `${p.name} added to quick buy`)
   }
   return (
-    <span title={tip} className="inline-flex">
-      <IconButton variant="outline" size="sm" pressed={on} disabled={!on && block === 'full'} onClick={toggle} aria-label={on ? `Remove ${p.name} from quick buy` : `Add ${p.name} to quick buy`}>
+    // The tooltip sits on the wrapper, so it still explains the limit while the button is disabled.
+    <span className="inline-flex">
+      <IconButton variant="outline" size="sm" pressed={on} disabled={!on && block === 'full'} onClick={toggle} aria-label={on ? `Remove ${p.name} from quick buy` : `Add ${p.name} to quick buy`} aria-description={tip} tooltip={false}>
         <Lightning size={16} weight={on ? 'fill' : 'regular'} />
       </IconButton>
+      <Tooltip title={tip} />
     </span>
   )
 }
@@ -653,7 +657,6 @@ function Grid({ ids, onReorder, children }) {
               onPointerDown={(e) => start(id, e)}
               onClick={(e) => e.preventDefault()}
               aria-label="Hold and drag to reorder"
-              title="Hold and drag to reorder"
               className={cn(
                 'absolute left-2 top-2 z-10 grid h-8 w-8 cursor-grab touch-none place-items-center rounded-full bg-surface-1-90 text-type-1 shadow-[0_1px_3px_rgba(0,0,0,.12)] backdrop-blur-sm transition hover:text-type-0 active:cursor-grabbing',
                 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100',
@@ -661,6 +664,7 @@ function Grid({ ids, onReorder, children }) {
               )}
             >
               <DotsSixVertical size={16} weight="bold" />
+              <Tooltip title="Hold and drag to reorder" />
             </button>
           ))}
         </GridItem>

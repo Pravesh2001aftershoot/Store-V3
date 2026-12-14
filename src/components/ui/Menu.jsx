@@ -5,6 +5,7 @@ import { CaretDown } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import { Button } from './Button'
 import { BottomSheet } from './Select'
+import { Tooltip } from './Tooltip'
 
 const ease = [0.22, 1, 0.36, 1]
 const PHONE = '(max-width: 639px)'
@@ -28,7 +29,6 @@ function Item({ item, sheet, onPick }) {
       type="button"
       role="menuitem"
       disabled={item.disabled}
-      title={item.title}
       onClick={() => onPick(item)}
       className={cn(
         'flex w-full items-center gap-3 rounded-lg bg-(--ui--surface-menu-item) px-3 text-left outline-none transition hover:bg-(--ui--surface-menu-item-hover) active:bg-(--ui--surface-menu-item-active) focus-visible:bg-(--ui--surface-menu-item-focus) disabled:pointer-events-none disabled:opacity-40',
@@ -41,6 +41,7 @@ function Item({ item, sheet, onPick }) {
         <span className="truncate">{item.label}</span>
         {item.hint && <span className={cn('truncate text-(--ui--text-menu-hint)', sheet ? 'text-13-r' : 'text-12-r')}>{item.hint}</span>}
       </span>
+      <Tooltip title={item.title} />
     </button>
   )
 }

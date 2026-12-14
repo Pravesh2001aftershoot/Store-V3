@@ -4,7 +4,7 @@ import { downloadPhoto, sharePhoto } from '../lib/actions'
 import { useDownloadAction } from '../lib/downloads'
 import { usePermissions } from '../lib/visitor'
 import { cn } from '../../lib/utils'
-import { IconButton, CountBadge } from '../../components/ui'
+import { IconButton, CountBadge, Tooltip } from '../../components/ui'
 
 /**
  * One gallery tile. Keeps its aspect ratio; the parent decides its width.
@@ -126,7 +126,6 @@ export default function Photo({ photo, favorite, onFavorite, hidden, onHide, onO
         tabIndex={selecting ? -1 : 0}
         aria-label={selected ? `Deselect ${photo.name}` : `Select ${photo.name}`}
         aria-pressed={!!selected}
-        title={selected ? 'Deselect' : 'Select'}
         className={cn(
           'absolute left-2 top-2 grid h-6 w-6 place-items-center rounded-full border-2 transition duration-200',
           selected
@@ -137,6 +136,7 @@ export default function Photo({ photo, favorite, onFavorite, hidden, onHide, onO
         )}
       >
         <Check size={12} weight="bold" />
+        <Tooltip title={selected ? 'Deselect' : 'Select'} />
       </button>
       )}
 

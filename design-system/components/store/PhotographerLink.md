@@ -65,7 +65,7 @@ Inline. No padding or margin.
 ## Accessibility
 
 - A real link (`<a>`) to `/portfolio`.
-- `title="View {photographer}’s portfolio"` adds a tooltip. Its text is the photographer's name.
+- A `Tooltip` reads "View {photographer}’s portfolio". Its text is the photographer's name.
 
 ## Content
 
