@@ -1,13 +1,13 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowCounterClockwise, CaretLeft, CaretRight, Check, CircleNotch, Crosshair, Trash, UploadSimple } from '@phosphor-icons/react'
-import { Button, Chip, IconButton, Switch } from '../../../components/ui'
+import { Button, Chip, IconButton, Label, Section, Swatches, Switch } from '../../../components/ui'
 import { cn } from '../../../lib/utils'
 import {
   COMPOSED_TEMPLATES, COMPOSITIONS, CTA_LAYOUT, CTA_SIZE, LIMITS, LOGO_ALIGN, LOGO_PLACEMENT, MARGIN_X, MARGIN_Y, OVERLAY, PHOTO_SIZE,
   SHAPES, SURFACES, TEMPLATES, TITLE_SIZE, WIDTH, isComposed, photoCount, supports,
 } from './config'
-import { FocalPoint, Label, PositionGrid, Section, Segmented, Swatches, TextField } from './controls'
+import { FocalPoint, PositionGrid, Segmented, TextField } from './controls'
 import { CENTER, UPLOAD_ID, readImage } from './photo'
 import Composed from './Composed'
 import EditorPane, { PANE_W, PEEK_H, SHEET_H } from '../editor/EditorPane'

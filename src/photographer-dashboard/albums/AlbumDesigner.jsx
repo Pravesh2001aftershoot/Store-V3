@@ -5,14 +5,14 @@ import {
   ArrowArcLeft, ArrowLeft, CaretLeft, CaretRight, ChatCircle, Check, Copy, DotsThree, Images, Lock,
   PaperPlaneTilt, Plus, SealCheck, Sparkle, SquaresFour, Trash, Truck,
 } from '@phosphor-icons/react'
-import { Button, Field, IconButton, Menu, Select, Tag } from '../../components/ui'
+import { Button, Field, IconButton, Menu, Section, Select, Swatches, Tag } from '../../components/ui'
 import { cn, plural, uid } from '../../lib/utils'
 import {
   BACKGROUNDS, COVERS, LAYOUTS, LIMITS, SIZES, STATUS, autoDesign, spreadRatio, bgClass, canMove, emptyFrames, isLocked, moveBlocker,
   newSpread, openComments, relayout, useAlbums,
 } from '../../data/albums'
 import { notify } from '../../gallery/lib/actions'
-import { Section, Segmented } from '../../gallery/templates/cover/controls'
+import { Segmented } from '../../gallery/templates/cover/controls'
 import { InlineName } from '../components/InlineName'
 import { BottomCTA, ease } from '../components/ui'
 import { useDocked, usePhone, useTopOffset } from '../lib/hooks'
@@ -408,14 +408,14 @@ function DesignPanel({ album, spread, at, locked, editSpread, update, actions, c
         </div>
       </Section>
       <Section title="Background">
-        <div role="radiogroup" aria-label="Background" className="grid grid-cols-3 gap-2">
-          {BACKGROUNDS.map((b) => (
-            <button key={b.id} role="radio" aria-checked={spread.bg === b.id} onClick={() => editSpread((s) => ({ ...s, bg: b.id }))} className="group flex flex-col items-center gap-1.5">
-              <span className={cn('h-9 w-full rounded-lg ring-1 ring-inset ring-scrim-10', bgClass(b.id), spread.bg === b.id ? 'outline outline-2 outline-offset-2 outline-edge-0' : 'group-hover:ring-scrim-20')} />
-              <span className={cn('text-12-m', spread.bg === b.id ? 'text-type-0' : 'text-type-2')}>{b.label}</span>
-            </button>
-          ))}
-        </div>
+        <Swatches
+          label="Background"
+          size="sm"
+          columns={3}
+          options={BACKGROUNDS.map((b) => ({ id: b.id, label: b.label, className: bgClass(b.id) }))}
+          value={spread.bg}
+          onChange={(bg) => editSpread((s) => ({ ...s, bg }))}
+        />
       </Section>
       <Section title="Spread">
         <div className="grid grid-cols-2 gap-2">

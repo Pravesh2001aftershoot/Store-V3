@@ -7,6 +7,7 @@ A panel that slides up from the bottom of the screen on phones, over a dimmed ba
 | Source | `src/components/ui/Select.jsx` (`export function BottomSheet`), re-exported from `src/components/ui/index.jsx` |
 | Used in | Client: `Select` on phones, `SelectionBar` ("New set" form), `NavBar` account menu ("Your account"), `SizePrompt` ("Download photo" / "Download size"). Dashboard: `Select` and `Menu` in `src/photographer-dashboard/components/ui.jsx` |
 | Built on | `createPortal` to `document.body`, framer-motion (`AnimatePresence`, `motion.div`, `drag="y"`), Phosphor `X` |
+| Story | Foundations/BottomSheet |
 
 ## Anatomy
 

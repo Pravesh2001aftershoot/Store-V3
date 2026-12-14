@@ -14,13 +14,16 @@ import {
 } from '../lib/pricing'
 import { DEFAULT_CROP, printDpi, quality } from '../lib/crop'
 import { useStore } from '../state/store'
-import { AnimatedNumber, Badge, Button, IconButton } from '../components/ui'
+import { Alert, AnimatedNumber, Badge, Button, IconButton, Slider, Tabs, ToastStack } from '../components/ui'
 import CropEditor from '../components/CropEditor'
 import OptionGroup from '../components/OptionGroup'
 import CroppedImage from '../components/CroppedImage'
 import ProductMockup from '../components/ProductMockup'
 import PhotographerLink from '../components/PhotographerLink'
 import { cn, money, plural } from '../lib/utils'
+
+/** `Rectangle` stood upright, for the portrait orientation tab. */
+const PortraitIcon = (props) => <Rectangle {...props} className={cn(props.className, 'rotate-90')} />
 
 const ease = [0.22, 1, 0.36, 1]
 const STEPS = ['Photos', 'Crop', 'Review']
@@ -569,59 +572,35 @@ function CropStep({ slots, items, index, setIndex, updatePhoto, removePhoto, loc
         {slot.product.allowOrientation && (
           <div>
             <p className="mb-2 text-13-m">Orientation</p>
-            <div className="grid grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1">
-              {['portrait', 'landscape'].map((o) => (
-                <button
-                  key={o}
-                  onClick={() => updatePhoto(cur.si, cur.pi, { orientation: o, crop: DEFAULT_CROP })}
-                  className={cn('relative flex items-center justify-center gap-2 rounded-lg py-2 text-13-r capitalize transition', entry.orientation === o ? 'text-type-0' : 'text-type-2')}
-                >
-                  {entry.orientation === o && <motion.span layoutId="orient" className="absolute inset-0 rounded-lg bg-surface-1 shadow-sm" transition={{ duration: 0.35, ease }} />}
-                  <Rectangle size={16} className={cn('relative', o === 'portrait' && 'rotate-90')} />
-                  <span className="relative">{o}</span>
-                </button>
-              ))}
-            </div>
+            <Tabs
+              variant="fill"
+              role="radiogroup"
+              label="Orientation"
+              items={[{ id: 'portrait', label: 'Portrait', icon: PortraitIcon }, { id: 'landscape', label: 'Landscape', icon: Rectangle }]}
+              value={entry.orientation}
+              onChange={(o) => updatePhoto(cur.si, cur.pi, { orientation: o, crop: DEFAULT_CROP })}
+            />
           </div>
         )}
 
-        <div>
-          <div className="mb-2 flex items-center justify-between">
-            <p className="text-13-m">Zoom</p>
-            <span className="text-12-r tabular-nums text-type-2">{Math.round(crop.zoom * 100)}%</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <button onClick={() => setZoom(crop.zoom - 0.1)} className="text-type-2 hover:text-type-0"><MagnifyingGlassMinus size={20} /></button>
-            <input
-              type="range"
-              min={1}
-              max={3}
-              step={0.01}
-              value={crop.zoom}
-              onChange={(e) => setZoom(+e.target.value)}
-              className="range flex-1"
-              style={{ '--p': `${((crop.zoom - 1) / 2) * 100}%` }}
-            />
-            <button onClick={() => setZoom(crop.zoom + 0.1)} className="text-type-2 hover:text-type-0"><MagnifyingGlassPlus size={20} /></button>
-          </div>
-        </div>
+        <Slider
+          label="Zoom"
+          min={1}
+          max={3}
+          step={0.01}
+          nudge={0.1}
+          value={crop.zoom}
+          onChange={setZoom}
+          format={(z) => `${Math.round(z * 100)}%`}
+          startIcon={MagnifyingGlassMinus}
+          startLabel="Zoom out"
+          endIcon={MagnifyingGlassPlus}
+          endLabel="Zoom in"
+        />
 
-        <div
-          className={cn(
-            'flex items-start gap-2.5 rounded-xl p-3 text-13-r',
-            q.tone === 'good' && 'bg-success-bg text-type-success',
-            q.tone === 'ok' && 'bg-surface-2 text-type-1',
-            q.tone === 'low' && 'bg-warning-bg text-type-warning'
-          )}
-        >
-          {q.tone === 'low' ? <Warning size={16} className="mt-px shrink-0" /> : <CheckCircle size={16} className="mt-px shrink-0" />}
-          <div>
-            <p className="text-13-m">{q.label}</p>
-            <p className="opacity-80">
-              {q.tone === 'low' ? 'Zoom out or choose a smaller size for a sharper print.' : `Prints at ~${dpi} DPI at this size.`}
-            </p>
-          </div>
-        </div>
+        <Alert tone={{ good: 'success', ok: 'neutral', low: 'warning' }[q.tone]} icon={q.tone === 'low' ? undefined : CheckCircle} title={q.label}>
+          {q.tone === 'low' ? 'Zoom out or choose a smaller size for a sharper print.' : `Prints at ~${dpi} DPI at this size.`}
+        </Alert>
 
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="md" onClick={() => updatePhoto(cur.si, cur.pi, { crop: DEFAULT_CROP })} icon={ArrowCounterClockwise}>
@@ -758,8 +737,7 @@ export default function Builder() {
   const setCropIndex = (index) => send({ type: 'crop', index })
   // Each message is a new object, so repeating the same text restarts its timer.
   const [notice, setNotice] = useState(null)
-  const flash = notice?.text
-  const setFlash = (text) => setNotice(text ? { text } : null)
+  const setFlash = (text) => setNotice(text ? { text, id: Math.random().toString(36).slice(2) } : null)
 
   useEffect(() => {
     if (!notice) return
@@ -887,18 +865,7 @@ export default function Builder() {
 
   return (
     <div className="min-h-screen bg-surface-0 pb-32">
-      <AnimatePresence>
-        {flash && (
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            className="fixed left-1/2 top-20 z-40 flex max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-2 rounded-full bg-static-black px-4 py-2 text-13-r text-static-white shadow-lg"
-          >
-            <Info size={16} /> {flash}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <ToastStack placement="top" className="z-40" toasts={notice ? [{ id: notice.id, message: notice.text, icon: Info }] : []} />
 
       <TopBar title={title} step={step} goTo={goTo} canGo={canGo} total={total} compareAt={compareAt} onClose={close} noCrop={noCrop} />
 

@@ -6,7 +6,7 @@ The stack of short confirmation messages at the bottom of the screen, fed by `no
 |---|---|
 | Source | `src/gallery/components/Toaster.jsx` (`export default Toaster`); store in `src/gallery/lib/actions.js` (`notify`, `useToasts`) |
 | Used in | `GalleryPage` (`raised={selecting || isPhone}`) and `PhotographerDashboard` (`src/photographer-dashboard/PhotographerDashboard.jsx`, not raised). Messages come from `notify()` calls across the gallery (downloads, share, favourites, hide, sets, sign-in) and the dashboard. |
-| Built on | framer-motion (`motion`, `AnimatePresence`), a module-level pub/sub in `actions.js` |
+| Built on | The Foundations [Toast / ToastStack](../primitives/Toast.md) (pill, action and animation), a module-level pub/sub in `actions.js` |
 
 ## Anatomy
 
@@ -31,15 +31,15 @@ To show a toast, call `notify(message, action?)` from anywhere:
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Message | `type-0` (#181818) | `text-13-m` (13/20, 500) white | none | Tailwind `shadow-lg` | Confirmations and errors (no separate error style) |
-| With action | `type-0` | Message as above; action `text-13-sb` (13/16, 600) white | none | `shadow-lg` | A follow-up, such as changing a remembered download size |
+| Message | `--ui--surface-toast` (`static-black`) | `text-13-m` (13/20, 500) `--ui--text-toast` | none | Tailwind `shadow-lg` | Confirmations and errors (no separate error style) |
+| With action | `--ui--surface-toast` | Message as above; action `text-13-sb` (13/16, 600) white | none | `shadow-lg` | A follow-up, such as changing a remembered download size |
 
 ## Sizes
 
 | Scale | Prop value | Height | Padding (x / y) | Gap | Type token | Icon | Radius |
 |---|---|---|---|---|---|---|---|
 | XS | — | — | — | — | — | — | — |
-| S | — | 36px | 16px left, 16px right (8px with an action) / 8px | 12px | `text-13-m` | — | full |
+| S | — | 36px | 16px left, 16px right (8px with an action) / 8px | 8px | `text-13-m` | — | full |
 | M | — | — | — | — | — | — | — |
 | L | — | — | — | — | — | — | — |
 
@@ -49,18 +49,18 @@ Fixed size: one row. The action button is 24px tall (`px-2.5 py-1`, 10 / 4px).
 
 | State | Trigger | Background | Text / icon | Border / ring | Other |
 |---|---|---|---|---|---|
-| Default | `notify()` | `type-0` | white | | Stays 2.6s, then leaves. Doesn't take clicks. |
+| Default | `notify()` | `--ui--surface-toast` | `--ui--text-toast` | | Stays 2.6s, then leaves. Doesn't take clicks. |
 | With action | `notify(msg, action)` | | | | Takes clicks (`pointer-events-auto`). Stays 5s. |
-| Hover (action) | Pointer over | `static-white-10` | | | Underline, 2px offset. |
-| Focus-visible (action) | Keyboard focus | | | | No custom style. |
+| Hover (action) | Pointer over | `--ui--surface-toast-action-hover` (`static-white-10`) | | | Underline, 2px offset. |
+| Focus-visible (action) | Keyboard focus | | | 2px `--ui--text-toast` ring | |
 | Raised | `raised` | | | | Stack at 96px instead of 24px. |
 | Several | More `notify()` calls | | | | Stack in order, 8px apart. |
 | Pressed / Disabled / Loading / Error / Empty | | | | | None. With no toasts, the stack is empty. |
 
 ## Spacing and layout
 
-- Stack: `fixed inset-x-0 z-[60]`, `flex flex-col items-center`, 8px gap, 16px side padding, `bottom-6` (24px) or `bottom-24` (96px). `pointer-events-none`.
-- Toast: `flex items-center gap-3` (12px), `rounded-full`, `max-w-full`, `py-2` (8px), `pl-4` (16px), `pr-4` (16px) or `pr-2` (8px) with an action.
+- Stack (`ToastStack`, `placement="bottom"`): `fixed inset-x-0 z-[60]`, `flex flex-col items-center`, 8px gap, 16px side padding, `bottom-6` (24px) or `bottom-24` (96px). `pointer-events-none`.
+- Toast: `inline-flex items-center gap-2` (8px), `rounded-full`, `max-w-full`, `py-2` (8px), `pl-4` (16px), `pr-4` (16px) or `pr-2` (8px) with an action.
 - Message: `min-w-0 truncate`. Action: `shrink-0`.
 - `z-[60]` sits above the nav and dock (`z-40`), the lightbox and the selection bar (`z-50`), and below `BottomSheet` (`z-[80]`) and `ScreenshotGuard` (`z-[200]`).
 

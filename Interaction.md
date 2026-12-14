@@ -133,9 +133,20 @@ Esc and backdrop tap also close the sheet. Body scroll is locked while it's open
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
-| Swatch | Hover / select | Ring changes | Hover `ring-1 → type-3`. Selected `ring-2 ring-edge-0 ring-offset-2`. Tailwind default | Tailwind |
-| Size / segmented / card option | Hover / select | Border and outline | Hover `border → type-3`. Selected `border-edge-0` + `0 0 0 1px` shadow. Tailwind default | Tailwind |
+| Swatch ([Swatches](#choicecard-and-swatches-srccomponentsuichoicecardjsx) `circle`) | Hover / select / ← → ↑ ↓ | Ring changes; arrow keys move to the next colour and pick it | Hover ring `--ui--border-swatch-hover`. Selected 2px `edge-0` ring with a 2px gap. Tailwind default | Tailwind |
+| Size / segmented / card option ([ChoiceCard](#choicecard-and-swatches-srccomponentsuichoicecardjsx), no dot) | Hover / select / ← → ↑ ↓ | Border and fill; arrow keys move to the next option and pick it | Hover border `edge-3`, fill `surface-2`. Selected `edge-0` border on `surface-2`. Tailwind default | Tailwind |
 | Prices on a variant-priced product | Any option changes | Size tiles re-read their price (that size with the other current choices); cards re-read their difference from the current choice ("+$20" / "−$10" / "Incl."); the header's "+$X" isn't shown. No transition | `choicePrices()` → `prices` | React |
+
+### `ChoiceCard` and `Swatches`: [src/components/ui/ChoiceCard.jsx](src/components/ui/ChoiceCard.jsx), [Swatches.jsx](src/components/ui/Swatches.jsx)
+
+Radio cards and colour pickers on both sides: OptionGroup, Download photo, the Download pane's High res list, Payment, the editors' colour swatches, and on the dashboard New gallery, Copy or move, New album page sizes and the settings radios.
+
+| Element | Trigger | Animation | Values | Library |
+|---|---|---|---|---|
+| Card / swatch | Hover | Border (card: and fill) darkens | Card border `edge-4 → edge-3`, fill `surface-1 → surface-2`; swatch ring `scrim-10 → scrim-20`. Tailwind default | Tailwind |
+| Card / swatch | Click or tap | Picks it (`role="radio"`, `aria-checked`); the old one clears. The radio dot, when shown, fills | Selected: `edge-0` border on `surface-2`; swatch 2px `edge-0` ring | Tailwind |
+| Group | ← → ↑ ↓ while one has focus | Focus moves to the next or previous option (wrapping round) and picks it; disabled ones are skipped | n/a | React |
+| Card / swatch | Keyboard focus | 2px `edge-focus` ring | n/a | Tailwind |
 
 ### `ProductMockup`: [src/components/ProductMockup.jsx](src/components/ProductMockup.jsx)
 
@@ -216,7 +227,8 @@ Opens from "Edit cover". The pane, sheet, tabs, tab body and footer come from th
 | Segmented controls (alignment, title size, width, logo, buttons) | Option chosen | The white thumb slides (the shared `Tabs variant="fill"`); keyboard focus shows a 2px inset ring | `layoutId="tabs-{id}"`, `0.35s`, `ease` | framer-motion |
 | Position grid cell | Hover / selected | Fill `→ static-white-10` on hover; selected gets `static-white-20`, a white ring and longer bars | Tailwind default | Tailwind |
 | Switch | Toggle | Knob slides, track `control-off → type-0` | `x 0 → 16`, `0.25s`, `ease` | framer-motion + Tailwind |
-| Text field | Focus | Border `→ type-0`, `ring-4 focus-halo`. Counter turns amber in the last 10% and red at the limit | Tailwind default | Tailwind |
+| Text field (`TextField` → `Field` with `limit`) | Focus / typing / switch | Border `→ edge-focus`, `ring-4 focus-halo`. The `n/limit` counter turns amber from 90% and red at the limit; typing stops at the limit. Turning the field's switch off fades it to 60% and disables the input (the Title shows "Required — the client’s name is shown instead") | Tailwind default | Tailwind |
+| Swatches (Style tab background) | Hover / pick / ← → ↑ ↓ | See [ChoiceCard and Swatches](#choicecard-and-swatches-srccomponentsuichoicecardjsx) | Tailwind default | Tailwind |
 | Upload box (Photo tab) | Hover / drag over | Border `→ type-3` and `surface-2` fill on hover; `type-0` border while a file is dragged over | Tailwind default | Tailwind |
 | Upload box | File being read | The upload icon becomes a spinner | `animate-spin` | Tailwind keyframes |
 | Collection chips (Photo tab) | Chosen | Fill `surface-2 → type-0`, text `→ white`. No sliding pill | Tailwind default | Tailwind |
@@ -342,7 +354,7 @@ Opens from the nav's Download button, the selection bar's Download, or a one-pho
 | Steps (pick → PIN → preparing → done, or pick → added to cart) | Download, back, PIN accepted, added to cart, zip ready | Directional slide; back reverses it. The body scrolls to the top in between | `x ±24`, `opacity`, `0.3s`, `ease`, `AnimatePresence mode="wait"` | framer-motion |
 | Allowance bar | Pane opens / photos downloaded | The bar shrinks to what's left; "You've used all M downloads" and "Ask {photographer} if you need more." at zero | `width`, `0.5s`, `ease` | framer-motion |
 | Source row | Tap | Ticks or unticks it: `surface-2` background, the check pops in. Any mix can be ticked; Whole gallery is on its own (ticking it clears the rest, ticking anything else unticks it). The footer's count, note and button update at once, counting shared photos once, with "N photos are in more than one of these, so they download once." under the list. Nothing ticked: "Choose what to download", disabled. Rows with no photos are disabled ("Tap the heart on a photo to add it" for Favourites) | Check `scale 0 → 1`, `0.2s`, `ease` | framer-motion |
-| Web size / High res | Tap | The white pill slides to it; the hint below changes. With high res for sale each label carries its price ("Free" / "$15"), and High res swaps the allowance card for the order card ("N photos · High res", the total, "N photos × $15", "N photos are already yours, so they're free."; or "Whole gallery · High res · $199" with "All N photos for $199, instead of $X for M at $15 each. You save $Y.") | `layoutId="download-size"`, `0.35s`, `ease` | framer-motion |
+| Web size / High res | Tap | The white pill slides to it; the hint below changes. With high res for sale each label carries its price ("Free" / "$15"), and High res swaps the allowance card for the order card ("N photos · High res", the total, "N photos × $15", "N photos are already yours, so they're free."; or "Whole gallery · High res · $199" with "All N photos for $199, instead of $X for M at $15 each. You save $Y.") | `Tabs variant="fill"` thumb (`layoutId`), `0.35s`, `ease` | framer-motion |
 | High res versions | Tap High res (several Digital Download versions) | The list of versions opens below the pill (height + fade); the last version picked (or Original resolution) is selected. Tapping a row selects it; the hint, order card, footer summary ("3,600px long edge · 12 photos") and **Add to cart · $X** follow it. Single photos only offers the free sizes and Ask every time | `0.3s`, `ease` | framer-motion |
 | Whole gallery in {version}: $119 ~~$149~~ · all N photos | Tap (the chosen version, or the original on Web size, has a whole-gallery price; hidden once the whole gallery is owned in it or already ticked) | Ticks Whole gallery on its own and keeps the chosen version (switches Web size to the original) | Pill slide | framer-motion |
 | Add to cart · $X | Tap (High res with photos not bought yet) | Puts the order in the store cart (no PIN needed): Digital Download with these photos (merged into the one already in the cart, without duplicates), or the Whole Gallery Download when that's cheaper or Whole gallery is ticked. Shows the **In your cart** step. The footer summary reads "High res · N photos · K already yours" | Step slide | framer-motion |
@@ -353,7 +365,7 @@ Opens from the nav's Download button, the selection bar's Download, or a one-pho
 | Preparing | Step opens | The bar fills, with "Packing k of N photos · size". Cancel goes back without downloading | `1.2–4s` (`1200 + 10ms` per photo), `requestAnimationFrame` | JS |
 | Done | Zip ready / one photo saved | The green check pops in: "Your download has started", the file name, "N photos · size" and, with a limit, "N downloads left". "Done" closes; "Download something else" goes back to the list | `scale 0.4 → 1`, `0.35s`, `ease` | framer-motion |
 | Tile / lightbox download | Click | Needs the PIN, or new and none left: the lightbox closes and the pane opens on "This photo". Otherwise, with both sizes allowed and no saved size: opens "Download photo" (below). With a saved size, or one size allowed: saves the photo and toasts "Downloading name · size"; after a saved size the toast has **Change**. With a download limit the toast ends "· N downloads left" ("· No downloads left") and the button's count badge drops by one (not for a photo downloaded before). With high res for sale: High res for a photo not bought yet always opens "Download photo" (even when High res is the saved size), as does a visitor out of free downloads (it opens on High res, with Web size disabled: "You've used all your free downloads."). A bought photo downloads in High res straight away when that's the saved size | n/a | n/a |
-| Single photos: Web size / High res / Ask every time | Tap | The white pill slides to it and the line below changes. Saves the size tile and lightbox downloads use without asking (Ask every time clears it). Downloads nothing | `layoutId="single-size"`, `0.35s`, `ease` | framer-motion |
+| Single photos: Web size / High res / Ask every time | Tap | The white pill slides to it and the line below changes. Saves the size tile and lightbox downloads use without asking (Ask every time clears it). Downloads nothing | `Tabs variant="fill"` thumb (`layoutId`), `0.35s`, `ease` | framer-motion |
 
 ### Download photo: [src/gallery/components/SizePrompt.jsx](src/gallery/components/SizePrompt.jsx)
 
@@ -362,7 +374,7 @@ Opens from a tile or lightbox download when the photographer allows both sizes a
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
 | Dialog | Opens / closes | Desktop: fades and scales in; phone: sheet slides up | `opacity`, `scale 0.96 → 1`, `y 8 → 0`, `0.3s`, `ease`; sheet `y 100% → 0`, `0.35s` | framer-motion |
-| Web size / High res card | Tap | Selects it: dark border, `surface-2`, the radio dot pops in. Opens on the first allowed size (Web size). *Change*: also an "Ask every time" card, and it opens on the saved size | Dot `scale 0 → 1`, `0.2s`, `ease` | framer-motion |
+| Web size / High res card (`ChoiceCard`) | Tap, or ← → ↑ ↓ | Selects it: dark border, `surface-2`, the radio dot pops in. Opens on the first allowed size (Web size). *Change*: also an "Ask every time" card, and it opens on the saved size | Dot `scale 0 → 1`, `0.2s`, `ease` | framer-motion |
 | Price tags (high res for sale) | Opens | Two cards: Web size ("Free") and High res ("from $9", hint "Best for printing. Choose from N file sizes."). With one Digital Download version, that version is the second card instead | n/a | n/a |
 | High res → file step | Tap High res | Swaps the dialog's content for the **High res** step (same dialog or sheet, no extra height): ← and "Choose a file size. Pay once, download any time.", one card per version ("Original resolution", "3,600px long edge", … with its price or "Yours" and its note), the whole-gallery offer, then Back / Buy for $X (Download for an owned file; Done while the personal-use box is unticked, and in *Change*). Starts on the file chosen last, else one already bought, else Original resolution. ← or Back returns to the first step with High res kept: its card reads "{file} · tap to change" with that file's price | Step `opacity 0 → 1`, `x 12 → 0`, `0.25s`, `ease` | framer-motion |
 | Price tag detail | Opens | Each card shows its price beside the label: "Free" (outlined), "$15" (dark) or "Yours" (green) for a photo already bought; a bought photo opens on High res. Picking High res for a photo not bought yet shows the order card under the cards ("1 photo · High res", "$15") | n/a | n/a |
@@ -387,7 +399,7 @@ Opens from the People button in the nav, or "Change" in the People view. A modal
 | Face avatar | Hover | Ring `border → type-3` | Tailwind default | Tailwind |
 | Face avatar | Tap | Toggles the person. Ring becomes `ring-2 type-0`, the count turns `type-0`, and the check badge pops in (and out when unchosen) | Badge `scale 0.4 → 1`, `opacity`, `0.2s`, `ease` | framer-motion + Tailwind |
 | "Show photos with" | Second person chosen / back to one | The control opens below the faces (and folds away) | `height 0 → auto`, `opacity`, `0.3s`, `ease` | framer-motion |
-| Any of them / All together | Tap | The white pill slides to the chosen option; the hint below and the count on the button update at once | `layoutId="face-match"`, `0.35s`, `ease` | framer-motion |
+| Any of them / All together (`Tabs variant="fill"`) | Tap | The white thumb slides to the chosen option; the hint below and the count on the button update at once | Thumb `layoutId`, `0.35s`, `ease` | framer-motion |
 | Show N photos | Tap | Applies the choice, closes the pane, opens the People view and jumps to the top of the grid. Disabled (40% opacity) with no one chosen or no photos together | `scrollTo({ behavior: 'instant' })` | Browser native |
 | Camera | Scan step opens | Asks for the front camera; the live picture fades in once it starts. Leaving the step, or taking the selfie, turns the camera off | `opacity`, `0.3s` | Tailwind + `getUserMedia` |
 | Take selfie | Tap | The frame freezes as a still, then the scan runs for 2.2s: a white band sweeps down and back up over the face and the guide ring becomes one arc spinning round. Then the match step | Band `top -20% → 100% → -20%`, `easeInOut`; arc `rotate 360`, `1.1s`, linear, repeating | framer-motion |
@@ -465,11 +477,13 @@ Shown while multi-selecting: a white tray at the bottom of the screen with the c
 | Sheet (phones, < 640) | Open / close | A [BottomSheet](#bottomsheet-and-select-srccomponentsuiselectjsx) of 48px rows; closes on a pick, ✕, backdrop, drag down or Esc | Same as BottomSheet | framer-motion |
 | Item | Hover / keyboard focus / pick | `surface-2` background; a pick closes the menu, then runs the action | Tailwind default | Tailwind |
 
-### Toast: [src/gallery/components/Toaster.jsx](src/gallery/components/Toaster.jsx)
+### Toast: [src/components/ui/Toast.jsx](src/components/ui/Toast.jsx), [src/gallery/components/Toaster.jsx](src/gallery/components/Toaster.jsx)
+
+The gallery's `Toaster` renders the Foundations `ToastStack` at the bottom; the Builder renders one at the top for its notices.
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
-| Toast pill | Download / share / favourite / hide / set feedback | Rises in, drops out. A toast with an action ("Change" after a remembered-size download) has a white `13-SB` text button that takes clicks (`static-white-10` on hover) and stays 5s instead of 2.6s; Change opens "Download size" ([Download photo](#download-photo-srcgallerycomponentssizepromptjsx)), which downloads nothing unless asked | Enter `opacity 0 → 1`, `y 12 → 0`. Exit `opacity → 0`, `y → 8`. `0.2s`, `ease` | framer-motion |
+| Toast pill | Download / share / favourite / hide / set feedback | Rises in, drops out. A toast with an action ("Change" after a remembered-size download) has a white `13-SB` text button that takes clicks (`static-white-10` on hover) and stays 5s instead of 2.6s; Change opens "Download size" ([Download photo](#download-photo-srcgallerycomponentssizepromptjsx)), which downloads nothing unless asked | Enter `opacity 0 → 1`, `y 12 → 0`. Exit `opacity → 0`, `y → 8`. `0.2s`, `ease` (`[0.22, 1, 0.36, 1]`) | framer-motion |
 | Toast stack | Selection tray shows / hides | Moves up above the tray (`224px`), and back down. On phones it otherwise sits at `96px`, above the dock | `bottom 24px → 224px` (`96px` on phones), `duration-300` | Tailwind |
 
 ### Quick buy panel: [src/gallery/components/QuickBuy.jsx](src/gallery/components/QuickBuy.jsx)
@@ -711,7 +725,7 @@ The words, the hero's three images (photo or product mockup; the motion above is
 | Step connector lines | Step reached | Colour `border → type-0` | `transition-colors`, Tailwind default | Tailwind |
 | Total (top bar) | Selection or variant change | [AnimatedNumber](#animatednumber-prices-srccomponentsuiindexjsx) | n/a | framer-motion |
 | Step content | Step changes | Old step slides out left, new step slides in from the right | Enter `opacity 0 → 1`, `x 24 → 0`. Exit `x → -24`. `0.45s`, `ease`. `mode="wait"`. The window jumps to the top on each step change | framer-motion |
-| Flash message (top centre) | Validation or variant-switch message | Drops in, fades out after 2.2s | Enter `opacity 0 → 1`, `y -8 → 0`. Exit `opacity → 0`. framer default | framer-motion |
+| Notice toast (top centre, `ToastStack placement="top"` with an info icon) | Validation or variant-switch message | Drops in, fades out after 2.2s | Enter `opacity 0 → 1`, `y -8 → 0`. Exit `opacity → 0`, `y → -4`. `0.2s`, `ease` | framer-motion |
 | Close button | Hover | Background | Tailwind default | Tailwind |
 | Back / Continue buttons | Hover / press | [Button](#button-srccomponentsuibuttonjsx) | n/a | Tailwind |
 | Add to cart | Click | Goes to the product or package page, then opens the [CartDrawer](#cartdrawer-srccomponentscartdrawerjsx) after `350ms` | `setTimeout` | n/a |
@@ -740,7 +754,9 @@ The words, the hero's three images (photo or product mockup; the motion above is
 | Film-strip thumbs | Current / hover | Current: `ring-2 ring-offset-2`. Others `opacity 70%`, hover `100%` | Tailwind default | Tailwind |
 | Print options panel ("Switch") | Open / close | Expands | `height 0 → auto`, `opacity 0 → 1`, `0.4s`, `ease`. `initial={false}` | framer-motion |
 | Apply buttons | A draft option changes | The side panel scrolls to keep them visible | `scrollIntoView({ block: 'nearest', behavior: 'smooth' })` | Browser native |
-| Orientation pill | Toggle | The pill slides | `layoutId="orient"`, `0.35s`, `ease` | framer-motion |
+| Orientation (`Tabs variant="fill"`, Portrait / Landscape) | Tap | The white thumb slides to it and the crop resets | Thumb `layoutId`, `0.35s`, `ease` | framer-motion |
+| Zoom (`Slider`) | Drag, arrow keys, or the − / + magnifiers | The crop zooms live (100–300%); − / + nudge by 10% and disable at the ends | Thumb `150ms` | CSS |
+| Quality note (`Alert`) | Zoom or photo change | Tone follows the print quality: success, neutral or warning | Instant | React |
 
 ### Step 3: Review
 
@@ -799,7 +815,7 @@ These are observations, not changes. They are useful when tidying up motion.
 2. **Hover timing differs from DesignSystem.md.** That doc says 0.3s for hover changes. Most hovers use bare `transition`, which is Tailwind's 150ms. Only `Button` and a few tiles use `duration-300`.
 3. **`ease` is redeclared in about 15 files.** A single export (for example from `src/lib/utils.js`) would keep it in one place.
 4. **Two different lightboxes.** The gallery loupe slides horizontally (`0.25s`, `easeOut`, swipe support). The Builder lightbox crossfades with a scale (`0.3s`, no swipe) and has no overlay animation.
-5. **Some animations use framer defaults.** The cart and Quick buy overlays, the Builder flash, the bottom-bar photo chips, the checkout radio check, and the Accordion plus icon set no `transition`. They use framer's spring/tween defaults instead of the shared `ease`.
+5. **Some animations use framer defaults.** The cart and Quick buy overlays, the bottom-bar photo chips, the checkout radio check, and the Accordion plus icon set no `transition`. They use framer's spring/tween defaults instead of the shared `ease`.
 6. **The Home hero image 3** has both an entrance `y` (`40 → 0`) and a scroll-linked `y` (`0 → -200px`) on the same element.
 7. **Portfolio hover scrub is mouse-only.** Touch visitors see only the cover, and there is no keyboard equivalent.
 8. **Portfolio photos don't fade in.** Gallery tiles fade in over `500ms` when loaded; portfolio covers and gallery-page photos appear abruptly over the grey placeholder.

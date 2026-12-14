@@ -53,36 +53,31 @@ The pane has one look. Its steps are the variants.
 | Done | "Download" | 56px `success` (#15803d), white 24px bold `Check` | `surface-1` | | `lg` primary Done, ghost Download something else |
 | Added to cart | "Added to cart" | 56px `success`, white 24px `Handbag` | `surface-1` | | `lg` primary Checkout, `lg` outline View cart (n), ghost Download something else, ghost Keep browsing |
 
-### Size segmented pill
+### Size tabs
 
-Shown when the photographer allows more than one size; otherwise one line: the size label in `14-R` (14/20, 400) `type-1` (#474747) and "· {hint}" in `12-R` (12/16, 400) `type-3`.
+Shown when the photographer allows more than one size; otherwise one line: the size label in `14-R` `type-1` and "· {hint}" in `12-R` `type-3`.
 
 | Part | Spec |
 |---|---|
-| Label | "Size", `11-SB` (11/12, 600, +0.5% tracking) uppercase `type-2` (#71717a), 8px below (`mb-2`) |
-| Track | `role="radiogroup"`, `rounded-full surface-2`, 4px padding (`p-1`), 4px gap, one equal column per tab (`repeat(n, minmax(0, 1fr))`) |
-| Tab | 32px (`h-8`), `rounded-full`, 4px side padding (`px-1`), `13-M` (13/20, 500) `type-2` |
-| Selected tab | `type-0` text over a `surface-1` pill with `shadow-[0_1px_2px_rgba(0,0,0,.08)]`, shared `layoutId="download-size"` |
-| Price (High res sold) | After the label, 4px gap, `12-R tabular-nums type-3`: "Free", "$15", or "from $9" |
+| Label | "Size", `11-SB` uppercase `type-2`, 8px below (`mb-2`) |
+| Tabs | The Foundations [Tabs](../primitives/Tabs.md) `variant="fill" size="sm" role="radiogroup"`: equal columns on the `surface-2` track, the chosen one on the sliding `surface-1` thumb |
+| Price (High res sold) | The tab's `count`: "Free", "$15", or "from $9" |
 | Hint | 6px below (`mt-1.5`), `12-R type-3`, the chosen size's hint |
 
-Tabs: free sizes as they are ("Web size"). One paid size shows as "High res". Several paid Digital Download versions share one "High res" tab priced "from" the lowest, with the version radios under it.
+Tabs: free sizes as they are ("Web size"). One paid size shows as "High res". Several paid Digital Download versions share one "High res" tab priced "from" the lowest, with the version cards under it.
 
-### High res version radios (`FileChoices`)
+### High res version cards (`FileChoices`)
 
-Only with more than one paid version and the High res tab chosen. Opens under the pill, 8px down (`pt-2`).
+Only with more than one paid version and the High res tab chosen. Opens under the tabs, 8px down (`pt-2`).
 
 | Part | Spec |
 |---|---|
-| Group | `role="radiogroup"` `aria-label="File"`, rows 6px apart (`space-y-1.5`) |
-| Row | Full width, `rounded-xl` (12px), 1px border, 12px / 8px padding (`px-3 py-2`), 12px gap |
-| Radio | `Radio size="sm"`: 16px circle, 1px border: `type-3` off, `type-0` on with an 8px `type-0` dot that scales in (0.2s, app curve) |
-| Text | Label `13-M type-0` over the version note `12-R type-3`, both truncated |
-| Price | `13-M tabular-nums type-0`, right |
+| Group | `ChoiceGroup` `label="File"`, rows 8px apart; ←/→/↑/↓ move and pick |
+| Row | [ChoiceCard](../primitives/ChoiceCard.md) `size="sm"` `indicator="start"`: 16px `Radio` first, label over the version note, price as `aside` on the right; selected `edge-0` border on `surface-2` |
 
-### Single photos pill (`SingleSize`)
+### Single photos tabs (`SingleSize`)
 
-20px below the size hint (`mt-5`). Label "Single photos" (`11-SB` uppercase `type-2`). Same track and tab spec as the Size pill, `layoutId="single-size"`, labels truncated. Options: the free sizes (or the Size pill's tabs when there's only one paid size), then "Ask every time". A `12-R type-3` line below says what a one-photo download does. Changing it calls `onSizePref` and downloads nothing.
+20px below the size hint (`mt-5`). Label "Single photos" (`11-SB` uppercase `type-2`). The same `Tabs` fill as Size. Options: the free sizes (or the Size tabs when there's only one paid size), then "Ask every time". A `12-R type-3` line below says what a one-photo download does. Changing it calls `onSizePref` and downloads nothing.
 
 ### Source checkbox rows (`SourceRow`)
 
@@ -164,7 +159,7 @@ All easing is the app curve `[0.22, 1, 0.36, 1]` unless noted.
 | Overlay | opacity 0 → 1 | framer default (about 0.3s) | framer default | Open / close |
 | Pane | x 100% → 0 (and back) | 0.55s | app curve | Open / close |
 | Step body | opacity 0 → 1, x ±24px by direction | 0.3s | app curve, `AnimatePresence mode="wait"` | Step change; back reverses it. The body scrolls to the top after the exit. |
-| Size / Single photos pill | position (`layoutId`) | 0.35s | app curve | Tab chosen |
+| Size / Single photos tabs | `Tabs` thumb position (`layoutId`) | 0.35s | app curve | Tab chosen |
 | Version radios | height 0 → auto, opacity | 0.3s | app curve | High res tab chosen with several versions |
 | Source checkbox tick | scale 0 → 1 | 0.2s | app curve | Ticked / unticked |
 | Over-the-limit note | height 0 → auto, opacity | 0.3s | app curve | Choice goes over the limit |
@@ -201,7 +196,7 @@ All easing is the app curve `[0.22, 1, 0.36, 1]` unless noted.
 
 - **Do:** pass Whole gallery (`id: 'all'`) in `sources`; the pane falls back to it and merges in its order.
 - **Do:** open it on the source the visitor is looking at (`initial`), so one tap downloads it.
-- **Do:** keep choices as segmented pills and radio rows. They work the same on every width, with no dropdown.
+- **Do:** keep choices as `Tabs` fill and `ChoiceCard` rows. They work the same on every width, with no dropdown.
 - **Don't:** add a second primary action to the footer. Secondary paths (Download something else, Keep browsing) live in the done and added steps.
 - **Don't:** reuse the pane for a single photo with no PIN or limit. That's `SizePrompt`'s job.
 
@@ -209,7 +204,7 @@ All easing is the app curve `[0.22, 1, 0.36, 1]` unless noted.
 
 - Hard-coded values: close hover `surface-3`; selected tab shadow `0_1px_2px_rgba(0,0,0,.08)`; `text-static-white` on the success circles.
 - The pane shell (overlay, pane, header, step slide) is copied from `FacePane` rather than shared.
-- Segmented tabs have no `focus-visible` ring; radiogroups have no arrow-key support.
+- The `Tabs` fill radiogroups have no arrow-key support.
 - `FileChoices` takes a `price` prop ("Yours") that nothing in this file passes. 
 - Step actions (PIN, preparing, done, added) sit inline in the scrolling body, not in the fixed footer, so on a short phone screen they can scroll out of view. The footer exists on the pick step only.
 - Mixed button heights in the done and added stacks: `lg` (48px) primary and outline, `md` (40px) ghost.

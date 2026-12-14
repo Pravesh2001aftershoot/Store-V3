@@ -4,7 +4,7 @@ import {
   CaretRight, ChartBar, ChatCircle, CopySimple, CurrencyDollar, DownloadSimple, EnvelopeSimple,
   FileZip, Heart, Images, MagnifyingGlass, ShareNetwork, ShoppingBag, Users,
 } from '@phosphor-icons/react'
-import { Button, Chip, Field, Select, Tag } from '../../components/ui'
+import { Avatar, Button, Chip, Field, Select, Tag } from '../../components/ui'
 import { cn, money, plural } from '../../lib/utils'
 import { notify } from '../../gallery/lib/actions'
 import { Empty, PageHeader } from '../components/ui'
@@ -181,7 +181,7 @@ function PeopleList({ people, onOpen }) {
           <li key={p.id}>
             <button onClick={() => onOpen(p.id)} className={cn(GRID, 'block w-full px-4 py-3 text-left transition hover:bg-surface-2-60')}>
               <span className="flex min-w-0 items-center gap-3">
-                <Avatar person={p} />
+                <Avatar name={p.name} tone={p.isClient ? 'dark' : 'muted'} />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2">
                     <span className="truncate text-14-m text-type-0">{p.email}</span>
@@ -211,15 +211,6 @@ function PeopleList({ people, onOpen }) {
         ))}
       </ul>
     </div>
-  )
-}
-
-function Avatar({ person, large }) {
-  const initials = person.name.split(/[\s&]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
-  return (
-    <span className={cn('grid shrink-0 place-items-center rounded-full text-12-sb', large ? 'h-11 w-11' : 'h-9 w-9', person.isClient ? 'bg-primary text-primary-foreground' : 'bg-surface-2 text-type-1')}>
-      {initials}
-    </span>
   )
 }
 

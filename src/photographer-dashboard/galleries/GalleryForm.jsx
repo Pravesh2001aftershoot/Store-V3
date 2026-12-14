@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Images, Sparkle, Trash } from '@phosphor-icons/react'
-import { Button, Select } from '../../components/ui'
-import { cn } from '../../lib/utils'
+import { Button, ChoiceCard, ChoiceGroup, Select } from '../../components/ui'
 import { galleryKey, LIMITS, useGalleries } from '../../data/galleries'
 import { useCatalogs } from '../../data/storeConfig'
 import { purgeUploads } from '../../gallery/lib/library'
@@ -86,24 +85,11 @@ export default function GalleryForm({ open, onOpenChange, gallery }) {
         {!editing && (
           <div>
             <p className="mb-1.5 text-13-m text-type-0">Start with</p>
-            <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Start with">
+            <ChoiceGroup label="Start with" className="grid-cols-2">
               {STARTS.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={f.start === s.id}
-                  onClick={() => set({ start: s.id })}
-                  className={cn('flex flex-col items-start gap-2 rounded-xl border p-3 text-left transition', f.start === s.id ? 'border-edge-0 ring-4 ring-scrim-5' : 'border-border hover:border-edge-3')}
-                >
-                  <s.icon size={20} weight={f.start === s.id ? 'fill' : 'regular'} />
-                  <span>
-                    <span className="block text-13-m text-type-0">{s.title}</span>
-                    <span className="block text-12-r text-type-2">{s.body}</span>
-                  </span>
-                </button>
+                <ChoiceCard key={s.id} layout="tile" indicator="none" size="sm" selected={f.start === s.id} onClick={() => set({ start: s.id })} icon={s.icon} title={s.title} description={s.body} />
               ))}
-            </div>
+            </ChoiceGroup>
           </div>
         )}
         {editing && (

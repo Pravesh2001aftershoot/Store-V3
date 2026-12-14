@@ -1,10 +1,11 @@
-import { Section, Segmented } from '../../gallery/templates/cover/controls'
+import { Segmented } from '../../gallery/templates/cover/controls'
 import { specDocs } from '../../../.storybook/specDocs'
-import spec from '../../../design-system/components/gallery/editor/Section.md?raw'
-import { Switch } from '../../components/ui'
+import spec from '../../../design-system/components/primitives/Section.md?raw'
+import { Section, Switch } from '../../components/ui'
+import { PartTokens, TokenIntro } from './tokenTable'
 
 export default {
-  title: 'Gallery editor/Section',
+  title: 'Foundations/Section',
   component: Section,
   parameters: specDocs(spec),
   args: { title: 'Buttons', hint: 'Shown under the title on the cover' },
@@ -28,6 +29,16 @@ export const Stacked = {
         <div className="flex items-center justify-between"><span className="text-14-m text-type-0">Show logo</span><Switch checked onChange={() => {}} label="Show logo" /></div>
       </Section>
       <Section title="Buttons"><Body /></Section>
+    </div>
+  ),
+}
+
+export const Tokens = {
+  name: 'Tokens (L1)',
+  render: () => (
+    <div className="space-y-4">
+      <TokenIntro><code>--ui--{'{text|border}'}-section-*</code>.</TokenIntro>
+      <PartTokens groups={[['section', ['text-section-title', 'text-section-hint', 'border-section']]]} />
     </div>
   ),
 }

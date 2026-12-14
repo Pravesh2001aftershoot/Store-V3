@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { BookOpen, Copy, DotsThree, PencilSimple, Plus, Sparkle, SquaresFour, Trash } from '@phosphor-icons/react'
-import { Button, Chip, IconButton, Menu, Select, Switch, Tag } from '../../components/ui'
+import { Button, ChoiceCard, ChoiceGroup, Chip, IconButton, Menu, Select, Switch, Tag } from '../../components/ui'
 import { cn, plural } from '../../lib/utils'
 import { COVERS, LIMITS, SIZES, STATUS, openComments, sizeOf, useAlbums } from '../../data/albums'
 import { GalleryProvider, useGalleries } from '../../data/galleries'
@@ -211,23 +211,25 @@ function FormBody({ f, set, gallery, galleries, open, onOpenChange }) {
         <TextField label="Album title" value={f.title} onChange={(v) => set({ title: v })} limit={LIMITS.title} placeholder={gallery ? `${gallery.title} — Album` : 'Sam & Alex — Album'} hint="Only you see this" />
         <div>
           <p className="mb-1.5 text-13-m text-type-0">Page size</p>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Page size">
+          <ChoiceGroup label="Page size" className="grid-cols-2 sm:grid-cols-4">
             {SIZES.map((s) => (
-              <button
+              <ChoiceCard
                 key={s.id}
-                type="button"
-                role="radio"
-                aria-checked={f.size === s.id}
+                layout="tile"
+                center
+                indicator="none"
+                size="sm"
+                selected={f.size === s.id}
                 onClick={() => set({ size: s.id })}
-                className={cn('flex flex-col items-center gap-2 rounded-xl border px-2 py-3 transition', f.size === s.id ? 'border-edge-0 ring-4 ring-scrim-5' : 'border-border hover:border-edge-3')}
-              >
-                <span className="flex h-7 items-end">
-                  <span className={cn('block rounded-[2px] border', f.size === s.id ? 'border-edge-0 bg-surface-2' : 'border-edge-3')} style={{ width: s.w * 2, height: s.h * 2 }} />
-                </span>
-                <span className="text-12-m text-type-0">{s.label}</span>
-              </button>
+                media={
+                  <span className="flex h-7 items-end">
+                    <span className={cn('block rounded-[2px] border', f.size === s.id ? 'border-edge-0 bg-surface-1' : 'border-edge-3')} style={{ width: s.w * 2, height: s.h * 2 }} />
+                  </span>
+                }
+                title={s.label}
+              />
             ))}
-          </div>
+          </ChoiceGroup>
         </div>
         <div>
           <p className="mb-1.5 text-13-m text-type-0">Cover</p>

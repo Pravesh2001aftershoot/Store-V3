@@ -1,40 +1,7 @@
-import { useId, useRef } from 'react'
-import { Info } from '@phosphor-icons/react'
+import { useRef } from 'react'
 import { cn } from '../../../lib/utils'
 import { POSITIONS } from './config'
-import { Switch, Tabs } from '../../../components/ui'
-
-/** A group of controls in the editor, usually titled. Without a title or hint it's just the controls. */
-export function Section({ title, hint, children, className }) {
-  return (
-    <section className={cn('space-y-3 border-b border-border py-5 first:pt-1 last:border-b-0', className)}>
-      {(title || hint) && (
-        <div>
-          {title && <p className="text-11-sb uppercase text-type-2">{title}</p>}
-          {hint && <p className={cn('text-12-r text-type-3', title && 'mt-0.5')}>{hint}</p>}
-        </div>
-      )}
-      {children}
-    </section>
-  )
-}
-
-/** Control label. `info` adds an ⓘ after it that explains the control on hover / long-press. */
-export function Label({ children, aside, info }) {
-  return (
-    <div className="mb-2 flex items-center justify-between gap-3">
-      <p className="flex items-center gap-1.5 text-13-m text-type-0">
-        {children}
-        {info && (
-          <span role="img" title={info} aria-label={info} className="text-type-2">
-            <Info size={16} />
-          </span>
-        )}
-      </p>
-      {aside && <span className="text-12-r tabular-nums text-type-2">{aside}</span>}
-    </div>
-  )
-}
+import { Field, Label, Switch, Tabs } from '../../../components/ui'
 
 /**
  * A labelled single choice for editor settings: `Tabs variant="fill" size="sm"` as a radiogroup, with a `Label`
@@ -96,50 +63,30 @@ export function PositionGrid({ value, onChange, photo }) {
 }
 
 /**
- * Text input with a live character count. The limit is enforced (typing and pasting stop at it);
- * the counter turns amber in the last 10% and the field shows a note when a required value is empty.
+ * The editors' text setting: the Foundations `Field` (`size="md"`, with `limit`) plus the editor conventions.
+ * `onChange` gets the string. `onToggle` puts a show / hide `Switch` on the label row; while `enabled` is false
+ * the field is disabled and fades to 60%. `required` shows "Required — the client’s name is shown instead"
+ * (and a red edge) while the value is blank.
  */
 export function TextField({ label, hint, value, onChange, limit, multiline, required, error, enabled = true, onToggle, placeholder, type }) {
-  const id = useId()
-  const n = value.length
-  const near = n >= limit * 0.9
   const empty = required && !value.trim()
   const problem = enabled && (error || (empty ? 'Required — the client’s name is shown instead' : null))
-  const Input = multiline ? 'textarea' : 'input'
   return (
-    <div className={cn('transition-opacity', !enabled && 'opacity-60')}>
-      <div className="mb-1.5 flex items-center justify-between gap-3">
-        <label htmlFor={id} className="text-13-m text-type-0">{label}</label>
-        {onToggle && <Switch checked={enabled} onChange={onToggle} label={`Show ${label.toLowerCase()}`} />}
-      </div>
-      <div
-        className={cn(
-          'rounded-lg border bg-surface-1 transition focus-within:border-edge-0 focus-within:ring-4 focus-within:ring-focus-halo',
-          problem ? 'border-destructive' : 'border-input'
-        )}
-      >
-        <Input
-          id={id}
-          type={multiline ? undefined : type}
-          value={value}
-          maxLength={limit}
-          disabled={!enabled}
-          placeholder={placeholder}
-          rows={multiline ? 2 : undefined}
-          onChange={(e) => onChange(e.target.value.slice(0, limit))}
-          className={cn(
-            'block w-full resize-none bg-transparent px-3 text-14-r text-type-0 outline-none placeholder:text-type-3 disabled:cursor-not-allowed',
-            multiline ? 'pt-2.5' : 'h-10'
-          )}
-        />
-        <div className={cn('flex items-center justify-between gap-2 px-3 pb-1.5 text-11-r', multiline ? 'pt-1' : '-mt-1')}>
-          <span className={cn('truncate', problem ? 'text-type-error' : 'text-type-3')}>{problem || hint}</span>
-          <span className={cn('shrink-0 tabular-nums', n >= limit ? 'text-type-error' : near ? 'text-type-warning' : 'text-type-3')} aria-live="polite">
-            {n}/{limit}
-          </span>
-        </div>
-      </div>
-    </div>
+    <Field
+      size="md"
+      label={label}
+      labelAside={onToggle && <Switch checked={enabled} onChange={onToggle} label={`Show ${label.toLowerCase()}`} />}
+      hint={hint}
+      error={problem || undefined}
+      value={value}
+      onChange={(e) => onChange(e.target.value.slice(0, limit))}
+      limit={limit}
+      multiline={multiline}
+      type={multiline ? undefined : type}
+      placeholder={placeholder}
+      disabled={!enabled}
+      className={cn('transition-opacity', !enabled && 'opacity-60')}
+    />
   )
 }
 
@@ -194,19 +141,3 @@ export function FocalPoint({ photo, value, onChange }) {
   )
 }
 
-/** Color swatches. `options`: [{ id, label, bg }]. */
-export function Swatches({ options, value, onChange, label }) {
-  return (
-    <div role="radiogroup" aria-label={label} className="grid grid-cols-4 gap-2">
-      {options.map((o) => (
-        <button key={o.id} role="radio" aria-checked={value === o.id} onClick={() => onChange(o.id)} className="group flex flex-col items-center gap-1.5">
-          <span
-            className={cn('h-10 w-full rounded-lg ring-1 ring-inset ring-scrim-10 ring-offset-2 transition', value === o.id ? 'outline outline-2 outline-offset-2 outline-edge-0' : 'group-hover:ring-scrim-20')}
-            style={{ background: o.bg }}
-          />
-          <span className={cn('text-12-m', value === o.id ? 'text-type-0' : 'text-type-2')}>{o.label}</span>
-        </button>
-      ))}
-    </div>
-  )
-}

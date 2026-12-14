@@ -1,8 +1,8 @@
 import { CORNERS, ORIENTATION, SIZE, SPACING } from '../../gallery/lib/settings'
-import { Section, Segmented } from '../../gallery/templates/cover/controls'
+import { Segmented } from '../../gallery/templates/cover/controls'
 import EditorPane from '../../gallery/templates/editor/EditorPane'
 import { cn } from '../../lib/utils'
-import { Switch } from '../../components/ui'
+import { Section, Switch } from '../../components/ui'
 
 /**
  * The gallery grid's default layout — what clients see when they open the gallery. Clients can

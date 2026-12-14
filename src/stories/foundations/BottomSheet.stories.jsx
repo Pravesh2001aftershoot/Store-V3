@@ -4,7 +4,7 @@ import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/BottomSheet.md?raw'
 
 export default {
-  title: 'Primitives/BottomSheet',
+  title: 'Foundations/BottomSheet',
   component: BottomSheet,
   parameters: { ...specDocs(spec), docs: { ...specDocs(spec).docs, story: { inline: false, height: '520px' } } },
   globals: { viewport: { value: 'phone' } },

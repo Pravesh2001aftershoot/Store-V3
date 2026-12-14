@@ -1,6 +1,6 @@
 # Radio
 
-The ring and dot used in radio cards and radio rows: 20px with a 10px dot, or 16px with an 8px dot.
+The ring and dot used in radio cards and radio rows ([ChoiceCard](ChoiceCard.md) draws it): 20px with a 10px dot, or 16px with an 8px dot.
 
 | | |
 |---|---|
@@ -77,4 +77,4 @@ None of its own.
 
 ## Known gaps
 
-- Radio cards have no arrow-key navigation.
+- Every radio is a Tab stop; `ChoiceGroup` adds arrow keys but no roving `tabIndex`.

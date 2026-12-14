@@ -6,7 +6,8 @@ import { notify } from '../../gallery/lib/actions'
 import { cn, money } from '../../lib/utils'
 import { useDraft } from '../../lib/useDraft'
 import { usePortfolio } from '../../portfolio/data/config'
-import { Avatar, PageHeader, Stat, StickyBar } from '../components/ui'
+import { PageHeader, Stat, StickyBar } from '../components/ui'
+import { Avatar } from '../../components/ui'
 import { Rows, SelectField, Section, ToggleRow } from './parts'
 import StoreSettingsTab from './StoreSettingsTab'
 import SaveBar from '../components/SaveBar'
@@ -47,7 +48,7 @@ export default function AccountPage() {
       <PageHeader title="Account" />
 
       <div className="mt-6 flex items-center gap-4">
-        <Avatar initials={initials} size="xl" />
+        <Avatar initials={initials} size="xl" tone="dark" />
         <div className="min-w-0">
           <div className="flex min-w-0 items-center gap-2">
             <p className="truncate text-16-sb text-type-0">{profile.name}</p>

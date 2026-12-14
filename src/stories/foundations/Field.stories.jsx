@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { MagnifyingGlass, X } from '@phosphor-icons/react'
-import { Field, FIELD_SIZE_NAMES, FIELD_VARIANT_NAMES, IconButton } from '../../components/ui'
+import { Field, FIELD_SIZE_NAMES, FIELD_VARIANT_NAMES, IconButton, Switch } from '../../components/ui'
 import { CORNER_NAMES } from '../../components/ui/corners'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Field.md?raw'
@@ -79,6 +79,39 @@ export const Disabled = { args: { defaultValue: 'lexie@example.com', disabled: t
 export const WithSuffix = { name: 'With suffix', args: { label: 'Markup on lab cost', placeholder: 'Ex. 25', type: 'text', inputMode: 'numeric', suffix: '%' } }
 export const WithHint ={ name: 'With hint', args: { defaultValue: 'studio@aftershoot.com', disabled: true, hint: 'This is your sign-in email. Contact support to change it.' } }
 
+/** Typing into a controlled field, for the limit stories. */
+function Typed({ initial = '', ...props }) {
+  const [value, setValue] = useState(initial)
+  return <Field {...props} value={value} onChange={(e) => setValue(e.target.value)} />
+}
+/** `limit`: enforced, with an "n/limit" counter that turns amber in the last 10% and red at the limit. */
+export const WithLimit = {
+  name: 'With character limit',
+  render: () => (
+    <div className="max-w-[360px] space-y-5">
+      <Typed size="md" label="Gallery title" limit={60} initial="Sam & Alex — Wedding" hint="Shown on the cover" />
+      <Typed size="md" label="Button" limit={24} initial="View the full galler" hint="Near the limit" />
+      <Typed size="md" label="Label" limit={12} initial="Wedding 2026" hint="At the limit" />
+    </div>
+  ),
+}
+/** `multiline`: a textarea (2 rows by default), same edge, states and counter. */
+export const Multiline = {
+  render: () => <div className="max-w-[360px]"><Typed size="md" label="Tagline" multiline limit={120} initial="Natural, unposed wedding photography in the Pacific Northwest." hint="A line about you or your work" /></div>,
+}
+/** `labelAside`: a control on the label row. The editors' show / hide switch, as `TextField` uses it. */
+export const WithLabelSwitch = {
+  name: 'With a switch on the label row',
+  render: function LabelSwitch() {
+    const [on, setOn] = useState(true)
+    return (
+      <div className="max-w-[360px]">
+        <Typed size="md" label="Subtitle" limit={80} initial="by Esteban Gil" disabled={!on} labelAside={<Switch checked={on} onChange={setOn} label="Show subtitle" />} />
+      </div>
+    )
+  },
+}
+
 export const Form = {
   name: 'In a form',
   render: () => (
@@ -104,6 +137,7 @@ export const Tokens = {
           ['modified', ['border-field-modified']],
           ['focus', ['border-field-focus', 'ring-field-focus']],
           ['error', ['border-field-error', 'text-field-error']],
+          ['counter (near the limit)', ['text-field-count-near']],
           ['disabled', ['surface-field-disabled', 'text-field-disabled']],
           ['label and hint', ['text-field-label', 'text-field-hint']],
         ]}

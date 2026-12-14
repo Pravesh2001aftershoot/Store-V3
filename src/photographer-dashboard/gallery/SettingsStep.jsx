@@ -4,7 +4,7 @@ import {
   ArrowsClockwise, CaretDown, ChatCircleDots, Check, CopySimple, DownloadSimple, EnvelopeSimple, EyeSlash, FolderSimple,
   Heart, ImageBroken, Info, LockSimple, MagnifyingGlass, Plus, ScanSmiley, ShareFat, Storefront, UserFocus, Warning, X,
 } from '@phosphor-icons/react'
-import { Button, Checkbox, Chip, Field, IconButton, Select, Switch, Tag } from '../../components/ui'
+import { Button, Checkbox, ChoiceCard, ChoiceGroup, Chip, Field, IconButton, Select, Switch, Tag } from '../../components/ui'
 import { Segmented } from '../../gallery/templates/cover/controls'
 import { notify } from '../../gallery/lib/actions'
 import { cn, money } from '../../lib/utils'
@@ -646,32 +646,31 @@ function SaveSummary({ changes, onCancel, onSave }) {
 
 function Radios({ label, hideLabel, value, onChange, options }) {
   return (
-    <div role="radiogroup" aria-label={label}>
+    <div>
       {label && !hideLabel && <p className="mb-2.5 text-12-m text-type-2">{label}</p>}
-      <div className="space-y-3">
-        {options.map((o) => {
-          const on = o.id === value
-          return (
-            <button key={o.id} type="button" role="radio" aria-checked={on} onClick={() => onChange(o.id)} className="group flex w-full items-start gap-2.5 text-left">
-              <span className={cn('mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border transition', on ? 'border-edge-0' : 'border-edge-3 group-hover:border-edge-1')}>
-                {on && <span className="h-2.5 w-2.5 rounded-full bg-type-0" />}
-              </span>
-              <span className="min-w-0">
-                <span className={cn('flex flex-wrap items-center gap-1.5 text-14-r', on ? 'text-type-0' : 'text-type-1')}>
-                  {o.label}
-                  {o.tag && <Tag size="md" tone={on ? 'dark' : 'muted'}>{o.tag}</Tag>}
-                  {o.info && (
-                    <span title={o.info} aria-label={o.info} className="grid h-5 w-5 place-items-center text-type-3 hover:text-type-0">
-                      <Info size={16} />
-                    </span>
-                  )}
-                </span>
-                {o.hint && <span className="mt-0.5 block text-12-r text-type-3">{o.hint}</span>}
-              </span>
-            </button>
-          )
-        })}
-      </div>
+      <ChoiceGroup label={label} className="gap-3">
+        {options.map((o) => (
+          <ChoiceCard
+            key={o.id}
+            variant="plain"
+            indicator="start"
+            selected={o.id === value}
+            onClick={() => onChange(o.id)}
+            title={
+              <>
+                {o.label}
+                {o.tag && <Tag size="md" tone={o.id === value ? 'dark' : 'muted'}>{o.tag}</Tag>}
+                {o.info && (
+                  <span title={o.info} aria-label={o.info} className="grid h-5 w-5 place-items-center text-type-3 hover:text-type-0">
+                    <Info size={16} />
+                  </span>
+                )}
+              </>
+            }
+            description={o.hint}
+          />
+        ))}
+      </ChoiceGroup>
     </div>
   )
 }

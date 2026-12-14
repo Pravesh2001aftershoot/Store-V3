@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowLeft, X } from '@phosphor-icons/react'
-import { BottomSheet, Button, IconButton, Tag, Radio, Checkbox } from '../../components/ui'
+import { BottomSheet, Button, ChoiceCard, ChoiceGroup, IconButton, Tag, Checkbox } from '../../components/ui'
 import { cn, money } from '../../lib/utils'
 import { usePortfolio } from '../../portfolio/data/config'
 import { Allowance } from './DownloadPane'
@@ -202,7 +202,7 @@ function Body({ prompt, sizes, dl, photographer, termsAgreed, galleryPhotos, onB
             <p className="text-12-r text-type-2">{changing ? 'Choose a file size.' : 'Choose a file size. Pay once, download any time.'}</p>
           </div>
         </div>
-        <div role="radiogroup" aria-label="File size" className="mt-4 space-y-2">
+        <ChoiceGroup label="File size" className="mt-4">
           {paidSizes.map((z) => (
             <SizeCard
               key={z.id}
@@ -213,7 +213,7 @@ function Body({ prompt, sizes, dl, photographer, termsAgreed, galleryPhotos, onB
               hint={dl.rules.paid.versions.find((v) => v.id === z.version)?.note} // one short line ("No watermark") keeps the step compact
             />
           ))}
-        </div>
+        </ChoiceGroup>
         {!changing && !owned && !dl.ownsAll && onBuyGallery && (
           <GalleryOffer quote={quote} galleryCount={galleryPhotos.length} onPick={() => onBuyGallery(`file:${quote.version}`)} />
         )}
@@ -263,7 +263,7 @@ function Body({ prompt, sizes, dl, photographer, termsAgreed, galleryPhotos, onB
       )}
 
       <p className={cn('mb-2 text-11-sb uppercase text-type-2', changing ? 'mt-4' : 'mt-5')}>Size</p>
-      <div role="radiogroup" aria-label="Size" className="space-y-2">
+      <ChoiceGroup label="Size">
         {cards.map((z) => (
           <SizeCard
             key={z.id}
@@ -275,7 +275,7 @@ function Body({ prompt, sizes, dl, photographer, termsAgreed, galleryPhotos, onB
             hint={!usable(z) ? 'You’ve used all your free downloads.' : undefined}
           />
         ))}
-      </div>
+      </ChoiceGroup>
       {/* One paid file (no second step): its order and the whole-gallery offer stay here. */}
       {!grouped && !changing && mustBuy && (
         <div className="mt-3">
@@ -349,27 +349,18 @@ function Step({ children }) {
 /** `price`: { text, tone? } shown right of the label with paid downloads (Free / $15 / Yours). */
 function SizeCard({ size, on, onPick, price, disabled, hint }) {
   return (
-    <button
-      role="radio"
-      aria-checked={on}
+    <ChoiceCard
+      selected={on}
       onClick={onPick}
       disabled={disabled}
-      className={cn(
-        'flex w-full items-center gap-3 rounded-xl border px-3.5 py-3 text-left outline-none transition focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50',
-        on ? 'border-edge-0 bg-surface-2' : 'border-border hover:bg-surface-2'
-      )}
-    >
-      <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-2">
-          <span className="text-14-m text-type-0">{size.label}</span>
-          {price && (
-            <Tag tone={price.tone === 'paid' ? 'dark' : price.tone === 'owned' ? 'success' : 'neutral'}>{price.text}</Tag>
-          )}
-        </span>
-        <span className="block text-12-r text-type-2">{hint ?? size.hint}</span>
-      </span>
-      <Radio checked={on} />
-    </button>
+      title={
+        <>
+          {size.label}
+          {price && <Tag tone={price.tone === 'paid' ? 'dark' : price.tone === 'owned' ? 'success' : 'neutral'}>{price.text}</Tag>}
+        </>
+      }
+      description={hint ?? size.hint}
+    />
   )
 }
 

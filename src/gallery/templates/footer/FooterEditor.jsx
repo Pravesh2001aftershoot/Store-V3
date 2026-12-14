@@ -3,10 +3,10 @@ import { Check, Plus, Trash } from '@phosphor-icons/react'
 import { cn } from '../../../lib/utils'
 import EditorPane from '../editor/EditorPane'
 import FitThumb from '../editor/FitThumb'
-import { Label, Section, Segmented, Swatches, TextField } from '../cover/controls'
+import { Segmented, TextField } from '../cover/controls'
 import { LEGAL, LIMITS, PLATFORMS, SOCIAL_STYLE, SURFACES, TEMPLATES, isEmail, isUrl, platform, socialUrl, supports } from './config'
 import Footer from './Footer'
-import { IconButton, Switch } from '../../../components/ui'
+import { IconButton, Label, Section, Swatches, Switch } from '../../../components/ui'
 
 const TABS = [
   { id: 'templates', label: 'Templates' },

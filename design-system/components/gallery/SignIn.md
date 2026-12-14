@@ -6,7 +6,7 @@ The full-screen sign-in in front of a protected client gallery: the cover photo 
 |---|---|
 | Source | `src/gallery/components/SignIn.jsx` (`export default SignIn`; internal `Heading`, `Expired`, `RoleStep`, `EmailStep`, `PasswordStep`, `FaceStep`) |
 | Used in | `GalleryPage` (`src/gallery/GalleryPage.jsx`), returned instead of the gallery while `gated` (`!visitor.open && (visitor.expired || visitor.steps.length > 0)`) |
-| Built on | framer-motion, `Button` (`src/components/ui`), `ScanStep` / `FaceAvatar` (`FacePane.jsx`), `emailOk` / `isApproved` (`src/gallery/lib/visitor.js`), `rolePlural` (`photographer-dashboard/gallery/access.js`), `formatDate` (`photographer-dashboard/gallery/share.js`), `SCAN_MATCH` / `personById` / `withFaces` (`src/gallery/data/faces.js`), Phosphor icons, `cn()` |
+| Built on | framer-motion, `Button` (`src/components/ui`), `ScanStep` (`FacePane.jsx`), [Avatar](../primitives/Avatar.md) (`face`, `2xl`, `ring`), `emailOk` / `isApproved` (`src/gallery/lib/visitor.js`), `rolePlural` (`photographer-dashboard/gallery/access.js`), `formatDate` (`photographer-dashboard/gallery/share.js`), `SCAN_MATCH` / `personById` / `withFaces` (`src/gallery/data/faces.js`), Phosphor icons, `cn()` |
 
 ## Anatomy
 

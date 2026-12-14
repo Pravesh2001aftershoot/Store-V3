@@ -18,7 +18,7 @@ The "Download photo" and "Download size" dialog: asks which size one photo downl
    2. Intro line ("Download size" only).
    3. Allowance card (download limit, free size picked).
    4. "Size" label.
-   5. Size radio cards (`SizeCard`), each with an optional price tag.
+   5. Size cards (`SizeCard`, a [ChoiceCard](../primitives/ChoiceCard.md) in a `ChoiceGroup`), each with an optional price tag as `aside`.
    6. Order summary (one paid file, must buy).
    7. Whole-gallery offer (`GalleryOffer`).
    8. Checkbox row: "Remember my choice" or "Also download this photo again in {size}" (`CheckRow`).
@@ -26,7 +26,7 @@ The "Download photo" and "Download size" dialog: asks which size one photo downl
    10. Footer: ghost Cancel + primary action.
 5. **High res step** (`step === 'files'`, several paid files):
    1. Sub-header: ← button, "High res" and a hint line.
-   2. One radio card per paid file.
+   2. One `ChoiceCard` per paid file.
    3. Whole-gallery offer.
    4. Footer: ghost Back + primary action.
 
@@ -237,5 +237,5 @@ All eased transitions use the app curve `ease = [0.22, 1, 0.36, 1]`.
 - The dialog ✕ (36px, `surface-2`) and the sheet ✕ (32px, transparent, `type-2`) look different for the same action.
 - Price tags use `11-SB`, a subheading token that DesignSystem.md says must be uppercase; the tags are not uppercased.
 - The personal-use label wraps to two lines in `14-M` (a single-line token) instead of a paragraph token; the hint under it truncates to one line.
-- Radio cards have no arrow-key navigation, and the phone sheet has no focus trap.
+- The phone sheet has no focus trap.
 - The `Step` slide always enters from the right, even when going back, and has no exit animation.

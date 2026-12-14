@@ -106,7 +106,7 @@ export const overlayParameters = (docs) => ({
   docs: { ...docs, story: { inline: false, height: '640px' } },
 })
 
-// ── Download pane and faces (DownloadPane, Allowance, FacePane, FaceAvatar, FaceStack, ScanStep) ─────
+// ── Download pane and faces (DownloadPane, Allowance, FacePane, FaceStack, ScanStep) ─────
 
 // Imports are aliased so this section doesn't clash with the other sections' names.
 import { useState as useFixtureState } from 'react'

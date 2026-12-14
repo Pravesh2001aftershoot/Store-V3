@@ -133,13 +133,6 @@ export function Empty({ icon: Icon, title, children, action }) {
   )
 }
 
-const AVATAR_SIZES = { md: 'h-8 w-8 text-12-sb', lg: 'h-12 w-12 text-16-m', xl: 'h-14 w-14 text-16-m' }
-
-/** The photographer's initials in a dark circle: 32px (sidebar row), 48px (account menu), 56px (Account page). */
-export function Avatar({ initials, size = 'md', className }) {
-  return <span className={cn('grid shrink-0 place-items-center rounded-full bg-(--ui--surface-dash-avatar) text-(--ui--text-dash-avatar)', AVATAR_SIZES[size], className)}>{initials}</span>
-}
-
 /**
  * Money input on the shared `Field`: a `$` / `+$` prefix, whole or cents. Empty clears the override (`onChange(null)`).
  * The edge darkens (`modified`) while the value differs from `original`. `corner`: `rounded` (4px, default) or

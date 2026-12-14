@@ -4,9 +4,10 @@ A group of controls in an editor, with an optional uppercase title and hint, sep
 
 | | |
 |---|---|
-| Source | `src/gallery/templates/cover/controls.jsx` (`export function Section`) |
-| Used in | Client side: `CoverEditor` (15), `FooterEditor` (9), `SectionEditor` (6). Dashboard also imports it: `GridEditor`, `GalleryInfoEditor`, `PortfolioEditor`, `WebsiteEditor`, `AlbumDesigner`, `ProductEditor`, `CustomProductEditor`, `PackageEditor`, `StorePageScreen`, `ContentFields` |
+| Source | `src/components/ui/Section.jsx` (`export function Section`), re-exported from `src/components/ui/index.jsx` |
+| Used in | Client side: `CoverEditor` (15), `FooterEditor` (9), `SectionEditor` (6). Dashboard: `GridEditor`, `GalleryInfoEditor`, `PortfolioEditor`, `WebsiteEditor`, `AlbumDesigner`, `ProductEditor`, `CustomProductEditor`, `PackageEditor`, `StorePageScreen`, `ContentFields` |
 | Built on | A `<section>` element and `cn()` |
+| Story | Foundations/Section |
 
 ## Anatomy
 
@@ -30,7 +31,7 @@ Without `title` or `hint`, only the children render (no header block).
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Titled | none | Title `type-2` (#71717a), hint `type-3` (#919191) | 1px `border` (#e4e4e7) bottom | none | Most groups: "Photo", "Background", "Text", "Logo" |
+| Titled | none | Title `--ui--text-section-title` (`type-2`), hint `--ui--text-section-hint` (`type-3`) | `--stroke` `--ui--border-section` (`edge-4`) bottom | none | Most groups: "Photo", "Background", "Text", "Logo" |
 | Hint only | none | Hint `type-3` | 1px `border` bottom | none | `SectionEditor` Text tab intro ("Each section header has its own words…") |
 | Bare | none | | 1px `border` bottom | none | `SectionEditor` toggle rows and the Label / Title / Note groups |
 
@@ -41,6 +42,14 @@ One size.
 | Scale | Prop value | Height | Padding (x / y) | Gap | Type token | Icon | Radius |
 |---|---|---|---|---|---|---|---|
 | M | — | Content | 0 / 20px (`py-5`); first section 4px top (`first:pt-1`) | 12px (`space-y-3`) | Title `11-SB` (11/12, 600, +0.5% tracking, uppercase); hint `12-R` (12/16, 400) | — | none |
+
+### Tokens (L1)
+
+| Part | Token → semantic |
+|---|---|
+| Title | `--ui--text-section-title` → `type-2` |
+| Hint | `--ui--text-section-hint` → `type-3` |
+| Hairline | `--ui--border-section` → `edge-4` |
 
 ## States
 
@@ -54,7 +63,7 @@ One size.
 
 ## Spacing and layout
 
-- `py-5` (20px top and bottom), `first:pt-1` (4px top on the first one), `border-b border-border`, `last:border-b-0`.
+- `py-5` (20px top and bottom), `first:pt-1` (4px top on the first one), `--stroke` bottom border in `--ui--border-section`, `last:border-b-0`.
 - Header block → children gap and gaps between children: 12px (`space-y-3`).
 - Hint sits 2px under the title (`mt-0.5`) when both are present.
 - Full width of the editor body (the pane's 20px side padding comes from `EditorPane`).

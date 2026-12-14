@@ -6,12 +6,12 @@ A row of up to three overlapping face avatars that shows who a People filter is 
 |---|---|
 | Source | `src/gallery/components/FacePane.jsx` (`export function FaceStack`) |
 | Used in | `NavBar` People view header (the bucket header that replaces the tab row: "‹ All photos", the stack, "N people", Change, Clear) |
-| Built on | [FaceAvatar](FaceAvatar.md), `personById` from `src/gallery/data/faces.js`, `cn()` |
+| Built on | [AvatarStack](../primitives/Avatar.md) (`size="xs"`), `personById` from `src/gallery/data/faces.js`, `cn()` |
 
 ## Anatomy
 
 1. **Row**: an inline flex span with negative spacing.
-2. **Avatars**: up to `max` [FaceAvatar](FaceAvatar.md)s, each with a ring in the page colour so the overlap reads.
+2. **Avatars**: up to `max` face `Avatar`s from `AvatarStack`, each with a `--ui--border-avatar-ring` ring so the overlap reads.
 
 ## API
 

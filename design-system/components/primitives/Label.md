@@ -4,9 +4,10 @@ The label line above an editor control, with an optional ⓘ that explains the c
 
 | | |
 |---|---|
-| Source | `src/gallery/templates/cover/controls.jsx` (`export function Label`) |
-| Used in | Inside `Segmented` (whenever it has a `label`). Directly in `CoverEditor` ("Flip sides", "Show logo", "Print store link"), `FooterEditor` (its `Toggle` rows) and `SectionEditor` ("Font family", "Weight"). Not imported by the dashboard (it gets it through `Segmented`). |
+| Source | `src/components/ui/Section.jsx` (`export function Label`), re-exported from `src/components/ui/index.jsx` |
+| Used in | Inside `Segmented` (whenever it has a `label`). Directly in `CoverEditor` ("Flip sides", "Show logo", "Print store link"), `FooterEditor` (its `Toggle` rows) and `SectionEditor` ("Font family", "Weight"). The dashboard gets it through `Segmented`. |
 | Built on | Phosphor `Info` |
+| Story | Foundations/Label |
 
 ## Anatomy
 
@@ -27,9 +28,9 @@ The label line above an editor control, with an optional ⓘ that explains the c
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Plain | none | `type-0` (#181818) | none | none | Most controls |
-| With info | none | Text `type-0`, icon `type-2` (#71717a) | none | none | `SectionEditor` controls: "Text alignment", "Space around", "Text size" |
-| With aside | none | Aside `type-2` | none | none | Not used |
+| Plain | none | `--ui--text-label` (`type-0`) | none | none | Most controls |
+| With info | none | Text `--ui--text-label`, icon `--ui--text-label-info` (`type-2`) | none | none | `SectionEditor` controls: "Text alignment", "Space around", "Text size" |
+| With aside | none | Aside `--ui--text-label-aside` (`type-2`) | none | none | Not used on screens yet |
 
 ## Sizes
 
@@ -37,7 +38,17 @@ One size.
 
 | Scale | Prop value | Height | Padding (x / y) | Gap | Type token | Icon | Radius |
 |---|---|---|---|---|---|---|---|
-| M | — | 20px (line height) | 0; 8px below (`mb-2`) | 6px text → icon (`gap-1.5`); 12px text → aside (`gap-3`) | `13-M` (13/20, 500); aside `12-R` (12/16, 400) | 14px | — |
+| M | — | 20px (line height) | 0; 8px below (`mb-2`) | 6px text → icon (`gap-1.5`); 12px text → aside (`gap-3`) | `13-M` (13/20, 500); aside `12-R` (12/16, 400) | 16px | — |
+
+### Tokens (L1)
+
+| Part | Token → semantic |
+|---|---|
+| Text | `--ui--text-label` → `type-0` |
+| Info icon | `--ui--text-label-info` → `type-2` |
+| Aside | `--ui--text-label-aside` → `type-2` |
+
+For a label tied to a text input, use `Field`'s own `label` (a real `<label>`), with `labelAside` for a switch.
 
 ## States
 

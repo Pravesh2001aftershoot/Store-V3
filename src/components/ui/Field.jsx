@@ -1,4 +1,4 @@
-import { forwardRef } from 'react'
+import { forwardRef, useId } from 'react'
 import { X } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import { cornerClass } from './corners'
@@ -37,30 +37,43 @@ const affix = 'pointer-events-none shrink-0 text-(--ui--text-field-affix)'
  * default), `pill` or `sharp` · `icon`: a leading Phosphor icon · `prefix` / `suffix`: text before or after the
  * value (`$`, `%`) · `onClear`: a ✕ while there's a value · `trailing`: any 32px control at the end ·
  * `modified`: the value differs from the original (darker edge) · `align`: `start` | `center` · `numeric`:
- * tabular figures. Forwards its ref to the input. className is for layout only (on the wrapper).
+ * tabular figures. `limit`: a character limit, enforced (`maxLength`), with a live "n/limit" counter under the
+ * field that turns amber in the last 10% and red at the limit. `multiline`: a textarea (`rows`, default 2).
+ * `labelAside`: a control on the right of the label row (the editors' show / hide `Switch`).
+ * Forwards its ref to the input. className is for layout only (on the wrapper).
  */
 export const Field = forwardRef(function Field(
   {
-    label, error, hint, prefix, suffix, icon: Icon, onClear, trailing, modified = false, numeric = false,
-    size = 'lg', variant = 'outline', corner = 'rounded', align = 'start', className, ...props
+    label, labelAside, error, hint, prefix, suffix, icon: Icon, onClear, trailing, modified = false, numeric = false,
+    limit, multiline = false, rows = 2,
+    size = 'lg', variant = 'outline', corner = 'rounded', align = 'start', className, id: idProp, ...props
   },
   ref
 ) {
+  const auto = useId()
+  const id = idProp ?? auto
   const s = FIELD_SIZES[size] ?? FIELD_SIZES.lg
   const end = trailing ?? (onClear && props.value ? <IconButton variant="ghost" size="sm" icon={X} label="Clear" onClick={onClear} /> : null)
-  const Wrap = label ? 'label' : 'span'
-  // The box takes the clicks: a <label> of its own when the field has no visible label.
-  const Box = label ? 'span' : 'label'
+  const Input = multiline ? 'textarea' : 'input'
+  const n = String(props.value ?? '').length
+  const message = error && error !== true ? error : hint
   return (
-    <Wrap className={cn('block', className)}>
-      {label && <span className="mb-1.5 block text-13-m text-(--ui--text-field-label)">{label}</span>}
-      <Box
+    <div className={cn('block', className)}>
+      {(label || labelAside) && (
+        <div className="mb-1.5 flex items-center justify-between gap-3">
+          {label && <label htmlFor={id} className="block text-13-m text-(--ui--text-field-label)">{label}</label>}
+          {labelAside}
+        </div>
+      )}
+      <label
+        htmlFor={id}
         className={cn(
-          'flex w-full items-center gap-2 border-(length:--stroke) transition',
+          'flex w-full gap-2 border-(length:--stroke) transition',
+          multiline ? 'items-start py-2.5' : 'items-center',
           'focus-within:border-(color:--ui--border-field-focus) focus-within:ring-4 focus-within:ring-(color:--ui--ring-field-focus)',
-          'has-[input:disabled]:cursor-not-allowed has-[input:disabled]:bg-(--ui--surface-field-disabled)',
-          s.box,
-          corner === 'pill' && size !== 'inline' ? 'px-4' : s.pad,
+          'has-[input:disabled]:cursor-not-allowed has-[input:disabled]:bg-(--ui--surface-field-disabled) has-[textarea:disabled]:cursor-not-allowed has-[textarea:disabled]:bg-(--ui--surface-field-disabled)',
+          multiline ? s.box.replace(/\bh-\S+/, '') : s.box,
+          corner === 'pill' && size !== 'inline' && !multiline ? 'px-4' : s.pad,
           end && s.end,
           cornerClass(corner, size === 'lg'),
           FIELD_VARIANTS[variant] ?? FIELD_VARIANTS.outline,
@@ -70,11 +83,15 @@ export const Field = forwardRef(function Field(
       >
         {Icon && <Icon size={16} aria-hidden className="pointer-events-none shrink-0 text-(--ui--text-field-icon)" />}
         {prefix != null && <span className={affix}>{prefix}</span>}
-        <input
+        <Input
           ref={ref}
+          id={id}
+          maxLength={limit}
+          rows={multiline ? rows : undefined}
           {...props}
           className={cn(
-            'h-full w-full min-w-0 flex-1 bg-transparent text-(--ui--text-field) outline-none placeholder:text-(--ui--text-field-placeholder) [&::-webkit-search-cancel-button]:hidden',
+            'w-full min-w-0 flex-1 bg-transparent text-(--ui--text-field) outline-none placeholder:text-(--ui--text-field-placeholder) [&::-webkit-search-cancel-button]:hidden',
+            multiline ? 'resize-none' : 'h-full',
             'disabled:cursor-not-allowed disabled:text-(--ui--text-field-disabled)',
             align === 'center' && 'text-center',
             numeric && 'tabular-nums'
@@ -82,9 +99,20 @@ export const Field = forwardRef(function Field(
         />
         {suffix != null && <span className={affix}>{suffix}</span>}
         {end && <span className="flex shrink-0">{end}</span>}
-      </Box>
-      {error && error !== true && <span className="mt-1 block text-12-r text-(--ui--text-field-error)">{error}</span>}
-      {hint && !error && <span className="mt-1 block text-12-r text-(--ui--text-field-hint)">{hint}</span>}
-    </Wrap>
+      </label>
+      {(message || limit != null) && (
+        <div className="mt-1 flex items-start justify-between gap-2 text-12-r">
+          <span className={cn('min-w-0', error && error !== true ? 'text-(--ui--text-field-error)' : 'text-(--ui--text-field-hint)')}>{message}</span>
+          {limit != null && (
+            <span
+              aria-live="polite"
+              className={cn('shrink-0 tabular-nums', n >= limit ? 'text-(--ui--text-field-error)' : n >= limit * 0.9 ? 'text-(--ui--text-field-count-near)' : 'text-(--ui--text-field-hint)')}
+            >
+              {n}/{limit}
+            </span>
+          )}
+        </div>
+      )}
+    </div>
   )
 })

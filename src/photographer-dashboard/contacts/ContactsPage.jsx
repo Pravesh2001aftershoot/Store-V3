@@ -4,7 +4,7 @@ import {
   AddressBook, ArrowsClockwise, CheckCircle, FolderPlus, DotsThree, DownloadSimple, EnvelopeSimple, FileCsv, Images, MagnifyingGlass,
   PencilSimple, Plus, Trash, UploadSimple, WarningCircle,
 } from '@phosphor-icons/react'
-import { Button, Checkbox, Chip, Field, IconButton, Menu, Select } from '../../components/ui'
+import { Avatar, Button, Checkbox, Chip, Field, IconButton, Menu, Select } from '../../components/ui'
 import { cn, plural } from '../../lib/utils'
 import { useGalleries } from '../../data/galleries'
 import { notify } from '../../gallery/lib/actions'
@@ -97,7 +97,7 @@ export default function ContactsPage() {
             <ul className="mt-5 divide-y divide-border rounded-2xl border border-border bg-surface-1">
               {shown.map((c) => (
                 <li key={c.id} className="flex items-center gap-3 py-3 pl-4 pr-2">
-                  <Avatar name={c.name} />
+                  <Avatar initials={initials(c.name)} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-14-m text-type-0">{c.name}</p>
                     <p className="truncate text-12-r text-type-2">{typeLabel(c.type)}{c.company && ` · ${c.company}`}</p>
@@ -126,7 +126,7 @@ export default function ContactsPage() {
                     <tr key={c.id} className="transition hover:bg-surface-2-60">
                       <td className="px-4 py-3">
                         <button onClick={() => setForm(c)} className="flex min-w-0 max-w-full items-center gap-3 text-left">
-                          <Avatar name={c.name} />
+                          <Avatar initials={initials(c.name)} />
                           <span className="min-w-0">
                             <span className="block truncate text-14-m text-type-0">{c.name}</span>
                             <span className="block truncate text-12-r text-type-3">{typeLabel(c.type)}</span>
@@ -162,10 +162,6 @@ export default function ContactsPage() {
 }
 
 const Dash = () => <span className="text-type-3">—</span>
-
-function Avatar({ name }) {
-  return <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface-2 text-12-sb text-type-1">{initials(name)}</span>
-}
 
 /** "Lexie & Taylor" (+ how many more), linking to the first gallery. */
 function GalleryNote({ ids, title }) {

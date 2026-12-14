@@ -5,8 +5,8 @@ import { productById } from '../../data/catalog'
 import { DISCOUNT, LIMITS, original } from '../../data/storeConfig'
 import { notify } from '../../gallery/lib/actions'
 import EditorScreen from './EditorScreen'
-import { Section, Segmented, TextField } from '../../gallery/templates/cover/controls'
-import { Button, Select, Slider, Switch } from '../../components/ui'
+import { Segmented, TextField } from '../../gallery/templates/cover/controls'
+import { Button, Section, Select, Slider, Switch } from '../../components/ui'
 import { PriceInput } from '../components/ui'
 
 const PRICE_MODES = [

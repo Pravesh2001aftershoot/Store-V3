@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowLeft, Check, FileZip, Handbag, Images, Info, LockSimple, X } from '@phosphor-icons/react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../../state/store'
-import { Button, IconButton, Radio, Checkbox } from '../../components/ui'
+import { Button, ChoiceCard, ChoiceGroup, IconButton, Checkbox, Tabs } from '../../components/ui'
 import { cn, money } from '../../lib/utils'
 import { downloadPhotos } from '../lib/actions'
 import { addOrderToCart, fitAllowance } from '../lib/downloads'
@@ -279,25 +279,15 @@ function PickStep({ sources, chosen, onToggle, overlap, size, onSize, sizePref, 
         {rules.sizes.length > 1 ? (
           <>
             {/* With several paid file versions, the pill picks Web size or High res and the versions list below. */}
-            <div role="radiogroup" aria-label="Size" className="grid gap-1 rounded-full bg-surface-2 p-1" style={{ gridTemplateColumns: `repeat(${tiers.length}, minmax(0, 1fr))` }}>
-              {tiers.map((z) => (
-                <button
-                  key={z.id}
-                  role="radio"
-                  aria-checked={tier === z.id}
-                  onClick={() => onSize(z.id === 'paid' ? (paidSizes.some((x) => x.id === lastPaid.current) ? lastPaid.current : rules.paid.full) : z.id)}
-                  className={cn('relative h-8 rounded-full px-1 text-13-m text-type-2 transition hover:text-type-0', tier === z.id && 'text-type-0')}
-                >
-                  {tier === z.id && (
-                    <motion.span layoutId="download-size" className="absolute inset-0 rounded-full bg-surface-1 shadow-[0_1px_2px_rgba(0,0,0,.08)]" transition={{ duration: 0.35, ease }} />
-                  )}
-                  <span className="relative">
-                    {z.label}
-                    {rules.paid && <span className="ml-1 text-12-r tabular-nums text-type-3">{z.price ? `${z.from ? 'from ' : ''}${money(z.price)}` : 'Free'}</span>}
-                  </span>
-                </button>
-              ))}
-            </div>
+            <Tabs
+              variant="fill"
+              size="sm"
+              role="radiogroup"
+              label="Size"
+              items={tiers.map((z) => ({ id: z.id, label: z.label, count: rules.paid ? (z.price ? `${z.from ? 'from ' : ''}${money(z.price)}` : 'Free') : undefined }))}
+              value={tier}
+              onChange={(id) => onSize(id === 'paid' ? (paidSizes.some((x) => x.id === lastPaid.current) ? lastPaid.current : rules.paid.full) : id)}
+            />
             <AnimatePresence initial={false}>
               {tier === 'paid' && paidSizes.length > 1 && (
                 <motion.div
@@ -366,27 +356,20 @@ function PickStep({ sources, chosen, onToggle, overlap, size, onSize, sizePref, 
  */
 function FileChoices({ sizes, value, onPick, notes, price, className }) {
   return (
-    <div role="radiogroup" aria-label="File" className={cn('space-y-1.5', className)}>
+    <ChoiceGroup label="File" className={cn('gap-1.5', className)}>
       {sizes.map((z) => (
-        <button
+        <ChoiceCard
           key={z.id}
-          role="radio"
-          aria-checked={value === z.id}
+          size="sm"
+          indicator="start"
+          selected={value === z.id}
           onClick={() => onPick(z.id)}
-          className={cn(
-            'flex w-full items-center gap-3 rounded-xl border px-3 py-2 text-left outline-none transition focus-visible:ring-2 focus-visible:ring-ring',
-            value === z.id ? 'border-edge-0 bg-surface-2' : 'border-border hover:bg-surface-2'
-          )}
-        >
-          <Radio size="sm" checked={value === z.id} />
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-13-m text-type-0">{z.label}</span>
-            <span className="block truncate text-12-r text-type-3">{notes.find((v) => v.id === z.version)?.note}</span>
-          </span>
-          <span className="shrink-0 text-13-m tabular-nums text-type-0">{price ? price(z) : money(z.price)}</span>
-        </button>
+          title={<span className="truncate">{z.label}</span>}
+          description={notes.find((v) => v.id === z.version)?.note}
+          aside={price ? price(z) : money(z.price)}
+        />
       ))}
-    </div>
+    </ChoiceGroup>
   )
 }
 
@@ -396,22 +379,15 @@ function SingleSize({ sizes, all = sizes, value, onChange }) {
   return (
     <div className="mt-5">
       <p className="mb-2 text-11-sb uppercase text-type-2">Single photos</p>
-      <div role="radiogroup" aria-label="Single photos" className="grid gap-1 rounded-full bg-surface-2 p-1" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
-        {options.map((o) => (
-          <button
-            key={o.id}
-            role="radio"
-            aria-checked={current === o.id}
-            onClick={() => onChange(o.id === 'ask' ? null : o.id)}
-            className={cn('relative h-8 rounded-full px-1 text-13-m text-type-2 transition hover:text-type-0', current === o.id && 'text-type-0')}
-          >
-            {current === o.id && (
-              <motion.span layoutId="single-size" className="absolute inset-0 rounded-full bg-surface-1 shadow-[0_1px_2px_rgba(0,0,0,.08)]" transition={{ duration: 0.35, ease }} />
-            )}
-            <span className="relative truncate">{o.label}</span>
-          </button>
-        ))}
-      </div>
+      <Tabs
+        variant="fill"
+        size="sm"
+        role="radiogroup"
+        label="Single photos"
+        items={options.map((o) => ({ id: o.id, label: o.label }))}
+        value={current}
+        onChange={(id) => onChange(id === 'ask' ? null : id)}
+      />
       <p className="mt-1.5 text-12-r text-type-3">
         {value
           ? `Downloading one photo from the gallery or full screen saves it in ${all.find((z) => z.id === value)?.label} without asking.`

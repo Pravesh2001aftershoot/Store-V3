@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowRight, CopySimple } from '@phosphor-icons/react'
-import { Button, Select } from '../../components/ui'
+import { Button, ChoiceCard, ChoiceGroup, Select } from '../../components/ui'
 import { useGalleries } from '../../data/galleries'
 import { notify } from '../../gallery/lib/actions'
 import { collectionsOf, sendToGallery } from '../../gallery/lib/library'
-import { cn, plural } from '../../lib/utils'
+import { plural } from '../../lib/utils'
 import Modal from '../components/Modal'
 
 const MODES = [
@@ -78,24 +78,11 @@ export default function SendToGallery({ photos, galleryId, onClose, onMoved }) {
           </div>
           <div>
             <p className="mb-1.5 text-13-m text-type-0">Copy or move</p>
-            <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Copy or move">
+            <ChoiceGroup label="Copy or move" className="grid-cols-2">
               {MODES.map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={mode === m.id}
-                  onClick={() => setMode(m.id)}
-                  className={cn('flex flex-col items-start gap-2 rounded-xl border p-3 text-left transition', mode === m.id ? 'border-edge-0 ring-4 ring-scrim-5' : 'border-border hover:border-edge-3')}
-                >
-                  <m.icon size={20} weight={mode === m.id ? 'bold' : 'regular'} />
-                  <span>
-                    <span className="block text-13-m text-type-0">{m.title}</span>
-                    <span className="block text-12-r text-type-2">{m.body}</span>
-                  </span>
-                </button>
+                <ChoiceCard key={m.id} layout="tile" indicator="none" size="sm" selected={mode === m.id} onClick={() => setMode(m.id)} icon={m.icon} title={m.title} description={m.body} />
               ))}
-            </div>
+            </ChoiceGroup>
             {mode === 'move' && (
               <p className="mt-2 text-12-r text-type-3">Photos uploaded here leave this gallery. The gallery’s original photos go to Removed in Photos, where you can restore them.</p>
             )}

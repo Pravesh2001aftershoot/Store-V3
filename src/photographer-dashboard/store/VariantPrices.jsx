@@ -4,8 +4,7 @@ import { money } from '../../lib/utils'
 import { notify } from '../../gallery/lib/actions'
 import { allVariants, getValue, optionsPrice, variantCount } from '../../lib/pricing'
 import { LIMITS, canPriceVariants } from '../../data/storeConfig'
-import { Section } from '../../gallery/templates/cover/controls'
-import { Button, Chip } from '../../components/ui'
+import { Button, Chip, Section } from '../../components/ui'
 import { PriceInput } from '../components/ui'
 
 /**

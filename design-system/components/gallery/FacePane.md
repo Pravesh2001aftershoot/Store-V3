@@ -4,9 +4,9 @@
 
 | | |
 |---|---|
-| Source | `src/gallery/components/FacePane.jsx` (`export default function FacePane`; inner `Pane`, `PickStep`, `MatchStep`; also exports `MATCH`, [`FaceAvatar`](FaceAvatar.md), [`FaceStack`](FaceStack.md), [`ScanStep`](ScanStep.md)) |
+| Source | `src/gallery/components/FacePane.jsx` (`export default function FacePane`; inner `Pane`, `PickStep`, `MatchStep`; also exports `MATCH`, [`FaceStack`](FaceStack.md), [`ScanStep`](ScanStep.md)) |
 | Used in | `GalleryPage` (one instance). Opened from the `NavBar` People button (desktop and tablet nav, and the phone dock) and from "Change" in the People view header. Only offered when the photographer allows it and the gallery has key faces. `MATCH` is also read by `NavBar` for the People view header's hint. |
-| Built on | Radix `Dialog`, framer-motion (`motion`, `AnimatePresence`, `layoutId`), [Button](../primitives/Button.md), [FaceAvatar](FaceAvatar.md), [ScanStep](ScanStep.md), `people` / `personById` / `withFaces` / `SCAN_MATCH` from `src/gallery/data/faces.js`, Phosphor icons |
+| Built on | Radix `Dialog`, framer-motion (`motion`, `AnimatePresence`, `layoutId`), [Button](../primitives/Button.md), [Avatar](../primitives/Avatar.md) (`face`), [Tabs](../primitives/Tabs.md) (`fill`), [ScanStep](ScanStep.md), `people` / `personById` / `withFaces` / `SCAN_MATCH` from `src/gallery/data/faces.js`, Phosphor icons |
 
 ## Anatomy
 
@@ -57,19 +57,19 @@ The steps are the variants.
 | Heading row | `flex items-baseline justify-between gap-3`, 12px below (`mb-3`): "People in this gallery" `11-SB` (11/12, 600, +0.5% tracking) uppercase `type-2`; "N chosen" / "Choose one or more" `12-R type-3` (#919191) |
 | "Not me" note | After "That’s not me": `rounded-lg` (12px) `surface-2`, 12px / 8px padding, `12-R type-1` (#474747), 12px below |
 | Grid | 4 columns (`grid-cols-4`), 12px column gap, 16px row gap |
-| Face button | `flex flex-col items-center gap-1.5` (6px), `rounded-xl`; a square [FaceAvatar](FaceAvatar.md) filling the column, then "N photos" `12-R tabular-nums` |
+| Face button | `flex flex-col items-center gap-1.5` (6px), `rounded-xl`; a square `Avatar face size="fill"` filling the column (the selection rings sit on a wrapping span), then "N photos" `12-R tabular-nums` |
 | Avatar ring | Off: 1px `border` (#e4e4e7) ring, 2px offset in `surface-1`. On: 2px `type-0` ring |
 | Check badge | On only: 24px `type-0` circle, 12px bold `Check` in `surface-1`, `ring-2 ring-surface-1`, 2px past the bottom right (`-bottom-0.5 -right-0.5`) |
 
 ### "Show photos with" pill
 
-Only with two or more people chosen. Label `11-SB` uppercase `type-2`, 8px below. Track: `role="radiogroup"`, `grid-cols-2`, 4px gap, 4px padding, `rounded-full surface-2`. Tabs: 32px (`h-8`), `rounded-full`, `13-M` (13/20, 500) `type-2`; selected `type-0` on a `surface-1` pill with `shadow-[0_1px_2px_rgba(0,0,0,.08)]`, `layoutId="face-match"`. Hint below, 6px down, `12-R type-3`.
+Only with two or more people chosen. Label `11-SB` uppercase `type-2`, 8px below. The Foundations `Tabs variant="fill" size="sm" role="radiogroup"` (two equal options on the `surface-2` track, the chosen one on the sliding `surface-1` thumb). Hint below, 6px down, `12-R type-3`.
 
 ### Match step
 
 | Part | Spec |
 |---|---|
-| Faces | The selfie, 96px (`h-24 w-24`) `rounded-full object-cover`, overlapped 20px (`-ml-5`) by the matched [FaceAvatar](FaceAvatar.md) at 128px (`h-32 w-32`). Both have a 4px `surface-1` ring. |
+| Faces | The selfie, 96px (`h-24 w-24`) `rounded-full object-cover`, overlapped 20px (`-ml-5`) by the matched `Avatar face size="3xl" ring` (128px). Both have a 4px `surface-1` ring. |
 | Badge | 32px `success` (#15803d) circle, white 16px bold `Check`, 4px `surface-1` ring, 4px in from the avatar's bottom right |
 | Text | 24px below: "We found you in N photos" `20-M` (20/24, 500) `type-0`; 4px below: "Check it’s you before we filter the gallery." `13-R` (13/16, 400) `type-2` |
 | Actions | 24px below, a full-width `grid gap-2` stack: `default` `lg` "Yes, show my photos", `outline` `lg` "Add other people", `ghost` `md` "That’s not me" |
@@ -131,7 +131,7 @@ All easing is the app curve `[0.22, 1, 0.36, 1]` unless noted.
 | Face check badge | scale 0.4 → 1, opacity | 0.2s | app curve | Chosen / unchosen |
 | Face ring, count colour | colour | Tailwind default (150ms) | CSS default | Hover, chosen |
 | "Show photos with" | height 0 → auto, opacity | 0.3s | app curve | Second person chosen, or back to one |
-| Match pill | position (`layoutId="face-match"`) | 0.35s | app curve | Tab chosen |
+| Match pill | position (the `Tabs` thumb `layoutId`) | 0.35s | app curve | Tab chosen |
 | Match faces | selfie x 24 → 0, avatar x -24 → 0, opacity | 0.45s | app curve | Match step opens |
 | Match badge | scale 0.4 → 1, opacity | 0.35s after a 0.3s delay | app curve | Match step opens |
 
@@ -140,7 +140,7 @@ All easing is the app curve `[0.22, 1, 0.36, 1]` unless noted.
 - Radix `Dialog`: focus trap, Esc and overlay taps close. `onOpenAutoFocus` is prevented, so nothing is focused on open. `Dialog.Title` is the header title; no description.
 - Back and close are labelled "Back" and "Close".
 - Face buttons use `aria-pressed` and `aria-label="{name}, in N photos"` (pluralised). Avatars are `alt=""`.
-- "Show photos with" is `role="radiogroup"` with `role="radio"` and `aria-checked`. No arrow-key navigation.
+- "Show photos with" is `Tabs` with `role="radiogroup"`: `role="radio"` and `aria-checked`, a 2px inset focus ring. No arrow-key navigation (a `Tabs` gap).
 - Match step images: the selfie is `alt="Your selfie"`; the matched face is `alt=""`.
 
 ## Content

@@ -5,10 +5,10 @@ import { ArrowDown, ArrowUp, CaretDown, Plus, Star, Trash, X } from '@phosphor-i
 import { cn } from '../../lib/utils'
 import { notify } from '../../gallery/lib/actions'
 import EditorPane from '../../gallery/templates/editor/EditorPane'
-import { Section, Segmented, TextField } from '../../gallery/templates/cover/controls'
+import { Segmented, TextField } from '../../gallery/templates/cover/controls'
 import { LIMITS, PORTFOLIO_COUNTS, SECTIONS, formatPrice, landscapePhotos, newId, portraitPhotos } from '../../website/data/config'
 import { formatDate } from '../../portfolio/data/portfolio'
-import { Button, Checkbox, Field, Switch, Tag } from '../../components/ui'
+import { Button, Checkbox, Field, Section, Switch, Tag } from '../../components/ui'
 import { PriceInput, ease } from '../components/ui'
 
 /** The website's parts, as the parts rail and the chips list them. `target` is where the preview scrolls. */

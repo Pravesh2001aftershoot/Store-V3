@@ -10,10 +10,9 @@ export default {
   title: 'Gallery/FaceStack',
   component: FaceStack,
   parameters: specDocs(spec),
-  args: { ids: ids.slice(0, 2), size: 'h-6 w-6', max: 3 },
+  args: { ids: ids.slice(0, 2), max: 3 },
   argTypes: {
     ids: { control: 'check', options: ids },
-    size: { control: 'text' },
     max: { control: { type: 'number', min: 1 } },
   },
 }

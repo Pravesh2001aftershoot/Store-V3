@@ -6,7 +6,7 @@ One product option (size, colour swatch, segmented choice or card choice) with i
 |---|---|
 | Source | `src/components/OptionGroup.jsx` (`export default OptionGroup`) |
 | Used in | `Product.jsx` (product page, full size), `Builder.jsx` (options panel, `compact`), `QuickBuy.jsx` twice (file versions and print options, `compact`). 4 uses, 3 of them `compact`. |
-| Built on | `money()` and `cn()` from `src/lib/utils.js` |
+| Built on | [ChoiceCard / ChoiceGroup](../primitives/ChoiceCard.md) (size, segmented, file and card choices), [Swatches](../primitives/Swatches.md) (`shape="circle"`), `money()` and `cn()` from `src/lib/utils.js` |
 
 ## Anatomy
 
@@ -32,44 +32,32 @@ One product option (size, colour swatch, segmented choice or card choice) with i
 
 ## Variants
 
-| Variant | Background | Text / icon | Border | Shadow | Use for |
-|---|---|---|---|---|---|
-| `swatch` | The value's `hex` (a colour or a gradient, for example the canvas Mirror edge) inside a circle with an inset 1px `scrim-10` ring | — | Outer ring 1px `border` (#e4e4e7) | none | Frame colour, canvas edge, album cover |
-| `size` | `surface-1` (#ffffff) | Label `type-0` (#181818), price `12-R` `type-2` (#71717a) | 1px `border` | none | Print sizes |
-| File (`size` with `note`) | `surface-1` | Label `type-0`, note `12-R type-2`, price `13-M` (13/20, 500) `tabular-nums type-0`, compare-at `12-R type-3` (#919191) struck | 1px `border` | none | Digital Download file versions |
-| `segmented` | `surface-1` | Label `type-0` | 1px `border` | none | Mat, depth, finish, thickness, border, photobook cover |
-| `card` | `surface-1` | Label `type-0`, note `12-R type-2`, "+$X" / "Incl." `12-R type-2` | 1px `border` | none | Glazing, mount, paper |
+Every choice is a Foundations component, so the looks and states come from them.
+
+| Type | Built with | Shows | Use for |
+|---|---|---|---|
+| `swatch` | `Swatches shape="circle"` (`sm` compact, `md` default), the value's `hex` as `bg` | Colour circles; the chosen name in the header | Frame colour, canvas edge, album cover |
+| `size` | `ChoiceCard size="sm" indicator="none"` | Label over the price (`tabular-nums`) as its description | Print sizes |
+| File (`size` with `note`) | `ChoiceCard indicator="none"` (`sm` compact, `md` default) | Label over the note; price (and a struck compare-at in `12-R type-3`) as `aside` | Digital Download file versions |
+| `segmented` | `ChoiceCard size="sm" indicator="none"` | Label only | Mat, depth, finish, thickness, border, photobook cover |
+| `card` | `ChoiceCard indicator="none"` (`sm` compact, `md` default) | Label over the note; "+$X" / "Incl." in `12-R type-2` as `aside` | Glazing, mount, paper |
 
 An unknown `type` renders the header row only.
 
 ## Sizes
 
-| Scale | Prop value | Height | Padding (x / y) | Gap | Type token | Icon | Radius |
-|---|---|---|---|---|---|---|---|
-| XS | — | — | — | — | — | — | — |
-| S | `compact` | Swatch 32px (24px dot); size tile 54px; segmented tile 38px | Tiles 10 / 8px (`px-2.5 py-2`); cards 12 / 10px (`px-3 py-2.5`) | Swatches 8px (`gap-2`); tiles and cards 8px (`gap-2`); header 8px below (`mb-2`) | Labels `13-M` (13/20, 500) | — | Swatch `rounded-full`; tiles and cards `rounded-xl` (12px) |
-| M | default | Swatch 40px (32px dot); size tile 58px; segmented tile 42px | Tiles 12 / 10px (`px-3 py-2.5`); cards 14 / 12px (`px-3.5 py-3`) | Swatches 10px (`gap-2.5`); tiles and cards 8px; header 10px below (`mb-2.5`) | Labels `14-M` (14/20, 500) | — | Same |
-| L | — | — | — | — | — | — | — |
-
-Tile heights include the 1px border. Card heights follow their content. The header label is `13-M` at both sizes; the swatch value name and "+$X" are `13-M` `font-normal` and `12-R` (12/16, 400).
+`compact` (side panels) uses `sm` swatches (32px) and `sm` cards; the default uses `md` swatches (40px) and `md` file and card choices. Size and segmented tiles are `sm` at both.
 
 ## States
 
-| State | Trigger | Background | Text / icon | Border / ring | Other |
-|---|---|---|---|---|---|
-| Default | | `surface-1` (tiles, cards) | | Tiles and cards 1px `border`; swatch 1px `border` ring | |
-| Hover | Pointer over an unchosen choice | — | — | Tiles and cards: border `type-3`. Swatch: ring `type-3` | |
-| Selected | `value === v.id` | `surface-1` | — | Tiles and cards: border `type-0` plus `0 0 0 1px var(--type-0)` shadow (reads as a 2px border). Swatch: 2px `type-0` ring with a 2px offset (`ring-2 ring-offset-2`) | Header shows the value's name (swatch) and "+$X" if `delta > 0` |
-| Focus-visible | Keyboard | — | — | Browser default outline | No custom ring |
-| Pressed, disabled, loading, error, empty | | | | | Not handled. Every value is always clickable. |
+From [ChoiceCard](../primitives/ChoiceCard.md) and [Swatches](../primitives/Swatches.md): hover darkens the border (`edge-3`) and fills `surface-2`; selected is an `edge-0` border on `surface-2` (a swatch gets a 2px `edge-0` outline with a 2px gap); keyboard focus is a 2px `edge-focus` ring. The header shows the swatch value's name and "+$X" when `delta > 0`. No disabled or sold-out state.
 
 ## Spacing and layout
 
-- **Header**: `flex items-baseline justify-between`. The swatch value name sits 8px after the label (`ml-2`).
-- **Swatch**: `flex flex-wrap`; each button is a `grid place-items-center` circle holding the dot.
-- **Size tiles**: `grid gap-2`, 3 columns (`grid-cols-3`); non-compact goes to 4 from `sm` (`sm:grid-cols-4`). Text left-aligned: label over price.
-- **Segmented tiles**: `grid grid-cols-2 gap-2`.
-- **File and card lists**: `grid gap-2`, one column; non-compact goes to 2 from `sm` (`sm:grid-cols-2`). Each card is `flex items-start justify-between gap-2` (8px), text left, price right (`shrink-0`, right-aligned on files).
+- **Header**: `flex items-baseline justify-between`, 8px below (10px non-compact). The swatch value name sits 8px after the label (`ml-2`).
+- **Size tiles**: a `ChoiceGroup` grid, 8px gap, 3 columns; non-compact goes to 4 from `sm`.
+- **Segmented tiles**: 2 columns, 8px gap.
+- **File and card lists**: one column; non-compact goes to 2 from `sm`.
 
 ## Responsive behaviour
 
@@ -84,13 +72,13 @@ Phone rules from CLAUDE.md: options are always shown as visible choices, never a
 
 | What moves | Property | Duration | Easing / spring | Trigger |
 |---|---|---|---|---|
-| Choice | border, ring, shadow colour | 150ms | Tailwind default `transition` (`cubic-bezier(0.4, 0, 0.2, 1)`) | Hover, select |
+| Choice | border, fill, ring colour | 150ms | Tailwind default `transition` (`cubic-bezier(0.4, 0, 0.2, 1)`) | Hover, select |
 
 ## Accessibility
 
-- Each choice is a `<button>` without `type`, `aria-pressed` or a radio role, so the chosen value isn't announced. The group has no `role="radiogroup"` and the label isn't linked to it.
-- Swatch buttons contain only a colour dot; their name is the `title` (the value's label), with no `aria-label`.
-- Arrow keys don't move between choices; each is a separate Tab stop.
+- Each choice group is a `role="radiogroup"` named by the option label; choices are `role="radio"` with `aria-checked`.
+- ←/→/↑/↓ move between choices and pick (from `ChoiceGroup`).
+- Swatches are named by `aria-label` (the value's label).
 
 ## Content
 
@@ -108,9 +96,5 @@ Phone rules from CLAUDE.md: options are always shown as visible choices, never a
 
 ## Known gaps
 
-- No selected state for assistive tech (`aria-pressed` or `role="radio"` + `aria-checked`), no group role, no keyboard arrows.
-- Swatch buttons rely on `title` for their name.
 - No disabled or sold-out state.
-- No focus-visible ring.
-- Selected swatches use `ring-2 ring-offset-2` while tiles use a border plus a 1px shadow, two treatments for the same state. DesignSystem.md calls the option group a segmented control, but `segmented` here is bordered tiles, not the `surface-2` pill row.
-- The selected shadow uses `var(--type-0)` in an arbitrary value instead of a ring utility.
+- Every choice is still a Tab stop (no roving `tabIndex`).

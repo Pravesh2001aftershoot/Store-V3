@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowClockwise, ArrowLeft, Camera, CameraSlash, Check, ScanSmiley, UploadSimple, X } from '@phosphor-icons/react'
-import { Button, IconButton } from '../../components/ui'
+import { Avatar, AvatarStack, Button, IconButton, Tabs } from '../../components/ui'
 import { cn } from '../../lib/utils'
 import { SCAN_MATCH, people, personById, withFaces } from '../data/faces'
 
@@ -14,48 +14,9 @@ export const MATCH = [
   { id: 'all', label: 'All together', hint: 'Only photos where they’re all in the same shot.' },
 ]
 
-/**
- * A person's face, cropped from their best photo into a circle (or whatever the parent's shape is).
- * The crop is a square around the face box with room for hair and chin, positioned in percentages,
- * so it scales with the container.
- */
-export function FaceAvatar({ person, className }) {
-  const { photo, box } = person
-  const W = photo.w || 3
-  const H = photo.h || 2
-  const [x, y, w, h] = box
-  const side = Math.max(w * W, h * H) * 1.7 // the visible square, in photo pixels
-  const cx = (x + w / 2) * W
-  const cy = (y + h / 2) * H - h * H * 0.05 // nudge up a touch: hair reads better than neck
-  return (
-    <span className={cn('relative block overflow-hidden rounded-full bg-surface-2', className)}>
-      <img
-        src={photo.thumb}
-        alt=""
-        draggable={false}
-        loading="lazy"
-        className="absolute max-w-none select-none"
-        style={{
-          width: `${(W / side) * 100}%`,
-          height: `${(H / side) * 100}%`,
-          left: `${-((cx - side / 2) / side) * 100}%`,
-          top: `${-((cy - side / 2) / side) * 100}%`,
-        }}
-      />
-    </span>
-  )
-}
-
-/** Overlapping avatars for a few people (the nav's People header, the match screen). */
-export function FaceStack({ ids, size = 'h-6 w-6', max = 3 }) {
-  const shown = ids.slice(0, max).map((id) => personById[id]).filter(Boolean)
-  return (
-    <span className="flex shrink-0 -space-x-2">
-      {shown.map((p) => (
-        <FaceAvatar key={p.id} person={p} className={cn(size, 'ring-2 ring-surface-0')} />
-      ))}
-    </span>
-  )
+/** Overlapping faces for a few people (the nav's People header): `AvatarStack` with each person's face. */
+export function FaceStack({ ids, max = 3 }) {
+  return <AvatarStack max={max} items={ids.map((id) => personById[id]).filter(Boolean).map((p) => ({ id: p.id, face: p }))} />
 }
 
 /**
@@ -221,13 +182,9 @@ function PickStep({ ids, onToggle, mode, onMode, countOf, notMe, onScan }) {
                 className="group flex flex-col items-center gap-1.5 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="relative w-full">
-                  <FaceAvatar
-                    person={p}
-                    className={cn(
-                      'aspect-square w-full ring-offset-2 ring-offset-surface-1 transition',
-                      on ? 'ring-2 ring-edge-0' : 'ring-1 ring-border group-hover:ring-edge-3'
-                    )}
-                  />
+                  <span className={cn('block rounded-full ring-offset-2 ring-offset-surface-1 transition', on ? 'ring-2 ring-edge-0' : 'ring-1 ring-border group-hover:ring-edge-3')}>
+                    <Avatar face={p} size="fill" />
+                  </span>
                   <AnimatePresence>
                     {on && (
                       <motion.span
@@ -259,22 +216,7 @@ function PickStep({ ids, onToggle, mode, onMode, countOf, notMe, onScan }) {
             className="overflow-hidden"
           >
             <p className="mb-2 text-11-sb uppercase text-type-2">Show photos with</p>
-            <div role="radiogroup" aria-label="Show photos with" className="grid grid-cols-2 gap-1 rounded-full bg-surface-2 p-1">
-              {MATCH.map((o) => (
-                <button
-                  key={o.id}
-                  role="radio"
-                  aria-checked={mode === o.id}
-                  onClick={() => onMode(o.id)}
-                  className={cn('relative h-8 rounded-full text-13-m text-type-2 transition hover:text-type-0', mode === o.id && 'text-type-0')}
-                >
-                  {mode === o.id && (
-                    <motion.span layoutId="face-match" className="absolute inset-0 rounded-full bg-surface-1 shadow-[0_1px_2px_rgba(0,0,0,.08)]" transition={{ duration: 0.35, ease }} />
-                  )}
-                  <span className="relative">{o.label}</span>
-                </button>
-              ))}
-            </div>
+            <Tabs variant="fill" size="sm" role="radiogroup" label="Show photos with" items={MATCH.map(({ id, label }) => ({ id, label }))} value={mode} onChange={onMode} />
             <p className="mt-1.5 text-12-r text-type-3">{MATCH.find((o) => o.id === mode).hint}</p>
           </motion.div>
         )}
@@ -485,7 +427,7 @@ function MatchStep({ selfie, person, count, onYes, onAddOthers, onNotMe }) {
           transition={{ duration: 0.45, ease }}
           className={cn('relative', selfie && '-ml-5')}
         >
-          <FaceAvatar person={person} className="h-32 w-32 ring-4 ring-surface-1" />
+          <Avatar face={person} size="3xl" ring />
           <motion.span
             initial={{ scale: 0.4, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}

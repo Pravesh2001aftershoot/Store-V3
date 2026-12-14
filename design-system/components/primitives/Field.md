@@ -10,16 +10,15 @@ The single-line text input on both sides: labelled form fields (checkout, paymen
 
 ## Anatomy
 
-1. **Wrapper**: a block `<label>`, so clicking anywhere on it focuses the input. Without `label` it is a `<span>`, and the input needs `aria-label`.
-2. **Label text** (optional): a block `<span>` above the input.
-3. **Box**: a flex row with the fill, 0.5px (`--stroke`) edge, corner and focus ring; it holds, 8px apart:
+1. **Wrapper**: a block `<div>`.
+2. **Label row** (optional): the label text, a `<label htmlFor>` tied to the input, with `labelAside` (e.g. a `Switch`) at the end.
+3. **Box**: a `<label htmlFor>` flex row with the fill, 0.5px (`--stroke`) edge, corner and focus ring, so clicking anywhere on it focuses the input; it holds, 8px apart:
    - **Leading icon** (optional, `icon`): 16px, `type-3`.
    - **Prefix** (optional): text such as `$`, `type-3`.
-   - **Input**: transparent, fills the rest.
+   - **Input**: transparent, fills the rest (a `<textarea>` with `multiline`).
    - **Suffix** (optional): a unit such as `%`, `type-3`.
    - **End** (optional): a 32px button centred in the height (the right padding shrinks so it is): the clear ✕ (`onClear`) or anything in `trailing`.
-6. **Error message** (optional): a block `<span>` below the input.
-7. **Hint** (optional): a quiet line below the input, in place of the error when there is none.
+4. **Meta row** (optional): the error message, or the hint, on the left; the `n/limit` counter (`limit`) on the right.
 
 ## API
 
@@ -39,8 +38,12 @@ The single-line text input on both sides: labelled form fields (checkout, paymen
 | `align` | `start` · `center` | `start` | `center` for short numbers (`NumberInput`). |
 | `error` | string, `true` or falsy | | A string shows below the input and turns the edge `edge-error`; `true` turns the edge red without a message (the caller shows its own, as the gallery password does). |
 | `hint` | string | | A quiet `12-R type-3` line below the input. Hidden while `error` shows. |
+| `limit` | number | | Sets `maxLength` and shows an `n/limit` counter at the end of the hint row (`12-R tabular-nums`): `--ui--text-field-hint`, amber `--ui--text-field-count-near` from 90%, `--ui--text-field-error` at the limit. |
+| `multiline` | boolean | `false` | A `<textarea>` instead of an `<input>` (`rows`, default 2; no resize). The box grows to fit the rows. |
+| `labelAside` | node | | Something at the end of the label row, such as a show/hide `Switch` (the editors' `TextField`). |
+| `id` | string | auto | The input's id; the label points at it with `htmlFor`. Generated with `useId` when left out. |
 | `className` | string | | Merged with `cn()` on the **wrapper**, not the input. Layout only: width, grid spans, `flex-1`. |
-| `ref` | | | Forwarded to the `<input>` (focus a search from a shortcut). |
+| `ref` | | | Forwarded to the `<input>` (or `<textarea>`) (focus a search from a shortcut). |
 | `...props` | | | Passed to the `<input>`: `value`, `onChange`, `type` (`email`, `tel`, `date`, `search`), `placeholder`, `maxLength`, `autoComplete`, `inputMode`, `disabled`, `onKeyDown`, `onBlur`, `aria-*`. |
 
 `Checkout` builds `value`, `onChange` and `error` with a helper (`f('email')`). `WebsitePage` passes `error={tried && errors.name}` so errors show only after the first submit.
@@ -68,7 +71,7 @@ Icon, prefix and suffix sit 8px from the text. With an end button the right padd
 
 ### Tokens (L1)
 
-`--ui--{surface|text|border|ring}-field[-{part|state}]` in `src/index.css`, each pointing at a semantic token. Input: 0.5px (`--stroke`) edge, `surface-1` fill (`surface-field-muted` → `surface-2`, `surface-field-subtle` → `surface-0`), `edge-4` border (`border-field-muted` → transparent), `type-0` text, `type-3` placeholder, icon (`text-field-icon`) and prefix / suffix (`text-field-affix`). Modified: `border-field-modified` → `edge-2`. Focus: `edge-focus` border and a 4px `focus-halo` ring. Error: `edge-error` border, `type-error` message. Disabled: `surface-2` fill, `type-2` text. Label `type-1`, hint `type-3`. Storybook: Foundations/Field › Tokens (L1).
+`--ui--{surface|text|border|ring}-field[-{part|state}]` in `src/index.css`, each pointing at a semantic token. Input: 0.5px (`--stroke`) edge, `surface-1` fill (`surface-field-muted` → `surface-2`, `surface-field-subtle` → `surface-0`), `edge-4` border (`border-field-muted` → transparent), `type-0` text, `type-3` placeholder, icon (`text-field-icon`) and prefix / suffix (`text-field-affix`). Modified: `border-field-modified` → `edge-2`. Focus: `edge-focus` border and a 4px `focus-halo` ring. Error: `edge-error` border, `type-error` message. Disabled: `surface-2` fill, `type-2` text. Label `type-1`, hint `type-3`. Counter (`limit`): `text-field-hint`, then `text-field-count-near` → `type-warning` from 90%, `text-field-error` at the limit. Storybook: Foundations/Field › Tokens (L1).
 
 ## States
 
@@ -125,7 +128,7 @@ Icon, prefix and suffix sit 8px from the text. With an end button the right padd
 
 ## Known gaps
 
-- No `<textarea>` version. The website contact form writes its own "Message" textarea with the same label span.
+- The website contact form still writes its own "Message" textarea instead of `Field multiline`.
 - The input is `14-R` on phones, so iOS Safari zooms in when it is focused. Other phone inputs in the app use `16-R` (`SignIn` email, the new set name) to avoid this.
 - Focus overrides the error border, so a focused field with an error shows a black border.
 - No `aria-describedby` linking the error or hint (pass `aria-invalid` yourself, as the gallery password does).

@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowLeft, Briefcase, CalendarX, CaretRight, EnvelopeSimple, LockSimple, UserCircle, UsersThree } from '@phosphor-icons/react'
-import { Button } from '../../components/ui'
+import { Avatar, Button } from '../../components/ui'
 import { cn } from '../../lib/utils'
 import { rolePlural } from '../../photographer-dashboard/gallery/access'
 import { formatDate } from '../../photographer-dashboard/gallery/share'
 import { SCAN_MATCH, personById, withFaces } from '../data/faces'
 import { emailOk, isApproved } from '../lib/visitor'
-import { FaceAvatar, ScanStep } from './FacePane'
+import { ScanStep } from './FacePane'
 
 const ease = [0.22, 1, 0.36, 1]
 
@@ -276,7 +276,7 @@ function FaceStep({ photos, scope, onPass }) {
       <div className="flex flex-col items-center text-center">
         <div className="flex items-center justify-center">
           <img src={found} alt="Your selfie" className="h-20 w-20 rounded-full object-cover ring-4 ring-surface-1" />
-          <FaceAvatar person={person} className="-ml-4 h-24 w-24 ring-4 ring-surface-1" />
+          <Avatar face={person} size="2xl" ring className="-ml-4" />
         </div>
         <h2 className="mt-6 text-24-m text-type-0">Is this you?</h2>
         <p className="mt-1.5 text-14-r-p text-type-2">

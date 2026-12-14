@@ -11,8 +11,8 @@ import { downloadPhotos } from '../gallery/lib/actions'
 import CheckoutShell from '../components/CheckoutShell'
 import OrderConfirmation from '../components/OrderConfirmation'
 import { Section, checkoutErrors } from './Checkout'
-import { Button, Radio } from '../components/ui'
-import { cn, money } from '../lib/utils'
+import { Button, ChoiceCard, ChoiceGroup } from '../components/ui'
+import { money } from '../lib/utils'
 
 export default function Payment() {
   const { lines, checkout, shipping, totals, shipped, promo, dispatch } = useStore()
@@ -101,28 +101,11 @@ export default function Payment() {
         </div>
 
         <Section n={shipped ? 4 : 2} title="Payment method">
-          <div role="radiogroup" aria-label="Payment method" className="space-y-2">
-            {methods.map((m) => {
-              const on = method === m.id
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  onClick={() => setMethod(m.id)}
-                  className={cn('flex w-full items-center gap-3 rounded-xl border p-4 text-left outline-none transition focus-visible:ring-2 focus-visible:ring-ring', on ? 'border-edge-0 bg-surface-2' : 'border-border hover:bg-surface-2')}
-                >
-                  <m.icon size={20} weight={on ? 'fill' : 'regular'} className="shrink-0 text-type-0" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-14-m text-type-0">{m.label}</span>
-                    <span className="block text-12-r text-type-2">{m.hint}</span>
-                  </span>
-                  <Radio checked={on} />
-                </button>
-              )
-            })}
-          </div>
+          <ChoiceGroup label="Payment method">
+            {methods.map((m) => (
+              <ChoiceCard key={m.id} size="lg" selected={method === m.id} onClick={() => setMethod(m.id)} icon={m.icon} title={m.label} description={m.hint} />
+            ))}
+          </ChoiceGroup>
         </Section>
 
         <Button size="2xl" className="h-14 w-full" onClick={pay} icon={method === 'online' ? Lock : undefined}>

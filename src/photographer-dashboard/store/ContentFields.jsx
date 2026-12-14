@@ -1,7 +1,6 @@
 import { Check, LockSimple, X } from '@phosphor-icons/react'
 import { LIMITS } from '../../data/storeConfig'
-import { Section } from '../../gallery/templates/cover/controls'
-import { Field, IconButton, Switch } from '../../components/ui'
+import { Field, IconButton, Section, Switch } from '../../components/ui'
 import { AddButton, FilledField } from './OptionFields'
 
 /**

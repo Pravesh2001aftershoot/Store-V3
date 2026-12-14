@@ -13,7 +13,7 @@ src/photographer-dashboard/
 │   ├── InlineName.jsx         Click-to-rename title (edits in the shared `Field`, `size="inline"`)
 │   ├── StorageCard.jsx        The plan's storage at the foot of the sidebar: card (progress ring round the icon, used / total, plan, Manage storage) or the rail's icon + "N% used"; reads nothing itself, the sidebar passes `PLAN` from `account/account.js`
 │   ├── SaveBar.jsx            "Unsaved changes" bar with Dismiss / Save (dark pill; bottom CTA bar on phones), used by Settings and, on phones, the store item screens
-│   └── ui.jsx                 PageHeader, BottomCTA, PHONE_STACK, StickyBar, Stat, Empty, Avatar, PriceInput (money input on the shared `Field`), Tip (rail tooltip: step and parts rails, collapsed sidebar). Select, Menu, Chip, Tag, Checkbox and IconButton come from the shared src/components/ui/
+│   └── ui.jsx                 PageHeader, BottomCTA, PHONE_STACK, StickyBar, Stat, Empty, PriceInput (money input on the shared `Field`), Tip (rail tooltip: step and parts rails, collapsed sidebar). Select, Menu, Chip, Tag, Checkbox, IconButton, Avatar, ChoiceCard, Section, Swatches and Slider come from the shared src/components/ui/
 ├── lib/hooks.js               useMedia, useDocked (≥960px), usePhone (<640px), useWideNav (≥1024px), useTopOffset
 ├── galleries/
 │   ├── GalleriesPage.jsx      Gallery cards, search, card menu
@@ -22,7 +22,7 @@ src/photographer-dashboard/
 ├── gallery/
 │   ├── GalleryTab.jsx         Route /galleries/:id/:step → GalleryProvider → left-hand `StepRail` (Back → /dashboard/galleries, then the five steps), the step (Design gets the image panel `PanelToggle` at the left of its preview toolbar; no step has a breadcrumb or title header), and on Design when docked the right-hand `PartsRail` (Gallery info, a divider, then Cover, Grid, Headings, Footer)
 │   ├── useGalleryWorkspace.js Wires the library, cover, cover photo, headings, footer and grid
-│   ├── SendToGallery.jsx      "Copy or move N photos" `Modal`: other gallery (`Select`), its set (`collectionsOf`), Copy / Move radio cards; runs `sendToGallery` into the target, then `onMoved(ids)` → the source's `library.transferOut` for a move; toast with **Open** → `/dashboard/galleries/<id>/photos`
+│   ├── SendToGallery.jsx      "Copy or move N photos" `Modal`: other gallery (`Select`), its set (`collectionsOf`), Copy / Move `ChoiceCard` tiles; runs `sendToGallery` into the target, then `onMoved(ids)` → the source's `library.transferOut` for a move; toast with **Open** → `/dashboard/galleries/<id>/photos`
 │   ├── ImagePanel.jsx         Image panel, Design only: toggled by `PanelToggle` in `GalleryTab`, passed to `DesignStep` as `title` (state `panel` in `Workspace`, not persisted): album rename, Images / Videos, sets with add / rename / delete, per-photo move / remove / cover / copy or move to another gallery, multi-select (local `selected` Set, not persisted) with bulk move / remove / copy or move to another gallery (local `sending`, the photos in `SendToGallery`), drag to reorder via HTML5 drag and drop (`application/x-store-v3-photos`, same as Photos) into `library.place`, New Set; Full view → `<base>/photos`
 │   ├── PhotosStep.jsx         Upload, collections, search by file name, selection, drag / ⌥+arrow reorder or move, selection bar
 │   ├── DesignStep.jsx         Preview + right column with the open editor (chips + sheets when narrow); `designParts(ws)` for the rail

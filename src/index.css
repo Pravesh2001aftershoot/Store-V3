@@ -527,6 +527,7 @@
   --ui--text-field-label: var(--type-1);
   --ui--text-field-hint: var(--type-3);
   --ui--text-field-error: var(--type-error);
+  --ui--text-field-count-near: var(--type-warning);
   /* Select (Select.jsx): the trigger per variant (outline, muted, subtle) and state, and the phone sheet's options */
   --ui--surface-select: var(--surface-1);
   --ui--surface-select-muted: var(--surface-2);
@@ -609,6 +610,43 @@
   --ui--border-stepper-focus: var(--edge-focus);
   --ui--text-stepper: var(--type-0);
   --ui--text-stepper-disabled: var(--type-disabled);
+  /* ChoiceCard (ChoiceCard.jsx): the card per state (selected follows aria-checked), and its text. The radio dot
+     reads the Radio tokens. The `plain` variant paints no box: only the title tokens. */
+  --ui--surface-choice: var(--surface-1);
+  --ui--surface-choice-hover: var(--surface-2);
+  --ui--surface-choice-selected: var(--surface-2);
+  --ui--border-choice: var(--edge-4);
+  --ui--border-choice-hover: var(--edge-3);
+  --ui--border-choice-selected: var(--edge-0);
+  --ui--border-choice-focus: var(--edge-focus);
+  --ui--text-choice-title: var(--type-0);
+  --ui--text-choice-title-plain: var(--type-1);
+  --ui--text-choice-description: var(--type-2);
+  --ui--text-choice-aside: var(--type-0);
+  /* Swatches (Swatches.jsx): the inner edge of each swatch per state, the keyboard focus ring and the tile labels */
+  --ui--border-swatch: var(--scrim-10);
+  --ui--border-swatch-hover: var(--scrim-20);
+  --ui--border-swatch-selected: var(--edge-0);
+  --ui--border-swatch-focus: var(--edge-focus);
+  --ui--text-swatch: var(--type-2);
+  --ui--text-swatch-selected: var(--type-0);
+  /* Section and Label (Section.jsx): settings group title, hint and divider; a control's label, ⓘ and value */
+  --ui--text-section-title: var(--type-2);
+  --ui--text-section-hint: var(--type-3);
+  --ui--border-section: var(--edge-4);
+  --ui--text-label: var(--type-0);
+  --ui--text-label-info: var(--type-2);
+  --ui--text-label-aside: var(--type-2);
+  /* Avatar (Avatar.jsx): initials fill and text per tone (muted, dark), and the separating ring (stacks, heroes) */
+  --ui--surface-avatar: var(--surface-2);
+  --ui--text-avatar: var(--type-1);
+  --ui--surface-avatar-dark: var(--primary);
+  --ui--text-avatar-dark: var(--type-inverse);
+  --ui--border-avatar-ring: var(--surface-1);
+  /* Toast (Toast.jsx): the dark pill, its text and icon, and the action button's hover fill */
+  --ui--surface-toast: var(--static-black);
+  --ui--text-toast: var(--static-white);
+  --ui--surface-toast-action-hover: var(--static-white-10);
   /* Alert (Alert.jsx): fill and text (icon follows the text) per tone */
   --ui--surface-alert-neutral: var(--surface-2);
   --ui--text-alert-neutral: var(--type-1);
@@ -661,9 +699,6 @@
   --ui--text-dash-empty-icon: var(--type-1);
   --ui--text-dash-empty-title: var(--type-0);
   --ui--text-dash-empty-body: var(--type-2);
-  /* Avatar */
-  --ui--surface-dash-avatar: var(--primary);
-  --ui--text-dash-avatar: var(--type-inverse);
   /* InlineName: the text before editing (the field itself is the shared Field) */
   --ui--surface-dash-inline-name-hover: var(--surface-2);
   --ui--text-dash-inline-name-icon: var(--type-3);

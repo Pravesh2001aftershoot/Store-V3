@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Trash } from '@phosphor-icons/react'
-import { Button, Select } from '../../components/ui'
+import { Button, Section, Select } from '../../components/ui'
 import { LIMITS, useGalleries } from '../../data/galleries'
 import { useCatalogs } from '../../data/storeConfig'
-import { Section, TextField } from '../../gallery/templates/cover/controls'
+import { TextField } from '../../gallery/templates/cover/controls'
 import EditorPane from '../../gallery/templates/editor/EditorPane'
 import { useDeleteGallery } from '../galleries/GalleryForm'
 

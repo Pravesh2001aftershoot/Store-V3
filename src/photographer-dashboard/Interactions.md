@@ -2,6 +2,8 @@
 
 How each part of the dashboard behaves, step by step. On phones, every ⋯ menu and **Move to** opens as a bottom sheet below 640px, and every select below 768px (drag down, tap outside, ✕ or Esc to close; picking an option closes it), and action buttons span the full width. On tablet and desktop a ⋯ button keeps its pressed fill while its menu is open, and the menu is drawn over the page, so it is never cut off by the card it belongs to. Danger items (Delete, Remove) are red and sit under a divider.
 
+Radio cards and radio rows (New gallery's Start with, Copy or move, New album's page sizes, the settings radios) are the shared `ChoiceCard`: click or tap picks one, and ←/→/↑/↓ move to the next option and pick it.
+
 Breakpoints: **phone** under 640px, **rail** 640–1023px and **full sidebar** from 1024px (until the collapse toggle is used), **docked** editors from 960px.
 
 ## Shell

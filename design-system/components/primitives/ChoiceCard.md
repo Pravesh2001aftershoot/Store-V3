@@ -1,0 +1,108 @@
+# ChoiceCard
+
+A radio card: one choice picked from a short list, showing a title, a description and, optionally, an icon, a price and a radio dot. `ChoiceGroup` is the radiogroup around a set of them.
+
+| | |
+|---|---|
+| Source | `src/components/ui/ChoiceCard.jsx` (`export const ChoiceCard`, `export function ChoiceGroup`, `CHOICE_SIZES`, `CHOICE_VARIANTS`, `CHOICE_LAYOUTS`) |
+| Used in | Client: `SizePrompt` (download sizes, File size), `DownloadPane` (`FileChoices`, `sm`, radio at the start, price aside), `Payment` (payment method, `lg`, icon), `OptionGroup` `card` options (no radio, price difference aside). Dashboard: `GalleryForm` "Start with" and `SendToGallery` "Copy or move" (tiles), `AlbumsPage` page size (centred tiles with a size glyph), `SettingsStep` `Radios` (`plain`). `Swatches` uses `ChoiceGroup`. |
+| Built on | `Radio`, `cn()` |
+
+## Anatomy
+
+1. **Card**: a `role="radio"` button.
+2. **Radio dot** (optional): the `Radio` ring at the start or end.
+3. **Icon / media** (optional): a Phosphor icon (filled while selected) or any visual.
+4. **Title**: the choice's name; may hold a `Tag` or an ⓘ.
+5. **Description** (optional): a quieter line.
+6. **Aside** (optional): right-hand content, usually a price.
+
+## API
+
+`ChoiceCard`:
+
+| Prop | Type | Default | What it does |
+|---|---|---|---|
+| `selected` | boolean | `false` | Sets `aria-checked` and the selected look. |
+| `title` | node | | The choice's name. |
+| `description` | node | | Second line. |
+| `icon` | Phosphor component | | Leading (row) or top (tile) icon; `fill` weight while selected. |
+| `media` | node | | Any visual in place of the icon. |
+| `aside` | node | | Right-hand content (`13-M tabular-nums`). |
+| `indicator` | `start` · `end` · `none` | `end` | Where the radio dot sits. |
+| `layout` | `row` · `tile` | `row` | `tile` stacks the icon above the text, for 2–4 across. |
+| `center` | boolean | `false` | Centres a tile's content. |
+| `variant` | `card` · `plain` | `card` | `plain`: no box; a radio list row. |
+| `size` | `sm` · `md` · `lg` | `md` | See Sizes. |
+| `disabled` | boolean | | 50% opacity, not clickable. |
+| `children` | node | | Extra content under the description. |
+| `...props` | | | `onClick` and other button props. |
+
+`ChoiceGroup`: `label` (the radiogroup's `aria-label`), `className` (grid layout: columns and gap; `grid gap-2` by default), `style`, `children`.
+
+## Variants
+
+| Variant | Background | Text / icon | Border | Shadow | Use for |
+|---|---|---|---|---|---|
+| Card | `surface-1` (#ffffff); hover and selected `surface-2` (#f6f6f6) | Title `type-0`, description `type-2` (#71717a) | 1px `edge-4`; hover `edge-3`; selected `edge-0` (#181818) | none | Every boxed choice |
+| Plain | none | Title `type-1` (#474747), `type-0` when selected; description `type-2` | none | none | Dashboard settings lists |
+
+Layouts: `row` (default: dot, icon, text, aside in a line) and `tile` (icon or media on top, text under it; optionally centred).
+
+## Sizes
+
+| Scale | Prop value | Height | Padding (x / y) | Gap | Type token | Icon | Radius |
+|---|---|---|---|---|---|---|---|
+| S | `sm` | content | 12px / 8px | 12px | Title `13-M`, description `12-R` | 16px; radio 16px | 12px |
+| M | `md` (default) | content | 14px / 12px | 12px | Title `14-M` (tiles `13-M`), description `12-R` | 20px; radio 20px | 12px |
+| L | `lg` | content | 16px | 12px | Title `14-M`, description `12-R` | 20px; radio 20px | 12px |
+
+### Tokens (L1)
+
+`--ui--surface-choice[-hover|-selected]`, `--ui--border-choice[-hover|-selected|-focus]`, `--ui--text-choice-{title|title-plain|description|aside}` in `src/index.css`. The dot reads the Radio tokens. Storybook: Foundations/ChoiceCard › Tokens (L1).
+
+## States
+
+| State | Trigger | Background | Text / icon | Border / ring | Other |
+|---|---|---|---|---|---|
+| Default | | `surface-1` | | `edge-4` | |
+| Hover | Pointer over | `surface-2` | | `edge-3` | |
+| Focus-visible | Keyboard | | | 2px `edge-focus` ring (plain: with a 2px offset) | |
+| Selected | `selected` | `surface-2` | Icon filled; plain title `type-0` | `edge-0` | `aria-checked="true"`, dot filled |
+| Disabled | `disabled` | | | | 50% opacity, no pointer events |
+
+## Spacing and layout
+
+- `ChoiceGroup` is a `grid gap-2`; pass `grid-cols-2` / `sm:grid-cols-4` etc. in `className`. Plain lists use `gap-3`.
+- Rows: `items-center`; tiles: `flex-col gap-2`. Plain rows: `items-start gap-2.5`, the dot nudged 2px down.
+
+## Responsive behaviour
+
+| Width | Behaviour |
+|---|---|
+| Phone (< 640) | Full width; tiles keep the columns the caller sets (2 across in the dashboard dialogs). |
+| Tablet / desktop | Same. |
+
+An inline choice list, not a dropdown, so phone rule 3 doesn't apply.
+
+## Motion
+
+Colour transitions (150ms). The dot pops in (`Radio`, 0.2s, app curve).
+
+## Accessibility
+
+- `ChoiceGroup`: `role="radiogroup"` with `aria-label`; ←/→/↑/↓ move focus to the next enabled choice and pick it (wrapping).
+- `ChoiceCard`: `role="radio"` with `aria-checked`, a native button (Enter / Space pick it).
+
+## Content
+
+Titles are the option's name ("High res", "Card", "Upload photos"); descriptions say what it means in one line.
+
+## Usage
+
+- **Do:** use it for 2–5 choices that need a second line, an icon or a price.
+- **Don't:** use it for short equal options (use `Tabs variant="fill"`) or long lists (use `Select`).
+
+## Known gaps
+
+- Each card is still its own Tab stop (no roving tab index); arrow keys work once one has focus.

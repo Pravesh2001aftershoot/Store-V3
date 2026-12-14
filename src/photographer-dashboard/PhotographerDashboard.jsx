@@ -11,7 +11,8 @@ import { persisted, readJSON } from '../lib/persisted'
 import Toaster from '../gallery/components/Toaster'
 import { usePortfolio } from '../portfolio/data/config'
 import { IconButton, Menu } from '../components/ui'
-import { Avatar, Tip, ease } from './components/ui'
+import { Tip, ease } from './components/ui'
+import { Avatar } from '../components/ui'
 import { PHONE_BAR_H, usePhone, useWideNav } from './lib/hooks'
 import GalleriesPage from './galleries/GalleriesPage'
 import WithGallery, { CoverImage } from './galleries/GalleryCover'
@@ -386,7 +387,7 @@ function AccountMenu({ full, name, initials }) {
       side="bottom"
       header={
         <div className="flex flex-col items-start gap-2.5">
-          <Avatar initials={initials} size="lg" />
+          <Avatar initials={initials} size="lg" tone="dark" />
           <div className="w-full min-w-0">
             <p className="truncate text-14-m text-type-0">{name}</p>
             <p className="truncate text-12-r text-type-2">{email}</p>
@@ -407,7 +408,7 @@ function AccountMenu({ full, name, initials }) {
             open || here ? 'bg-surface-2' : 'hover:bg-surface-2-60'
           )}
         >
-          <Avatar initials={initials} />
+          <Avatar initials={initials} size="sm" tone="dark" />
           {!full && !open && <Tip title={name} detail="Account" />}
           {full && (
             <>

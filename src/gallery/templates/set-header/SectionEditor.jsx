@@ -6,10 +6,10 @@ import { Select } from '../../../components/ui/Select'
 import { useBreakpoint } from '../../lib/hooks'
 import EditorPane, { PANE_W, PEEK_H, SHEET_H } from '../editor/EditorPane'
 import FitThumb from '../editor/FitThumb'
-import { Label, Section, Segmented, TextField } from '../cover/controls'
+import { Segmented, TextField } from '../cover/controls'
 import { ALIGN, FONTS, LIMITS, SIZES, SPACING, TEMPLATES, WEIGHTS, supports } from './config'
 import SectionHeader from './SectionHeader'
-import { Switch } from '../../../components/ui'
+import { Label, Section, Switch } from '../../../components/ui'
 
 const ease = [0.22, 1, 0.36, 1]
 
