@@ -1,4 +1,5 @@
 import { Field } from '../../components/ui'
+import { CORNER_NAMES } from '../../components/ui/corners'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Field.md?raw'
 import { PartTokens, TokenIntro } from './tokenTable'
@@ -7,12 +8,20 @@ export default {
   title: 'Foundations/Field',
   component: Field,
   parameters: specDocs(spec),
-  args: { label: 'Email', placeholder: 'you@example.com', type: 'email', error: '', disabled: false },
-  argTypes: { error: { control: 'text' }, disabled: { control: 'boolean' } },
+  args: { label: 'Email', placeholder: 'you@example.com', type: 'email', error: '', disabled: false, corner: 'rounded' },
+  argTypes: { error: { control: 'text' }, disabled: { control: 'boolean' }, corner: { control: 'inline-radio', options: CORNER_NAMES } },
   decorators: [(Story) => <div className="max-w-[360px]"><Story /></div>],
 }
 
 export const Default = {}
+/** `rounded` (6px at the field's 44px, default), `pill` or `sharp`, the same corners as Button. */
+export const Corners = {
+  render: () => (
+    <div className="grid max-w-sm gap-4">
+      {CORNER_NAMES.map((c) => <Field key={c} corner={c} label={c} placeholder="Ex. 25" suffix="%" />)}
+    </div>
+  ),
+}
 export const Filled = { args: { defaultValue: 'lexie@example.com' } }
 export const Error = { args: { defaultValue: 'lexie@', error: 'Enter a valid email address' } }
 export const Disabled = { args: { defaultValue: 'lexie@example.com', disabled: true } }

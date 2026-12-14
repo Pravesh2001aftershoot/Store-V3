@@ -48,6 +48,8 @@ export const Looks = {
         ['sm · rounded · subtle', { size: 'sm', corner: 'rounded', variant: 'subtle' }],
         ['sm · pill · muted', { size: 'sm', variant: 'muted' }],
         ['lg · rounded · outline', { size: 'lg', corner: 'rounded' }],
+        ['md · sharp · outline', { corner: 'sharp' }],
+        ['md · rounded · outline', { corner: 'rounded' }],
       ].map(([name, p]) => (
         <div key={name} className="space-y-1.5">
           <p className="text-12-r text-type-2">{name}</p>

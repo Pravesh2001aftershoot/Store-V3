@@ -72,7 +72,7 @@ export default function CustomProductEditor({ id, s, onClose }) {
           {def.mode === 'book' && (
             <Section title="Photos">
               <Row label="Each extra photo" hint={`Above the ${def.book.min} included photos`}>
-                <PriceInput pill value={def.book.perExtra} onChange={(n) => edit((p) => ({ book: { ...p.book, perExtra: n ?? 0 } }))} label="Price per extra photo" className="w-24 sm:w-28" />
+                <PriceInput corner="pill" value={def.book.perExtra} onChange={(n) => edit((p) => ({ book: { ...p.book, perExtra: n ?? 0 } }))} label="Price per extra photo" className="w-24 sm:w-28" />
               </Row>
             </Section>
           )}

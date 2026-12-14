@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Chip } from '../../components/ui'
+import { CORNER_NAMES } from '../../components/ui/corners'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Chip.md?raw'
 import { PartTokens, StateTokens } from './tokenTable'
@@ -19,13 +20,23 @@ export default {
   title: 'Foundations/Chip',
   component: Chip,
   parameters: specDocs(spec),
-  args: { children: 'Prints', selected: false, size: 'md', disabled: false },
-  argTypes: { size: { control: 'inline-radio', options: ['sm', 'md'] } },
+  args: { children: 'Prints', selected: false, size: 'md', corner: 'pill', disabled: false },
+  argTypes: { size: { control: 'inline-radio', options: ['sm', 'md'] }, corner: { control: 'inline-radio', options: CORNER_NAMES } },
 }
 
 export const Playground = {}
 export const Selected = { args: { selected: true } }
 export const Disabled = { args: { disabled: true } }
+/** `pill` (default), `rounded` (4px) or `sharp`, the same corners as Button. */
+export const Corners = {
+  render: () => (
+    <div className="space-y-3">
+      {CORNER_NAMES.map((c) => (
+        <div key={c} className="flex items-center gap-2"><span className="w-20 text-12-r text-type-2">{c}</span><Chip corner={c} size="sm">All</Chip><Chip corner={c} size="sm" selected>Golden Hour</Chip><Chip corner={c}>Prints</Chip><Chip corner={c} selected count={12}>Frames</Chip></div>
+      ))}
+    </div>
+  ),
+}
 export const Sizes = {
   name: 'Sizes (S · M)',
   render: () => (

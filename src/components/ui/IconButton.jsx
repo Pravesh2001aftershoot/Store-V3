@@ -29,13 +29,13 @@ const SIZES = {
   lg: { box: 'h-10 w-10 [&_svg]:size-5', slot: 'size-5' },
 }
 // Corner style, as on Button: `rounded` is the spec's 4px at every size here (32–40px).
-const CORNERS = { pill: 'rounded-full', rounded: 'rounded-[4px]', sharp: 'rounded-none' }
+import { CORNERS, CORNER_NAMES } from './corners'
 // A toggle that is on (`pressed`): the icon-pressed tokens, whatever the variant (Quick buy on a catalog's product).
 const PRESSED = 'bg-(--ui--surface-icon-pressed) text-(--ui--text-icon-pressed) hover:bg-(--ui--surface-icon-pressed-hover) hover:text-(--ui--text-icon-pressed-hover) active:bg-(--ui--surface-icon-pressed-active) active:text-(--ui--text-icon-pressed-active) focus-visible:bg-(--ui--surface-icon-pressed-focus) focus-visible:text-(--ui--text-icon-pressed-focus) focus-visible:outline-(--ui--border-icon-pressed-focus) disabled:bg-(--ui--surface-icon-pressed-disabled) disabled:text-(--ui--text-icon-pressed-disabled) aria-disabled:bg-(--ui--surface-icon-pressed-disabled) aria-disabled:text-(--ui--text-icon-pressed-disabled) border-transparent shadow-none'
 
 export const ICON_BUTTON_VARIANTS = Object.keys(VARIANTS)
 export const ICON_BUTTON_SIZES = Object.keys(SIZES)
-export const ICON_BUTTON_CORNERS = Object.keys(CORNERS)
+export const ICON_BUTTON_CORNERS = CORNER_NAMES
 
 /**
  * Round icon-only button. Always name it: `label` sets both `aria-label` and the hover `title`

@@ -10,7 +10,7 @@ A short status or price label next to a title. Not interactive.
 
 ## Anatomy
 
-A `rounded-full` inline-flex pill holding one or two words.
+An inline-flex label holding one or two words, a pill by default (`corner`).
 
 ## API
 
@@ -18,6 +18,7 @@ A `rounded-full` inline-flex pill holding one or two words.
 |---|---|---|---|
 | `tone` | `muted` · `neutral` · `dark` · `success` · `warn` · `danger` · `info` | `neutral` | Colour treatment. |
 | `size` | `sm` · `md` | `sm` | Height: 16px or 20px. |
+| `corner` | `pill` · `rounded` · `sharp` | `pill` | Corner style, the same as `Button`: `rounded-full`, 4px (`rounded-[4px]`) or square (`rounded-none`). |
 | `children` | node | | The text. |
 | `className` | string | | Merged last. |
 
@@ -35,7 +36,7 @@ A `rounded-full` inline-flex pill holding one or two words.
 
 ## Sizes
 
-Both sizes: 8px side padding, `11-SB` with `tabular-nums`, `rounded-full`.
+Both sizes: 8px side padding, `11-SB` with `tabular-nums`, `rounded-full` (or the `corner` given).
 
 | Scale | Prop value | Height | Use |
 |---|---|---|---|

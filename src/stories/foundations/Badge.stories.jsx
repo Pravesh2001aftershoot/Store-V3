@@ -1,5 +1,6 @@
 import { Check } from '@phosphor-icons/react'
 import { Badge } from '../../components/ui'
+import { CORNER_NAMES } from '../../components/ui/corners'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Badge.md?raw'
 import { ToneTokens } from './tokenTable'
@@ -10,11 +11,21 @@ export default {
   title: 'Foundations/Badge',
   component: Badge,
   parameters: specDocs(spec),
-  args: { children: 'Bestseller', tone: 'default' },
-  argTypes: { tone: { control: 'inline-radio', options: TONES }, children: { control: 'text' } },
+  args: { children: 'Bestseller', tone: 'default', corner: 'pill' },
+  argTypes: { tone: { control: 'inline-radio', options: TONES }, corner: { control: 'inline-radio', options: CORNER_NAMES }, children: { control: 'text' } },
 }
 
 export const Playground = {}
+/** `pill` (default), `rounded` (4px) or `sharp`, the same corners as Button. */
+export const Corners = {
+  render: () => (
+    <div className="space-y-3 bg-surface-2 p-4">
+      {CORNER_NAMES.map((c) => (
+        <div key={c} className="flex items-center gap-2"><span className="w-20 text-12-r text-type-2">{c}</span>{TONES.map((t) => <Badge key={t} corner={c} tone={t}>{t}</Badge>)}</div>
+      ))}
+    </div>
+  ),
+}
 
 export const Tones = {
   render: (args) => (

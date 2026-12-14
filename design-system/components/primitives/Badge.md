@@ -10,7 +10,7 @@ A small pill that tags a product, package or cart line with a short status or fa
 
 ## Anatomy
 
-1. **Container**: an inline-flex pill (`rounded-full`), items centred, 4px gap.
+1. **Container**: an inline-flex box, a pill by default (`corner`), items centred, 4px gap.
 2. **Leading icon** (optional): a Phosphor icon passed in `children`. Callers use `Tag` at 12px and `PackageIcon` at 11px.
 3. **Label**: the text in `children`, one line in practice (no `whitespace-nowrap`, see Known gaps).
 
@@ -19,6 +19,7 @@ A small pill that tags a product, package or cart line with a short status or fa
 | Prop | Type | Default | What it does |
 |---|---|---|---|
 | `tone` | `default` · `dark` · `success` · `muted` | `default` | Colour treatment, see Variants. An unknown value gets no colour classes. |
+| `corner` | `pill` · `rounded` · `sharp` | `pill` | Corner style, the same as `Button`: `rounded-full`, 4px (`rounded-[4px]`) or square (`rounded-none`). |
 | `className` | string | | Merged last with `cn()`. Callers use it to position the badge (`absolute left-3 top-3`), stretch it (`w-full justify-center`) or override the type (`text-12-m`). |
 | `children` | node | | Label and optional icon. |
 
@@ -41,7 +42,7 @@ The badge has one fixed size and no size variants.
 
 | Scale | Prop value | Height | Padding (x / y) | Gap | Type token | Icon | Radius |
 |---|---|---|---|---|---|---|---|
-| XS | (none) | 16px; 18px for `default`, whose 1px border adds to the height | 10px / 2px (`px-2.5 py-0.5`) | 4px (`gap-1`) | `text-11-m` (11/12, 500) | 11–12px, set by the caller | `rounded-full` |
+| XS | (none) | 16px; 18px for `default`, whose 1px border adds to the height | 10px / 2px (`px-2.5 py-0.5`) | 4px (`gap-1`) | `text-11-m` (11/12, 500) | 11–12px, set by the caller | `rounded-full`; 4px with `corner="rounded"`, 0 with `sharp` |
 | S / M / L | — | — | — | — | — | — | — |
 
 Two callers resize it through `className`: `PackageDetail` sets `text-12-m` (12/16, 500), so that badge is 20px tall; the `Builder` savings badge sets `py-1`, so it's 20px tall too.

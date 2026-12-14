@@ -2,12 +2,15 @@ import { useId, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { CaretDown, Plus, Minus } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
+import { cornerClass } from './corners'
 
 export { Button, buttonVariants, BUTTON_VARIANTS, BUTTON_SIZES, BUTTON_CORNERS, ICON_POSITIONS } from './Button'
 export { IconButton, ICON_BUTTON_VARIANTS, ICON_BUTTON_SIZES, ICON_BUTTON_CORNERS } from './IconButton'
 export { INTERACTIONS, INTERACTION_NAMES } from './interactions'
+export { CORNERS, CORNER_NAMES, cornerClass } from './corners'
 
-export function Badge({ className, tone = 'default', children }) {
+/** Small label over a photo or card ("Sold out", "New"). `corner`: `pill` (default), `rounded` (4px) or `sharp`. */
+export function Badge({ className, tone = 'default', corner = 'pill', children }) {
   const tones = {
     default: 'bg-(--ui--surface-badge-default) text-(--ui--text-badge-default) border border-(color:--ui--border-badge-default) backdrop-blur',
     dark: 'bg-(--ui--surface-badge-dark) text-(--ui--text-badge-dark)',
@@ -15,7 +18,7 @@ export function Badge({ className, tone = 'default', children }) {
     muted: 'bg-(--ui--surface-badge-muted) text-(--ui--text-badge-muted)',
   }
   return (
-    <span className={cn('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-11-m', tones[tone], className)}>
+    <span className={cn('inline-flex items-center gap-1 px-2.5 py-0.5 text-11-m', cornerClass(corner), tones[tone], className)}>
       {children}
     </span>
   )
@@ -176,8 +179,9 @@ export function CollapsibleCard({ title, aside, footer, defaultOpen = true, flus
 /**
  * Labelled text input. `hint` is a quiet line under it (hidden while `error` shows); `disabled` greys the field for read-only values.
  * `suffix`: a unit inside the field on the right (`%`), in the placeholder colour.
+ * `corner`: `rounded` (6px, default), `pill` or `sharp`.
  */
-export function Field({ label, error, hint, suffix, className, ...props }) {
+export function Field({ label, error, hint, suffix, corner = 'rounded', className, ...props }) {
   return (
     <label className={cn('block', className)}>
       <span className="mb-1.5 block text-13-m text-(--ui--text-field-label)">{label}</span>
@@ -185,12 +189,14 @@ export function Field({ label, error, hint, suffix, className, ...props }) {
         <input
           {...props}
           className={cn(
-            'h-11 w-full rounded-lg border border-(color:--ui--border-field) bg-(--ui--surface-field) px-3.5 text-14-r text-(--ui--text-field) outline-none transition placeholder:text-(--ui--text-field-placeholder) focus:border-(color:--ui--border-field-focus) focus:ring-4 focus:ring-(color:--ui--ring-field-focus) disabled:cursor-not-allowed disabled:bg-(--ui--surface-field-disabled) disabled:text-(--ui--text-field-disabled)',
-            suffix && 'pr-9',
+            'h-11 w-full border border-(color:--ui--border-field) bg-(--ui--surface-field) px-3.5 text-14-r text-(--ui--text-field) outline-none transition placeholder:text-(--ui--text-field-placeholder) focus:border-(color:--ui--border-field-focus) focus:ring-4 focus:ring-(color:--ui--ring-field-focus) disabled:cursor-not-allowed disabled:bg-(--ui--surface-field-disabled) disabled:text-(--ui--text-field-disabled)',
+            cornerClass(corner, true),
+            corner === 'pill' && 'px-4',
+            suffix && (corner === 'pill' ? 'pr-10' : 'pr-9'),
             error && 'border-(color:--ui--border-field-error)'
           )}
         />
-        {suffix && <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-14-r text-(--ui--text-field-placeholder)">{suffix}</span>}
+        {suffix && <span className={cn('pointer-events-none absolute top-1/2 -translate-y-1/2 text-14-r text-(--ui--text-field-placeholder)', corner === 'pill' ? 'right-4' : 'right-3.5')}>{suffix}</span>}
       </span>
       {error && <span className="mt-1 block text-12-r text-(--ui--text-field-error)">{error}</span>}
       {hint && !error && <span className="mt-1 block text-12-r text-(--ui--text-field-hint)">{hint}</span>}

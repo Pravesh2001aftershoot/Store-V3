@@ -12,7 +12,7 @@ A labelled single-line text input with an optional error message, used in checko
 
 1. **Wrapper**: a block `<label>`, so clicking anywhere on it focuses the input.
 2. **Label text**: a block `<span>` above the input.
-3. **Input**: a 44px rounded box, full width.
+3. **Input**: a 44px box with the `corner` style (6px by default), full width.
 4. **Error message** (optional): a block `<span>` below the input.
 5. **Hint** (optional): a quiet line below the input, in place of the error when there is none.
 
@@ -23,6 +23,7 @@ A labelled single-line text input with an optional error message, used in checko
 | `label` | node | | The text above the input. Always pass it. |
 | `error` | string or falsy | | Shows the message below the input and turns the border `destructive`. `false`, `''` or `undefined` hide it. |
 | `hint` | string | | A quiet `12-R type-3` line below the input (Account: "This is your sign-in email…"). Hidden while `error` shows. |
+| `corner` | `rounded` · `pill` · `sharp` | `rounded` | Corner style, the same as `Button`. `rounded` is 6px (`rounded-[6px]`), the Button rule for controls 44px and taller. `pill` also widens the side padding to 16px (`px-4`, suffix 40px right padding). |
 | `suffix` | node | | A unit inside the field on the right (`%`), `14-R` in the placeholder colour; the input gets 36px right padding. Dashboard New catalog's markup. |
 | `className` | string | | Merged with `cn()` on the **wrapper**, not the input. Callers use it for grid spans (`sm:col-span-2`). |
 | `...props` | | | Passed to the `<input>`: `value`, `onChange`, `type` (`email`, `tel`, `date`), `placeholder`, `autoComplete`, `inputMode="numeric"`, `disabled`, `name`. |
@@ -44,7 +45,7 @@ One fixed size, no size variants.
 
 | Scale | Prop value | Height | Padding (x / y) | Gap | Type token | Icon | Radius |
 |---|---|---|---|---|---|---|---|
-| M | (none) | Input 44px (`h-11`) | 14px / 0 (`px-3.5`) | 6px label to input (`mb-1.5`); 4px input to error (`mt-1`) | Label `text-13-m` (13/20, 500); input `text-14-r` (14/20, 400); error `text-12-r` (12/16, 400) | none | `rounded-lg` (12px) |
+| M | (none) | Input 44px (`h-11`) | 14px / 0 (`px-3.5`) | 6px label to input (`mb-1.5`); 4px input to error (`mt-1`) | Label `text-13-m` (13/20, 500); input `text-14-r` (14/20, 400); error `text-12-r` (12/16, 400) | none | `rounded-[6px]` (`corner="rounded"`, default); `rounded-full` (`pill`); 0 (`sharp`) |
 
 With a label and no error the field is 70px tall (20 + 6 + 44).
 

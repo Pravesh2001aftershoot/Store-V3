@@ -10,7 +10,7 @@ A number pinned to an icon's corner: downloads left, favourites, hidden photos.
 
 ## Anatomy
 
-A `rounded-full` pill that grows with the number, centred text, `tabular-nums`.
+A pill (by default, see `corner`) that grows with the number, centred text, `tabular-nums`.
 
 ## API
 
@@ -20,6 +20,7 @@ A `rounded-full` pill that grows with the number, centred text, `tabular-nums`.
 | `max` | number | `999` | Above it, shows "999+". |
 | `size` | `sm` · `md` | `sm` | 16 or 18px tall. |
 | `tone` | `dark` · `light` | `dark` | `light` for a dark background. |
+| `corner` | `pill` · `rounded` · `sharp` | `pill` | Corner style, the same as `Button`: `rounded-full`, 4px (`rounded-[4px]`) or square (`rounded-none`). |
 | `className` | string | | Positioning, for example `absolute -right-1 -top-1`. |
 
 ## Variants

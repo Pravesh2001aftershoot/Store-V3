@@ -1,5 +1,6 @@
 import { DownloadSimple, Heart } from '@phosphor-icons/react'
 import { CountBadge, IconButton } from '../../components/ui'
+import { CORNER_NAMES } from '../../components/ui/corners'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/CountBadge.md?raw'
 import { ToneTokens } from './tokenTable'
@@ -8,11 +9,21 @@ export default {
   title: 'Foundations/CountBadge',
   component: CountBadge,
   parameters: specDocs(spec),
-  args: { count: 4, size: 'sm', tone: 'dark', max: 999 },
-  argTypes: { size: { control: 'inline-radio', options: ['sm', 'md'] }, tone: { control: 'inline-radio', options: ['dark', 'light'] } },
+  args: { count: 4, size: 'sm', tone: 'dark', corner: 'pill', max: 999 },
+  argTypes: { size: { control: 'inline-radio', options: ['sm', 'md'] }, tone: { control: 'inline-radio', options: ['dark', 'light'] }, corner: { control: 'inline-radio', options: CORNER_NAMES } },
 }
 
 export const Playground = {}
+/** `pill` (default), `rounded` (4px) or `sharp`, the same corners as Button. */
+export const Corners = {
+  render: () => (
+    <div className="space-y-3">
+      {CORNER_NAMES.map((c) => (
+        <div key={c} className="flex items-center gap-2"><span className="w-20 text-12-r text-type-2">{c}</span><CountBadge corner={c} count={4} /><CountBadge corner={c} count={48} /><CountBadge corner={c} size="md" count={128} /></div>
+      ))}
+    </div>
+  ),
+}
 export const Sizes = {
   name: 'Sizes (S · M)',
   render: () => (

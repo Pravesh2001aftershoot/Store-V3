@@ -10,7 +10,7 @@ A pill you pick from a row of options: categories and filters.
 
 ## Anatomy
 
-1. **Container**: a `rounded-full` inline-flex button.
+1. **Container**: an inline-flex button, `rounded-full` by default (`corner`).
 2. **Label**: `children`, optionally with a leading icon (6px gap).
 3. **Count** (optional): `count` after the label, `tabular-nums`, 6px gap.
 
@@ -20,6 +20,7 @@ A pill you pick from a row of options: categories and filters.
 |---|---|---|---|
 | `selected` | boolean | `false` | The chosen chip. Sets `aria-pressed`. |
 | `size` | `sm` · `md` | `md` | Height, padding and type token. |
+| `corner` | `pill` · `rounded` · `sharp` | `pill` | Corner style, the same as `Button`: `rounded-full`, 4px (`rounded-[4px]`) or square (`rounded-none`). |
 | `count` | number | | A number after the label (filter totals): `type-3`, `static-white-60` when selected. |
 | `...props` | | | `onClick`, `disabled`. Renders `type="button"`. |
 

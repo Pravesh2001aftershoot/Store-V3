@@ -26,7 +26,7 @@ A dropdown that is a native `<select>` on tablet and desktop and opens a bottom 
 | `label` | string | | Names the control: `aria-label` on the select and the phone button, the sheet's title and the list's `aria-label`. Always pass one. |
 | `placeholder` | string | | Shown in `type-3` while `value` matches no option (a disabled first option on desktop, the button text on phones). |
 | `size` | `sm` · `md` · `lg` | `md` | Height, type and caret; see Sizes. |
-| `corner` | `pill` · `rounded` | `pill` | `rounded-full`, or `rounded-lg` (8px) for dashboard forms and rows. |
+| `corner` | `pill` · `rounded` · `sharp` | `pill` | Corner style, the same as `Button`: `rounded-full`; 4px, or 6px at `lg` (44px), for dashboard forms and rows; or square. |
 | `variant` | `outline` · `muted` · `subtle` | `outline` | The fill and edge; see Variants. |
 | `className` | string | | On the wrapper, for layout only (`w-full`, `w-[200px] max-sm:w-full`, `min-w-0 flex-1`). Don't restyle the trigger. |
 

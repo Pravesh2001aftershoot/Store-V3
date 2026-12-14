@@ -5,6 +5,7 @@ import { cn } from '../../lib/utils'
 import { Spinner } from './atoms'
 import { IconSlot } from './interactions'
 import { withoutOverridden } from './colourOverride'
+import { CORNERS, CORNER_NAMES } from './corners'
 
 // Button. Dimensions (sizes, padding, icon sizes, type) follow the Confluence spec "Button: Specifications,
 // States, and Change Log" and the Figma "Button - Suggested" set (sizes XS–XL). Colours come from the L1 button
@@ -48,11 +49,7 @@ const buttonVariants = cva(
         '2xl': 'h-12 text-16-m [&_svg]:size-5',
       },
       // Corner style. `rounded` is the spec's Corner Radius (Figma: 4px at every size, XS–XL).
-      corner: {
-        pill: 'rounded-full',
-        rounded: 'rounded-[4px]',
-        sharp: 'rounded-none',
-      },
+      corner: CORNERS,
     },
     // 2XL (48px) isn't in the spec: 6px keeps the corner in proportion (4px reads almost square at 48px).
     compoundVariants: [{ size: '2xl', corner: 'rounded', class: 'rounded-[6px]' }],
@@ -78,7 +75,7 @@ const SPINNER = { xs: 'xs', sm: 'sm', md: 'sm', lg: 'sm', xl: 'sm', '2xl': 'md' 
 
 export const BUTTON_VARIANTS = Object.keys(VARIANTS)
 export const BUTTON_SIZES = ['xs', 'sm', 'md', 'lg', 'xl', '2xl']
-export const BUTTON_CORNERS = ['pill', 'rounded', 'sharp']
+export const BUTTON_CORNERS = CORNER_NAMES
 
 export const ICON_POSITIONS = ['none', 'left', 'right']
 

@@ -1,4 +1,5 @@
 import { Tag } from '../../components/ui'
+import { CORNER_NAMES } from '../../components/ui/corners'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Tag.md?raw'
 import { ToneTokens } from './tokenTable'
@@ -9,11 +10,21 @@ export default {
   title: 'Foundations/Tag',
   component: Tag,
   parameters: specDocs(spec),
-  args: { children: 'Free', tone: 'neutral', size: 'sm' },
-  argTypes: { tone: { control: 'inline-radio', options: TAG_TONES }, size: { control: 'inline-radio', options: ['sm', 'md'] } },
+  args: { children: 'Free', tone: 'neutral', size: 'sm', corner: 'pill' },
+  argTypes: { tone: { control: 'inline-radio', options: TAG_TONES }, size: { control: 'inline-radio', options: ['sm', 'md'] }, corner: { control: 'inline-radio', options: CORNER_NAMES } },
 }
 
 export const Playground = {}
+/** `pill` (default), `rounded` (4px) or `sharp`, the same corners as Button. */
+export const Corners = {
+  render: () => (
+    <div className="space-y-3">
+      {CORNER_NAMES.map((c) => (
+        <div key={c} className="flex items-center gap-2"><span className="w-20 text-12-r text-type-2">{c}</span><Tag corner={c}>Free</Tag><Tag corner={c} tone="dark">$15</Tag><Tag corner={c} tone="success" size="md">Delivered</Tag><Tag corner={c} tone="muted" size="md">Draft</Tag></div>
+      ))}
+    </div>
+  ),
+}
 export const Tones = {
   render: () => (
     <div className="flex items-center gap-2">

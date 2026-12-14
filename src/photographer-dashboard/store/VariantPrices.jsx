@@ -31,7 +31,7 @@ export function PriceList({ items, prefix, onChange }) {
                 </button>
               ) : v.hint && <p className="truncate text-12-r tabular-nums text-type-2">{v.hint}</p>}
             </div>
-            <PriceInput pill value={v.value} original={v.original} onChange={(n) => onChange(v.id, n)} label={`${v.label} price`} prefix={prefix} className="w-24 sm:w-28" />
+            <PriceInput corner="pill" value={v.value} original={v.original} onChange={(n) => onChange(v.id, n)} label={`${v.label} price`} prefix={prefix} className="w-24 sm:w-28" />
           </li>
         )
       })}
@@ -102,7 +102,7 @@ export function VariantPrices({ product, onChange, onReset }) {
         <div className="flex items-center gap-2 rounded-xl bg-surface-2 py-2 pl-3 pr-2">
           <p className="min-w-0 flex-1 truncate text-13-m text-type-1">Same price for all {bySize ? current?.label : 'combinations'}</p>
           <PriceInput
-            pill
+            corner="pill"
             blankZero
             value={all ?? 0}
             onChange={setAll}
@@ -131,7 +131,7 @@ export function VariantPrices({ product, onChange, onReset }) {
                 )}
               </div>
               <PriceInput
-                pill
+                corner="pill"
                 value={now}
                 original={base}
                 onChange={(n) => onChange(key, n)}

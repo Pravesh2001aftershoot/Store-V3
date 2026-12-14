@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { cn } from '../../lib/utils'
+import { cornerClass } from '../../components/ui/corners'
 import { usePhone, useTopOffset } from '../lib/hooks'
 
 // Small building blocks used across the dashboard tabs. Everything is built from the app's tokens
@@ -140,10 +141,11 @@ export function Avatar({ initials, size = 'md', className }) {
 
 /**
  * Money input: a $ prefix, whole or cents. Empty clears the override (`onChange(null)`).
- * `pill`: the rounded, filled look of the store editors' side panel. `blankZero`: 0 shows as an
+ * `corner`: `rounded` (4px, default) or `pill`, the filled look of the store editors' side panel. `blankZero`: 0 shows as an
  * empty field (its `placeholder`, no prefix) rather than "0".
  */
-export function PriceInput({ value, onChange, original, label, prefix = '$', placeholder, blankZero = false, pill = false, className }) {
+export function PriceInput({ value, onChange, original, label, prefix = '$', placeholder, blankZero = false, corner = 'rounded', className }) {
+  const pill = corner === 'pill'
   const show = (n) => (blankZero && !n ? '' : String(n))
   const [text, setText] = useState(show(value))
   useEffect(() => { setText(show(value)) }, [value]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -152,7 +154,8 @@ export function PriceInput({ value, onChange, original, label, prefix = '$', pla
     <label
       className={cn(
         'relative flex h-9 w-[104px] shrink-0 items-center border transition focus-within:border-(color:--ui--border-dash-price-input-focus) focus-within:ring-4 focus-within:ring-(color:--ui--ring-dash-price-input-focus)',
-        pill ? 'rounded-full bg-(--ui--surface-dash-price-input-pill)' : 'rounded-lg bg-(--ui--surface-dash-price-input)',
+        cornerClass(corner),
+        pill ? 'bg-(--ui--surface-dash-price-input-pill)' : 'bg-(--ui--surface-dash-price-input)',
         changed ? 'border-(color:--ui--border-dash-price-input-changed)' : 'border-(color:--ui--border-dash-price-input)',
         className
       )}

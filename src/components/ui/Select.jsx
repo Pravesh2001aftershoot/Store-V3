@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { CaretDown, Check, X } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import { IconButton } from './IconButton'
+import { CORNER_NAMES, cornerClass } from './corners'
 
 const ease = [0.22, 1, 0.36, 1]
 const PHONE = '(max-width: 767px)'
@@ -85,7 +86,6 @@ const SELECT_SIZES = {
   // Forms, next to a 44px Field.
   lg: { box: 'h-11 pl-3.5 pr-9 text-14-r', caret: 16, at: 'right-3' },
 }
-const SELECT_CORNERS = { pill: 'rounded-full', rounded: 'rounded-lg' }
 // Fill and edge per variant. Every one reads an L1 select token (src/index.css).
 const SELECT_VARIANTS = {
   outline: 'bg-(--ui--surface-select) border-(color:--ui--border-select)',
@@ -94,14 +94,14 @@ const SELECT_VARIANTS = {
 }
 
 export const SELECT_SIZE_NAMES = Object.keys(SELECT_SIZES)
-export const SELECT_CORNER_NAMES = Object.keys(SELECT_CORNERS)
+export const SELECT_CORNER_NAMES = CORNER_NAMES
 export const SELECT_VARIANT_NAMES = Object.keys(SELECT_VARIANTS)
 
 /**
  * Dropdown: native <select> on tablet/desktop, a bottom sheet of options on phones (< 768).
  * options: [{ value, label, disabled? }] · label names it (aria-label and the sheet title) ·
  * placeholder shows while `value` matches no option · size sm 36px / md 40px / lg 44px ·
- * corner pill | rounded · variant outline (white) | muted (grey fill, no edge) | subtle (page fill).
+ * corner pill | rounded (4px; 6px at lg) | sharp · variant outline (white) | muted (grey fill, no edge) | subtle (page fill).
  * className is for layout only (width, margin): the select is as wide as its wrapper.
  */
 export function Select({ value, onChange, options, label, placeholder, size = 'md', corner = 'pill', variant = 'outline', className }) {
@@ -112,7 +112,7 @@ export function Select({ value, onChange, options, label, placeholder, size = 'm
   const trigger = cn(
     'w-full min-w-0 truncate border outline-none transition hover:border-(color:--ui--border-select-hover) focus-visible:border-(color:--ui--border-select-focus)',
     s.box,
-    SELECT_CORNERS[corner],
+    cornerClass(corner, size === 'lg'),
     SELECT_VARIANTS[variant],
     current || !placeholder ? 'text-(--ui--text-select)' : 'text-(--ui--text-select-placeholder)'
   )

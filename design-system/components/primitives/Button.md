@@ -97,7 +97,7 @@ From the Figma set. Padding is tighter on the icon's side.
 | Corner | XS 24 | S 28 | M 32 | L 36 | XL 40 | 2XL 48 | Notes |
 |---|---|---|---|---|---|---|---|
 | `pill` (default) | full | full | full | full | full | full | `rounded-full`. What every screen uses today. |
-| `rounded` | 4px | 4px | 4px | 4px | 4px | 6px | The spec's Corner Radius (Figma: 4px at every size, XS–XL). 2XL isn't in the spec; 6px keeps it in proportion, as 4px reads almost square at 48px. |
+| `rounded` | 4px | 4px | 4px | 4px | 4px | 6px | The spec's Corner Radius (Figma: 4px at every size, XS–XL). 2XL isn't in the spec; 6px keeps it in proportion, as 4px reads almost square at 48px. The same rule (4px, 6px from 44px) applies to every control's `corner`, from `src/components/ui/corners.js`. |
 | `sharp` | 0 | 0 | 0 | 0 | 0 | 0 | `rounded-none`: square corners. |
 
 Existing screens kept their heights: what was `sm` (32) is now `md`, `md` (40) is `xl`, `lg` (48) is `2xl`. The cover's saved `ctaSize` (`md` / `lg`) maps through `CTA_BUTTON_SIZE` in `src/gallery/templates/cover/config.js`.

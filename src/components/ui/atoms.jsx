@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Check } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import { withoutOverridden } from './colourOverride'
+import { cornerClass } from './corners'
 
 // Small shared atoms. Each one is the pattern already hand-written in the gallery, store and portfolio,
 // pulled into one component with the same classes, so screens can adopt it without a visual change.
@@ -81,15 +82,17 @@ const CHIP_COLOURS = {
 /**
  * Pill you pick from a row of options (filters, categories). Use `selected` and put the row in a
  * `role="tablist"` or group. `count` shows a number after the label (filter totals).
+ * `corner`: `pill` (default), `rounded` (4px) or `sharp`.
  */
-export const Chip = forwardRef(function Chip({ selected = false, size = 'md', count, className, children, ...props }, ref) {
+export const Chip = forwardRef(function Chip({ selected = false, size = 'md', corner = 'pill', count, className, children, ...props }, ref) {
   return (
     <button
       ref={ref}
       type="button"
       aria-pressed={selected}
       className={cn(
-        'inline-flex shrink-0 items-center gap-1.5 rounded-full transition disabled:pointer-events-none',
+        'inline-flex shrink-0 items-center gap-1.5 transition disabled:pointer-events-none',
+        cornerClass(corner),
         'outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
         CHIP_SIZES[size],
         withoutOverridden(CHIP_COLOURS[selected ? 'selected' : 'default'], className),
@@ -129,9 +132,12 @@ const TAG_SIZES = {
   md: 'h-5',
 }
 
-/** Short status or price label next to a title (SizePrompt price tags, order statuses, dashboard rows). Not interactive. */
-export function Tag({ tone = 'neutral', size = 'sm', className, children }) {
-  return <span className={cn('inline-flex shrink-0 items-center rounded-full px-2 text-11-sb tabular-nums', TAG_SIZES[size], TAG_TONES[tone], className)}>{children}</span>
+/**
+ * Short status or price label next to a title (SizePrompt price tags, order statuses, dashboard rows). Not interactive.
+ * `corner`: `pill` (default), `rounded` (4px) or `sharp`.
+ */
+export function Tag({ tone = 'neutral', size = 'sm', corner = 'pill', className, children }) {
+  return <span className={cn('inline-flex shrink-0 items-center px-2 text-11-sb tabular-nums', cornerClass(corner), TAG_SIZES[size], TAG_TONES[tone], className)}>{children}</span>
 }
 
 /* ── CountBadge ───────────────────────────────────────────────────────────── */
@@ -143,13 +149,17 @@ const COUNT_SIZES = {
   md: 'h-[18px] min-w-[18px] px-1 text-10-sb',
 }
 
-/** Number pinned to an icon's corner. Caps at `max` ("999+"). Position it with `className` (e.g. `absolute -right-1 -top-1`). */
-export function CountBadge({ count, max = 999, size = 'sm', tone = 'dark', className }) {
+/**
+ * Number pinned to an icon's corner. Caps at `max` ("999+"). Position it with `className` (e.g. `absolute -right-1 -top-1`).
+ * `corner`: `pill` (default), `rounded` (4px) or `sharp`.
+ */
+export function CountBadge({ count, max = 999, size = 'sm', tone = 'dark', corner = 'pill', className }) {
   return (
     <span
       aria-hidden
       className={cn(
-        'inline-grid place-items-center rounded-full leading-none tabular-nums',
+        'inline-grid place-items-center leading-none tabular-nums',
+        cornerClass(corner),
         COUNT_SIZES[size],
         tone === 'dark' ? 'bg-(--ui--surface-count-badge-dark) text-(--ui--text-count-badge-dark)' : 'bg-(--ui--surface-count-badge-light) text-(--ui--text-count-badge-light)',
         className
