@@ -160,7 +160,7 @@ Esc and backdrop tap also close the sheet. Body scroll is locked while it's open
 | Rule-of-thirds grid | While dragging | Fades in | `opacity 0 → 1`, `duration-300` | Tailwind |
 | Cursor | Drag start / end | `grab` ↔ `grabbing` | Instant | CSS |
 
-The zoom slider beside the editor (`.range` in `src/index.css`) has no animation. Its filled track follows the `--p` CSS variable.
+The zoom slider beside the editor (the shared `Slider`, `.range` in `src/index.css`) has no fill animation; its filled track follows the `--p` CSS variable. Its thumb edge darkens on hover and the thumb scales to 1.1 while dragged (150ms).
 
 ### `CartDrawer`: [src/components/CartDrawer.jsx](src/components/CartDrawer.jsx)
 
@@ -213,7 +213,7 @@ Opens from "Edit cover". The pane, sheet, tabs, tab body and footer come from th
 | Tab body | Tab changes | Crossfade with a small rise | Enter `opacity 0 → 1`, `y 8 → 0`. Exit `y → -8`. `0.2s`, `ease`. `mode="wait"` | framer-motion |
 | Template card | Hover / selected | Ring `border → type-3` on hover, `ring-2 type-0` and a check badge when selected | Tailwind default | Tailwind |
 | Template card | Click | Applies the template's layout and which pieces show (both buttons on for every template); words are kept. The Layout and Text tabs then show only the settings that cover uses; the rest are removed, not greyed out (list in PRD "Settings each cover hides") | Instant | React |
-| Segmented controls (alignment, title size, width, logo, buttons) | Option chosen | The white pill slides | `layoutId="seg-{id}"`, `0.35s`, `ease` | framer-motion |
+| Segmented controls (alignment, title size, width, logo, buttons) | Option chosen | The white thumb slides (the shared `Tabs variant="fill"`); keyboard focus shows a 2px inset ring | `layoutId="tabs-{id}"`, `0.35s`, `ease` | framer-motion |
 | Position grid cell | Hover / selected | Fill `→ static-white-10` on hover; selected gets `static-white-20`, a white ring and longer bars | Tailwind default | Tailwind |
 | Switch | Toggle | Knob slides, track `control-off → type-0` | `x 0 → 16`, `0.25s`, `ease` | framer-motion + Tailwind |
 | Text field | Focus | Border `→ type-0`, `ring-4 focus-halo`. Counter turns amber in the last 10% and red at the limit | Tailwind default | Tailwind |
@@ -268,7 +268,7 @@ Opens from the pencil on any collection heading. The editor uses the shared shel
 | "Match the cover’s title" switch (top of the Text tab, above Position) | Toggle | Knob slides as in the cover editor. While on, the text alignment and the title's font family, weight and text size fade to `45%` opacity and ignore clicks; label and note type stay editable | `transition-opacity`, Tailwind default | framer-motion + Tailwind |
 | Font family / Weight dropdowns (under each of Label, Title, Note) | Option chosen | That piece's type changes on every heading instantly. A native select on tablet/desktop, a bottom sheet titled "Font family" / "Weight" on phones | n/a | n/a |
 | ⓘ after Text alignment, Space around, Text size | Hover / long-press | Shows the control's explanation as a native tooltip | n/a | n/a |
-| Segmented controls (text alignment, title side, space around, text size) | Option chosen | Same as the cover editor | `layoutId="seg-{id}"`, `0.35s`, `ease` | framer-motion |
+| Segmented controls (text alignment, title side, space around, text size) | Option chosen | Same as the cover editor | `layoutId="tabs-{id}"`, `0.35s`, `ease` | framer-motion |
 | Headings (page and stage) | Template, type or spacing change | Update instantly; no transition between templates | n/a | n/a |
 | Headings | Cover changes while Match cover is on | The title's font, weight, case and size, and the alignment, follow the cover instantly | n/a | n/a |
 
@@ -480,15 +480,17 @@ The panel opens from "Buy print" on a tile or in the lightbox, or on Digital Dow
 |---|---|---|---|---|
 | Overlay | Open / close | Fade (with a static `backdrop-blur-[2px]`) | `opacity 0 → 1`, framer default | framer-motion + Radix |
 | Panel | Open / close | Slides in from the right | `x 100% → 0`, `0.55s`, `ease` | framer-motion + Radix |
-| Step progress bars (3) | Step changes | Each bar fills when reached | `width 0% → 100%`, `0.45s`, `ease`, `initial={false}` | framer-motion |
+| Step progress bars (`StepProgress`: 4 for prints, 3 for files) | Step changes | Each bar fills when reached; going Back empties the one left | `width 0% ↔ 100%`, `0.45s`, `ease`, `initial={false}` | framer-motion |
 | Step body | Step changes | Slides in the direction of travel. The body scrolls to the top once the old step has left | Enter `x dir×24 → 0`, `opacity 0 → 1`. Exit `x → dir×−24`. `0.3s`, `ease`. `mode="wait"` | framer-motion variants |
 | Category chip (step 1) | Tap | Active chip turns `primary`; the product list fades and rises in | List `opacity 0 → 1`, `y 6 → 0`, `0.25s`, `ease` | framer-motion |
 | Product row (step 1) | Hover | Border `→ type-3`. The caret nudges right and darkens | Caret `translateX 0 → 2px`, Tailwind default | Tailwind |
 | Mockup preview (step 2) | Option change | See [ProductMockup](#productmockup-srccomponentsproductmockupjsx) and [OptionGroup](#optiongroup-swatches-sizes-cards-srccomponentsoptiongroupjsx) | n/a | framer-motion + Tailwind |
 | Unit price and total | Option or quantity change | [AnimatedNumber](#animatednumber-prices-srccomponentsuiindexjsx) roll | n/a | framer-motion |
-| Quantity − / + | Hover | Background | Tailwind default | Tailwind |
+| Quantity (`Stepper`) | Tap − / +, type, ↑ / ↓ | − / + change the count by 1 (1–20; each button disables at its limit). Tapping the count opens the number pad; the typed count commits on blur or Enter, clamped to 1–20, and an empty entry puts the last count back. Box edge darkens on hover and turns `edge-focus` while focused | Colour, Tailwind default | Tailwind |
 | Crop editor (step 3) | Drag, pinch, wheel | See [CropEditor](#cropeditor-srccomponentscropeditorjsx) | n/a | n/a |
-| Orientation pill (step 3) | Toggle | The pill slides | `layoutId="qb-orient"`, `0.35s`, `ease` | framer-motion |
+| Orientation (`Tabs variant="fill"`, step 3) | Tap Portrait / Landscape | The white thumb slides to it and the crop resets | Thumb `layoutId`, `0.35s`, `ease` | framer-motion |
+| Zoom (`Slider`, step 3) | Drag, arrow keys, or the − / + magnifiers | The crop zooms live; − / + nudge by 10% and disable at 100% / 300%. The thumb edge darkens on hover and scales to 1.1 while dragged | Thumb `150ms` | CSS |
+| Quality note (`Alert`, step 3) | Zoom or size change | Tone follows the print DPI: success "Great quality", neutral "Good quality", warning "Low resolution"; Reset puts the crop back to the default | Instant | React |
 | "In your cart" badge (done step) | Step appears | Pops in | `scale 0.6 → 1`, `opacity 0 → 1`, `0.4s`, `ease`, delay `0.15s` | framer-motion |
 
 ---

@@ -9,8 +9,8 @@ import ContentFields from './ContentFields'
 import { PriceList, VariantPrices } from './VariantPrices'
 import { optionLook } from '../../lib/looks'
 import { AddButton, AddChoiceButton, ChoiceRow, FilledField, NumberInput, QuickBuyField, OptionCard, RemoveButton, blankChoice, blankOption, nextId } from './OptionFields'
-import { Section, Slider } from '../../gallery/templates/cover/controls'
-import { Button, Checkbox, Select, Switch } from '../../components/ui'
+import { Section } from '../../gallery/templates/cover/controls'
+import { Button, Checkbox, Select, Slider, Switch } from '../../components/ui'
 import { PriceInput } from '../components/ui'
 
 /**

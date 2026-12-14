@@ -6,7 +6,7 @@ The "Buy" side panel that turns one gallery photo into a print or a high-res fil
 |---|---|
 | Source | `src/gallery/components/QuickBuy.jsx` (`export default QuickBuy`; inner `Flow`, `ProductStep`, `PrintRow`, `FileRow`, `FileStep`, `OptionsStep`, `CropStep`, `AddedStep`) |
 | Used in | `GalleryPage` (one instance, driven by `panel.kind === 'buy'`). Opened by the tile's Buy button (`Photo`, `aria-label="Buy a print of this photo"`), the lightbox's "Buy print" pill (`Lightbox`), and "Buy for $X" in [SizePrompt](./SizePrompt.md) (opens on `digital-download` with that version picked) |
-| Built on | Radix Dialog (`@radix-ui/react-dialog`, `forceMount` + `asChild`), framer-motion (`AnimatePresence`, variants, `layoutId`), `useReducer` state machine, `Button`, `Badge`, `AnimatedNumber`, `ProductMockup`, `OptionGroup`, `CropEditor`, `PhotographerLink`, Phosphor icons |
+| Built on | Radix Dialog (`@radix-ui/react-dialog`, `forceMount` + `asChild`), framer-motion (`AnimatePresence`, variants, `layoutId`), `useReducer` state machine, the Foundations `Button`, `IconButton`, `Badge`, `Chip`, `AnimatedNumber`, `StepProgress`, `Stepper`, `Tabs` (fill), `Slider` and `Alert`, `ProductMockup`, `OptionGroup`, `CropEditor`, `PhotographerLink`, Phosphor icons |
 
 ## Anatomy
 
@@ -16,7 +16,7 @@ The "Buy" side panel that turns one gallery photo into a print or a high-res fil
    1. Back button (Options and Crop steps only).
    2. Title: "Buy", the product name, or "Added to cart".
    3. Close button (✕).
-   4. Step progress: one bar per step, each with a label.
+   4. Step progress (`StepProgress`): one bar per step, each with a label.
 4. **Body**: scrolls; holds one step at a time (Product, Options or Details, Crop, Added).
 5. **Action bar** (Options, Details and Crop steps only, top border): summary line and total on the left, one large button on the right.
 
@@ -77,7 +77,7 @@ Fixed size; one row.
 |---|---|---|---|---|
 | Back (36px circle, `IconButton` `ghost`) | transparent, `ArrowLeft` 16px | `surface-2` (#f6f6f6) | 2px `ring`, 2px offset | Shown only on Options and Crop steps. Pulls 6px left (`-ml-1.5`). |
 | Close (36px circle, `IconButton` `muted`) | `surface-2`, `X` 16px | `surface-3` (#e4e4e7) | 2px `ring`, 2px offset | Always shown. |
-| Progress bar | Track `surface-2`, 4px tall | — | — | Reached or current step: fill `type-0` (#181818) at 100% width. Later steps: 0% width. |
+| Progress bar (`StepProgress`, `md`) | Track `surface-2`, 4px tall | — | — | Reached or current step: fill `primary` (#181818) at 100% width. Later steps: 0% width. |
 | Step label | `11-M` (11/12, 500) `type-3` (#919191) | — | — | Current step `type-0`. Hidden when the viewport is 480px tall or less (`[@media(max-height:480px)]:hidden`). |
 
 ### Category chip (Product step)
@@ -104,38 +104,47 @@ Fixed size; one row.
 
 No categories with products: the chips and list are replaced by `13-R` (13/16, 400) `type-2` (#71717a) "Nothing to make from one photo here yet. Prints, albums and packages are in the full store." The store link below still shows.
 
-### FileStep note
+### FileStep note (`Alert`, `md`)
 
 | State | Trigger | Background | Text | Icon | Copy |
 |---|---|---|---|---|---|
-| Default | Not owned, not in cart | `surface-2` | `type-1` | `DownloadSimple` 16px | "Nothing to ship or crop. Pay at checkout and the download unlocks in this gallery." |
-| In cart | Same product, version (and photo, for one-photo files) already in the cart | `surface-2` | `type-1` | `DownloadSimple` 16px | "Already in your cart. Pay at checkout and it unlocks here." Action button becomes "View cart →". |
-| Owned | `digital.owns(photo, size)` or `digital.ownsGallery(size)` | `success-bg` (#f0fdf4) | `success` | `CheckCircle` 16px | "You already own this photo in {size}. Download it from the photo." or "You already own every photo in this gallery in {size}." Action bar total reads "Yours"; button becomes outline "Close". |
+| Default | Not owned, not in cart | `neutral`: `surface-2` | `type-1` | `DownloadSimple` 16px | "Nothing to ship or crop. Pay at checkout and the download unlocks in this gallery." |
+| In cart | Same product, version (and photo, for one-photo files) already in the cart | `neutral`: `surface-2` | `type-1` | `DownloadSimple` 16px | "Already in your cart. Pay at checkout and it unlocks here." Action button becomes "View cart →". |
+| Owned | `digital.owns(photo, size)` or `digital.ownsGallery(size)` | `success`: `success-bg` (#f0fdf4) | `success` | `CheckCircle` 16px | "You already own this photo in {size}. Download it from the photo." or "You already own every photo in this gallery in {size}." Action bar total reads "Yours"; button becomes outline "Close". |
 
 ### Quantity stepper (OptionsStep)
 
+The Foundations `Stepper` (`md`, `pill`, 1–20). See [Stepper](../primitives/Stepper.md) for its states.
+
 | State | Trigger | What changes |
 |---|---|---|
-| Default | | 32px round − and + buttons, transparent. |
-| Hover | Pointer over | Button background `surface-2`. |
-| Disabled | − at 1, + at 20 (`MAX_QTY`) | 40% opacity (`disabled:opacity-40`). |
+| Default | | 32px round ghost − and + buttons around the count. |
+| Hover | Pointer over | Box edge `edge-3`; the hovered button fills `surface-2`. |
+| Typing | Tap the count | The number pad opens; the new count commits on blur or Enter, clamped to 1–20. |
+| Disabled | − at 1, + at 20 (`MAX_QTY`) | That button greys out (`type-disabled`). |
 
 ### Crop quality notice (CropStep)
 
+An `Alert` with the quality label as its `title` and a ghost `md` Reset `Button` as its `action`.
+
 | Tone | Trigger (`quality(dpi)`) | Background | Text | Icon | Label |
 |---|---|---|---|---|---|
-| `good` | ≥ 200 DPI | `success-bg` | `success` | `CheckCircle` 16px | "Great quality" |
-| `ok` | 130–199 DPI | `surface-2` | `type-1` | `CheckCircle` 16px | "Good quality" |
-| `low` | < 130 DPI | `warning-bg` (#fffbeb) | `type-warning` (#b45309) | `Warning` 16px | "Low resolution" |
+| `good` → `success` | ≥ 200 DPI | `success-bg` | `success` | `CheckCircle` 16px | "Great quality" |
+| `ok` → `neutral` | 130–199 DPI | `surface-2` | `type-1` | `CheckCircle` 16px | "Good quality" |
+| `low` → `warning` | < 130 DPI | `warning-bg` (#fffbeb) | `type-warning` (#b45309) | `Warning` 16px (the tone's default) | "Low resolution" |
 
 Low resolution warns only; it never blocks Add to cart.
 
 ### Orientation segmented control (CropStep)
 
+`Tabs variant="fill"` (`md`, `pill`) as a `radiogroup` named "Orientation".
+
 | State | Text | Background |
 |---|---|---|
-| Default | `13-R` `type-2` | Track `surface-2` |
-| Selected | `type-0` | Sliding `surface-1` pill with `shadow-sm` (`layoutId="qb-orient"`) |
+| Default | `13-M` `type-2` | Track `surface-2` |
+| Hover | `type-0` | |
+| Selected | `type-0` | Sliding `surface-1` thumb with a soft shadow |
+| Focus-visible | | 2px inset `edge-focus` ring |
 
 Shown only when `product.allowOrientation`. Picking an orientation also resets the crop.
 
@@ -181,14 +190,14 @@ Shown only when `product.allowOrientation`. Picking an orientation also resets t
 - Tagline + price row: 16px below (`mt-4`), `items-baseline justify-between gap-3`. Tagline `13-R` `type-2`. Price `14-M` plus "all photos" / "this photo" in `12-R` `type-2`. The price does not animate here.
 - Versions (only when the `size` option has more than one value): `OptionGroup compact`, 20px above, divided by `border-t` with 20px padding (`mt-5 pt-5`).
 - What you get: `mt-5 pt-5 border-t`, `space-y-2`, `13-R` `type-1`, each line led by a bold 12px `Check` with an 8px gap.
-- Note: `mt-5`, `rounded-xl p-3` (12px), `gap-2.5` (10px), `13-R`, icon nudged 1px down (`mt-px`).
+- Note: `Alert` `md`, `mt-5`: `rounded-xl p-3` (12px), `gap-2.5` (10px), `13-R`, icon nudged 2px down to sit on the first line.
 
 ### Size & finish step (`OptionsStep`)
 
 - Mockup `aspect-[5/4]`, `rounded-xl`.
 - Tagline + unit price row like `FileStep`, with the price in `AnimatedNumber` and " each" after it.
 - Options: `mt-5 pt-5 border-t`, `space-y-6` (24px) between groups, every option as `OptionGroup compact`.
-- Quantity row: "Quantity" `13-M` `type-0` over "Copies of this photo" `12-R` `type-2`; stepper on the right: `rounded-full border p-1` (4px), `gap-1` (4px), two 32px buttons (`Minus` / `Plus` 16px), the count `w-7` (28px) centred, `14-M tabular-nums`.
+- Quantity row: "Quantity" `13-M` `type-0` over "Copies of this photo" `12-R` `type-2`; on the right the Foundations `Stepper` (`md`, 42px): `rounded-full` bordered box, `p-1` (4px), `gap-1` (4px), two 32px ghost buttons (`Minus` / `Plus` 16px), the count `w-8` (32px) centred, `14-M tabular-nums`, typeable.
 
 ### Crop step (`CropStep`)
 
@@ -196,9 +205,9 @@ Shown only when `product.allowOrientation`. Picking an orientation also resets t
 - Crop frame: `rounded-xl`, `bg-surface-3`, `CropEditor` at `h-[clamp(160px,45svh,340px)]`.
 - Hint pill: top-left, 12px in (`left-3 top-3`), `rounded-full bg-static-white-90 backdrop-blur`, `px-2.5 py-1` (10px / 4px), `gap-1.5`, `11-R` (11/16, 400) `type-1`, `Hand` 12px. Not clickable.
 - Size pill: bottom-right, 12px in, same pill, `11-M tabular-nums`: `{w} × {h}"`.
-- Orientation: label `13-M` 8px above (`mb-2`); track `grid-cols-2 gap-1 rounded-xl surface-2 p-1`; each option `rounded-lg py-2` (8px), `gap-2`, a 16px `Rectangle` icon (turned 90° for portrait) and the capitalised word.
-- Zoom: label `13-M` with the value `12-R tabular-nums type-2` on the right ("100%"); below, `MagnifyingGlassMinus` 20px, the `.range` slider (`flex-1`), `MagnifyingGlassPlus` 20px, `gap-3`. Icons `type-2`, `type-0` on hover. Range 1–3, step 0.01; the icon buttons step 0.1.
-- Quality notice: `rounded-xl p-3`, `gap-2.5`, `13-R`; label `13-M`, detail at 80% opacity; a ghost `md` "Reset" button (`ArrowCounterClockwise` 16px) pulled into the corner (`-my-1 -mr-1.5`).
+- Orientation: label `13-M` 8px above (`mb-2`); `Tabs variant="fill"` `md`: a 44px `rounded-full` track (`p-1 gap-1`), two 36px options, each a 16px `Rectangle` icon (turned 90° for portrait, `PortraitIcon`) 6px from "Portrait" / "Landscape".
+- Zoom: the Foundations `Slider` (`md`): label `13-M` with the value `12-R tabular-nums type-2` on the right ("100%"); below, ghost `sm` `IconButton`s with `MagnifyingGlassMinus` / `MagnifyingGlassPlus` 16px either side of the track, `gap-2`. Range 1–3, step 0.01; the buttons nudge by 0.1 and disable at 100% / 300%.
+- Quality notice: `Alert` `md`: `rounded-xl p-3`, `gap-2.5`, `13-R`; title `13-M`, detail at 80% opacity; a ghost `md` "Reset" button (`ArrowCounterClockwise` 16px) as its `action`, pulled into the corner (`-my-1 -mr-1.5`).
 - Footnote: `12-R-P` (12/18, 400) `type-3`: the photographer link (`type-0` on hover) + "reviews every crop before your order goes to print."
 
 ### Added step (`AddedStep`)
@@ -231,7 +240,7 @@ All eased transitions use the app curve `ease = [0.22, 1, 0.36, 1]`.
 | Product list | `opacity 0, y 6` → `opacity 1, y 0` | 0.25s | `ease` | Chip change (keyed on the category) |
 | Row caret | `translate-x` 0 → 2px, colour | Tailwind default (150ms) | CSS default | Row hover |
 | Prices and total | Rolling number (`AnimatedNumber`) | 0.35s | `ease` | Option or quantity change |
-| Orientation pill | Layout slide (`layoutId="qb-orient"`) | 0.35s | `ease` | Orientation change |
+| Orientation thumb | Layout slide (the `Tabs` thumb `layoutId`) | 0.35s | `ease` | Orientation change |
 | "In your cart" pill | `scale 0.6, opacity 0` → `scale 1, opacity 1` | 0.4s, 0.15s delay | `ease` | Added step appears |
 | Buttons, chips, rows | colour (`transition`) | Tailwind default (150ms) | CSS default | Hover |
 
@@ -240,11 +249,13 @@ All eased transitions use the app curve `ease = [0.22, 1, 0.36, 1]`.
 - Radix `Dialog.Root` / `Content`: modal, focus trapped inside, Esc and overlay click close it (`onOpenChange` → `onClose`). `aria-describedby={undefined}` turns off Radix's missing-description warning.
 - `Dialog.Title` is the header title, so the dialog is named "Buy", the product name or "Added to cart".
 - Back and Close are icon-only with `aria-label="Back"` / `"Close"`.
-- The progress grid carries `aria-label="Step N of M: {label}"`, but it's a plain `<div>` with no role, so screen readers may not announce it.
+- The progress (`StepProgress`) is a `role="group"` named "Step N of M: {label}"; its bars and labels are `aria-hidden`.
 - Category chips are `role="tab"` with `aria-selected` inside a `role="tablist"` (`aria-label="Categories"`); the list is a `role="tabpanel"`. There's no arrow-key navigation and no `aria-controls`; each chip is its own tab stop.
 - Product rows are native `<button>`s; the mockup thumbnails are decorative. The photo row thumb has `alt=""`.
-- Stepper buttons are labelled "Fewer" / "More" and use `disabled` at the limits; the count is `aria-live="polite"`.
-- Zoom buttons are labelled "Zoom out" / "Zoom in"; the slider has `aria-label="Zoom"`.
+- The quantity `Stepper`: the count is a `role="spinbutton"` named "Quantity" (↑ / ↓ step it); its buttons are labelled "Fewer" / "More" and use `disabled` at the limits.
+- Orientation is a `radiogroup` ("Orientation") of `role="radio"` tabs with `aria-checked`.
+- The quality notice is `role="status"`, or `role="alert"` at low resolution.
+- Zoom buttons are labelled "Zoom out" / "Zoom in"; the slider is named by its label ("Zoom 100%").
 - Crop overlay pills are `pointer-events-none` and purely visual; the size is also implied by the chosen option.
 - Focus: none of the panel's own buttons set a focus-visible ring, so they show the browser's default outline. `Button`s use their own ring.
 
@@ -279,9 +290,8 @@ All eased transitions use the app curve `ease = [0.22, 1, 0.36, 1]`.
 - Hard-coded colours: Close hover `surface-3`, crop frame `bg-surface-3`, crop pills `bg-static-white-90`.
 - The overlay fade sets no `transition`, so it uses framer's default rather than the app curve.
 - On phones the action bar button is auto width beside the price, not full width as CLAUDE.md phone rule 1 asks.
-- Product rows and the store link have no focus-visible ring of their own. Header Back / Close (`IconButton`), category chips (`Chip size="md"`) and the quantity steppers (`IconButton` `ghost` `sm`) use the 2px `ring`.
+- Product rows and the store link have no focus-visible ring of their own. Header Back / Close (`IconButton`), category chips (`Chip size="md"`) and the quantity `Stepper` buttons (`IconButton` `ghost` `sm`) use the 2px `ring`.
 - `FileRow` checks `digital.owns(photo)` with no version, while `FileStep` checks the picked version (`owns(photo, size)`). A photo owned in a smaller version can read "Yours" on the row and not on Details.
 - The whole-gallery branches (`mode === 'gallery'`) are only reachable through `startProduct`; `quickBuyEligible` keeps the Whole Gallery Download out of the list and no caller starts on it today.
 - `digital.ownsAll` is passed in by `GalleryPage` but never read.
-- `Interaction.md` lists "Step progress bars (3)"; prints show 4 bars (files show 3).
 - The Details step price doesn't use `AnimatedNumber`, unlike Size & finish and the action bar total.

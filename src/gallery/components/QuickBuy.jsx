@@ -11,11 +11,8 @@ import {
   Hand,
   MagnifyingGlassMinus,
   MagnifyingGlassPlus,
-  Minus,
-  Plus,
   Rectangle,
   Storefront,
-  Warning,
   X,
   Check,
   DownloadSimple,
@@ -26,7 +23,7 @@ import { gallery } from '../../data/gallery'
 import { cellAspect, choicePrices, defaultOrientation, defaultVariant, frameInches, fromPrice, sizeOf, unitPrice } from '../../lib/pricing'
 import { DEFAULT_CROP, printDpi, quality } from '../../lib/crop'
 import { useStore } from '../../state/store'
-import { AnimatedNumber, Badge, Button, IconButton, Chip } from '../../components/ui'
+import { Alert, AnimatedNumber, Badge, Button, IconButton, Chip, Slider, StepProgress, Stepper, Tabs } from '../../components/ui'
 import ProductMockup from '../../components/ProductMockup'
 import OptionGroup from '../../components/OptionGroup'
 import CropEditor from '../../components/CropEditor'
@@ -203,25 +200,7 @@ function Flow({ photo, start, startVariant, digital, onClose }) {
             <IconButton aria-label="Close"><X size={16} /></IconButton>
           </Dialog.Close>
         </div>
-        <div
-          className={cn('mt-3 grid gap-1.5', steps.length === 3 ? 'grid-cols-3' : 'grid-cols-4')}
-          aria-label={`Step ${steps.findIndex(([i]) => i === step) + 1} of ${steps.length}: ${steps.find(([i]) => i === step)?.[1]}`}
-        >
-          {steps.map(([i, s]) => (
-            <div key={s} className="min-w-0">
-              <div className="h-1 overflow-hidden rounded-full bg-surface-2">
-                <motion.div
-                  className="h-full rounded-full bg-primary"
-                  initial={false}
-                  animate={{ width: i <= step ? '100%' : '0%' }}
-                  transition={{ duration: 0.45, ease }}
-                />
-              </div>
-              {/* labels drop on short screens (phone landscape) to leave room for the step itself */}
-              <p className={cn('mt-1.5 truncate text-11-m [@media(max-height:480px)]:hidden', i === step ? 'text-type-0' : 'text-type-3')}>{s}</p>
-            </div>
-          ))}
-        </div>
+        <StepProgress steps={steps.map(([, label]) => label)} current={steps.findIndex(([i]) => i === step)} className="mt-3" />
       </div>
 
       {/* body */}
@@ -435,18 +414,12 @@ function FileStep({ product, variant, entry, owned, inCart, onOption }) {
           </li>
         ))}
       </ul>
-      <p
-        className={cn(
-          'mt-5 flex items-start gap-2.5 rounded-xl p-3 text-13-r',
-          owned ? 'bg-success-bg text-type-success' : 'bg-surface-2 text-type-1'
-        )}
-      >
-        {owned ? <CheckCircle size={16} className="mt-px shrink-0" /> : <DownloadSimple size={16} className="mt-px shrink-0" />}
+      <Alert tone={owned ? 'success' : 'neutral'} icon={owned ? CheckCircle : DownloadSimple} className="mt-5">
         {owned
           ? whole ? `You already own every photo in this gallery in ${sizeOf(product, variant).label.toLowerCase()}.` : `You already own this photo in ${sizeOf(product, variant).label.toLowerCase()}. Download it from the photo.`
           : inCart ? 'Already in your cart. Pay at checkout and it unlocks here.'
           : 'Nothing to ship or crop. Pay at checkout and the download unlocks in this gallery.'}
-      </p>
+      </Alert>
     </div>
   )
 }
@@ -473,34 +446,15 @@ function OptionsStep({ product, variant, entry, qty, setQty, onOption }) {
             <p className="text-13-m text-type-0">Quantity</p>
             <p className="text-12-r text-type-2">Copies of this photo</p>
           </div>
-          <div className="flex items-center gap-1 rounded-full border border-border p-1">
-            <IconButton
-              onClick={() => setQty((q) => Math.max(1, q - 1))}
-              disabled={qty <= 1}
-              aria-label="Fewer"
-              variant="ghost"
-              size="sm"
-              className="text-type-0"
-            >
-              <Minus size={16} />
-            </IconButton>
-            <span className="w-7 text-center text-14-m tabular-nums" aria-live="polite">{qty}</span>
-            <IconButton
-              onClick={() => setQty((q) => Math.min(MAX_QTY, q + 1))}
-              disabled={qty >= MAX_QTY}
-              aria-label="More"
-              variant="ghost"
-              size="sm"
-              className="text-type-0"
-            >
-              <Plus size={16} />
-            </IconButton>
-          </div>
+          <Stepper value={qty} onChange={setQty} min={1} max={MAX_QTY} label="Quantity" />
         </div>
       </div>
     </div>
   )
 }
+
+/** `Rectangle` stood upright, for the portrait orientation tab. */
+const PortraitIcon = (props) => <Rectangle {...props} className={cn(props.className, 'rotate-90')} />
 
 function CropStep({ photo, product, variant, entry, setEntry }) {
   const crop = entry.crop || DEFAULT_CROP
@@ -526,65 +480,44 @@ function CropStep({ photo, product, variant, entry, setEntry }) {
       {product.allowOrientation && (
         <div>
           <p className="mb-2 text-13-m">Orientation</p>
-          <div className="grid grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1">
-            {['portrait', 'landscape'].map((o) => (
-              <button
-                key={o}
-                onClick={() => update({ orientation: o, crop: DEFAULT_CROP })}
-                className={cn('relative flex items-center justify-center gap-2 rounded-lg py-2 text-13-r capitalize transition', entry.orientation === o ? 'text-type-0' : 'text-type-2')}
-              >
-                {entry.orientation === o && <motion.span layoutId="qb-orient" className="absolute inset-0 rounded-lg bg-surface-1 shadow-sm" transition={{ duration: 0.35, ease }} />}
-                <Rectangle size={16} className={cn('relative', o === 'portrait' && 'rotate-90')} />
-                <span className="relative">{o}</span>
-              </button>
-            ))}
-          </div>
+          <Tabs
+            variant="fill"
+            role="radiogroup"
+            label="Orientation"
+            items={[{ id: 'portrait', label: 'Portrait', icon: PortraitIcon }, { id: 'landscape', label: 'Landscape', icon: Rectangle }]}
+            value={entry.orientation}
+            onChange={(o) => update({ orientation: o, crop: DEFAULT_CROP })}
+          />
         </div>
       )}
 
-      <div>
-        <div className="mb-2 flex items-center justify-between">
-          <p className="text-13-m">Zoom</p>
-          <span className="text-12-r tabular-nums text-type-2">{Math.round(crop.zoom * 100)}%</span>
-        </div>
-        <div className="flex items-center gap-3">
-          <button onClick={() => setZoom(crop.zoom - 0.1)} aria-label="Zoom out" className="text-type-2 hover:text-type-0">
-            <MagnifyingGlassMinus size={20} />
-          </button>
-          <input
-            type="range"
-            min={1}
-            max={3}
-            step={0.01}
-            value={crop.zoom}
-            onChange={(e) => setZoom(+e.target.value)}
-            aria-label="Zoom"
-            className="range flex-1"
-            style={{ '--p': `${((crop.zoom - 1) / 2) * 100}%` }}
-          />
-          <button onClick={() => setZoom(crop.zoom + 0.1)} aria-label="Zoom in" className="text-type-2 hover:text-type-0">
-            <MagnifyingGlassPlus size={20} />
-          </button>
-        </div>
-      </div>
+      <Slider
+        label="Zoom"
+        min={1}
+        max={3}
+        step={0.01}
+        nudge={0.1}
+        value={crop.zoom}
+        onChange={setZoom}
+        format={(z) => `${Math.round(z * 100)}%`}
+        startIcon={MagnifyingGlassMinus}
+        startLabel="Zoom out"
+        endIcon={MagnifyingGlassPlus}
+        endLabel="Zoom in"
+      />
 
-      <div
-        className={cn(
-          'flex items-start gap-2.5 rounded-xl p-3 text-13-r',
-          q.tone === 'good' && 'bg-success-bg text-type-success',
-          q.tone === 'ok' && 'bg-surface-2 text-type-1',
-          q.tone === 'low' && 'bg-warning-bg text-type-warning'
-        )}
+      <Alert
+        tone={{ good: 'success', ok: 'neutral', low: 'warning' }[q.tone]}
+        icon={q.tone === 'low' ? undefined : CheckCircle}
+        title={q.label}
+        action={
+          <Button variant="ghost" size="md" onClick={() => update({ crop: DEFAULT_CROP })} icon={ArrowCounterClockwise}>
+            Reset
+          </Button>
+        }
       >
-        {q.tone === 'low' ? <Warning size={16} className="mt-px shrink-0" /> : <CheckCircle size={16} className="mt-px shrink-0" />}
-        <div className="flex-1">
-          <p className="text-13-m">{q.label}</p>
-          <p className="opacity-80">{q.tone === 'low' ? 'Zoom out or choose a smaller size for a sharper print.' : `Prints at ~${dpi} DPI at this size.`}</p>
-        </div>
-        <Button variant="ghost" size="md" className="-my-1 -mr-1.5" onClick={() => update({ crop: DEFAULT_CROP })} icon={ArrowCounterClockwise}>
-          Reset
-        </Button>
-      </div>
+        {q.tone === 'low' ? 'Zoom out or choose a smaller size for a sharper print.' : `Prints at ~${dpi} DPI at this size.`}
+      </Alert>
 
       <p className="text-12-r-p text-type-3"><PhotographerLink className="hover:text-type-0" /> reviews every crop before your order goes to print.</p>
     </div>

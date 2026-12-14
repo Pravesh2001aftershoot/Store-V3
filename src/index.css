@@ -564,8 +564,8 @@
   --ui--text-menu-hint: var(--type-2);
 
   /* Other foundation components (L1). --ui--{surface|text|border|ring}-{component}[-{part}][-{state}] for the
-     rest of the shared components in src/components/ui/ (both sides): Tabs, Accordion, CollapsibleCard, Eyebrow
-     and Spinner. Each points at an L1 semantic token. */
+     rest of the shared components in src/components/ui/ (both sides): Tabs, Slider, Progress, Stepper, Alert,
+     Accordion, CollapsibleCard, Eyebrow and Spinner. Each points at an L1 semantic token. */
   /* Tabs (L1). --ui--text-{tab|tab-selected}[-{state}] for the label, plus parts: --ui--text-tab-count and
      --ui--surface-tab-indicator (the 2px underline). Same state rules as Button: active = hover, focus = hover
      (with an underline on the label), disabled = type-disabled. Every token points at an L1 semantic token. */
@@ -581,6 +581,45 @@
   --ui--text-tab-selected-disabled: var(--type-disabled);
   --ui--text-tab-count: var(--type-3);
   --ui--surface-tab-indicator: var(--edge-0);
+  /* Tabs, fill variant: the track, the white thumb that slides behind the chosen tab, and the keyboard focus
+     ring (inset). The label reads the tab text tokens above. */
+  --ui--surface-tab-fill-track: var(--surface-2);
+  --ui--surface-tab-fill-thumb: var(--surface-1);
+  --ui--border-tab-fill-focus: var(--edge-focus);
+  /* Slider (Slider.jsx, the `.range` styles below): the filled and empty track, the thumb and its edge per
+     state, the focus ring, and the label row */
+  --ui--surface-slider-fill: var(--primary);
+  --ui--surface-slider-fill-disabled: var(--type-disabled);
+  --ui--surface-slider-track: var(--edge-4);
+  --ui--surface-slider-thumb: var(--static-white);
+  --ui--border-slider-thumb: var(--control-off);
+  --ui--border-slider-thumb-hover: var(--edge-3);
+  --ui--border-slider-focus: var(--edge-focus);
+  --ui--text-slider-label: var(--type-0);
+  --ui--text-slider-value: var(--type-2);
+  /* Progress / StepProgress (Progress.jsx): the track, the fill, and the step labels (current and the rest) */
+  --ui--surface-progress-track: var(--surface-2);
+  --ui--surface-progress-fill: var(--primary);
+  --ui--text-progress-label: var(--type-3);
+  --ui--text-progress-label-current: var(--type-0);
+  /* Stepper (Stepper.jsx): the box and its edge per state, and the value; − / + are ghost IconButtons */
+  --ui--surface-stepper: var(--surface-1);
+  --ui--border-stepper: var(--edge-4);
+  --ui--border-stepper-hover: var(--edge-3);
+  --ui--border-stepper-focus: var(--edge-focus);
+  --ui--text-stepper: var(--type-0);
+  --ui--text-stepper-disabled: var(--type-disabled);
+  /* Alert (Alert.jsx): fill and text (icon follows the text) per tone */
+  --ui--surface-alert-neutral: var(--surface-2);
+  --ui--text-alert-neutral: var(--type-1);
+  --ui--surface-alert-info: var(--info-bg);
+  --ui--text-alert-info: var(--type-info);
+  --ui--surface-alert-success: var(--success-bg);
+  --ui--text-alert-success: var(--type-success);
+  --ui--surface-alert-warning: var(--warning-bg);
+  --ui--text-alert-warning: var(--type-warning);
+  --ui--surface-alert-error: var(--destructive-bg);
+  --ui--text-alert-error: var(--type-error);
   /* Accordion: FAQ list */
   --ui--border-accordion: var(--edge-4);
   --ui--text-accordion-question: var(--type-0);
@@ -816,21 +855,39 @@
 .range {
   -webkit-appearance: none;
   appearance: none;
-  height: 4px;
+  height: var(--range-track, 4px);
   border-radius: 999px;
-  background: linear-gradient(to right, var(--type-0) var(--p, 0%), #e4e4e7 var(--p, 0%));
+  cursor: pointer;
+  outline: none;
+  background: linear-gradient(to right, var(--ui--surface-slider-fill) var(--p, 0%), var(--ui--surface-slider-track) var(--p, 0%));
+}
+.range:disabled {
+  cursor: not-allowed;
+  background: linear-gradient(to right, var(--ui--surface-slider-fill-disabled) var(--p, 0%), var(--ui--surface-slider-track) var(--p, 0%));
 }
 .range::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 18px; height: 18px; border-radius: 999px;
-  background: #fff; border: 1px solid #d4d4d8;
+  width: var(--range-thumb, 18px); height: var(--range-thumb, 18px); border-radius: 999px;
+  background: var(--ui--surface-slider-thumb); border: 1px solid var(--ui--border-slider-thumb);
   box-shadow: 0 1px 3px rgba(0,0,0,.15);
   cursor: grab;
+  transition: border-color .15s, transform .15s;
 }
 .range::-moz-range-thumb {
-  width: 18px; height: 18px; border-radius: 999px;
-  background: #fff; border: 1px solid #d4d4d8; cursor: grab;
+  width: var(--range-thumb, 18px); height: var(--range-thumb, 18px); border-radius: 999px; box-sizing: border-box;
+  background: var(--ui--surface-slider-thumb); border: 1px solid var(--ui--border-slider-thumb);
+  box-shadow: 0 1px 3px rgba(0,0,0,.15);
+  cursor: grab;
+  transition: border-color .15s, transform .15s;
 }
+.range:hover:not(:disabled)::-webkit-slider-thumb { border-color: var(--ui--border-slider-thumb-hover); }
+.range:hover:not(:disabled)::-moz-range-thumb { border-color: var(--ui--border-slider-thumb-hover); }
+.range:active:not(:disabled)::-webkit-slider-thumb { cursor: grabbing; transform: scale(1.1); }
+.range:active:not(:disabled)::-moz-range-thumb { cursor: grabbing; transform: scale(1.1); }
+.range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--surface-1), 0 0 0 4px var(--ui--border-slider-focus); }
+.range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 2px var(--surface-1), 0 0 0 4px var(--ui--border-slider-focus); }
+.range:disabled::-webkit-slider-thumb { cursor: not-allowed; box-shadow: none; }
+.range:disabled::-moz-range-thumb { cursor: not-allowed; box-shadow: none; }
 
 .wall {
   background:

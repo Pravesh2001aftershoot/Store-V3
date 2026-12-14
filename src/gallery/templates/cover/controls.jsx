@@ -1,11 +1,8 @@
 import { useId, useRef } from 'react'
-import { motion } from 'framer-motion'
 import { Info } from '@phosphor-icons/react'
 import { cn } from '../../../lib/utils'
 import { POSITIONS } from './config'
-import { Switch } from '../../../components/ui'
-
-const ease = [0.22, 1, 0.36, 1]
+import { Switch, Tabs } from '../../../components/ui'
 
 /** A group of controls in the editor, usually titled. Without a title or hint it's just the controls. */
 export function Section({ title, hint, children, className }) {
@@ -39,31 +36,25 @@ export function Label({ children, aside, info }) {
   )
 }
 
-/** Pill segmented control. `options`: [{ id, label, icon?, hint? }]. */
+/**
+ * A labelled single choice for editor settings: `Tabs variant="fill" size="sm"` as a radiogroup, with a `Label`
+ * (and its ⓘ) above and the chosen option's `hint` under it. `options`: [{ id, label, icon?, hint? }]; an option
+ * with an `icon` shows only the icon (its label names it).
+ */
 export function Segmented({ label, info, options, value, onChange }) {
-  const id = useId()
   const current = options.find((o) => o.id === value)
   return (
     <div>
       {label && <Label info={info}>{label}</Label>}
-      <div role="radiogroup" aria-label={label} className="grid gap-1 rounded-full bg-surface-2 p-1" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
-        {options.map((o) => (
-          <button
-            key={o.id}
-            role="radio"
-            aria-checked={value === o.id}
-            aria-label={o.icon ? o.label : undefined}
-            title={o.hint ?? o.label}
-            onClick={() => onChange(o.id)}
-            className={cn('relative flex h-8 min-w-0 items-center justify-center rounded-full px-1 text-12-m text-type-2 transition hover:text-type-0', value === o.id && 'text-type-0')}
-          >
-            {value === o.id && (
-              <motion.span layoutId={`seg-${id}`} className="absolute inset-0 rounded-full bg-surface-1 shadow-[0_1px_2px_rgba(0,0,0,.08)]" transition={{ duration: 0.35, ease }} />
-            )}
-            <span className="relative truncate">{o.icon ? <o.icon size={16} /> : o.label}</span>
-          </button>
-        ))}
-      </div>
+      <Tabs
+        variant="fill"
+        size="sm"
+        role="radiogroup"
+        label={label}
+        items={options.map((o) => ({ ...o, iconOnly: !!o.icon }))}
+        value={value}
+        onChange={onChange}
+      />
       {current?.hint && <p className="mt-1.5 text-12-r text-type-3">{current.hint}</p>}
     </div>
   )
@@ -100,29 +91,6 @@ export function PositionGrid({ value, onChange, photo }) {
           )
         })}
       </div>
-    </div>
-  )
-}
-
-export function Slider({ label, value, onChange, min, max, step = 1, format = (v) => v }) {
-  const id = useId()
-  return (
-    <div>
-      <label htmlFor={id} className="mb-2 flex items-center justify-between gap-3">
-        <span className="text-13-m text-type-0">{label}</span>
-        <span className="text-12-r tabular-nums text-type-2">{format(value)}</span>
-      </label>
-      <input
-        id={id}
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(e) => onChange(+e.target.value)}
-        className="range w-full"
-        style={{ '--p': `${((value - min) / (max - min)) * 100}%` }}
-      />
     </div>
   )
 }

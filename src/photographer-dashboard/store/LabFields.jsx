@@ -1,7 +1,7 @@
 import { money } from '../../lib/utils'
 import { original } from '../../data/storeConfig'
 import { MARKUP, RETAIL_MARKUP, labCost, marked, retailMarked } from '../../data/labs'
-import { Slider } from '../../gallery/templates/cover/controls'
+import { Slider } from '../../components/ui'
 
 /** An example line for a markup: one size the lab makes, its cost, what the client pays and what's left. */
 function example(lab, markup) {

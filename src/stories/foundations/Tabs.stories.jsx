@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { Tab, Tabs } from '../../components/ui'
+import { Rectangle, Desktop, DeviceMobile, DeviceTablet } from '@phosphor-icons/react'
+import { Tab, Tabs, TAB_SIZE_NAMES, TAB_VARIANTS } from '../../components/ui'
+import { CORNER_NAMES } from '../../components/ui/corners'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Tabs.md?raw'
 import { StateTokens, TokenCell } from './tokenTable'
@@ -15,15 +17,27 @@ const genres = [
 
 function Controlled(args) {
   const [value, setValue] = useState(args.value)
-  return <div className="border-b border-border"><Tabs {...args} value={value} onChange={setValue} /></div>
+  const tabs = <Tabs {...args} value={value} onChange={setValue} />
+  return args.variant === 'fill' ? <div className="max-w-[400px]">{tabs}</div> : <div className="border-b border-border">{tabs}</div>
 }
+
+const Portrait = (props) => <Rectangle {...props} className={`${props.className ?? ''} rotate-90`} />
+const orientations = [{ id: 'portrait', label: 'Portrait', icon: Portrait }, { id: 'landscape', label: 'Landscape', icon: Rectangle }]
+const textSizes = [{ id: 's', label: 'Small' }, { id: 'm', label: 'Medium' }, { id: 'l', label: 'Large' }]
 
 export default {
   title: 'Foundations/Tabs',
   component: Tabs,
   parameters: specDocs(spec),
-  args: { items: collections, value: 'Golden Hour', size: 'md', label: 'Collections' },
-  argTypes: { size: { control: 'inline-radio', options: ['sm', 'md'] }, onChange: { control: false }, value: { control: false } },
+  args: { items: collections, value: 'Golden Hour', variant: 'underline', size: 'md', corner: 'pill', label: 'Collections' },
+  argTypes: {
+    variant: { control: 'inline-radio', options: TAB_VARIANTS },
+    size: { control: 'inline-radio', options: TAB_SIZE_NAMES },
+    corner: { control: 'inline-radio', options: CORNER_NAMES, if: { arg: 'variant', eq: 'fill' } },
+    role: { control: 'inline-radio', options: ['tablist', 'radiogroup'] },
+    onChange: { control: false },
+    value: { control: false },
+  },
   render: (args) => <Controlled {...args} />,
 }
 
@@ -57,13 +71,57 @@ export const SingleTab = {
   },
 }
 
+/* ── Fill variant ─────────────────────────────────────────────────────────── */
+
+/** `variant="fill"`: equal options on a `surface-2` track, the chosen one on a sliding white thumb. */
+export const Fill = { name: 'Fill', args: { variant: 'fill', items: textSizes, value: 'm', label: 'Text size', role: 'radiogroup' } }
+export const FillSizes = {
+  name: 'Fill sizes (S · M)',
+  render: () => (
+    <div className="max-w-[400px] space-y-4">
+      {TAB_SIZE_NAMES.map((s, i) => (
+        <div key={s} className="space-y-1.5"><span className="text-12-r text-type-2">{s} · {[32, 36][i]}px options, {[40, 44][i]}px track</span><Controlled variant="fill" size={s} items={textSizes} value="m" label={`Text size ${s}`} role="radiogroup" /></div>
+      ))}
+    </div>
+  ),
+}
+export const FillCorners = {
+  name: 'Fill corners',
+  render: () => (
+    <div className="max-w-[400px] space-y-3">
+      {CORNER_NAMES.map((c) => (
+        <div key={c} className="space-y-1.5"><span className="text-12-r text-type-2">{c}</span><Controlled variant="fill" corner={c} items={textSizes} value="s" label={`Corner ${c}`} role="radiogroup" /></div>
+      ))}
+    </div>
+  ),
+}
+/** QuickBuy crop orientation: icon and label (M). */
+export const FillWithIcons = { name: 'Fill with icons (QuickBuy orientation)', args: { variant: 'fill', items: orientations, value: 'portrait', label: 'Orientation', role: 'radiogroup' } }
+/** Dashboard preview device toggle: `iconOnly`, the label becomes the aria-label and title. */
+export const FillIconOnly = {
+  name: 'Fill, icon only',
+  args: {
+    variant: 'fill',
+    size: 'sm',
+    items: [{ id: 'desktop', label: 'Desktop', icon: Desktop, iconOnly: true }, { id: 'tablet', label: 'Tablet', icon: DeviceTablet, iconOnly: true }, { id: 'phone', label: 'Phone', icon: DeviceMobile, iconOnly: true }],
+    value: 'desktop',
+    label: 'Preview device',
+    role: 'radiogroup',
+  },
+  decorators: [(Story) => <div className="w-[132px]"><Story /></div>],
+}
+export const FillDisabled = {
+  name: 'Fill with a disabled option',
+  args: { variant: 'fill', items: [{ id: 'web', label: 'Web size' }, { id: 'hi', label: 'High res', disabled: true }], value: 'web', label: 'Size' },
+}
+
 /** The L1 tab tokens: --ui--text-{tab|tab-selected}[-{state}], plus the count and the underline. */
 export const Tokens = {
   name: 'Tokens (L1)',
   render: () => (
     <div className="space-y-6">
       <p className="max-w-[720px] text-13-r text-type-2">
-        <code>--ui--text-{'{tab|tab-selected}'}[-{'{state}'}]</code> for the label; tabs paint no fill or border of their own. Active keeps the hover colour, focus equals hover plus an underline on the label, disabled uses <code>type-disabled</code>. Each cell shows the token and the semantic token it points at.
+        <code>--ui--text-{'{tab|tab-selected}'}[-{'{state}'}]</code> for the label, in both variants. Underline tabs paint no fill or border of their own; fill tabs add a track, a thumb and an inset focus ring. Active keeps the hover colour, focus equals hover plus an underline on the label, disabled uses <code>type-disabled</code>. Each cell shows the token and the semantic token it points at.
       </p>
       {[['tab', 'unselected'], ['tab-selected', 'selected']].map(([prefix, label]) => (
         <section key={prefix} className="space-y-2">
@@ -76,6 +134,14 @@ export const Tokens = {
         <div className="flex flex-wrap gap-6 rounded-xl border border-border bg-surface-1 p-3">
           <TokenCell name="--ui--text-tab-count" />
           <TokenCell name="--ui--surface-tab-indicator" />
+        </div>
+      </section>
+      <section className="space-y-2">
+        <span className="text-12-r text-type-3">fill variant (the label uses the text tokens above)</span>
+        <div className="flex flex-wrap gap-6 rounded-xl border border-border bg-surface-1 p-3">
+          <TokenCell name="--ui--surface-tab-fill-track" />
+          <TokenCell name="--ui--surface-tab-fill-thumb" />
+          <TokenCell name="--ui--border-tab-fill-focus" />
         </div>
       </section>
     </div>

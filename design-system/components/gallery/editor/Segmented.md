@@ -1,12 +1,12 @@
 # Segmented
 
-A pill-shaped single-choice control: equal-width options on a grey track, with a white pill that slides to the chosen one.
+A labelled single choice for editor settings: the Foundations `Tabs variant="fill" size="sm"` as a radiogroup, with a `Label` above it and the chosen option's hint below. The track, thumb, sizes, states and tokens are the Tabs fill variant's (see [Tabs](../../primitives/Tabs.md)).
 
 | | |
 |---|---|
 | Source | `src/gallery/templates/cover/controls.jsx` (`export function Segmented`) |
 | Used in | Client side: `CoverEditor` (13), `SectionEditor` (6), `FooterEditor` (1). Dashboard also imports it: `SettingsStep`, `GridEditor`, `WebsiteEditor`, `ShareStep`, `AlbumDesigner`, `PreviewFrame` (device toggle with icons), `EditorScreen`, `CatalogsPage`, `StoreTab`, `StorePageScreen`, `PackageEditor` |
-| Built on | framer-motion (`layoutId`), React `useId`, `Label` |
+| Built on | `Tabs` (`variant="fill"`, `size="sm"`, `role="radiogroup"`), `Label` |
 
 ## Anatomy
 
@@ -40,7 +40,7 @@ One size.
 
 | Scale | Prop value | Height | Padding (x / y) | Gap | Type token | Icon | Radius |
 |---|---|---|---|---|---|---|---|
-| M | — | Option 32px (`h-8`); track 40px (4px padding top and bottom) | Track 4px (`p-1`); option 4px x (`px-1`) | 4px between options (`gap-1`) | `12-M` (12/16, 500) | 16px | `rounded-full` |
+| S | — (fixed `Tabs size="sm"`) | Option 32px (`h-8`); track 40px (4px padding top and bottom) | Track 4px (`p-1`); option 8px x (`px-2`) | 4px between options (`gap-1`) | `12-M` (12/16, 500) | 16px | `rounded-full` |
 
 Columns follow the option count (`repeat(n, minmax(0, 1fr))`), so every option has the same width.
 
@@ -51,16 +51,15 @@ Columns follow the option count (`repeat(n, minmax(0, 1fr))`), so every option h
 | Default | | Transparent on the `surface-2` track | `type-2` | none | |
 | Hover | Pointer over | | `type-0` | none | `transition` (CSS default 150ms) |
 | Selected | `value === o.id` | `surface-1` pill, `0 1px 2px rgba(0,0,0,.08)` | `type-0` | none | `aria-checked="true"`; the chosen option's `hint` shows below |
-| Focus-visible | Keyboard | | | Browser default outline only | |
-| Disabled | | | | | Not built in. Callers wrap it: `CoverEditor` button Arrangement / Size and `FooterEditor` "Display as" go to 50% with `pointer-events-none`; `SectionEditor` locked controls go to 45% (`Locked`). |
+| Focus-visible | Keyboard | | | 2px inset `edge-focus` ring (`--ui--border-tab-fill-focus`) | |
+| Disabled | | | | | Not exposed on `Segmented` (the underlying `Tabs` items take `disabled`). Callers wrap it: `CoverEditor` button Arrangement / Size and `FooterEditor` "Display as" go to 50% with `pointer-events-none`; `SectionEditor` locked controls go to 45% (`Locked`). |
 | Long label | Label wider than the column | | Truncates with an ellipsis (`truncate`) | | |
 | Loading, error, empty | | | | | Not handled |
 
 ## Spacing and layout
 
 - `Label` (8px below it), then the track, then the hint 6px below (`mt-1.5`).
-- Track: `grid gap-1 rounded-full bg-surface-2 p-1`, full width.
-- Option: `relative flex h-8 min-w-0 items-center justify-center rounded-full px-1`. The selected pill is `absolute inset-0` under the text (`relative` span on top).
+- Track and options: the `Tabs` fill variant (`grid gap-1 p-1`, `rounded-full`, `--ui--surface-tab-fill-track`; options `h-8 px-2`, thumb `--ui--surface-tab-fill-thumb`).
 
 ## Responsive behaviour
 
@@ -76,13 +75,13 @@ It's an inline choice row, not a dropdown, so CLAUDE.md rule 3 doesn't apply. It
 
 | What moves | Property | Duration | Easing / spring | Trigger |
 |---|---|---|---|---|
-| Selected pill | position and size (`layoutId="seg-{useId}"`) | 0.35s | `[0.22, 1, 0.36, 1]` | Value change |
+| Selected pill | position and size (the `Tabs` thumb, `layoutId="tabs-{useId}"`) | 0.35s | `[0.22, 1, 0.36, 1]` | Value change |
 | Option text | colour | 150ms | CSS default | Hover, selection |
 
 ## Accessibility
 
 - Track: `role="radiogroup"` with `aria-label={label}`. Options: `role="radio"` with `aria-checked`.
-- Icon options get `aria-label` from `label`. Every option has `title` = `hint ?? label`.
+- Icon options are `iconOnly` tabs: `aria-label` and `title` from `label`. Options with a `hint` get it as `title`.
 - No roving tab index and no arrow-key handling: each option is a separate Tab stop, and Enter / Space choose it (native button).
 - Without a `label`, the `radiogroup` has no accessible name (cover Logo "Show / Hide" and the Photo source "From gallery / Upload").
 
@@ -101,7 +100,6 @@ Short option labels, one or two words: "Small · Medium · Large", "Narrow · Me
 
 - No disabled state; each caller fakes it with its own opacity (50% or 45%) and `pointer-events-none`, which doesn't stop keyboard use.
 - No arrow-key navigation, which `role="radio"` implies.
-- No custom focus-visible ring.
 - Unlabelled uses leave the `radiogroup` nameless.
 - `WIDTH` options carry a `px` value (520 / 720 / 960) that isn't shown, unlike the margin presets.
-- DesignSystem.md's Backlog notes this pattern is written separately in NavBar, OptionGroup, the Builder and WorkGrid.
+- DesignSystem.md's Backlog lists the segmented controls still drawn by hand (NavBar, OptionGroup, the Builder, DownloadPane) that should move onto `Tabs variant="fill"`.

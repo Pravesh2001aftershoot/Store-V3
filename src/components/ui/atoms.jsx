@@ -11,55 +11,121 @@ import { cornerClass } from './corners'
 
 const ease = [0.22, 1, 0.36, 1]
 
-/* ── Tabs (underline) ─────────────────────────────────────────────────────── */
+/* ── Tabs (underline, fill) ───────────────────────────────────────────────── */
 
 const TAB_SIZES = {
-  // Editor panes (EditorPane): 40px rows.
-  sm: { row: 'h-10', tab: 'text-13-m' },
-  // Page nav (gallery collections, portfolio genres): fills the bar's height.
-  md: { row: 'h-12', tab: 'text-14-r' },
+  // sm: editor panes (EditorPane underline, 40px rows); fill: editor settings (Segmented), 32px options.
+  sm: { row: 'h-10', tab: 'text-13-m', fill: 'h-8 px-2 text-12-m' },
+  // md: page nav (gallery collections, portfolio genres) fills the bar's height; fill: 36px options (QuickBuy orientation).
+  md: { row: 'h-12', tab: 'text-14-r', fill: 'h-9 px-3 text-13-m' },
 }
+export const TAB_SIZE_NAMES = Object.keys(TAB_SIZES)
+export const TAB_VARIANTS = ['underline', 'fill']
 
-// Each state reads the L1 tab tokens (--ui--text-{tab|tab-selected}[-{state}], src/index.css).
+// Each state reads the L1 tab tokens (--ui--text-{tab|tab-selected}[-{state}], src/index.css). Both variants share them.
 const TAB_COLOURS = {
   default: 'text-(--ui--text-tab) hover:text-(--ui--text-tab-hover) active:text-(--ui--text-tab-active) focus-visible:text-(--ui--text-tab-focus) disabled:text-(--ui--text-tab-disabled)',
   selected: 'text-(--ui--text-tab-selected) hover:text-(--ui--text-tab-selected-hover) active:text-(--ui--text-tab-selected-active) focus-visible:text-(--ui--text-tab-selected-focus) disabled:text-(--ui--text-tab-selected-disabled)',
 }
 
 /**
- * One underline tab. Fills its row's height. Tabs that share a `group` slide one underline between them.
- * Use it on its own inside a `<nav>` (pass `aria-current`), or through `Tabs` for a tablist.
+ * One tab. `variant`:
+ * - `underline` (default): fills its row's height; tabs that share a `group` slide one 2px underline between them.
+ * - `fill`: an equal-width option on a `surface-2` track (see `Tabs`); the chosen one sits on a white thumb
+ *   that slides between tabs sharing a `group`. `corner`: `pill` (default), `rounded` (4px) or `sharp`.
+ * `icon` (a Phosphor component) sits before the label; with `iconOnly` the label is dropped (pass `aria-label`).
+ * Use it on its own inside a `<nav>` (pass `aria-current`), or through `Tabs` for a tablist or radiogroup.
  */
-export const Tab = forwardRef(function Tab({ selected = false, group, size = 'md', count, className, children, ...props }, ref) {
+export const Tab = forwardRef(function Tab({ selected = false, group, variant = 'underline', size = 'md', corner = 'pill', icon: Icon, iconOnly = false, count, className, children, ...props }, ref) {
+  const s = TAB_SIZES[size] ?? TAB_SIZES.md
+  const fill = variant === 'fill'
+  const content = (
+    <span className={cn('relative', (Icon || fill) && 'flex min-w-0 items-center justify-center gap-1.5')}>
+      {Icon && <Icon size={16} className="shrink-0" />}
+      {!iconOnly && <span className={cn(fill && 'truncate')}>{children}</span>}
+      {count != null && <span className="tabular-nums text-(--ui--text-tab-count)"> {count}</span>}
+    </span>
+  )
+  if (fill) {
+    return (
+      <button
+        ref={ref}
+        type="button"
+        className={cn(
+          'relative flex min-w-0 items-center justify-center transition outline-none disabled:pointer-events-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(color:--ui--border-tab-fill-focus)',
+          cornerClass(corner),
+          s.fill,
+          TAB_COLOURS[selected ? 'selected' : 'default'],
+          className
+        )}
+        {...props}
+      >
+        {selected && <motion.span layoutId={group} className={cn('absolute inset-0 bg-(--ui--surface-tab-fill-thumb) shadow-[0_1px_2px_rgba(0,0,0,.08)]', cornerClass(corner))} transition={{ duration: 0.35, ease }} />}
+        {content}
+      </button>
+    )
+  }
   return (
     <button
       ref={ref}
       type="button"
-      className={cn('relative h-full shrink-0 transition outline-none focus-visible:underline disabled:pointer-events-none', TAB_SIZES[size].tab, TAB_COLOURS[selected ? 'selected' : 'default'], className)}
+      className={cn('relative h-full shrink-0 transition outline-none focus-visible:underline disabled:pointer-events-none', s.tab, TAB_COLOURS[selected ? 'selected' : 'default'], className)}
       {...props}
     >
       {selected && <motion.span layoutId={group} className="absolute inset-x-0 bottom-0 h-0.5 bg-(--ui--surface-tab-indicator)" transition={{ duration: 0.4, ease }} />}
-      <span className="relative">
-        {children}
-        {count != null && <span className="tabular-nums text-(--ui--text-tab-count)"> {count}</span>}
-      </span>
+      {content}
     </button>
   )
 })
 
 /**
- * Text tabs with a 2px `edge-0` underline that slides between tabs.
- * `items`: [{ id, label, count? }]. The row is a tablist; put it on a bottom border so the line sits on it.
+ * A row of tabs. `items`: [{ id, label, count?, icon?, iconOnly?, hint?, disabled? }].
+ * - `variant="underline"` (default): text tabs with a 2px `edge-0` underline that slides between them. Put the
+ *   row on a bottom border so the line sits on it. Scrolls sideways when it doesn't fit.
+ * - `variant="fill"`: a `surface-2` track, one equal column per item, a white thumb behind the chosen one.
+ *   Fills its container's width. `corner` shapes the track and thumb.
+ * `role`: `tablist` (default, for panels) or `radiogroup` (a setting: items become `role="radio"` with `aria-checked`).
+ * `hint` becomes the item's `title`; an `iconOnly` item uses its `label` as `aria-label` and `title`.
  */
-export function Tabs({ items, value, onChange, size = 'md', label, className }) {
+export function Tabs({ items, value, onChange, variant = 'underline', size = 'md', corner = 'pill', role = 'tablist', label, className }) {
   const id = useId()
+  const fill = variant === 'fill'
+  const radio = role === 'radiogroup'
   return (
-    <div role="tablist" aria-label={label} className={cn('no-scrollbar flex gap-6 overflow-x-auto', TAB_SIZES[size].row, className)}>
-      {items.map((t) => (
-        <Tab key={t.id} role="tab" aria-selected={t.id === value} selected={t.id === value} group={`tabs-${id}`} size={size} count={t.count} onClick={() => onChange(t.id)}>
-          {t.label}
-        </Tab>
-      ))}
+    <div
+      role={role}
+      aria-label={label}
+      className={cn(
+        fill ? cn('grid gap-1 bg-(--ui--surface-tab-fill-track) p-1', cornerClass(corner, true)) : cn('no-scrollbar flex gap-6 overflow-x-auto', (TAB_SIZES[size] ?? TAB_SIZES.md).row),
+        className
+      )}
+      style={fill ? { gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` } : undefined}
+    >
+      {items.map((t) => {
+        const on = t.id === value
+        return (
+          <Tab
+            key={t.id}
+            role={radio ? 'radio' : 'tab'}
+            aria-selected={radio ? undefined : on}
+            aria-checked={radio ? on : undefined}
+            aria-label={t.iconOnly ? t.label : undefined}
+            title={t.hint ?? (t.iconOnly ? t.label : undefined)}
+            disabled={t.disabled}
+            selected={on}
+            group={`tabs-${id}`}
+            variant={variant}
+            size={size}
+            corner={corner}
+            icon={t.icon}
+            iconOnly={t.iconOnly}
+            count={t.count}
+            onClick={() => onChange(t.id)}
+          >
+            {t.label}
+          </Tab>
+        )
+      })}
     </div>
   )
 }
