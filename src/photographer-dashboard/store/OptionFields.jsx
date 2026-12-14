@@ -3,8 +3,7 @@ import { Plus, Trash, X } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import { LIMITS } from '../../data/storeConfig'
 import { CHOICE_LOOKS, OPTION_LOOKS, defaultChoiceLook } from '../../lib/looks'
-import { Button, Field, IconButton, Select } from '../../components/ui'
-import { Switch } from '../../gallery/templates/cover/controls'
+import { Button, Field, IconButton, Select, Switch } from '../../components/ui'
 
 // Option and choice fields shared by the product editors: the photographer's own products build every
 // option with them, and catalog products use them for the choices and options added on top.
@@ -230,21 +229,24 @@ export function RemoveButton({ label, onClick, disabled, trash = false }) {
  * The product editors' Quick buy row (Details, under "Show on store"): a switch that lists the product in
  * the gallery's Buy panel, the same as its toggle on the catalog list. `p` is the product as edited.
  * Products made from more than one photo get a note instead; at LIMITS.quickBuy other categories on, the
- * switch is disabled and says why.
+ * switch is disabled and says why. While the catalog's Quick buy is off the switch is disabled: the Buy
+ * panel lists every one-photo product.
  */
 export function QuickBuyField({ p, s }) {
   const block = s.quickBuyBlock(p)
   const on = s.inQuickBuy(p)
+  const off = s.quickBuyOff
   const cat = s.categories.find((c) => c.id === p.category)?.name
   const note = block === 'ineligible' ? 'Only products made from one photo can be in quick buy.'
+    : off ? 'Quick buy is off for this catalog, so the Buy panel lists every product made from one photo. Turn it on above the catalog’s product list.'
     : !on && block === 'full' ? `Quick buy holds up to ${LIMITS.quickBuy} categories. Turn off a product in another category to add ${cat}.`
       : on && p.hidden ? 'Hidden from the store, so clients don’t see it in the Buy panel.'
         : 'Lists it when a client taps Buy on a photo in the gallery.'
   return (
     <div>
       <div className="flex items-center justify-between gap-4">
-        <p className={cn('text-14-r', block === 'ineligible' ? 'text-type-2' : 'text-type-0')}>Quick buy</p>
-        <Switch checked={on} disabled={!!block && !on} onChange={(v) => s.setProductQuickBuy(p, v)} label="Show in quick buy" />
+        <p className={cn('text-14-r', block === 'ineligible' || off ? 'text-type-2' : 'text-type-0')}>Quick buy</p>
+        <Switch checked={on} disabled={off || (!!block && !on)} onChange={(v) => s.setProductQuickBuy(p, v)} label="Show in quick buy" />
       </div>
       <p className="mt-1 text-12-r text-type-3">{note}</p>
     </div>

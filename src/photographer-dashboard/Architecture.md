@@ -281,7 +281,7 @@ and the emails sent, `useShareHistory()` = `forGallery('share-history', loadHist
 
 ## Store: catalogs
 
-`data/storeConfig.js` is imported for its side effect in `main.jsx`, before anything reads the catalog. It stores `{ catalogs: [{ id, name, created, fulfilment, blank, products, order, categoryOrder, packages, packageOrder, custom, customProducts, quickBuy, copy }] }` under `store-v3:store`; the single set of edits saved before catalogs existed is migrated into the Main catalog (`id: 'default'`).
+`data/storeConfig.js` is imported for its side effect in `main.jsx`, before anything reads the catalog. It stores `{ catalogs: [{ id, name, created, fulfilment, blank, products, order, categoryOrder, packages, packageOrder, custom, customProducts, quickBuy, quickBuyOff, copy }] }` under `store-v3:store` (`quickBuyOff: true` makes the Buy panel list every single-photo product instead of `quickBuy`; `useStoreConfig` exposes `quickBuyOff` / `setQuickBuyOff`, and `inQuickBuy` is false for every product while it's on); the single set of edits saved before catalogs existed is migrated into the Main catalog (`id: 'default'`).
 
 1. It snapshots the catalog as delivered (`original`).
 2. It picks the **active catalog** for this document, first match wins: the dashboard's override (set by `useStoreConfig(id)` while a catalog is open), `?catalog=<id>` (Preview store; kept in `sessionStorage` for that tab until the client opens a gallery), the active gallery's `catalogId`, then the Main catalog.

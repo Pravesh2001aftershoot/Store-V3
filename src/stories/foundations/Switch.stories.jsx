@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Switch } from '../../gallery/templates/cover/controls'
 import { specDocs } from '../../../.storybook/specDocs'
-import spec from '../../../design-system/components/gallery/editor/Switch.md?raw'
+import { PartTokens, TokenIntro } from './tokenTable'
+import spec from '../../../design-system/components/primitives/Switch.md?raw'
+import { Switch } from '../../components/ui'
 
 function Controlled(args) {
   const [checked, setChecked] = useState(args.checked)
@@ -9,7 +10,7 @@ function Controlled(args) {
 }
 
 export default {
-  title: 'Gallery editor/Switch',
+  title: 'Foundations/Switch',
   component: Switch,
   parameters: specDocs(spec),
   args: { checked: true, label: 'Show logo', disabled: false },
@@ -44,4 +45,21 @@ export const InARow = {
       </div>
     )
   },
+}
+
+/** The L1 switch tokens: track off and on, the knob, and the keyboard focus outline. */
+export const Tokens = {
+  name: 'Tokens (L1)',
+  render: () => (
+    <div className="space-y-4">
+      <TokenIntro><code>--ui--{'{surface|border}'}-switch[-{'{part|state}'}]</code>. Disabled fades the whole switch to 40%.</TokenIntro>
+      <PartTokens
+        groups={[
+          ['track', ['surface-switch', 'surface-switch-checked']],
+          ['knob', ['surface-switch-thumb']],
+          ['focus', ['border-switch-focus']],
+        ]}
+      />
+    </div>
+  ),
 }

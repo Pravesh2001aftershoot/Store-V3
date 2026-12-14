@@ -271,7 +271,7 @@ All eased transitions use the app curve `ease = [0.22, 1, 0.36, 1]`.
 - **Do:** open it through `GalleryPage`'s `buy(photo, productId?, variant?)`, which registers the photo with the store first and closes the lightbox.
 - **Do:** pass `startProduct` and `startVariant` when the visitor has already chosen (for example "Buy for $15" in SizePrompt), so they land on Details with that version picked.
 - **Do:** pass `digital` only when the gallery sells High res; otherwise digital products stay out of the list.
-- **Don't:** list sets, albums or packages here. The menu only holds the catalog's quick-buy categories (`quickBuyMenu()`, `mode === 'unit'` products, up to 5 categories); the rest lives in the full store.
+- **Don't:** list sets, albums or packages here. The menu only holds the catalog's quick-buy categories (`quickBuyMenu()`, `mode === 'unit'` products, up to 5 categories), or, with the catalog's `quickBuyOff`, every category's `mode === 'unit'` products; the rest lives in the full store.
 - **Don't:** open it over the lightbox. Every panel except SizePrompt closes the lightbox first.
 
 ## Known gaps

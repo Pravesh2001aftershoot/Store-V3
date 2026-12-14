@@ -4,9 +4,10 @@ An on/off toggle: a 40 × 24px track with a knob that slides right when on.
 
 | | |
 |---|---|
-| Source | `src/gallery/templates/cover/controls.jsx` (`export function Switch`) |
-| Used in | Client side: `CoverEditor` ("Flip sides", "Show logo", "Show print store link"), `FooterEditor` (every `Toggle` row: "Show logo", "Quick links", "Photographer credit", "Back to top", "Show socials"), `SectionEditor` ("Different layout for each set", "Match the cover’s title"), and inside `TextField` when it has `onToggle`. Dashboard also imports it: `SettingsStep`, `PortfolioEditor`, `CustomProductEditor`, `GridEditor`, `WebsiteEditor`, `PackageEditor`, `StorePageScreen`, `AlbumsPage`, `StoreTab`, `ProductEditor` |
+| Source | `src/components/ui/atoms.jsx` (`export function Switch`), re-exported from `src/components/ui/index.jsx` |
+| Used in | Client side: `CoverEditor` ("Flip sides", "Show logo", "Show print store link"), `FooterEditor` (every `Toggle` row: "Show logo", "Quick links", "Photographer credit", "Back to top", "Show socials"), `SectionEditor` ("Different layout for each set", "Match the cover’s title"), and inside the editor `TextField` when it has `onToggle`. Dashboard: `SettingsStep`, `PortfolioEditor`, `CustomProductEditor`, `GridEditor`, `WebsiteEditor`, `PackageEditor`, `StorePageScreen`, `AlbumsPage`, `StoreTab`, `ProductEditor` |
 | Built on | A `<button role="switch">`, framer-motion for the knob |
+| Story | Foundations/Switch: On, Off, Disabled, In a toggle row, Tokens (L1) |
 
 ## Anatomy
 
@@ -21,13 +22,18 @@ An on/off toggle: a 40 × 24px track with a knob that slides right when on.
 | `onChange` | `(next: boolean) => void` | | Called with `!checked` on click. |
 | `label` | string | | The `aria-label`. There's no visible label; the row around it shows one. |
 | `disabled` | boolean | | Blocks clicks, fades it to 40%. |
+| `className` | string | | Layout only (margin). |
 
 ## Variants
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Off | `control-off` (#d4d4d8) | Knob white | none | Knob `0 1px 2px rgba(0,0,0,.2)` | |
-| On | `type-0` (#181818) | Knob white | none | Same | |
+| Off | `surface-switch` → `control-off` (#d4d4d8) | Knob `surface-switch-thumb` → `static-white` | none | Knob `0 1px 2px rgba(0,0,0,.2)` | |
+| On | `surface-switch-checked` → `primary` (#181818) | Knob white | none | Same | |
+
+### Tokens (L1)
+
+`--ui--surface-switch` (track off) → `control-off`, `--ui--surface-switch-checked` (track on) → `primary`, `--ui--surface-switch-thumb` (knob) → `static-white`, `--ui--border-switch-focus` (keyboard outline) → `edge-focus`, in `src/index.css`. Storybook: Foundations/Switch › Tokens (L1).
 
 ## Sizes
 
@@ -42,9 +48,9 @@ One size.
 | State | Trigger | Background | Knob | Border / ring | Other |
 |---|---|---|---|---|---|
 | Off | `checked` false | `control-off` (#d4d4d8) | x 0 | none | `aria-checked="false"` |
-| On | `checked` true | `type-0` | x 16px | none | `aria-checked="true"` |
+| On | `checked` true | `primary` | x 16px | none | `aria-checked="true"` |
 | Hover | Pointer over | No change | | | |
-| Focus-visible | Keyboard | | | Browser default outline only | |
+| Focus-visible | Keyboard | | | 2px `border-switch-focus` (`edge-focus`) outline, 2px offset, the same as `IconButton` | |
 | Pressed | | No change | | | |
 | Disabled | `disabled` | Unchanged colour | | | 40% opacity, `cursor-not-allowed`, no clicks |
 | Loading, error, empty | | | | | Not handled |
@@ -87,6 +93,6 @@ The `label` reads as the thing being shown or turned on: "Show logo", "Flip side
 
 ## Known gaps
 
-- No hover or focus-visible style of its own.
+- No hover style of its own.
 - 24px tall, under the 32px tap-target guideline.
 - The track colour uses the CSS default curve while the knob uses the app curve.

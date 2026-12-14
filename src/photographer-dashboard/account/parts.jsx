@@ -1,6 +1,5 @@
-import { Switch } from '../../gallery/templates/cover/controls'
 import { cn } from '../../lib/utils'
-import { Select } from '../../components/ui'
+import { Select, Switch } from '../../components/ui'
 
 // Layout pieces shared by the Account tabs (Profile, Store settings, Billing).
 

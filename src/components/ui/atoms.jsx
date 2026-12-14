@@ -170,6 +170,38 @@ export function CountBadge({ count, max = 999, size = 'sm', tone = 'dark', corne
   )
 }
 
+/* ── Switch ───────────────────────────────────────────────────────────────── */
+
+/**
+ * On/off toggle: a 40 × 24px track with a 20px knob that slides right when on. `label` names it (aria-label);
+ * put the visible label beside it. Disabled fades to 40%. Reads the L1 switch tokens (src/index.css).
+ */
+export function Switch({ checked, onChange, label, disabled, className }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      disabled={disabled}
+      onClick={() => onChange(!checked)}
+      className={cn(
+        'relative h-6 w-10 shrink-0 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40',
+        'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-(--ui--border-switch-focus)',
+        checked ? 'bg-(--ui--surface-switch-checked)' : 'bg-(--ui--surface-switch)',
+        className
+      )}
+    >
+      <motion.span
+        className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-(--ui--surface-switch-thumb) shadow-[0_1px_2px_rgba(0,0,0,.2)]"
+        initial={false}
+        animate={{ x: checked ? 16 : 0 }}
+        transition={{ duration: 0.25, ease }}
+      />
+    </button>
+  )
+}
+
 /* ── Checkbox and Radio ───────────────────────────────────────────────────── */
 
 /** The 20px box. `hover` darkens its edge while the row around it is hovered (a `group`). */

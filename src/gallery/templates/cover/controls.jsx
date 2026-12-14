@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { Info } from '@phosphor-icons/react'
 import { cn } from '../../../lib/utils'
 import { POSITIONS } from './config'
+import { Switch } from '../../../components/ui'
 
 const ease = [0.22, 1, 0.36, 1]
 
@@ -123,26 +124,6 @@ export function Slider({ label, value, onChange, min, max, step = 1, format = (v
         style={{ '--p': `${((value - min) / (max - min)) * 100}%` }}
       />
     </div>
-  )
-}
-
-export function Switch({ checked, onChange, label, disabled }) {
-  return (
-    <button
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      disabled={disabled}
-      onClick={() => onChange(!checked)}
-      className={cn('relative h-6 w-10 shrink-0 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40', checked ? 'bg-primary' : 'bg-control-off')}
-    >
-      <motion.span
-        className="absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-static-white shadow-[0_1px_2px_rgba(0,0,0,.2)]"
-        initial={false}
-        animate={{ x: checked ? 16 : 0 }}
-        transition={{ duration: 0.25, ease }}
-      />
-    </button>
   )
 }
 

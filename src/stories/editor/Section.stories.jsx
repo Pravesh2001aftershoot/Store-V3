@@ -1,6 +1,7 @@
-import { Section, Segmented, Switch } from '../../gallery/templates/cover/controls'
+import { Section, Segmented } from '../../gallery/templates/cover/controls'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/gallery/editor/Section.md?raw'
+import { Switch } from '../../components/ui'
 
 export default {
   title: 'Gallery editor/Section',

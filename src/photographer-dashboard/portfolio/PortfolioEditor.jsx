@@ -3,11 +3,11 @@ import { ArrowDown, ArrowUp, CircleNotch, Images, MagnifyingGlass, Plus, UploadS
 import { cn } from '../../lib/utils'
 import { notify } from '../../gallery/lib/actions'
 import EditorPane from '../../gallery/templates/editor/EditorPane'
-import { Section, Switch, TextField } from '../../gallery/templates/cover/controls'
+import { Section, TextField } from '../../gallery/templates/cover/controls'
 import { isEmail } from '../../gallery/templates/footer/config'
 import { FACTS, LIMITS, allWorkPhotos, usePortfolio } from '../../portfolio/data/config'
 import { formatDate } from '../../portfolio/data/portfolio'
-import { Button, Chip, Field, Tag } from '../../components/ui'
+import { Button, Chip, Field, Switch, Tag } from '../../components/ui'
 
 /**
  * The portfolio's parts, as the parts rail and the chips list them. `detail` is the rail tooltip's

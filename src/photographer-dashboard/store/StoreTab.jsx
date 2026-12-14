@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Reorder, animate, motion, useDragControls, useMotionValue } from 'framer-motion'
 import { ArrowCounterClockwise, ArrowSquareOut, ArrowsDownUp, CaretLeft, PencilSimpleLine, DotsSixVertical, HandHeart, Images, Lightning, Package as PackageIcon, Plus, Rows, SquaresFour, Storefront, Truck } from '@phosphor-icons/react'
-import { Button, Chip, IconButton, Tag } from '../../components/ui'
+import { Button, Chip, IconButton, Switch, Tag } from '../../components/ui'
 import { ProductImage } from '../../components/ProductMockup'
 import { productById } from '../../data/catalog'
 import { cn, money, plural } from '../../lib/utils'
@@ -11,7 +11,7 @@ import { fromPrice, packageItemCount, packagePrice, packageValue } from '../../l
 import { LIMITS, useCatalogs, useStoreConfig } from '../../data/storeConfig'
 import { useGalleries } from '../../data/galleries'
 import { notify } from '../../gallery/lib/actions'
-import { Segmented, Switch } from '../../gallery/templates/cover/controls'
+import { Segmented } from '../../gallery/templates/cover/controls'
 import { BottomCTA, Empty, PageHeader, Stat, ease } from '../components/ui'
 import { usePhone } from '../lib/hooks'
 import { InlineName } from '../components/InlineName'
@@ -36,7 +36,9 @@ const layoutPref = persisted('store-v3:dash-catalog-layout', (k) => (readJSON(k)
  * cards; both have quick visibility switches. Picking one opens its full-screen editor
  * (`ItemScreen`, one level inside the catalog). Products also carry a Quick buy toggle (a column in the
  * table, a lightning button on the card) that lists them in the gallery's Buy panel, whose categories
- * follow the store's category order (Reorder). An old `?view=quick-buy` link opens Products.
+ * follow the store's category order (Reorder). The Quick buy switch above the list turns the pick off:
+ * the toggles then show "—" and the Buy panel lists every single-photo product. An old `?view=quick-buy`
+ * link opens Products.
  */
 export default function StoreTab() {
   const { catalogId } = useParams()
@@ -82,7 +84,11 @@ function CatalogEditor({ catalogId }) {
     open('packages', pkg.id)
   }
   const reorderable = view === 'packages' || cat === 'all'
-  const qbCats = new Set(s.quickBuyOn.map((e) => e.category))
+  const qbCats = new Set(s.quickBuyOff ? [] : s.quickBuyOn.map((e) => e.category))
+  const setQuickBuyOn = (on) => {
+    s.setQuickBuyOff(!on)
+    notify(on ? 'Quick buy on — the Buy panel lists the products you pick' : 'Quick buy off — the Buy panel lists every one-photo product')
+  }
   const hint = !reorderable ? 'Showing one category. Choose All to reorder.'
     : layout === 'grid' ? 'Hold the handle at the top left of a card and drag to reorder — clients see them in this order.'
     : 'Drag the handle to reorder — clients see them in this order.'
@@ -186,13 +192,25 @@ function CatalogEditor({ catalogId }) {
       )}
       {view === 'products' ? (
         <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-          <p className="text-12-r text-type-3">{hint} Tap <Lightning size={12} weight="fill" className="inline align-[-1px]" /> to list a product in the gallery’s Buy panel.</p>
+          <p className="text-12-r text-type-3">
+            {hint}
+            {!s.quickBuyOff && <> Tap <Lightning size={12} weight="fill" className="inline align-[-1px]" /> to list a product in the gallery’s Buy panel.</>}
+          </p>
           <div className="flex min-h-8 shrink-0 items-center justify-between gap-2">
-            <p className="text-12-m text-type-1" title="The gallery’s Buy panel shows these categories in the store’s order. Use Reorder to change it.">
-              <span className="tabular-nums text-type-0">{s.quickBuyOn.length}</span> of {LIMITS.quickBuy} quick buy categories
-              {!s.quickBuyCustom && <span className="text-type-3"> · Default</span>}
-            </p>
-            {s.quickBuyCustom && (
+            <div className="flex min-w-0 items-center gap-2.5">
+              <Switch checked={!s.quickBuyOff} onChange={setQuickBuyOn} label="Quick buy" />
+              {s.quickBuyOff ? (
+                <p className="text-12-m text-type-1" title="Clients see every product made from one photo in the gallery’s Buy panel, in the store’s order.">
+                  Quick buy off<span className="text-type-3"> · Buy panel lists every one-photo product</span>
+                </p>
+              ) : (
+                <p className="text-12-m text-type-1" title="The gallery’s Buy panel shows these categories in the store’s order. Use Reorder to change it.">
+                  <span className="tabular-nums text-type-0">{s.quickBuyOn.length}</span> of {LIMITS.quickBuy} quick buy categories
+                  {!s.quickBuyCustom && <span className="text-type-3"> · Default</span>}
+                </p>
+              )}
+            </div>
+            {s.quickBuyCustom && !s.quickBuyOff && (
               <Button variant="ghost" size="md" className="shrink-0" onClick={() => { s.setQuickBuy(null); notify('Quick buy back to the default') }} icon={ArrowCounterClockwise}>
                 Use default
               </Button>
@@ -465,9 +483,13 @@ function productInfo(p, s) {
 /**
  * A product's Quick buy toggle: a lightning IconButton, filled when the product is in the gallery's Buy
  * panel. Disabled (with why in its tooltip) when its category isn't on and LIMITS.quickBuy are. Products
- * made from more than one photo can't be listed: `fallback` shows instead ("—" in the table, nothing on a card).
+ * made from more than one photo can't be listed, and nothing is picked while Quick buy is off: `fallback`
+ * shows instead ("—" in the table, nothing on a card).
  */
 function QuickBuyToggle({ p, s, fallback = null }) {
+  if (s.quickBuyOff) {
+    return fallback && <span title="Quick buy is off: the Buy panel lists every product made from one photo" className="text-13-r text-type-3">{fallback}</span>
+  }
   const block = s.quickBuyBlock(p)
   if (block === 'ineligible') {
     return fallback && <span title="Needs more than one photo, so it can’t be in quick buy" className="text-13-r text-type-3">{fallback}</span>

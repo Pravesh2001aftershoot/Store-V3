@@ -179,4 +179,4 @@ export function CollapsibleCard({ title, aside, footer, defaultOpen = true, flus
 export { Field, FIELD_SIZE_NAMES, FIELD_VARIANT_NAMES } from './Field'
 export { Select, BottomSheet } from './Select'
 export { Menu } from './Menu'
-export { Tab, Tabs, Chip, Tag, CountBadge, Checkbox, Radio, Spinner } from './atoms'
+export { Tab, Tabs, Chip, Tag, CountBadge, Checkbox, Radio, Switch, Spinner } from './atoms'

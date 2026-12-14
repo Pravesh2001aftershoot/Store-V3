@@ -8,8 +8,8 @@ import { cn } from '../../lib/utils'
 import { Segmented } from '../../gallery/templates/cover/controls'
 import { readImage } from './CustomProductEditor'
 import { notify } from '../../gallery/lib/actions'
-import { Section, Switch, TextField } from '../../gallery/templates/cover/controls'
-import { Button, IconButton, Select } from '../../components/ui'
+import { Section, TextField } from '../../gallery/templates/cover/controls'
+import { Button, IconButton, Select, Switch } from '../../components/ui'
 import EditorScreen, { ScreenContext } from './EditorScreen'
 
 const TABS = [

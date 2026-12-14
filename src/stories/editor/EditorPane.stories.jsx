@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import EditorPane from '../../gallery/templates/editor/EditorPane'
-import { Section, Segmented, TextField, Switch } from '../../gallery/templates/cover/controls'
+import { Section, Segmented, TextField } from '../../gallery/templates/cover/controls'
 import { useBreakpoint } from '../../gallery/lib/hooks'
 import { photos } from '../../data/gallery'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/gallery/editor/EditorPane.md?raw'
+import { Switch } from '../../components/ui'
 
 const TABS = [
   { id: 'layout', label: 'Layout' },

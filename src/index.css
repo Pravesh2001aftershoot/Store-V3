@@ -499,6 +499,11 @@
   --ui--text-checkbox-checked: var(--type-inverse);
   --ui--text-checkbox-label: var(--type-1);
   --ui--text-checkbox-label-checked: var(--type-0);
+  /* Switch (atoms.jsx): the track off and on, the knob, and the keyboard focus outline */
+  --ui--surface-switch: var(--control-off);
+  --ui--surface-switch-checked: var(--primary);
+  --ui--surface-switch-thumb: var(--static-white);
+  --ui--border-switch-focus: var(--edge-focus);
   /* Radio (atoms.jsx; visual only): off and checked, the dot shows when checked */
   --ui--border-radio: var(--edge-3);
   --ui--border-radio-checked: var(--edge-0);

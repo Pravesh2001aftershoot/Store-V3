@@ -4,8 +4,8 @@ import {
   ArrowsClockwise, CaretDown, ChatCircleDots, Check, CopySimple, DownloadSimple, EnvelopeSimple, EyeSlash, FolderSimple,
   Heart, ImageBroken, Info, LockSimple, MagnifyingGlass, Plus, ScanSmiley, ShareFat, Storefront, UserFocus, Warning, X,
 } from '@phosphor-icons/react'
-import { Button, Checkbox, Chip, Field, IconButton, Select, Tag } from '../../components/ui'
-import { Segmented, Switch } from '../../gallery/templates/cover/controls'
+import { Button, Checkbox, Chip, Field, IconButton, Select, Switch, Tag } from '../../components/ui'
+import { Segmented } from '../../gallery/templates/cover/controls'
 import { notify } from '../../gallery/lib/actions'
 import { cn, money } from '../../lib/utils'
 import { getGallery, useGalleryId } from '../../data/galleries'

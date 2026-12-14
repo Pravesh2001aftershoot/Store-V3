@@ -57,6 +57,9 @@ import { allVariants, fromPrice, variantCount } from '../lib/pricing'
 //       quickBuy     — the gallery's Buy panel: [{ category, products: [productId] }], up to LIMITS.quickBuy
 //                      categories in panel order (null = QUICK_BUY_DEFAULT). Only single-photo products
 //                      (`quickBuyEligible`) are listed; products show in the catalog's product order.
+//       quickBuyOff  — true: Quick buy is off. The Buy panel ignores `quickBuy` and lists every single-photo
+//                      product on sale, in every category, in store order (no LIMITS.quickBuy cap). `quickBuy`
+//                      is kept, so switching it back on restores the photographer's pick. Missing = false.
 //       copy         — the store home page's words (null = STORE_COPY): { hero: { badge, title, body, primary,
 //                      secondary, showSecondary, priceCard, images: [slot | null] × 3 }, sections: { [categories|bestsellers|packages|faq]:
 //                      { show, eyebrow, title } }, order: [sectionId] | null (below the hero; null = COPY_SECTIONS),
@@ -286,7 +289,7 @@ export const original = {
 }
 
 const SELF = { by: 'self', lab: null, markup: MARKUP.default, priceMarkup: RETAIL_MARKUP.default }
-const blank = (id, name) => ({ id, name, created: Date.now(), fulfilment: SELF, blank: false, products: {}, order: null, categoryOrder: null, packages: {}, packageOrder: null, custom: [], customProducts: [], quickBuy: null, copy: null })
+const blank = (id, name) => ({ id, name, created: Date.now(), fulfilment: SELF, blank: false, products: {}, order: null, categoryOrder: null, packages: {}, packageOrder: null, custom: [], customProducts: [], quickBuy: null, quickBuyOff: false, copy: null })
 
 const num = (v, fallback, min = 0, max = Infinity) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback)
 export const sizeLabel = (w, h) => `${w} × ${h}"`
@@ -414,6 +417,7 @@ const readCatalog = (c) => {
       : [],
     customProducts,
     quickBuy: readQuickBuy(c.quickBuy),
+    quickBuyOff: c.quickBuyOff === true,
     copy: readCopy(c.copy),
   }
 }
@@ -742,6 +746,13 @@ export const quickBuyMenu = () => {
   const cat = findCatalog(activeId()) ?? store.get().catalogs[0]
   // `categories` is already in this catalog's order (apply()), so the panel follows the store's category order.
   const at = (cid) => categories.findIndex((x) => x.id === cid)
+  // Quick buy off: every category, with every single-photo product on sale in it.
+  if (cat.quickBuyOff) {
+    return categories.map((c) => {
+      const list = products.filter((p) => p.category === c.id && quickBuyEligible(p))
+      return list.length ? { id: c.id, name: c.name, products: list } : null
+    }).filter(Boolean)
+  }
   return [...(cat.quickBuy ?? QUICK_BUY_DEFAULT)].sort((a, b) => at(a.category) - at(b.category)).map((e) => {
     const c = categories.find((x) => x.id === e.category)
     const list = products.filter((p) => p.category === e.category && e.products.includes(p.id) && quickBuyEligible(p))
@@ -796,6 +807,7 @@ export function useCatalogs() {
       c.order = c.order?.map((k) => pids[k] ?? k) ?? null
       c.custom = c.custom.map((p) => ({ ...p, slots: p.slots.map((s) => ({ ...s, productId: pids[s.productId] ?? s.productId })) }))
       c.quickBuy = src.quickBuy?.map((e) => ({ category: e.category, products: e.products.map((k) => pids[k] ?? k) })) ?? null
+      c.quickBuyOff = src.quickBuyOff
     }
     if (from === 'blank') c.blank = true
     if (from === 'none') {
@@ -951,6 +963,8 @@ function useCatalogApi(cfg, setCfg, live) {
 
   /** The Buy panel's categories and products: a list (see `quickBuy` above), or null for the default. */
   const setQuickBuy = useCallback((list) => setCfg(() => ({ quickBuy: list && list.slice(0, LIMITS.quickBuy) })), [setCfg])
+  /** Quick buy off: the Buy panel lists every single-photo product (see `quickBuyOff` above). */
+  const setQuickBuyOff = useCallback((off) => setCfg(() => ({ quickBuyOff: !!off })), [setCfg])
 
   // Packages the photographer builds.
   const createPackage = useCallback((name) => {
@@ -1015,7 +1029,7 @@ function useCatalogApi(cfg, setCfg, live) {
     fulfilment: readFulfilment(c.fulfilment?.lab ? { ...c.fulfilment, markup } : { ...c.fulfilment, priceMarkup: markup }),
   })), [setCfg])
 
-  const empty = { fulfilment: SELF, blank: false, products: {}, packages: {}, custom: [], customProducts: [], order: null, categoryOrder: null, packageOrder: null, quickBuy: null, copy: null }
+  const empty = { fulfilment: SELF, blank: false, products: {}, packages: {}, custom: [], customProducts: [], order: null, categoryOrder: null, packageOrder: null, quickBuy: null, quickBuyOff: false, copy: null }
   const c = cfg ?? empty
   const allProducts = useMemo(() => byOrder(productDefs(c).map((p) => (live && productById[p.id]) || resolveDef(c, p)), c.order), [c, live, version]) // eslint-disable-line react-hooks/exhaustive-deps
   const allPackages = useMemo(() => byOrder(packageDefs(c).map((p) => (live && packageById[p.id]) || resolvePackage(p, c.packages[p.id])), c.packageOrder), [c, live, version]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -1037,7 +1051,9 @@ function useCatalogApi(cfg, setCfg, live) {
   const catIndex = (cid) => catList.findIndex((x) => x.id === cid)
   const quickBuyOn = qbList.filter((e) => catIndex(e.category) >= 0 && qbEligibleIn(e.category).length)
     .sort((a, b) => catIndex(a.category) - catIndex(b.category))
-  const inQuickBuy = (p) => quickBuyEligible(p) && quickBuyOn.some((e) => e.category === p.category && e.products.includes(p.id))
+  const quickBuyOff = !!c.quickBuyOff
+  // While Quick buy is off no product is picked for it: the Buy panel lists them all.
+  const inQuickBuy = (p) => !quickBuyOff && quickBuyEligible(p) && quickBuyOn.some((e) => e.category === p.category && e.products.includes(p.id))
   /** Why a product can't be switched on: 'ineligible' (needs more than one photo), 'full' (LIMITS.quickBuy other categories on), or null. */
   const quickBuyBlock = (p) => (!quickBuyEligible(p) ? 'ineligible'
     : !quickBuyOn.some((e) => e.category === p.category) && quickBuyOn.length >= LIMITS.quickBuy ? 'full' : null)
@@ -1068,7 +1084,7 @@ function useCatalogApi(cfg, setCfg, live) {
     createPackage, editCustom, deletePackage, addSlot, editSlot, removeSlot,
     isEdited, isPackageEdited, isCustom,
     quickBuy: qbList, quickBuyCustom: c.quickBuy != null, setQuickBuy,
-    quickBuyOn, inQuickBuy, quickBuyBlock, setProductQuickBuy,
+    quickBuyOn, inQuickBuy, quickBuyBlock, setProductQuickBuy, quickBuyOff, setQuickBuyOff,
     fulfilment, lab: labById[fulfilment.lab] ?? null, labFulfilled: labFulfilled(c), setMarkup,
     /** The markup in force: on the lab's cost, or (no lab) on the suggested prices. */
     markup: fulfilment.lab ? fulfilment.markup : fulfilment.priceMarkup ?? 0,

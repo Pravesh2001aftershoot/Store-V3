@@ -35,7 +35,8 @@ import { cn, money } from '../../lib/utils'
 import { addOrderToCart } from '../lib/downloads'
 
 // What the panel lists is the photographer's pick per catalog (Store → catalog → Quick buy): up to 5
-// categories of single-photo products. The full range (sets, albums, packages) lives in the store.
+// categories of single-photo products. With the catalog's Quick buy off it lists every single-photo
+// product in every category instead. Either way it's one photo: sets, albums and packages live in the store.
 const STEPS = ['Product', 'Size & finish', 'Crop', 'Added to cart']
 // Files have nothing to size or crop: Product → Details → Added to cart.
 const FILE_STEPS = ['Product', 'Details', null, 'Added to cart']
