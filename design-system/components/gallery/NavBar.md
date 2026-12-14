@@ -171,7 +171,7 @@ None of these is a prop: each part has one fixed size.
 - Layout and Account popovers: `absolute right-0 top-12 z-50`, `origin-top-right`.
 - Phone tab row: `h-11` (44px), `border-t`, `px-4`.
 - Dock: `fixed`, 12px from each side (`inset-x-3`), 12px plus the safe area above the bottom, `z-40`.
-- Layout sheet: `fixed inset-0 z-[60]`; the account `BottomSheet` sits at `z-[80]`.
+- Layout sheet: the shared `BottomSheet` (`z-[80]`, like the account sheet).
 - The tab row keeps the active tab centred: on change it scrolls to `scrollLeft + (tab.left − row.left) − (row.width − tab.width) / 2`, smoothly.
 
 ## Responsive behaviour
@@ -196,8 +196,7 @@ CLAUDE.md phone rules:
 | Tab, buttons, links | colour, background | 150ms | Tailwind default `transition` | Hover |
 | Segmented pill | `transform: translateX(index × (100% + 4px))` | 350ms | `cubic-bezier(0.22, 1, 0.36, 1)` (CSS) | Option chosen |
 | Layout and Account popovers | `opacity 0 → 1`, `y −6 → 0`, `scale 0.98 → 1` | 0.2s | `[0.22, 1, 0.36, 1]` | Open; exit reverses |
-| Layout sheet backdrop | `opacity 0 → 1` | 0.25s | framer default tween | Open / close |
-| Layout sheet | `y 100% → 0`; drag down to close past 80px or 500px/s (`dragElastic` bottom 0.6) | 0.35s | `[0.22, 1, 0.36, 1]` | Open / close / drag |
+| Layout sheet (`BottomSheet`) | Backdrop fades (0.25s); `y 100% → 0`; drag down to close past 80px or 500px/s (`dragElastic` bottom 0.6) | 0.35s | `[0.22, 1, 0.36, 1]` | Open / close / drag |
 | Dock | `opacity 0 → 1`, `y 24 → 0` | 0.3s | `[0.22, 1, 0.36, 1]` | Shows / hides (exit reverses) |
 | Dock button | `scale → 0.96` | 150ms | Tailwind default | Press |
 
@@ -236,7 +235,6 @@ CLAUDE.md phone rules:
 
 ## Known gaps
 
-- `LayoutSheet` duplicates `BottomSheet` but sits at `z-[60]` (`BottomSheet` is `z-[80]`) and has no Esc handler of its own (the parent `LayoutMenu` adds one).
 - No focus-visible style on most controls (the Grid layout close and the account button are `IconButton`s with the 2px `ring`; collection tabs underline their text); popovers don't trap focus or return it to the trigger.
 - The `counts` prop is accepted but unused.
 - Size hints ("4 per row", "3 per row", "2 per row") describe desktop. Phones and tablets show fewer per row (see `GalleryGrid`).

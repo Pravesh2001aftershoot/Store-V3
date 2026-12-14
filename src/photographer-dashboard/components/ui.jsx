@@ -27,7 +27,7 @@ export function PageHeader({ title, actions, className }) {
 /**
  * Phones (< 640px): two or more actions stack vertically, each full width and 48px tall. Write them
  * in desktop order (secondary first, primary last); the column is reversed so the primary sits on
- * top. Used by `BottomCTA`, `PageHeader`, `Modal` and editor footers.
+ * top. Used by `BottomCTA`, `PageHeader` and editor footers (the shared `Dialog` has its own copy).
  */
 export const PHONE_STACK = 'max-sm:w-full max-sm:flex-col-reverse max-sm:items-stretch max-sm:[&>*]:h-12 max-sm:[&>*]:w-full'
 

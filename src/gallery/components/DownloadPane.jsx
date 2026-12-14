@@ -1,10 +1,9 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
-import * as Dialog from '@radix-ui/react-dialog'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowLeft, Check, FileZip, Handbag, Images, Info, LockSimple, X } from '@phosphor-icons/react'
+import { Check, FileZip, Handbag, Images, Info, LockSimple } from '@phosphor-icons/react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../../state/store'
-import { Button, ChoiceCard, ChoiceGroup, IconButton, Checkbox, Tabs } from '../../components/ui'
+import { Button, ChoiceCard, ChoiceGroup, Dialog, DialogHeader, Checkbox, Tabs } from '../../components/ui'
 import { cn, money } from '../../lib/utils'
 import { downloadPhotos } from '../lib/actions'
 import { addOrderToCart, fitAllowance } from '../lib/downloads'
@@ -35,33 +34,9 @@ const plural = (n, word = 'photo') => `${n.toLocaleString()} ${word}${n === 1 ? 
  */
 export default function DownloadPane({ open, onClose, ...props }) {
   return (
-    <Dialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
-      <AnimatePresence>
-        {open && (
-          <Dialog.Portal forceMount>
-            <Dialog.Overlay asChild>
-              <motion.div
-                className="fixed inset-0 z-50 bg-scrim-35 backdrop-blur-[2px]"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-              />
-            </Dialog.Overlay>
-            <Dialog.Content asChild aria-describedby={undefined} onOpenAutoFocus={(e) => e.preventDefault()}>
-              <motion.div
-                initial={{ x: '100%' }}
-                animate={{ x: 0 }}
-                exit={{ x: '100%' }}
-                transition={{ duration: 0.55, ease }}
-                className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[440px] flex-col bg-surface-1 shadow-2xl outline-none sm:inset-y-2 sm:right-2 sm:rounded-2xl"
-              >
-                <Pane onClose={onClose} {...props} />
-              </motion.div>
-            </Dialog.Content>
-          </Dialog.Portal>
-        )}
-      </AnimatePresence>
-    </Dialog.Root>
+    <Dialog open={open} onClose={onClose} variant="panel">
+      <Pane onClose={onClose} {...props} />
+    </Dialog>
   )
 }
 
@@ -158,20 +133,11 @@ function Pane({ onClose, sources, initial, initialSize, dl, sizePref, onSizePref
   
   return (
     <>
-      <div className="flex items-center gap-2 border-b border-border px-5 pb-3 pt-4">
-        {step === 'pin' && (
-          <IconButton variant="ghost" onClick={back} aria-label="Back" className="-ml-1.5 text-type-0">
-            <ArrowLeft size={16} />
-          </IconButton>
-        )}
-        <div className="min-w-0 flex-1">
-          <Dialog.Title className="truncate text-16-sb">{title}</Dialog.Title>
-          {step === 'pick' && <p className="truncate text-12-r text-type-2">Choose one or more to download</p>}
-        </div>
-        <Dialog.Close asChild>
-          <IconButton aria-label="Close"><X size={16} /></IconButton>
-        </Dialog.Close>
-      </div>
+      <DialogHeader
+        title={title}
+        description={step === 'pick' ? 'Choose one or more to download' : undefined}
+        onBack={step === 'pin' ? back : undefined}
+      />
 
       <div ref={bodyRef} className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
         <AnimatePresence mode="wait" initial={false} custom={dir} onExitComplete={() => bodyRef.current?.scrollTo(0, 0)}>

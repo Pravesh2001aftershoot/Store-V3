@@ -6,7 +6,7 @@ The right-hand side panel where a gallery visitor downloads many photos at once:
 |---|---|
 | Source | `src/gallery/components/DownloadPane.jsx` (`export default function DownloadPane`; inner `Pane`, `PickStep`, `FileChoices`, `SingleSize`, `SourceRow`, `PickFooter`, `PinStep`, `PreparingStep`, `DoneStep`, `AddedStep`; also exports [`Allowance`](Allowance.md)) |
 | Used in | `GalleryPage` (one instance). Opened from the `NavBar` Download button (on the current view: Favourites, People, a set, else Whole gallery), the `SelectionBar` Download ("Selected photos"), a tile or lightbox download that needs the PIN or is past the limit ("This photo"), and `SizePrompt`'s "Whole gallery in {version}" offer (Whole gallery, in that version) |
-| Built on | Radix `Dialog`, framer-motion (`motion`, `AnimatePresence`, `layoutId`), [Button](../primitives/Button.md), [Allowance](Allowance.md), `OrderSummary` and `GalleryOffer` from `BuyDownloads.jsx`, `useStore` (cart), `useNavigate`, `downloadPhotos`, `addOrderToCart`, `fitAllowance`, Phosphor icons |
+| Built on | The Foundations [Dialog](../primitives/Dialog.md) (`variant="panel"`, its own `DialogHeader`), framer-motion (`motion`, `AnimatePresence`, `layoutId`), [Button](../primitives/Button.md), [Allowance](Allowance.md), `OrderSummary` and `GalleryOffer` from `BuyDownloads.jsx`, `useStore` (cart), `useNavigate`, `downloadPhotos`, `addOrderToCart`, `fitAllowance`, Phosphor icons |
 
 ## Anatomy
 
@@ -134,7 +134,7 @@ Other fixed heights: header icon buttons 36px (`h-9 w-9`), source rows 60px (44p
 ## Spacing and layout
 
 - Overlay: `fixed inset-0 z-50`.
-- Pane: `fixed inset-y-0 right-0 z-50`, `w-full max-w-[440px]`, `flex flex-col`, `bg-surface-1`, `shadow-2xl`. From `sm`: `inset-y-2 right-2` (8px from the top, bottom and right) and `rounded-2xl` (16px).
+- Pane: the `Dialog` panel: `fixed inset-y-0 right-0 z-50`, `w-full sm:w-[440px]`, `flex flex-col`, `--ui--surface-dialog`, `shadow-2xl`. From `sm`: `inset-y-2 right-2` (8px from the top, bottom and right) and `rounded-2xl` (16px).
 - Header: `flex items-center gap-2`, `border-b`, `px-5 pb-3 pt-4` (20px sides, 12px bottom, 16px top). The back arrow sits 6px into the left padding (`-ml-1.5`).
 - Body: `flex-1 min-h-0 overflow-y-auto overflow-x-hidden`, each step padded 20px (`p-5`).
 - Pick step: sections 24px apart (`space-y-6`). `GalleryOffer` is pulled up 12px (`-mt-3`) to sit close to the card above.
@@ -157,7 +157,7 @@ All easing is the app curve `[0.22, 1, 0.36, 1]` unless noted.
 | What moves | Property | Duration | Easing / spring | Trigger |
 |---|---|---|---|---|
 | Overlay | opacity 0 → 1 | framer default (about 0.3s) | framer default | Open / close |
-| Pane | x 100% → 0 (and back) | 0.55s | app curve | Open / close |
+| Pane | x 100% → 0 (and back) | 0.5s | app curve | Open / close (the `Dialog` panel) |
 | Step body | opacity 0 → 1, x ±24px by direction | 0.3s | app curve, `AnimatePresence mode="wait"` | Step change; back reverses it. The body scrolls to the top after the exit. |
 | Size / Single photos tabs | `Tabs` thumb position (`layoutId`) | 0.35s | app curve | Tab chosen |
 | Version radios | height 0 → auto, opacity | 0.3s | app curve | High res tab chosen with several versions |
@@ -170,7 +170,7 @@ All easing is the app curve `[0.22, 1, 0.36, 1]` unless noted.
 
 ## Accessibility
 
-- Radix `Dialog`: focus is trapped, Esc and overlay taps close. `onOpenAutoFocus` is prevented, so no control is focused on open. `Dialog.Title` is the header title; there's no description (`aria-describedby={undefined}`).
+- `Dialog` (Radix): focus is trapped, Esc and overlay taps close. Focus goes to the panel itself on open, not a control. `DialogHeader`'s title is the header title; there's no description (`aria-describedby={undefined}`).
 - Back and close are buttons labelled "Back" and "Close".
 - Size and Single photos are `role="radiogroup"` with `role="radio"` and `aria-checked` tabs. Version radios are `role="radiogroup"` `aria-label="File"`.
 - Source rows are `role="checkbox"` with `aria-checked`, inside `role="group"` `aria-label="What to download"`. Empty rows use `disabled`. Covers are `alt=""`.

@@ -4,9 +4,9 @@ The "Download photo" and "Download size" dialog: asks which size one photo downl
 
 | | |
 |---|---|
-| Source | `src/gallery/components/SizePrompt.jsx` (`export default SizePrompt`; inner `Body`, `Step`, `SizeCard`, `CheckRow`, `useIsPhone`) |
+| Source | `src/gallery/components/SizePrompt.jsx` (`export default SizePrompt`; inner `Body`, `Step`, `SizeCard`, `CheckRow`) |
 | Used in | `GalleryPage` (one instance, driven by `panel.kind === 'size'`). Opened by `downloadOne` from a tile or lightbox download (`mode: 'download'`) and by the download toast's **Change** (`mode: 'change'`). It is the only panel that opens over the lightbox |
-| Built on | Radix Dialog (tablet / desktop), `BottomSheet` from `src/components/ui/Select.jsx` (phone), framer-motion, `Button`, `Allowance` from `DownloadPane.jsx`, [OrderSummary](./OrderSummary.md) and [GalleryOffer](./GalleryOffer.md) from `BuyDownloads.jsx`, `usePortfolio()` (photographer email), Phosphor `ArrowLeft`, `Check`, `X` |
+| Built on | The Foundations [Dialog](../primitives/Dialog.md) (`size="sm"`: a centred card, a bottom sheet with a drag handle on phones), framer-motion, `Button`, `Allowance` from `DownloadPane.jsx`, [OrderSummary](./OrderSummary.md) and [GalleryOffer](./GalleryOffer.md) from `BuyDownloads.jsx`, `usePortfolio()` (photographer email), Phosphor `ArrowLeft`, `Check`, `X` |
 
 ## Anatomy
 
@@ -71,7 +71,7 @@ Fixed size; one row.
 
 | Scale | Prop value | Width | Padding | Radius |
 |---|---|---|---|---|
-| M (only) | — | Dialog `w-full max-w-[400px]`; sheet full width, up to 85vh tall | Dialog 20px (`p-5`); sheet 16px sides (`px-4`), 24px + safe area at the bottom | Dialog `rounded-2xl` (16px); sheet `rounded-t-2xl` |
+| M (only) | — | Dialog 400px (the screen less 32px at most); sheet full width, up to 92% tall | 20px sides; header 20px top (sheet: under the handle), body 12px top and 20px bottom; safe area under the sheet |
 
 Inner parts:
 
@@ -149,9 +149,9 @@ Inner parts:
 ### Container
 
 - Dialog overlay: `fixed inset-0 z-[70]`, above the lightbox. Positioner: `fixed inset-0 z-[70] grid place-items-center p-4` (16px margin on small tablets), `pointer-events-none` so only the card takes clicks.
-- Dialog card: `w-full max-w-[400px] rounded-2xl bg-surface-1 p-5 shadow-2xl`.
+- Dialog card: the `Dialog` `sm` card (400px, `rounded-2xl`, `--ui--surface-dialog`).
 - Dialog header: `mb-4` (16px), `flex items-center gap-2` (8px); title `16-SB` (16/20, 600) `type-0`; ✕ 36px `surface-2`, `surface-3` on hover.
-- Sheet (`BottomSheet`): `fixed inset-0 z-[80]`; sheet `max-h-[85vh] overflow-y-auto rounded-t-2xl surface-1 px-4`, bottom padding `calc(24px + env(safe-area-inset-bottom))`, shadow `0 -20px 50px -20px rgba(0,0,0,.25)`. Handle 40×4 `bg-border` pill, 12px top / 8px bottom padding. Header `mb-3`: `16-SB` title and a 32px `type-2` ✕ (`surface-2` on hover).
+- Sheet (phones): the `Dialog` sheet: `rounded-t-3xl`, up to 92% tall, a 40 × 4px handle (drag down to close), safe-area padding.
 
 ### Size step
 
@@ -174,7 +174,7 @@ Inner parts:
 
 | Width | Behaviour |
 |---|---|
-| Phone (< 640) | `useIsPhone()` (`(max-width: 639px)`) swaps the dialog for the shared `BottomSheet`, as CLAUDE.md phone rule 3 asks. The sheet slides up, closes on backdrop tap, Esc or a drag down (more than 80px or 500px/s). Footer buttons share one row at equal width (`max-sm:flex-1`), Cancel / Back left and the primary right. They don't stack (see Known gaps). The sheet's footer is the end of its content, not a fixed bar; the sheet itself is pinned to the bottom of the screen. |
+| Phone (< 640) | The `Dialog` turns into a bottom sheet by itself: slides up (`0.4s`, app curve), drag the handle down to close. |
 | Tablet (640–1023) | Centred dialog, max 400px, 16px from the screen edges. Footer buttons right-aligned at auto width. |
 | Desktop (≥ 1024) | Same as tablet. |
 
@@ -195,8 +195,7 @@ All eased transitions use the app curve `ease = [0.22, 1, 0.36, 1]`.
 
 ## Accessibility
 
-- Tablet / desktop: Radix Dialog. Modal, focus trapped, Esc and overlay click close. `Dialog.Title` names it. `aria-describedby={undefined}`. `onOpenAutoFocus` is prevented, so focus doesn't jump to the first card on open; Tab moves into the dialog.
-- Phone: `BottomSheet` is `role="dialog" aria-modal="true"` with `aria-label` set to the title, locks body scroll and closes on Esc. It doesn't trap focus.
+- `Dialog` (Radix) at every width: modal, focus trapped, Esc, ✕ and backdrop close; on phones the handle drag closes too. The title names it. Focus goes to the dialog itself on open (`initialFocus={false}`), not ✕.
 - Size and file cards are `<button role="radio" aria-checked>` inside `role="radiogroup"` (`aria-label="Size"` / `"File size"`). Each card is a tab stop; arrow keys don't move between them. Disabled cards use `disabled`.
 - Checkbox rows are `<button role="checkbox" aria-checked>`; the label and hint are inside the button, so they are its name.
 - Close (`aria-label="Close"`) and the High res ← (`aria-label="Back"`) are icon-only and labelled.

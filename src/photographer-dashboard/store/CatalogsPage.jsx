@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowSquareOut, Check, Copy, DotsThreeVertical, Funnel, LinkSimple, ListChecks, MagnifyingGlass, Plus, PencilSimple, Rows, SquaresFour, Storefront, Trash } from '@phosphor-icons/react'
-import { Button, Field, IconButton, Menu, Select, Tooltip } from '../../components/ui'
+import { Button, Field, IconButton, Menu, Select, Tooltip, Dialog } from '../../components/ui'
 import { cn, plural } from '../../lib/utils'
 import { persisted, readJSON } from '../../lib/persisted'
 import { DEFAULT_CATALOG, LIMITS, useCatalogs } from '../../data/storeConfig'
@@ -9,7 +9,6 @@ import { useGalleries } from '../../data/galleries'
 import { LABS, MARKUP, RETAIL_MARKUP, labById } from '../../data/labs'
 import { notify } from '../../gallery/lib/actions'
 import { Segmented, TextField } from '../../gallery/templates/cover/controls'
-import Modal from '../components/Modal'
 import { BottomCTA, Empty, PageHeader } from '../components/ui'
 import { usePhone } from '../lib/hooks'
 
@@ -358,7 +357,7 @@ function NewCatalog({ open, preset, onOpenChange }) {
   }
 
   return (
-    <Modal
+    <Dialog
       open={open}
       onOpenChange={onOpenChange}
       title={duplicate ? 'Duplicate catalog' : 'New catalog'}
@@ -394,7 +393,7 @@ function NewCatalog({ open, preset, onOpenChange }) {
         )}
         <button type="submit" hidden />
       </form>
-    </Modal>
+    </Dialog>
   )
 }
 
@@ -411,7 +410,7 @@ function RenameCatalog({ catalog, onClose }) {
     onClose()
   }
   return (
-    <Modal
+    <Dialog
       open={!!catalog}
       onOpenChange={(o) => !o && onClose()}
       title="Rename catalog"
@@ -425,6 +424,6 @@ function RenameCatalog({ catalog, onClose }) {
       <form onSubmit={submit}>
         <TextField label="Name" value={name} onChange={setName} limit={LIMITS.catalog} />
       </form>
-    </Modal>
+    </Dialog>
   )
 }

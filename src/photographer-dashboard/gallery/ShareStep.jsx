@@ -6,13 +6,12 @@ import {
   ArrowRight, ArrowUpRight, CopySimple, DownloadSimple, Lightbulb, LockSimple, PaperPlaneTilt,
   CaretRight, EnvelopeSimple, PencilSimpleLine, RocketLaunch, UsersThree, X,
 } from '@phosphor-icons/react'
-import { Button, Checkbox, IconButton, Select, Tooltip } from '../../components/ui'
+import { Button, Checkbox, IconButton, Select, Tooltip, Dialog } from '../../components/ui'
 import { cn, plural } from '../../lib/utils'
 import { notify } from '../../gallery/lib/actions'
 import { Segmented, TextField } from '../../gallery/templates/cover/controls'
 import { BottomCTA, Empty, ease } from '../components/ui'
 import { usePhone } from '../lib/hooks'
-import Modal from '../components/Modal'
 import { galleryPath } from '../../data/galleries'
 import { audiences, rolePlural, roleLabel, useGalleryAccess } from './access'
 import {
@@ -581,7 +580,7 @@ function SaveTemplate({ open, onClose, onSave, taken }) {
     if (ok) { onSave(name); setName('') }
   }
   return (
-    <Modal
+    <Dialog
       open={open}
       onOpenChange={(o) => !o && onClose()}
       title="Save as template"
@@ -595,7 +594,7 @@ function SaveTemplate({ open, onClose, onSave, taken }) {
       <form onSubmit={submit}>
         <TextField label="Name" value={name} onChange={setName} limit={TEMPLATE_NAME_LIMIT} placeholder="Wedding delivery" error={clash ? 'You already have a template with this name' : null} />
       </form>
-    </Modal>
+    </Dialog>
   )
 }
 

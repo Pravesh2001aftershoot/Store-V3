@@ -4,11 +4,10 @@ import {
   CaretRight, ChartBar, ChatCircle, CopySimple, CurrencyDollar, DownloadSimple, EnvelopeSimple,
   FileZip, Heart, Images, MagnifyingGlass, ShareNetwork, ShoppingBag, Users,
 } from '@phosphor-icons/react'
-import { Avatar, Button, Chip, Field, Select, Tag } from '../../components/ui'
+import { Avatar, Button, Chip, Field, Select, Tag, Dialog } from '../../components/ui'
 import { cn, money, plural } from '../../lib/utils'
 import { notify } from '../../gallery/lib/actions'
 import { Empty, PageHeader } from '../components/ui'
-import Modal from '../components/Modal'
 import { ago, buildAnalytics, downloadCount, shortDate, toCSV } from './analytics'
 
 const SORTS = [
@@ -243,7 +242,7 @@ function PersonSheet({ person, photoById, onClose }) {
   }
 
   return (
-    <Modal
+    <Dialog
       open={!!person}
       onOpenChange={(o) => !o && onClose()}
       title={p?.email ?? ''}
@@ -270,7 +269,7 @@ function PersonSheet({ person, photoById, onClose }) {
           </div>
         </>
       )}
-    </Modal>
+    </Dialog>
   )
 }
 

@@ -61,58 +61,14 @@ function LayoutControls({ settings, onChange }) {
   )
 }
 
-/** Phone: the layout controls slide up from the bottom. Drag down, tap the backdrop or press Esc to close. */
+/** Phone: the layout controls in the shared `BottomSheet` (drag down, tap the backdrop or press Esc to close). */
 function LayoutSheet({ open, onClose, settings, onChange }) {
-  useEffect(() => {
-    if (!open) return
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = prev }
-  }, [open])
-
-  return createPortal(
-    <AnimatePresence>
-      {open && (
-        <div className="fixed inset-0 z-[60]">
-          <motion.div
-            className="absolute inset-0 bg-scrim-40"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            onClick={onClose}
-          />
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Grid layout"
-            initial={{ y: '100%' }}
-            animate={{ y: 0 }}
-            exit={{ y: '100%' }}
-            transition={{ duration: 0.35, ease }}
-            drag="y"
-            dragConstraints={{ top: 0, bottom: 0 }}
-            dragElastic={{ top: 0, bottom: 0.6 }}
-            onDragEnd={(_, info) => (info.offset.y > 80 || info.velocity.y > 500) && onClose()}
-            className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-2xl bg-surface-1 px-4 pb-[calc(24px+env(safe-area-inset-bottom))] shadow-[0_-20px_50px_-20px_rgba(0,0,0,.25)]"
-          >
-            <div className="flex justify-center pb-2 pt-3">
-              <span className="h-1 w-10 rounded-full bg-border" />
-            </div>
-            <div className="mb-5 flex items-center justify-between">
-              <p className="text-16-sb text-type-0">Grid layout</p>
-              <IconButton variant="ghost" size="sm" onClick={onClose} aria-label="Close">
-                <X size={16} />
-              </IconButton>
-            </div>
-            <div className="space-y-5">
-              <LayoutControls settings={settings} onChange={onChange} />
-            </div>
-          </motion.div>
-        </div>
-      )}
-    </AnimatePresence>,
-    document.body
+  return (
+    <BottomSheet open={open} onClose={onClose} title="Grid layout">
+      <div className="space-y-5 pt-2">
+        <LayoutControls settings={settings} onChange={onChange} />
+      </div>
+    </BottomSheet>
   )
 }
 

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Reorder, animate, motion, useDragControls, useMotionValue } from 'framer-motion'
 import { ArrowCounterClockwise, ArrowSquareOut, ArrowsDownUp, CaretLeft, PencilSimpleLine, DotsSixVertical, HandHeart, Images, Lightning, Package as PackageIcon, Plus, Rows, SquaresFour, Storefront, Truck } from '@phosphor-icons/react'
-import { Button, Chip, IconButton, Switch, Tag, Tooltip } from '../../components/ui'
+import { Button, Chip, IconButton, Switch, Tag, Tooltip, Dialog } from '../../components/ui'
 import { ProductImage } from '../../components/ProductMockup'
 import { productById } from '../../data/catalog'
 import { cn, money, plural } from '../../lib/utils'
@@ -15,7 +15,6 @@ import { Segmented } from '../../gallery/templates/cover/controls'
 import { BottomCTA, Empty, PageHeader, Stat, ease } from '../components/ui'
 import { usePhone } from '../lib/hooks'
 import { InlineName } from '../components/InlineName'
-import Modal from '../components/Modal'
 import { fulfilmentLabel, markupLabel } from '../../data/labs'
 import { MarkupField } from './LabFields'
 
@@ -331,7 +330,7 @@ function MarkupDialog({ open, onClose, s }) {
   }
   if (!s.lab && s.cfg.blank) return null
   return (
-    <Modal
+    <Dialog
       open={open}
       onOpenChange={(o) => !o && onClose()}
       title="Markup"
@@ -347,7 +346,7 @@ function MarkupDialog({ open, onClose, s }) {
         {!s.lab && <p className="text-12-r text-type-3">Applies to every printed product’s sizes and add-ons. Digital downloads and products you made yourself keep their prices.</p>}
         {own > 0 && <p className="text-12-r text-type-3">{plural(own, 'price')} you set yourself stay as they are. Reset a price in its product to follow the markup again.</p>}
       </div>
-    </Modal>
+    </Dialog>
   )
 }
 
@@ -388,7 +387,7 @@ function CategoryOrder({ open, onClose, categories, counts, onSave }) {
   const byId = Object.fromEntries(categories.map((c) => [c.id, c]))
   const changed = ids.join() !== categories.map((c) => c.id).join()
   return (
-    <Modal
+    <Dialog
       open={open}
       onOpenChange={(o) => !o && onClose()}
       title="Reorder categories"
@@ -413,7 +412,7 @@ function CategoryOrder({ open, onClose, categories, counts, onSave }) {
           </Sortable>
         ))}
       </Reorder.Group>
-    </Modal>
+    </Dialog>
   )
 }
 

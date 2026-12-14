@@ -1,10 +1,8 @@
 import { useReducer, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import * as Dialog from '@radix-ui/react-dialog'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   ArrowCounterClockwise,
-  ArrowLeft,
   ArrowRight,
   CaretRight,
   CheckCircle,
@@ -13,7 +11,6 @@ import {
   MagnifyingGlassPlus,
   Rectangle,
   Storefront,
-  X,
   Check,
   DownloadSimple,
 } from '@phosphor-icons/react'
@@ -23,7 +20,7 @@ import { gallery } from '../../data/gallery'
 import { cellAspect, choicePrices, defaultOrientation, defaultVariant, frameInches, fromPrice, sizeOf, unitPrice } from '../../lib/pricing'
 import { DEFAULT_CROP, printDpi, quality } from '../../lib/crop'
 import { useStore } from '../../state/store'
-import { Alert, AnimatedNumber, Badge, Button, IconButton, Chip, Slider, StepProgress, Stepper, Tabs } from '../../components/ui'
+import { Alert, AnimatedNumber, Badge, Button, Dialog, DialogClose, DialogHeader, Chip, Slider, StepProgress, Stepper, Tabs } from '../../components/ui'
 import ProductMockup from '../../components/ProductMockup'
 import OptionGroup from '../../components/OptionGroup'
 import CropEditor from '../../components/CropEditor'
@@ -56,33 +53,9 @@ export default function QuickBuy({ photo, onClose, startProduct, startVariant, d
   const open = !!photo
 
   return (
-    <Dialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
-      <AnimatePresence>
-        {open && (
-          <Dialog.Portal forceMount>
-            <Dialog.Overlay asChild>
-              <motion.div
-                className="fixed inset-0 z-50 bg-scrim-35 backdrop-blur-[2px]"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-              />
-            </Dialog.Overlay>
-            <Dialog.Content asChild aria-describedby={undefined}>
-              <motion.div
-                initial={{ x: '100%' }}
-                animate={{ x: 0 }}
-                exit={{ x: '100%' }}
-                transition={{ duration: 0.55, ease }}
-                className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[460px] flex-col bg-surface-1 shadow-2xl sm:inset-y-2 sm:right-2 sm:rounded-2xl"
-              >
-                <Flow key={`${last.current.id}:${startProduct ?? ''}:${startVariant?.size ?? ''}`} photo={last.current} start={startProduct} startVariant={startVariant} digital={digital} onClose={onClose} />
-              </motion.div>
-            </Dialog.Content>
-          </Dialog.Portal>
-        )}
-      </AnimatePresence>
-    </Dialog.Root>
+    <Dialog open={open} onClose={onClose} variant="panel" size="lg" initialFocus>
+      {last.current && <Flow key={`${last.current.id}:${startProduct ?? ''}:${startVariant?.size ?? ''}`} photo={last.current} start={startProduct} startVariant={startVariant} digital={digital} onClose={onClose} />}
+    </Dialog>
   )
 }
 
@@ -186,22 +159,12 @@ function Flow({ photo, start, startVariant, digital, onClose }) {
   return (
     <>
       {/* header */}
-      <div className="border-b border-border px-5 pb-3 pt-4">
-        <div className="flex items-center gap-2">
-          {step === QB.OPTIONS || step === QB.CROP ? (
-            <IconButton variant="ghost" onClick={() => send({ type: 'back' })} aria-label="Back" className="-ml-1.5 text-type-0">
-              <ArrowLeft size={16} />
-            </IconButton>
-          ) : null}
-          <Dialog.Title className="min-w-0 flex-1 truncate text-16-sb">
-            {step === QB.ADDED ? 'Added to cart' : step === QB.PRODUCT ? 'Buy' : product.name}
-          </Dialog.Title>
-          <Dialog.Close asChild>
-            <IconButton aria-label="Close"><X size={16} /></IconButton>
-          </Dialog.Close>
-        </div>
+      <DialogHeader
+        title={step === QB.ADDED ? 'Added to cart' : step === QB.PRODUCT ? 'Buy' : product.name}
+        onBack={step === QB.OPTIONS || step === QB.CROP ? () => send({ type: 'back' }) : undefined}
+      >
         <StepProgress steps={steps.map(([, label]) => label)} current={steps.findIndex(([i]) => i === step)} className="mt-3" />
-      </div>
+      </DialogHeader>
 
       {/* body */}
       <div ref={bodyRef} className="relative flex-1 overflow-y-auto overflow-x-hidden">
@@ -557,9 +520,9 @@ function AddedStep({ product, variant, entry, qty, total, itemCount, onCheckout,
           {product.digital ? 'Buy something else with this photo' : 'Make something else with this photo'}
         </Button>
       </div>
-      <Dialog.Close asChild>
+      <DialogClose asChild>
         <button className="mt-2 text-13-r text-type-2 underline-offset-4 transition hover:text-type-0 hover:underline">Keep browsing the gallery</button>
-      </Dialog.Close>
+      </DialogClose>
     </div>
   )
 }

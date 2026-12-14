@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Images, Sparkle, Trash } from '@phosphor-icons/react'
-import { Button, ChoiceCard, ChoiceGroup, Select } from '../../components/ui'
+import { Button, ChoiceCard, ChoiceGroup, Select, Dialog } from '../../components/ui'
 import { galleryKey, LIMITS, useGalleries } from '../../data/galleries'
 import { useCatalogs } from '../../data/storeConfig'
 import { purgeUploads } from '../../gallery/lib/library'
 import { notify } from '../../gallery/lib/actions'
 import { TextField } from '../../gallery/templates/cover/controls'
-import Modal from '../components/Modal'
 
 const STARTS = [
   { id: 'empty', icon: Images, title: 'Empty', body: 'Upload your own photos' },
@@ -60,7 +59,7 @@ export default function GalleryForm({ open, onOpenChange, gallery }) {
 
 
   return (
-    <Modal
+    <Dialog
       open={open}
       onOpenChange={onOpenChange}
       title={editing ? 'Gallery settings' : 'New gallery'}
@@ -103,7 +102,7 @@ export default function GalleryForm({ open, onOpenChange, gallery }) {
         )}
         <button type="submit" hidden />
       </form>
-    </Modal>
+    </Dialog>
   )
 }
 

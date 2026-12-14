@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Money, PaypalLogo, SquareLogo, StripeLogo } from '@phosphor-icons/react'
-import { Button, Field, Tag } from '../../components/ui'
+import { Button, Field, Tag, Dialog } from '../../components/ui'
 import { notify } from '../../gallery/lib/actions'
 import { useDraft } from '../../lib/useDraft'
 import { usePortfolio } from '../../portfolio/data/config'
-import Modal from '../components/Modal'
 import SaveBar from '../components/SaveBar'
 import { Rows, SelectField, Section, ToggleRow } from './parts'
 import { CASH_NOTE_MAX, CURRENCIES, HOLD_DAYS, PAYMENT_PROVIDERS, accountEmail, fmtDate, useStoreSettings } from './account'
@@ -133,7 +132,7 @@ export default function StoreSettingsTab() {
 
       <SaveBar show={dirty} onSave={save} onDismiss={reset} />
 
-      <Modal
+      <Dialog
         open={!!disconnect}
         onOpenChange={(o) => !o && setDisconnect(null)}
         title={disconnect ? `Disconnect ${disconnect.name}?` : ''}
@@ -147,7 +146,7 @@ export default function StoreSettingsTab() {
         <p className="text-14-r-p text-type-1">
           Clients can’t pay with {disconnect?.name} until you connect it again. Orders that are already paid aren’t affected.
         </p>
-      </Modal>
+      </Dialog>
     </>
   )
 }

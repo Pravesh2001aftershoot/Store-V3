@@ -4,11 +4,10 @@ import {
   AddressBook, ArrowsClockwise, CheckCircle, FolderPlus, DotsThree, DownloadSimple, EnvelopeSimple, FileCsv, Images, MagnifyingGlass,
   PencilSimple, Plus, Trash, UploadSimple, WarningCircle,
 } from '@phosphor-icons/react'
-import { Avatar, Button, Checkbox, Chip, Field, IconButton, Menu, Select, Tooltip } from '../../components/ui'
+import { Avatar, Button, Checkbox, Chip, Field, IconButton, Menu, Select, Tooltip, Dialog } from '../../components/ui'
 import { cn, plural } from '../../lib/utils'
 import { useGalleries } from '../../data/galleries'
 import { notify } from '../../gallery/lib/actions'
-import Modal from '../components/Modal'
 import { BottomCTA, Empty, PageHeader } from '../components/ui'
 import { usePhone } from '../lib/hooks'
 import { initials } from '../gallery/access'
@@ -260,7 +259,7 @@ function ContactForm({ open, onOpenChange, contact, galleryTitle }) {
 
   if (added) {
     return (
-      <Modal
+      <Dialog
         open={open}
         onOpenChange={close}
         title="Add to a gallery"
@@ -277,12 +276,12 @@ function ContactForm({ open, onOpenChange, contact, galleryTitle }) {
           {added.name} is saved. Pick the galleries they belong to, or skip and do it later from their ⋯ menu.
         </p>
         <GalleryPicker value={picked} onChange={setPicked} />
-      </Modal>
+      </Dialog>
     )
   }
 
   return (
-    <Modal
+    <Dialog
       open={open}
       onOpenChange={onOpenChange}
       title={contact ? 'Edit contact' : 'Add contact'}
@@ -312,7 +311,7 @@ function ContactForm({ open, onOpenChange, contact, galleryTitle }) {
         )}
         <button type="submit" hidden />
       </form>
-    </Modal>
+    </Dialog>
   )
 }
 
@@ -328,7 +327,7 @@ function LinkModal({ open, contact: current, onOpenChange }) {
   const { galleries } = useGalleries()
   const [picked, setPicked] = useState([])
   useEffect(() => { if (open && contact) setPicked(contact.linked) }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
-  if (!contact) return <Modal open={false} onOpenChange={onOpenChange} title="" />
+  if (!contact) return <Dialog open={false} onOpenChange={onOpenChange} title="" />
   const same = picked.length === contact.linked.length && picked.every((g) => contact.linked.includes(g))
   const save = () => {
     const fresh = link(contact, picked)
@@ -337,7 +336,7 @@ function LinkModal({ open, contact: current, onOpenChange }) {
     onOpenChange(false)
   }
   return (
-    <Modal
+    <Dialog
       open={open}
       onOpenChange={onOpenChange}
       title={`Add ${contact.name} to a gallery`}
@@ -349,7 +348,7 @@ function LinkModal({ open, contact: current, onOpenChange }) {
       )}
     >
       <GalleryPicker value={picked} onChange={setPicked} locked={contact.approved} />
-    </Modal>
+    </Dialog>
   )
 }
 
@@ -482,7 +481,7 @@ function ImportModal({ open, file: initial, onOpenChange }) {
   }
 
   return (
-    <Modal
+    <Dialog
       open={open}
       onOpenChange={onOpenChange}
       title="Import contacts"
@@ -565,6 +564,6 @@ function ImportModal({ open, file: initial, onOpenChange }) {
           </div>
         )}
       </div>
-    </Modal>
+    </Dialog>
   )
 }

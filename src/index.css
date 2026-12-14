@@ -647,6 +647,13 @@
   --ui--surface-toast: var(--static-black);
   --ui--text-toast: var(--static-white);
   --ui--surface-toast-action-hover: var(--static-white-10);
+  /* Dialog: centred dialogs, phone sheets and side panels (Dialog.jsx) */
+  --ui--surface-dialog: var(--surface-1);
+  --ui--surface-dialog-backdrop: var(--scrim-35);
+  --ui--surface-dialog-handle: var(--surface-3);
+  --ui--border-dialog-header: var(--edge-4);
+  --ui--text-dialog-title: var(--type-0);
+  --ui--text-dialog-description: var(--type-2);
   /* Tooltip: the label beside a control on hover or keyboard focus */
   --ui--surface-tooltip: var(--primary);
   --ui--text-tooltip-title: var(--type-inverse);
@@ -703,10 +710,6 @@
   --ui--surface-dash-inline-name-hover: var(--surface-2);
   --ui--text-dash-inline-name-icon: var(--type-3);
   /* Modal */
-  --ui--surface-dash-modal-backdrop: var(--scrim-40);
-  --ui--surface-dash-modal: var(--surface-1);
-  --ui--border-dash-modal: var(--edge-4);
-  --ui--text-dash-modal-title: var(--type-0);
   /* PreviewFrame */
   --ui--surface-dash-preview: var(--surface-2);
   --ui--surface-dash-preview-toolbar: var(--surface-1);

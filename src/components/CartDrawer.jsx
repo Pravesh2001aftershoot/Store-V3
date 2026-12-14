@@ -1,11 +1,10 @@
-import * as Dialog from '@radix-ui/react-dialog'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
-import { X, Handbag, Trash, Tag, PencilSimple, ArrowRight } from '@phosphor-icons/react'
+import { Handbag, Trash, Tag, PencilSimple, ArrowRight } from '@phosphor-icons/react'
 import { useStore } from '../state/store'
 import { lineSubtotal, lineCompareAt } from '../lib/pricing'
 import { money } from '../lib/utils'
-import { Button, IconButton } from './ui'
+import { Button, Dialog, DialogHeader } from './ui'
 import { LineThumb, lineEditable, lineParts, lineTitle, PartSummary } from './CartBits'
 
 const ease = [0.22, 1, 0.36, 1]
@@ -19,34 +18,14 @@ export default function CartDrawer() {
   }
 
   return (
-    <Dialog.Root open={drawer} onOpenChange={setDrawer}>
-      <AnimatePresence>
-        {drawer && (
-          <Dialog.Portal forceMount>
-            <Dialog.Overlay asChild>
-              <motion.div
-                className="fixed inset-0 z-50 bg-scrim-35 backdrop-blur-[2px]"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-              />
-            </Dialog.Overlay>
-            <Dialog.Content asChild aria-describedby={undefined}>
-              <motion.div
-                initial={{ x: '100%' }}
-                animate={{ x: 0 }}
-                exit={{ x: '100%' }}
-                transition={{ duration: 0.55, ease }}
-                className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[440px] flex-col bg-surface-1 shadow-2xl sm:inset-y-2 sm:right-2 sm:rounded-2xl"
-              >
-                <div className="flex items-center justify-between border-b border-border px-5 py-4">
-                  <Dialog.Title className="text-16-sb">
-                    Your cart <span className="text-type-3">({totals.itemCount})</span>
-                  </Dialog.Title>
-                  <Dialog.Close asChild>
-                    <IconButton aria-label="Close"><X size={16} /></IconButton>
-                  </Dialog.Close>
-                </div>
+    <Dialog open={drawer} onOpenChange={setDrawer} variant="panel" initialFocus>
+      <DialogHeader
+        title={
+          <>
+            Your cart <span className="text-type-3">({totals.itemCount})</span>
+          </>
+        }
+      />
 
                 {lines.length === 0 ? (
                   <div className="flex flex-1 flex-col items-center justify-center gap-3 px-8 text-center">
@@ -135,11 +114,6 @@ export default function CartDrawer() {
                     </div>
                   </>
                 )}
-              </motion.div>
-            </Dialog.Content>
-          </Dialog.Portal>
-        )}
-      </AnimatePresence>
-    </Dialog.Root>
+    </Dialog>
   )
 }

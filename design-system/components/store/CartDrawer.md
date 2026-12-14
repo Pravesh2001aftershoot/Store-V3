@@ -6,7 +6,7 @@ The slide-in cart panel: the lines in the cart, their prices, and the way to che
 |---|---|
 | Source | `src/components/CartDrawer.jsx` (`export default CartDrawer`) |
 | Used in | `Layout` (mounted once for every store page). Opened by the header cart button (`Layout`), by `Product.jsx` after Add to cart, and by `Builder.jsx` 350ms after adding to cart. |
-| Built on | Radix Dialog (`@radix-ui/react-dialog`), framer-motion (`AnimatePresence`, `motion`), `Button`, `LineThumb` / `PartSummary` and the `lineParts` / `lineTitle` / `lineEditable` helpers from `CartBits`, `lineSubtotal` / `lineCompareAt` from `src/lib/pricing.js`, `money()`, Phosphor icons |
+| Built on | The Foundations [Dialog](../primitives/Dialog.md) (`variant="panel"`, `initialFocus`, a `DialogHeader` titled "Your cart (N)"), framer-motion (`AnimatePresence`, `motion`), `Button`, `LineThumb` / `PartSummary` and the `lineParts` / `lineTitle` / `lineEditable` helpers from `CartBits`, `lineSubtotal` / `lineCompareAt` from `src/lib/pricing.js`, `money()`, Phosphor icons |
 
 ## Anatomy
 
@@ -47,7 +47,7 @@ Fixed size. One row.
 |---|---|---|---|---|---|---|---|
 | — | — | Full viewport (`inset-y-0`); 16px shorter from `sm` (`sm:inset-y-2`) | Header 20 / 16px (`px-5 py-4`), list 12px (`p-3`), footer 20px (`p-5`) | List rows 4px (`space-y-1`), footer 12px (`space-y-3`) | Title `16-SB` (16/20, 600) | Close 16px | 0 on phones, `rounded-2xl` (16px) from `sm` |
 
-Width: full width, capped at 440px (`max-w-[440px]`).
+Width: full width on phones, 440px from 640px (`Dialog variant="panel"`).
 
 ## States
 
@@ -70,7 +70,7 @@ Width: full width, capped at 440px (`max-w-[440px]`).
 ## Spacing and layout
 
 - **Overlay**: `fixed inset-0 z-50 bg-scrim-35 backdrop-blur-[2px]`.
-- **Panel**: `fixed inset-y-0 right-0 z-50 flex w-full max-w-[440px] flex-col`. From `sm`: `inset-y-2 right-2` (8px from the edges) and `rounded-2xl`.
+- **Panel**: the `Dialog` panel: `fixed inset-y-0 right-0 z-50 flex w-full sm:w-[440px] flex-col`. From `sm`: `inset-y-2 right-2` (8px from the edges) and `rounded-2xl`.
 - **Header**: `flex justify-between`, `px-5 py-4`, `border-b`. Close: 36px circle (`h-9 w-9`), `surface-2`.
 - **Empty state**: `flex-1`, centred, `gap-3` (12px), `px-8` (32px). Icon circle 56px (`h-14 w-14`) `surface-2` with a 24px `Handbag`. Button `mt-2` (8px extra).
 - **List**: `flex-1 overflow-y-auto p-3 space-y-1`.
@@ -105,8 +105,8 @@ Width: full width, capped at 440px (`max-w-[440px]`).
 
 ## Accessibility
 
-- Radix Dialog: focus is trapped in the panel, Esc and an overlay click close it (`onOpenChange`), and focus returns to the trigger.
-- `Dialog.Title` labels the dialog ("Your cart (N)"). `aria-describedby={undefined}` turns off Radix's missing-description warning.
+- `Dialog` (Radix): focus is trapped in the panel, Esc and an overlay click close it (`onOpenChange`), and focus returns to the trigger.
+- The `DialogHeader` title labels the dialog ("Your cart (N)").
 - The close button (`Dialog.Close`) holds only an `X` icon and has no `aria-label`, so it has no accessible name.
 - Edit and Remove are text buttons with visible labels. Remove acts at once, with no confirmation and no undo.
 

@@ -179,8 +179,8 @@ The drawer opens from the header cart button on every store screen. It also open
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
-| Overlay | Open / close | Fade (with a static `backdrop-blur-[2px]`) | `opacity 0 → 1`, framer default | framer-motion + Radix `forceMount` |
-| Panel | Open / close | Slides in from the right | `x 100% → 0`, `0.55s`, `ease`. Exit `x → 100%` | framer-motion + Radix |
+| Overlay | Open / close | Fade (with a static `backdrop-blur-[2px]`) | `opacity 0 → 1`, `0.25s` (the Foundations `Dialog`) | framer-motion + Radix `forceMount` |
+| Panel | Open / close | Slides in from the right (`Dialog variant="panel"`) | `x 100% → 0`, `0.5s`, `ease`. Exit `x → 100%` | framer-motion + Radix |
 | Cart line | Added | Fades and rises | `opacity 0 → 1`, `y 12 → 0`, `0.4s`, `ease`. `initial={false}` on the list, so lines already there don't animate when the drawer opens | framer-motion |
 | Cart line | Removed | Slides right and fades | `opacity → 0`, `x → 40`, `0.4s`, `ease` | framer-motion |
 | Cart line | Another line is removed | Moves to its new position | `layout` | framer-motion |
@@ -327,7 +327,7 @@ Buttons for actions the photographer turned off (Favourites, Hidden, People, Dow
 | Bucket header (Favourites, Hidden or a set) | View opens | Replaces the tab row instantly: "‹ All photos", name and count, and Clear all / Unhide all / Delete set | n/a | n/a |
 | Delete set / Clear all / Unhide all | Click | A browser `confirm()` dialog; on OK the action runs and the gallery returns to all photos | n/a | Browser native |
 | Layout popover (tablet and desktop) | Open / close | Drops down from the top right | `opacity 0 → 1`, `y -6 → 0`, `scale 0.98 → 1`, `0.2s`, `ease`. Exit reverses it. `origin-top-right` | framer-motion |
-| Layout sheet (phone) | Open / close / drag | Same as [BottomSheet](#bottomsheet-and-select-srccomponentsuiselectjsx): backdrop `0.25s`, sheet `y 100% → 0` `0.35s`, drag-to-close at `80px` or `500px/s` | n/a | framer-motion |
+| Layout sheet (phone) | Open / close / drag | The shared [BottomSheet](#bottomsheet-and-select-srccomponentsuiselectjsx): backdrop `0.25s`, sheet `y 100% → 0` `0.35s`, drag-to-close at `80px` or `500px/s` | n/a | framer-motion |
 | Segmented control pill (Orientation / Size / Spacing) | Option chosen | The white pill slides sideways to the selected option. One pill behind the buttons, moved by `translateX(index × (100% + 4px))`, not a `layoutId`: the grid re-lays out and the page height (and scroll) changes at the same moment, which a shared-layout animation would read as vertical movement, and a CSS transform keeps running while the grid re-renders | CSS `transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1)` | CSS |
 | Account button | Click | Shown only after a sign-in. Opens a popover (tablet / desktop, same motion as the Layout popover, 280px) or a [bottom sheet](#bottomsheet-and-select-srccomponentsuiselectjsx) (phone) with the email and "Viewing as {role}". **Sign out** clears the session and shows the sign-in screen again. Outside tap or Esc closes the popover | `opacity 0 → 1`, `y -6 → 0`, `scale 0.98 → 1`, `0.2s`, `ease` | framer-motion |
 | Photographer name | Hover / click | Text `type-2 → type-0` and an underline appears. Click opens [`/portfolio`](#portfolio-portfolio-srcportfolioportfoliopagejsx) | Tailwind default | Tailwind |
@@ -350,7 +350,7 @@ Opens from the nav's Download button, the selection bar's Download, or a one-pho
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
-| Overlay / pane | Open / close | As [Find people](#find-people-srcgallerycomponentsfacepanejsx-facesjs) | `x 100% → 0`, `0.55s`, `ease` | framer-motion |
+| Overlay / pane | Open / close | As [Find people](#find-people-srcgallerycomponentsfacepanejsx-facesjs) | `x 100% → 0`, `0.5s`, `ease` | framer-motion |
 | Steps (pick → PIN → preparing → done, or pick → added to cart) | Download, back, PIN accepted, added to cart, zip ready | Directional slide; back reverses it. The body scrolls to the top in between | `x ±24`, `opacity`, `0.3s`, `ease`, `AnimatePresence mode="wait"` | framer-motion |
 | Allowance bar | Pane opens / photos downloaded | The bar shrinks to what's left; "You've used all M downloads" and "Ask {photographer} if you need more." at zero | `width`, `0.5s`, `ease` | framer-motion |
 | Source row | Tap | Ticks or unticks it: `surface-2` background, the check pops in. Any mix can be ticked; Whole gallery is on its own (ticking it clears the rest, ticking anything else unticks it). The footer's count, note and button update at once, counting shared photos once, with "N photos are in more than one of these, so they download once." under the list. Nothing ticked: "Choose what to download", disabled. Rows with no photos are disabled ("Tap the heart on a photo to add it" for Favourites) | Check `scale 0 → 1`, `0.2s`, `ease` | framer-motion |
@@ -389,12 +389,12 @@ Opens from a tile or lightbox download when the photographer allows both sizes a
 
 ### Find people: [src/gallery/components/FacePane.jsx](src/gallery/components/FacePane.jsx), [faces.js](src/gallery/data/faces.js)
 
-Opens from the People button in the nav, or "Change" in the People view. A modal Radix Dialog like quick buy: Esc, ✕ and taps on the overlay close it, and the gallery doesn't change until "Show N photos" or "Yes, show my photos". It reopens with the last applied choice and on the first step.
+Opens from the People button in the nav, or "Change" in the People view. The Foundations `Dialog` (`variant="panel"`), like quick buy: Esc, ✕ and taps on the overlay close it, and the gallery doesn't change until "Show N photos" or "Yes, show my photos". It reopens with the last applied choice and on the first step.
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
-| Overlay | Open / close | Fades in and out | `scrim-35`, `backdrop-blur-[2px]`, framer default (~0.3s) | framer-motion |
-| Pane | Open / close | Slides in from the right, and back out | `x 100% → 0`, `0.55s`, `ease` | framer-motion |
+| Overlay | Open / close | Fades in and out | `scrim-35`, `backdrop-blur-[2px]`, `0.25s` | framer-motion |
+| Pane | Open / close | Slides in from the right, and back out | `x 100% → 0`, `0.5s`, `ease` | framer-motion |
 | Steps (faces → scan → match) | Scan, back, scan result | The old step slides out and fades as the new one comes in from the side it's heading; back reverses it. The body scrolls to the top in between | `x ±24`, `opacity`, `0.3s`, `ease`, `AnimatePresence mode="wait"` | framer-motion |
 | Face avatar | Hover | Ring `border → type-3` | Tailwind default | Tailwind |
 | Face avatar | Tap | Toggles the person. Ring becomes `ring-2 type-0`, the count turns `type-0`, and the check badge pops in (and out when unchosen) | Badge `scale 0.4 → 1`, `opacity`, `0.2s`, `ease` | framer-motion + Tailwind |
@@ -486,6 +486,20 @@ The gallery's `Toaster` renders the Foundations `ToastStack` at the bottom; the 
 | Toast pill | Download / share / favourite / hide / set feedback | Rises in, drops out. A toast with an action ("Change" after a remembered-size download) has a white `13-SB` text button that takes clicks (`static-white-10` on hover) and stays 5s instead of 2.6s; Change opens "Download size" ([Download photo](#download-photo-srcgallerycomponentssizepromptjsx)), which downloads nothing unless asked | Enter `opacity 0 → 1`, `y 12 → 0`. Exit `opacity → 0`, `y → 8`. `0.2s`, `ease` (`[0.22, 1, 0.36, 1]`) | framer-motion |
 | Toast stack | Selection tray shows / hides | Moves up above the tray (`224px`), and back down. On phones it otherwise sits at `96px`, above the dock | `bottom 24px → 224px` (`96px` on phones), `duration-300` | Tailwind |
 
+### Dialog: [src/components/ui/Dialog.jsx](src/components/ui/Dialog.jsx)
+
+Every modal surface on both sides. Centred: every dashboard dialog and the gallery's Download photo. Panel: Download, Find people, Buy, the store cart and the dashboard's phone menu (from the left).
+
+| Element | Trigger | Animation | Values | Library |
+|---|---|---|---|---|
+| Backdrop | Open / close | Fades in and out; a click on it closes | `scrim-35`, 2px blur, `0.25s` | framer-motion + Radix |
+| Centred card (640px and up) | Open / close | Fades in, rising and growing slightly | `opacity 0 → 1`, `y 10 → 0`, `scale 0.97 → 1`, `0.25s`, `ease`. Exit `y → 6`, `scale → 0.98` | framer-motion + Radix |
+| Sheet (centred dialog under 640px) | Open / close | Slides up from the bottom | `y 100% → 0`, `0.4s`, `ease` | framer-motion + Radix |
+| Sheet handle | Drag down | Follows the finger; past 80px or a 500px/s flick it closes, otherwise it springs back | `dragElastic` 0.6 downwards | framer-motion |
+| Panel | Open / close | Slides in from its side | `x ±100% → 0`, `0.5s`, `ease` | framer-motion + Radix |
+| Focus | Open | The first field (centred form), otherwise the surface; never ✕. Tab stays inside. On close focus returns to what opened it | n/a | Radix |
+| ✕, Esc | Press | Closes | n/a | Radix |
+
 ### Tooltip: [src/components/ui/Tooltip.jsx](src/components/ui/Tooltip.jsx)
 
 Every control's tooltip, on both sides: icon buttons (photo tile actions, lightbox, selection bar, pane close and back), the top bar's People / Hidden / Favourites / Download / Shop prints (useful at tablet width, where they're icons only), Change people, the layout options, the portfolio links, the select check, the portfolio grid / list switch, circle colour swatches and ⓘ icons.
@@ -504,8 +518,8 @@ The panel opens from "Buy print" on a tile or in the lightbox, or on Digital Dow
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
-| Overlay | Open / close | Fade (with a static `backdrop-blur-[2px]`) | `opacity 0 → 1`, framer default | framer-motion + Radix |
-| Panel | Open / close | Slides in from the right | `x 100% → 0`, `0.55s`, `ease` | framer-motion + Radix |
+| Overlay | Open / close | Fade (with a static `backdrop-blur-[2px]`) | `opacity 0 → 1`, `0.25s` (the Foundations `Dialog`) | framer-motion + Radix |
+| Panel | Open / close | Slides in from the right (`Dialog variant="panel"`) | `x 100% → 0`, `0.5s`, `ease` | framer-motion + Radix |
 | Step progress bars (`StepProgress`: 4 for prints, 3 for files) | Step changes | Each bar fills when reached; going Back empties the one left | `width 0% ↔ 100%`, `0.45s`, `ease`, `initial={false}` | framer-motion |
 | Step body | Step changes | Slides in the direction of travel. The body scrolls to the top once the old step has left | Enter `x dir×24 → 0`, `opacity 0 → 1`. Exit `x → dir×−24`. `0.3s`, `ease`. `mode="wait"` | framer-motion variants |
 | Category chip (step 1) | Tap | Active chip turns `primary`; the product list fades and rises in | List `opacity 0 → 1`, `y 6 → 0`, `0.25s`, `ease` | framer-motion |

@@ -4,14 +4,13 @@ import {
   ArrowsClockwise, CaretDown, ChatCircleDots, Check, CopySimple, DownloadSimple, EnvelopeSimple, EyeSlash, FolderSimple,
   Heart, ImageBroken, Info, LockSimple, MagnifyingGlass, Plus, ScanSmiley, ShareFat, Storefront, UserFocus, Warning, X,
 } from '@phosphor-icons/react'
-import { Button, Checkbox, ChoiceCard, ChoiceGroup, Chip, Field, IconButton, Select, Switch, Tag, Tooltip } from '../../components/ui'
+import { Button, Checkbox, ChoiceCard, ChoiceGroup, Chip, Field, IconButton, Select, Switch, Tag, Tooltip, Dialog } from '../../components/ui'
 import { Segmented } from '../../gallery/templates/cover/controls'
 import { notify } from '../../gallery/lib/actions'
 import { cn, money } from '../../lib/utils'
 import { getGallery, useGalleryId } from '../../data/galleries'
 import { catalogProduct, useCatalogs } from '../../data/storeConfig'
 import { PageHeader, PriceInput, ease } from '../components/ui'
-import Modal from '../components/Modal'
 import SaveBar from '../components/SaveBar'
 import { usePhone } from '../lib/hooks'
 import { useDraft } from '../../lib/useDraft'
@@ -565,7 +564,7 @@ function PersonModal({ open, onOpenChange, title, onAdd }) {
     onOpenChange(false)
   }
   return (
-    <Modal
+    <Dialog
       open={open}
       onOpenChange={onOpenChange}
       title={title}
@@ -591,7 +590,7 @@ function PersonModal({ open, onOpenChange, title, onAdd }) {
         </div>
         <button type="submit" hidden />
       </form>
-    </Modal>
+    </Dialog>
   )
 }
 
@@ -604,7 +603,7 @@ function SaveSummary({ changes, onCancel, onSave }) {
   const breaking = list.filter((c) => c.breaking)
   const other = list.filter((c) => !c.breaking)
   return (
-    <Modal
+    <Dialog
       open={!!changes}
       onOpenChange={(o) => { if (!o) onCancel() }}
       title="Save changes?"
@@ -640,7 +639,7 @@ function SaveSummary({ changes, onCancel, onSave }) {
         )}
         {!list.length && <p className="text-13-r text-type-2">Option details changed (sizes, watermark, wording). Nobody loses access.</p>}
       </div>
-    </Modal>
+    </Dialog>
   )
 }
 

@@ -7,6 +7,8 @@ Radio cards and radio rows (New gallery's Start with, Copy or move, New album's 
 Breakpoints: **phone** under 640px, **rail** 640–1023px and **full sidebar** from 1024px (until the collapse toggle is used), **docked** editors from 960px.
 
 
+**Dialogs.** Every dialog is the shared `Dialog` (`src/components/ui/Dialog.jsx`): a centred card that focuses its first field, closed by ✕, Esc or a click on the backdrop; on phones a sheet from the bottom that also closes when its handle is dragged down, with its actions stacked full width. The phone menu (☰) is the same `Dialog` as a 300px panel from the left.
+
 **Tooltips.** Every tooltip is the shared `Tooltip` (`src/components/ui/Tooltip.jsx`): icon buttons show their name above them, the rails show name and hint beside each icon. Mouse hover opens one after 400ms (at once when moving from another), keyboard focus at once; a click, `Esc`, moving away, scroll or resize closes it. None on phones or touch. A disabled quick buy toggle still explains itself: its tooltip sits on a wrapper.
 ## Shell
 

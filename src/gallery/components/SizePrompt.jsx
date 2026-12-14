@@ -1,27 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import * as Dialog from '@radix-ui/react-dialog'
-import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowLeft, X } from '@phosphor-icons/react'
-import { BottomSheet, Button, ChoiceCard, ChoiceGroup, IconButton, Tag, Checkbox } from '../../components/ui'
+import { motion } from 'framer-motion'
+import { ArrowLeft } from '@phosphor-icons/react'
+import { Button, ChoiceCard, ChoiceGroup, Dialog, IconButton, Tag, Checkbox } from '../../components/ui'
 import { cn, money } from '../../lib/utils'
 import { usePortfolio } from '../../portfolio/data/config'
 import { Allowance } from './DownloadPane'
 import { GalleryOffer, OrderSummary } from './BuyDownloads'
 
 const ease = [0.22, 1, 0.36, 1]
-const PHONE = '(max-width: 639px)'
-
-function useIsPhone() {
-  const [phone, setPhone] = useState(() => typeof window !== 'undefined' && window.matchMedia(PHONE).matches)
-  useEffect(() => {
-    const mq = window.matchMedia(PHONE)
-    const on = () => setPhone(mq.matches)
-    mq.addEventListener('change', on)
-    return () => mq.removeEventListener('change', on)
-  }, [])
-  return phone
-}
-
 /** The extra choice in "Download size": no saved size, so each single download asks. */
 const ASK = { id: 'ask', label: 'Ask every time', hint: 'Choose a size each time you download a photo.' }
 /** The card several paid file versions share; the actual size is the file picked under it. */
@@ -56,7 +42,6 @@ const HIGH = 'high-res'
  * allowance. `galleryPhotos`: every photo in the gallery, for the whole-gallery price.
  */
 export default function SizePrompt({ prompt, sizes, dl, photographer, termsAgreed = true, galleryPhotos = [], onBuy, onBuyGallery, onClose, onDone }) {
-  const isPhone = useIsPhone()
   const open = !!prompt
   const title = prompt?.mode === 'change' ? 'Download size' : 'Download photo'
   const body = prompt && (
@@ -75,51 +60,11 @@ export default function SizePrompt({ prompt, sizes, dl, photographer, termsAgree
     />
   )
 
-  if (isPhone) {
-    return (
-      <BottomSheet open={open} onClose={onClose} title={title}>
-        {body}
-      </BottomSheet>
-    )
-  }
-
+  // A centred dialog; on phones the Dialog becomes a sheet from the bottom by itself.
   return (
-    <Dialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
-      <AnimatePresence>
-        {open && (
-          <Dialog.Portal forceMount>
-            <Dialog.Overlay asChild>
-              <motion.div
-                className="fixed inset-0 z-[70] bg-scrim-35 backdrop-blur-[2px]"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.25 }}
-              />
-            </Dialog.Overlay>
-            <div className="pointer-events-none fixed inset-0 z-[70] grid place-items-center p-4">
-              <Dialog.Content asChild aria-describedby={undefined} onOpenAutoFocus={(e) => e.preventDefault()}>
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.96, y: 8 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.98, y: 4 }}
-                  transition={{ duration: 0.3, ease }}
-                  className="pointer-events-auto w-full max-w-[400px] rounded-2xl bg-surface-1 p-5 shadow-2xl outline-none"
-                >
-                  <div className="mb-4 flex items-center gap-2">
-                    <Dialog.Title className="flex-1 text-16-sb text-type-0">{title}</Dialog.Title>
-                    <Dialog.Close asChild>
-                      <IconButton aria-label="Close"><X size={16} /></IconButton>
-                    </Dialog.Close>
-                  </div>
-                  {body}
-                </motion.div>
-              </Dialog.Content>
-            </div>
-          </Dialog.Portal>
-        )}
-      </AnimatePresence>
-    </Dialog.Root>
+    <Dialog open={open} onClose={onClose} size="sm" title={title} initialFocus={false}>
+      {body}
+    </Dialog>
   )
 }
 

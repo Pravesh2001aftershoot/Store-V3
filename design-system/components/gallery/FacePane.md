@@ -6,7 +6,7 @@
 |---|---|
 | Source | `src/gallery/components/FacePane.jsx` (`export default function FacePane`; inner `Pane`, `PickStep`, `MatchStep`; also exports `MATCH`, [`FaceStack`](FaceStack.md), [`ScanStep`](ScanStep.md)) |
 | Used in | `GalleryPage` (one instance). Opened from the `NavBar` People button (desktop and tablet nav, and the phone dock) and from "Change" in the People view header. Only offered when the photographer allows it and the gallery has key faces. `MATCH` is also read by `NavBar` for the People view header's hint. |
-| Built on | Radix `Dialog`, framer-motion (`motion`, `AnimatePresence`, `layoutId`), [Button](../primitives/Button.md), [Avatar](../primitives/Avatar.md) (`face`), [Tabs](../primitives/Tabs.md) (`fill`), [ScanStep](ScanStep.md), `people` / `personById` / `withFaces` / `SCAN_MATCH` from `src/gallery/data/faces.js`, Phosphor icons |
+| Built on | The Foundations [Dialog](../primitives/Dialog.md) (`variant="panel"`, its own `DialogHeader`), framer-motion (`motion`, `AnimatePresence`, `layoutId`), [Button](../primitives/Button.md), [Avatar](../primitives/Avatar.md) (`face`), [Tabs](../primitives/Tabs.md) (`fill`), [ScanStep](ScanStep.md), `people` / `personById` / `withFaces` / `SCAN_MATCH` from `src/gallery/data/faces.js`, Phosphor icons |
 
 ## Anatomy
 
@@ -105,7 +105,7 @@ Face cells are about 91px at the 440px pane and about 78px at 390px wide ((pane 
 
 ## Spacing and layout
 
-- Overlay `fixed inset-0 z-50`. Pane `fixed inset-y-0 right-0 z-50 w-full max-w-[440px] flex flex-col bg-surface-1 shadow-2xl`; from `sm`: `inset-y-2 right-2` (8px) and `rounded-2xl` (16px).
+- The `Dialog` panel: backdrop and pane at `z-50`, the pane 440px (`w-full sm:w-[440px]`), `flex flex-col`, `--ui--surface-dialog`, `shadow-2xl`; from `sm`: `inset-y-2 right-2` (8px) and `rounded-2xl` (16px).
 - Header `flex items-center gap-2 border-b px-5 pb-3 pt-4`; back arrow 36px (`h-9 w-9`) pulled 6px left; close 36px `surface-2` circle.
 - Body `flex-1 min-h-0 overflow-y-auto overflow-x-hidden`, each step padded 20px.
 - Picker sections 24px apart (`space-y-6`).
@@ -126,7 +126,7 @@ All easing is the app curve `[0.22, 1, 0.36, 1]` unless noted.
 | What moves | Property | Duration | Easing / spring | Trigger |
 |---|---|---|---|---|
 | Overlay | opacity 0 → 1 | framer default (about 0.3s) | framer default | Open / close |
-| Pane | x 100% → 0 (and back) | 0.55s | app curve | Open / close |
+| Pane | x 100% → 0 (and back) | 0.5s | app curve | Open / close (the `Dialog` panel) |
 | Step body | opacity, x ±24px by direction | 0.3s | app curve, `AnimatePresence mode="wait"` | Scan, back, scan result. Body scrolls to the top after the exit. |
 | Face check badge | scale 0.4 → 1, opacity | 0.2s | app curve | Chosen / unchosen |
 | Face ring, count colour | colour | Tailwind default (150ms) | CSS default | Hover, chosen |
@@ -137,7 +137,7 @@ All easing is the app curve `[0.22, 1, 0.36, 1]` unless noted.
 
 ## Accessibility
 
-- Radix `Dialog`: focus trap, Esc and overlay taps close. `onOpenAutoFocus` is prevented, so nothing is focused on open. `Dialog.Title` is the header title; no description.
+- `Dialog` (Radix): focus trap, Esc and overlay taps close. Focus goes to the panel itself on open (not ✕). `DialogHeader`'s title is the header title; no description.
 - Back and close are labelled "Back" and "Close".
 - Face buttons use `aria-pressed` and `aria-label="{name}, in N photos"` (pluralised). Avatars are `alt=""`.
 - "Show photos with" is `Tabs` with `role="radiogroup"`: `role="radio"` and `aria-checked`, a 2px inset focus ring. No arrow-key navigation (a `Tabs` gap).

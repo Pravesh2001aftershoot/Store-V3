@@ -6,7 +6,7 @@ The "Buy" side panel that turns one gallery photo into a print or a high-res fil
 |---|---|
 | Source | `src/gallery/components/QuickBuy.jsx` (`export default QuickBuy`; inner `Flow`, `ProductStep`, `PrintRow`, `FileRow`, `FileStep`, `OptionsStep`, `CropStep`, `AddedStep`) |
 | Used in | `GalleryPage` (one instance, driven by `panel.kind === 'buy'`). Opened by the tile's Buy button (`Photo`, `aria-label="Buy a print of this photo"`), the lightbox's "Buy print" pill (`Lightbox`), and "Buy for $X" in [SizePrompt](./SizePrompt.md) (opens on `digital-download` with that version picked) |
-| Built on | Radix Dialog (`@radix-ui/react-dialog`, `forceMount` + `asChild`), framer-motion (`AnimatePresence`, variants, `layoutId`), `useReducer` state machine, the Foundations `Button`, `IconButton`, `Badge`, `Chip`, `AnimatedNumber`, `StepProgress`, `Stepper`, `Tabs` (fill), `Slider` and `Alert`, `ProductMockup`, `OptionGroup`, `CropEditor`, `PhotographerLink`, Phosphor icons |
+| Built on | The Foundations [Dialog](../primitives/Dialog.md) (`variant="panel" size="lg"`, `initialFocus`, its own `DialogHeader` with the step bars, `DialogClose` on Keep shopping), framer-motion (`AnimatePresence`, variants, `layoutId`), `useReducer` state machine, the Foundations `Button`, `IconButton`, `Badge`, `Chip`, `AnimatedNumber`, `StepProgress`, `Stepper`, `Tabs` (fill), `Slider` and `Alert`, `ProductMockup`, `OptionGroup`, `CropEditor`, `PhotographerLink`, Phosphor icons |
 
 ## Anatomy
 
@@ -59,7 +59,7 @@ Fixed size; one row.
 
 | Scale | Prop value | Width | Height | Padding (x / y) | Radius |
 |---|---|---|---|---|---|
-| M (only) | — | `w-full max-w-[460px]` | Full viewport height (`inset-y-0`), 16px shorter from `sm` (`sm:inset-y-2`) | Header 20px / 16px top, 12px bottom; body 20px; action bar 20px / 16px | 0 on phones, `rounded-2xl` (16px) from `sm` |
+| M (only) | — | `w-full sm:w-[460px]` (`Dialog size="lg"`) | Full viewport height (`inset-y-0`), 16px shorter from `sm` (`sm:inset-y-2`) | Header 20px / 16px top, 12px bottom; body 20px; action bar 20px / 16px | 0 on phones, `rounded-2xl` (16px) from `sm` |
 
 ## States
 
@@ -161,7 +161,7 @@ Shown only when `product.allowOrientation`. Picking an orientation also resets t
 ### Panel and header
 
 - Overlay: `fixed inset-0 z-50`.
-- Panel: `fixed inset-y-0 right-0 z-50 w-full max-w-[460px]`; from `sm`, 8px from the top, bottom and right (`sm:inset-y-2 sm:right-2`).
+- Panel: the `Dialog` panel `size="lg"`: `fixed inset-y-0 right-0 z-50 w-full sm:w-[460px]`; from `sm`, 8px from the top, bottom and right (`sm:inset-y-2 sm:right-2`).
 - Header: `px-5 pt-4 pb-3` (20px / 16px / 12px), `border-b border-border`. Top row `gap-2` (8px).
 - Progress: `mt-3` (12px), a grid of 3 or 4 columns with a 6px gap (`gap-1.5`). Bars `h-1` (4px), `rounded-full`. Labels 6px below (`mt-1.5`), truncated.
 - Body: `flex-1 overflow-y-auto overflow-x-hidden`; each step is wrapped in `p-5` (20px). The body scrolls back to the top after each step change.
@@ -234,7 +234,7 @@ All eased transitions use the app curve `ease = [0.22, 1, 0.36, 1]`.
 | What moves | Property | Duration | Easing | Trigger |
 |---|---|---|---|---|
 | Overlay | opacity 0 → 1 → 0 | framer default | framer default (no `transition`) | Open / close |
-| Panel | `x` 100% → 0 → 100% | 0.55s | `ease` | Open / close |
+| Panel | `x` 100% → 0 → 100% | 0.5s | `ease` | Open / close (the `Dialog` panel) |
 | Progress fill | width 0% ↔ 100% | 0.45s | `ease`, `initial={false}` | Step change |
 | Step body | enter `opacity 0, x dir×24` → `opacity 1, x 0`; exit to `x dir×−24` | 0.3s | `ease`, `mode="wait"` | Step change (`dir` is 1 forward, −1 back) |
 | Product list | `opacity 0, y 6` → `opacity 1, y 0` | 0.25s | `ease` | Chip change (keyed on the category) |
@@ -246,7 +246,7 @@ All eased transitions use the app curve `ease = [0.22, 1, 0.36, 1]`.
 
 ## Accessibility
 
-- Radix `Dialog.Root` / `Content`: modal, focus trapped inside, Esc and overlay click close it (`onOpenChange` → `onClose`). `aria-describedby={undefined}` turns off Radix's missing-description warning.
+- `Dialog` (Radix): modal, focus trapped inside, Esc and overlay click close it (`onClose`). `aria-describedby={undefined}` turns off Radix's missing-description warning.
 - `Dialog.Title` is the header title, so the dialog is named "Buy", the product name or "Added to cart".
 - Back and Close are icon-only with `aria-label="Back"` / `"Close"`.
 - The progress (`StepProgress`) is a `role="group"` named "Step N of M: {label}"; its bars and labels are `aria-hidden`.

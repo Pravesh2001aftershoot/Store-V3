@@ -10,7 +10,7 @@ import { cn } from '../lib/utils'
 import { persisted, readJSON } from '../lib/persisted'
 import Toaster from '../gallery/components/Toaster'
 import { usePortfolio } from '../portfolio/data/config'
-import { IconButton, Menu, Tooltip } from '../components/ui'
+import { Dialog, IconButton, Menu, Tooltip } from '../components/ui'
 import { ease } from './components/ui'
 import { Avatar } from '../components/ui'
 import { PHONE_BAR_H, usePhone, useWideNav } from './lib/hooks'
@@ -113,24 +113,9 @@ export default function PhotographerDashboard() {
       </div>
 
       {phone && (
-        <AnimatePresence>
-          {drawer && (
-            <>
-              <motion.div className="fixed inset-0 z-50 bg-scrim-40" onClick={() => setDrawer(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} />
-              <motion.aside
-                role="dialog"
-                aria-label="Menu"
-                className="fixed inset-y-0 left-0 z-50 w-[min(300px,86vw)] bg-surface-1 shadow-[20px_0_60px_-20px_rgba(0,0,0,.4)]"
-                initial={{ x: '-100%' }}
-                animate={{ x: 0 }}
-                exit={{ x: '-100%' }}
-                transition={{ duration: 0.4, ease }}
-              >
-                <Sidebar full onClose={() => setDrawer(false)} />
-              </motion.aside>
-            </>
-          )}
-        </AnimatePresence>
+        <Dialog open={drawer} onClose={() => setDrawer(false)} variant="panel" side="left" size="sm" label="Menu">
+          <Sidebar full onClose={() => setDrawer(false)} />
+        </Dialog>
       )}
 
       <Toaster />

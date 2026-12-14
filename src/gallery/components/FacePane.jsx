@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import * as Dialog from '@radix-ui/react-dialog'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowClockwise, ArrowLeft, Camera, CameraSlash, Check, ScanSmiley, UploadSimple, X } from '@phosphor-icons/react'
-import { Avatar, AvatarStack, Button, IconButton, Tabs } from '../../components/ui'
+import { ArrowClockwise, Camera, CameraSlash, Check, ScanSmiley, UploadSimple } from '@phosphor-icons/react'
+import { Avatar, AvatarStack, Button, Dialog, DialogHeader, Tabs } from '../../components/ui'
 import { cn } from '../../lib/utils'
 import { SCAN_MATCH, people, personById, withFaces } from '../data/faces'
 
@@ -28,33 +27,9 @@ export function FaceStack({ ids, max = 3 }) {
  */
 export default function FacePane({ open, onClose, photos, filter, onApply }) {
   return (
-    <Dialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
-      <AnimatePresence>
-        {open && (
-          <Dialog.Portal forceMount>
-            <Dialog.Overlay asChild>
-              <motion.div
-                className="fixed inset-0 z-50 bg-scrim-35 backdrop-blur-[2px]"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-              />
-            </Dialog.Overlay>
-            <Dialog.Content asChild aria-describedby={undefined} onOpenAutoFocus={(e) => e.preventDefault()}>
-              <motion.div
-                initial={{ x: '100%' }}
-                animate={{ x: 0 }}
-                exit={{ x: '100%' }}
-                transition={{ duration: 0.55, ease }}
-                className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[440px] flex-col bg-surface-1 shadow-2xl outline-none sm:inset-y-2 sm:right-2 sm:rounded-2xl"
-              >
-                <Pane photos={photos} filter={filter} onApply={onApply} />
-              </motion.div>
-            </Dialog.Content>
-          </Dialog.Portal>
-        )}
-      </AnimatePresence>
-    </Dialog.Root>
+    <Dialog open={open} onClose={onClose} variant="panel">
+      <Pane photos={photos} filter={filter} onApply={onApply} />
+    </Dialog>
   )
 }
 
@@ -79,20 +54,11 @@ function Pane({ photos, filter, onApply }) {
 
   return (
     <>
-      <div className="flex items-center gap-2 border-b border-border px-5 pb-3 pt-4">
-        {step !== 'pick' && (
-          <IconButton variant="ghost" onClick={() => go('pick', -1)} aria-label="Back" className="-ml-1.5 text-type-0">
-            <ArrowLeft size={16} />
-          </IconButton>
-        )}
-        <div className="min-w-0 flex-1">
-          <Dialog.Title className="truncate text-16-sb">{title}</Dialog.Title>
-          {step === 'pick' && <p className="truncate text-12-r text-type-2">Show only the photos of the people you choose</p>}
-        </div>
-        <Dialog.Close asChild>
-          <IconButton aria-label="Close"><X size={16} /></IconButton>
-        </Dialog.Close>
-      </div>
+      <DialogHeader
+        title={title}
+        description={step === 'pick' ? 'Show only the photos of the people you choose' : undefined}
+        onBack={step !== 'pick' ? () => go('pick', -1) : undefined}
+      />
 
       <div ref={bodyRef} className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
         <AnimatePresence mode="wait" initial={false} custom={dir} onExitComplete={() => bodyRef.current?.scrollTo(0, 0)}>

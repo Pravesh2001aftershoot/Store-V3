@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowRight, CopySimple } from '@phosphor-icons/react'
-import { Button, ChoiceCard, ChoiceGroup, Select } from '../../components/ui'
+import { Button, ChoiceCard, ChoiceGroup, Select, Dialog } from '../../components/ui'
 import { useGalleries } from '../../data/galleries'
 import { notify } from '../../gallery/lib/actions'
 import { collectionsOf, sendToGallery } from '../../gallery/lib/library'
 import { plural } from '../../lib/utils'
-import Modal from '../components/Modal'
 
 const MODES = [
   { id: 'copy', icon: CopySimple, title: 'Copy', body: 'They stay in this gallery too' },
@@ -51,7 +50,7 @@ export default function SendToGallery({ photos, galleryId, onClose, onMoved }) {
   }
 
   return (
-    <Modal
+    <Dialog
       open={open}
       onOpenChange={(o) => !o && !busy && onClose()}
       title={`Copy or move ${plural(n, 'photo')}`}
@@ -91,6 +90,6 @@ export default function SendToGallery({ photos, galleryId, onClose, onMoved }) {
       ) : (
         <p className="text-14-r text-type-2">There’s no other gallery yet. Create one from Galleries first.</p>
       )}
-    </Modal>
+    </Dialog>
   )
 }

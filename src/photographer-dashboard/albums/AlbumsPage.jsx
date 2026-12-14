@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { BookOpen, Copy, DotsThree, PencilSimple, Plus, Sparkle, SquaresFour, Trash } from '@phosphor-icons/react'
-import { Button, ChoiceCard, ChoiceGroup, Chip, IconButton, Menu, Select, Switch, Tag } from '../../components/ui'
+import { Button, ChoiceCard, ChoiceGroup, Chip, IconButton, Menu, Select, Switch, Tag, Dialog } from '../../components/ui'
 import { cn, plural } from '../../lib/utils'
 import { COVERS, LIMITS, SIZES, STATUS, openComments, sizeOf, useAlbums } from '../../data/albums'
 import { GalleryProvider, useGalleries } from '../../data/galleries'
@@ -9,7 +9,6 @@ import { useGalleryLibrary } from '../../gallery/lib/library'
 import { useGalleryData } from '../../gallery/lib/useGalleryData'
 import { notify } from '../../gallery/lib/actions'
 import { TextField } from '../../gallery/templates/cover/controls'
-import Modal from '../components/Modal'
 import { BottomCTA, Empty, PageHeader } from '../components/ui'
 import { usePhone } from '../lib/hooks'
 import Spread, { WithAlbumPhotos } from './Spread'
@@ -191,7 +190,7 @@ function FormBody({ f, set, gallery, galleries, open, onOpenChange }) {
   }
 
   return (
-    <Modal
+    <Dialog
       open={open}
       onOpenChange={onOpenChange}
       title="New album"
@@ -251,6 +250,6 @@ function FormBody({ f, set, gallery, galleries, open, onOpenChange }) {
         </div>
         <button type="submit" hidden />
       </form>
-    </Modal>
+    </Dialog>
   )
 }

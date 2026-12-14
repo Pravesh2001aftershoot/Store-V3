@@ -1,13 +1,12 @@
 import { Fragment, useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ArrowCounterClockwise, ArrowLeft, ArrowSquareOut, Copy, Crop, DotsThreeVertical, DownloadSimple, Hand, LockSimple, Package, PaperPlaneTilt, Receipt, Trash, Truck } from '@phosphor-icons/react'
-import { Button, Checkbox, CollapsibleCard, Field, IconButton, Menu, Select, Slider, Tag } from '../../components/ui'
+import { Button, Checkbox, CollapsibleCard, Field, IconButton, Menu, Select, Slider, Tag, Dialog } from '../../components/ui'
 import CropEditor from '../../components/CropEditor'
 import CroppedImage from '../../components/CroppedImage'
 import { downloadPhoto, downloadPhotos, notify } from '../../gallery/lib/actions'
 import { DEFAULT_CROP, printDpi, quality } from '../../lib/crop'
 import { cn, money, plural } from '../../lib/utils'
-import Modal from '../components/Modal'
 import { BottomCTA, Empty, PageHeader } from '../components/ui'
 import { usePhone } from '../lib/hooks'
 import {
@@ -420,7 +419,7 @@ function CropDialog({ line, onClose, onSave }) {
   const dpi = d && printDpi(d.photo, crop, d.aspect, d.inches.w)
   const q = d && quality(dpi)
   return (
-    <Modal
+    <Dialog
       open={!!line}
       onOpenChange={(o) => !o && onClose()}
       title="Adjust crop"
@@ -459,7 +458,7 @@ function CropDialog({ line, onClose, onSave }) {
           </div>
         </div>
       )}
-    </Modal>
+    </Dialog>
   )
 }
 
@@ -498,7 +497,7 @@ function AddTracking({ open, order, onClose, onAdd }) {
   const toggle = (id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
 
   return (
-    <Modal
+    <Dialog
       open={open}
       onOpenChange={(o) => !o && onClose()}
       title="Add tracking link"
@@ -543,6 +542,6 @@ function AddTracking({ open, order, onClose, onAdd }) {
           {tried && errors.items && <p className="mt-1 text-12-r text-type-error">{errors.items}</p>}
         </div>
       </div>
-    </Modal>
+    </Dialog>
   )
 }
