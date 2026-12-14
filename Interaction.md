@@ -225,7 +225,7 @@ Opens from "Edit cover". The pane, sheet, tabs, tab body and footer come from th
 | Sheet (phone) | Grab handle or Preview / Edit button | Collapses to a `64px` bar to show the whole cover, and expands back to `58svh` | `height`, `500ms`, `cubic-bezier(.22,1,.36,1)` | Tailwind |
 | Tabs (Templates / Layout / Text / Photo) | Tab changes | The 2px underline slides to the chosen tab | `layoutId="editor-tab-{title}"` (one per editor), `0.4s`, `ease` | framer-motion |
 | Tab body | Tab changes | Crossfade with a small rise | Enter `opacity 0 → 1`, `y 8 → 0`. Exit `y → -8`. `0.2s`, `ease`. `mode="wait"` | framer-motion |
-| Template card | Hover / selected | Ring `border → type-3` on hover, `ring-2 type-0` and a check badge when selected | Tailwind default | Tailwind |
+| Template card (`TemplateCard`) | Hover / selected / keyboard focus | Ring `border → edge-3` on hover, `ring-2 edge-0` and a `primary` ✓ badge when selected; keyboard focus draws a 2px `edge-focus` ring round the card | Tailwind default | Tailwind |
 | Template card | Click | Applies the template's layout and which pieces show (both buttons on for every template); words are kept. The Layout and Text tabs then show only the settings that cover uses; the rest are removed, not greyed out (list in PRD "Settings each cover hides") | Instant | React |
 | Segmented controls (alignment, title size, width, logo, buttons) | Option chosen | The white thumb slides (the shared `Tabs variant="fill"`); keyboard focus shows a 2px inset ring | `layoutId="tabs-{id}"`, `0.35s`, `ease` | framer-motion |
 | Position grid cell | Hover / selected | Fill `→ static-white-10` on hover; selected gets `static-white-20`, a white ring and longer bars | Tailwind default | Tailwind |
@@ -235,7 +235,7 @@ Opens from "Edit cover". The pane, sheet, tabs, tab body and footer come from th
 | Upload box (Photo tab) | Hover / drag over | Border `→ type-3` and `surface-2` fill on hover; `type-0` border while a file is dragged over | Tailwind default | Tailwind |
 | Upload box | File being read | The upload icon becomes a spinner | `animate-spin` | Tailwind keyframes |
 | Collection chips (Photo tab) | Chosen | Fill `surface-2 → type-0`, text `→ white`. No sliding pill | Tailwind default | Tailwind |
-| Photo thumbnail (Photo tab) | Hover / chosen | Hover `opacity 85%`; chosen gets `ring-2 ring-edge-0 ring-offset-2` and a check badge. Thumbnails load lazily | Tailwind default | Tailwind |
+| Photo thumbnail (`PhotoTile`, Photo tab) | Hover / chosen | Hover `opacity 85%`; chosen gets `ring-2 ring-edge-0 ring-offset-2` and a check badge. Thumbnails load lazily | Tailwind default | Tailwind |
 | Cover photo | Thumbnail or upload chosen | The cover replays its entrance zoom (see Cover above) | n/a | framer-motion |
 
 ### Footer and footer editor: [src/gallery/templates/footer/Footer.jsx](src/gallery/templates/footer/Footer.jsx), [FooterEditor.jsx](src/gallery/templates/footer/FooterEditor.jsx), [FooterSection.jsx](src/gallery/templates/footer/FooterSection.jsx)
@@ -248,17 +248,17 @@ Opens from "Edit footer". The editor uses the cover editor's shell ([EditorPane.
 | Preview stage | Editor opens / closes | Fades in beside the pane (or above the phone sheet); follows the sheet as it collapses | `opacity 0 → 1`, `0.35s`, `ease`; `left` / `bottom`, `550ms`, `cubic-bezier(.22,1,.36,1)` | framer-motion + Tailwind |
 | Links and buttons in the stage | Click | Nothing: the preview is display only | n/a | n/a |
 | "Live preview" label | Stage scrolls | Stays pinned to the top-left of the stage | `sticky top-0` | CSS |
-| Template card | Hover / selected | Ring `border → type-3` on hover, `ring-2 type-0` and a check badge when selected. Thumbnails are real footers at 1280px, scaled to the card | Tailwind default | Tailwind |
+| Template card (`TemplateCard`) | Hover / selected | Ring `border → edge-3` on hover, `ring-2 edge-0` and a `primary` ✓ badge when selected. Thumbnails are real footers at 1280px, scaled to the card | Tailwind default | Tailwind |
 | Template thumbnails | Template chosen / content edited | Re-render live with the current text and socials; height follows the template | `ResizeObserver` scale of a 1280px render | React |
 | Footer (page and stage) | Template, text, social or background change | Updates instantly; no transition between templates. Dark swaps colour tokens, no motion | n/a | n/a |
 | Switch / Segmented (Content, Socials) | Toggle / option chosen | Same as the cover editor controls | See Cover editor | framer-motion |
 | Email field | Invalid address | Border and hint turn `destructive`; the email disappears from the footer until it's valid | Tailwind default | Tailwind |
 | Terms of use / Privacy policy fields (Content › Links & small print) | Typing / switch | Placeholder "yourstudio.com/terms" (or /privacy), hint "A link to your page, opens in a new tab". The link appears in the footer's small print as soon as the address is valid; one that isn't shows "Enter a web address, like yourstudio.com/terms" in `destructive` and stays out of the footer. The switch hides the link without clearing the address | Tailwind default | Tailwind |
 | Social profile row | Focus | Border `→ type-0`, `ring-4 focus-halo`. The resolved link shows under the input | Tailwind default | Tailwind |
-| "Add a profile" chip | Hover | Fill `surface-2 → surface-3` | Tailwind default | Tailwind |
-| "Add a profile" chip / trash button | Click | The row appears or disappears instantly; the chip moves between the list and the chips | n/a | n/a |
+| "Add a profile" button | Hover | Secondary `Button` hover fill | Tailwind default | Tailwind |
+| "Add a profile" button / trash button | Click | The row appears or disappears instantly; the button moves between the list and the "Add a profile" row | n/a | n/a |
 | Background swatches (Style) | Chosen | Same as the cover editor swatches | Tailwind default | Tailwind |
-| Card photo thumbnails (Style, Photo card only) | Hover / chosen | Same as the cover photo picker | Tailwind default | Tailwind |
+| Card photo thumbnails (`PhotoTile`, Style, Photo card only) | Hover / chosen | Same as the cover photo picker, ✓ badge included | Tailwind default | Tailwind |
 | Footer links and back to top | Hover | Text `type-1` / `type-3` → `type-0` | Tailwind default | Tailwind |
 | Social icon buttons, "Book a session" | Hover / press | Social links: outline `lg` [IconButton](#iconbutton-srccomponentsuiiconbuttonjsx) (`as="a"`); "Book a session": outline [Button](#button-srccomponentsuibuttonjsx); the Let's talk button has the `slide` arrow | Tailwind default | Tailwind |
 | Wordmark template email | Hover | Underline `border → type-0`, arrow nudges up-right | `translate 0.5`, Tailwind default | Tailwind |
@@ -276,7 +276,7 @@ Opens from the pencil on any collection heading. The editor uses the shared shel
 | Preview stage | Editor opens / closes | Fades in beside the pane (or above the phone sheet); follows the sheet as it collapses | `opacity 0 → 1`, `0.35s`, `ease`; `left` / `bottom`, `550ms`, `cubic-bezier(.22,1,.36,1)` | framer-motion + Tailwind |
 | "Live preview · <collection>" label | Stage scrolls | Stays pinned to the top-left of the stage | `sticky top-0` | CSS |
 | "Different layout for each set" switch (top of Templates) | Toggle | Off (default): one template, position and details for every heading. On: a collection picker appears under it, and picking a template, position, size, spacing or the label switch changes only that collection's heading (the page and stage update instantly). Type and Match cover still change every heading. Turning it off shows the shared layout on every heading; each set's own is remembered | Knob slides as in the cover editor; the picker appears instantly | framer-motion |
-| Template card | Hover / selected | Ring `border → type-3` on hover, `ring-2 type-0` and a check badge when selected. Cards are stacked in one column, each a full-width 3:1 frame of the same height; thumbnails are real headings rendered at 1280px, scaled to the card and centred (shrunk further if taller) ([FitThumb.jsx](src/gallery/templates/editor/FitThumb.jsx)) | Tailwind default; `ResizeObserver` scale | Tailwind + React |
+| Template card (`TemplateCard`) | Hover / selected | Ring `border → edge-3` on hover, `ring-2 edge-0` and a `primary` ✓ badge when selected. Cards are stacked in one column, each a full-width 3:1 frame of the same height; thumbnails are real headings rendered at 1280px, scaled to the card and centred (shrunk further if taller) ([FitThumb.jsx](src/gallery/templates/editor/FitThumb.jsx)) | Tailwind default; `ResizeObserver` scale | Tailwind + React |
 | Template thumbnails | Words or type change | Re-render live with the current words, font and cover match | n/a | React |
 | Collection picker (Templates and Text, only while "Different layout for each set" is on; off, the editor edits the heading whose pencil opened it) | Collection chosen | The fields, the selected template and the stage switch to that collection instantly. A native select on tablet/desktop, a bottom sheet on phones | n/a | n/a |
 | Label / title / note fields | Typing | Same as the cover editor's text fields. The heading on the page and in the stage update as you type | Tailwind default | Tailwind |

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Check } from '@phosphor-icons/react'
 import { cn } from '../../../lib/utils'
 import { Select } from '../../../components/ui/Select'
 import { useBreakpoint } from '../../lib/hooks'
@@ -9,7 +8,7 @@ import FitThumb from '../editor/FitThumb'
 import { Segmented, TextField } from '../cover/controls'
 import { ALIGN, FONTS, LIMITS, SIZES, SPACING, TEMPLATES, WEIGHTS, supports } from './config'
 import SectionHeader from './SectionHeader'
-import { Label, Section, Switch } from '../../../components/ui'
+import { Label, Section, Switch, TemplateCard } from '../../../components/ui'
 
 const ease = [0.22, 1, 0.36, 1]
 
@@ -146,26 +145,12 @@ function TemplatesTab({ headings, scoped, picker, words, index }) {
           const preview = { ...style, layout: { ...t.layout, ...(state.type.matchCover ? { size: style.layout.size } : {}) }, show: t.show }
           if (state.type.matchCover && supports(t.layout, 'align')) preview.layout.align = style.layout.align
           return (
-            <button
-              key={t.id}
-              onClick={() => scoped.applyTemplate(t.id)}
-              aria-pressed={active}
-              aria-label={`${t.name} template`}
-              className="group block w-full text-left outline-none"
-            >
-              <div className={cn('relative rounded-xl p-0.5 ring-1 transition group-focus-visible:ring-2 group-focus-visible:ring-edge-0', active ? 'ring-2 ring-edge-0' : 'ring-border group-hover:ring-edge-3')}>
-                {/* Rendered at a desktop 1280px, as before; a taller heading (large title, long note) shrinks to fit. */}
-                <FitThumb aspect="3/1" className="bg-background">
-                  <SectionHeader style={preview} words={sample} index={index} />
-                </FitThumb>
-                {active && (
-                  <span className="absolute right-2 top-2 grid h-5 w-5 place-items-center rounded-full bg-primary text-primary-foreground shadow">
-                    <Check size={12} weight="bold" />
-                  </span>
-                )}
-              </div>
-              <p className="mt-2 text-13-m text-type-0">{t.name}</p>
-            </button>
+            <TemplateCard key={t.id} name={t.name} selected={active} onClick={() => scoped.applyTemplate(t.id)}>
+              {/* Rendered at a desktop 1280px, as before; a taller heading (large title, long note) shrinks to fit. */}
+              <FitThumb aspect="3/1" className="bg-background">
+                <SectionHeader style={preview} words={sample} index={index} />
+              </FitThumb>
+            </TemplateCard>
           )
         })}
       </div>

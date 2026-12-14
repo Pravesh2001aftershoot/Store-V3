@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowCounterClockwise, CaretLeft, CaretRight, Check, CircleNotch, Crosshair, Trash, UploadSimple } from '@phosphor-icons/react'
-import { Button, Chip, IconButton, Label, Section, Swatches, Switch } from '../../../components/ui'
+import { Button, Chip, ChoiceCard, IconButton, Label, PhotoTile, Section, Swatches, Switch, TemplateCard } from '../../../components/ui'
 import { cn } from '../../../lib/utils'
 import {
   COMPOSED_TEMPLATES, COMPOSITIONS, CTA_LAYOUT, CTA_SIZE, LIMITS, LOGO_ALIGN, LOGO_PLACEMENT, MARGIN_X, MARGIN_Y, OVERLAY, PHOTO_SIZE,
@@ -56,22 +56,11 @@ export default function CoverEditor({ open, onClose, phone, peek, onPeek, galler
 // ── Templates ───────────────────────────────────────────────────────────────
 
 function TemplatesTab({ cover, photo, slots, gallery }) {
-  const card = (t, thumb) => {
-    const active = cover.template === t.id
-    return (
-      <button key={t.id} onClick={() => cover.applyTemplate(t.id)} aria-pressed={active} className="group text-left">
-        <div className={cn('relative rounded-xl p-0.5 ring-1 transition', active ? 'ring-2 ring-edge-0' : 'ring-border group-hover:ring-edge-3')}>
-          {thumb}
-          {active && (
-            <span className="absolute right-2 top-2 grid h-5 w-5 place-items-center rounded-full bg-static-white text-static-black shadow">
-              <Check size={12} weight="bold" />
-            </span>
-          )}
-        </div>
-        <p className="mt-2 text-13-m text-type-0">{t.name}</p>
-      </button>
-    )
-  }
+  const card = (t, thumb) => (
+    <TemplateCard key={t.id} name={t.name} selected={cover.template === t.id} onClick={() => cover.applyTemplate(t.id)}>
+      {thumb}
+    </TemplateCard>
+  )
   return (
     <div>
       <div className="grid grid-cols-2 gap-3">
@@ -380,27 +369,29 @@ function PhotoOverview({ count, slots, composed, onChange, onFocus }) {
     >
       <div className="space-y-2">
         {slots.slice(0, count).map((p, i) => (
-          <div key={i} className="group flex items-center gap-1 rounded-xl ring-1 ring-border transition hover:ring-edge-3">
-            <button onClick={() => onChange(i)} className="flex min-w-0 flex-1 items-center gap-3 p-2 text-left" aria-label={`Change ${spotName(i, count).toLowerCase()}`}>
-              <span className="relative block h-16 w-24 shrink-0 overflow-hidden rounded-lg bg-surface-2">
-                <img src={p.thumb ?? p.src} alt="" draggable={false} className="h-full w-full object-cover" style={{ objectPosition: `${p.focus.x}% ${p.focus.y}%` }} />
-                {count > 1 && <span className="absolute left-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-static-white text-11-sb text-static-black shadow">{i + 1}</span>}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-13-m text-type-0">{spotName(i, count)}</span>
-                <span className="block truncate text-12-r text-type-2">{sourceOf(p)}</span>
-                <span className="mt-0.5 block text-12-m text-type-3 transition group-hover:text-type-1">Change photo</span>
-              </span>
-            </button>
+          <div key={i} className="flex items-center gap-1">
+            <ChoiceCard
+              control="action"
+              size="sm"
+              onClick={() => onChange(i)}
+              aria-label={`Change ${spotName(i, count).toLowerCase()}`}
+              media={
+                <span className="relative block h-16 w-24 shrink-0 overflow-hidden rounded-lg bg-surface-2">
+                  <img src={p.thumb ?? p.src} alt="" draggable={false} className="h-full w-full object-cover" style={{ objectPosition: `${p.focus.x}% ${p.focus.y}%` }} />
+                  {count > 1 && <span className="absolute left-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-static-white text-11-sb text-static-black shadow">{i + 1}</span>}
+                </span>
+              }
+              title={spotName(i, count)}
+              description={<span className="block truncate">{sourceOf(p)}</span>}
+              className="min-w-0 flex-1"
+            />
             <IconButton
               onClick={() => onFocus(i)}
               variant="ghost"
-              className="mr-2"
-              aria-label={`Set focal point for ${spotName(i, count).toLowerCase()}`}
+              icon={Crosshair}
+              label={`Set focal point for ${spotName(i, count).toLowerCase()}`}
               title="Focal point"
-            >
-              <Crosshair size={16} />
-            </IconButton>
+            />
           </div>
         ))}
       </div>
@@ -469,23 +460,14 @@ function PhotoSource({ media, slot, count, photos, collections, composed, onChos
               const active = photo.id === p.id
               const elsewhere = count > 1 && !active ? usedIn(p.id) : -1
               return (
-                <button
+                <PhotoTile
                   key={p.id}
+                  src={p.thumb ?? p.src}
+                  label={`Use ${p.name}`}
+                  selected={active}
+                  badge={elsewhere >= 0 ? elsewhere + 1 : undefined}
                   onClick={() => pick(p.id)}
-                  aria-pressed={active}
-                  aria-label={`Use ${p.name}`}
-                  className={cn('relative aspect-square overflow-hidden rounded-lg bg-surface-2 transition', active ? 'ring-2 ring-edge-0 ring-offset-2' : 'hover:opacity-85')}
-                >
-                  <img src={p.thumb ?? p.src} alt="" loading="lazy" className="h-full w-full object-cover" draggable={false} />
-                  {active && (
-                    <span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-static-white text-static-black shadow">
-                      <Check size={12} weight="bold" />
-                    </span>
-                  )}
-                  {elsewhere >= 0 && (
-                    <span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-scrim-60 text-11-sb text-static-white">{elsewhere + 1}</span>
-                  )}
-                </button>
+                />
               )
             })}
           </div>
@@ -525,14 +507,13 @@ function PhotoSource({ media, slot, count, photos, collections, composed, onChos
 
           {upload && (
             <div className="flex items-center gap-3">
-              <button
+              <PhotoTile
+                src={upload.thumb}
+                label="Use uploaded photo"
+                selected={photo.id === UPLOAD_ID}
                 onClick={() => pick(UPLOAD_ID)}
-                aria-pressed={photo.id === UPLOAD_ID}
-                className={cn('relative h-14 w-20 shrink-0 overflow-hidden rounded-lg ring-offset-2 transition', photo.id === UPLOAD_ID ? 'ring-2 ring-edge-0' : 'ring-1 ring-border hover:ring-edge-3')}
-                aria-label="Use uploaded photo"
-              >
-                <img src={upload.thumb} alt="" className="h-full w-full object-cover" draggable={false} />
-              </button>
+                className="h-14 w-20 shrink-0"
+              />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-13-m text-type-0">{upload.name}</p>
                 <p className="text-12-r text-type-2">

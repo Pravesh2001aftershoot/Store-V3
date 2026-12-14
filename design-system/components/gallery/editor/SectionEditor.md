@@ -6,7 +6,7 @@ The collection heading editor: two tabs (Templates, Text) in the shared `EditorP
 |---|---|
 | Source | `src/gallery/templates/set-header/SectionEditor.jsx` (`export default SectionEditor`). Options and rules in `set-header/config.js` |
 | Used in | `GalleryPage` (opened by the pencil on a collection heading, panel kind `heading`). Dashboard: `DesignStep`, `inline` when docked (no stage, no `onClose`), floating otherwise |
-| Built on | `EditorPane` (`modal={false}`), `FitThumb`, `SectionHeader`, the client `Select` (`src/components/ui/Select.jsx`), controls `Label`, `Section`, `Segmented`, `Switch`, `TextField`, `useBreakpoint`, framer-motion, Phosphor `ArrowCounterClockwise`, `Check` |
+| Built on | `EditorPane` (`modal={false}`), `FitThumb`, `SectionHeader`, the client `Select` (`src/components/ui/Select.jsx`), controls `Label`, `Section`, `Segmented`, `Switch`, `TextField`, the Foundations [TemplateCard](../../primitives/TemplateCard.md), `useBreakpoint`, framer-motion, Phosphor `ArrowCounterClockwise` |
 
 ## Anatomy
 
@@ -72,15 +72,15 @@ The client `Select`, titled "Collection", options "{title} · {n} photos". Trigg
 ### Template cards
 
 - One column, 16px apart (`space-y-4`), 20px under the switch row (`mt-5`). Order: Classic, Centered, Split, Numbered, Inline.
-- Card: a full-width `<button>` (`aria-label="{name} template"`, `aria-pressed`, `outline-none`). Frame `rounded-xl`, 2px padding, 1px `border` ring. Name `13-M type-0`, 8px below.
+- Card: a Foundations [TemplateCard](../../primitives/TemplateCard.md), full width (`aria-label="{name} template"`, `aria-pressed`). Frame `rounded-xl`, 2px padding, a ring. Name `13-M type-0`, 8px below.
 - Thumbnail: `FitThumb aspect="3/1"` on `bg-background`, rendering `SectionHeader` at 1280px with the current words and type (about 119px tall in the pane). An empty note is filled with "Quiet moments before the ceremony, as the light turned gold." so note-based templates keep their shape.
 
 | State | Frame ring | Badge |
 |---|---|---|
-| Default | 1px `border` (#e4e4e7) | |
-| Hover | 1px `type-3` (#919191) | |
-| Focus-visible | 2px `type-0` (`group-focus-visible`) | |
-| Selected | 2px `type-0` | 20px `type-0` circle with a white 12px bold `Check`, 8px from the top right, `shadow` |
+| Default | 1px `border` | none |
+| Hover | 1px `edge-3` | none |
+| Focus-visible | 2px `edge-focus` ring with a 2px offset round the card | |
+| Selected | 2px `edge-0` | 20px `primary` circle with a 12px bold `Check` in `primary-foreground`, a 2px `surface-1` ring and a shadow, 8px from the top right |
 
 ## Text tab
 
@@ -159,7 +159,7 @@ Each is a `TextField`, then a **font row**, then a **Text size** `Segmented` (Sm
 ## Accessibility
 
 - Dialog, title and tabs from `EditorPane`. Non-modal: no focus trap.
-- Template cards are buttons with `aria-label="{name} template"` and `aria-pressed`, and a visible focus ring on the frame. Thumbnails are `inert`.
+- Template cards (`TemplateCard`) are buttons with `aria-label="{name} template"` and `aria-pressed`, with a 2px `edge-focus` focus ring round the card. Thumbnails are `inert`.
 - Dropdowns are labelled: the native select gets `aria-label` from `title`; the phone trigger has `aria-haspopup="dialog"` and `aria-expanded`, and the sheet is a `listbox` of `option`s with `aria-selected`.
 - Switches have their own labels ("Different layout for each set", "Match the cover’s title", "Show label").
 - ⓘ icons carry their text as `aria-label` and `title`.

@@ -130,12 +130,9 @@ function Header({ phone, peek, onPeek, title, previewLabel, tabs, tab, onTab, cl
           <Dialog.Title className="truncate text-16-sb">{title}</Dialog.Title>
         </div>
         {phone && (
-          <button
-            onClick={() => onPeek(!peek)}
-            className="flex h-9 items-center gap-1.5 rounded-full bg-surface-2 px-3 text-12-m transition hover:bg-surface-3"
-          >
-            {peek ? <><CaretUp size={16} /> Edit</> : <><CaretDown size={16} /> Preview</>}
-          </button>
+          <Button variant="secondary" size="lg" icon={peek ? CaretUp : CaretDown} onClick={() => onPeek(!peek)}>
+            {peek ? 'Edit' : 'Preview'}
+          </Button>
         )}
         {closable && (
           <Dialog.Close asChild>

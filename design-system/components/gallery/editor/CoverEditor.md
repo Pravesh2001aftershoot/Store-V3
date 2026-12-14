@@ -6,7 +6,7 @@ The gallery cover editor: four tabs (Templates, Layout, Text, Photo) in the shar
 |---|---|
 | Source | `src/gallery/templates/cover/CoverEditor.jsx` (`export default CoverEditor`, re-exports `PANE_W`, `SHEET_H`, `PEEK_H`). Options and rules in `cover/config.js`; photo state in `cover/photo.js` |
 | Used in | `CoverSection` (gallery page, opened by "Edit cover"). Dashboard: `DesignStep` (`photographer-dashboard/gallery/DesignStep.jsx`), docked `inline` with no `onClose` on wide screens, as a sheet otherwise |
-| Built on | `EditorPane`; controls `Section`, `Label`, `Segmented`, `PositionGrid`, `Switch`, `TextField`, `FocalPoint`, `Swatches`; `Button`; `Composed`; framer-motion; Phosphor `ArrowCounterClockwise`, `CaretLeft`, `CaretRight`, `Check`, `CircleNotch`, `Crosshair`, `Trash`, `UploadSimple` |
+| Built on | `EditorPane`; controls `Section`, `Label`, `Segmented`, `PositionGrid`, `Switch`, `TextField`, `FocalPoint`, `Swatches`; the Foundations `Button`, `IconButton`, `Chip`, [TemplateCard](../../primitives/TemplateCard.md), [PhotoTile](../../primitives/PhotoTile.md) and `ChoiceCard` (`control="action"`); `Composed`; framer-motion; Phosphor `ArrowCounterClockwise`, `CaretLeft`, `CaretRight`, `Check`, `CircleNotch`, `Crosshair`, `Trash`, `UploadSimple` |
 
 ## Anatomy
 
@@ -61,16 +61,16 @@ Fixed size (the `EditorPane`: 400px pane, `58svh` sheet).
 ## Templates tab
 
 - **Grid:** `grid grid-cols-2 gap-3` (12px). Order: Full bleed, then the composed templates Banner, Split, Framed, Side title, Triptych, Corner print, Stacked. No intro line.
-- **Card:** a `<button>` (`text-left`, `aria-pressed`). The frame is `rounded-xl` (12px) with 2px padding (`p-0.5`) and a 1px `border` (#e4e4e7) ring. Name under it: `13-M` `type-0`, 8px gap (`mt-2`). No description.
+- **Card:** a Foundations `TemplateCard` (`name`, `selected`): a button laid over the card (`aria-label="{name} template"`, `aria-pressed`), a `rounded-xl` frame with 2px padding and a ring, and the name `13-M type-0` 8px under it. No description.
 - **Thumbnail (`ScaledThumb`):** a 4:3 box, `rounded-[10px]`, `inert`. The cover is drawn at 1200 × 900px and scaled to the card (starts at `0.14`, then `ResizeObserver`). Full bleed draws a still: `type-0` backdrop, the photo at its focal point, a `rgba(0,0,0,.35) → .1 (45%) → .65` gradient, the logo (36px, inverted to white), a "Print store" outline pill, then eyebrow, title (84px), subtitle (22px) and two CTA pills, using the current words. Composed thumbs render `Composed` with `still` on `surface-2`.
 
 | State | Frame ring | Badge |
 |---|---|---|
 | Default | 1px `border` | none |
-| Hover | 1px `type-3` (#919191) | none |
-| Selected (`cover.template === id`) | 2px `type-0` | 20px white circle, 8px from the top right, 12px bold `Check` in `type-0`, `shadow` |
+| Hover | 1px `edge-3` | none |
+| Focus-visible | 2px `edge-focus` ring with a 2px offset round the card | |
+| Selected (`cover.template === id`) | 2px `edge-0` | 20px `primary` circle with a 12px bold `Check` in `primary-foreground`, a 2px `surface-1` ring and a shadow, 8px from the top right |
 | Customised | No card selected: `matchTemplate` returns `null` once the layout or `show` no longer matches a template exactly | none |
-| Focus-visible | Browser default outline on the button | |
 
 Clicking a card applies its `layout` and `show`; the words (`content`) stay.
 
@@ -120,9 +120,9 @@ Three steps, the same for every template. Each step change scrolls the pane body
 ### Step 1: On the cover (`PhotoOverview`)
 
 - `Section` "Cover photo" (one photo) or "Photos in this layout · 3". Hints: "Tap to replace it. Landscape works best." (Full bleed), "Tap to replace it." (composed, one photo), "Tap a photo to replace it. Each spot keeps its own focal point." (Triptych).
-- One row per spot, 8px apart (`space-y-2`): a `rounded-xl` box with a 1px `border` ring (`type-3` on hover).
-  - Main button (`p-2`, `gap-3`, `aria-label` "Change cover photo" / "Change main photo" / "Change photo 2"): a 96 × 64px thumbnail (`h-16 w-24 rounded-lg surface-2`, cropped at the focal point), with a 20px white number badge (`11-SB`, top-left 4px) when there are several spots; the spot name `13-M type-0`; the source `12-R type-2` (truncated): "Gallery · {name}", "Uploaded · {name}" or "From this gallery"; and "Change photo" `12-M type-3`, `type-1` on row hover.
-  - Focal point button: a 36px circle (`h-9 w-9`, `mr-2`), `type-2`, hover `surface-2` / `type-0`, 16px `Crosshair`, `title` "Focal point", `aria-label` "Set focal point for {spot}". Jumps to step 3.
+- One row per spot, 8px apart (`space-y-2`): a card and, beside it (4px gap), the focal point button.
+  - Card: a Foundations `ChoiceCard` (`control="action" size="sm"`, `aria-label` "Change cover photo" / "Change main photo" / "Change photo 2"): 0.5px `edge-4` border, hover `edge-3` and `surface-2`; as `media` a 96 × 64px thumbnail (`h-16 w-24 rounded-lg surface-2`, cropped at the focal point) with a 20px white number badge (`11-SB`, top-left 4px) when there are several spots; the spot name `13-M type-0`; the source `12-R type-2` (truncated): "Gallery · {name}", "Uploaded · {name}" or "From this gallery"; a 16px › on the right.
+  - Focal point button: a ghost `IconButton` (36px, 16px `Crosshair`), tooltip "Focal point", `aria-label` "Set focal point for {spot}". Jumps to step 3.
 - Spot names: "Cover photo" (one photo), else "Main photo", "Photo 2", "Photo 3".
 
 ### Step 2: Choose photo (`PhotoSource`)
@@ -130,13 +130,13 @@ Three steps, the same for every template. Each step change scrolls the pane body
 - An unlabelled `Segmented` (16px above, `pt-4`): From gallery · Upload. Opens on Upload when the spot holds the upload.
 - **From gallery** (`Section` "From this gallery", hint "{n} photos · tap one to use it", no bottom border):
   - **Collection chips:** "All" plus each collection, a sideways-scrolling row that bleeds to the pane edges (`-mx-5 px-5`, hidden scrollbar, 4px bottom padding), 6px apart. `Chip size="sm"`: 32px (`h-8`), `rounded-full`, 12px x padding, `12-M`. Default `surface-2` / `type-1`, hover text `type-0`; chosen `primary` with `primary-foreground` text. `aria-pressed`. Switching resets the page size.
-  - **Grid:** 3 columns, 6px gap (`gap-1.5`). Square thumbnails, `rounded-lg`, `surface-2`, lazy-loaded. Hover 85% opacity. Chosen: `ring-2 ring-edge-0 ring-offset-2` and a 20px white check badge 6px from the top right. A photo used in another spot (Triptych) shows a 20px `scrim-60` badge with that spot's number (`11-SB` white). `aria-label` "Use {name}", `aria-pressed`.
+  - **Grid:** 3 columns, 6px gap (`gap-1.5`) of Foundations `PhotoTile`s: square, `rounded-lg`, `surface-2`, lazy-loaded. Hover 85% opacity. Chosen: `ring-2 ring-edge-0 ring-offset-2` and a 20px white check badge 6px from the top right. A photo used in another spot (Triptych) shows its `badge`: a 20px `scrim-60` circle with that spot's number (`11-SB` white). `aria-label` "Use {name}", `aria-pressed`.
   - **Show more:** `Button` `secondary` `sm` full width, "Show more ({remaining})", adds 36 more.
   - Picking a photo moves on to step 3.
 - **Upload** (`Section` "Upload", hint "Use a photo that isn’t in this gallery. Landscape works best." on Full bleed, without the last sentence on composed covers):
   - **Drop zone:** a full-width `<button>`, `rounded-xl`, dashed 1px border, 32px top and bottom padding (`py-8`), 16px sides, 6px gap. Icon 22px `type-2` (`UploadSimple`). Text `13-M type-0`: "Upload from computer", or "Upload a different image" once there's an upload; under it `12-R type-3` "or drop an image here". Opens a hidden `accept="image/*"` input.
   - **Error:** `12-R` `destructive` under the box: "That file isn’t an image. Try a JPG, PNG or WebP." or "We couldn’t read that image. Try another file."
-  - **Uploaded row:** an 80 × 56px thumbnail button (`h-14 w-20 rounded-lg`, `aria-label` "Use uploaded photo", `aria-pressed`): 1px `border` ring (`type-3` on hover), or `ring-2 type-0` with a 2px offset when it's in this spot. Then the file name `13-M` (truncated) over a `12-R type-2` status: "In this spot", "In spot {n} · tap to use here" or "Uploaded · tap to use". Then a 32px round trash button (`type-2`, hover `surface-2` / `type-0`, 16px `Trash`, `aria-label` "Remove uploaded photo").
+  - **Uploaded row:** an 80 × 56px `PhotoTile` (`className="h-14 w-20"`, `aria-label` "Use uploaded photo", `aria-pressed`): 85% opacity on hover, or `ring-2 edge-0` with a 2px offset and the ✓ badge when it's in this spot. Then the file name `13-M` (truncated) over a `12-R type-2` status: "In this spot", "In spot {n} · tap to use here" or "Uploaded · tap to use". Then a 32px round trash button (`type-2`, hover `surface-2` / `type-0`, 16px `Trash`, `aria-label` "Remove uploaded photo").
   - Uploads are shrunk to a 2400px long edge and stored as JPEG (quality 0.85). If that's too big for `localStorage` it works until reload.
 
 | Drop zone state | Border | Fill | Icon / text |
@@ -199,7 +199,7 @@ Three steps, the same for every template. Each step change scrolls the pane body
 ## Accessibility
 
 - Dialog, title and tabs from `EditorPane`.
-- Template cards and photo thumbnails are buttons with `aria-pressed`. Template cards have no `aria-label`; the name text under the thumbnail names them (the thumbnail is `inert`).
+- Template cards (`TemplateCard`) and photo thumbnails (`PhotoTile`) are buttons with `aria-pressed`. Template cards are named "{name} template" (the thumbnail is `inert`).
 - Collection chips use `aria-pressed`. Thumbnails are "Use {name}"; the uploaded one is "Use uploaded photo".
 - The drop zone is a real `<button>`, so the file picker opens from the keyboard as well as by drag and drop.
 - Icon buttons have `aria-label`s: "Back to …", "Set focal point for …", "Remove uploaded photo".
@@ -230,4 +230,3 @@ Three steps, the same for every template. Each step change scrolls the pane body
 - The `disabled` drop zone has no visual disabled state while busy.
 - The collection chips switch instantly while other selections slide (Interaction.md gap 11).
 - The `aria-disabled` wrapper on the button controls doesn't block keyboard use.
-- Template cards have no `aria-label` (the footer and heading editors do).

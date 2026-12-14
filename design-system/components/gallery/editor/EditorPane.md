@@ -6,14 +6,14 @@ The shell shared by every gallery editor: a left pane on tablet and desktop, a c
 |---|---|
 | Source | `src/gallery/templates/editor/EditorPane.jsx` (`export default EditorPane`, plus `PANE_W`, `SHEET_H`, `PEEK_H`) |
 | Used in | Client side: `CoverEditor`, `FooterEditor`, `SectionEditor`. The constants are also read by `CoverSection`, `FooterSection` and `SectionEditor` to inset their live preview. Dashboard: imported directly by `GridEditor`, `GalleryInfoEditor`, `PortfolioEditor` and `WebsiteEditor` (with `resetLabel` "Reset section" / "Reset website"), and through the three gallery editors in `DesignStep` (`inline` when docked) |
-| Built on | Radix Dialog (`@radix-ui/react-dialog`), framer-motion (`motion`, `AnimatePresence`), Phosphor `ArrowCounterClockwise`, `CaretDown`, `CaretUp`, `Check`, `X`, the `Button` primitive, `cn()` |
+| Built on | Radix Dialog (`@radix-ui/react-dialog`), framer-motion (`motion`, `AnimatePresence`), Phosphor `ArrowCounterClockwise`, `CaretDown`, `CaretUp`, `Check`, `X`, the `Button` (Done, Reset, the phone Preview / Edit) and `IconButton` primitives, `cn()` |
 
 ## Anatomy
 
 1. **Container**: a fixed left pane (tablet/desktop), a fixed bottom sheet (phone), or an in-place column (`inline`). All `surface-1` (#ffffff).
 2. **Overlay** (modal only): a transparent full-screen `Dialog.Overlay` that blocks clicks on the page without hiding it.
 3. **Grab handle** (phone sheet only): a 40×4px `border` (#e4e4e7) bar in a full-width button.
-4. **Header row**: the title (`Dialog.Title`), then the Preview / Edit pill (phone sheet only), then the ✕ close circle (when `onClose` is set).
+4. **Header row**: the title (`Dialog.Title`), then the Preview / Edit button (a secondary `Button`, phone sheet only), then the ✕ close circle (when `onClose` is set).
 5. **Tab bar** (only with 2+ tabs): underlined text tabs sitting on the header's bottom border, with a sliding 2px underline.
 6. **Body**: the scrolling area that holds `children`, keyed on the tab so it crossfades.
 7. **Footer** (when there's `onReset` or `onClose`): "Reset all" (ghost) on the left, "Done" (primary) on the right.
@@ -63,7 +63,7 @@ Inner parts:
 | Part | Height | Padding | Type token | Icon | Radius |
 |---|---|---|---|---|---|
 | Title | 20px line | | `16-SB` (16/20, 600), `truncate` | | |
-| Preview / Edit pill | 36px (`h-9`) | 12px x (`px-3`), 6px gap | `12-M` (12/16, 500) | 16px caret | `rounded-full` |
+| Preview / Edit button | 36px (`Button variant="secondary" size="lg"`) | 12px left / 16px right | `14-M` | 16px `CaretDown` / `CaretUp` | `rounded-full` |
 | ✕ close | 36×36px (`h-9 w-9`) | | | 16px `X` | `rounded-full` |
 | Tab | 40px (`h-10`) | none, 24px between tabs (`gap-6`) | `13-M` (13/20, 500) | | |
 | Reset | 32px (`Button` ghost `md`); 48px on phones | 14px x | `13-M` | 16px `ArrowCounterClockwise` | `rounded-full` |

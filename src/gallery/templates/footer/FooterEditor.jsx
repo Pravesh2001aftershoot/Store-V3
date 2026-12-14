@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { Check, Plus, Trash } from '@phosphor-icons/react'
+import { Plus, Trash } from '@phosphor-icons/react'
 import { cn } from '../../../lib/utils'
 import EditorPane from '../editor/EditorPane'
 import FitThumb from '../editor/FitThumb'
 import { Segmented, TextField } from '../cover/controls'
 import { LEGAL, LIMITS, PLATFORMS, SOCIAL_STYLE, SURFACES, TEMPLATES, isEmail, isUrl, platform, socialUrl, supports } from './config'
 import Footer from './Footer'
-import { IconButton, Label, Section, Swatches, Switch } from '../../../components/ui'
+import { Button, Field, IconButton, Label, PhotoTile, Section, Swatches, Switch, TemplateCard } from '../../../components/ui'
 
 const TABS = [
   { id: 'templates', label: 'Templates' },
@@ -53,28 +53,13 @@ function TemplatesTab({ footer, gallery, photo }) {
     <div>
       <div className="space-y-4">
         {TEMPLATES.map((t) => {
-          const active = config.layout.template === t.id
+          // The thumbnail is a real footer (with its own links); TemplateCard lays its button over it.
           return (
-            // The thumbnail is a real footer (with its own links), so the card's button is an overlay, not a wrapper.
-            <div key={t.id} className="group relative">
-              <button
-                onClick={() => footer.applyTemplate(t.id)}
-                aria-pressed={active}
-                aria-label={`${t.name} template`}
-                className="absolute inset-0 z-1 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-edge-0 focus-visible:ring-offset-2"
-              />
-              <div className={cn('relative rounded-xl p-0.5 ring-1 transition', active ? 'ring-2 ring-edge-0' : 'ring-border group-hover:ring-edge-3')}>
-                <FitThumb>
-                  <Footer gallery={gallery} photo={photo} config={{ ...config, layout: { ...t.layout, photoId: config.layout.photoId }, show: t.show }} />
-                </FitThumb>
-                {active && (
-                  <span className="absolute right-2 top-2 grid h-5 w-5 place-items-center rounded-full bg-static-white text-static-black shadow">
-                    <Check size={12} weight="bold" />
-                  </span>
-                )}
-              </div>
-              <p className="mt-2 text-13-m text-type-0">{t.name}</p>
-            </div>
+            <TemplateCard key={t.id} name={t.name} selected={config.layout.template === t.id} onClick={() => footer.applyTemplate(t.id)}>
+              <FitThumb>
+                <Footer gallery={gallery} photo={photo} config={{ ...config, layout: { ...t.layout, photoId: config.layout.photoId }, show: t.show }} />
+              </FitThumb>
+            </TemplateCard>
           )
         })}
       </div>
@@ -174,15 +159,9 @@ function SocialsTab({ footer }) {
         <Section title="Add a profile">
           <div className="flex flex-wrap gap-1.5">
             {free.map((p) => (
-              <button
-                key={p.id}
-                onClick={() => add(p.id)}
-                className="flex h-8 items-center gap-1.5 rounded-full bg-surface-2 pl-2.5 pr-3 text-12-m text-type-1 transition hover:bg-surface-3 hover:text-type-0"
-              >
-                <Plus size={12} weight="bold" />
-                <p.icon size={16} />
-                {p.label}
-              </button>
+              <Button key={p.id} variant="secondary" size="md" icon={Plus} onClick={() => add(p.id)}>
+                <p.icon />{p.label}
+              </Button>
             ))}
           </div>
         </Section>
@@ -196,28 +175,20 @@ function SocialRow({ entry, onChange, onRemove }) {
   const url = socialUrl(entry)
   const id = `social-${entry.platform}`
   return (
-    <div className="rounded-xl border border-input bg-surface-1 transition focus-within:border-edge-0 focus-within:ring-4 focus-within:ring-focus-halo">
-      <div className="flex items-center gap-2 pl-3 pr-1.5">
-        <p.icon size={20} className="shrink-0 text-type-1" />
-        <label htmlFor={id} className="sr-only">{p.label}</label>
-        <input
-          id={id}
-          value={entry.value}
-          maxLength={120}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={p.placeholder}
-          autoComplete="off"
-          spellCheck={false}
-          className="h-10 min-w-0 flex-1 bg-transparent text-14-r text-type-0 outline-none placeholder:text-type-3"
-        />
-        <IconButton onClick={onRemove} variant="ghost" size="sm" aria-label={`Remove ${p.label}`}>
-          <Trash size={16} />
-        </IconButton>
-      </div>
-      <p className="-mt-1 truncate pb-1.5 pl-9.5 pr-3 text-11-r text-type-3">
-        {url ? url.replace(/^https?:\/\//, '') : `${p.label} · hidden until filled in`}
-      </p>
-    </div>
+    <Field
+      id={id}
+      size="md"
+      icon={p.icon}
+      aria-label={p.label}
+      value={entry.value}
+      maxLength={120}
+      onChange={(e) => onChange(e.target.value)}
+      placeholder={p.placeholder}
+      autoComplete="off"
+      spellCheck={false}
+      trailing={<IconButton onClick={onRemove} variant="ghost" size="sm" icon={Trash} label={`Remove ${p.label}`} />}
+      hint={<span className="block truncate">{url ? url.replace(/^https?:\/\//, '') : `${p.label} · hidden until filled in`}</span>}
+    />
   )
 }
 
@@ -237,32 +208,23 @@ function StyleTab({ footer, photos }) {
       {L.template === 'card' && (
         <Section title="Card photo" hint="The photo beside your text. Tap one to use it.">
           <div className="grid grid-cols-4 gap-1.5">
-            <button
-              onClick={() => footer.setLayout({ photoId: null })}
-              aria-pressed={!L.photoId}
-              className={cn('grid aspect-square place-items-center rounded-lg bg-surface-2 px-1 text-center text-11-m text-type-1 transition', !L.photoId ? 'ring-2 ring-edge-0 ring-offset-2' : 'hover:bg-surface-3')}
-            >
+            <PhotoTile selected={!L.photoId} onClick={() => footer.setLayout({ photoId: null })}>
               Cover photo
-            </button>
-            {photos.slice(0, limit).map((p) => {
-              const active = L.photoId === p.id
-              return (
-                <button
-                  key={p.id}
-                  onClick={() => footer.setLayout({ photoId: p.id })}
-                  aria-pressed={active}
-                  aria-label={`Use ${p.name}`}
-                  className={cn('relative aspect-square overflow-hidden rounded-lg bg-surface-2 transition', active ? 'ring-2 ring-edge-0 ring-offset-2' : 'hover:opacity-85')}
-                >
-                  <img src={p.thumb ?? p.src} alt="" loading="lazy" draggable={false} className="h-full w-full object-cover" />
-                </button>
-              )
-            })}
+            </PhotoTile>
+            {photos.slice(0, limit).map((p) => (
+              <PhotoTile
+                key={p.id}
+                src={p.thumb ?? p.src}
+                label={`Use ${p.name}`}
+                selected={L.photoId === p.id}
+                onClick={() => footer.setLayout({ photoId: p.id })}
+              />
+            ))}
           </div>
           {photos.length > limit && (
-            <button onClick={() => setLimit((l) => l + PHOTO_PAGE)} className="h-8 w-full rounded-full bg-surface-2 text-13-m text-type-0 transition hover:bg-surface-3">
+            <Button variant="secondary" size="md" className="w-full" onClick={() => setLimit((l) => l + PHOTO_PAGE)}>
               Show more ({photos.length - limit})
-            </button>
+            </Button>
           )}
         </Section>
       )}
