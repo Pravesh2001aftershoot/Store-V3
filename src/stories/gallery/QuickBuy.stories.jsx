@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { within, userEvent } from 'storybook/test'
 import QuickBuy from '../../gallery/components/QuickBuy'
 import { Button } from '../../components/ui'
 import { useStore } from '../../state/store'
 import { addOrderToCart } from '../../gallery/lib/downloads'
 import { registerPhoto } from '../../data/gallery'
+import { useStoreConfig } from '../../data/storeConfig'
 import { BUY_GALLERY, BuyProviders, WithDownloads, buyPhoto, photos } from './fixtures'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/gallery/QuickBuy.md?raw'
@@ -42,6 +43,21 @@ function Demo({ photo = buyPhoto, startProduct, startVariant, sellsFiles = true 
   )
 }
 
+/**
+ * Sets the catalog's Quick buy switch (Store → catalog → Products) before the panel mounts, since the
+ * panel reads its menu once when it opens. `off`: the panel lists every single-photo product. Every story
+ * sets it, so one story's value never leaks into the next.
+ */
+function QuickBuyMode({ off = false, children }) {
+  const { setQuickBuyOff } = useStoreConfig()
+  const [ready, setReady] = useState(false)
+  useLayoutEffect(() => {
+    setQuickBuyOff(off)
+    setReady(true)
+  }, [off, setQuickBuyOff])
+  return ready ? children : null
+}
+
 /** Puts this photo's file in the cart first (the real addOrderToCart), so Details opens on "In cart". */
 function InCartDemo({ photo, version }) {
   const store = useStore()
@@ -62,13 +78,16 @@ export default {
   argTypes: {
     photo: { control: false }, onClose: { control: false }, digital: { control: false },
     startProduct: { control: false }, startVariant: { control: false },
+    quickBuyOff: { control: 'boolean', description: 'The catalog’s Quick buy switch is off: the panel lists every single-photo product, in every category.' },
   },
   render: (args) => (
     <BuyProviders galleryId={args.galleryId}>
-      <Demo startProduct={args.startProduct} startVariant={args.startVariant} sellsFiles={args.sellsFiles} />
+      <QuickBuyMode key={String(!!args.quickBuyOff)} off={!!args.quickBuyOff}>
+        <Demo startProduct={args.startProduct} startVariant={args.startVariant} sellsFiles={args.sellsFiles} />
+      </QuickBuyMode>
     </BuyProviders>
   ),
-  args: { galleryId: BUY_GALLERY.none, sellsFiles: true },
+  args: { galleryId: BUY_GALLERY.none, sellsFiles: true, quickBuyOff: false },
 }
 
 // ── Product step ─────────────────────────────────────────────────────────────
@@ -91,6 +110,15 @@ export const ProductOwned = {
 export const ProductNoFiles = {
   name: 'Product step, files not sold',
   args: { sellsFiles: false },
+}
+
+/** The catalog's Quick buy is off: every category with a one-photo product (Desk & Gifts joins), still one photo. */
+export const ProductQuickBuyOff = {
+  name: 'Product step, quick buy off',
+  args: { quickBuyOff: true },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(await body(canvasElement).findByRole('tab', { name: 'Desk & Gifts' }))
+  },
 }
 
 // ── Print flow ───────────────────────────────────────────────────────────────
@@ -150,7 +178,9 @@ export const FileInCart = {
   name: 'File details, in cart',
   render: () => (
     <BuyProviders>
-      <InCartDemo photo={registerPhoto(photos[6])} version="px2800" />
+      <QuickBuyMode>
+        <InCartDemo photo={registerPhoto(photos[6])} version="px2800" />
+      </QuickBuyMode>
     </BuyProviders>
   ),
 }
@@ -170,6 +200,8 @@ export const WholeGalleryOwned = {
 const phone = { globals: { viewport: { value: 'phone' } } }
 
 export const PhoneProduct = { ...phone, name: 'Phone, product step' }
+
+export const PhoneQuickBuyOff = { ...phone, name: 'Phone, quick buy off', args: { quickBuyOff: true }, play: ProductQuickBuyOff.play }
 
 export const PhoneSizeAndFinish = { ...phone, name: 'Phone, size and finish', args: { startProduct: 'framed-print' } }
 
