@@ -70,19 +70,13 @@ export default function CartDrawer() {
                               </div>
                               <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
                                 {lineEditable(line) && (
-                                  <button
-                                    onClick={() => go(`/build/edit/${line.id}`)}
-                                    className="inline-flex items-center gap-1 text-12-r text-type-3 transition hover:text-type-1"
-                                  >
-                                    <PencilSimple size={12} /> Edit
-                                  </button>
+                                  <Button variant="link" size="xs" icon={PencilSimple} onClick={() => go(`/build/edit/${line.id}`)}>
+                                    Edit
+                                  </Button>
                                 )}
-                                <button
-                                  onClick={() => dispatch({ type: 'remove', id: line.id })}
-                                  className="inline-flex items-center gap-1 text-12-r text-type-3 transition hover:text-type-error"
-                                >
-                                  <Trash size={12} /> Remove
-                                </button>
+                                <Button variant="link" size="xs" icon={Trash} onClick={() => dispatch({ type: 'remove', id: line.id })}>
+                                  Remove
+                                </Button>
                               </div>
                             </div>
                           </motion.div>

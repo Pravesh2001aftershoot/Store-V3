@@ -6,13 +6,13 @@ The dashboard product editors' Pricing tab. Printed products are priced by varia
 |---|---|
 | Source | `src/photographer-dashboard/store/VariantPrices.jsx` (`VariantPrices`, `showsPricing`, `PriceList`) |
 | Used in | `ProductEditor.jsx` and `CustomProductEditor.jsx`, Pricing tab (`PriceList` on a digital product's Price section in Options) |
-| Built on | `Section` (cover-editor controls, untitled), dashboard `Chip` and `PriceInput`, `Button` (`outline`, `sm`); `allVariants`, `optionsPrice`, `variantCount` from `src/lib/pricing.js`; `notify` |
+| Built on | `Section` (cover-editor controls, untitled), dashboard `Chip` and `PriceInput`, `Button` (`outline`, `sm`; and `link` `xs` for "was $X ↺"); `allVariants`, `optionsPrice`, `variantCount` from `src/lib/pricing.js`; `notify` |
 
 ## Anatomy
 
 1. **Size chips** (options besides size and two or more sizes): one dashboard `Chip` per offered size; `count` shows how many of its combinations have their own price.
 2. **Same price bar** (options besides size): `rounded-xl surface-2` row with "Same price for all 8 × 10\"" (`13-M type-1`, truncates), a `blankZero` pill `PriceInput` (placeholder "Price") and **Apply**.
-3. **Combination list**: a filled card of rows. Each row: the other choices' names joined by " · " (one size: the size under it; size-only product: the size), a "was $X ↺" link when the price differs from its starting price, and a pill `PriceInput`.
+3. **Combination list**: a filled card of rows. Each row: the other choices' names joined by " · " (one size: the size under it; size-only product: the size), a "was $X ↺" link (`Button` `link` `xs`, the ↺ on the right, a `Tooltip` from its `title`) when the price differs from its starting price, and a pill `PriceInput`.
 4. **Footer**: "3 of 32 combinations have their own price." / "32 combinations, all at their starting price." (size-only: "sizes") and, when any are set, **Reset prices**.
 5. **Too many** (over `LIMITS.variants`): the section holds only an amber note with a 16px `Warning` icon.
 

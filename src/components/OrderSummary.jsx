@@ -4,7 +4,7 @@ import { useStore, PROMOS } from '../state/store'
 import { lineSubtotal } from '../lib/pricing'
 import { money } from '../lib/utils'
 import { LineThumb, lineParts, lineTitle, PartSummary } from './CartBits'
-import { Button } from './ui'
+import { Button, Field, IconButton } from './ui'
 
 export function PromoField() {
   const { promo, dispatch } = useStore()
@@ -16,9 +16,7 @@ export function PromoField() {
         <span className="flex items-center gap-1.5 font-medium">
           <Tag size={16} /> {promo} · {PROMOS[promo] * 100}% off
         </span>
-        <button onClick={() => dispatch({ type: 'promo', value: null })} className="text-type-2 hover:text-type-0" aria-label="Remove code">
-          <X size={16} />
-        </button>
+        <IconButton variant="ghost" size="sm" icon={X} label="Remove code" onClick={() => dispatch({ type: 'promo', value: null })} />
       </div>
     )
   const apply = (e) => {
@@ -31,18 +29,20 @@ export function PromoField() {
   }
   return (
     <form onSubmit={apply}>
-      <div className="flex gap-2">
-        <input
+      <div className="flex items-start gap-2">
+        <Field
+          size="md"
           value={code}
-          onChange={(e) => setCode(e.target.value)}
+          onChange={(e) => { setCode(e.target.value.toUpperCase()); setErr('') }}
           placeholder="Discount code"
-          className="h-10 flex-1 rounded-lg border border-input bg-surface-1 px-3 text-14-r uppercase outline-none placeholder:normal-case placeholder:text-type-3 focus:border-edge-0"
+          aria-label="Discount code"
+          error={err || undefined}
+          className="flex-1"
         />
-        <Button size="xl" type="submit" variant="secondary" className="rounded-lg">
+        <Button size="xl" type="submit" variant="secondary" corner="rounded">
           Apply
         </Button>
       </div>
-      {err && <p className="mt-1 text-12-r text-type-error">{err}</p>}
     </form>
   )
 }

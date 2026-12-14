@@ -188,7 +188,7 @@ The drawer opens from the header cart button on every store screen. It also open
 | Cart line | Removed | Slides right and fades | `opacity → 0`, `x → 40`, `0.4s`, `ease` | framer-motion |
 | Cart line | Another line is removed | Moves to its new position | `layout` | framer-motion |
 | Cart line | Hover | Background | `→ surface-2`, Tailwind default | Tailwind |
-| Edit / Remove links (no Duplicate in the drawer; it's on the Cart page) | Hover | Text colour. Remove turns red. | Tailwind default | Tailwind |
+| Edit / Remove links (no Duplicate in the drawer; it's on the Cart page) | Hover / press | [Button](#button-srccomponentsuibuttonjsx) `link` `xs`: underlined on hover | Button | Tailwind |
 | Close button | Hover | Background | Tailwind default | Tailwind |
 
 ---
@@ -650,8 +650,8 @@ Applies to `/store`, `/shop`, `/product/:id`, `/packages`, `/packages/:id` and `
 | Header bar | Scroll past 12px | The bottom border appears. The background is always solid `surface-0` | Border `transparent → border`, `transition-colors duration-500` | Tailwind |
 | Nav underline (desktop) | Route changes | Slides to the active link | `layoutId="nav-underline"`, `0.4s`, `ease` | framer-motion |
 | Nav links, "Back to gallery", footer links | Hover | Colour / background | Tailwind default | Tailwind |
-| Cart button count | Item count changes | The old number slides up and out, the new one slides up in | Enter `y 12 → 0`. Exit `y → -12`. `0.3s`, `ease`. `mode="popLayout"`, `initial={false}` | framer-motion |
-| Cart button | Hover | Background `→ primary-hover` (#303030) | Tailwind default | Tailwind |
+| Cart button count | Item count changes | The `CountBadge` pops in with the new number | `scale 0.6 → 1`, `0.3s`, `ease` | framer-motion |
+| Cart button | Hover / press | [Button](#button-srccomponentsuibuttonjsx) `default`: background `→ primary-hover` (#303030), presses to 0.98 | Button | Tailwind |
 | Mobile menu | Open / close | Wipes down from the top | `clipPath inset(0 0 100% 0) → inset(0 0 0% 0)`, `0.6s`, `ease`. Exit reverses it | framer-motion |
 | Mobile menu links | Menu opens | Staggered fade up | `opacity 0 → 1`, `y 24 → 0`, `0.6s`, `ease`, delay `0.15 + i × 0.05s` | framer-motion |
 | Page content (`<main>`) | Route changes | The old page fades out, then the new one fades up | Enter `opacity 0 → 1`, `y 12 → 0`. Exit `opacity → 0`. `0.5s`, `ease`. `mode="wait"`. The window jumps to the top instantly on each path change | framer-motion |
@@ -807,6 +807,7 @@ The words, the hero's three images (photo or product mockup; the motion above is
 | Cart line | Neighbour added or removed | Moves to its new position | `layout` | framer-motion |
 | Edit / Duplicate / Remove | Hover | Ghost [Button](#button-srccomponentsuibuttonjsx). Remove text turns red | Tailwind `duration-300` | Tailwind |
 | Digital lines | n/a | "Edit photos" instead of Edit, no Duplicate; "Original resolution · No watermark · Instant download". With only files in the cart, shipping reads "Instant download" and the drawer note "Taxes calculated at checkout. Downloads unlock as soon as you pay." | n/a | n/a |
+| Discount code (`PromoField`) | Apply or Enter | A valid code (any case) swaps the `Field` for a "{CODE} · N% off" row; anything else shows "That code isn’t valid" as the field's error, which clears as soon as you type. ✕ (`IconButton`, "Remove code") takes the code off and brings the field back | n/a | n/a |
 | Promo code, totals, empty state | n/a | No animation | n/a | n/a |
 
 ---

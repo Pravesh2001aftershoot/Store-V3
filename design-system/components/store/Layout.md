@@ -6,7 +6,7 @@ The print store's page shell: promo banner, sticky header with nav and cart, pag
 |---|---|
 | Source | `src/components/Layout.jsx` (`export default Layout`; internal `Header`, `CartButton`, `Footer`) |
 | Used in | `App.jsx`, as the route element wrapping `/store`, `/shop`, `/shop/:categoryId`, `/product/:productId`, `/packages`, `/packages/:packageId`, `/cart`, `/preview/:kind/:id` and `/preview/store`. Not used by `/build`, `/checkout` or `/payment` (those use their own headers, for example `CheckoutShell`). |
-| Built on | react-router (`useOutlet`, `NavLink`, `Link`), framer-motion (`motion`, `AnimatePresence`, `useScroll`, `useMotionValueEvent`), Phosphor icons, `Wordmark`, `PhotographerLink`, `CartDrawer`, `useStore`, `useActiveGallery`, `useCatalogVersion` |
+| Built on | react-router (`useOutlet`, `NavLink`, `Link`), framer-motion (`motion`, `AnimatePresence`, `useScroll`, `useMotionValueEvent`), Phosphor icons, `Wordmark`, `PhotographerLink`, `CartDrawer`, Foundations `Button`, `IconButton` and `CountBadge`, `useStore`, `useActiveGallery`, `useCatalogVersion` |
 
 ## Anatomy
 
@@ -20,10 +20,10 @@ The print store's page shell: promo banner, sticky header with nav and cart, pag
 
 ### Cart button (internal)
 
-1. 40px `type-0` pill.
-2. `Handbag` icon, 18px.
-3. "Cart" label (from `sm`).
-4. Count badge: a 20px white circle with the item count.
+A Foundations `Button` (`default`, `xl`, 40px) with:
+1. `Handbag` icon, 16px.
+2. "Cart" label (from `sm`).
+3. Count: a `CountBadge` `light` (16px, white on the dark button), which pops in (`scale 0.6 → 1`, 0.3s) when the count changes.
 
 ## API
 
@@ -60,8 +60,8 @@ Fixed size. One row.
 |---|---|---|---|---|---|
 | Default | | Bar `surface-0` | Links `type-2` | Transparent bottom border | |
 | Hover | Pointer over a nav link | — | `type-0` (#181818) | — | |
-| Hover | Pointer over "Back to gallery" | `surface-2` (#f6f6f6) | `type-1` (#474747) → `type-0` | — | |
-| Hover | Pointer over the cart button | `primary-hover` (#303030) | white | — | |
+| Hover | Pointer over "Back to gallery" | `Button` `ghost` hover: `surface-2` (#f6f6f6) | `type-1` (#474747) → `type-0` | — | |
+| Hover | Pointer over the cart button | `Button` `default` hover: `primary-hover` (#303030) | white | — | |
 | Hover | Footer links | — | `static-white-80` → white | — | |
 | Selected | Current route (`NavLink` active; "Shop all" matches `/shop` exactly) | — | `type-0` | 2px `type-0` underline at the bottom of the link (`h-0.5`) | Underline slides between links (`layoutId="nav-underline"`) |
 | Scrolled | `scrollY > 12` | — | — | Bottom border turns `border` | 500ms colour transition |
@@ -77,8 +77,8 @@ Fixed size. One row.
 - **Banner**: `px-4 py-2` (16 / 8px), centred, `truncate` to one line, `12-R static-white-80`. The gallery title and "LEXIE10" are `static-white` and `font-medium`; the code is `font-mono`.
 - **Bar content**: `mx-auto max-w-[1360px]`, `h-16` (64px), `justify-between`.
 - **Nav link**: `py-1.5` (6px), `relative` so the underline sits on its bottom edge.
-- **Back to gallery**: `rounded-full px-3 py-2` (12 / 8px), `gap-1.5` (6px), `14-R`.
-- **Cart button**: `h-10` (40px), `pl-3.5 pr-4` (14 / 16px), `gap-2` (8px), `rounded-full`, `14-M` (14/20, 500), `bg-type-0 text-static-white`. Badge `h-5 min-w-5` (20px), `px-1.5` (6px), `rounded-full bg-static-white`, `11-SB` (11/12, 600) `type-0`, `overflow-hidden` so the rolling number clips.
+- **Back to gallery**: `Button` `ghost` `lg` (36px) with `ArrowLeft`, rendered as a `Link`, hidden below `md`.
+- **Cart button**: `Button` `xl` (40px) with `Handbag`; the "Cart" label is hidden below `sm`, and the `CountBadge` sits 4px after it.
 - **Menu button**: `IconButton` `muted` `lg`: 40px circle, `surface-2`, hover `surface-3`, 2px focus `ring`.
 - **Phone menu**: `fixed inset-0`, `z-30` (under the header), `surface-0`, `px-4 pb-8 pt-32` (16 / 32 / 128px). Links are `30-M` (30/32, 500) rows, `py-4` (16px), `border-b`, with a 24px `ArrowUpRight` in `type-3` (#919191). The back link sits at the bottom (`mt-auto`), `14-R type-2`, `gap-2` (8px), 16px `Images` icon.
 - **Main**: `pt-[104px]`, to clear the banner and bar.
@@ -142,12 +142,10 @@ All on the app curve `[0.22, 1, 0.36, 1]` unless noted.
 
 ## Known gaps
 
-- The cart button uses `bg-type-0 text-static-white` instead of the `primary` / `primary-foreground` tokens. It doesn't reuse `Button`.
 - `pt-[104px]` is a magic number; the banner (32px) plus bar (64px) is 96px, so content starts about 8px lower than the header.
 - The banner's promo code "LEXIE10" and "10%" are hard-coded, not read from `PROMOS` in `src/state/store.jsx`.
 - Footer links for Help, Contact and Instagram go to `#`. "Gallery" goes to `/`, not to the active gallery.
 - "© 2026" is hard-coded.
 - `text-[18vw]`, `leading-[0.8]` and `tracking-[-0.06em]` on the giant name are one-off values outside the type scale.
 - Phone menu: no focus trap, no Esc, no scroll lock, no `aria-expanded` on its button.
-- No focus-visible styles on the nav links, back link or cart button.
-- The count badge is `static-white` on `type-0`, not a token pair.
+- No focus-visible styles on the nav links. (The back link and cart button use the Button ring.)

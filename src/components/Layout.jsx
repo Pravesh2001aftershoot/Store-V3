@@ -10,7 +10,7 @@ import { useStore } from '../state/store'
 import { cn } from '../lib/utils'
 import CartDrawer from './CartDrawer'
 import PhotographerLink from './PhotographerLink'
-import { IconButton } from './ui'
+import { Button, CountBadge, IconButton } from './ui'
 
 const ease = [0.22, 1, 0.36, 1]
 
@@ -31,21 +31,13 @@ export function Wordmark({ className, inverted = false }) {
 function CartButton() {
   const { totals, setDrawer } = useStore()
   return (
-    <button
-      onClick={() => setDrawer(true)}
-      className="relative flex h-10 items-center gap-2 rounded-full bg-primary pl-3.5 pr-4 text-14-m text-primary-foreground transition hover:bg-primary-hover"
-      aria-label="Open cart"
-    >
-      <Handbag size={20} weight="regular" />
-      <span className="hidden sm:inline">Cart</span>
-      <span className="grid h-5 min-w-5 place-items-center overflow-hidden rounded-full bg-static-white px-1.5 text-11-sb text-static-black">
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.span key={totals.itemCount} initial={{ y: 12 }} animate={{ y: 0 }} exit={{ y: -12 }} transition={{ duration: 0.3, ease }}>
-            {totals.itemCount}
-          </motion.span>
-        </AnimatePresence>
-      </span>
-    </button>
+    <Button size="xl" icon={Handbag} onClick={() => setDrawer(true)} aria-label="Open cart">
+      <span className="max-sm:hidden">Cart </span>
+      {/* The count pops in when it changes. */}
+      <motion.span key={totals.itemCount} initial={{ scale: 0.6 }} animate={{ scale: 1 }} transition={{ duration: 0.3, ease }} className="ml-1 inline-grid align-middle">
+        <CountBadge count={totals.itemCount} tone="light" />
+      </motion.span>
+    </Button>
   )
 }
 
@@ -119,12 +111,9 @@ function Header() {
               </nav>
             </div>
             <div className="flex items-center gap-2">
-              <Link
-                to={back}
-                className="hidden items-center gap-1.5 rounded-full px-3 py-2 text-14-r text-type-1 transition hover:bg-surface-2 hover:text-type-0 md:flex"
-              >
-                <ArrowLeft size={16} /> Back to gallery
-              </Link>
+              <Button as={Link} to={back} variant="ghost" size="lg" icon={ArrowLeft} className="max-md:hidden">
+                Back to gallery
+              </Button>
               <CartButton />
               <IconButton
                 onClick={() => setMenu((m) => !m)}

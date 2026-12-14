@@ -56,11 +56,10 @@ Width: full width on phones, 440px from 640px (`Dialog variant="panel"`).
 | Default (open) | `drawer` true | Overlay `scrim-35` with 2px blur | | | Panel slides in from the right |
 | Hover: line row | Pointer over a row | `surface-2` (#f6f6f6) | | | |
 | Hover: close | Pointer over ✕ | `surface-2` → `surface-3` (#e4e4e7) | | | |
-| Hover: Edit | Pointer over Edit | | `type-3` (#919191) → `type-1` (#474747) | | |
-| Hover: Remove | Pointer over Remove | | `type-3` → `destructive` (#dc2626) | | |
+| Hover: Edit, Remove | Pointer over | | `type-0`, underlined (`Button` `link`) | | |
 | Hover / press / focus: buttons | | | | | From `Button` (see Button.md) |
 | Focus-visible: close | Keyboard | | | 2px `ring`, 2px offset (`IconButton`) | |
-| Focus-visible: Edit, Remove | Keyboard | | | Browser default outline | No custom ring |
+| Focus-visible: Edit, Remove | Keyboard | | | Button ring | |
 | Empty | No lines | | | | Empty state replaces list and footer |
 | Savings | `totals.savings > 0` | `success-bg` (#f0fdf4) strip | `success` (#15803d) | | Strip appears above Subtotal |
 | Removing a line | Remove | | | | Row fades and slides 40px right; others close the gap (`layout`) |
@@ -108,7 +107,7 @@ Width: full width on phones, 440px from 640px (`Dialog variant="panel"`).
 - `Dialog` (Radix): focus is trapped in the panel, Esc and an overlay click close it (`onOpenChange`), and focus returns to the trigger.
 - The `DialogHeader` title labels the dialog ("Your cart (N)").
 - The close button (`Dialog.Close`) holds only an `X` icon and has no `aria-label`, so it has no accessible name.
-- Edit and Remove are text buttons with visible labels. Remove acts at once, with no confirmation and no undo.
+- Edit and Remove are `Button` `link` `xs` (12px icon, `11-M`) with visible labels. Remove acts at once, with no confirmation and no undo.
 
 ## Content
 

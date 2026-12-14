@@ -6,7 +6,7 @@ The discount code field: enter a code, or see and remove the one applied.
 |---|---|
 | Source | `src/components/OrderSummary.jsx` (`export function PromoField`) |
 | Used in | `Cart` page summary card, above `Totals`. 1 use. |
-| Built on | `useStore()` (`promo`, `dispatch`), `PROMOS` from `src/state/store.jsx`, `Button` (`secondary`), Phosphor `Tag` and `X` |
+| Built on | `useStore()` (`promo`, `dispatch`), `PROMOS` from `src/state/store.jsx`, Foundations `Field` (`md`), `Button` (`secondary`, `corner="rounded"`) and `IconButton` (`ghost` `sm`), Phosphor `Tag` and `X` |
 
 ## Anatomy
 
@@ -31,8 +31,8 @@ No props. It reads `promo` (the applied code or `null`) and calls `dispatch({ ty
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Entry | Input `surface-1` (#ffffff); Apply `surface-2` (#f6f6f6) | Input `type-0` (#181818), placeholder `type-3` (#919191) | Input 1px `input` (#e4e4e7) | none | No code applied |
-| Applied | `surface-2` | `type-0` label (`font-medium`), ✕ `type-2` (#71717a) | none | none | A valid code is applied |
+| Entry | `Field` `outline` tokens; Apply `surface-2` (#f6f6f6) | `Field` tokens | `Field` tokens | none | No code applied |
+| Applied | `surface-2` | `type-0` label (`font-medium`), ✕ `IconButton` `ghost` | none | none | A valid code is applied |
 
 ## Sizes
 
@@ -40,21 +40,21 @@ Fixed size. One row.
 
 | Scale | Prop value | Height | Padding (x / y) | Gap | Type token | Icon | Radius |
 |---|---|---|---|---|---|---|---|
-| M | — | Entry 40px (`h-10` input, `xl` Button); applied 32px (16px line + `py-2`) | Input 12px (`px-3`); Apply 20px (`px-5`); applied 12 / 8px (`px-3 py-2`) | 8px (`gap-2`) between input and Apply; 6px (`gap-1.5`) icon to label | Input `14-R` (14/20, 400); Apply `14-M` (14/20, 500); applied `13-R` (13/16, 400); error `12-R` (12/16, 400) | 14px | Input and Apply `rounded-lg` (12px); applied `rounded-lg` |
+| M | — | Entry 40px (`Field` `md`, `xl` Button); applied 32px (the `IconButton`) | Field 12px; Apply 20px (`px-5`); applied 12 / 8px (`px-3 py-2`) | 8px (`gap-2`) between field and Apply | `14-R` | 16px | Field and Apply 4px; applied `rounded-lg` |
 
-The Apply button overrides `Button`'s pill shape with `rounded-lg` so it matches the input.
+Apply uses `corner="rounded"` so it matches the field's 4px corners. The ✕ is a 32px `IconButton`.
 
 ## States
 
 | State | Trigger | Background | Text / icon | Border / ring | Other |
 |---|---|---|---|---|---|
-| Default | | Input `surface-1` | Placeholder `type-3`, normal case | `input` | Typed text shows uppercase (`uppercase`) |
-| Focus | Input focused | — | — | Border `type-0` | `outline-none`; no ring |
+| Default | | `Field` | Placeholder `type-3` | `Field` edge | Typed text is upper-cased as you type |
+| Focus | Input focused | — | — | `Field` focus border | |
 | Hover: Apply | | `surface-3` (#e4e4e7, from `Button` `secondary`) | | | |
 | Pressed: Apply | | | | | Scales to 0.98 (from `Button`) |
-| Error | Submit with a code not in `PROMOS` (including empty) | — | "That code isn’t valid" in `destructive` (#dc2626), 4px below (`mt-1`) | Input border doesn't change | The message stays until the next valid submit |
+| Error | Submit with a code not in `PROMOS` (including empty) | — | "That code isn’t valid" as the `Field` error under it | `Field` error edge | The message clears as soon as you type again |
 | Applied | Valid code submitted | `surface-2` chip replaces the form | | | Input value is kept in state but the form is gone |
-| Hover: ✕ | | — | `type-2` → `type-0` | — | |
+| Hover: ✕ | | `IconButton` `ghost` hover | | — | |
 | Removed | ✕ | Form returns | | | Previous input text returns too |
 | Disabled, loading, selected, empty | | | | | Not handled. Apply is never disabled. |
 
@@ -75,16 +75,16 @@ The Apply button overrides `Button`'s pill shape with `rounded-lg` so it matches
 | What moves | Property | Duration | Easing / spring | Trigger |
 |---|---|---|---|---|
 | Apply | colour, shadow, scale | 300ms | CSS default (from `Button`) | Hover, press |
-| ✕ | colour | 150ms | Tailwind default | Hover |
+| ✕ | fill, colour | 300ms | Button curve | Hover |
 
 The swap between entry and applied is instant.
 
 ## Accessibility
 
 - A real `<form>`: Enter in the input submits. Apply is `type="submit"`.
-- The input has only a placeholder, no `<label>` or `aria-label`.
-- The error isn't tied to the input (`aria-describedby`, `aria-invalid`) and isn't announced (`aria-live`).
-- ✕ has `aria-label="Remove code"`. Its hit area is the 16px icon only.
+- The field has `aria-label="Discount code"`.
+- The error is the `Field` error, tied to the input the way `Field` ties it.
+- ✕ is an `IconButton` named "Remove code" (32px hit area, tooltip).
 
 ## Content
 
