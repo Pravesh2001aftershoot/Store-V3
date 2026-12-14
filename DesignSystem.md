@@ -218,13 +218,13 @@ These don't take input, so they have no states: `--ui--{surface|text|border}-{co
 | Component · tone | surface | text | border |
 |---|---|---|---|
 | `Tag` `muted` (dashboard rows) | `surface-2` | `type-2` | |
-| `Tag` `neutral` | `surface-1` | `type-1` | `edge-4` (1px ring) |
+| `Tag` `neutral` | `surface-1` | `type-1` | `edge-4` (0.5px ring) |
 | `Tag` `dark` | `primary` | `type-inverse` | |
 | `Tag` `success` | `success-bg` | `type-success` | |
 | `Tag` `warn` | `warning-bg` | `type-warning` | |
 | `Tag` `danger` | `destructive-bg` | `type-error` | |
 | `Tag` `info` | `info-bg` | `type-info` | |
-| `Badge` `default` (on photos) | `static-white-90` + blur | `static-black` | `edge-4` (1px) |
+| `Badge` `default` (on photos) | `static-white-90` + blur | `static-black` | `edge-4` (0.5px) |
 | `Badge` `dark` | `primary` | `type-inverse` | |
 | `Badge` `success` | `success-bg` | `type-success` | |
 | `Badge` `muted` | `surface-2` | `type-1` | |
@@ -253,7 +253,7 @@ These don't take input, so they have no states: `--ui--{surface|text|border}-{co
 | `Select` | trigger | `surface-select` (outline) → `surface-1`, `surface-select-muted` → `surface-2`, `surface-select-subtle` → `surface-0`; `border-select` → `edge-4`, `border-select-muted` → transparent, `border-select-hover` → `edge-3`, `border-select-focus` (keyboard) → `edge-focus`; `text-select` → `type-0`, `text-select-placeholder` → `type-3`, `text-select-caret` → `type-2` |
 | | option (phone sheet) | `surface-select-option` → transparent, `-hover` / `-active` / `-focus` → `surface-2`; `text-select-option` → `type-1`, `text-select-option-selected` → `type-0` |
 | `BottomSheet` | sheet | `surface-sheet` → `surface-1`, `surface-sheet-backdrop` → `scrim-40`, `surface-sheet-handle` → `surface-3`, `text-sheet-title` → `type-0`; the ✕ is an `IconButton` `ghost` `sm` |
-| `Menu` | popover | `surface-menu` → `surface-1`, `border-menu` → `edge-4`, `surface-menu-divider` (1px, `null` item) → `edge-4` |
+| `Menu` | popover | `surface-menu` → `surface-1`, `border-menu` → `edge-4`, `surface-menu-divider` (0.5px, `null` item) → `edge-4` |
 | | item | `surface-menu-item` → transparent, `-hover` / `-active` / `-focus` → `surface-2`; `text-menu-item` → `type-0`, `text-menu-item-danger` (label and icon of a `danger` item) → `type-error`, `text-menu-hint` → `type-2`. A disabled item fades to 40% as a whole row (label, icon and hint together) |
 | | item icon | `text-menu-icon` → `type-1`, `text-menu-icon-active` (e.g. a favourited heart) → `type-error` |
 
@@ -381,6 +381,10 @@ Sizes and line heights are in pixels. "Proposed" tokens were added in code to fi
 2. Nothing else needs changing. Tailwind and `cn()` both read the generated `fontSize` and `fontSizeKeys`.
 
 **Why `cn()` matters.** The tokens are registered with tailwind-merge in `src/lib/utils.js`. Without that registration, tailwind-merge reads `text-14-r` as a text colour and drops it when it's combined with a class like `text-type-2`. Always combine classes with `cn()`.
+
+## Stroke
+
+Every edge in the library components is **0.5px**, from one token: `--stroke: 0.5px` in `src/index.css` (written `border-(length:--stroke)`, `border-t-(length:--stroke)`, `divide-y-(length:--stroke)`, `ring-(length:--stroke)` or `h-(--stroke)` for a divider). That covers `Button` and `IconButton` `outline`, `Field`, `Select`, `Tag` `neutral`, `Badge` `default`, `Checkbox`, `Radio`, `Menu` (popover, header and `null` dividers), `Accordion`, `CollapsibleCard`, and the dashboard's `BottomCTA`, `Empty`, `SaveBar`, `PreviewFrame` and `StorageCard`. On standard (1x) screens browsers draw it as 1px; on retina screens it's a single device pixel. Focus outlines (2px) and focus halos (4px) keep their width, as do the Spinner arc and the storage meter. Screens' own cards, tables and dividers still use 1px `border`. Use the token for any new library component; don't write `border` (1px) in one.
 
 ## Radius
 

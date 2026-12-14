@@ -10,7 +10,7 @@ The ring and dot used in radio cards and radio rows: 20px with a 10px dot, or 16
 
 ## Anatomy
 
-1. **Ring**: 20 × 20px circle, 1px border.
+1. **Ring**: 20 × 20px circle, 0.5px (`--stroke`) border.
 2. **Dot**: a 10px `type-0` circle, shown when checked.
 
 ## API

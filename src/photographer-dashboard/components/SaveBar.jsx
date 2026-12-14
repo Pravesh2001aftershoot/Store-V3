@@ -25,7 +25,7 @@ export default function SaveBar({ show, blocker, onSave, onDismiss }) {
           animate={{ y: 0 }}
           exit={{ y: '100%' }}
           transition={{ duration: 0.45, ease }}
-          className="fixed inset-x-0 bottom-0 z-40 flex flex-col gap-2 border-t border-(color:--ui--border-dash-save-bar) bg-(--ui--surface-dash-save-bar) px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 text-(--ui--text-dash-save-bar) backdrop-blur-md"
+          className="fixed inset-x-0 bottom-0 z-40 flex flex-col gap-2 border-t-(length:--stroke) border-(color:--ui--border-dash-save-bar) bg-(--ui--surface-dash-save-bar) px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 text-(--ui--text-dash-save-bar) backdrop-blur-md"
           role="status"
         >
           <div className="px-1 pb-1">{status}</div>

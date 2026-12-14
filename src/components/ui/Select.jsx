@@ -110,7 +110,7 @@ export function Select({ value, onChange, options, label, placeholder, size = 'm
   const current = options.find((o) => o.value === value)
   const s = SELECT_SIZES[size]
   const trigger = cn(
-    'w-full min-w-0 truncate border outline-none transition hover:border-(color:--ui--border-select-hover) focus-visible:border-(color:--ui--border-select-focus)',
+    'w-full min-w-0 truncate border-(length:--stroke) outline-none transition hover:border-(color:--ui--border-select-hover) focus-visible:border-(color:--ui--border-select-focus)',
     s.box,
     cornerClass(corner, size === 'lg'),
     SELECT_VARIANTS[variant],

@@ -12,10 +12,10 @@ A button that opens a list of actions: a popover on tablet and desktop, and a bo
 
 1. **Wrapper**: a `relative inline-flex` box holding the trigger.
 2. **Trigger**: a `Button` with the label and a 16px `CaretDown`, which turns 180° while open; or whatever `trigger` renders.
-3. **Popover** (tablet / desktop): a `rounded-xl` `surface-1` card with a 1px `edge-4` border, 4px padding and a soft shadow, rendered in a portal on `document.body` and fixed 8px below or above the trigger, so a card or table with `overflow-hidden` can't clip it. It follows the trigger on scroll and resize.
-4. **Header** (optional): content above the items (the account menu's avatar, name and email) over a 1px divider.
+3. **Popover** (tablet / desktop): a `rounded-xl` `surface-1` card with a 0.5px (`--stroke`) `edge-4` border, 4px padding and a soft shadow, rendered in a portal on `document.body` and fixed 8px below or above the trigger, so a card or table with `overflow-hidden` can't clip it. It follows the trigger on scroll and resize.
+4. **Header** (optional): content above the items (the account menu's avatar, name and email) over a 0.5px divider.
 5. **Sheet** (phones): a `BottomSheet` titled with `title` (or `label`); the header first.
-6. **Item**: icon, label, and an optional hint line under the label. A `null` item is a 1px divider (4px above and below).
+6. **Item**: icon, label, and an optional hint line under the label. A `null` item is a 0.5px divider (4px above and below).
 
 ## API
 
@@ -37,11 +37,11 @@ A button that opens a list of actions: a popover on tablet and desktop, and a bo
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Popover | `surface-1` | | 1px `border` | `0 20px 50px -20px rgba(0,0,0,.35)` | Tablet and desktop |
+| Popover | `surface-1` | | 0.5px (`--stroke`) `border` | `0 20px 50px -20px rgba(0,0,0,.35)` | Tablet and desktop |
 | Item | transparent; `surface-2` on hover, press and keyboard focus | `type-0` label, `type-1` icon, `type-2` hint | none | none | Every action |
 | Item, active | | Filled icon in `type-error` | | | "Remove from favourites" |
 | Item, danger | | `type-error` label and icon | | | Delete, Remove from gallery |
-| Divider (`null`) | `edge-4`, 1px | | | | Between groups (Delete last) |
+| Divider (`null`) | `edge-4`, 0.5px | | | | Between groups (Delete last) |
 
 ## Sizes
 

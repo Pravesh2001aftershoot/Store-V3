@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { CaretDown, Check, CopySimple, CornersOut, DotsThree, DotsThreeVertical, EyeSlash, FolderSimple, Image as ImageIcon, PencilSimple, Plus, Star, Trash, X } from '@phosphor-icons/react'
-import { Button, IconButton, Menu, Tag } from '../../components/ui'
+import { Button, Field, IconButton, Menu, Tag } from '../../components/ui'
 import { LIMITS, useGalleries } from '../../data/galleries'
 import { notify } from '../../gallery/lib/actions'
 import { NAME_LIMIT } from '../../gallery/lib/library'
@@ -474,7 +474,8 @@ function SetName({ value, onDone }) {
   const done = useRef(false)
   const finish = (save) => { if (done.current) return; done.current = true; onDone(save ? v.trim() : null) }
   return (
-    <input
+    <Field
+      size="inline"
       autoFocus
       value={v}
       maxLength={NAME_LIMIT}
@@ -483,7 +484,7 @@ function SetName({ value, onDone }) {
       onFocus={(e) => e.target.select()}
       onBlur={() => finish(true)}
       onKeyDown={(e) => { if (e.key === 'Enter') finish(true); if (e.key === 'Escape') finish(false) }}
-      className="min-w-0 flex-1 rounded-md bg-surface-2 px-2 py-1 text-14-m text-type-0 outline-none ring-2 ring-focus-halo-strong"
+      className="min-w-0 flex-1"
     />
   )
 }

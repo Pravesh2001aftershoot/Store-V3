@@ -512,10 +512,12 @@
   --ui--border-field: var(--edge-4);
   --ui--border-field-focus: var(--edge-focus);
   --ui--border-field-error: var(--edge-error);
+  --ui--border-field-modified: var(--edge-2);
   --ui--ring-field-focus: var(--focus-halo);
   --ui--text-field: var(--type-0);
   --ui--text-field-placeholder: var(--type-3);
   --ui--text-field-icon: var(--type-3);
+  --ui--text-field-affix: var(--type-3);
   --ui--text-field-disabled: var(--type-2);
   --ui--text-field-label: var(--type-1);
   --ui--text-field-hint: var(--type-3);
@@ -618,20 +620,8 @@
   /* Avatar */
   --ui--surface-dash-avatar: var(--primary);
   --ui--text-dash-avatar: var(--type-inverse);
-  /* PriceInput: plain and `pill` */
-  --ui--surface-dash-price-input: var(--surface-1);
-  --ui--surface-dash-price-input-pill: var(--surface-2);
-  --ui--border-dash-price-input: var(--edge-4);
-  --ui--border-dash-price-input-changed: var(--edge-2);
-  --ui--border-dash-price-input-focus: var(--edge-focus);
-  --ui--ring-dash-price-input-focus: var(--focus-halo);
-  --ui--text-dash-price-input: var(--type-0);
-  --ui--text-dash-price-input-prefix: var(--type-3);
-  --ui--text-dash-price-input-placeholder: var(--type-3);
-  /* InlineName */
+  /* InlineName: the text before editing (the field itself is the shared Field) */
   --ui--surface-dash-inline-name-hover: var(--surface-2);
-  --ui--surface-dash-inline-name-edit: var(--surface-2);
-  --ui--ring-dash-inline-name-edit: var(--focus-halo-strong);
   --ui--text-dash-inline-name-icon: var(--type-3);
   /* Modal */
   --ui--surface-dash-modal-backdrop: var(--scrim-40);
@@ -697,6 +687,8 @@
   --muted-foreground: var(--type-2);
 
   --radius: 0.75rem;
+  /* Stroke: the width of every edge in the library components (Field, Select, Button outline, …). Focus outlines and rings stay 2px. */
+  --stroke: 0.5px;
 }
 
 @theme inline {

@@ -10,7 +10,7 @@ The 20px tick box used in checkbox rows.
 
 ## Anatomy
 
-1. **Box**: 20 × 20px, `rounded-sm`, 1px border.
+1. **Box**: 20 × 20px, `rounded-sm`, 0.5px (`--stroke`) border.
 2. **Tick**: a 12px bold `Check`, shown when checked (scales in).
 3. **Label** (with `onChange`): `children`, `14-R`, 8px from the box.
 

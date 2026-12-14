@@ -112,7 +112,7 @@ const TAG_TONES = {
   // Quiet labels in dashboard rows: "Hidden", "Edited", "Draft"
   muted: 'bg-(--ui--surface-tag-muted) text-(--ui--text-tag-muted)',
   // "Free"
-  neutral: 'bg-(--ui--surface-tag-neutral) text-(--ui--text-tag-neutral) ring-1 ring-(color:--ui--border-tag-neutral)',
+  neutral: 'bg-(--ui--surface-tag-neutral) text-(--ui--text-tag-neutral) ring-(length:--stroke) ring-(color:--ui--border-tag-neutral)',
   // A price: "$15", "from $9"
   dark: 'bg-(--ui--surface-tag-dark) text-(--ui--text-tag-dark)',
   // "Yours", "Confirmed", "Delivered"
@@ -175,7 +175,7 @@ export function CountBadge({ count, max = 999, size = 'sm', tone = 'dark', corne
 /** The 20px box. `hover` darkens its edge while the row around it is hovered (a `group`). */
 function CheckboxBox({ checked, hover, className }) {
   return (
-    <span aria-hidden className={cn('grid h-5 w-5 shrink-0 place-items-center rounded-sm border transition', checked ? 'border-(color:--ui--border-checkbox-checked) bg-(--ui--surface-checkbox-checked) text-(--ui--text-checkbox-checked)' : cn('border-(color:--ui--border-checkbox) bg-(--ui--surface-checkbox)', hover && 'group-hover:border-(color:--ui--border-checkbox-hover)'), className)}>
+    <span aria-hidden className={cn('grid h-5 w-5 shrink-0 place-items-center rounded-sm border-(length:--stroke) transition', checked ? 'border-(color:--ui--border-checkbox-checked) bg-(--ui--surface-checkbox-checked) text-(--ui--text-checkbox-checked)' : cn('border-(color:--ui--border-checkbox) bg-(--ui--surface-checkbox)', hover && 'group-hover:border-(color:--ui--border-checkbox-hover)'), className)}>
       <AnimatePresence>
         {checked && (
           <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={{ duration: 0.2, ease }}>
@@ -222,7 +222,7 @@ const RADIO_SIZES = {
 export function Radio({ checked, size = 'md', className }) {
   const s = RADIO_SIZES[size]
   return (
-    <span aria-hidden className={cn('grid shrink-0 place-items-center rounded-full border transition', s.ring, checked ? 'border-(color:--ui--border-radio-checked)' : 'border-(color:--ui--border-radio)', className)}>
+    <span aria-hidden className={cn('grid shrink-0 place-items-center rounded-full border-(length:--stroke) transition', s.ring, checked ? 'border-(color:--ui--border-radio-checked)' : 'border-(color:--ui--border-radio)', className)}>
       <AnimatePresence>
         {checked && (
           <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={{ duration: 0.2, ease }} className={cn('rounded-full bg-(--ui--surface-radio-dot)', s.dot)} />

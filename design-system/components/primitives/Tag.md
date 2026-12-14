@@ -27,7 +27,7 @@ An inline-flex label holding one or two words, a pill by default (`corner`).
 | Tone | Background | Text | Border | Use for |
 |---|---|---|---|---|
 | `muted` | `surface-2` (#f6f6f6) | `type-2` (#717171) | none | Quiet labels in dashboard rows: Hidden, Edited, Optional |
-| `neutral` | `surface-1` (#ffffff) | `type-1` (#474747) | 1px `edge-4` ring (#e4e4e7) | "Free"; Draft and comment counts on grey dashboard cards |
+| `neutral` | `surface-1` (#ffffff) | `type-1` (#474747) | 0.5px (`--stroke`) `edge-4` ring (#e4e4e7) | "Free"; Draft and comment counts on grey dashboard cards |
 | `dark` | `primary` (#181818) | `type-inverse` (#fafafa) | none | Prices: "$15", "from $9"; Yours, Cover |
 | `success` | `success-bg` (#f0fdf4) | `type-success` (#15803d) | none | "Yours", Confirmed, Delivered |
 | `warn` | `warning-bg` (#fffbeb, amber-50) | `type-warning` (#b45309, amber-700) | none | Needs attention: Pending, Awaiting payment |

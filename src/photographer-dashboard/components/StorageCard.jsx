@@ -41,7 +41,7 @@ export default function StorageCard({ plan, used, total, to, compact = false, cl
   }
 
   return (
-    <div className={cn('rounded-xl border border-(color:--ui--border-dash-storage-card) bg-(--ui--surface-dash-storage-card) px-2.5 py-3', className)}>
+    <div className={cn('rounded-xl border-(length:--stroke) border-(color:--ui--border-dash-storage-card) bg-(--ui--surface-dash-storage-card) px-2.5 py-3', className)}>
       <div className="flex items-center gap-3">
         <span
           role="meter"

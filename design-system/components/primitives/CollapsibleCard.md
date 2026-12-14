@@ -10,7 +10,7 @@ A bordered card with a header that collapses and expands its content.
 
 ## Anatomy
 
-1. **Card**: `<section>`, `rounded-2xl border border-border bg-surface-1`.
+1. **Card**: `<section>`, `rounded-2xl` with a 0.5px (`--stroke`) `edge-4` border, `surface-1`.
 2. **Header button** (inside an `<h2>`): full width, 20px × 16px padding. Title `16-M type-0` (truncates), an optional `aside` `12-R type-3`, and a 16px `CaretDown` in `type-2` on the right.
 3. **Body**: 20px side padding, 16px bottom padding.
 4. **Footer** (optional): actions above a `border-t`, 20px × 16px padding.
@@ -23,7 +23,7 @@ Body and footer sit in one clipping wrapper that animates its height.
 |---|---|---|---|
 | `title` | node | | The header text. |
 | `aside` | node | | A quiet note before the caret ("2 parcels"). |
-| `footer` | node | | Actions under the body, above a hairline. Hidden while collapsed. |
+| `footer` | node | | Actions under the body, above a 0.5px hairline. Hidden while collapsed. |
 | `defaultOpen` | boolean | `true` | Open on first render. |
 | `flush` | boolean | `false` | No border, fill or side padding: a collapsible section inside another card. |
 | `className` | string | | Merged on the card (layout only). |

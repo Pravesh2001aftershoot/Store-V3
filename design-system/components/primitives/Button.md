@@ -43,7 +43,7 @@ Spec names in brackets. Every colour comes from the L1 button tokens (below); th
 |---|---|---|---|
 | `default` (Primary) | #181818 fill, #fafafa text, flat (no shadow) | #303030 (grey-800) | The one main action on a screen: Add to cart, Checkout, Download, Done |
 | `secondary` (Secondary) | #f6f6f6 fill, #181818 text | #e4e4e7 (grey-150) | Quiet filled actions: Show more, Next step, Move to |
-| `outline` (Tertiary) | white fill, 1px #e4e4e7 border, #181818 text | #f6f6f6 | Secondary actions next to a primary: View cart, Sign out, Export CSV |
+| `outline` (Tertiary) | white fill, 0.5px (`--stroke`) #e4e4e7 border, #181818 text | #f6f6f6 | Secondary actions next to a primary: View cart, Sign out, Export CSV |
 | `ghost` (Clear) | transparent, #474747 text | #f6f6f6 fill, #181818 text | Tertiary actions: Cancel, Reset, Back, Remove |
 | `negative` (Negative) | #dc2626 fill, #fafafa text (`type-inverse`) | #ef4444 | Destructive actions: Delete, Remove, Discard changes |
 | `light` (ours) | white fill, #181818 text | `grey-0-90` (white at 90%) | Buttons on a photo or a dark surface |
@@ -59,7 +59,7 @@ Each variant reads its own L1 tokens in `src/index.css`, named by the spec's var
 |---|---|---|
 | `default` | `primary` | default, `-hover`, `-active`, `-focus`, `-disabled` for each of `surface`, `text` and `border` |
 | `secondary` | `secondary` | same |
-| `outline` | `tertiary` | same; the only variant whose `border` tokens are a visible 1px edge |
+| `outline` | `tertiary` | same; the only variant whose `border` tokens are a visible edge, 0.5px (`--stroke`) |
 | `ghost` | `clear` | same |
 | `negative` | `negative` | same |
 | `light` | `light` | same |

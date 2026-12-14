@@ -34,9 +34,9 @@ A dropdown that is a native `<select>` on tablet and desktop and opens a bottom 
 
 | Variant | Background | Text / caret | Border | Use for |
 |---|---|---|---|---|
-| `outline` (default) | `surface-1` (#ffffff) | `type-0` text, `type-2` caret | 1px `edge-4` (#e4e4e7) | Sort controls (`Shop`, `WorkGrid`), dashboard forms at `lg` |
+| `outline` (default) | `surface-1` (#ffffff) | `type-0` text, `type-2` caret | 0.5px (`--stroke`) `edge-4` (#e4e4e7) | Sort controls (`Shop`, `WorkGrid`), dashboard forms at `lg` |
 | `muted` | `surface-2` (#f6f6f6) | `type-0`, `type-2` caret | transparent | Dropdowns inside editor panes (`SectionEditor`, the store editors' side panel) |
-| `subtle` | `surface-0` (#fafafa) | `type-0`, `type-2` caret | 1px `edge-4` | Dashboard rows and lists (`sm`, `rounded`) |
+| `subtle` | `surface-0` (#fafafa) | `type-0`, `type-2` caret | 0.5px (`--stroke`) `edge-4` | Dashboard rows and lists (`sm`, `rounded`) |
 
 ## Sizes
 

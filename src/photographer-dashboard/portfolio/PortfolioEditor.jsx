@@ -329,14 +329,15 @@ function WorkTab({ p }) {
               <img src={g.cover.src} alt="" loading="lazy" className={cn('h-12 w-10 shrink-0 rounded-md object-cover transition', g.hidden && 'opacity-40 grayscale')} />
               <div className="min-w-0 flex-1">
                 {renaming === g.slug ? (
-                  <input
+                  <Field
+                    size="inline"
                     autoFocus
                     defaultValue={g.title}
                     maxLength={LIMITS.galleryTitle}
                     aria-label="Gallery title"
                     onBlur={(e) => { p.setGalleryTitle(g.slug, e.target.value); setRenaming(null) }}
                     onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') setRenaming(null) }}
-                    className="h-7 w-full rounded-md border border-edge-0 bg-surface-1 px-2 text-13-m text-type-0 outline-none"
+                    className="-mx-2 text-13-m"
                   />
                 ) : (
                   <button onClick={() => setRenaming(g.slug)} className="block max-w-full truncate text-left text-13-m text-type-0 hover:underline" title="Rename">

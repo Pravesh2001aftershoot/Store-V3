@@ -505,12 +505,11 @@ function NameInput({ naming, setNaming, onCommit }) {
     save ? onCommit(value) : setNaming(null)
   }
   return (
-    <form
-      onSubmit={(e) => { e.preventDefault(); finish(true) }}
-      className="flex h-9 shrink-0 items-center gap-1 rounded-full border border-edge-0 bg-surface-1 pl-3.5 pr-1 ring-4 ring-scrim-5"
-    >
-      <FolderSimple size={16} className="text-type-2" />
-      <input
+    <form onSubmit={(e) => { e.preventDefault(); finish(true) }} className="w-[216px] shrink-0">
+      <Field
+        size="sm"
+        corner="pill"
+        icon={FolderSimple}
         autoFocus
         value={value}
         maxLength={NAME_LIMIT}
@@ -519,11 +518,8 @@ function NameInput({ naming, setNaming, onCommit }) {
         onChange={(e) => setValue(e.target.value)}
         onKeyDown={(e) => e.key === 'Escape' && finish(false)}
         onBlur={() => finish(true)}
-        className="w-36 bg-transparent text-13-m text-type-0 outline-none placeholder:text-type-3"
+        trailing={<IconButton type="submit" variant="muted" size="sm" icon={Check} label="Save name" />}
       />
-      <button type="submit" aria-label="Save name" className="grid h-7 w-7 place-items-center rounded-full bg-primary text-primary-foreground">
-        <Check size={12} weight="bold" />
-      </button>
     </form>
   )
 }

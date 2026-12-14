@@ -96,7 +96,7 @@ export default function PreviewFrame({ src, href = src, target, data, fit = fals
   return (
     <div className={cn('flex min-h-0 min-w-0 flex-col bg-(--ui--surface-dash-preview)', className)}>
       {toolbar && (
-        <div className="flex h-14 shrink-0 items-center gap-2 border-b border-(color:--ui--border-dash-preview-toolbar) bg-(--ui--surface-dash-preview-toolbar) px-3">
+        <div className="flex h-14 shrink-0 items-center gap-2 border-b-(length:--stroke) border-(color:--ui--border-dash-preview-toolbar) bg-(--ui--surface-dash-preview-toolbar) px-3">
           {heading ? (
             <div className="min-w-0 flex-1 pl-1">{heading}</div>
           ) : (
@@ -119,7 +119,7 @@ export default function PreviewFrame({ src, href = src, target, data, fit = fals
       <div ref={stage} className="relative min-h-0 flex-1 overflow-hidden">
         {box.w > 0 && (
           <div
-            className={cn('absolute left-1/2 top-0 origin-top overflow-hidden bg-(--ui--surface-dash-preview-page)', !fit && 'rounded-xl shadow-[0_1px_2px_rgba(0,0,0,.06),0_24px_60px_-30px_rgba(0,0,0,.35)] ring-1 ring-(color:--ui--ring-dash-preview-page)')}
+            className={cn('absolute left-1/2 top-0 origin-top overflow-hidden bg-(--ui--surface-dash-preview-page)', !fit && 'rounded-xl shadow-[0_1px_2px_rgba(0,0,0,.06),0_24px_60px_-30px_rgba(0,0,0,.35)] ring-(length:--stroke) ring-(color:--ui--ring-dash-preview-page)')}
             style={{ width, height, transform: `translateX(-50%) translateY(${pad}px) scale(${scale})` }}
           >
             <iframe

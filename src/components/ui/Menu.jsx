@@ -48,7 +48,7 @@ function Item({ item, sheet, onPick }) {
 /** Items, with `null` drawn as a 1px divider. */
 function Items({ items, sheet, onPick }) {
   return items.map((it, i) =>
-    it === null ? <div key={`divider-${i}`} role="separator" className="my-1 h-px bg-(--ui--surface-menu-divider)" /> : <Item key={it.id ?? it.label} item={it} sheet={sheet} onPick={onPick} />
+    it === null ? <div key={`divider-${i}`} role="separator" className="my-1 h-(--stroke) bg-(--ui--surface-menu-divider)" /> : <Item key={it.id ?? it.label} item={it} sheet={sheet} onPick={onPick} />
   )
 }
 
@@ -132,7 +132,7 @@ export function Menu({ label, title, items, trigger, header, side = 'bottom', al
 
       {isPhone ? (
         <BottomSheet open={open} onClose={close} title={title ?? label}>
-          {header && <div className="mb-1 border-b border-(color:--ui--border-menu) pb-3">{header}</div>}
+          {header && <div className="mb-1 border-b-(length:--stroke) border-(color:--ui--border-menu) pb-3">{header}</div>}
           <div role="menu" aria-label={title ?? label}>
             <Items items={items} sheet onPick={pick} />
           </div>
@@ -151,13 +151,13 @@ export function Menu({ label, title, items, trigger, header, side = 'bottom', al
               exit={{ opacity: 0, y: side === 'top' ? 4 : -4, scale: 0.98 }}
               transition={{ duration: 0.15, ease }}
               className={cn(
-                'fixed z-[70] max-h-[420px] overflow-y-auto rounded-xl border border-(color:--ui--border-menu) bg-(--ui--surface-menu) p-1 shadow-[0_20px_50px_-20px_rgba(0,0,0,.35)]',
+                'fixed z-[70] max-h-[420px] overflow-y-auto rounded-xl border-(length:--stroke) border-(color:--ui--border-menu) bg-(--ui--surface-menu) p-1 shadow-[0_20px_50px_-20px_rgba(0,0,0,.35)]',
                 header ? 'w-[264px]' : 'w-max min-w-[220px] max-w-[320px]',
                 side === 'top' ? 'origin-bottom' : 'origin-top'
               )}
               style={at}
             >
-              {header && <div className="mb-1 border-b border-(color:--ui--border-menu) px-3 pb-3 pt-2.5">{header}</div>}
+              {header && <div className="mb-1 border-b-(length:--stroke) border-(color:--ui--border-menu) px-3 pb-3 pt-2.5">{header}</div>}
               <Items items={items} onPick={pick} />
             </motion.div>
           )}

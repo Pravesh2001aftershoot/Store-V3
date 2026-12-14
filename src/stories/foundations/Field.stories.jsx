@@ -57,6 +57,22 @@ export const WithTrailing = {
   name: 'With a trailing button',
   render: () => <Field size="sm" variant="muted" corner="pill" defaultValue="Finish" aria-label="Option name" trailing={<IconButton variant="ghost" size="sm" icon={X} label="Remove Finish" />} />,
 }
+/** `prefix` and `modified`: the dashboard PriceInput (sm, numeric). The second differs from the catalog price, so its edge is darker. */
+export const Price = {
+  name: 'Price (prefix, modified)',
+  render: () => (
+    <div className="flex gap-3">
+      <Field size="sm" numeric prefix="$" defaultValue="65" aria-label="Price" className="w-[104px]" />
+      <Field size="sm" numeric modified prefix="$" defaultValue="72" aria-label="Changed price" className="w-[104px]" />
+      <Field size="sm" numeric corner="pill" variant="muted" prefix="+$" defaultValue="35" aria-label="Pill price" className="w-[104px]" />
+    </div>
+  ),
+}
+/** `size="inline"`: renaming a title in place. It takes the text size of where it sits (here 30-M). */
+export const Inline = {
+  name: 'Inline (rename in place)',
+  render: () => <div className="text-30-m text-type-0"><Field size="inline" defaultValue="Main catalog" aria-label="Catalog name" className="-mx-2" /></div>,
+}
 export const Filled = { args: { defaultValue: 'lexie@example.com' } }
 export const Error = { args: { defaultValue: 'lexie@', error: 'Enter a valid email address' } }
 export const Disabled = { args: { defaultValue: 'lexie@example.com', disabled: true } }
@@ -84,7 +100,8 @@ export const Tokens = {
         groups={[
           ['input', ['surface-field', 'border-field', 'text-field', 'text-field-placeholder']],
           ['muted and subtle', ['surface-field-muted', 'border-field-muted', 'surface-field-subtle']],
-          ['icon', ['text-field-icon']],
+          ['icon, prefix and suffix', ['text-field-icon', 'text-field-affix']],
+          ['modified', ['border-field-modified']],
           ['focus', ['border-field-focus', 'ring-field-focus']],
           ['error', ['border-field-error', 'text-field-error']],
           ['disabled', ['surface-field-disabled', 'text-field-disabled']],

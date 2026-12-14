@@ -10,7 +10,7 @@ A list of questions or headings that each open to show more text, one at a time.
 
 ## Anatomy
 
-1. **List**: a `<div>` with a hairline above, below and between items.
+1. **List**: a `<div>` with a 0.5px (`--stroke`) hairline above, below and between items.
 2. **Item**: one block per entry in `items`.
 3. **Header button**: full width, the question on the left, the toggle on the right.
 4. **Toggle**: a 28px `surface-2` circle holding a `Plus` and a `Minus` (14px, bold) stacked on top of each other; one fades out as the other fades in.
@@ -31,7 +31,7 @@ One look.
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Default | none (the page surface) | header `type-0` (#181818); answer `type-2` (#71717a); toggle icon `type-0` (inherited) on `surface-2` (#f6f6f6) | 1px `border` (#e4e4e7) top, bottom and between items | none | FAQs and product details |
+| Default | none (the page surface) | header `type-0` (#181818); answer `type-2` (#71717a); toggle icon `type-0` (inherited) on `surface-2` (#f6f6f6) | 0.5px (`--stroke`) `border` (#e4e4e7) top, bottom and between items | none | FAQs and product details |
 
 ## Sizes
 

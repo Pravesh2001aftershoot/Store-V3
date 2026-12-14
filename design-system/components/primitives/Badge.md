@@ -31,7 +31,7 @@ Usage counts are from the client side.
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| `default` (4 uses) | `surface-1` (#ffffff) at 90%, `backdrop-blur` (8px) | `type-0` (#181818) | 1px `border` (#e4e4e7) | none | Labels laid over a photo or mockup: `product.badge` ("Bestseller", "New", "Signature", "Best value"), "× 2", "2 × Canvas" |
+| `default` (4 uses) | `surface-1` (#ffffff) at 90%, `backdrop-blur` (8px) | `type-0` (#181818) | 0.5px (`--stroke`) `border` (#e4e4e7) | none | Labels laid over a photo or mockup: `product.badge` ("Bestseller", "New", "Signature", "Best value"), "× 2", "2 × Canvas" |
 | `dark` (2 uses) | `primary` (#181818) | `primary-foreground` (#fafafa) | none | none | The one highlight on a package: "Most loved" |
 | `success` (7 uses) | `success-bg` (#f0fdf4) | `type-success` (#15803d) | none | none | Savings and good news: "Save 20%", "You save $40", "Package", "New item" |
 | `muted` (7 uses) | `surface-2` (#f6f6f6) | `type-1` (#474747) | none | none | Neutral facts in a row: "Qty 2", "12 photos", "$45 each", "+$10 extra photos", "Set by package", the QuickBuy product badge |
@@ -42,7 +42,7 @@ The badge has one fixed size and no size variants.
 
 | Scale | Prop value | Height | Padding (x / y) | Gap | Type token | Icon | Radius |
 |---|---|---|---|---|---|---|---|
-| XS | (none) | 16px; 18px for `default`, whose 1px border adds to the height | 10px / 2px (`px-2.5 py-0.5`) | 4px (`gap-1`) | `text-11-m` (11/12, 500) | 11–12px, set by the caller | `rounded-full`; 4px with `corner="rounded"`, 0 with `sharp` |
+| XS | (none) | 16px; 17px for `default`, whose 0.5px border adds to the height | 10px / 2px (`px-2.5 py-0.5`) | 4px (`gap-1`) | `text-11-m` (11/12, 500) | 11–12px, set by the caller | `rounded-full`; 4px with `corner="rounded"`, 0 with `sharp` |
 | S / M / L | — | — | — | — | — | — | — |
 
 Two callers resize it through `className`: `PackageDetail` sets `text-12-m` (12/16, 500), so that badge is 20px tall; the `Builder` savings badge sets `py-1`, so it's 20px tall too.

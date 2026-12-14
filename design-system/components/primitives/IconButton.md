@@ -39,7 +39,7 @@ Every colour comes from the L1 icon button tokens (below).
 | `muted` | #f6f6f6 | #181818 | none | #e4e4e7 | Close and back in pane and dialog headers |
 | `ghost` | transparent | #71717a | none | bg #f6f6f6, icon #181818 | Toolbars, nav rows, sheet close |
 | `clear` | transparent | #474747 (`type-1`) | none | bg #f6f6f6 (`surface-2`), icon #181818 (`type-0`) | Photographer dashboard: toolbars, panel headers, list rows (`size="sm"` 32px or `"lg"` 40px) |
-| `outline` | white | #474747 | 1px #e4e4e7, `0 1px 2px rgba(0,0,0,.06)` | bg #f6f6f6, icon #181818 | On a light surface that needs an edge (heading pencil, footer social links) |
+| `outline` | white | #474747 | 0.5px (`--stroke`) #e4e4e7, `0 1px 2px rgba(0,0,0,.06)` | bg #f6f6f6, icon #181818 | On a light surface that needs an edge (heading pencil, footer social links) |
 | `photo` | `grey-0-90` (white at 90%) + `backdrop-blur` | #181818 | none | white | Over a photo (tile favourite, download, hide) |
 | `dark` | transparent | white at 80% | none | bg white at 10%, icon white | On a dark surface (lightbox header and arrows, selection bar cancel) |
 | `pressed` (toggle on, any variant) | #181818 | #fafafa | none | same | Quick buy on a catalog's product |

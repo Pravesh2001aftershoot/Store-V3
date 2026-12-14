@@ -12,7 +12,7 @@ export { CORNERS, CORNER_NAMES, cornerClass } from './corners'
 /** Small label over a photo or card ("Sold out", "New"). `corner`: `pill` (default), `rounded` (4px) or `sharp`. */
 export function Badge({ className, tone = 'default', corner = 'pill', children }) {
   const tones = {
-    default: 'bg-(--ui--surface-badge-default) text-(--ui--text-badge-default) border border-(color:--ui--border-badge-default) backdrop-blur',
+    default: 'bg-(--ui--surface-badge-default) text-(--ui--text-badge-default) border-(length:--stroke) border-(color:--ui--border-badge-default) backdrop-blur',
     dark: 'bg-(--ui--surface-badge-dark) text-(--ui--text-badge-dark)',
     success: 'bg-(--ui--surface-badge-success) text-(--ui--text-badge-success)',
     muted: 'bg-(--ui--surface-badge-muted) text-(--ui--text-badge-muted)',
@@ -97,7 +97,7 @@ export function Accordion({ items, className, defaultOpen = -1, expanded = false
   const [state, setOpen] = useState(defaultOpen)
   const open = (i) => expanded || state === i
   return (
-    <div className={cn('divide-y divide-(color:--ui--border-accordion) border-y border-(color:--ui--border-accordion)', className)}>
+    <div className={cn('divide-y-(length:--stroke) divide-(color:--ui--border-accordion) border-y-(length:--stroke) border-(color:--ui--border-accordion)', className)}>
       {items.map((it, i) => (
         <div key={it.id ?? it.q}>
           <button
@@ -143,7 +143,7 @@ export function CollapsibleCard({ title, aside, footer, defaultOpen = true, flus
   const id = useId()
   const px = flush ? 'px-0' : 'px-5'
   return (
-    <section className={cn(!flush && 'rounded-2xl border border-(color:--ui--border-card) bg-(--ui--surface-card)', className)}>
+    <section className={cn(!flush && 'rounded-2xl border-(length:--stroke) border-(color:--ui--border-card) bg-(--ui--surface-card)', className)}>
       <h2>
         <button
           type="button"
@@ -168,7 +168,7 @@ export function CollapsibleCard({ title, aside, footer, defaultOpen = true, flus
             className="overflow-hidden"
           >
             <div className={cn(px, 'pb-4')}>{children}</div>
-            {footer && <div className={cn('border-t border-(color:--ui--border-card) py-4', px)}>{footer}</div>}
+            {footer && <div className={cn('border-t-(length:--stroke) border-(color:--ui--border-card) py-4', px)}>{footer}</div>}
           </motion.div>
         )}
       </AnimatePresence>

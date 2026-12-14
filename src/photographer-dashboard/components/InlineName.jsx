@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { PencilSimple } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
+import { Field } from '../../components/ui'
 
 /**
  * A name shown as text that turns into a field when clicked (a page title, a catalog name).
@@ -22,7 +23,8 @@ export function InlineName({ value, onSave, limit = 60, label, className }) {
 
   if (editing) {
     return (
-      <input
+      <Field
+        size="inline"
         autoFocus
         value={draft}
         maxLength={limit}
@@ -34,7 +36,7 @@ export function InlineName({ value, onSave, limit = 60, label, className }) {
           if (e.key === 'Enter') finish(true)
           if (e.key === 'Escape') finish(false)
         }}
-        className={cn('-mx-2 w-full min-w-0 rounded-lg bg-(--ui--surface-dash-inline-name-edit) px-2 text-inherit outline-none ring-2 ring-(color:--ui--ring-dash-inline-name-edit)', className)}
+        className={cn('-mx-2 w-full min-w-0', className)}
       />
     )
   }

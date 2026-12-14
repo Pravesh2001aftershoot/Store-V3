@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { cn } from '../../lib/utils'
-import { cornerClass } from '../../components/ui/corners'
+import { Field } from '../../components/ui'
 import { usePhone, useTopOffset } from '../lib/hooks'
 
 // Small building blocks used across the dashboard tabs. Everything is built from the app's tokens
@@ -35,7 +35,8 @@ export function PageHeader({ title, actions, className }) {
   return (
     <div className={cn('flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between', className)}>
       <div className="min-w-0 flex-1">
-        <h1 className="truncate text-30-m text-(--ui--text-dash-page-title) max-sm:text-24-m">{title}</h1>
+        {/* Plain text truncates here; a component title (InlineName) truncates itself, so its rename field and focus ring aren't clipped. */}
+        <h1 className={cn('text-30-m text-(--ui--text-dash-page-title) max-sm:text-24-m', typeof title === 'string' && 'truncate')}>{title}</h1>
       </div>
       {/* Phones: actions stack full width (primary on top). A page's primary action belongs in `BottomCTA` instead. */}
       {actions && <div className={cn('flex shrink-0 items-center gap-2 sm:flex-wrap', PHONE_STACK)}>{actions}</div>}
@@ -78,7 +79,7 @@ export function BottomCTA({ children, className }) {
         exit={{ y: '100%' }}
         transition={{ duration: 0.45, ease }}
         className={cn(
-          'fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-(color:--ui--border-dash-bottom-cta) bg-(--ui--surface-dash-bottom-cta) px-4 pt-3 backdrop-blur-md',
+          'fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t-(length:--stroke) border-(color:--ui--border-dash-bottom-cta) bg-(--ui--surface-dash-bottom-cta) px-4 pt-3 backdrop-blur-md',
           'pb-[max(12px,env(safe-area-inset-bottom))]',
           PHONE_STACK,
           className
@@ -119,7 +120,7 @@ export function Stat({ label, value, hint }) {
 /** Dashed empty state. */
 export function Empty({ icon: Icon, title, children, action }) {
   return (
-    <div className="flex flex-col items-center rounded-2xl border border-dashed border-(color:--ui--border-dash-empty) px-6 py-14 text-center">
+    <div className="flex flex-col items-center rounded-2xl border-(length:--stroke) border-dashed border-(color:--ui--border-dash-empty) px-6 py-14 text-center">
       {Icon && (
         <span className="grid h-12 w-12 place-items-center rounded-full bg-(--ui--surface-dash-empty-icon) text-(--ui--text-dash-empty-icon)">
           <Icon size={24} />
@@ -140,42 +141,36 @@ export function Avatar({ initials, size = 'md', className }) {
 }
 
 /**
- * Money input: a $ prefix, whole or cents. Empty clears the override (`onChange(null)`).
- * `corner`: `rounded` (4px, default) or `pill`, the filled look of the store editors' side panel. `blankZero`: 0 shows as an
- * empty field (its `placeholder`, no prefix) rather than "0".
+ * Money input on the shared `Field`: a `$` / `+$` prefix, whole or cents. Empty clears the override (`onChange(null)`).
+ * The edge darkens (`modified`) while the value differs from `original`. `corner`: `rounded` (4px, default) or
+ * `pill`, the filled look of the store editors' side panel. `blankZero`: 0 shows as an empty field (its
+ * `placeholder`, no prefix) rather than "0". className is for layout (width; 104px by default).
  */
 export function PriceInput({ value, onChange, original, label, prefix = '$', placeholder, blankZero = false, corner = 'rounded', className }) {
-  const pill = corner === 'pill'
   const show = (n) => (blankZero && !n ? '' : String(n))
   const [text, setText] = useState(show(value))
   useEffect(() => { setText(show(value)) }, [value]) // eslint-disable-line react-hooks/exhaustive-deps
-  const changed = original != null && value !== original
   return (
-    <label
-      className={cn(
-        'relative flex h-9 w-[104px] shrink-0 items-center border transition focus-within:border-(color:--ui--border-dash-price-input-focus) focus-within:ring-4 focus-within:ring-(color:--ui--ring-dash-price-input-focus)',
-        cornerClass(corner),
-        pill ? 'bg-(--ui--surface-dash-price-input-pill)' : 'bg-(--ui--surface-dash-price-input)',
-        changed ? 'border-(color:--ui--border-dash-price-input-changed)' : 'border-(color:--ui--border-dash-price-input)',
-        className
-      )}
-    >
-      {(!blankZero || text !== '') && <span className={cn('shrink-0 text-13-r text-(--ui--text-dash-price-input-prefix)', pill ? 'pl-3.5' : 'pl-2.5')}>{prefix}</span>}
-      <input
-        inputMode="decimal"
-        aria-label={label}
-        placeholder={placeholder}
-        value={text}
-        onChange={(e) => {
-          const t = e.target.value.replace(/[^\d.]/g, '').slice(0, 7)
-          setText(t)
-          if (t === '') return
-          const n = Math.round(parseFloat(t) * 100) / 100
-          if (Number.isFinite(n)) onChange(n)
-        }}
-        onBlur={() => { if (text === '') onChange(null) }}
-        className={cn('h-full w-full min-w-0 bg-transparent pr-2.5 text-14-r tabular-nums text-(--ui--text-dash-price-input) outline-none placeholder:text-(--ui--text-dash-price-input-placeholder)', blankZero && text === '' ? (pill ? 'pl-3.5' : 'pl-2.5') : 'pl-1')}
-      />
-    </label>
+    <Field
+      size="sm"
+      corner={corner}
+      variant={corner === 'pill' ? 'muted' : 'outline'}
+      numeric
+      modified={original != null && value !== original}
+      prefix={!blankZero || text !== '' ? prefix : null}
+      inputMode="decimal"
+      aria-label={label}
+      placeholder={placeholder}
+      value={text}
+      onChange={(e) => {
+        const t = e.target.value.replace(/[^\d.]/g, '').slice(0, 7)
+        setText(t)
+        if (t === '') return
+        const n = Math.round(parseFloat(t) * 100) / 100
+        if (Number.isFinite(n)) onChange(n)
+      }}
+      onBlur={() => { if (text === '') onChange(null) }}
+      className={cn('w-[104px] shrink-0', className)}
+    />
   )
 }
