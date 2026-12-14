@@ -42,6 +42,16 @@ Storybook (`src/stories/`, served at `/storybook`) is the component library. Eve
 2. **Don't hand-roll a pattern that exists.** No raw `<button>`, `<input>`, `<select>`, pill, tag, badge, tab bar, checkbox or sheet built from Tailwind classes when a component covers it. Don't keep a second copy of a component in another file either.
 3. **If nothing fits, add it to the library first.** Build the new component (or a new variant of an existing one) in `src/components/ui/` (or the shared folder for its area), add a story for it under the right group in `src/stories/`, document it in `DesignSystem.md`, and then use it on the screen. A pattern used on one screen today should be reusable on the next.
 4. **When you touch a screen, move it onto the library.** If the code you're changing still hand-rolls something Storybook has, swap it for the component as part of the change.
+5. **Every new screen is built from Foundations.** Any screen, page, pane or flow added from now on, on either side, is put together from the Foundations components (`src/components/ui/`, the Foundations group in Storybook) and the library components built on them. A new screen adds no new hand-styled controls.
+
+## Foundations use L1 tokens only
+
+Colours come in layers, all in `src/index.css`: **L0 · Primitives** (the raw palette: `grey-*`, the colour scales and their transparents), **L1 · Semantic tokens** (`surface-*`, `type-*`, `edge-*`, `primary`, `static-*`, `scrim-*`, …, each pointing at L0), and the **component tokens** (`--ui--{surface|text|border|ring}-{component}[-{part}][-{state}]`).
+
+1. **Foundations components are coloured only by their component tokens.** Every colour in a component in `src/components/ui/` (base, hover, active, focus, disabled, selected) reads a `--ui--*` token. No raw hex, `white`, `black`, Tailwind palette classes (`bg-gray-100`, `text-red-500`), or L0 variables.
+2. **Component tokens point at L1 semantic tokens, never at L0.** Write `--ui--surface-chip: var(--surface-2)`, not `var(--grey-75)`. If no L1 token fits, add the L1 token first (pointing at L0), document it in `DesignSystem.md`, then point the component token at it.
+3. **Nothing uses L0 directly.** Screens and components never reference an L0 primitive, either as a CSS variable or as a class. Only L1 tokens point at L0.
+4. **A new component or variant adds its tokens.** Give it its own `--ui--*` tokens for each state, list them in `DesignSystem.md` (Component colour map) and in the component's spec, and show them in its story's Tokens table where the component has one.
 
 ## Conventions
 

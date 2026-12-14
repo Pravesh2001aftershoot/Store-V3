@@ -12,7 +12,7 @@ import Toaster from '../gallery/components/Toaster'
 import { usePortfolio } from '../portfolio/data/config'
 import { Dialog, IconButton, Menu, Tooltip } from '../components/ui'
 import { ease } from './components/ui'
-import { Avatar } from '../components/ui'
+import { AccountButton, Avatar } from '../components/ui'
 import { PHONE_BAR_H, usePhone, useWideNav } from './lib/hooks'
 import GalleriesPage from './galleries/GalleriesPage'
 import WithGallery, { CoverImage } from './galleries/GalleryCover'
@@ -380,27 +380,16 @@ function AccountMenu({ full, name, initials }) {
       }
       items={ACCOUNT_ITEMS.map((it) => ({ label: it.label, icon: it.icon, onSelect: () => navigate(accountPath(it.tab)) }))}
       trigger={({ open, toggle }) => (
-        <button
-          type="button"
+        <AccountButton
+          name={name}
+          initials={initials}
+          compact={!full}
+          open={open}
+          current={here}
           onClick={toggle}
           aria-haspopup="menu"
           aria-expanded={open}
-          aria-label={full ? undefined : `${name}, account`}
-          className={cn(
-            'group relative flex w-full min-w-0 items-center gap-2.5 rounded-lg text-left transition',
-            full ? 'p-2' : 'p-1',
-            open || here ? 'bg-surface-2' : 'hover:bg-surface-2-60'
-          )}
-        >
-          <Avatar initials={initials} size="sm" tone="dark" />
-          {!full && !open && <Tooltip side="right" title={name} detail="Account" />}
-          {full && (
-            <>
-              <span className="min-w-0 flex-1 truncate text-13-m text-type-0">{name}</span>
-              <CaretDown size={16} className={cn('shrink-0 text-type-3 transition-transform duration-300', open && 'rotate-180')} />
-            </>
-          )}
-        </button>
+        />
       )}
     />
   )

@@ -759,6 +759,13 @@
   --ui--text-dash-storage-link: var(--type-2);
   --ui--text-dash-storage-link-hover: var(--type-0);
   --ui--surface-dash-storage-link-hover: var(--surface-2-60);
+  /* AccountButton: the account row that opens the account menu */
+  --ui--surface-account-button: transparent;
+  --ui--surface-account-button-hover: var(--surface-2-60);
+  --ui--surface-account-button-active: var(--surface-2); /* menu open, or on the account pages */
+  --ui--text-account-button: var(--type-0);
+  --ui--text-account-button-caret: var(--type-3);
+  --ui--border-account-button-focus: var(--edge-focus);
 
   /* Edge (L1): borders, dividers, rings and outlines. edge-0 is the strongest, higher numbers are subtler. */
   --edge-0: var(--grey-900); /* selected, checked, active edges */
