@@ -28,8 +28,8 @@ const SHOWN = 6 // transactions before "Show all"
 
 /**
  * Account: opened from the account menu on the profile row at the bottom of the sidebar. Three tabs:
- *   Profile — contact and business details, time zone and language, search-engine visibility
- *             and uploads. Edits are a draft until Save (SaveBar).
+ *   Profile — contact and business details, time zone and language, search-engine visibility,
+ *             branding ("Powered by Aftershoot" in gallery footers) and uploads. Edits are a draft until Save (SaveBar).
  *   Store   — payment providers (Stripe, PayPal, Square, cash), holding orders for approval and
  *             the store currency (StoreSettingsTab).
  *   Billing — the subscription (plan, next renewal, auto-renew, card) and its transactions (dummy).
@@ -132,6 +132,17 @@ function ProfileTab({ email }) {
           <ToggleRow label="Portfolio" hint="Show your portfolio in search results." checked={draft.search.portfolio} onChange={(v) => setSearch({ portfolio: v })} />
           <ToggleRow label="Collections" hint="Show your public collections in search results." checked={draft.search.collections} onChange={(v) => setSearch({ collections: v })} />
           <ToggleRow label="Galleries" hint="Show client galleries in search results. Password-protected galleries are never listed." checked={draft.search.galleries} onChange={(v) => setSearch({ galleries: v })} />
+        </Rows>
+      </Section>
+
+      <Section title="Branding" desc="What your clients see at the bottom of your galleries.">
+        <Rows first>
+          <ToggleRow
+            label="Show “Powered by Aftershoot”"
+            hint="Adds a small “Powered by Aftershoot” line to the footer of every gallery. Turn it off to remove it."
+            checked={draft.poweredBy}
+            onChange={(v) => set({ poweredBy: v })}
+          />
         </Rows>
       </Section>
 

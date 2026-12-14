@@ -264,6 +264,7 @@ Opens from "Edit footer". The editor uses the cover editor's shell ([EditorPane.
 | Wordmark template email | Hover | Underline `border → type-0`, arrow nudges up-right | `translate 0.5`, Tailwind default | Tailwind |
 | "Back to top" | Click | Smooth-scrolls to the top of the page | `scrollTo({ behavior: 'smooth' })` | Browser native |
 | "Terms of use" / "Privacy policy" | Hover / click | Text `type-3 → type-0` and underlined on hover; opens the photographer's page in a new tab | Tailwind default | Tailwind + browser |
+| "Powered by Aftershoot" | Hover / click | Text `type-3 → type-0` and underlined on hover; opens aftershoot.com in a new tab. Shown in every template's small print until the photographer turns off **Show “Powered by Aftershoot”** in the dashboard (Account › Profile › Branding); the footer editor has no switch for it | Tailwind default | Tailwind + browser |
 
 ### Collection headings and heading editor: [src/gallery/templates/set-header/SectionHeader.jsx](src/gallery/templates/set-header/SectionHeader.jsx), [SectionEditor.jsx](src/gallery/templates/set-header/SectionEditor.jsx)
 

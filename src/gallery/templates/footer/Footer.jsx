@@ -3,6 +3,7 @@ import { ArrowUp, ArrowUpRight, PencilSimple, ArrowRight } from '@phosphor-icons
 import { Button, Eyebrow, IconButton } from '../../../components/ui'
 import PhotographerLink from '../../../components/PhotographerLink'
 import { cn } from '../../../lib/utils'
+import { useAccount } from '../../../photographer-dashboard/account/account'
 import { LEGAL, SURFACES, isEmail, linkUrl, platform, socialUrl } from './config'
 
 // Gallery footer, laid out from `config` (see ./config.js). Six templates, each its own structure,
@@ -39,7 +40,7 @@ const DARK_TOKENS = {
 }
 
 /** Everything the templates draw, resolved once: empty or invalid pieces come back null. */
-function resolve(gallery, config, photo) {
+function resolve(gallery, config, photo, poweredBy) {
   const { layout: L, show, content: C, socials } = config
   const surface = SURFACES.find((s) => s.id === L.surface) ?? SURFACES[0]
   const text = (key) => (show[key] && C[key]?.trim()) || null
@@ -60,11 +61,14 @@ function resolve(gallery, config, photo) {
       ? socials.map((s) => ({ ...s, href: socialUrl(s), meta: platform(s.platform) })).filter((s) => s.href && s.meta)
       : [],
     photo,
+    // "Powered by Aftershoot": on unless the photographer turns it off in Account › Profile › Branding.
+    poweredBy,
   }
 }
 
 export default function Footer({ gallery, config, photo, onGallery, onEdit, className }) {
-  const d = resolve(gallery, config, photo)
+  const [account] = useAccount()
+  const d = resolve(gallery, config, photo, account.poweredBy)
   const Template = TEMPLATES[d.L.template] ?? Simple
   return (
     <footer
@@ -159,6 +163,18 @@ function Legal({ d, className }) {
   )
 }
 
+const AFTERSHOOT_URL = 'https://aftershoot.com'
+
+/** "Powered by Aftershoot", linking to aftershoot.com in a new tab. Nothing when the photographer has turned it off. */
+function PoweredBy({ d, className }) {
+  if (!d.poweredBy) return null
+  return (
+    <a href={AFTERSHOOT_URL} target="_blank" rel="noreferrer" className={cn('underline-offset-2 transition hover:text-type-0 hover:underline', className)}>
+      Powered by Aftershoot
+    </a>
+  )
+}
+
 function BackToTop({ d, className }) {
   if (!d.show.backToTop) return null
   return (
@@ -175,6 +191,7 @@ function SmallPrint({ d, gallery, className }) {
       <div className="flex flex-col gap-2 @xl:flex-row @xl:items-center @xl:gap-6">
         <Credit d={d} gallery={gallery} />
         <Legal d={d} />
+        <PoweredBy d={d} />
       </div>
       <BackToTop d={d} className="self-start @xl:self-auto" />
     </div>
@@ -247,6 +264,7 @@ function Simple({ d, gallery, onGallery }) {
       <div className={cn('flex flex-col items-center gap-2', SMALL)}>
         <Credit d={d} gallery={gallery} />
         <Legal d={d} className="justify-center" />
+        <PoweredBy d={d} />
         <BackToTop d={d} />
       </div>
     </div>
@@ -316,6 +334,7 @@ function Talk({ d, gallery, onGallery }) {
         <div className={cn('flex flex-col gap-2 @xl:flex-row @xl:items-center @xl:gap-6', SMALL)}>
           <Credit d={d} gallery={gallery} />
           <Legal d={d} />
+          <PoweredBy d={d} />
           <BackToTop d={d} className="self-start @xl:self-auto" />
         </div>
       </div>
@@ -408,6 +427,7 @@ function Grid({ d, gallery, onGallery }) {
           <div className={cn(cell, 'flex flex-col items-start justify-end gap-2 @xl:flex-row @xl:items-end @xl:gap-6', SMALL)}>
             <Credit d={d} gallery={gallery} />
             <Legal d={d} />
+            <PoweredBy d={d} />
           </div>
           {d.show.backToTop && (
             <div className={cn(cell, 'flex items-end', SMALL)}>
@@ -467,6 +487,7 @@ function WordmarkTemplate({ d, gallery, onGallery }) {
         <div className="flex flex-col gap-2 @xl:flex-row @xl:items-center @xl:gap-6">
           <span>© {YEAR} {gallery.studio}</span>
           <Legal d={d} />
+          <PoweredBy d={d} />
         </div>
         <BackToTop d={d} className="self-start @xl:self-auto" />
       </div>

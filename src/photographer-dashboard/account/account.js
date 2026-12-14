@@ -1,7 +1,7 @@
 import { persisted, readJSON } from '../../lib/persisted'
 
-// The photographer's account: contact and business details, formats, search-engine visibility and
-// upload preferences (saved under `store-v3:account`), plus the subscription and its charges
+// The photographer's account: contact and business details, formats, search-engine visibility,
+// branding (the "Powered by Aftershoot" line in gallery footers) and upload preferences (saved under `store-v3:account`), plus the subscription and its charges
 // (dummy data for the prototype, dated relative to today so it always looks current).
 
 const KEY = 'store-v3:account'
@@ -56,6 +56,7 @@ export const DEFAULTS = {
   language: 'en',
   search: { portfolio: true, collections: true, galleries: false },
   optimizeOriginals: false,
+  poweredBy: true,
 }
 
 const str = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '')
@@ -79,6 +80,7 @@ function load(key) {
       galleries: bool(search.galleries, DEFAULTS.search.galleries),
     },
     optimizeOriginals: bool(s.optimizeOriginals, DEFAULTS.optimizeOriginals),
+    poweredBy: bool(s.poweredBy, DEFAULTS.poweredBy),
   }
 }
 

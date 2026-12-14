@@ -479,6 +479,7 @@ Everything here saves straight away (no Save button) and survives a reload.
 | Edit any Profile setting (type, pick, toggle) | Kept as a draft. The save bar appears ("Unsaved changes", Dismiss, Save; on phones the bottom bar with Save over Dismiss). Closing the tab while unsaved asks first. |
 | **Save** (Profile) | Saves to `store-v3:account`; toast "Profile saved"; the bar hides. |
 | **Dismiss** | Drops the draft back to the saved values. |
+| **Show “Powered by Aftershoot”** switch (Profile › Branding) | Part of the draft like the others. Once saved, off removes the "Powered by Aftershoot" line from every gallery footer; on puts it back. |
 | Account email | Read-only (greyed); the hint says to contact support. |
 | Mobile number | Characters other than digits, spaces and `+ - ( )` are ignored; stops at 20. |
 | Country, Time zone, Language | Native select on tablet and desktop; a bottom sheet of options on phones. |
