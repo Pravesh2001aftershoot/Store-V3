@@ -6,7 +6,7 @@ import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/IconButton.md?raw'
 import { StateTokens } from './tokenTable'
 
-const VARIANTS = ['muted', 'ghost', 'clear', 'outline', 'photo', 'dark']
+const VARIANTS = ['muted', 'ghost', 'clear', 'outline', 'photo', 'glass', 'dark']
 const SIZES = ['sm', 'md', 'lg']
 
 export default {
@@ -41,6 +41,12 @@ export const Variants = {
           <IconButton {...args} icon={args.icon ?? DownloadSimple} variant="photo" size="sm" aria-label="Download" />
         </div>
       </div>
+      <div className="relative h-20 w-28 overflow-hidden rounded-lg">
+        <img src="https://picsum.photos/id/1011/300/200" alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <div className="absolute right-2 top-2">
+          <IconButton {...args} icon={args.icon ?? PencilSimple} variant="glass" aria-label="Edit cover" />
+        </div>
+      </div>
       <div className="flex gap-1 rounded-full bg-type-0 p-1">
         <IconButton {...args} icon={args.icon ?? Heart} variant="dark" size="lg" aria-label="Favourite" />
         <IconButton {...args} icon={args.icon ?? X} variant="dark" size="lg" aria-label="Close" />
@@ -53,7 +59,7 @@ export const Sizes = {
   name: 'Sizes (S · M · L)',
   render: (args) => (
     <div className="space-y-4">
-      {VARIANTS.filter((v) => v !== 'photo' && v !== 'dark').map((v) => (
+      {VARIANTS.filter((v) => v !== 'photo' && v !== 'glass' && v !== 'dark').map((v) => (
         <div key={v} className="flex items-center gap-4">
           {SIZES.map((s) => <IconButton key={s} {...args} variant={v} size={s} icon={args.icon ?? ArrowLeft} aria-label="Back" />)}
           <span className="text-12-r text-type-2">{v} · 32 / 36 / 40px · icon 16 / 16 / 20px</span>
@@ -107,7 +113,7 @@ function PressedDemo(args) {
 export const Pressed = { name: 'Pressed (toggle)', render: (args) => <PressedDemo {...args} /> }
 
 // L1 icon button tokens: --ui--{surface|text|border}-icon-{variant}[-{state}] (src/index.css).
-const TOKEN_ROWS = [...VARIANTS, 'pressed']
+const TOKEN_ROWS = [...VARIANTS.filter((v) => v !== 'glass'), 'pressed'] // glass shares Button's --ui--*-glass tokens
 
 /** The L1 tokens behind every variant, the pressed toggle and each state. The checker shows transparency. */
 /** `active`: the variant's own pressed look held on, with no ARIA. A trigger whose popover is open (the gallery nav's account menu); pass `aria-expanded`. */

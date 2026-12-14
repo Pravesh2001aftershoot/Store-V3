@@ -95,8 +95,10 @@ The logo is forced white (`brightness-0 invert`). The actions take the side the 
 
 | Action | Full bleed | Composed |
 |---|---|---|
-| "Edit cover" | `bg-static-white-20`, white text, `backdrop-blur-md` | `bg-static-white-90`, `type-0` text, `shadow-sm` |
-| "Print store" | 1px `static-white-35` border, white text, `backdrop-blur-sm` | `bg-static-white-90`, `type-0` text, `shadow-sm` |
+| "Edit cover" | `Button` `glass` `lg` with PencilSimple; on phones an `IconButton` `glass` (36px) named "Edit cover" | `Button` `light` `lg`; on phones `IconButton` `photo` |
+| "Print store" | `Button as={Link}` `glass` `lg` with Handbag, to `/store` | `Button` `light` `lg` |
+
+`glass` is white at 10% with a blur and a 0.5px white-at-35% edge (20% on hover); `light` is solid white (90% on hover). Both come from the Foundations Button and IconButton, with their focus ring.
 
 ### Buttons
 
@@ -144,12 +146,12 @@ They are set as `--mx` and `--my` on the text layer.
 | State | Trigger | What changes |
 |---|---|---|
 | Default | | As in Variants. |
-| Hover: Edit cover | Pointer over | Full bleed `static-white-20 → static-white-20`; composed `static-white-90 → static-white`. |
-| Hover: Print store | Pointer over | Full bleed fill `→ static-white-10`; composed `static-white-90 → static-white`. |
+| Hover: Edit cover | Pointer over | Photo cover `glass` fill `static-white-10 → static-white-20`; composed `light` `static-white → static-white-90`. |
+| Hover: Print store | Pointer over | Same as Edit cover. |
 | Hover: secondary CTA | Pointer over | Fill `→ static-white-10`, arrow slides (Button). |
 | Hover: primary CTA | Pointer over | `light` Button: `static-white → static-white-90`. |
 | Hover: photographer name | Pointer over (subtitle) | Underlined (`PhotographerLink`, 2px offset); `hover:text-static-white` on full bleed. |
-| Focus-visible | Keyboard | CTAs: Button ring (2px `ring` #181818, 2px white offset). Edit cover and Print store have no focus style of their own (browser outline). |
+| Focus-visible | Keyboard | CTAs: Button ring (2px `ring` #181818, 2px white offset). Edit cover and Print store use the same Button / IconButton ring. |
 | Pressed | `:active` | CTAs scale to 0.98 (Button). |
 | Editing | `editing` true | "Edit cover" is removed. The frame shrinks to `inset` (see `CoverSection`). The top bar still shows (it shows whenever `editing` is false, the logo is in the bar, or the store link is on). |
 | Not editable | `onEdit` undefined | No "Edit cover". |

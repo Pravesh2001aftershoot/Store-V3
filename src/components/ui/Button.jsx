@@ -27,6 +27,8 @@ const VARIANTS = {
   negative: 'bg-(--ui--surface-negative) text-(--ui--text-negative) hover:bg-(--ui--surface-negative-hover) hover:text-(--ui--text-negative-hover) active:bg-(--ui--surface-negative-active) active:text-(--ui--text-negative-active) focus-visible:bg-(--ui--surface-negative-focus) focus-visible:text-(--ui--text-negative-focus) focus-visible:outline-(--ui--border-negative-focus) disabled:bg-(--ui--surface-negative-disabled) disabled:text-(--ui--text-negative-disabled) aria-disabled:bg-(--ui--surface-negative-disabled) aria-disabled:text-(--ui--text-negative-disabled)',
   // Light: white on photos and dark surfaces
   light: 'bg-(--ui--surface-light) text-(--ui--text-light) hover:bg-(--ui--surface-light-hover) hover:text-(--ui--text-light-hover) active:bg-(--ui--surface-light-active) active:text-(--ui--text-light-active) focus-visible:bg-(--ui--surface-light-focus) focus-visible:text-(--ui--text-light-focus) focus-visible:outline-(--ui--border-light-focus) disabled:bg-(--ui--surface-light-disabled) disabled:text-(--ui--text-light-disabled) aria-disabled:bg-(--ui--surface-light-disabled) aria-disabled:text-(--ui--text-light-disabled)',
+  // Glass: see-through white with a blur, for a button over a photo (photo cover pills)
+  glass: 'border-(length:--stroke) border-(--ui--border-glass) backdrop-blur-md bg-(--ui--surface-glass) text-(--ui--text-glass) hover:bg-(--ui--surface-glass-hover) hover:text-(--ui--text-glass-hover) hover:border-(--ui--border-glass-hover) active:bg-(--ui--surface-glass-active) active:text-(--ui--text-glass-active) focus-visible:bg-(--ui--surface-glass-focus) focus-visible:text-(--ui--text-glass-focus) focus-visible:outline-(--ui--border-glass-focus) disabled:bg-(--ui--surface-glass-disabled) disabled:text-(--ui--text-glass-disabled) aria-disabled:bg-(--ui--surface-glass-disabled) aria-disabled:text-(--ui--text-glass-disabled) disabled:border-(--ui--border-glass-disabled)',
   // Text / hyperlink
   link: 'bg-(--ui--surface-link) text-(--ui--text-link) hover:bg-(--ui--surface-link-hover) hover:text-(--ui--text-link-hover) active:bg-(--ui--surface-link-active) active:text-(--ui--text-link-active) focus-visible:bg-(--ui--surface-link-focus) focus-visible:text-(--ui--text-link-focus) focus-visible:outline-(--ui--border-link-focus) disabled:bg-(--ui--surface-link-disabled) disabled:text-(--ui--text-link-disabled) aria-disabled:bg-(--ui--surface-link-disabled) aria-disabled:text-(--ui--text-link-disabled) underline-offset-4 hover:underline',
 }
@@ -66,6 +68,7 @@ const ACTIVE = {
   ghost: 'bg-(--ui--surface-clear-active) text-(--ui--text-clear-active)',
   negative: 'bg-(--ui--surface-negative-active) text-(--ui--text-negative-active)',
   light: 'bg-(--ui--surface-light-active) text-(--ui--text-light-active)',
+  glass: 'bg-(--ui--surface-glass-active) text-(--ui--text-glass-active)',
   link: 'bg-(--ui--surface-link-active) text-(--ui--text-link-active)',
 }
 

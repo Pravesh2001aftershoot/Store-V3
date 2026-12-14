@@ -205,14 +205,14 @@ The drawer opens from the header cart button on every store screen. It also open
 | Text block | Position, alignment or width changes in the editor | Glides to its new place | `layout="position"`, `0.5s`, `ease` | framer-motion |
 | Cover frame | Editor opens / closes, or the phone sheet collapses | Shrinks to the space beside (desktop) or above (phone) the editor, and grows back | `left` / `bottom`, `550ms`, `cubic-bezier(.22,1,.36,1)` | Tailwind |
 | Logo ("In text" position) | Page load | Fade up | `y 12 → 0`, `0.9s`, `ease`, delay `0.2s` | framer-motion |
-| "Edit cover" button (top bar) | Hover | Background `static-white-20 → static-white-20`. Hidden while editing | Tailwind default | Tailwind |
+| "Edit cover" button (top bar) | Hover / press | [Button](#button-srccomponentsuibuttonjsx) `glass` on a photo cover (`static-white-10 → static-white-20`), `light` on a composed one. Icon only on phones (`IconButton`). Hidden while editing | Tailwind default | Tailwind |
 | Date · photo count | Page load | Fade up | `opacity 0 → 1`, `y 12 → 0`, `0.9s`, `ease`, delay `0.3s` | framer-motion |
 | Client name (H1) | Page load | Fade up | `y 24 → 0`, `1s`, `ease`, delay `0.4s` | framer-motion |
 | "Photographed by" | Page load | Fade up | `y 16 → 0`, `0.9s`, `ease`, delay `0.55s` | framer-motion |
 | CTA row | Page load | Fade up | `y 16 → 0`, `0.9s`, `ease`, delay `0.7s` | framer-motion |
 | "View gallery" button | Click | Smooth-scrolls to the grid. Also has the [Button](#button-srccomponentsuibuttonjsx) press and hover effects | `scrollIntoView({ behavior: 'smooth' })` | Browser native |
 | "Shop prints" button | Hover | [Button](#button-srccomponentsuibuttonjsx) arrow `slide` interaction | n/a | Tailwind |
-| "Print store" link (top right) | Hover | Background `→ static-white-10` | Tailwind default | Tailwind |
+| "Print store" link (top right) | Hover / press | Same as Edit cover (a `Button` rendered as a link to `/store`) | Tailwind default | Tailwind |
 
 ### Cover editor: [src/gallery/templates/cover/CoverEditor.jsx](src/gallery/templates/cover/CoverEditor.jsx), [controls.jsx](src/gallery/templates/cover/controls.jsx)
 

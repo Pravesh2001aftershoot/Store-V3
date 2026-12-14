@@ -5,7 +5,7 @@ A round, icon-only button for close, back, edit, more and tile actions.
 | | |
 |---|---|
 | Source | `src/components/ui/IconButton.jsx` (`IconButton`, `ICON_BUTTON_VARIANTS`, `ICON_BUTTON_SIZES`), re-exported from `src/components/ui/index.jsx`. Shares the interaction library in `src/components/ui/interactions.jsx` with `Button`. |
-| Used in | `muted`: close / back in `CartDrawer`, `QuickBuy`, `FacePane`, `DownloadPane`, `SizePrompt`, `EditorPane`, the `Builder` close and the store `Layout` menu button (`lg`). `ghost`: back buttons in those panes, the NavBar account button and, on tablet, its Layout, People and Download (`lg`, with `active` while open), the `Popover` ✕ (`sm`), `CoverEditor` (step back, focal point, remove upload), `FooterEditor` remove profile, `QuickBuy` quantity steppers. `outline`: the collection heading pencil (`SectionHeader`); with `pressed`, the dashboard catalog's Quick buy toggle (`StoreTab`, `sm`). `photo`: tile actions in `Photo`. `outline` `lg` with `as="a"`: the footer's social links (`Footer`). `dark`: the `Lightbox` header buttons and arrows, and the `SelectionBar` cancel. `clear`: the photographer dashboard's toolbars and panels (`sm` 32px with 16px icons, `md` for the `Modal` ✕, `lg` 40px with 20px icons). In the dashboard, row ⋯ menu triggers are `ghost` `sm`, the photo tile's ⋮ is `dark` `sm`, and collection options are `muted` `lg`. |
+| Used in | `muted`: close / back in `CartDrawer`, `QuickBuy`, `FacePane`, `DownloadPane`, `SizePrompt`, `EditorPane`, the `Builder` close and the store `Layout` menu button (`lg`). `ghost`: back buttons in those panes, the NavBar account button and, on tablet, its Layout, People and Download (`lg`, with `active` while open), the `Popover` ✕ (`sm`), `CoverEditor` (step back, focal point, remove upload), `FooterEditor` remove profile, `QuickBuy` quantity steppers. `outline`: the collection heading pencil (`SectionHeader`); with `pressed`, the dashboard catalog's Quick buy toggle (`StoreTab`, `sm`). `photo`: tile actions in `Photo`, and Edit cover on a composed `Cover` on phones. `glass`: Edit cover on a photo `Cover` on phones. `outline` `lg` with `as="a"`: the footer's social links (`Footer`). `dark`: the `Lightbox` header buttons and arrows, and the `SelectionBar` cancel. `clear`: the photographer dashboard's toolbars and panels (`sm` 32px with 16px icons, `md` for the `Modal` ✕, `lg` 40px with 20px icons). In the dashboard, row ⋯ menu triggers are `ghost` `sm`, the photo tile's ⋮ is `dark` `sm`, and collection options are `muted` `lg`. |
 | Built on | `forwardRef`, `cn()`, `IconSlot` |
 | Story | Foundations/IconButton: Playground, Variants, Sizes, Corners, Disabled, Interactions, Pressed. The `icon` control swaps to any Phosphor icon (preferred first, then A–Z) in every story; with `None`, each story shows its own sample icon (X in the Playground). Size and colour stay the button's. |
 
@@ -18,7 +18,7 @@ A round, icon-only button for close, back, edit, more and tile actions.
 
 | Prop | Type | Default | What it does |
 |---|---|---|---|
-| `variant` | `muted` · `ghost` · `clear` · `outline` · `photo` · `dark` | `muted` | Colour treatment. |
+| `variant` | `muted` · `ghost` · `clear` · `outline` · `photo` · `glass` · `dark` | `muted` | Colour treatment. |
 | `size` | `sm` · `md` · `lg` | `md` | 32, 36 or 40px square; binds the icon to 16, 16 or 20px. |
 | `corner` | `pill` · `rounded` · `sharp` | `pill` | Round, the spec's 4px radius, or square corners. Match it to the `Button`s beside it. |
 | `icon` | any Phosphor icon: component (`X`) or element (`<Heart weight="fill" />`) | | The icon, swappable. Takes the place of `children`. Size comes from the button size and colour from the variant, whatever the element was given. |
@@ -41,7 +41,8 @@ Every colour comes from the L1 icon button tokens (below).
 | `ghost` | transparent | #71717a | none | bg #f6f6f6, icon #181818 | Toolbars, nav rows, sheet close |
 | `clear` | transparent | #474747 (`type-1`) | none | bg #f6f6f6 (`surface-2`), icon #181818 (`type-0`) | Photographer dashboard: toolbars, panel headers, list rows (`size="sm"` 32px or `"lg"` 40px) |
 | `outline` | white | #474747 | 0.5px (`--stroke`) #e4e4e7, `0 1px 2px rgba(0,0,0,.06)` | bg #f6f6f6, icon #181818 | On a light surface that needs an edge (heading pencil, footer social links) |
-| `photo` | `grey-0-90` (white at 90%) + `backdrop-blur` | #181818 | none | white | Over a photo (tile favourite, download, hide) |
+| `photo` | `grey-0-90` (white at 90%) + `backdrop-blur` | #181818 | none | white | Over a photo (tile favourite, download, hide); the composed cover's Edit cover on phones |
+| `glass` | white at 10% + `backdrop-blur-md` | white | 0.5px white at 35% | white at 20% | Over a full photo: the photo cover's Edit cover on phones. Uses Button's `--ui--*-glass` tokens |
 | `dark` | transparent | white at 80% | none | bg white at 10%, icon white | On a dark surface (lightbox header and arrows, selection bar cancel) |
 | `pressed` (toggle on, any variant) | #181818 | #fafafa | none | same | Quick buy on a catalog's product |
 
@@ -101,7 +102,7 @@ No visible text. Labels are verbs: "Close", "Back", "Edit the Golden Hour headin
 ## Usage
 
 - **Do:** pass the icon through `icon`, and pick an `interaction` only where motion helps (Pop on a heart, Rotate on a plus).
-- **Do:** use `muted` `md` for pane close/back, `photo` `sm` on tiles, `ghost` in toolbars, `clear` (`sm` / `lg`) in the dashboard, `dark` `lg` on the lightbox and selection bar.
+- **Do:** use `muted` `md` for pane close/back, `photo` `sm` on tiles, `glass` over a full cover photo, `ghost` in toolbars, `clear` (`sm` / `lg`) in the dashboard, `dark` `lg` on the lightbox and selection bar.
 - **Don't:** use it for an action that needs a word to be understood; use `Button` with an icon and label instead.
 
 ## Known gaps

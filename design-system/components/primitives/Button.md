@@ -21,7 +21,7 @@ The pill-shaped action button used across the store, gallery, portfolio, website
 
 | Prop | Type | Default | What it does |
 |---|---|---|---|
-| `variant` | `default` · `secondary` · `outline` · `ghost` · `negative` · `light` · `link` | `default` | Colour treatment, see Variants. |
+| `variant` | `default` · `secondary` · `outline` · `ghost` · `negative` · `light` · `glass` · `link` | `default` | Colour treatment, see Variants. |
 | `size` | `xs` · `sm` · `md` · `lg` · `xl` · `2xl` | `md` | Height, padding, type token and icon size, see Sizes. |
 | `corner` | `pill` · `rounded` · `sharp` | `pill` | Corner style, see Corners. |
 | `iconPosition` | `none` · `left` · `right` | `left` when `icon` is passed, otherwise `none` | Turns the icon on, on the left or the right, or off. Figma's Icon = Text only / Left / Right. |
@@ -47,7 +47,8 @@ Spec names in brackets. Every colour comes from the L1 button tokens (below); th
 | `outline` (Tertiary) | white fill, 0.5px (`--stroke`) #e4e4e7 border, #181818 text | #f6f6f6 | Secondary actions next to a primary: View cart, Sign out, Export CSV |
 | `ghost` (Clear) | transparent, #474747 text | #f6f6f6 fill, #181818 text | Tertiary actions: Cancel, Reset, Back, Remove |
 | `negative` (Negative) | #dc2626 fill, #fafafa text (`type-inverse`) | #ef4444 | Destructive actions: Delete, Remove, Discard changes |
-| `light` (ours) | white fill, #181818 text | `grey-0-90` (white at 90%) | Buttons on a photo or a dark surface |
+| `light` (ours) | white fill, #181818 text | `grey-0-90` (white at 90%) | Buttons on a photo or a dark surface; the composed cover's Edit cover and Print store |
+| `glass` (ours) | white at 10% with `backdrop-blur-md`, 0.5px (`--stroke`) white-at-35% border, white text | white at 20% | Buttons over a full photo, where a solid pill would cover too much of it: the photo cover's Edit cover and Print store |
 | `link` (Text / hyperlink) | no fill, no height or padding, #181818 text | underline, 4px offset | Inline actions: Select all, Clear selection, Learn more |
 
 Every variant: pressed keeps the hover colour and scales to 0.98; keyboard focus draws a 2px outline in the variant's focus border token (#181818); disabled uses the shared disabled transparents: text and icons `type-disabled` (`type-disabled-inverse` on dark fills), dark fills `surface-disabled-inverse`, light fills `surface-disabled`, borders `edge-disabled`, with no pointer events.
@@ -64,6 +65,7 @@ Each variant reads its own L1 tokens in `src/index.css`, named by the spec's var
 | `ghost` | `clear` | same |
 | `negative` | `negative` | same |
 | `light` | `light` | same |
+| `glass` | `glass` | same; its border tokens are a visible edge too (`static-white-35`) |
 | `link` | `link` | same |
 
 - Surface tokens point at L1 surface tokens (for example `--ui--surface-primary: var(--primary)`, `--ui--surface-secondary-hover: var(--surface-3)`): `surface-1` / `-2` / `-3`, `primary` / `primary-hover`, `destructive` / `destructive-hover`, `static-white` / `static-white-90` for light, and `surface-disabled` / `surface-disabled-inverse` for disabled. No Button token points at an L0 primitive.
@@ -182,4 +184,5 @@ From the library in `src/components/ui/interactions.jsx` (shared with `IconButto
 ## Known gaps
 
 - A few callers still restyle with `className` (`Cover` secondary CTA on photos, `Builder` photo-preview Select, `h-13` / `h-14` checkout CTAs, `max-sm:h-10` / `max-sm:h-12` dashboard buttons, `text-type-error` outline Delete buttons). They should move to variants (`negative`, an on-photo outline) or sizes.
-- No inverse variants for dark surfaces beyond `light`.
+- No inverse variants for dark surfaces beyond `light` and `glass`.
+- **Don't:** use `glass` on a plain light surface; white text on it can't be read.

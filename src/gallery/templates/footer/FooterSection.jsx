@@ -4,6 +4,7 @@ import { useBreakpoint } from '../../lib/hooks'
 import { usePortfolio } from '../../../portfolio/data/config'
 import { PANE_W, PEEK_H, SHEET_H } from '../editor/EditorPane'
 import { defaultContent, defaultSocials, useFooterConfig } from './config'
+import { Badge } from '../../../components/ui'
 import Footer from './Footer'
 import FooterEditor from './FooterEditor'
 
@@ -60,8 +61,8 @@ export default function FooterSection({ gallery, coverPhoto, photos, onGallery, 
               if (e.target.closest('a, button')) { e.preventDefault(); e.stopPropagation() }
             }}
           >
-            <p className="sticky top-0 z-10 self-start p-3 text-11-sb uppercase text-type-2">
-              <span className="rounded-full bg-surface-1-90 px-2.5 py-1.5 shadow-sm backdrop-blur">Live preview</span>
+            <p className="sticky top-0 z-10 self-start p-3">
+              <Badge>Live preview</Badge>
             </p>
             {/* Footer sits at the bottom of the stage, the way it ends the page. */}
             <div className="mt-auto">

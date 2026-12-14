@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, DownloadSimple, Plus, ShoppingBag, Trash, UploadSimple, Bell, Heart, ArrowCounterClockwise, EyeSlash, SlidersHorizontal } from '@phosphor-icons/react'
+import { ArrowRight, DownloadSimple, Plus, ShoppingBag, Trash, UploadSimple, Bell, Heart, ArrowCounterClockwise, EyeSlash, SlidersHorizontal, PencilSimple, Handbag } from '@phosphor-icons/react'
 import { Button, BUTTON_VARIANTS, BUTTON_SIZES, BUTTON_CORNERS, ICON_POSITIONS, INTERACTION_NAMES } from '../../components/ui'
 import { ALL_ICONS, ICON_NAMES, PREFERRED_ICONS } from '../../components/ui/icons'
 import { specDocs } from '../../../.storybook/specDocs'
@@ -35,13 +35,20 @@ export default {
 export const Playground = {}
 
 export const Variants = {
-  name: 'Variants (Primary · Secondary · Tertiary · Clear · Negative · Light · Text)',
+  name: 'Variants (Primary · Secondary · Tertiary · Clear · Negative · Light · Glass · Text)',
   render: (args) => (
     <div className="flex flex-wrap items-center gap-3">
       {BUTTON_VARIANTS.map((v) => (
-        <div key={v} className={v === 'light' ? 'rounded-xl bg-type-0 p-3' : 'p-3'}>
-          <Button {...args} variant={v}>{v}</Button>
-        </div>
+        v === 'glass' ? (
+          <div key={v} className="relative overflow-hidden rounded-xl p-3">
+            <img src="https://picsum.photos/id/1011/300/200" alt="" className="absolute inset-0 h-full w-full object-cover" />
+            <Button {...args} variant={v} className="relative">{v}</Button>
+          </div>
+        ) : (
+          <div key={v} className={v === 'light' ? 'rounded-xl bg-type-0 p-3' : 'p-3'}>
+            <Button {...args} variant={v}>{v}</Button>
+          </div>
+        )
       ))}
     </div>
   ),
@@ -108,7 +115,7 @@ export const States = {
   render: (args) => (
     <div className="space-y-4">
       <p className="text-12-r text-type-2">Hover and press each one. Tab to see the focus ring.</p>
-      {BUTTON_VARIANTS.filter((v) => v !== 'light').map((v) => (
+      {BUTTON_VARIANTS.filter((v) => v !== 'light' && v !== 'glass').map((v) => (
         <div key={v} className="flex flex-wrap items-center gap-3">
           <span className="w-20 text-12-r text-type-2">{v}</span>
           <Button {...args} variant={v} {...ic(args, Plus)}>Default</Button>
@@ -171,7 +178,7 @@ export const FullWidth = {
 }
 
 // L1 button tokens: --ui--{surface|text|border}-{variant}[-{state}] (src/index.css).
-const TOKEN_VARIANTS = [['primary', 'default'], ['secondary', 'secondary'], ['tertiary', 'outline'], ['clear', 'ghost'], ['negative', 'negative'], ['light', 'light'], ['link', 'link']]
+const TOKEN_VARIANTS = [['primary', 'default'], ['secondary', 'secondary'], ['tertiary', 'outline'], ['clear', 'ghost'], ['negative', 'negative'], ['light', 'light'], ['glass', 'glass'], ['link', 'link']]
 /** The L1 button tokens behind every variant and state. Swatches read the live tokens; the checker shows transparency. */
 export const Tokens = {
   name: 'Tokens (L1)',
@@ -183,12 +190,30 @@ export const Tokens = {
       {TOKEN_VARIANTS.map(([name, code]) => (
         <section key={name} className="space-y-2">
           <div className="flex items-center gap-3">
-            <Button variant={code} size="md">{name}</Button>
+            <div className={code === 'glass' || code === 'light' ? 'rounded-full bg-scrim-60 p-1' : ''}>
+              <Button variant={code} size="md">{name}</Button>
+            </div>
             <span className="text-12-r text-type-3">variant=&quot;{code}&quot;</span>
           </div>
           <StateTokens prefix={name} />
         </section>
       ))}
+    </div>
+  ),
+}
+
+/** Over a photo: `glass` on a full photo cover, `light` where the pill may sit over a plain backdrop (composed covers). */
+export const OverPhoto = {
+  name: 'Over a photo (Glass · Light)',
+  render: () => (
+    <div className="relative flex h-48 w-[480px] max-w-full items-start justify-end gap-2 overflow-hidden rounded-xl p-4">
+      <img src="https://picsum.photos/id/1011/900/400" alt="" className="absolute inset-0 h-full w-full object-cover" />
+      <Button variant="glass" size="lg" icon={PencilSimple} className="relative">Edit cover</Button>
+      <Button variant="glass" size="lg" icon={Handbag} className="relative">Print store</Button>
+      <div className="absolute bottom-4 right-4 flex gap-2">
+        <Button variant="light" size="lg" icon={PencilSimple}>Edit cover</Button>
+        <Button variant="light" size="lg" icon={Handbag}>Print store</Button>
+      </div>
     </div>
   ),
 }

@@ -2,7 +2,8 @@ import { Fragment, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { Handbag, PencilSimple, ArrowRight } from '@phosphor-icons/react'
-import { Button } from '../../../components/ui'
+import { Button, IconButton } from '../../../components/ui'
+import { useBreakpoint } from '../../lib/hooks'
 import PhotographerLink from '../../../components/PhotographerLink'
 import { cn } from '../../../lib/utils'
 import { CTA_BUTTON_SIZE, WIDTH, isComposed } from './config'
@@ -60,6 +61,7 @@ export default function Cover({ gallery, photo, slots = [photo], config, inset =
   const fade = useTransform(scrollYProgress, [0, 0.6], [1, 0])
 
   const { layout: L, show, content: C } = config
+  const phone = useBreakpoint() === 'mobile'
   const composed = isComposed(L)
   const [vertical, horizontal] = L.position.split('-')
   const logoInBar = L.logo.startsWith('top-')
@@ -73,31 +75,16 @@ export default function Cover({ gallery, photo, slots = [photo], config, inset =
     <img src={gallery.logo} alt={gallery.studio} className={cn('w-auto brightness-0 invert', className)} draggable={false} />
   )
 
-  // On composed covers the buttons may sit over the backdrop or the photo, so they get a solid pill.
+  // On composed covers the buttons may sit over the backdrop or the photo, so they're solid white (`light`);
+  // over a full photo they're see-through (`glass`). On phones Edit cover is icon-only.
   const actions = (
     <div className={cn('flex items-center gap-2', actionsSide === 'left' && 'flex-row-reverse')}>
-      {!editing && onEdit && (
-        <button
-          onClick={onEdit}
-          aria-label="Edit cover"
-          className={cn(
-            'flex items-center gap-1.5 rounded-full px-3 py-2 text-13-m max-sm:p-2.5 backdrop-blur-md transition',
-            composed ? 'bg-static-white-90 text-static-black shadow-sm hover:bg-static-white' : 'bg-static-white-20 text-static-white hover:bg-static-white-20'
-          )}
-        >
-          <PencilSimple size={16} /> <span className="max-sm:hidden">Edit cover</span>
-        </button>
+      {!editing && onEdit && (phone
+        ? <IconButton variant={composed ? 'photo' : 'glass'} icon={PencilSimple} label="Edit cover" onClick={onEdit} />
+        : <Button variant={composed ? 'light' : 'glass'} size="lg" icon={PencilSimple} onClick={onEdit}>Edit cover</Button>
       )}
       {show.storeLink && (
-        <Link
-          to="/store"
-          className={cn(
-            'flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 text-13-m backdrop-blur-sm transition',
-            composed ? 'bg-static-white-90 text-static-black shadow-sm hover:bg-static-white' : 'border border-static-white-35 text-static-white hover:bg-static-white-10'
-          )}
-        >
-          <Handbag size={16} /> Print store
-        </Link>
+        <Button as={Link} to="/store" variant={composed ? 'light' : 'glass'} size="lg" icon={Handbag} className="shrink-0">Print store</Button>
       )}
     </div>
   )

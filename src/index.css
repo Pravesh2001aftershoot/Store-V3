@@ -275,6 +275,22 @@
   --ui--border-light-active: transparent;
   --ui--border-light-focus: var(--edge-focus);
   --ui--border-light-disabled: transparent;
+  /* Glass: see-through white over a photo (photo cover pills). Blurs what's behind it. */
+  --ui--surface-glass: var(--static-white-10);
+  --ui--surface-glass-hover: var(--static-white-20);
+  --ui--surface-glass-active: var(--static-white-20);
+  --ui--surface-glass-focus: var(--static-white-10);
+  --ui--surface-glass-disabled: var(--static-white-10);
+  --ui--text-glass: var(--static-white);
+  --ui--text-glass-hover: var(--static-white);
+  --ui--text-glass-active: var(--static-white);
+  --ui--text-glass-focus: var(--static-white);
+  --ui--text-glass-disabled: var(--static-white-35);
+  --ui--border-glass: var(--static-white-35);
+  --ui--border-glass-hover: var(--static-white-35);
+  --ui--border-glass-active: var(--static-white-35);
+  --ui--border-glass-focus: var(--static-white);
+  --ui--border-glass-disabled: var(--static-white-20);
   /* link */
   --ui--surface-link: transparent;
   --ui--surface-link-hover: transparent;
