@@ -2,9 +2,9 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   CaretRight, ChartBar, ChatCircle, CopySimple, CurrencyDollar, DownloadSimple, EnvelopeSimple,
-  FileZip, Heart, Images, MagnifyingGlass, ShareNetwork, ShoppingBag, Users, X,
+  FileZip, Heart, Images, MagnifyingGlass, ShareNetwork, ShoppingBag, Users,
 } from '@phosphor-icons/react'
-import { Button, Chip, Select, Tag } from '../../components/ui'
+import { Button, Chip, Field, Select, Tag } from '../../components/ui'
 import { cn, money, plural } from '../../lib/utils'
 import { notify } from '../../gallery/lib/actions'
 import { Empty, PageHeader } from '../components/ui'
@@ -89,11 +89,7 @@ export default function AnalyticsStep({ ws }) {
         <p className="text-13-r text-type-3">Everyone who opened the gallery with their email</p>
       </div>
       <div className="mt-3 flex items-center gap-2">
-        <label className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full border border-input bg-surface-1 px-3.5 transition focus-within:border-edge-0 sm:max-w-[320px]">
-          <MagnifyingGlass size={16} className="shrink-0 text-type-3" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search people" aria-label="Search people" className="h-full min-w-0 flex-1 bg-transparent text-14-r text-type-0 outline-none placeholder:text-type-3" />
-          {q && <button onClick={() => setQ('')} aria-label="Clear search" className="text-type-3 hover:text-type-0"><X size={16} /></button>}
-        </label>
+        <Field size="sm" corner="pill" icon={MagnifyingGlass} type="search" value={q} onChange={(e) => setQ(e.target.value)} onClear={() => setQ('')} placeholder="Search people" aria-label="Search people" className="min-w-0 flex-1 sm:max-w-[320px]" />
         <Select size="sm" corner="rounded" variant="subtle" value={sort} onChange={setSort} options={SORTS} label="Sort people" className="w-[150px] shrink-0 sm:w-[170px]" />
         <p className="ml-auto hidden shrink-0 text-13-r tabular-nums text-type-3 sm:block">{plural(people.length, 'person', 'people')}</p>
       </div>

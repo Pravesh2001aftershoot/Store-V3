@@ -503,15 +503,19 @@
   --ui--border-radio: var(--edge-3);
   --ui--border-radio-checked: var(--edge-0);
   --ui--surface-radio-dot: var(--primary);
-  /* Field (index.jsx): the input per state, plus label, hint and error text */
+  /* Field (Field.jsx): the input per variant (outline, muted, subtle) and state, plus icon, label, hint and error text */
   --ui--surface-field: var(--surface-1);
+  --ui--surface-field-muted: var(--surface-2);
+  --ui--surface-field-subtle: var(--surface-0);
   --ui--surface-field-disabled: var(--surface-2);
+  --ui--border-field-muted: transparent;
   --ui--border-field: var(--edge-4);
   --ui--border-field-focus: var(--edge-focus);
   --ui--border-field-error: var(--edge-error);
   --ui--ring-field-focus: var(--focus-halo);
   --ui--text-field: var(--type-0);
   --ui--text-field-placeholder: var(--type-3);
+  --ui--text-field-icon: var(--type-3);
   --ui--text-field-disabled: var(--type-2);
   --ui--text-field-label: var(--type-1);
   --ui--text-field-hint: var(--type-3);

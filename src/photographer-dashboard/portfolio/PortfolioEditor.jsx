@@ -7,7 +7,7 @@ import { Section, Switch, TextField } from '../../gallery/templates/cover/contro
 import { isEmail } from '../../gallery/templates/footer/config'
 import { FACTS, LIMITS, allWorkPhotos, usePortfolio } from '../../portfolio/data/config'
 import { formatDate } from '../../portfolio/data/portfolio'
-import { Chip, Tag } from '../../components/ui'
+import { Button, Chip, Field, Tag } from '../../components/ui'
 
 /**
  * The portfolio's parts, as the parts rail and the chips list them. `detail` is the rail tooltip's
@@ -225,17 +225,8 @@ function Disciplines({ p }) {
         ))}
       </div>
       <form onSubmit={(e) => { e.preventDefault(); add() }} className="flex gap-2">
-        <input
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          maxLength={LIMITS.discipline}
-          placeholder="Add a speciality"
-          aria-label="Add a speciality"
-          className="h-10 min-w-0 flex-1 rounded-lg border border-input bg-surface-1 px-3 text-14-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-edge-0 focus:ring-4 focus:ring-scrim-5"
-        />
-        <button type="submit" disabled={!draft.trim()} className="flex h-10 items-center gap-1 rounded-full bg-primary px-4 text-13-m text-primary-foreground transition disabled:opacity-40">
-          <Plus size={16} /> Add
-        </button>
+        <Field size="md" value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={LIMITS.discipline} placeholder="Add a speciality" aria-label="Add a speciality" className="min-w-0 flex-1" />
+        <Button size="xl" type="submit" disabled={!draft.trim()} icon={Plus}>Add</Button>
       </form>
     </div>
   )
@@ -325,16 +316,7 @@ function WorkTab({ p }) {
       </Section>
 
       <Section title="Galleries" hint="Hide a gallery to take it off your portfolio. Tap a title to rename it.">
-        <label className="relative flex h-10 items-center">
-          <MagnifyingGlass size={16} className="pointer-events-none absolute left-3 text-type-3" />
-          <input
-            value={q}
-            onChange={(e) => { setQ(e.target.value); setShown(20) }}
-            placeholder="Search galleries"
-            aria-label="Search galleries"
-            className="h-full w-full rounded-full border border-input bg-surface-1 pl-9 pr-3 text-14-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-edge-0"
-          />
-        </label>
+        <Field size="md" corner="pill" icon={MagnifyingGlass} type="search" value={q} onChange={(e) => { setQ(e.target.value); setShown(20) }} onClear={() => { setQ(''); setShown(20) }} placeholder="Search galleries" aria-label="Search galleries" />
         <div className="no-scrollbar -mx-5 flex gap-1.5 overflow-x-auto px-5">
           <Chip selected={genre === 'all'} onClick={() => { setGenre('all'); setShown(20) }} size="sm">All</Chip>
           {p.allGenres.map((g) => (

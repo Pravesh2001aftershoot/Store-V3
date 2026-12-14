@@ -1,7 +1,8 @@
-import { Check, LockSimple } from '@phosphor-icons/react'
+import { Check, LockSimple, X } from '@phosphor-icons/react'
 import { LIMITS } from '../../data/storeConfig'
 import { Section, Switch } from '../../gallery/templates/cover/controls'
-import { AddButton, Field, FilledField } from './OptionFields'
+import { Field, IconButton } from '../../components/ui'
+import { AddButton, FilledField } from './OptionFields'
 
 /**
  * The product page's Product details, Care and Shipping text (the page's Details, Care and Shipping &
@@ -71,13 +72,15 @@ function Highlights({ list, onChange }) {
         {list.map((d, i) => (
           <Field
             key={i}
+            size="sm"
+            variant="muted"
+            corner="pill"
             value={d}
-            onChange={(v) => onChange(list.map((x, k) => (k === i ? v : x)))}
-            limit={LIMITS.detail}
+            onChange={(e) => onChange(list.map((x, k) => (k === i ? e.target.value : x)))}
+            maxLength={LIMITS.detail}
             placeholder="e.g. Solid oak, hand finished"
-            label={`Highlight ${i + 1}`}
-            onRemove={() => onChange(list.filter((_, k) => k !== i))}
-            removeLabel={`Remove highlight ${i + 1}`}
+            aria-label={`Highlight ${i + 1}`}
+            trailing={<IconButton variant="ghost" size="sm" icon={X} label={`Remove highlight ${i + 1}`} onClick={() => onChange(list.filter((_, k) => k !== i))} />}
           />
         ))}
       </div>

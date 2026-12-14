@@ -216,17 +216,7 @@ export default function SettingsStep({ ws }) {
             <Segmented value={aud} onChange={setRole} options={draft.roles.map((r) => ({ id: r, label: rolePlural(r) }))} />
           </div>
         )}
-        <label className="relative flex h-10 min-w-0 flex-1 items-center">
-          <MagnifyingGlass size={16} className="pointer-events-none absolute left-3.5 text-type-3" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search settings"
-            aria-label="Search settings"
-            className="h-full w-full rounded-full border border-input bg-surface-1 pl-10 pr-4 text-14-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-edge-0"
-          />
-        </label>
+        <Field size="md" corner="pill" icon={MagnifyingGlass} type="search" value={query} onChange={(e) => setQuery(e.target.value)} onClear={() => setQuery('')} placeholder="Search settings" aria-label="Search settings" className="min-w-0 flex-1" />
       </div>
       {roles && <p className="mt-2 text-12-r text-type-3">Showing what {rolePlural(aud).toLowerCase()} can do. Each role keeps its own settings.</p>}
 
@@ -330,13 +320,7 @@ function ExpiryField({ label, value, onChange }) {
   return (
     <label className="block">
       <span className="mb-1.5 block text-12-m text-type-2">{label} {value ? '' : <span className="text-type-3">· never</span>}</span>
-      <input
-        type="date"
-        value={value}
-        min={new Date().toISOString().slice(0, 10)}
-        onChange={(e) => onChange(e.target.value)}
-        className="h-10 w-full rounded-full border border-input bg-surface-0 px-4 text-13-r text-type-0 outline-none transition focus:border-edge-0"
-      />
+      <Field size="md" corner="pill" variant="subtle" type="date" value={value} min={new Date().toISOString().slice(0, 10)} onChange={(e) => onChange(e.target.value)} />
     </label>
   )
 }
@@ -378,7 +362,10 @@ function Options({ id, d, aud, editCur, pinError, sizesError, sets }) {
     return (
       <label className="block">
         <span className="mb-1.5 block text-12-m text-type-2">Password</span>
-        <input
+        <Field
+          size="md"
+          corner="pill"
+          variant="subtle"
           autoComplete="off"
           spellCheck={false}
           value={d.pin.value}
@@ -386,10 +373,8 @@ function Options({ id, d, aud, editCur, pinError, sizesError, sets }) {
           placeholder="4–20 letters or numbers"
           aria-label="Password"
           aria-invalid={pinError}
-          className={cn(
-            'h-10 w-[240px] rounded-full border bg-surface-0 px-4 text-14-m text-type-0 outline-none transition placeholder:text-14-r placeholder:text-type-3 focus:border-edge-0 max-sm:w-full',
-            pinError ? 'border-destructive' : 'border-input'
-          )}
+          error={pinError}
+          className="w-[240px] max-sm:w-full"
         />
         {(short || pinError) && (
           <span className={cn('mt-1.5 block text-12-r', pinError ? 'text-type-error' : 'text-type-warning')}>
@@ -745,14 +730,17 @@ function LimitField({ label, hint, value, onChange, disabled }) {
   return (
     <label className="block">
       <span className={cn('mb-1.5 block text-12-m', disabled ? 'text-type-3' : 'text-type-2')}>{label}</span>
-      <input
+      <Field
+        size="md"
+        corner="pill"
+        variant="subtle"
         inputMode="numeric"
         disabled={disabled}
         value={value}
         onChange={(e) => { const v = e.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 5); onChange(v && String(Math.min(Number(v), LIMIT_MAX))) }}
         placeholder="No limit"
         aria-label={label}
-        className="h-10 w-[160px] rounded-full border border-input bg-surface-0 px-4 text-14-r tabular-nums text-type-0 outline-none transition placeholder:text-type-3 focus:border-edge-0 disabled:cursor-not-allowed disabled:bg-surface-2"
+        className="w-[160px]"
       />
       {hint && <span className="mt-1.5 block text-12-r text-type-3">{hint}</span>}
     </label>

@@ -1,57 +1,68 @@
 # Field
 
-A labelled single-line text input with an optional error message, used in checkout, payment and the website contact form.
+The single-line text input on both sides: labelled form fields (checkout, payment, the website contact form, dashboard forms), search boxes, and the compact inputs in dashboard rows and editor panels.
 
 | | |
 |---|---|
-| Source | `src/components/ui/index.jsx` (`export function Field`) |
-| Used in | 18 places: `Checkout` (12: email, phone, names, address, city, state, ZIP, country), `Payment` (4: card number, name on card, expiry, CVC), `WebsitePage` contact form (3: name, email, event date) |
-| Built on | A native `<label>` wrapping an `<input>`, classes merged with `cn()` |
+| Source | `src/components/ui/Field.jsx` (`export const Field`, plus `FIELD_SIZE_NAMES`, `FIELD_VARIANT_NAMES`), re-exported from `src/components/ui/index.jsx` |
+| Used in | Client: `Checkout` (12), `Payment` (4), `WebsitePage` contact form (3). Dashboard: form fields (contacts, account, catalogs, orders, approved people), every search (galleries, contacts, photos, settings, analytics, catalogs, portfolio galleries), the gallery settings inputs (password, download limits, expiry date), add-a-line inputs (website inclusions, portfolio specialities, album notes), and the store editors' option, choice and highlight names and `NumberInput` |
+| Built on | A native `<label>` (a `<span>` when there's no `label`) wrapping an `<input>`; the ✕ is the shared `IconButton`; corners from `corners.js` |
 
 ## Anatomy
 
-1. **Wrapper**: a block `<label>`, so clicking anywhere on it focuses the input.
-2. **Label text**: a block `<span>` above the input.
-3. **Input**: a 44px box with the `corner` style (6px by default), full width.
-4. **Error message** (optional): a block `<span>` below the input.
-5. **Hint** (optional): a quiet line below the input, in place of the error when there is none.
+1. **Wrapper**: a block `<label>`, so clicking anywhere on it focuses the input. Without `label` it is a `<span>`, and the input needs `aria-label`.
+2. **Label text** (optional): a block `<span>` above the input.
+3. **Leading icon** (optional, `icon`): 16px, `type-3`, 14px from the left; the text starts 40px in.
+4. **Input**: full width, height by `size`, fill and edge by `variant`, `corner` style.
+5. **End** (optional): a `suffix` unit, or a 32px button centred in the height: the clear ✕ (`onClear`) or anything in `trailing`.
+6. **Error message** (optional): a block `<span>` below the input.
+7. **Hint** (optional): a quiet line below the input, in place of the error when there is none.
 
 ## API
 
 | Prop | Type | Default | What it does |
 |---|---|---|---|
-| `label` | node | | The text above the input. Always pass it. |
-| `error` | string or falsy | | Shows the message below the input and turns the border `destructive`. `false`, `''` or `undefined` hide it. |
-| `hint` | string | | A quiet `12-R type-3` line below the input (Account: "This is your sign-in email…"). Hidden while `error` shows. |
-| `corner` | `rounded` · `pill` · `sharp` | `rounded` | Corner style, the same as `Button`. `rounded` is 6px (`rounded-[6px]`), the Button rule for controls 44px and taller. `pill` also widens the side padding to 16px (`px-4`, suffix 40px right padding). |
-| `suffix` | node | | A unit inside the field on the right (`%`), `14-R` in the placeholder colour; the input gets 36px right padding. Dashboard New catalog's markup. |
-| `className` | string | | Merged with `cn()` on the **wrapper**, not the input. Callers use it for grid spans (`sm:col-span-2`). |
-| `...props` | | | Passed to the `<input>`: `value`, `onChange`, `type` (`email`, `tel`, `date`), `placeholder`, `autoComplete`, `inputMode="numeric"`, `disabled`, `name`. |
+| `label` | node | | The text above the input. Leave it out only where the caller shows its own label or the field explains itself (a search); then pass `aria-label`. |
+| `size` | `sm` · `md` · `lg` | `lg` | Height and type: 36px `13-R`, 40px `14-R`, 44px `14-R`. The same steps as `Select`. |
+| `variant` | `outline` · `muted` · `subtle` | `outline` | Fill and edge, matching `Select`: white with an edge; grey fill with no edge (editor side panels); page fill with an edge (settings cards). |
+| `corner` | `rounded` · `pill` · `sharp` | `rounded` | Corner style, the same as `Button`: `rounded` is 4px, 6px at `lg`. `pill` widens the side padding to 16px. |
+| `icon` | Phosphor icon | | A leading 16px icon (`MagnifyingGlass` for search). |
+| `onClear` | function | | Shows a ghost `IconButton` ✕ ("Clear") while `value` is non-empty; called on click. |
+| `trailing` | node | | Anything on the right instead of the ✕, e.g. a remove `IconButton`. Use a 32px (`sm`) control. |
+| `suffix` | node | | A unit on the right (`%`), `14-R` in the placeholder colour. Dashboard New catalog's markup. |
+| `align` | `start` · `center` | `start` | `center` for short numbers (`NumberInput`). |
+| `error` | string, `true` or falsy | | A string shows below the input and turns the edge `edge-error`; `true` turns the edge red without a message (the caller shows its own, as the gallery password does). |
+| `hint` | string | | A quiet `12-R type-3` line below the input. Hidden while `error` shows. |
+| `className` | string | | Merged with `cn()` on the **wrapper**, not the input. Layout only: width, grid spans, `flex-1`. |
+| `ref` | | | Forwarded to the `<input>` (focus a search from a shortcut). |
+| `...props` | | | Passed to the `<input>`: `value`, `onChange`, `type` (`email`, `tel`, `date`, `search`), `placeholder`, `maxLength`, `autoComplete`, `inputMode`, `disabled`, `onKeyDown`, `onBlur`, `aria-*`. |
 
 `Checkout` builds `value`, `onChange` and `error` with a helper (`f('email')`). `WebsitePage` passes `error={tried && errors.name}` so errors show only after the first submit.
 
 ## Variants
 
-One look.
+| Variant | Background | Border | Use for |
+|---|---|---|---|
+| `outline` (default) | `surface-1` (#ffffff) | 1px `edge-4` | Forms, searches, add-a-line inputs |
+| `muted` | `surface-2` | none (transparent) | The store editors' side panel, beside `muted` selects |
+| `subtle` | `surface-0` | 1px `edge-4` | Inputs inside `surface-1` cards (gallery settings, album notes) |
+| Disabled (any) | `surface-2` | as the variant | A read-only value (Account email); `type-2` text, not-allowed cursor |
 
-| Variant | Background | Text / icon | Border | Shadow | Use for |
-|---|---|---|---|---|---|
-| Disabled | `surface-2` | `type-2`, not-allowed cursor | 1px `input` | none | A read-only value shown in a form (Account email) |
-| Default | `surface-1` (#ffffff) | Input text `type-0` (#181818); label `type-1` (#474747); placeholder `type-3` (#919191) | 1px `input` (#e4e4e7) | none | Every text, email, phone, date or number entry in a form |
+Text `type-0`, placeholder `type-3`, label `type-1`, icon `type-3` in every variant.
 
 ## Sizes
 
-One fixed size, no size variants.
+| Scale | Prop value | Height | Side padding | Type token | Radius (`rounded`) | Use for |
+|---|---|---|---|---|---|---|
+| S | `sm` | 36px (`h-9`) | 12px; 16px as a pill | `text-13-r` | 4px | Dense toolbars and rows, editor panels |
+| M | `md` | 40px (`h-10`) | 12px; 16px as a pill | `text-14-r` | 4px | Searches, settings inputs |
+| L | `lg` (default) | 44px (`h-11`) | 14px; 16px as a pill | `text-14-r` | 6px | Labelled form fields |
 
-| Scale | Prop value | Height | Padding (x / y) | Gap | Type token | Icon | Radius |
-|---|---|---|---|---|---|---|---|
-| M | (none) | Input 44px (`h-11`) | 14px / 0 (`px-3.5`) | 6px label to input (`mb-1.5`); 4px input to error (`mt-1`) | Label `text-13-m` (13/20, 500); input `text-14-r` (14/20, 400); error `text-12-r` (12/16, 400) | none | `rounded-[6px]` (`corner="rounded"`, default); `rounded-full` (`pill`); 0 (`sharp`) |
-
-With a label and no error the field is 70px tall (20 + 6 + 44).
+With `icon` the text starts 40px in. With an end button or suffix the right padding is 36 / 40 / 44px. The label is `text-13-m` 6px above; errors and hints `text-12-r` 4px below. A labelled `lg` field with no error is 70px tall (20 + 6 + 44).
 
 ### Tokens (L1)
 
-`--ui--{surface|text|border|ring}-field[-{part|state}]` in `src/index.css`, each pointing at a semantic token. Input: `surface-1` fill, `edge-4` border, `type-0` text, `type-3` placeholder. Focus: `edge-focus` border and a 4px `focus-halo` ring. Error: `edge-error` border, `type-error` message. Disabled: `surface-2` fill, `type-2` text. Label `type-1`, hint `type-3`. Storybook: Foundations/Field › Tokens (L1).
+`--ui--{surface|text|border|ring}-field[-{part|state}]` in `src/index.css`, each pointing at a semantic token. Input: `surface-1` fill (`surface-field-muted` → `surface-2`, `surface-field-subtle` → `surface-0`), `edge-4` border (`border-field-muted` → transparent), `type-0` text, `type-3` placeholder and icon (`text-field-icon`). Focus: `edge-focus` border and a 4px `focus-halo` ring. Error: `edge-error` border, `type-error` message. Disabled: `surface-2` fill, `type-2` text. Label `type-1`, hint `type-3`. Storybook: Foundations/Field › Tokens (L1).
 
 ## States
 
@@ -59,11 +70,12 @@ With a label and no error the field is 70px tall (20 + 6 + 44).
 |---|---|---|
 | Default | | As in Variants. |
 | Hover | Pointer over | No change. |
-| Focus | Input focused (mouse or keyboard) | Border turns `type-0` (#181818); a 4px `focus-halo` ring appears (`focus:ring-4 focus:ring-focus-halo`). No outline. |
+| Focus | Input focused (mouse or keyboard) | Border turns `edge-focus`; a 4px `focus-halo` ring appears. No outline. |
 | Filled | Has a value | Text in `type-0`; no other change. |
 | Error | `error` is a non-empty string | Border `destructive` (#dc2626). The message shows below in `12-R` `type-error`. While focused the border goes back to `type-0` (the focus class wins), the message stays. |
-| Disabled | `disabled` passed through | Only the browser default (greyed text, `not-allowed` cursor). No styled disabled state. |
+| Disabled | `disabled` passed through | `surface-2` fill, `type-2` text, `not-allowed` cursor. |
 | Loading, selected | | Not built in. |
+| Clearable | `onClear` and a value | A ✕ shows on the right; clicking it calls `onClear`. Hidden while empty. |
 | Empty | No value | Shows `placeholder` in `type-3` if one is passed. Most fields have none; `Checkout` and `Payment` pass "you@email.com", "For delivery updates", "1234 1234 1234 1234", "MM / YY", "123". |
 
 ## Spacing and layout
@@ -100,7 +112,7 @@ With a label and no error the field is 70px tall (20 + 6 + 44).
 
 ## Usage
 
-- **Do:** use it for every single-line text input on the client side so labels, height and focus match.
+- **Do:** use it for every single-line text input, on both sides, so height, corners and focus match. Pick `size`, `variant` and `corner` to match the `Select`s and `Button`s beside it.
 - **Do:** show errors only after the first submit attempt, as `WebsitePage` and `Checkout` do.
 - **Don't:** use a placeholder as the only label.
 - **Don't:** put width or margin on the input through `className`; it goes on the wrapper.
@@ -110,5 +122,5 @@ With a label and no error the field is 70px tall (20 + 6 + 44).
 - No `<textarea>` version. The website contact form writes its own "Message" textarea with the same label span.
 - The input is `14-R` on phones, so iOS Safari zooms in when it is focused. Other phone inputs in the app use `16-R` (`SignIn` email, the new set name) to avoid this.
 - Focus overrides the error border, so a focused field with an error shows a black border.
-- No `aria-invalid` / `aria-describedby`, no `ref` forwarding, and no styled disabled state.
-- No hint text slot (the cover editor's `TextField` has one; `Field` doesn't).
+- No `aria-describedby` linking the error or hint (pass `aria-invalid` yourself, as the gallery password does).
+- Inline rename inputs (gallery and set names, the gallery link's name) and the email recipients box are their own patterns, not `Field`.

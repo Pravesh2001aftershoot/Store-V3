@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowSquareOut, DotsThree, GearSix, Images, MagnifyingGlass, PencilSimple, Plus, Storefront, Trash, X, PencilSimpleLine, RocketLaunch } from '@phosphor-icons/react'
-import { Button, IconButton, Menu, Tag } from '../../components/ui'
+import { ArrowSquareOut, DotsThree, GearSix, Images, MagnifyingGlass, PencilSimple, Plus, Storefront, Trash, PencilSimpleLine, RocketLaunch } from '@phosphor-icons/react'
+import { Button, Field, IconButton, Menu, Tag } from '../../components/ui'
 import { plural } from '../../lib/utils'
 import { galleryKey, galleryPath, useGalleries } from '../../data/galleries'
 import { useCatalogs } from '../../data/storeConfig'
@@ -45,11 +45,7 @@ export default function GalleriesPage() {
       />
 
       <div className="mt-8 flex items-center gap-3">
-        <label className="flex h-10 w-full max-w-[360px] items-center gap-2 rounded-full border border-input bg-surface-1 px-3.5 transition focus-within:border-edge-0">
-          <MagnifyingGlass size={16} className="shrink-0 text-type-3" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search galleries" aria-label="Search galleries" className="h-full min-w-0 flex-1 bg-transparent text-14-r text-type-0 outline-none placeholder:text-type-3" />
-          {q && <button onClick={() => setQ('')} aria-label="Clear search" className="text-type-3 hover:text-type-0"><X size={16} /></button>}
-        </label>
+        <Field size="md" corner="pill" icon={MagnifyingGlass} type="search" value={q} onChange={(e) => setQ(e.target.value)} onClear={() => setQ('')} placeholder="Search galleries" aria-label="Search galleries" className="w-full max-w-[360px]" />
         <p className="ml-auto shrink-0 text-13-r text-type-3 tabular-nums">{plural(shown.length, 'gallery', 'galleries')}</p>
       </div>
 

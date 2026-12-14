@@ -4,7 +4,7 @@ import {
   ArrowLeft, ArrowRight, Check, DotsThree, FolderSimple, Plus,
   ImageSquare, MagnifyingGlass, PencilSimple, Star, Trash, UploadSimple, X, EyeSlash, ArrowUUpLeft,
 } from '@phosphor-icons/react'
-import { Button, IconButton, Menu, Tag } from '../../components/ui'
+import { Button, Field, IconButton, Menu, Tag } from '../../components/ui'
 import { cn, plural } from '../../lib/utils'
 import { notify } from '../../gallery/lib/actions'
 import { NAME_LIMIT } from '../../gallery/lib/library'
@@ -592,20 +592,20 @@ function Tile({ photo: p, selected, selecting, cover, over, dragging, draggable,
 /** Photo search: a 40px pill, 260px wide (full width under the title on phones). Esc clears, then leaves. */
 function SearchField({ inputRef, value, onChange }) {
   return (
-    <label className="flex h-10 items-center gap-2 rounded-full border border-input bg-surface-1 px-3.5 transition focus-within:border-edge-0 max-sm:order-last max-sm:w-full sm:w-[260px]">
-      <MagnifyingGlass size={16} className="shrink-0 text-type-3" />
-      <input
-        ref={inputRef}
-        type="search"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); value ? onChange('') : e.currentTarget.blur() } }}
-        placeholder="Search by file name"
-        aria-label="Search photos by file name"
-        className="h-full min-w-0 flex-1 bg-transparent text-14-r text-type-0 outline-none placeholder:text-type-3 [&::-webkit-search-cancel-button]:hidden"
-      />
-      {value && <button type="button" onClick={() => onChange('')} aria-label="Clear search" className="text-type-3 hover:text-type-0"><X size={16} /></button>}
-    </label>
+    <Field
+      ref={inputRef}
+      size="md"
+      corner="pill"
+      icon={MagnifyingGlass}
+      type="search"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      onClear={() => onChange('')}
+      onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); value ? onChange('') : e.currentTarget.blur() } }}
+      placeholder="Search by file name"
+      aria-label="Search photos by file name"
+      className="max-sm:order-last max-sm:w-full sm:w-[260px]"
+    />
   )
 }
 

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   AddressBook, ArrowsClockwise, CheckCircle, FolderPlus, DotsThree, DownloadSimple, EnvelopeSimple, FileCsv, Images, MagnifyingGlass,
-  PencilSimple, Plus, Trash, UploadSimple, WarningCircle, X,
+  PencilSimple, Plus, Trash, UploadSimple, WarningCircle,
 } from '@phosphor-icons/react'
 import { Button, Checkbox, Chip, Field, IconButton, Menu, Select } from '../../components/ui'
 import { cn, plural } from '../../lib/utils'
@@ -72,11 +72,7 @@ export default function ContactsPage() {
       ) : (
         <>
           <div className="mt-8 flex flex-col gap-3 lg:flex-row lg:items-center">
-            <label className="flex h-10 w-full items-center gap-2 rounded-full border border-input bg-surface-1 px-3.5 transition focus-within:border-edge-0 lg:max-w-[360px]">
-              <MagnifyingGlass size={16} className="shrink-0 text-type-3" />
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name, email or company" aria-label="Search contacts" className="h-full min-w-0 flex-1 bg-transparent text-14-r text-type-0 outline-none placeholder:text-type-3" />
-              {q && <button onClick={() => setQ('')} aria-label="Clear search" className="text-type-3 hover:text-type-0"><X size={16} /></button>}
-            </label>
+            <Field size="md" corner="pill" icon={MagnifyingGlass} type="search" value={q} onChange={(e) => setQ(e.target.value)} onClear={() => setQ('')} placeholder="Search by name, email or company" aria-label="Search contacts" className="w-full lg:max-w-[360px]" />
             <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0 lg:min-w-0">
               {FILTERS.map((f) => (
                 <Chip key={f} selected={filter === f} count={f === 'all' ? contacts.length : contacts.filter((c) => c.type === f).length} onClick={() => setFilter(f)}>

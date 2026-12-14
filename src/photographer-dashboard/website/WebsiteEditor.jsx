@@ -8,7 +8,7 @@ import EditorPane from '../../gallery/templates/editor/EditorPane'
 import { Section, Segmented, Switch, TextField } from '../../gallery/templates/cover/controls'
 import { LIMITS, PORTFOLIO_COUNTS, SECTIONS, formatPrice, landscapePhotos, newId, portraitPhotos } from '../../website/data/config'
 import { formatDate } from '../../portfolio/data/portfolio'
-import { Checkbox, Tag } from '../../components/ui'
+import { Button, Checkbox, Field, Tag } from '../../components/ui'
 import { PriceInput, ease } from '../components/ui'
 
 /** The website's parts, as the parts rail and the chips list them. `target` is where the preview scrolls. */
@@ -506,17 +506,8 @@ function Features({ list, onChange }) {
       </ul>
       {list.filter((f) => f.trim()).length < LIMITS.features && (
         <form onSubmit={(e) => { e.preventDefault(); add() }} className={cn('flex gap-2', list.length > 0 && 'mt-2')}>
-          <input
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            maxLength={LIMITS.feature}
-            placeholder="Add an inclusion"
-            aria-label="Add an inclusion"
-            className="h-9 min-w-0 flex-1 rounded-lg border border-input bg-surface-1 px-3 text-13-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-edge-0 focus:ring-4 focus:ring-scrim-5"
-          />
-          <button type="submit" disabled={!draft.trim()} className="flex h-9 items-center gap-1 rounded-full bg-primary px-3.5 text-13-m text-primary-foreground transition disabled:opacity-40">
-            <Plus size={12} /> Add
-          </button>
+          <Field size="sm" value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={LIMITS.feature} placeholder="Add an inclusion" aria-label="Add an inclusion" className="min-w-0 flex-1" />
+          <Button size="lg" type="submit" disabled={!draft.trim()} icon={Plus}>Add</Button>
         </form>
       )}
     </div>

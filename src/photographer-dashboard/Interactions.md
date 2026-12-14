@@ -150,7 +150,7 @@ Hovering a photo shows its check outline and, in All or Removed, its collection 
 
 ### Settings list
 - By role, a switch above the list picks whose settings you're editing (**Clients**, **Guests**, …), with "Showing what clients can do. Each role keeps its own settings." under it.
-- **Search settings** filters by name and opens every group; nothing matching shows "No settings match “…”."
+- **Search settings** filters by name and opens every group; ✕ clears it; nothing matching shows "No settings match “…”."
 - Group headers (**Access**, **Engagement**, **Privacy**) collapse and expand (0.3s) and show "N of M on".
 - A switch turns a setting on and reveals its options. Turning **Downloads** on also ticks Photo and Video downloads (and Web size if no size is picked); turning **Sharing** on ticks Photo and Video sharing.
 - Locked settings show a disabled switch and the reason under the description: Password protection ("Required with Password only sign-in." or "Required: more than one role on the shared link signs in without an approved list, so each needs its own password.") and Filter by face ("On because of Face scan sign-in → Whole gallery." / "Off because of Face scan sign-in → Only photos they’re in."; the **Face scan sign-in** link scrolls to that card). Turning face scan off gives Filter by face its switch back.
@@ -238,7 +238,7 @@ The editor has four parts (Profile, Intro, Work, Contact), picked like the galle
 - **Work:**
   - Section title.
   - Categories: rename inline, ↑/↓ to reorder, and a switch to hide one along with all its galleries.
-  - Galleries: search, category chips, 20 at a time with Show more. Tap a title to rename it (Enter or clicking away saves, Esc cancels). The switch hides the gallery, greying its thumbnail and adding a "Hidden" tag.
+  - Galleries: search (✕ clears it and goes back to the first 20), category chips, 20 at a time with Show more. Tap a title to rename it (Enter or clicking away saves, Esc cancels). The switch hides the gallery, greying its thumbnail and adding a "Hidden" tag.
 - **Contact:** Heading (empty means the default), switches for Availability, Location and Instagram, and the header's Enquire button.
 - **Reset all** asks first, then restores every portfolio default.
 

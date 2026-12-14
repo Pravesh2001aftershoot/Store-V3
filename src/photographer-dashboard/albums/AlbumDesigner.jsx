@@ -5,7 +5,7 @@ import {
   ArrowArcLeft, ArrowLeft, CaretLeft, CaretRight, ChatCircle, Check, Copy, DotsThree, Images, Lock,
   PaperPlaneTilt, Plus, SealCheck, Sparkle, SquaresFour, Trash, Truck,
 } from '@phosphor-icons/react'
-import { Button, IconButton, Menu, Select, Tag } from '../../components/ui'
+import { Button, Field, IconButton, Menu, Select, Tag } from '../../components/ui'
 import { cn, plural, uid } from '../../lib/utils'
 import {
   BACKGROUNDS, COVERS, LAYOUTS, LIMITS, SIZES, STATUS, autoDesign, spreadRatio, bgClass, canMove, emptyFrames, isLocked, moveBlocker,
@@ -491,14 +491,8 @@ function CommentsPanel({ album, spread, at, onJump, api }) {
       )}
 
       <form onSubmit={add} className="mt-4 flex gap-2">
-        <input
-          value={text}
-          onChange={(e) => setText(e.target.value.slice(0, LIMITS.comment))}
-          placeholder="Add a note to this spread"
-          aria-label="Add a note to this spread"
-          className="h-9 min-w-0 flex-1 rounded-lg border border-input bg-surface-0 px-3 text-13-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-edge-0"
-        />
-        <Button size="md" type="submit" disabled={!text.trim()} className="h-9">Add</Button>
+        <Field size="sm" variant="subtle" value={text} onChange={(e) => setText(e.target.value.slice(0, LIMITS.comment))} placeholder="Add a note to this spread" aria-label="Add a note to this spread" className="min-w-0 flex-1" />
+        <Button size="lg" type="submit" disabled={!text.trim()}>Add</Button>
       </form>
 
       {others.length > 0 && (

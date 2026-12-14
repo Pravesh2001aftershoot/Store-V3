@@ -1,4 +1,6 @@
-import { Field } from '../../components/ui'
+import { useState } from 'react'
+import { MagnifyingGlass, X } from '@phosphor-icons/react'
+import { Field, FIELD_SIZE_NAMES, FIELD_VARIANT_NAMES, IconButton } from '../../components/ui'
 import { CORNER_NAMES } from '../../components/ui/corners'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Field.md?raw'
@@ -8,8 +10,14 @@ export default {
   title: 'Foundations/Field',
   component: Field,
   parameters: specDocs(spec),
-  args: { label: 'Email', placeholder: 'you@example.com', type: 'email', error: '', disabled: false, corner: 'rounded' },
-  argTypes: { error: { control: 'text' }, disabled: { control: 'boolean' }, corner: { control: 'inline-radio', options: CORNER_NAMES } },
+  args: { label: 'Email', placeholder: 'you@example.com', type: 'email', error: '', disabled: false, size: 'lg', variant: 'outline', corner: 'rounded' },
+  argTypes: {
+    error: { control: 'text' },
+    disabled: { control: 'boolean' },
+    size: { control: 'inline-radio', options: FIELD_SIZE_NAMES },
+    variant: { control: 'inline-radio', options: FIELD_VARIANT_NAMES },
+    corner: { control: 'inline-radio', options: CORNER_NAMES },
+  },
   decorators: [(Story) => <div className="max-w-[360px]"><Story /></div>],
 }
 
@@ -21,6 +29,33 @@ export const Corners = {
       {CORNER_NAMES.map((c) => <Field key={c} corner={c} label={c} placeholder="Ex. 25" suffix="%" />)}
     </div>
   ),
+}
+/** sm 36px · md 40px · lg 44px (default), the same steps as Select. */
+export const Sizes = {
+  render: () => (
+    <div className="grid gap-3">
+      {FIELD_SIZE_NAMES.map((z) => <Field key={z} size={z} aria-label={z} placeholder={`${z} · ${{ sm: 36, md: 40, lg: 44 }[z]}px`} />)}
+    </div>
+  ),
+}
+/** outline (white, default) · muted (grey fill, no edge: editor side panels) · subtle (page fill: inside white cards). */
+export const Variants = {
+  render: () => (
+    <div className="grid gap-3 rounded-xl bg-surface-1 p-4">
+      {FIELD_VARIANT_NAMES.map((v) => <Field key={v} size="md" variant={v} aria-label={v} placeholder={v} />)}
+    </div>
+  ),
+}
+function SearchDemo(props) {
+  const [q, setQ] = useState('lexie')
+  return <Field size="md" corner="pill" icon={MagnifyingGlass} type="search" value={q} onChange={(e) => setQ(e.target.value)} onClear={() => setQ('')} placeholder="Search galleries" aria-label="Search galleries" {...props} />
+}
+/** The dashboard search: md pill, a leading MagnifyingGlass and a ✕ that clears while filled. */
+export const Search = { render: () => <SearchDemo /> }
+/** `trailing`: a 32px control inside the field, e.g. the store editors' remove ✕ (sm, muted, pill). */
+export const WithTrailing = {
+  name: 'With a trailing button',
+  render: () => <Field size="sm" variant="muted" corner="pill" defaultValue="Finish" aria-label="Option name" trailing={<IconButton variant="ghost" size="sm" icon={X} label="Remove Finish" />} />,
 }
 export const Filled = { args: { defaultValue: 'lexie@example.com' } }
 export const Error = { args: { defaultValue: 'lexie@', error: 'Enter a valid email address' } }
@@ -48,6 +83,8 @@ export const Tokens = {
       <PartTokens
         groups={[
           ['input', ['surface-field', 'border-field', 'text-field', 'text-field-placeholder']],
+          ['muted and subtle', ['surface-field-muted', 'border-field-muted', 'surface-field-subtle']],
+          ['icon', ['text-field-icon']],
           ['focus', ['border-field-focus', 'ring-field-focus']],
           ['error', ['border-field-error', 'text-field-error']],
           ['disabled', ['surface-field-disabled', 'text-field-disabled']],

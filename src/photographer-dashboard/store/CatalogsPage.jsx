@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowSquareOut, Check, Copy, DotsThreeVertical, Funnel, LinkSimple, ListChecks, MagnifyingGlass, Plus, PencilSimple, Rows, SquaresFour, Storefront, Trash, X } from '@phosphor-icons/react'
+import { ArrowSquareOut, Check, Copy, DotsThreeVertical, Funnel, LinkSimple, ListChecks, MagnifyingGlass, Plus, PencilSimple, Rows, SquaresFour, Storefront, Trash } from '@phosphor-icons/react'
 import { Button, Field, IconButton, Menu, Select } from '../../components/ui'
 import { cn, plural } from '../../lib/utils'
 import { persisted, readJSON } from '../../lib/persisted'
@@ -138,20 +138,21 @@ function Toolbar({ view, setView, filter, setFilter, q, setQ, count }) {
       />
       <span className="mx-1 h-6 w-px shrink-0 bg-border" />
       {open ? (
-        <label className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full border border-input bg-surface-1 px-3.5 transition focus-within:border-edge-0 sm:max-w-[320px]">
-          <MagnifyingGlass size={16} className="shrink-0 text-type-3" />
-          <input
-            ref={input}
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            onKeyDown={(e) => e.key === 'Escape' && close()}
-            onBlur={() => !q && setSearching(false)}
-            placeholder="Search catalogs"
-            aria-label="Search catalogs"
-            className="h-full min-w-0 flex-1 bg-transparent text-14-r text-type-0 outline-none placeholder:text-type-3"
-          />
-          {q && <button onClick={close} aria-label="Clear search" className="text-type-3 hover:text-type-0"><X size={16} /></button>}
-        </label>
+        <Field
+          ref={input}
+          size="sm"
+          corner="pill"
+          icon={MagnifyingGlass}
+          type="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          onClear={close}
+          onKeyDown={(e) => e.key === 'Escape' && close()}
+          onBlur={() => !q && setSearching(false)}
+          placeholder="Search catalogs"
+          aria-label="Search catalogs"
+          className="min-w-0 flex-1 sm:max-w-[320px]"
+        />
       ) : (
         <IconButton variant="clear" size="lg" label="Search catalogs" onClick={() => setSearching(true)}><MagnifyingGlass size={20} /></IconButton>
       )}

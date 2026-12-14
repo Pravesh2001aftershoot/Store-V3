@@ -176,33 +176,7 @@ export function CollapsibleCard({ title, aside, footer, defaultOpen = true, flus
   )
 }
 
-/**
- * Labelled text input. `hint` is a quiet line under it (hidden while `error` shows); `disabled` greys the field for read-only values.
- * `suffix`: a unit inside the field on the right (`%`), in the placeholder colour.
- * `corner`: `rounded` (6px, default), `pill` or `sharp`.
- */
-export function Field({ label, error, hint, suffix, corner = 'rounded', className, ...props }) {
-  return (
-    <label className={cn('block', className)}>
-      <span className="mb-1.5 block text-13-m text-(--ui--text-field-label)">{label}</span>
-      <span className="relative block">
-        <input
-          {...props}
-          className={cn(
-            'h-11 w-full border border-(color:--ui--border-field) bg-(--ui--surface-field) px-3.5 text-14-r text-(--ui--text-field) outline-none transition placeholder:text-(--ui--text-field-placeholder) focus:border-(color:--ui--border-field-focus) focus:ring-4 focus:ring-(color:--ui--ring-field-focus) disabled:cursor-not-allowed disabled:bg-(--ui--surface-field-disabled) disabled:text-(--ui--text-field-disabled)',
-            cornerClass(corner, true),
-            corner === 'pill' && 'px-4',
-            suffix && (corner === 'pill' ? 'pr-10' : 'pr-9'),
-            error && 'border-(color:--ui--border-field-error)'
-          )}
-        />
-        {suffix && <span className={cn('pointer-events-none absolute top-1/2 -translate-y-1/2 text-14-r text-(--ui--text-field-placeholder)', corner === 'pill' ? 'right-4' : 'right-3.5')}>{suffix}</span>}
-      </span>
-      {error && <span className="mt-1 block text-12-r text-(--ui--text-field-error)">{error}</span>}
-      {hint && !error && <span className="mt-1 block text-12-r text-(--ui--text-field-hint)">{hint}</span>}
-    </label>
-  )
-}
+export { Field, FIELD_SIZE_NAMES, FIELD_VARIANT_NAMES } from './Field'
 export { Select, BottomSheet } from './Select'
 export { Menu } from './Menu'
 export { Tab, Tabs, Chip, Tag, CountBadge, Checkbox, Radio, Spinner } from './atoms'

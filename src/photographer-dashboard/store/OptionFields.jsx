@@ -3,7 +3,7 @@ import { Plus, Trash, X } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import { LIMITS } from '../../data/storeConfig'
 import { CHOICE_LOOKS, OPTION_LOOKS, defaultChoiceLook } from '../../lib/looks'
-import { Button, Select } from '../../components/ui'
+import { Button, Field, IconButton, Select } from '../../components/ui'
 import { Switch } from '../../gallery/templates/cover/controls'
 
 // Option and choice fields shared by the product editors: the photographer's own products build every
@@ -48,11 +48,11 @@ export function ChoiceRow({ type, look, choice, index, onChange, onRemove, canRe
             <input type="color" value={choice.hex?.startsWith('#') && choice.hex.length === 7 ? choice.hex : '#1d1d1d'} onChange={(e) => onChange({ hex: e.target.value })} aria-label={`${name} colour`} className="absolute inset-0 cursor-pointer opacity-0" />
           </label>
         )}
-        <Field value={choice.label} onChange={(t) => onChange({ label: t })} limit={LIMITS.choiceLabel} placeholder={`Choice ${index + 1}`} label={`Choice ${index + 1} name`} className="min-w-0 flex-1" />
+        <Field size="sm" variant="muted" corner="pill" value={choice.label} onChange={(e) => onChange({ label: e.target.value })} maxLength={LIMITS.choiceLabel} placeholder={`Choice ${index + 1}`} aria-label={`Choice ${index + 1} name`} className="min-w-0 flex-1" />
         <RemoveButton trash label={`Remove ${choice.label || `choice ${index + 1}`}`} disabled={!canRemove} onClick={onRemove} />
       </div>
       {type === 'card' && (
-        <Field value={choice.note ?? ''} onChange={(t) => onChange({ note: t })} limit={LIMITS.note} placeholder="A short note, e.g. No glare" label={`${name} note`} className="mt-2 w-[calc(100%-2.75rem)]" />
+        <Field size="sm" variant="muted" corner="pill" value={choice.note ?? ''} onChange={(e) => onChange({ note: e.target.value })} maxLength={LIMITS.note} placeholder="A short note, e.g. No glare" aria-label={`${name} note`} className="mt-2 w-[calc(100%-2.75rem)]" />
       )}
       {CHOICE_LOOKS[look] && (
         <div className="mt-2 w-[calc(100%-2.75rem)]">
@@ -91,13 +91,15 @@ export function OptionCard({ option: o, onChange, onRemove }) {
   return (
     <div className="rounded-2xl border border-border bg-surface-0 p-4">
       <Field
+        size="sm"
+        variant="muted"
+        corner="pill"
         value={o.label}
-        onChange={(v) => onChange(() => ({ label: v }))}
-        limit={LIMITS.optionLabel}
+        onChange={(e) => onChange(() => ({ label: e.target.value }))}
+        maxLength={LIMITS.optionLabel}
         placeholder="Option name e.g. Finish"
-        label="Option name"
-        onRemove={onRemove}
-        removeLabel={`Remove ${o.label || 'option'}`}
+        aria-label="Option name"
+        trailing={<IconButton variant="ghost" size="sm" icon={X} label={`Remove ${o.label || 'option'}`} onClick={onRemove} />}
       />
       <div className="mt-3 grid grid-cols-2 gap-3">
         <div className="min-w-0">
@@ -178,42 +180,6 @@ export function FilledField({ label, hint, value, onChange, limit, multiline, pl
   )
 }
 
-/**
- * A compact one-line text input (36px pill, filled), for list rows where a full field is too heavy.
- * `onRemove` puts a ✕ inside the pill, on the right.
- */
-export function Field({ value, onChange, limit, placeholder, label, className, onRemove, removeLabel }) {
-  const input = (
-    <input
-      value={value}
-      maxLength={limit}
-      placeholder={placeholder}
-      aria-label={label}
-      onChange={(e) => onChange(e.target.value.slice(0, limit))}
-      className={cn(
-        'h-9 min-w-0 bg-transparent text-14-r text-type-0 outline-none placeholder:text-type-3',
-        onRemove ? 'flex-1 pl-3.5' : 'rounded-full border border-border bg-surface-2 px-3.5 transition focus:border-edge-0 focus:ring-4 focus:ring-scrim-5',
-        !onRemove && className
-      )}
-    />
-  )
-  if (!onRemove) return input
-  return (
-    <div className={cn('flex min-w-0 items-center rounded-full border border-border bg-surface-2 transition focus-within:border-edge-0 focus-within:ring-4 focus-within:ring-scrim-5', className)}>
-      {input}
-      <button
-        type="button"
-        onClick={onRemove}
-        aria-label={removeLabel}
-        title={removeLabel}
-        className="mr-1 grid h-7 w-7 shrink-0 place-items-center rounded-full text-type-1 transition hover:bg-surface-1 hover:text-type-0"
-      >
-        <X size={16} />
-      </button>
-    </div>
-  )
-}
-
 /** Whole numbers only (a 36px filled pill), clamped to min–max when the field loses focus. */
 export function NumberInput({ value, onChange, min, max, label }) {
   const [text, setText] = useState(String(value))
@@ -224,7 +190,11 @@ export function NumberInput({ value, onChange, min, max, label }) {
     if (n !== value) onChange(n)
   }
   return (
-    <input
+    <Field
+      size="sm"
+      variant="muted"
+      corner="pill"
+      align="center"
       inputMode="numeric"
       aria-label={label}
       value={text}
@@ -236,7 +206,7 @@ export function NumberInput({ value, onChange, min, max, label }) {
       }}
       onBlur={commit}
       onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-      className="h-9 w-[58px] shrink-0 rounded-full border border-border bg-surface-2 px-2 text-center text-14-r tabular-nums text-type-0 outline-none transition focus:border-edge-0 focus:ring-4 focus:ring-scrim-5"
+      className="w-[58px] shrink-0"
     />
   )
 }
