@@ -61,7 +61,7 @@ One size. Titles wrap at 240px.
 
 ## Placement
 
-8px from the trigger, centred on it. If the chosen side doesn't fit in the window it flips to the opposite side, then stays at least 8px inside the window edge.
+8px from the trigger, centred on it. If the chosen side doesn't fit in the window it flips to the opposite side, then stays at least 8px inside the window edge while the trigger is in view; with the trigger out of view it stays with the trigger. A pinned (`open`) tooltip measures again on scroll, resize and any layout change (a `ResizeObserver` on the page and the trigger), so on a docs page each one stays by its own trigger; a hover or focus tooltip closes on scroll and resize instead.
 
 ## Responsive
 

@@ -637,6 +637,7 @@
   --ui--border-choice-hover: var(--edge-3);
   --ui--border-choice-selected: var(--edge-0);
   --ui--border-choice-focus: var(--edge-focus);
+  --ui--surface-choice-thumb: var(--surface-3); /* the thumbnail's fill while its image loads */
   --ui--ring-choice-offset: var(--surface-1); /* the 2px gap inside the focus ring */
   --ui--text-choice-title: var(--type-0);
   --ui--text-choice-title-plain: var(--type-1);

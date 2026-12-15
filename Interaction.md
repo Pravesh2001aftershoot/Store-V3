@@ -515,6 +515,14 @@ Every control's tooltip, on both sides: icon buttons (photo tile actions, lightb
 | Tooltip | Pointer leaves, a click, blur, `Esc`, scroll or resize | Fades out | `0.12s` | framer-motion |
 | Placement | Not enough room on its side | Opens on the opposite side; stays 8px inside the window | n/a | n/a |
 | Touch, under 640px | Any | No tooltip | n/a | n/a |
+| Pinned (`open`, Storybook only) | Page scrolls, resizes or reflows | Stays by its trigger: measured again each time; no 8px window clamp while the trigger is out of view | n/a | `ResizeObserver` |
+
+### Alert: [src/components/ui/Alert.jsx](src/components/ui/Alert.jsx)
+
+| Element | Trigger | Animation | Values | Library |
+|---|---|---|---|---|
+| CTA (`cta`, ghost `Button`) | Click or tap | Runs `onCta`; the alert itself doesn't change | `Button` ghost states | React |
+| Icon CTA (`iconCta`, ✕ by default) | Click or tap | Runs `onIconCta` (the caller hides the alert to dismiss it). Hover or focus shows its `iconCtaLabel` ("Dismiss") as a `Tooltip` | `IconButton` ghost states | React |
 
 ### Quick buy panel: [src/gallery/components/QuickBuy.jsx](src/gallery/components/QuickBuy.jsx)
 

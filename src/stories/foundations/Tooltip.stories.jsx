@@ -5,13 +5,14 @@ import spec from '../../../design-system/components/primitives/Tooltip.md?raw'
 import { PartTokens, TokenIntro } from './tokenTable'
 
 // A tooltip lives inside the control it describes. Stories pin it open with `open`; hover or tab to the
-// others to see the real timing (400ms on hover, at once on keyboard focus).
+// others to see the real timing (400ms on hover, at once on keyboard focus). The trigger is an `IconButton`
+// with its own tooltip turned off, so the one on show is the `Tooltip` under test.
 
 const Trigger = ({ children, ...args }) => (
-  <button type="button" aria-label={args.title} className="relative grid h-10 w-10 place-items-center rounded-full text-type-2 outline-none transition hover:bg-surface-2 hover:text-type-0 focus-visible:ring-2 focus-visible:ring-(color:--edge-0)">
+  <IconButton variant="ghost" size="lg" label={args.title} tooltip={false}>
     {children}
     <Tooltip {...args} />
-  </button>
+  </IconButton>
 )
 
 export default {

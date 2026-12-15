@@ -207,7 +207,7 @@ Phone rules (CLAUDE.md): the cover's CTAs are content, not a screen's primary ac
 - The photo is decorative (`alt=""`). The logo uses the studio name as `alt`.
 - "Edit cover" is a `<button>` with `aria-label="Edit cover"`, so it keeps its name when the label hides on phones.
 - "Print store" and "Shop prints" are router links to `/store`. "View gallery" is a button.
-- The photographer's name in the subtitle is `PhotographerLink`: a link to `/portfolio` with a `Tooltip` "View <photographer>’s portfolio".
+- The photographer's name in the subtitle is `PhotographerLink`: a link to `/portfolio` with a `Tooltip` "View `<photographer>`’s portfolio".
 - No `prefers-reduced-motion` handling.
 
 ## Content

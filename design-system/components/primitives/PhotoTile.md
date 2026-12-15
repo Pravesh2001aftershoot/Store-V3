@@ -10,7 +10,7 @@ One photo you pick from a grid: the photo fills a square, and the picked one get
 
 ## Anatomy
 
-1. **Tile**: a `<button>`, `aspect-square` (or the size in `className`), `rounded-lg` (12px), `surface-2`, `overflow-hidden`.
+1. **Tile**: a `<button>`, `aspect-square` and `w-full` (the width of its grid column or container; a size in `className` such as `h-14 w-20` replaces both), `rounded-lg` (12px), `surface-2`, `overflow-hidden`.
 2. **Photo** (`src`): `object-cover`, filling the tile; `focus` sets its object-position. Or, without `src`, **text** (`children`): `11-M type-1`, centred, 4px side padding.
 3. **✓ badge** (picked): a 20px `static-white` circle with a 12px bold `Check` in `static-black` and a shadow, 6px in from the top right.
 4. **Badge** (`badge`, not picked): a 20px `scrim-60` circle with `11-SB static-white` text, same place.

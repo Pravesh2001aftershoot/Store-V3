@@ -27,15 +27,16 @@ export function Section({ title, hint, children, className }) {
 /**
  * A control's label row: the name (`13-M`) on the left, an optional `aside` (a value, `12-R tabular-nums`) on the
  * right. `info` adds an ⓘ after the name that explains the control in a `Tooltip` on hover or keyboard focus.
+ * `className` is for layout only (`mb-0` where nothing sits under it).
  */
-export function Label({ children, aside, info }) {
+export function Label({ children, aside, info, className }) {
   return (
-    <div className="mb-2 flex items-center justify-between gap-3">
+    <div className={cn('mb-2 flex items-center justify-between gap-3', className)}>
       <p className="flex items-center gap-1.5 text-13-m text-(--ui--text-label)">
         {children}
         {info && (
           <span role="img" tabIndex={0} aria-label={info} className="rounded-full text-(--ui--text-label-info) outline-none focus-visible:ring-2 focus-visible:ring-(color:--ui--text-label-info)">
-            <Info size={16} />
+            <Info size={16} className="block" />
             <Tooltip title={info} />
           </span>
         )}

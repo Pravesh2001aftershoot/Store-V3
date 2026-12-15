@@ -4,6 +4,9 @@ import { ChoiceCard, ChoiceGroup, CHOICE_CONTROLS, CHOICE_SIZES, CHOICE_TITLE_SI
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/ChoiceCard.md?raw'
 import { PartTokens, TokenIntro } from './tokenTable'
+import { photos } from '../../data/gallery'
+
+const photo = (i) => photos[i].thumb ?? photos[i].src
 
 /** A ChoiceGroup of cards, controlled. `items`: ChoiceCard props with an `id`. */
 function Group({ label, items, first, className, ...card }) {
@@ -19,8 +22,12 @@ export default {
   title: 'Foundations/ChoiceCard',
   component: ChoiceCard,
   parameters: specDocs(spec),
-  args: { title: 'High res', description: 'Original resolution, no watermark', selected: false, control: 'radio', indicator: 'end', layout: 'row', variant: 'card', size: 'md', disabled: false },
+  args: { title: 'High res', description: 'Original resolution, no watermark', selected: false, control: 'radio', indicator: 'end', layout: 'row', variant: 'card', size: 'md', disabled: false, showThumbnail: false, thumbnail: photo(0) },
+  // `showThumbnail` is a story switch: the card shows `thumbnail` only when it's given.
+  render: ({ showThumbnail, thumbnail, ...args }) => <ChoiceCard {...args} thumbnail={showThumbnail ? thumbnail : undefined} />,
   argTypes: {
+    showThumbnail: { control: 'boolean', name: 'show thumbnail', description: 'Story switch: shows `thumbnail`, an image on the left (off by default).' },
+    thumbnail: { control: 'text', if: { arg: 'showThumbnail' }, description: 'An image URL: a rounded square on the left, 32 / 40 / 48px by size, in place of the icon.' },
     indicator: { control: 'inline-radio', options: ['start', 'end', 'none'] },
     layout: { control: 'inline-radio', options: ['row', 'tile'] },
     control: { control: 'inline-radio', options: CHOICE_CONTROLS, description: '`radio` (in a ChoiceGroup), `checkbox` (toggles on its own) or `action` (moves on when tapped; a › in place of the indicator).' },
@@ -73,6 +80,17 @@ export const Sizes = {
 export const WithIcon = {
   name: 'With icon (Payment)',
   render: () => <Group size="lg" label="Payment method" items={[{ id: 'card', icon: CreditCard, title: 'Card', description: 'Visa, Mastercard, Amex' }, { id: 'gpay', icon: GoogleLogo, title: 'Google Pay', description: 'Pay with your Google account' }, { id: 'bank', icon: Bank, title: 'Bank transfer', description: 'Takes 1–2 working days' }]} />,
+}
+/** `thumbnail`: a photo on the left in place of the icon, sized with the card (32 / 40 / 48px). */
+export const WithThumbnail = {
+  name: 'With thumbnail',
+  render: () => (
+    <div className="space-y-4">
+      <Group label="Photo" items={[{ id: 'a', thumbnail: photo(0), title: 'LT_2040.jpg', description: '6,000 × 4,000 · 12 MB' }, { id: 'b', thumbnail: photo(1), title: 'LT_2041.jpg', description: '6,000 × 4,000 · 11 MB' }]} />
+      <Group size="sm" indicator="start" label="Photo, small" items={[{ id: 'a', thumbnail: photo(2), title: 'LT_2042.jpg', aside: '$15' }, { id: 'b', thumbnail: photo(3), title: 'LT_2043.jpg', aside: '$15' }]} />
+      <ChoiceCard control="action" size="lg" thumbnail={photo(4)} title="Use this photo" description="As the cover of the gallery" />
+    </div>
+  ),
 }
 /** Tiles, 2 across, no radio dot (dashboard: Start with, Copy or move). */
 export const Tiles = {
@@ -144,7 +162,7 @@ export const Tokens = {
       <TokenIntro><code>--ui--{'{surface|text|border}'}-choice-*</code>. Selected follows <code>aria-checked</code>; the dot uses the Radio tokens.</TokenIntro>
       <PartTokens
         groups={[
-          ['card', ['surface-choice', 'surface-choice-hover', 'surface-choice-selected', 'border-choice', 'border-choice-hover', 'border-choice-selected', 'border-choice-focus']],
+          ['card', ['surface-choice', 'surface-choice-hover', 'surface-choice-selected', 'surface-choice-thumb', 'border-choice', 'border-choice-hover', 'border-choice-selected', 'border-choice-focus']],
           ['text', ['text-choice-title', 'text-choice-title-plain', 'text-choice-title-soft', 'text-choice-description', 'text-choice-aside']],
         ]}
       />

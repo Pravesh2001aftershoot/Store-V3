@@ -23,6 +23,7 @@ The label line above an editor control, with an optional ⓘ that explains the c
 | `children` | node | | The label text. |
 | `info` | string | | Adds the ⓘ. The text becomes its `Tooltip` and `aria-label`. |
 | `aside` | node | | A value on the right, such as a count. No caller uses it today. |
+| `className` | string | | Layout only, e.g. `mb-0` where nothing sits under it (the story centres it in a card this way). |
 
 ## Variants
 

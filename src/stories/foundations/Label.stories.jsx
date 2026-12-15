@@ -9,7 +9,9 @@ export default {
   parameters: specDocs(spec),
   args: { children: 'Text alignment', info: '', aside: '' },
   argTypes: { info: { control: 'text' }, aside: { control: 'text' } },
-  decorators: [(Story) => <div className="max-w-[360px] rounded-2xl border border-border bg-surface-1 p-5"><Story /></div>],
+  // Nothing sits under the label here, so it drops its 8px bottom margin and centres in the card.
+  render: (args) => <Label {...args} className="mb-0" />,
+  decorators: [(Story) => <div className="flex min-h-16 max-w-[360px] flex-col justify-center rounded-2xl border border-border bg-surface-1 p-5"><Story /></div>],
 }
 
 export const Default = {}

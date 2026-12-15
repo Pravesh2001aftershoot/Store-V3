@@ -107,7 +107,7 @@ CLAUDE.md phone rules:
 ## Accessibility
 
 - Tray: `role="toolbar" aria-label="Selected photos"` (a `region` on phones, where the phone top bar is the `toolbar`, labelled "Selection actions"); the count is `aria-live="polite"`. The phone heart is "Add to favourites" / "Remove from favourites" with `aria-pressed`.
-- Strip: `role="list"` labelled "Selected photos"; each thumb is a `listitem` with the photo's name as `alt`; its ✕ is "Remove <name> from the selection".
+- Strip: `role="list"` labelled "Selected photos"; each thumb is a `listitem` with the photo's name as `alt`; its ✕ is "Remove `<name>` from the selection".
 - Icon actions: `aria-label` and `title` ("Hide the selected photos", "Download", "Share"); ✕ is "Cancel selection" / "Cancel (Esc)".
 - Add to: see `Menu` (`aria-haspopup`, `aria-expanded`, `role="menu"` / `menuitem`).
 - Keys while open: Esc closes the menu or the name form if open, otherwise leaves selection. ⌘/Ctrl+A selects all, except while naming or typing.

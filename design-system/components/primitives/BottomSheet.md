@@ -11,7 +11,7 @@ A panel that slides up from the bottom of the screen on phones, over a dimmed ba
 
 ## Anatomy
 
-1. **Layer**: a fixed, full-screen box at `z-[80]`, portalled to `<body>`.
+1. **Layer**: a fixed, full-screen box at `z-[80]`, portalled to `<body>`. With `container`: an absolute box at `z-10` filling that element, portalled into it.
 2. **Backdrop**: `scrim` at 40% (`bg-scrim-40`) over the whole screen. Tapping it closes the sheet.
 3. **Sheet**: pinned to the bottom edge, full width, rounded top corners, scrolls when its content is taller than 85% of the screen.
 4. **Handle**: a 40×4px `border`-coloured bar, centred at the top, showing that the sheet can be dragged.
@@ -25,6 +25,7 @@ A panel that slides up from the bottom of the screen on phones, over a dimmed ba
 | `open` | boolean | | Shows the sheet. Opening and closing animate. |
 | `onClose` | `() => void` | | Called on backdrop tap, ✕, Esc, or a drag down past the threshold. The caller sets `open` to `false`. |
 | `title` | string | | Header text and the dialog's `aria-label`. Without it there is no header and no ✕. Every caller passes one. |
+| `container` | element | | Shows the sheet inside this element (it needs `position: relative` and `overflow: hidden`) instead of over the screen: the layer is `absolute`, the sheet's max height is 85% of the element, and the page's scroll isn't locked. For previews in a phone frame; the stories use it so the Docs page renders them inline. |
 | `children` | node | | The sheet content. Callers add their own padding on top (`NavBar` wraps it in `pt-4`). |
 
 ## Variants
@@ -52,7 +53,7 @@ One fixed size, no size variants. Height follows the content.
 | State | Trigger | What changes |
 |---|---|---|
 | Closed | `open` is `false` | Nothing rendered (only the empty portal). |
-| Open | `open` becomes `true` | Backdrop fades in, sheet slides up. Page scroll is locked (`document.body.style.overflow = 'hidden'`), restored on close. |
+| Open | `open` becomes `true` | Backdrop fades in, sheet slides up. Page scroll is locked (`document.body.style.overflow = 'hidden'`), restored on close; not with `container`. |
 | Dragging | Drag the sheet down | It follows the finger with 60% resistance (`dragElastic` bottom 0.6). It can't be dragged up (top 0). |
 | Drag release | Let go | Closes if dragged more than 80px down or flicked faster than 500px/s; otherwise springs back. |
 | ✕ hover | Pointer over ✕ | `IconButton` `ghost`: background `surface-2` (#f6f6f6), icon `type-0`. |

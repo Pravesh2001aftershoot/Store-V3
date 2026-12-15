@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { cn } from '../../lib/utils'
@@ -105,8 +105,8 @@ export function Tooltip({ title, detail, side = 'top', delay = 400, disabled = f
   }, [title, detail, delay, disabled])
 
   // Measure once it's in the page, then place it on `side`, or the opposite side when that doesn't fit.
-  useLayoutEffect(() => {
-    if (!open || !anchor || !tip.current) return setPos(null)
+  const measure = useCallback(() => {
+    if (!anchor || !tip.current) return
     const a = anchor.getBoundingClientRect()
     const { offsetWidth: w, offsetHeight: h } = tip.current
     let s = side
@@ -115,14 +115,43 @@ export function Tooltip({ title, detail, side = 'top', delay = 400, disabled = f
       const q = place(OPPOSITE[s], a, w, h)
       if (fits(OPPOSITE[s], q, w, h)) { s = OPPOSITE[s]; p = q }
     }
-    p.x = Math.min(Math.max(p.x, EDGE), window.innerWidth - EDGE - w)
-    p.y = Math.min(Math.max(p.y, EDGE), window.innerHeight - EDGE - h)
-    setPos({ ...p, side: s })
-  }, [open, anchor, side, title, detail])
+    // Kept 8px inside the window, unless the trigger itself is out of view (a pinned tooltip on a long docs
+    // page): then it stays with the trigger instead of piling up at the window's edge.
+    const inView = a.bottom > 0 && a.top < window.innerHeight && a.right > 0 && a.left < window.innerWidth
+    if (inView) {
+      p.x = Math.min(Math.max(p.x, EDGE), window.innerWidth - EDGE - w)
+      p.y = Math.min(Math.max(p.y, EDGE), window.innerHeight - EDGE - h)
+    }
+    setPos((old) => (old && old.x === p.x && old.y === p.y && old.side === s ? old : { ...p, side: s }))
+  }, [anchor, side])
 
-  // The trigger may move away under it: close on scroll and resize.
+  useLayoutEffect(() => {
+    if (!open || !anchor || !tip.current) return setPos(null)
+    measure()
+  }, [open, anchor, measure, title, detail])
+
+  // A pinned tooltip (`open`, stories and docs) stays, so it follows its trigger: on scroll, resize and any
+  // layout change around it (a docs page fills in above it after the first paint).
   useEffect(() => {
-    if (!open) return
+    if (!forced || !anchor) return
+    let frame
+    const again = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(measure) }
+    const ro = new ResizeObserver(again)
+    ro.observe(document.body)
+    ro.observe(anchor)
+    window.addEventListener('scroll', again, true)
+    window.addEventListener('resize', again)
+    return () => {
+      cancelAnimationFrame(frame)
+      ro.disconnect()
+      window.removeEventListener('scroll', again, true)
+      window.removeEventListener('resize', again)
+    }
+  }, [forced, anchor, measure])
+
+  // The trigger may move away under it: a hover or focus tooltip closes on scroll and resize.
+  useEffect(() => {
+    if (!open || forced) return
     const close = () => { shown.current = false; setOpen(false) }
     window.addEventListener('scroll', close, true)
     window.addEventListener('resize', close)
@@ -130,7 +159,7 @@ export function Tooltip({ title, detail, side = 'top', delay = 400, disabled = f
       window.removeEventListener('scroll', close, true)
       window.removeEventListener('resize', close)
     }
-  }, [open])
+  }, [open, forced])
 
   return (
     <>

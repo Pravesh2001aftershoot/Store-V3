@@ -29,6 +29,7 @@ A choice card: one choice picked from a short list, showing a title, a descripti
 | `description` | node | | Second line. |
 | `icon` | Phosphor component | | Leading (row) or top (tile) icon; `fill` weight while selected. |
 | `media` | node | | Any visual in place of the icon. |
+| `thumbnail` | string (image URL) | | A photo on the left in place of the icon: a `rounded-lg` `object-cover` square, 32 / 40 / 48px for `sm` / `md` / `lg` (48px on a tile). Off unless given; `media` wins over it. |
 | `aside` | node | | Right-hand content (`13-M tabular-nums`). |
 | `indicator` | `start` · `end` · `none` | `end` | Where the radio dot, checkbox or › sits. |
 | `layout` | `row` · `tile` | `row` | `tile` stacks the icon above the text, for 2–4 across. |
@@ -65,7 +66,7 @@ Layouts: `row` (default: dot, icon, text, aside in a line) and `tile` (icon or m
 
 ### Tokens (L1)
 
-`--ui--surface-choice[-hover|-selected]`, `--ui--border-choice[-hover|-selected|-focus]`, `--ui--ring-choice-offset` (→ `surface-1`, the plain row's focus-ring gap), `--ui--text-choice-{title|title-plain|title-soft|description|aside}` in `src/index.css`. The dot reads the Radio tokens. Storybook: Foundations/ChoiceCard › Tokens (L1).
+`--ui--surface-choice[-hover|-selected]`, `--ui--border-choice[-hover|-selected|-focus]`, `--ui--ring-choice-offset` (→ `surface-1`, the plain row's focus-ring gap), `--ui--text-choice-{title|title-plain|title-soft|description|aside}`, `--ui--surface-choice-thumb` (→ `surface-3`, the thumbnail's fill while its image loads) in `src/index.css`. The dot reads the Radio tokens. Storybook: Foundations/ChoiceCard › Tokens (L1).
 
 ## States
 

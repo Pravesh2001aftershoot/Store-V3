@@ -1,20 +1,34 @@
 import { Avatar, AvatarStack, AVATAR_SIZES, AVATAR_TONES } from '../../components/ui'
 import { people } from '../../gallery/data/faces'
+import { photos } from '../../data/gallery'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Avatar.md?raw'
 import { PartTokens, TokenIntro } from './tokenTable'
 
 const SIZES_PX = { xs: 24, sm: 32, md: 36, lg: 48, xl: 56, '2xl': 96, '3xl': 128 }
+const photo = (i) => photos[i].thumb ?? photos[i].src
 
 export default {
   title: 'Foundations/Avatar',
   component: Avatar,
   parameters: specDocs(spec),
   args: { name: 'Esteban Gil', size: 'md', tone: 'muted', ring: false },
-  argTypes: { size: { control: 'select', options: AVATAR_SIZES }, tone: { control: 'inline-radio', options: AVATAR_TONES }, face: { control: false } },
+  argTypes: { size: { control: 'select', options: AVATAR_SIZES }, tone: { control: 'inline-radio', options: AVATAR_TONES }, src: { control: 'text', description: 'An image URL. It covers the circle; initials show when it’s empty.' }, face: { control: false } },
 }
 
 export const Playground = {}
+/** `src`: a photo that covers the circle (a profile picture). It wins over initials; `ring` separates it from what's behind. */
+export const Image = {
+  name: 'Image',
+  args: { src: photo(0), size: 'lg' },
+  render: (args) => (
+    <div className="flex flex-wrap items-end gap-4">
+      <Avatar {...args} />
+      {Object.keys(SIZES_PX).map((s, i) => <Avatar key={s} src={photo(i % photos.length)} size={s} />)}
+      <Avatar src={photo(1)} size="xl" ring />
+    </div>
+  ),
+}
 export const Sizes = {
   name: 'Sizes (XS – 3XL)',
   render: () => (

@@ -77,7 +77,7 @@ Chips sit in a `role="group"` labelled "Size". Each price field's label names th
 
 ## Content
 
-- Bar: "Same price for all <size>" / "Same price for all combinations". Toast: "<size>: <n> combinations at $<price>".
+- Bar: "Same price for all `<size>`" / "Same price for all combinations". Toast: "`<size>`: `<n>` combinations at `$<price>`".
 - Footer: "{n} of {m} combinations have their own price." / "{m} combinations, all at their starting price."
 - Reset toast: "Prices reset".
 - Warning: "These choices make {n} combinations. Prices can be set for up to 200: switch off some sizes or choices on the Options tab. Until then each combination sells at its starting price."

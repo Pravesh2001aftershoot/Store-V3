@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { Info } from '@phosphor-icons/react'
 import { Button, Toast, ToastStack } from '../../components/ui'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Toast.md?raw'
 import { PartTokens, TokenIntro } from './tokenTable'
+import { iconControl } from './iconOptions'
 
 export default {
   title: 'Foundations/Toast',
@@ -15,7 +15,12 @@ export default {
 
 export const Playground = {}
 export const WithAction = { name: 'With action', args: { message: 'Downloading LT_2040.jpg · Web size', action: { label: 'Change', onClick: () => {} } } }
-export const WithIcon = { name: 'With icon (Builder)', args: { message: 'This item holds 2 photos. Deselect one to swap.', icon: Info } }
+/** `icon`: any Phosphor component, 16px, before the message. Pick another in the `icon` control to swap it. */
+export const WithIcon = {
+  name: 'With icon (Builder)',
+  args: { message: 'This item holds 2 photos. Deselect one to swap.', icon: 'Info' },
+  argTypes: { icon: iconControl({ none: undefined }, 'Swaps the leading icon (a Phosphor component); `none` drops it.') },
+}
 export const Long = { name: 'Long message (truncates)', args: { message: 'Created “Golden hour on the beach with the whole family” with 24 photos' } }
 
 /** `ToastStack` animates toasts in and out: `bottom` (the app toaster) or `top` (the Builder). */

@@ -21,7 +21,7 @@ export function PhotoTile({ src, label, selected = false, onClick, badge, focus,
       aria-pressed={selected}
       aria-label={label}
       className={cn(
-        'relative grid aspect-square place-items-center overflow-hidden rounded-lg bg-(--ui--surface-photo-tile) outline-none transition ring-offset-(color:--ui--ring-photo-tile-offset) focus-visible:ring-2 focus-visible:ring-(--ui--border-photo-tile-focus) focus-visible:ring-offset-2',
+        'relative grid aspect-square w-full place-items-center overflow-hidden rounded-lg bg-(--ui--surface-photo-tile) outline-none transition ring-offset-(color:--ui--ring-photo-tile-offset) focus-visible:ring-2 focus-visible:ring-(--ui--border-photo-tile-focus) focus-visible:ring-offset-2',
         selected ? 'ring-2 ring-(--ui--border-photo-tile-selected) ring-offset-2' : src ? 'hover:opacity-85' : 'hover:bg-(--ui--surface-photo-tile-hover)',
         className
       )}

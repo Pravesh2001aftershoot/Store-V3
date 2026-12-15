@@ -20,24 +20,28 @@ function useIsPhone() {
   return phone
 }
 
-/** Slides up from the bottom. Drag down, tap the backdrop or press Esc to close. */
-export function BottomSheet({ open, onClose, title, children }) {
+/**
+ * Slides up from the bottom. Drag down, tap the backdrop or press Esc to close.
+ * `container` (an element, `position: relative` and `overflow: hidden`) shows it inside that element instead of over
+ * the whole screen, and leaves the page's scroll alone: a phone frame in a preview or a Storybook docs page.
+ */
+export function BottomSheet({ open, onClose, title, container, children }) {
   useEffect(() => {
     if (!open) return
     const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    if (!container) document.body.style.overflow = 'hidden'
     const esc = (e) => e.key === 'Escape' && onClose()
     document.addEventListener('keydown', esc)
     return () => {
-      document.body.style.overflow = prev
+      if (!container) document.body.style.overflow = prev
       document.removeEventListener('keydown', esc)
     }
-  }, [open, onClose])
+  }, [open, onClose, container])
 
   return createPortal(
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[80]">
+        <div className={container ? 'absolute inset-0 z-10' : 'fixed inset-0 z-[80]'}>
           <motion.div
             className="absolute inset-0 bg-(--ui--surface-sheet-backdrop)"
             initial={{ opacity: 0 }}
@@ -58,7 +62,7 @@ export function BottomSheet({ open, onClose, title, children }) {
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={{ top: 0, bottom: 0.6 }}
             onDragEnd={(_, info) => (info.offset.y > 80 || info.velocity.y > 500) && onClose()}
-            className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-2xl bg-(--ui--surface-sheet) px-4 pb-[calc(24px+env(safe-area-inset-bottom))] shadow-[0_-20px_50px_-20px_rgba(0,0,0,.25)]"
+            className={`absolute inset-x-0 bottom-0 ${container ? 'max-h-[85%]' : 'max-h-[85vh]'} overflow-y-auto rounded-t-2xl bg-(--ui--surface-sheet) px-4 pb-[calc(24px+env(safe-area-inset-bottom))] shadow-[0_-20px_50px_-20px_rgba(0,0,0,.25)]`}
           >
             <div className="flex justify-center pb-2 pt-3">
               <span className="h-1 w-10 rounded-full bg-(--ui--surface-sheet-handle)" />
@@ -74,7 +78,7 @@ export function BottomSheet({ open, onClose, title, children }) {
         </div>
       )}
     </AnimatePresence>,
-    document.body
+    container ?? document.body
   )
 }
 

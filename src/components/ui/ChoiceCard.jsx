@@ -9,11 +9,11 @@ import { Checkbox, Radio } from './atoms'
 // Padding, gap, type, icon and radio size per size.
 const SIZES = {
   // Compact lists in side panels (DownloadPane file versions).
-  sm: { box: 'gap-3 px-3 py-2', title: 'text-13-m', icon: 16, radio: 'sm' },
+  sm: { box: 'gap-3 px-3 py-2', title: 'text-13-m', icon: 16, radio: 'sm', thumb: 'size-8' },
   // Default: download sizes, option cards, dashboard tiles.
-  md: { box: 'gap-3 px-3.5 py-3', title: 'text-14-m', icon: 20, radio: 'md' },
+  md: { box: 'gap-3 px-3.5 py-3', title: 'text-14-m', icon: 20, radio: 'md', thumb: 'size-10' },
   // Roomy forms (Payment method).
-  lg: { box: 'gap-3 p-4', title: 'text-14-m', icon: 20, radio: 'md' },
+  lg: { box: 'gap-3 p-4', title: 'text-14-m', icon: 20, radio: 'md', thumb: 'size-12' },
 }
 export const CHOICE_SIZES = Object.keys(SIZES)
 export const CHOICE_VARIANTS = ['card', 'row', 'plain']
@@ -49,6 +49,8 @@ const ROW = cn(
  * - `title` (node; put a `Tag` or ⓘ in it if needed), `description` (a quieter line), `icon` (a Phosphor component;
  *   filled while selected), `media` (any visual, e.g. a size glyph, in place of the icon), `aside` (right-hand
  *   content: a price), `children` (extra content under the description).
+ * - `thumbnail`: an image URL shown as a rounded square on the left (32 / 40 / 48px for sm / md / lg; 48px on a
+ *   tile), in place of the icon. Off unless given; `media` still wins over it.
  * - `indicator`: where the radio dot / checkbox / › sits, `start`, `end` (default) or `none`.
  * - `layout`: `row` (default) or `tile` (icon or media on top, for 2–4 across); `center` centres a tile.
  * - `variant`: `card` (default, bordered), `row` (no edge; fills on hover and while selected: a list row in a
@@ -58,7 +60,7 @@ const ROW = cn(
  * - `titleTone`: `default` · `soft` (`--ui--text-choice-title-soft`, a quieter title). Not for `plain`, which has its own.
  */
 export const ChoiceCard = forwardRef(function ChoiceCard(
-  { selected = false, control = 'radio', title, description, icon: Icon, media, aside, indicator = 'end', layout = 'row', center = false, variant = 'card', size = 'md', titleSize, titleTone = 'default', disabled, className, children, ...props },
+  { selected = false, control = 'radio', title, description, icon: Icon, media, thumbnail, aside, indicator = 'end', layout = 'row', center = false, variant = 'card', size = 'md', titleSize, titleTone = 'default', disabled, className, children, ...props },
   ref
 ) {
   const s = SIZES[size] ?? SIZES.md
@@ -70,7 +72,10 @@ export const ChoiceCard = forwardRef(function ChoiceCard(
     : control === 'checkbox' ? <Checkbox checked={selected} className={plain ? 'mt-0.5' : undefined} />
     : <Radio checked={selected} size={plain ? 'md' : s.radio} className={plain ? 'mt-0.5' : undefined} />
   )
-  const visual = media ?? (Icon && <Icon size={tile ? 20 : s.icon} weight={selected ? 'fill' : 'regular'} className="shrink-0 text-(--ui--text-choice-title)" />)
+  const thumb = thumbnail && (
+    <img src={thumbnail} alt="" draggable={false} className={cn('shrink-0 rounded-lg bg-(--ui--surface-choice-thumb) object-cover', tile ? 'size-12' : s.thumb)} />
+  )
+  const visual = media ?? thumb ?? (Icon && <Icon size={tile ? 20 : s.icon} weight={selected ? 'fill' : 'regular'} className="shrink-0 text-(--ui--text-choice-title)" />)
   return (
     <button
       ref={ref}

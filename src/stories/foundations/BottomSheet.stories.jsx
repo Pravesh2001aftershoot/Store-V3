@@ -1,24 +1,31 @@
 import { useState } from 'react'
-import { BottomSheet, Button } from '../../components/ui'
+import { BottomSheet, Button, ChoiceCard } from '../../components/ui'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/BottomSheet.md?raw'
+
+// The sheet is a phone pattern, so each story shows it in a 390 × 560 phone frame: `container` keeps the sheet inside
+// the frame and leaves the page's scroll alone, so the stories render inline on the Docs page like every other one.
 
 export default {
   title: 'Foundations/BottomSheet',
   component: BottomSheet,
-  parameters: { ...specDocs(spec), docs: { ...specDocs(spec).docs, story: { inline: false, height: '520px' } } },
-  globals: { viewport: { value: 'phone' } },
+  parameters: specDocs(spec),
   args: { title: 'Layout' },
-  argTypes: { open: { control: false }, onClose: { control: false } },
+  argTypes: { open: { control: false }, onClose: { control: false }, container: { control: false } },
 }
 
 function Demo({ title, children }) {
   const [open, setOpen] = useState(true)
+  const [frame, setFrame] = useState(null)
   return (
-    <>
-      <Button size="xl" onClick={() => setOpen(true)} className="max-sm:w-full">Open sheet</Button>
-      <BottomSheet open={open} onClose={() => setOpen(false)} title={title}>{children(() => setOpen(false))}</BottomSheet>
-    </>
+    <div ref={setFrame} className="relative mx-auto h-[560px] w-full max-w-[390px] overflow-hidden rounded-3xl border border-border bg-surface-0 p-4">
+      <Button size="xl" onClick={() => setOpen(true)} className="w-full">Open sheet</Button>
+      {frame && (
+        <BottomSheet open={open} onClose={() => setOpen(false)} title={title} container={frame}>
+          {children(() => setOpen(false))}
+        </BottomSheet>
+      )}
+    </div>
   )
 }
 
@@ -41,9 +48,9 @@ export const NoTitle = {
   render: () => (
     <Demo>
       {(close) => (
-        <div className="space-y-2 pb-2 pt-2">
+        <div className="space-y-1 pb-2 pt-2">
           {['Share link', 'Download all', 'Report a problem'].map((l) => (
-            <button key={l} onClick={close} className="flex h-12 w-full items-center rounded-lg px-3 text-16-r text-type-1 hover:bg-surface-2">{l}</button>
+            <ChoiceCard key={l} control="action" variant="row" indicator="none" title={l} onClick={close} />
           ))}
         </div>
       )}
