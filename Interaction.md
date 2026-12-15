@@ -38,12 +38,13 @@ These appear on several screens. The screen sections below refer back here inste
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
-| Button body | Hover | Fill (and text) colour change per variant: primary `#181818 → #303030` (`primary-hover`), secondary `surface-2 → surface-3`, outline and ghost `→ surface-2` (ghost text `type-1 → type-0`), negative `#dc2626 → #ef4444`, light `→ static-white-90` | `duration-300`, `[0.22, 1, 0.36, 1]` | Tailwind |
+| Button body | Hover | Fill (and text) colour change per variant: primary `#181818 → #303030` (`primary-hover`), secondary `surface-2 → surface-3`, outline and ghost `→ surface-2` (ghost text `type-1 → type-0`), negative `#dc2626 → #ef4444`, negative-secondary `destructive-bg → destructive-bg-hover` (`#fef2f2 → #fee2e2`), negative-outline `surface-1 → destructive-bg` (red text and edge stay), light `→ static-white-90` | `duration-300`, `[0.22, 1, 0.36, 1]` | Tailwind |
 | Button body | Press | Shrinks slightly and keeps the hover colour (`--ui--*-active` tokens) | `active:scale-[0.98]` (off with reduced motion) | Tailwind |
 | Button body | Keyboard focus | 2px `ring` (#181818) outline with a 2px offset; the icon interaction plays too | `focus-visible:outline-2 outline-offset-2` | Tailwind |
 | Icon (`interaction`) | Hover or keyboard focus on the button | From the interaction library (`src/components/ui/interactions.jsx`): `slide` (the icon slides out towards its side while a copy slides in behind it), `nudge` (2px towards its side), `lift` (2px up), `pop` (115%), `rotate` (90°), `wiggle` (one 0.5s shake), `none` (off). Works on every variant, `link` included | `duration-300`, `[0.22, 1, 0.36, 1]`; none with `prefers-reduced-motion` | Tailwind (`group-hover`, `group-focus-visible`) |
 | Loading (`status="loading"`) | Set by the caller | The icon becomes a spinning ring in the text colour; clicks and Enter do nothing; colours stay | `animate-spin`, `aria-busy` | Tailwind |
 | Done (`status="done"`) | Set by the caller | The icon becomes a check | | |
+| Count badge (`count`) | The count changes | The `CountBadge` in the right slot pops in with the new number. No pop on first render. During loading the spinner takes the left icon's place and the count stays | `scale 0.6 → 1`, `0.3s`, `[0.22, 1, 0.36, 1]`; none with `prefers-reduced-motion` | framer-motion |
 | Disabled state | `disabled` | The shared disabled greys (`--ui--*-disabled` tokens: `grey-500-40` text, `grey-600-40` dark fills, `grey-200-20` light fills), no pointer events, no icon interaction | | Tailwind |
 | Long label | Narrow container | One line, cut with an ellipsis | `truncate` | CSS |
 
@@ -660,7 +661,7 @@ Applies to `/store`, `/shop`, `/product/:id`, `/packages`, `/packages/:id` and `
 | Header bar | Scroll past 12px | The bottom border appears. The background is always solid `surface-0` | Border `transparent → border`, `transition-colors duration-500` | Tailwind |
 | Nav underline (desktop) | Route changes | Slides to the active link | `layoutId="nav-underline"`, `0.4s`, `ease` | framer-motion |
 | Nav links, "Back to gallery", footer links | Hover | Colour / background | Tailwind default | Tailwind |
-| Cart button count | Item count changes | The `CountBadge` pops in with the new number | `scale 0.6 → 1`, `0.3s`, `ease` | framer-motion |
+| Cart button count | Item count changes | The Button's `count` badge pops in with the new number (not on page load). The button's name reads "Open cart, N items" | `scale 0.6 → 1`, `0.3s`, `ease` | framer-motion (in `Button`) |
 | Cart button | Hover / press | [Button](#button-srccomponentsuibuttonjsx) `default`: background `→ primary-hover` (#303030), presses to 0.98 | Button | Tailwind |
 | Mobile menu | Open / close | Wipes down from the top | `clipPath inset(0 0 100% 0) → inset(0 0 0% 0)`, `0.6s`, `ease`. Exit reverses it | framer-motion |
 | Mobile menu links | Menu opens | Staggered fade up | `opacity 0 → 1`, `y 24 → 0`, `0.6s`, `ease`, delay `0.15 + i × 0.05s` | framer-motion |
@@ -818,7 +819,7 @@ The words, the hero's three images (photo or product mockup; the motion above is
 | Cart line | Added (for example by Duplicate) | Fade up | `opacity 0 → 1`, `y 16 → 0`, `0.5s`, `ease`. `initial={false}` on the list | framer-motion |
 | Cart line | Removed | Slides left and fades | `opacity → 0`, `x → -40`, `0.3s` (the exit sets its own duration) | framer-motion |
 | Cart line | Neighbour added or removed | Moves to its new position | `layout` | framer-motion |
-| Edit / Duplicate / Remove | Hover | Ghost [Button](#button-srccomponentsuibuttonjsx). Remove text turns red | Tailwind `duration-300` | Tailwind |
+| Edit / Duplicate / Remove | Hover | Edit and Duplicate: ghost [Button](#button-srccomponentsuibuttonjsx). Remove: `negative-outline` Button (red text and edge, `surface-1 → destructive-bg` on hover) | Tailwind `duration-300` | Tailwind |
 | Digital lines | n/a | "Edit photos" instead of Edit, no Duplicate; "Original resolution · No watermark · Instant download". With only files in the cart, shipping reads "Instant download" and the drawer note "Taxes calculated at checkout. Downloads unlock as soon as you pay." | n/a | n/a |
 | Discount code (`PromoField`) | Apply or Enter | A valid code (any case) swaps the `Field` for a "{CODE} · N% off" row; anything else shows "That code isn’t valid" as the field's error, which clears as soon as you type. ✕ (`IconButton`, "Remove code") takes the code off and brings the field back | n/a | n/a |
 | Promo code, totals, empty state | n/a | No animation | n/a | n/a |

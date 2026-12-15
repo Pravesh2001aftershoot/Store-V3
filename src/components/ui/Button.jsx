@@ -1,8 +1,9 @@
-import { forwardRef } from 'react'
+import { forwardRef, useEffect, useRef } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 import { cva } from 'class-variance-authority'
-import { Check, Plus } from '@phosphor-icons/react'
+import { ArrowRight, Check, Plus } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
-import { Spinner } from './atoms'
+import { CountBadge, Spinner } from './atoms'
 import { IconSlot } from './interactions'
 import { withoutOverridden } from './colourOverride'
 import { CORNERS, CORNER_NAMES } from './corners'
@@ -13,7 +14,7 @@ import { Tooltip } from './Tooltip'
 // tokens (--ui--*). Spec: design-system/components/primitives/Button.md
 
 // Each variant reads its L1 button tokens (--ui--{surface|text|border}-{variant}[-{state}], src/index.css)
-// for every state. Spec names: default = primary, outline = tertiary, ghost = clear.
+// for every state. Spec names: default = primary, outline = tertiary, ghost = clear; negative-outline = negative tertiary.
 const VARIANTS = {
   // Primary
   default: 'bg-(--ui--surface-primary) text-(--ui--text-primary) hover:bg-(--ui--surface-primary-hover) hover:text-(--ui--text-primary-hover) active:bg-(--ui--surface-primary-active) active:text-(--ui--text-primary-active) focus-visible:bg-(--ui--surface-primary-focus) focus-visible:text-(--ui--text-primary-focus) focus-visible:outline-(--ui--border-primary-focus) disabled:bg-(--ui--surface-primary-disabled) disabled:text-(--ui--text-primary-disabled) aria-disabled:bg-(--ui--surface-primary-disabled) aria-disabled:text-(--ui--text-primary-disabled)',
@@ -25,6 +26,10 @@ const VARIANTS = {
   ghost: 'bg-(--ui--surface-clear) text-(--ui--text-clear) hover:bg-(--ui--surface-clear-hover) hover:text-(--ui--text-clear-hover) active:bg-(--ui--surface-clear-active) active:text-(--ui--text-clear-active) focus-visible:bg-(--ui--surface-clear-focus) focus-visible:text-(--ui--text-clear-focus) focus-visible:outline-(--ui--border-clear-focus) disabled:bg-(--ui--surface-clear-disabled) disabled:text-(--ui--text-clear-disabled) aria-disabled:bg-(--ui--surface-clear-disabled) aria-disabled:text-(--ui--text-clear-disabled)',
   // Negative
   negative: 'bg-(--ui--surface-negative) text-(--ui--text-negative) hover:bg-(--ui--surface-negative-hover) hover:text-(--ui--text-negative-hover) active:bg-(--ui--surface-negative-active) active:text-(--ui--text-negative-active) focus-visible:bg-(--ui--surface-negative-focus) focus-visible:text-(--ui--text-negative-focus) focus-visible:outline-(--ui--border-negative-focus) disabled:bg-(--ui--surface-negative-disabled) disabled:text-(--ui--text-negative-disabled) aria-disabled:bg-(--ui--surface-negative-disabled) aria-disabled:text-(--ui--text-negative-disabled)',
+  // Negative secondary: red text on a red tint
+  'negative-secondary': 'bg-(--ui--surface-negative-secondary) text-(--ui--text-negative-secondary) hover:bg-(--ui--surface-negative-secondary-hover) hover:text-(--ui--text-negative-secondary-hover) active:bg-(--ui--surface-negative-secondary-active) active:text-(--ui--text-negative-secondary-active) focus-visible:bg-(--ui--surface-negative-secondary-focus) focus-visible:text-(--ui--text-negative-secondary-focus) focus-visible:outline-(--ui--border-negative-secondary-focus) disabled:bg-(--ui--surface-negative-secondary-disabled) disabled:text-(--ui--text-negative-secondary-disabled) aria-disabled:bg-(--ui--surface-negative-secondary-disabled) aria-disabled:text-(--ui--text-negative-secondary-disabled)',
+  // Negative tertiary: red text and a red edge (the --stroke width, 0.5px), tinting red on hover
+  'negative-outline': 'border-(length:--stroke) bg-(--ui--surface-negative-tertiary) text-(--ui--text-negative-tertiary) border-(--ui--border-negative-tertiary) hover:bg-(--ui--surface-negative-tertiary-hover) hover:text-(--ui--text-negative-tertiary-hover) hover:border-(--ui--border-negative-tertiary-hover) active:bg-(--ui--surface-negative-tertiary-active) active:text-(--ui--text-negative-tertiary-active) active:border-(--ui--border-negative-tertiary-active) focus-visible:bg-(--ui--surface-negative-tertiary-focus) focus-visible:text-(--ui--text-negative-tertiary-focus) focus-visible:outline-(--ui--border-negative-tertiary-focus) disabled:bg-(--ui--surface-negative-tertiary-disabled) disabled:text-(--ui--text-negative-tertiary-disabled) aria-disabled:bg-(--ui--surface-negative-tertiary-disabled) aria-disabled:text-(--ui--text-negative-tertiary-disabled) disabled:border-(--ui--border-negative-tertiary-disabled) aria-disabled:border-(--ui--border-negative-tertiary-disabled)',
   // Light: white on photos and dark surfaces
   light: 'bg-(--ui--surface-light) text-(--ui--text-light) hover:bg-(--ui--surface-light-hover) hover:text-(--ui--text-light-hover) active:bg-(--ui--surface-light-active) active:text-(--ui--text-light-active) focus-visible:bg-(--ui--surface-light-focus) focus-visible:text-(--ui--text-light-focus) focus-visible:outline-(--ui--border-light-focus) disabled:bg-(--ui--surface-light-disabled) disabled:text-(--ui--text-light-disabled) aria-disabled:bg-(--ui--surface-light-disabled) aria-disabled:text-(--ui--text-light-disabled)',
   // Glass: see-through white with a blur, for a button over a photo (photo cover pills)
@@ -67,6 +72,8 @@ const ACTIVE = {
   outline: 'bg-(--ui--surface-tertiary-active) text-(--ui--text-tertiary-active)',
   ghost: 'bg-(--ui--surface-clear-active) text-(--ui--text-clear-active)',
   negative: 'bg-(--ui--surface-negative-active) text-(--ui--text-negative-active)',
+  'negative-secondary': 'bg-(--ui--surface-negative-secondary-active) text-(--ui--text-negative-secondary-active)',
+  'negative-outline': 'bg-(--ui--surface-negative-tertiary-active) text-(--ui--text-negative-tertiary-active)',
   light: 'bg-(--ui--surface-light-active) text-(--ui--text-light-active)',
   glass: 'bg-(--ui--surface-glass-active) text-(--ui--text-glass-active)',
   link: 'bg-(--ui--surface-link-active) text-(--ui--text-link-active)',
@@ -75,29 +82,36 @@ const ACTIVE = {
 // A caller that sets a colour through `className` takes that property over (see colourOverride.js).
 const variantClasses = (variant, className) => withoutOverridden(VARIANTS[variant] ?? VARIANTS.default, className)
 
-// Figma padding per size: text only, and with an icon (the icon side is tighter).
+// Figma padding per size: text only, with one slot filled, and with both (each filled side is tighter).
 const PADDING = {
-  xs: { both: 'px-2', left: 'pl-1.5 pr-2', right: 'pl-2 pr-1.5' },
-  sm: { both: 'px-3', left: 'pl-2 pr-3', right: 'pl-3 pr-2' },
-  md: { both: 'px-3', left: 'pl-2 pr-3', right: 'pl-3 pr-2' },
-  lg: { both: 'px-4', left: 'pl-3 pr-4', right: 'pl-4 pr-3' },
-  xl: { both: 'px-5', left: 'pl-4 pr-5', right: 'pl-5 pr-4' },
-  '2xl': { both: 'px-6', left: 'pl-4 pr-6', right: 'pl-6 pr-4' },
+  xs: { text: 'px-2', left: 'pl-1.5 pr-2', right: 'pl-2 pr-1.5', both: 'px-1.5' },
+  sm: { text: 'px-3', left: 'pl-2 pr-3', right: 'pl-3 pr-2', both: 'px-2' },
+  md: { text: 'px-3', left: 'pl-2 pr-3', right: 'pl-3 pr-2', both: 'px-2' },
+  lg: { text: 'px-4', left: 'pl-3 pr-4', right: 'pl-4 pr-3', both: 'px-3' },
+  xl: { text: 'px-5', left: 'pl-4 pr-5', right: 'pl-5 pr-4', both: 'px-4' },
+  '2xl': { text: 'px-6', left: 'pl-4 pr-6', right: 'pl-6 pr-4', both: 'px-4' },
 }
 // Icon box per size, bound here so callers never pass an icon size.
 const ICON_SLOT = { xs: 'size-3', sm: 'size-4', md: 'size-4', lg: 'size-4', xl: 'size-4', '2xl': 'size-5' }
 const SPINNER = { xs: 'xs', sm: 'sm', md: 'sm', lg: 'sm', xl: 'sm', '2xl': 'md' }
+// Count badge in the right slot: 16px tall up to XL, 18px at 2XL.
+const COUNT_SIZE = { xs: 'sm', sm: 'sm', md: 'sm', lg: 'sm', xl: 'sm', '2xl': 'md' }
+// Variants with a dark or see-through fill take the light badge; the rest take the dark one.
+const COUNT_TONE = { default: 'light', negative: 'light', glass: 'light' }
+const POP = { duration: 0.3, ease: [0.22, 1, 0.36, 1] }
 
 export const BUTTON_VARIANTS = Object.keys(VARIANTS)
 export const BUTTON_SIZES = ['xs', 'sm', 'md', 'lg', 'xl', '2xl']
 export const BUTTON_CORNERS = CORNER_NAMES
 
-export const ICON_POSITIONS = ['none', 'left', 'right']
+export const ICON_POSITIONS = ['none', 'left', 'right', 'both']
 
 /**
- * Pill button. `iconPosition` turns the icon on (`left` / `right`) or off (`none`), like Figma's Icon =
+ * Pill button. `iconPosition` turns the icon on (`left` / `right` / `both`) or off (`none`), like Figma's Icon =
  * Text only / Left / Right. `icon` swaps it (a Phosphor component or element) and defaults to Plus once a
- * position is on; passing an `icon` alone puts it on the left. The size binds its box (12px at XS, 16px
+ * position is on; passing an `icon` alone puts it on the left. `both` fills the left and right slots: `icon` on
+ * the left, `iconRight` on the right (ArrowRight by default). `count` puts a `CountBadge` in the right slot (in
+ * place of a right icon), capped at `countMax` ("99+"), with its tone picked from the variant; `0` still shows. It pops when the count changes. The size binds its box (12px at XS, 16px
  * S–XL, 20px at 2XL; icons only come in 12 / 16 / 20 / 24px). `interaction` picks the icon's hover motion from the library in `interactions.jsx`
  * (`none` is off). `status`: `loading` swaps the icon for a spinner and blocks clicks; `done` swaps it for
  * a check. Long labels truncate with an ellipsis. `corner`: `pill` (default), `rounded` (4px; 6px at 2XL) or
@@ -106,20 +120,28 @@ export const ICON_POSITIONS = ['none', 'left', 'right']
  * sets no ARIA: pass `aria-pressed` or `aria-expanded` yourself.
  */
 export const Button = forwardRef(function Button(
-  { className, variant = 'default', size = 'md', corner = 'pill', iconPosition, icon, interaction = 'none', status, title, active = false, children, as: Comp = 'button', disabled, ...props },
+  { className, variant = 'default', size = 'md', corner = 'pill', iconPosition, icon, iconRight, count, countMax = 99, interaction = 'none', status, title, active = false, children, as: Comp = 'button', disabled, ...props },
   ref
 ) {
   const s = PADDING[size] ? size : 'md'
+  const hasCount = count != null && count !== false
+  // The badge pops (scale 0.6 → 1) when the count changes, not on first render or with reduced motion.
+  const reduced = useReducedMotion()
+  const mounted = useRef(false)
+  useEffect(() => { mounted.current = true }, [])
   const loading = status === 'loading'
   const done = status === 'done'
   const position = iconPosition ?? (icon ? 'left' : 'none')
   // A status takes the icon's place (on the left when the icon is off).
   const statusIcon = loading ? <Spinner size={SPINNER[s]} tone="current" label="Loading" /> : done ? Check : null
-  const shown = statusIcon ?? (position === 'none' ? null : icon ?? Plus)
-  const side = position === 'right' ? 'right' : 'left'
-  const left = side === 'left' ? shown : null
-  const right = side === 'right' ? shown : null
-  const pad = variant === 'link' ? 'h-auto px-0' : left ? PADDING[s].left : right ? PADDING[s].right : PADDING[s].both
+  const onLeft = position === 'left' || position === 'both'
+  const onRight = position === 'right' || position === 'both'
+  // The status takes the left icon's place; it takes the right one only when that's the button's sole icon.
+  const statusRight = statusIcon && onRight && !onLeft && !hasCount
+  const left = statusRight ? null : statusIcon ?? (onLeft ? icon ?? Plus : null)
+  const right = statusRight ? statusIcon : onRight && !hasCount ? (position === 'both' ? iconRight ?? ArrowRight : icon ?? Plus) : null
+  const filledRight = !!right || hasCount
+  const pad = variant === 'link' ? 'h-auto px-0' : left && filledRight ? PADDING[s].both : left ? PADDING[s].left : filledRight ? PADDING[s].right : PADDING[s].text
   const isNative = Comp === 'button'
 
   const slot = (ic, side) =>
@@ -140,6 +162,11 @@ export const Button = forwardRef(function Button(
         <span className="min-w-0 truncate [&>svg]:mr-1 [&>svg]:inline-block [&>svg]:align-[-0.15em]">{children}</span>
       )}
       {right && slot(right, 'right')}
+      {hasCount && (
+        <motion.span key={count} initial={mounted.current && !reduced ? { scale: 0.6 } : false} animate={{ scale: 1 }} transition={POP} className="inline-grid shrink-0">
+          <CountBadge count={count} max={countMax} size={COUNT_SIZE[s]} tone={COUNT_TONE[variant] ?? 'dark'} />
+        </motion.span>
+      )}
       {title && <Tooltip title={title} />}
     </Comp>
   )

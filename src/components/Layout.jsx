@@ -10,7 +10,7 @@ import { useStore } from '../state/store'
 import { cn } from '../lib/utils'
 import CartDrawer from './CartDrawer'
 import PhotographerLink from './PhotographerLink'
-import { Button, CountBadge, IconButton } from './ui'
+import { Button, IconButton } from './ui'
 
 const ease = [0.22, 1, 0.36, 1]
 
@@ -31,12 +31,8 @@ export function Wordmark({ className, inverted = false }) {
 function CartButton() {
   const { totals, setDrawer } = useStore()
   return (
-    <Button size="xl" icon={Handbag} onClick={() => setDrawer(true)} aria-label="Open cart">
-      <span className="max-sm:hidden">Cart </span>
-      {/* The count pops in when it changes. */}
-      <motion.span key={totals.itemCount} initial={{ scale: 0.6 }} animate={{ scale: 1 }} transition={{ duration: 0.3, ease }} className="ml-1 inline-grid align-middle">
-        <CountBadge count={totals.itemCount} tone="light" />
-      </motion.span>
+    <Button size="xl" icon={Handbag} count={totals.itemCount} countMax={999} onClick={() => setDrawer(true)} aria-label={`Open cart, ${totals.itemCount} ${totals.itemCount === 1 ? 'item' : 'items'}`}>
+      <span className="max-sm:hidden">Cart</span>
     </Button>
   )
 }

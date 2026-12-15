@@ -7,25 +7,29 @@ The pill-shaped action button used across the store, gallery, portfolio, website
 | Source | `src/components/ui/Button.jsx` (`Button`, `buttonVariants`, `BUTTON_VARIANTS`, `BUTTON_SIZES`), re-exported from `src/components/ui/index.jsx` |
 | Shares | `src/components/ui/interactions.jsx` (icon interaction library, `IconSlot`, `renderIcon`) with `IconButton`; `src/components/ui/icons.js` (`PREFERRED_ICONS` for the icon swap) |
 | Used in | About 100 places: `Home`, `Product`, `Cart`, `Checkout`, `Payment`, `Builder`, `CartDrawer`, `OrderSummary`, `QuickBuy`, `SizePrompt`, `DownloadPane`, `FacePane`, `SignIn`, `EditorPane`, `Cover`, `Composed`, `Footer`, portfolio `Hero` / `Contact` / `PortfolioHeader`, `WebsitePage`, `Menu`, and the dashboard's gallery, store, albums, contacts and account screens |
-| Built on | `class-variance-authority` (`cva`), `forwardRef`, Phosphor icons, `Spinner`, merged with `cn()` |
-| Story | Foundations/Button: Playground, Variants, Sizes, Corners, Interactions, States, Loading and done, Long label, Full width, Phone. Controls: **Icon position** (`none` / `left` / `right`), then, once it's on, **icon**: any of the ~1,500 Phosphor icons (`ALL_ICONS` / `ICON_NAMES` in `icons.js`, the preferred ones first), starting at Plus. Every story uses that icon; with the icon off, each story shows its own sample icon. |
+| Built on | `class-variance-authority` (`cva`), `forwardRef`, Phosphor icons, `Spinner`, `CountBadge`, framer-motion (the count pop), merged with `cn()` |
+| Story | Foundations/Button: Playground, Variants, Sizes, Corners, Interactions, States, Negative, Loading and done, Both slots, Long label, Full width, Phone. Controls: **Icon position** (`none` / `left` / `right` / `both`), **Right icon** (shown at `both`), **Count** and **Count max**, then, once the icon is on, **icon**: any of the ~1,500 Phosphor icons (`ALL_ICONS` / `ICON_NAMES` in `icons.js`, the preferred ones first), starting at Plus. Every story uses that icon; with the icon off, each story shows its own sample icon. |
 
 ## Anatomy
 
 1. **Container**: an inline-flex box with the `corner` style (pill by default), content centred, 4px gap (`gap-1`), `max-w-full`.
-2. **Icon** (optional): one icon, on the left or the right (`iconPosition`), swappable (`icon`, Plus by default). Its box, size and colour come from the button.
+2. **Left slot** (optional): an icon (`iconPosition` `left` or `both`), swappable (`icon`, Plus by default). Its box, size and colour come from the button.
 3. **Label**: the `children`, one line, truncated with an ellipsis (`min-w-0 truncate`).
-4. **Status icon** (optional, `status`): a spinner or a check takes the icon's place (on the left when the icon is off).
+4. **Right slot** (optional): an icon (`iconPosition` `right`, or `both` with `iconRight`), or a number badge (`count`, a `CountBadge`). The badge takes the right icon's place. Left and right slots can both be on: icon + icon, or icon + count.
+5. **Status icon** (optional, `status`): a spinner or a check takes the left icon's place (on the left when the icon is off; on the right only when a right icon is the sole icon). A count stays put.
 
 ## API
 
 | Prop | Type | Default | What it does |
 |---|---|---|---|
-| `variant` | `default` · `secondary` · `outline` · `ghost` · `negative` · `light` · `glass` · `link` | `default` | Colour treatment, see Variants. |
+| `variant` | `default` · `secondary` · `outline` · `ghost` · `negative` · `negative-secondary` · `negative-outline` · `light` · `glass` · `link` | `default` | Colour treatment, see Variants. |
 | `size` | `xs` · `sm` · `md` · `lg` · `xl` · `2xl` | `md` | Height, padding, type token and icon size, see Sizes. |
 | `corner` | `pill` · `rounded` · `sharp` | `pill` | Corner style, see Corners. |
-| `iconPosition` | `none` · `left` · `right` | `left` when `icon` is passed, otherwise `none` | Turns the icon on, on the left or the right, or off. Figma's Icon = Text only / Left / Right. |
+| `iconPosition` | `none` · `left` · `right` · `both` | `left` when `icon` is passed, otherwise `none` | Turns the icon on, on the left, the right or both sides, or off. Figma's Icon = Text only / Left / Right. At `both`, `icon` is the left one and `iconRight` the right one. |
 | `icon` | any Phosphor icon: a component (`Plus`) or an element (`<Check weight="bold" />`) | `Plus` once a position is on | The icon swap. Size and colour always come from the button: the size binds the box (12 / 16 / 20px) and the icon uses the text colour (`currentColor`), whatever `size` or `color` the element was given. `weight` is kept. |
+| `iconRight` | any Phosphor icon | `ArrowRight` | The right slot's icon at `iconPosition="both"`. Sized and coloured like `icon`. Ignored when `count` is set. |
+| `count` | number | | A `CountBadge` in the right slot, after the label, in place of a right icon. `0` still shows; leave it `undefined` (or `false`) to hide it. Size follows the button (16px tall `xs`–`xl`, 18px at `2xl`); tone follows the variant: `light` on `default`, `negative` and `glass`, `dark` on the rest. The badge is `aria-hidden`, so put the number in the button's name (`aria-label="Cart, 3 items"`). |
+| `countMax` | number | `99` | Above it the badge reads "99+". The store's cart button passes `999`. |
 | `interaction` | `none` · `slide` · `nudge` · `lift` · `pop` · `rotate` · `wiggle` | `none` | The icons' hover motion from the interaction library. `none` turns it off. Works on every variant, `link` included. |
 | `status` | `loading` · `done` | | `loading`: a spinner replaces the icon, `aria-busy`, clicks and key presses do nothing, the variant keeps its colours. `done`: a check replaces the icon. The caller changes the label ("Connecting…", "Downloaded"). |
 | `active` | boolean | `false` | Holds the variant's pressed look (`--ui--{surface|text}-{variant}-active`; a `ghost` fills `surface-2` with `type-0` text) while true: a toolbar toggle that's on, or a trigger whose `Popover` is open (the gallery `NavBar`'s Layout, People, Hidden, Favourites and Download). Sets no ARIA: pass `aria-pressed` or `aria-expanded`. Storybook: Foundations/Button › Active. |
@@ -46,7 +50,9 @@ Spec names in brackets. Every colour comes from the L1 button tokens (below); th
 | `secondary` (Secondary) | #f6f6f6 fill, #181818 text | #e4e4e7 (grey-150) | Quiet filled actions: Show more, Next step, Move to |
 | `outline` (Tertiary) | white fill, 0.5px (`--stroke`) #e4e4e7 border, #181818 text | #f6f6f6 | Secondary actions next to a primary: View cart, Sign out, Export CSV |
 | `ghost` (Clear) | transparent, #474747 text | #f6f6f6 fill, #181818 text | Tertiary actions: Cancel, Reset, Back, Remove |
-| `negative` (Negative) | #dc2626 fill, #fafafa text (`type-inverse`) | #ef4444 | Destructive actions: Delete, Remove, Discard changes |
+| `negative` (Negative) | #dc2626 fill, #fafafa text (`type-inverse`) | #ef4444 | The destructive action that confirms: Delete in a confirm dialog, Discard changes |
+| `negative-secondary` (Negative secondary) | #fef2f2 fill (`destructive-bg`), #dc2626 text (`type-error`) | #fee2e2 (`destructive-bg-hover`) | A quieter destructive action that opens the confirm: Delete gallery in a settings pane, Remove from cart |
+| `negative-outline` (Negative tertiary) | white fill (`surface-1`), 0.5px (`--stroke`) #dc2626 border (`edge-error`), #dc2626 text | #fef2f2 (`destructive-bg`) | A destructive action that isn't the confirm: Delete gallery (Gallery info pane, Gallery settings), Delete spread (album designer), Remove on a Cart page line |
 | `light` (ours) | white fill, #181818 text | `grey-0-90` (white at 90%) | Buttons on a photo or a dark surface; the composed cover's Edit cover and Print store |
 | `glass` (ours) | white at 10% with `backdrop-blur-md`, 0.5px (`--stroke`) white-at-35% border, white text | white at 20% | Buttons over a full photo, where a solid pill would cover too much of it: the photo cover's Edit cover and Print store |
 | `link` (Text / hyperlink) | no fill, no height or padding, #181818 text | underline, 4px offset | Inline actions: Select all, Clear selection, Learn more |
@@ -64,13 +70,15 @@ Each variant reads its own L1 tokens in `src/index.css`, named by the spec's var
 | `outline` | `tertiary` | same; the only variant whose `border` tokens are a visible edge, 0.5px (`--stroke`) |
 | `ghost` | `clear` | same |
 | `negative` | `negative` | same |
+| `negative-secondary` | `negative-secondary` | same |
+| `negative-outline` | `negative-tertiary` | same; a visible red edge, 0.5px (`--stroke`) |
 | `light` | `light` | same |
 | `glass` | `glass` | same; its border tokens are a visible edge too (`static-white-35`) |
 | `link` | `link` | same |
 
-- Surface tokens point at L1 surface tokens (for example `--ui--surface-primary: var(--primary)`, `--ui--surface-secondary-hover: var(--surface-3)`): `surface-1` / `-2` / `-3`, `primary` / `primary-hover`, `destructive` / `destructive-hover`, `static-white` / `static-white-90` for light, and `surface-disabled` / `surface-disabled-inverse` for disabled. No Button token points at an L0 primitive.
-- Text tokens point at the L1 type tokens: `type-0` for secondary, tertiary, light, link and clear's hover/active (`--ui--text-secondary: var(--type-0)`), `type-1` for clear's default and focus, `type-inverse` for primary and negative, and `type-disabled` / `type-disabled-inverse` for every `-disabled` text. The tokens are declared on `:root`, so re-pointing `type-*` inside a scope (the Dark footer) doesn't change button text.
-- Border tokens point at the L1 edge tokens: `edge-4` for tertiary default, hover and active (`--ui--border-tertiary: var(--edge-4)`), `edge-focus` for every `-focus`, `edge-disabled` for tertiary disabled. Other borders are `transparent`.
+- Surface tokens point at L1 surface tokens (for example `--ui--surface-primary: var(--primary)`, `--ui--surface-secondary-hover: var(--surface-3)`): `surface-1` / `-2` / `-3`, `primary` / `primary-hover`, `destructive` / `destructive-hover`, `destructive-bg` / `destructive-bg-hover` (negative secondary; negative tertiary's hover), `static-white` / `static-white-90` for light, and `surface-disabled` / `surface-disabled-inverse` for disabled. No Button token points at an L0 primitive.
+- Text tokens point at the L1 type tokens: `type-0` for secondary, tertiary, light, link and clear's hover/active (`--ui--text-secondary: var(--type-0)`), `type-1` for clear's default and focus, `type-inverse` for primary and negative, `type-error` for negative secondary and negative tertiary, and `type-disabled` / `type-disabled-inverse` for every `-disabled` text. The tokens are declared on `:root`, so re-pointing `type-*` inside a scope (the Dark footer) doesn't change button text.
+- Border tokens point at the L1 edge tokens: `edge-4` for tertiary default, hover and active (`--ui--border-tertiary: var(--edge-4)`), `edge-error` for negative tertiary default, hover and active, `edge-focus` for every `-focus`, `edge-disabled` for tertiary and negative tertiary disabled. Other borders are `transparent`.
 - `-active` (pressed) equals `-hover`; `-focus` equals the default, and `--ui--border-{variant}-focus` is the focus outline colour (`edge-focus`, grey-900).
 - `-disabled` uses the disabled tokens: text and icons `type-disabled` (`type-disabled-inverse` on dark fills), dark fills `surface-disabled-inverse`, light fills `surface-disabled`, borders `edge-disabled`.
 - Borders of variants without an edge are `transparent`.
@@ -82,14 +90,16 @@ Each variant reads its own L1 tokens in `src/index.css`, named by the spec's var
 
 From the Figma set. Padding is tighter on the icon's side.
 
-| Scale | Prop | Height | Type | Icon | Padding: text only | With left icon | With right icon |
-|---|---|---|---|---|---|---|---|
-| XS | `xs` | 24px | `11-M` (11/12) | 12px | 8 / 8 | 6 / 8 | 8 / 6 |
-| S | `sm` | 28px | `12-M` (12/16) | 16px | 12 / 12 | 8 / 12 | 12 / 8 |
-| M | `md` (default) | 32px | `12-M` (12/16) | 16px | 12 / 12 | 8 / 12 | 12 / 8 |
-| L | `lg` | 36px | `14-M` (14/20) | 16px | 16 / 16 | 12 / 16 | 16 / 12 |
-| XL | `xl` | 40px | `14-M` (14/20) | 16px | 20 / 20 | 16 / 20 | 20 / 16 |
-| 2XL (ours) | `2xl` | 48px | `16-M` (16/20) | 20px | 24 / 24 | 16 / 24 | 24 / 16 |
+| Scale | Prop | Height | Type | Icon | Padding: text only | With left icon | With right icon or count | With both slots |
+|---|---|---|---|---|---|---|---|---|
+| XS | `xs` | 24px | `11-M` (11/12) | 12px | 8 / 8 | 6 / 8 | 8 / 6 | 6 / 6 |
+| S | `sm` | 28px | `12-M` (12/16) | 16px | 12 / 12 | 8 / 12 | 12 / 8 | 8 / 8 |
+| M | `md` (default) | 32px | `12-M` (12/16) | 16px | 12 / 12 | 8 / 12 | 12 / 8 | 8 / 8 |
+| L | `lg` | 36px | `14-M` (14/20) | 16px | 16 / 16 | 12 / 16 | 16 / 12 | 12 / 12 |
+| XL | `xl` | 40px | `14-M` (14/20) | 16px | 20 / 20 | 16 / 20 | 20 / 16 | 16 / 16 |
+| 2XL (ours) | `2xl` | 48px | `16-M` (16/20) | 20px | 24 / 24 | 16 / 24 | 24 / 16 | 16 / 16 |
+
+The count badge is 16px tall (`CountBadge` `sm`) from XS to XL and 18px (`md`) at 2XL.
 
 `2xl` isn't in the spec. It's the 48px touch size our phone CTAs, panes, sign-in and checkout use. There are no icon-only sizes: use `IconButton`.
 
@@ -136,7 +146,7 @@ From the library in `src/components/ui/interactions.jsx` (shared with `IconButto
 ## Spacing and layout
 
 - Inline by default (`inline-flex`, `max-w-full`). Add `w-full` for full width: height, states and spacing don't change, content stays centred.
-- 4px between icon and label.
+- 4px between each slot (icon or count) and the label.
 - Labels never wrap. A label longer than the space truncates with an ellipsis.
 - `select-none`, so a double click doesn't select the label.
 
@@ -154,6 +164,7 @@ From the library in `src/components/ui/interactions.jsx` (shared with `IconButto
 | Container | background, text colour | 300ms | `[0.22, 1, 0.36, 1]` | Hover, press, focus |
 | Container | scale to 0.98 | 300ms | `[0.22, 1, 0.36, 1]` | Press |
 | Icon | per interaction | 300ms (wiggle 500ms) | `[0.22, 1, 0.36, 1]` | Hover, keyboard focus |
+| Count badge | scale 0.6 → 1 (framer-motion) | 300ms | `[0.22, 1, 0.36, 1]` | `count` changes (not on first render; off with reduced motion) |
 
 ## Accessibility
 
@@ -174,15 +185,15 @@ From the library in `src/components/ui/interactions.jsx` (shared with `IconButto
 ## Usage
 
 - **Do:** use one `default` button per area; pair it with `outline` or `ghost`.
-- **Do:** use `negative` for destructive actions instead of colouring an outline red.
+- **Do:** use the negative variants for destructive actions instead of colouring an outline or ghost red with `className`: `negative` for the confirming action, `negative-secondary` or `negative-outline` for the action that opens the confirm.
 - **Do:** use `2xl` for phone CTAs and full-width actions in panes and checkout; `xl` in footers and page headers; `md` inside cards and dense rows; `xs` / `sm` in tight toolbars.
-- **Do:** pass the icon through `icon` (+ `iconPosition="right"` for arrows, external links and carets), not as children, so the padding adjusts. A second icon (the PackageDetail and Product CTAs, which have a left icon and the right arrow) goes inline at the start of the label.
+- **Do:** pass the icon through `icon` (+ `iconPosition="right"` for arrows, external links and carets), not as children, so the padding adjusts. For a left icon and a right one (an arrow or caret), use `iconPosition="both"` with `icon` and `iconRight`; for a left icon and a number, use `icon` with `count`. Don't put a second icon or a `CountBadge` in `children`.
 - **Don't:** set heights, type, colours or radius with `className`. Add a variant or size instead.
 - **Don't:** use `Button` for icon-only actions. Use `IconButton`.
 - **Don't:** use `light` on light surfaces; it disappears.
 
 ## Known gaps
 
-- A few callers still restyle with `className` (`Cover` secondary CTA on photos, `Builder` photo-preview Select, `h-13` / `h-14` checkout CTAs, `max-sm:h-10` / `max-sm:h-12` dashboard buttons, `text-type-error` outline Delete buttons). They should move to variants (`negative`, an on-photo outline) or sizes.
+- A few callers still restyle with `className` (`Cover` secondary CTA on photos, `Builder` photo-preview Select, `h-13` / `h-14` checkout CTAs, `max-sm:h-10` / `max-sm:h-12` dashboard buttons). They should move to variants (an on-photo outline) or sizes.
 - No inverse variants for dark surfaces beyond `light` and `glass`.
 - **Don't:** use `glass` on a plain light surface; white text on it can't be read.

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, DownloadSimple, Plus, ShoppingBag, Trash, UploadSimple, Bell, Heart, ArrowCounterClockwise, EyeSlash, SlidersHorizontal, PencilSimple, Handbag } from '@phosphor-icons/react'
+import { ArrowRight, DownloadSimple, Plus, ShoppingBag, Trash, UploadSimple, Bell, Heart, ArrowCounterClockwise, EyeSlash, SlidersHorizontal, PencilSimple, Handbag, CaretDown } from '@phosphor-icons/react'
 import { Button, BUTTON_VARIANTS, BUTTON_SIZES, BUTTON_CORNERS, ICON_POSITIONS, INTERACTION_NAMES } from '../../components/ui'
 import { ALL_ICONS, ICON_NAMES, PREFERRED_ICONS } from '../../components/ui/icons'
 import { specDocs } from '../../../.storybook/specDocs'
@@ -9,20 +9,23 @@ import { StateTokens } from './tokenTable'
 // With the icon on (Icon position left / right), every story uses the picked icon there; off, each story
 // shows its own sample icon.
 const on = (args) => args.iconPosition && args.iconPosition !== 'none'
-const ic = (args, sample, position = 'left') => (on(args) ? { icon: args.icon, iconPosition: args.iconPosition } : { icon: sample, iconPosition: position })
+const ic = (args, sample, position = 'left') => (on(args) ? { icon: args.icon, iconRight: args.iconRight, iconPosition: args.iconPosition } : { icon: sample, iconPosition: position })
 const HEIGHTS = { xs: 24, sm: 28, md: 32, lg: 36, xl: 40, '2xl': 48 }
 
 export default {
   title: 'Foundations/Button',
   component: Button,
   parameters: specDocs(spec),
-  args: { children: 'Add to cart', variant: 'default', size: 'md', corner: 'pill', iconPosition: 'none', icon: 'Plus', interaction: 'none', status: 'none', active: false, disabled: false },
+  args: { children: 'Add to cart', variant: 'default', size: 'md', corner: 'pill', iconPosition: 'none', icon: 'Plus', iconRight: 'ArrowRight', count: undefined, countMax: 99, interaction: 'none', status: 'none', active: false, disabled: false },
   argTypes: {
     variant: { control: 'inline-radio', options: BUTTON_VARIANTS },
     size: { control: 'inline-radio', options: BUTTON_SIZES },
     corner: { name: 'Corner', control: 'inline-radio', options: BUTTON_CORNERS, description: '`pill`: fully rounded (default). `rounded`: the spec\'s 4px radius (6px at 2XL). `sharp`: square corners.' },
-    iconPosition: { name: 'Icon position', control: 'inline-radio', options: ICON_POSITIONS, description: 'Turns the icon on, on the left or right, or off (`none`), like Figma\'s Icon = Text only / Left / Right.' },
+    iconPosition: { name: 'Icon position', control: 'inline-radio', options: ICON_POSITIONS, description: 'Turns the icon on, on the left or right, on both sides (`both`), or off (`none`), like Figma\'s Icon = Text only / Left / Right.' },
     icon: { control: 'select', options: ICON_NAMES, mapping: ALL_ICONS, if: { arg: 'iconPosition', neq: 'none' }, description: 'Swap the icon for any Phosphor icon (preferred ones first, then A–Z). Shows once an icon position is on; starts as Plus. Colour and size stay the button\'s.' },
+    iconRight: { name: 'Right icon', control: 'select', options: ICON_NAMES, mapping: ALL_ICONS, if: { arg: 'iconPosition', eq: 'both' }, description: 'The right slot\'s icon when Icon position is `both` (ArrowRight by default). A `count` takes its place.' },
+    count: { name: 'Count', control: 'number', description: 'A number badge in the right slot (`CountBadge`), in place of a right icon. Pair it with a left icon for a two-slot button. Clear it to remove.' },
+    countMax: { name: 'Count max', control: 'number', if: { arg: 'count', exists: true }, description: 'Above this the badge reads "99+".' },
     interaction: { control: 'select', options: INTERACTION_NAMES, description: 'Icon hover motion. `none` turns interactions off.' },
     status: { control: 'inline-radio', options: ['none', 'loading', 'done'], mapping: { none: undefined } },
     disabled: { control: 'boolean' },
@@ -35,7 +38,7 @@ export default {
 export const Playground = {}
 
 export const Variants = {
-  name: 'Variants (Primary · Secondary · Tertiary · Clear · Negative · Light · Glass · Text)',
+  name: 'Variants (Primary · Secondary · Tertiary · Clear · Negative · Negative secondary · Negative tertiary · Light · Glass · Text)',
   render: (args) => (
     <div className="flex flex-wrap items-center gap-3">
       {BUTTON_VARIANTS.map((v) => (
@@ -58,11 +61,11 @@ export const Sizes = {
   name: 'Sizes (XS · S · M · L · XL · 2XL)',
   render: (args) => (
     <div className="space-y-4">
-      {[{ label: 'Text only', position: 'none' }, { label: 'Left icon', position: 'left' }, { label: 'Right icon', position: 'right' }].map((row) => (
+      {[{ label: 'Text only', position: 'none' }, { label: 'Left icon', position: 'left' }, { label: 'Right icon', position: 'right' }, { label: 'Both icons', position: 'both' }, { label: 'Icon + count', position: 'left', count: 3 }].map((row) => (
         <div key={row.label} className="flex flex-wrap items-center gap-3">
           <span className="w-20 text-12-r text-type-2">{row.label}</span>
           {BUTTON_SIZES.map((s) => (
-            <Button key={s} {...args} iconPosition={row.position} icon={on(args) ? args.icon : row.position === 'right' ? ArrowRight : Plus} size={s}>{`${s} · ${HEIGHTS[s]}`}</Button>
+            <Button key={s} {...args} iconPosition={row.position} icon={on(args) ? args.icon : row.position === 'right' ? ArrowRight : Plus} iconRight={args.iconRight} count={row.count ?? args.count} size={s}>{`${s} · ${HEIGHTS[s]}`}</Button>
           ))}
         </div>
       ))}
@@ -117,13 +120,35 @@ export const States = {
       <p className="text-12-r text-type-2">Hover and press each one. Tab to see the focus ring.</p>
       {BUTTON_VARIANTS.filter((v) => v !== 'light' && v !== 'glass').map((v) => (
         <div key={v} className="flex flex-wrap items-center gap-3">
-          <span className="w-20 text-12-r text-type-2">{v}</span>
+          <span className="w-32 text-12-r text-type-2">{v}</span>
           <Button {...args} variant={v} {...ic(args, Plus)}>Default</Button>
           <Button {...args} variant={v} {...ic(args, Plus)} disabled>Disabled</Button>
           <Button {...args} variant={v} {...ic(args, Plus)} status="loading">Loading</Button>
           <Button {...args} variant={v} {...ic(args, Plus)} status="done">Done</Button>
         </div>
       ))}
+    </div>
+  ),
+}
+
+/** The three negative levels, like the neutral ones: `negative` (solid red, the destructive action in a confirm dialog), `negative-secondary` (red on a red tint) and `negative-outline` (tertiary: red text and edge on `surface-1`, tinting on hover). */
+export const Negative = {
+  name: 'Negative (Primary · Secondary · Tertiary)',
+  render: (args) => (
+    <div className="space-y-4">
+      {['negative', 'negative-secondary', 'negative-outline'].map((v) => (
+        <div key={v} className="flex flex-wrap items-center gap-3">
+          <span className="w-32 text-12-r text-type-2">{v}</span>
+          <Button {...args} variant={v} {...ic(args, Trash)}>Delete gallery</Button>
+          <Button {...args} variant={v} {...ic(args, Trash)} disabled>Disabled</Button>
+          <Button {...args} variant={v} {...ic(args, Trash)} status="loading">Deleting…</Button>
+        </div>
+      ))}
+      <div className="flex gap-2 max-sm:flex-col-reverse">
+        <Button {...args} variant="outline" size="xl" className="max-sm:w-full">Cancel</Button>
+        <Button {...args} variant="negative" size="xl" icon={Trash} className="max-sm:w-full">Delete</Button>
+      </div>
+      <p className="text-12-r text-type-2">Solid <code>negative</code> for the confirming action; <code>negative-secondary</code> or <code>negative-outline</code> for a destructive action that opens that confirm (Delete gallery in a settings pane, Remove in a row).</p>
     </div>
   ),
 }
@@ -143,6 +168,31 @@ function LoadingDemo(args) {
 }
 /** `status="loading"` swaps the icon for a spinner and blocks clicks; `done` swaps it for a check. Click it. */
 export const Loading = { name: 'Loading and done', render: (args) => <LoadingDemo {...args} /> }
+
+/** Both slots on: a left icon with a right icon (`iconPosition="both"`), or a left icon with a number badge (`count`). Both sides use the tighter icon padding. The badge's tone follows the variant: light on `default`, `negative` and `glass`, dark on the rest. */
+export const BothSlots = {
+  name: 'Both slots (icon + icon · icon + count)',
+  render: (args) => (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="w-20 text-12-r text-type-2">icon + icon</span>
+        <Button {...args} iconPosition="both" icon={ShoppingBag} iconRight={ArrowRight} interaction="slide">Buy package</Button>
+        <Button {...args} variant="outline" iconPosition="both" icon={DownloadSimple} iconRight={CaretDown}>Download</Button>
+      </div>
+      {['default', 'secondary', 'outline', 'ghost', 'negative'].map((v) => (
+        <div key={v} className="flex flex-wrap items-center gap-3">
+          <span className="w-20 text-12-r text-type-2">{v}</span>
+          <Button {...args} variant={v} icon={Handbag} count={3}>Cart</Button>
+          <Button {...args} variant={v} icon={EyeSlash} count={12}>Hidden</Button>
+          <Button {...args} variant={v} icon={Heart} count={240}>Favourites</Button>
+          <Button {...args} variant={v} icon={Handbag} count={3} status="loading">Cart</Button>
+          <Button {...args} variant={v} icon={Handbag} count={3} disabled>Cart</Button>
+        </div>
+      ))}
+      <p className="text-12-r text-type-2">The badge is hidden from screen readers: put the count in the button's name too (<code>aria-label=&quot;Cart, 3 items&quot;</code>).</p>
+    </div>
+  ),
+}
 
 function ActiveDemo() {
   const [hidden, setHidden] = useState(false)
@@ -178,7 +228,7 @@ export const FullWidth = {
 }
 
 // L1 button tokens: --ui--{surface|text|border}-{variant}[-{state}] (src/index.css).
-const TOKEN_VARIANTS = [['primary', 'default'], ['secondary', 'secondary'], ['tertiary', 'outline'], ['clear', 'ghost'], ['negative', 'negative'], ['light', 'light'], ['glass', 'glass'], ['link', 'link']]
+const TOKEN_VARIANTS = [['primary', 'default'], ['secondary', 'secondary'], ['tertiary', 'outline'], ['clear', 'ghost'], ['negative', 'negative'], ['negative-secondary', 'negative-secondary'], ['negative-tertiary', 'negative-outline'], ['light', 'light'], ['glass', 'glass'], ['link', 'link']]
 /** The L1 button tokens behind every variant and state. Swatches read the live tokens; the checker shows transparency. */
 export const Tokens = {
   name: 'Tokens (L1)',

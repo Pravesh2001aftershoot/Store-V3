@@ -70,7 +70,7 @@ export default function GalleryInfoEditor({ open, onClose, phone, peek, onPeek, 
         <Select size="sm" corner="rounded" variant="subtle" label="Print store catalog" value={f.catalogId} onChange={(v) => set({ catalogId: v })} options={catalogs.map((c) => ({ value: c.id, label: c.name }))} className="w-full" />
       </Section>
       <Section title="Delete gallery" hint={galleries.length > 1 ? 'Removes its photos, design and client link.' : 'You need at least one gallery.'}>
-        <Button type="button" variant="outline" size="md" className="text-type-error max-sm:h-10 max-sm:w-full" disabled={galleries.length < 2} onClick={del} icon={Trash}>
+        <Button type="button" variant="negative-outline" size="md" className="max-sm:h-10 max-sm:w-full" disabled={galleries.length < 2} onClick={del} icon={Trash}>
           Delete gallery
         </Button>
       </Section>

@@ -91,7 +91,7 @@ function CartLine({ line }) {
                 Duplicate
               </Button>
             )}
-            <Button variant="ghost" size="md" className="hover:text-type-error" onClick={() => dispatch({ type: 'remove', id: line.id })} icon={Trash}>
+            <Button variant="negative-outline" size="md" onClick={() => dispatch({ type: 'remove', id: line.id })} icon={Trash}>
               Remove
             </Button>
           </div>

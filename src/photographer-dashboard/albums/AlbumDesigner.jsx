@@ -424,7 +424,7 @@ function DesignPanel({ album, spread, at, locked, editSpread, update, actions, c
           <Button variant="outline" size="md" onClick={() => actions.moveSpread(-1)} disabled={at === 0} icon={CaretLeft}>Move left</Button>
           <Button variant="outline" size="md" onClick={() => actions.moveSpread(1)} disabled={at === count - 1} icon={CaretRight} iconPosition="right">Move right</Button>
         </div>
-        <Button variant="ghost" size="md" className="w-full text-type-error" onClick={actions.deleteSpread} disabled={count < 2} icon={Trash}>Delete spread</Button>
+        <Button variant="negative-outline" size="md" className="w-full" onClick={actions.deleteSpread} disabled={count < 2} icon={Trash}>Delete spread</Button>
       </Section>
       <Section title="Album" hint={`${plural(count, 'spread')} · ${count * 2} pages · ${plural(usedCount, 'photo')}${empty ? ` · ${plural(empty, 'empty frame')}` : ''}`}>
         <div>
