@@ -17,9 +17,9 @@ Every modal surface on both sides: a centred dialog (a sheet from the bottom on 
 3. **Handle** (phone sheet only): a 40 × 4px pill, 12px from the top. Drag it down to close.
 4. **Header** (`DialogHeader`, fixed), left to right: an optional ← back (`IconButton` ghost); an optional **icon** (a 40px `surface-2` circle with a 20px icon, or any element such as an `Avatar`); the **title** with its **sub-text** (`description`) under it; an **actions** slot (more `IconButton`s, text `Button`s, a `Menu`), 4px apart; and ✕ (`IconButton` muted, hidden with `closable={false}`). `children` sit under the row (Quick buy's step bars). Panels draw a divider under it.
 5. **Body** (`DialogBody`): a slot for any content. It takes the height between header and footer and is the only part that scrolls.
-6. **Footer** (`DialogFooter`, fixed, optional): two slots, **start** on the left and **end** on the right (`children` also go to the right), 12px apart; inside each slot 8px. Either takes a `Checkbox`, `IconButton`s, text `Button`s, a note or a total. Panels draw a divider above it.
+6. **Footer** (`DialogFooter`, fixed, optional): two slots, **start** on the left and **end** on the right (`children` also go to the right), 12px apart; inside each slot 8px. Either takes a `Checkbox`, `IconButton`s, text `Button`s, a note or a total. Usual layout: icon CTAs then a checkbox in **start**, the text CTAs (secondary, then primary) in **end**. Panels draw a divider above it.
 
-Build a Dialog from these three parts as its children, or pass `title` and `footer` to `Dialog` and it lays out the same three parts around `children`:
+Build a Dialog from these three parts as its children, or pass `title`, `footer` and `footerStart` to `Dialog` and it lays out the same three parts around `children`:
 
 ```jsx
 <Dialog open={open} onClose={close}>
@@ -42,11 +42,12 @@ Build a Dialog from these three parts as its children, or pass `title` and `foot
 | `variant` | `center` · `panel` | `center` | See Variants. |
 | `size` | `sm` · `md` · `lg` | `md` | Width (see Sizes). |
 | `side` | `right` · `left` | `right` | Panels only. |
-| `title` | node | | Shortcut: builds `DialogHeader`, `DialogBody` (around `children`) and `DialogFooter` (around `footer`). Without it, `children` are the parts themselves. |
+| `title` | node | | Shortcut: builds `DialogHeader`, `DialogBody` (around `children`) and `DialogFooter` (`footer` on the right, `footerStart` on the left). Without it, `children` are the parts themselves. |
 | `description` | node | | A line under the title. |
 | `onBack` | `() => void` | | Shows ← before the title. |
 | `header` | node | | Under the header row. |
-| `footer` | node | | The actions. Write the secondary first. |
+| `footer` | node | | The text CTAs, in the footer's right slot. Write the secondary first. |
+| `footerStart` | node | | The footer's left slot with the shortcut: icon CTAs (`IconButton variant="clear"`) and/or a `Checkbox`. The footer shows when `footer` or `footerStart` is set. |
 | `label` | string | | The accessible name when there's no header (the phone menu). |
 | `initialFocus` | bool | `true` for `center`, `false` for `panel` | Focus the first field (input, textarea, select) on open. Otherwise, or with no field, focus goes to the surface itself, never ✕. |
 | `className`, `bodyClassName` | string | | Layout only. |

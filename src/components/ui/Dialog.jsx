@@ -146,7 +146,8 @@ function openFocus(e, surface, focus) {
  * - Compose it: `<DialogHeader>`, `<DialogBody>` (any content; it scrolls) and `<DialogFooter>` as children.
  *   Pass `label` if there's no header at all.
  * - Or the shortcut: with a `title` it builds those three parts itself: the header (plus `description`, `onBack`,
- *   and `header` under the row), `children` in the body and `footer` in the footer.
+ *   and `header` under the row), `children` in the body, `footer` in the footer's right slot and `footerStart`
+ *   in its left slot (a `Checkbox`, `IconButton`s).
  * - `initialFocus`: focus the first field on open (default for `center`, off for panels). Otherwise focus
  *   goes to the surface, so Tab starts at the top.
  */
@@ -162,6 +163,7 @@ export function Dialog({
   onBack,
   header,
   footer,
+  footerStart,
   label,
   initialFocus,
   className,
@@ -242,7 +244,7 @@ export function Dialog({
                     <>
                       <DialogHeader title={title} description={description} onBack={onBack}>{header}</DialogHeader>
                       <DialogBody className={bodyClassName}>{children}</DialogBody>
-                      {footer && <DialogFooter>{footer}</DialogFooter>}
+                      {(footer || footerStart) && <DialogFooter start={footerStart}>{footer}</DialogFooter>}
                     </>
                   ) : (
                     children

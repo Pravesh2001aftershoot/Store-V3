@@ -4,6 +4,7 @@ import { Button, Checkbox, ChoiceCard, ChoiceGroup, Dialog, DialogBody, DialogCl
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Dialog.md?raw'
 import { PartTokens, TokenIntro } from './tokenTable'
+import { iconControl } from './iconOptions'
 
 // Each story opens its Dialog straight away; close it and use the button to open it again.
 function Demo({ open: initial = true, trigger = 'Open', ...args }) {
@@ -16,6 +17,9 @@ function Demo({ open: initial = true, trigger = 'Open', ...args }) {
   )
 }
 
+// Stories that draw their own footer hide the footer controls.
+const NO_FOOTER_CONTROLS = { controls: { exclude: ['showSecondary', 'secondaryLabel', 'showPrimary', 'primaryLabel', 'showIconCta', 'iconCta', 'iconCtaLabel', 'showCheckbox', 'checkboxLabel'] } }
+
 const Lorem = () => (
   <div className="space-y-3 text-14-r text-type-1">
     <p>Clients see the gallery as soon as you publish it. You can change these settings at any time.</p>
@@ -23,31 +27,74 @@ const Lorem = () => (
   </div>
 )
 
+// The footer from the controls: text CTAs on the right, an icon CTA and a checkbox on the left (each switchable).
+function PlaygroundFooter({ showCheckbox, checkboxLabel, showIconCta, iconCta, iconCtaLabel, showSecondary, secondaryLabel, showPrimary, primaryLabel, ...args }) {
+  const [checked, setChecked] = useState(false)
+  const start =
+    showCheckbox || (showIconCta && iconCta) ? (
+      <>
+        {showIconCta && iconCta && <IconButton variant="clear" icon={iconCta} label={iconCtaLabel} />}
+        {showCheckbox && <Checkbox checked={checked} onChange={setChecked}>{checkboxLabel}</Checkbox>}
+      </>
+    ) : null
+  const end =
+    showSecondary || showPrimary ? (
+      <>
+        {showSecondary && <Button variant="ghost">{secondaryLabel}</Button>}
+        {showPrimary && <Button>{primaryLabel}</Button>}
+      </>
+    ) : null
+  return (
+    <Demo {...args} footer={end} footerStart={start}>
+      <Lorem />
+    </Demo>
+  )
+}
+
 export default {
   title: 'Foundations/Dialog',
   component: Dialog,
   parameters: { ...specDocs(spec), layout: 'fullscreen' },
-  args: { variant: 'center', size: 'md', side: 'right', title: 'Gallery settings', description: '' },
+  args: {
+    variant: 'center',
+    size: 'md',
+    side: 'right',
+    title: 'Gallery settings',
+    description: '',
+    showSecondary: true,
+    secondaryLabel: 'Cancel',
+    showPrimary: true,
+    primaryLabel: 'Save',
+    showIconCta: false,
+    iconCta: 'DownloadSimple',
+    iconCtaLabel: 'Download',
+    showCheckbox: false,
+    checkboxLabel: 'Email them now',
+  },
   argTypes: {
     variant: { control: 'inline-radio', options: DIALOG_VARIANTS },
     size: { control: 'inline-radio', options: DIALOG_SIZES },
     side: { control: 'inline-radio', options: DIALOG_SIDES },
     children: { control: false },
     footer: { control: false },
+    footerStart: { control: false },
+    showSecondary: { name: 'show secondary CTA', control: 'boolean', table: { category: 'Footer' } },
+    secondaryLabel: { name: 'secondary CTA', control: 'text', if: { arg: 'showSecondary' }, table: { category: 'Footer' } },
+    showPrimary: { name: 'show primary CTA', control: 'boolean', table: { category: 'Footer' } },
+    primaryLabel: { name: 'primary CTA', control: 'text', if: { arg: 'showPrimary' }, table: { category: 'Footer' } },
+    showIconCta: { name: 'show icon CTA', control: 'boolean', table: { category: 'Footer' } },
+    iconCta: { ...iconControl(), name: 'icon CTA', if: { arg: 'showIconCta' }, table: { category: 'Footer' } },
+    iconCtaLabel: { name: 'icon CTA label', control: 'text', if: { arg: 'showIconCta' }, table: { category: 'Footer' } },
+    showCheckbox: { name: 'show checkbox', control: 'boolean', table: { category: 'Footer' } },
+    checkboxLabel: { name: 'checkbox label', control: 'text', if: { arg: 'showCheckbox' }, table: { category: 'Footer' } },
   },
-  render: (args) => (
-    <Demo
-      {...args}
-      footer={
-        <>
-          <Button variant="ghost">Cancel</Button>
-          <Button>Save</Button>
-        </>
-      }
-    >
-      <Lorem />
-    </Demo>
-  ),
+  render: (args) => <PlaygroundFooter {...args} />,
+}
+
+/** Every footer slot on: the icon CTA and checkbox on the left, the text CTAs on the right. */
+export const FooterEverything = {
+  name: 'Footer · icon CTA, checkbox and text CTAs',
+  args: { showIconCta: true, showCheckbox: true },
 }
 
 /**
@@ -158,6 +205,7 @@ export const Large = { name: 'Center · lg (880px)', args: { size: 'lg', title: 
 /** A panel from the right, 440px (`md`) or 460px (`lg`), the full screen on phones. */
 export const Panel = {
   args: { variant: 'panel', title: 'Download', description: 'Choose one or more to download' },
+  parameters: NO_FOOTER_CONTROLS,
   render: (args) => (
     <Demo {...args}>
       <ChoiceGroup label="Size">
@@ -197,6 +245,7 @@ export const FlowHeader = {
 export const Drawer = {
   name: 'Panel · left drawer',
   args: { variant: 'panel', side: 'left', size: 'sm', title: undefined, label: 'Menu' },
+  parameters: NO_FOOTER_CONTROLS,
   render: (args) => (
     <Demo {...args}>
       <nav className="space-y-1 p-4 text-14-m text-type-0">
