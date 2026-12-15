@@ -52,7 +52,7 @@ export const Sizes = {
   render: () => (
     <div className="space-y-3">
       <div className="flex items-center gap-2"><Chip size="sm">All</Chip><Chip size="sm" selected>Golden Hour</Chip><span className="text-12-r text-type-2">S · 32px · 12-M</span></div>
-      <div className="flex items-center gap-2"><Chip size="md">Prints</Chip><Chip size="md" selected>Frames</Chip><span className="text-12-r text-type-2">M · 36px · 13-M</span></div>
+      <div className="flex items-center gap-2"><Chip size="md">All</Chip><Chip size="md" selected>Weddings</Chip><span className="text-12-r text-type-2">M · 36px · 13-M</span></div>
     </div>
   ),
 }

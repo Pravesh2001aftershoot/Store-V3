@@ -5,7 +5,7 @@ A pill you pick from a row of options: categories and filters.
 | | |
 |---|---|
 | Source | `src/components/ui/atoms.jsx` (`export const Chip`) |
-| Used in | QuickBuy category chips (M, inside a `role="tablist"` with `role="tab"` and `aria-selected`) and the cover photo picker's collection filters (S, `aria-pressed`). Dashboard (the dashboard's own Chip was merged into it): category, status and type filters with a `count` (Store, Albums, Contacts, Analytics, variant sizes), download size chips in Settings, the portfolio genre filter (S). |
+| Used in | The cover photo picker's collection filters (S, `aria-pressed`). Dashboard (the dashboard's own Chip was merged into it): category, status and type filters with a `count` (Store, Albums, Contacts, Analytics, variant sizes), download size chips in Settings, the portfolio genre filter (S). |
 | Built on | `forwardRef`, `cn()` |
 
 ## Anatomy
@@ -68,7 +68,7 @@ Colours change over 150ms (CSS default `transition`).
 ## Accessibility
 
 - `title` shows as a `Tooltip` above the chip.
-- `aria-pressed` reflects `selected`. Wrap the row in `role="group"` with an `aria-label` (or a tablist when the chips switch a panel, as QuickBuy does).
+- `aria-pressed` reflects `selected`. Wrap the row in `role="group"` with an `aria-label` (or a tablist when the chips switch a panel).
 
 ## Content
 
@@ -81,4 +81,4 @@ One or two words: "Prints", "Golden Hour".
 
 ## Known gaps
 
-- QuickBuy passes `aria-pressed={undefined}` to drop the pressed state, because its chips are tabs.
+None.

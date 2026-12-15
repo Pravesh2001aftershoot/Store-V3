@@ -48,6 +48,22 @@ export const Editor = {
   args: { size: 'sm', items: [{ id: 'templates', label: 'Templates' }, { id: 'layout', label: 'Layout' }, { id: 'text', label: 'Text' }, { id: 'photo', label: 'Photo' }], value: 'layout', label: 'Cover settings' },
   decorators: [(Story) => <div className="max-w-[400px] rounded-2xl bg-surface-1 px-5"><Story /></div>],
 }
+/** QuickBuy's category tabs (S) on the panel's hairline: the row bleeds to the panel edges and scrolls sideways. */
+export const QuickBuyCategories = {
+  name: 'QuickBuy categories (S)',
+  args: { size: 'sm', items: ['Wall Art', 'Fine Prints', 'Desk & Gifts', 'Digital Downloads'].map((c) => ({ id: c, label: c })), value: 'Wall Art', label: 'Categories' },
+  render: function QuickBuyCategoriesDemo(args) {
+    const [value, setValue] = useState(args.value)
+    return (
+      <div className="max-w-[460px] overflow-hidden rounded-2xl bg-surface-1 px-5 py-4">
+        <p className="mb-3 text-13-m text-type-0">What would you like to make?</p>
+        <div className="-mx-5 border-b border-border px-5">
+          <Tabs {...args} value={value} onChange={setValue} className="-mb-px" />
+        </div>
+      </div>
+    )
+  },
+}
 export const Overflow = {
   name: 'Phone (scrolls sideways)',
   globals: { viewport: { value: 'phone' } },

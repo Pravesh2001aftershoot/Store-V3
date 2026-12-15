@@ -19,7 +19,7 @@ import { gallery } from '../../data/gallery'
 import { cellAspect, choicePrices, defaultOrientation, defaultVariant, frameInches, fromPrice, packagePrice, packageSavePct, packageValue, sizeOf, unitPrice } from '../../lib/pricing'
 import { DEFAULT_CROP, printDpi, quality } from '../../lib/crop'
 import { useStore } from '../../state/store'
-import { Alert, AnimatedNumber, Badge, Button, ChoiceCard, Dialog, DialogClose, DialogBody, DialogHeader, Chip, Slider, StepProgress, Stepper, Tabs } from '../../components/ui'
+import { Alert, AnimatedNumber, Badge, Button, ChoiceCard, Dialog, DialogClose, DialogBody, DialogHeader, Slider, StepProgress, Stepper, Tabs } from '../../components/ui'
 import ProductMockup from '../../components/ProductMockup'
 import { PackageCollage } from '../../components/PackageCard'
 import OptionGroup from '../../components/OptionGroup'
@@ -271,19 +271,16 @@ function ProductStep({ photo, menu, cat, onCat, digital, onPick, onStore, onPack
         <>
           <p className="mb-3 mt-6 text-13-m text-type-0">What would you like to make?</p>
           {menu.length > 1 && (
-            <div role="tablist" aria-label="Categories" className="no-scrollbar -mx-5 mb-3 flex gap-1.5 overflow-x-auto px-5">
-              {menu.map((c) => (
-                <Chip
-                  key={c.id}
-                  role="tab"
-                  aria-selected={c.id === current.id}
-                  onClick={() => onCat(c.id)}
-                  aria-pressed={undefined}
-                  selected={c.id === current.id}
-                >
-                  {c.name}
-                </Chip>
-              ))}
+            // Underlined tabs on a hairline, bleeding to the panel edges so the row scrolls edge to edge.
+            <div className="-mx-5 mb-3 border-b border-border px-5">
+              <Tabs
+                size="sm"
+                label="Categories"
+                items={menu.map((c) => ({ id: c.id, label: c.name }))}
+                value={current.id}
+                onChange={onCat}
+                className="-mb-px"
+              />
             </div>
           )}
           <motion.div

@@ -18,7 +18,7 @@ const iconNode = (Icon, size) => (isValidElement(Icon) ? Icon : <Icon size={size
 /* ── Tabs (underline, fill) ───────────────────────────────────────────────── */
 
 const TAB_SIZES = {
-  // sm: editor panes (EditorPane underline, 40px rows); fill: editor settings (Segmented), 32px options.
+  // sm: editor panes and QuickBuy categories (underline, 40px rows); fill: editor settings (Segmented), 32px options.
   sm: { row: 'h-10', tab: 'text-13-m', fill: 'h-8 px-2 text-12-m' },
   // md: page nav (gallery collections, portfolio genres) fills the bar's height; fill: 36px options (QuickBuy orientation).
   md: { row: 'h-12', tab: 'text-14-r', fill: 'h-9 px-3 text-13-m' },
@@ -141,7 +141,7 @@ export function Tabs({ items, value, onChange, variant = 'underline', size = 'md
 const CHIP_SIZES = {
   // Filters in editor panes (cover photo picker collections).
   sm: 'h-8 px-3 text-12-m',
-  // Category chips (QuickBuy).
+  // Larger filter chips.
   md: 'h-9 px-3.5 text-13-m',
 }
 // Icon size per chip size; the side with an icon loses 2px of padding so it looks even.

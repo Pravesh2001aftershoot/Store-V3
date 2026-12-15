@@ -38,7 +38,7 @@ The reducer (`flowReducer`) only accepts events that fit the current step: `pick
 |---|---|---|---|
 | `photo` | photo object or `null` | | The photo to buy. It must already be registered with the store (`registerPhoto`). `null` closes the panel; the last photo is kept in a ref so the panel can animate out. |
 | `onClose` | `() => void` | | Called by ✕, Esc, the overlay, "Close", "Keep browsing the gallery", and before every navigation. |
-| `startProduct` | product id | `undefined` | Opens straight on that product's Options/Details step, skipping the list. Its category chip becomes the active one, so Back returns to it. |
+| `startProduct` | product id | `undefined` | Opens straight on that product's Options/Details step, skipping the list. Its category tab becomes the active one, so Back returns to it. |
 | `startVariant` | object | `undefined` | Choices to start the product on, for example `{ size: '3600' }`. Unknown keys and values are dropped (`validChoices`). |
 | `digital` | `{ owns, ownsAll, ownsGallery }` or `null` | | Set when the gallery sells High res through the store (`dl.rules.paid`). `null` hides every digital product from the list. |
 
@@ -81,15 +81,17 @@ Fixed size; one row.
 | Progress bar (`StepProgress`, `md`) | Track `surface-2`, 4px tall | — | — | Reached or current step: fill `primary` (#181818) at 100% width. Later steps: 0% width. |
 | Step label | `11-M` (11/12, 500) `type-3` (#919191) | — | — | Current step `type-0`. Hidden when the viewport is 480px tall or less (`[@media(max-height:480px)]:hidden`). |
 
-### Category chip (Product step)
+### Category tab (Product step)
 
-| State | Background | Text | Other |
-|---|---|---|---|
-| Default | `surface-2` | `type-1` (#474747) | |
-| Hover | `surface-2` | `type-0` | |
-| Selected (`aria-selected`) | `primary` (#181818) | `primary-foreground` (#fafafa) | |
-| Focus-visible | Browser default outline | | No custom ring. |
-| Hidden | | | The whole chip row is left out when there's one category or fewer. |
+The Foundations `Tabs` (`variant="underline"`, `size="sm"`), so its colours are the tab tokens (`--ui--text-tab*`, `--ui--surface-tab-indicator`).
+
+| State | Text | Other |
+|---|---|---|
+| Default | `--ui--text-tab` | |
+| Hover | `--ui--text-tab-hover` | |
+| Selected (`aria-selected`) | `--ui--text-tab-selected` | 2px underline (`--ui--surface-tab-indicator`) on the hairline, sliding between tabs. |
+| Focus-visible | | Label underlined. |
+| Hidden | | The whole tab row is left out when there's one category or fewer. |
 
 ### Product rows (`PrintRow`, `FileRow`)
 
@@ -103,7 +105,7 @@ Fixed size; one row.
 
 ### Empty state (Product step)
 
-No categories with products: the chips and list are replaced by `13-R` (13/16, 400) `type-2` (#71717a) "Nothing to make from one photo here yet. Prints, albums and packages are in the full store." The packages row and the store card below still show.
+No categories with products: the tabs and list are replaced by `13-R` (13/16, 400) `type-2` (#71717a) "Nothing to make from one photo here yet. Prints, albums and packages are in the full store." The packages row and the store card below still show.
 
 ### Packages and store card (Product step)
 
@@ -178,7 +180,7 @@ Shown only when `product.allowOrientation`. Picking an orientation also resets t
 
 - Photo row: `rounded-xl` (12px) `surface-2`, `p-2.5` (10px), `gap-3` (12px). Thumb 56×56 (`h-14 w-14`), `rounded-lg` (12px), `object-cover`. "Your photo" `13-M` (13/20, 500) `type-0` over the file name `12-R` `type-2`, truncated.
 - Prompt: `13-M` `type-0`, 24px above (`mt-6`), 12px below (`mb-3`).
-- Chip row: `role="tablist"`, `flex gap-1.5` (6px), scrolls sideways with no scrollbar (`no-scrollbar overflow-x-auto`), bleeds to the panel edges (`-mx-5 px-5`), 12px below (`mb-3`). Each chip: 36px tall (`h-9`), `px-3.5` (14px), `rounded-full`, `13-M`, `shrink-0`.
+- Tab row: the Foundations `Tabs` (underline, `sm`): 40px tall, `13-M`, 24px gaps (`gap-6`), scrolls sideways with no scrollbar. It sits on a 1px `border` hairline (a wrapper with `border-b`, the tabs pulled down 1px with `-mb-px` so the underline covers it) that bleeds to the panel edges (`-mx-5 px-5`), 12px below (`mb-3`).
 - Product list: `space-y-2` (8px).
 - Store card: a `ChoiceCard control="action" size="lg"`, full width, 24px above (`mt-6`): `Storefront` 20px, "Shop the full print store" `14-M type-0` over its description `12-R type-2`, a 16px `CaretRight` on the right; bordered, hover fills `surface-2`.
 
@@ -230,7 +232,7 @@ Shown only when `product.allowOrientation`. Picking an orientation also resets t
 
 | Width | Behaviour |
 |---|---|
-| Phone (< 640) | The panel fills the screen: no inset, no radius. "Continue to crop" shortens to "Continue" (`max-sm:hidden` on " to crop"). The action bar is the panel's last flex row, so it sits fixed at the bottom of the screen while the body scrolls: that meets the bottom-CTA rule. Its button stays auto width beside the price, not full width (see Known gaps). The Added step's buttons stack full width with the primary on top, per the phone rules. Category chips scroll sideways. The panel has no dropdowns; `OptionGroup` shows options as inline cards, sizes and swatches. |
+| Phone (< 640) | The panel fills the screen: no inset, no radius. "Continue to crop" shortens to "Continue" (`max-sm:hidden` on " to crop"). The action bar is the panel's last flex row, so it sits fixed at the bottom of the screen while the body scrolls: that meets the bottom-CTA rule. Its button stays auto width beside the price, not full width (see Known gaps). The Added step's buttons stack full width with the primary on top, per the phone rules. Category tabs scroll sideways. The panel has no dropdowns; `OptionGroup` shows options as inline cards, sizes and swatches. |
 | Tablet (640–1023) | Floating panel, max 460px wide, 8px from the top, bottom and right edges, `rounded-2xl`. |
 | Desktop (≥ 1024) | Same as tablet. |
 | Short screens (height ≤ 480) | Step labels under the progress bars are hidden to leave room for the step. |
@@ -245,12 +247,12 @@ All eased transitions use the app curve `ease = [0.22, 1, 0.36, 1]`.
 | Panel | `x` 100% → 0 → 100% | 0.5s | `ease` | Open / close (the `Dialog` panel) |
 | Progress fill | width 0% ↔ 100% | 0.45s | `ease`, `initial={false}` | Step change |
 | Step body | enter `opacity 0, x dir×24` → `opacity 1, x 0`; exit to `x dir×−24` | 0.3s | `ease`, `mode="wait"` | Step change (`dir` is 1 forward, −1 back) |
-| Product list | `opacity 0, y 6` → `opacity 1, y 0` | 0.25s | `ease` | Chip change (keyed on the category) |
+| Product list | `opacity 0, y 6` → `opacity 1, y 0` | 0.25s | `ease` | Tab change (keyed on the category) |
 | Row caret | `translate-x` 0 → 2px, colour | Tailwind default (150ms) | CSS default | Row hover |
 | Prices and total | Rolling number (`AnimatedNumber`) | 0.35s | `ease` | Option or quantity change |
 | Orientation thumb | Layout slide (the `Tabs` thumb `layoutId`) | 0.35s | `ease` | Orientation change |
 | "In your cart" pill | `scale 0.6, opacity 0` → `scale 1, opacity 1` | 0.4s, 0.15s delay | `ease` | Added step appears |
-| Buttons, chips, rows | colour (`transition`) | Tailwind default (150ms) | CSS default | Hover |
+| Buttons, tabs, rows | colour (`transition`) | Tailwind default (150ms) | CSS default | Hover |
 
 ## Accessibility
 
@@ -258,7 +260,7 @@ All eased transitions use the app curve `ease = [0.22, 1, 0.36, 1]`.
 - `Dialog.Title` is the header title, so the dialog is named "Buy", the product name or "Added to cart".
 - Back and Close are icon-only with `aria-label="Back"` / `"Close"`.
 - The progress (`StepProgress`) is a `role="group"` named "Step N of M: {label}"; its bars and labels are `aria-hidden`.
-- Category chips are `role="tab"` with `aria-selected` inside a `role="tablist"` (`aria-label="Categories"`); the list is a `role="tabpanel"`. There's no arrow-key navigation and no `aria-controls`; each chip is its own tab stop.
+- Category tabs are `role="tab"` with `aria-selected` inside a `role="tablist"` (`aria-label="Categories"`, from `Tabs`); the list is a `role="tabpanel"`. There's no arrow-key navigation and no `aria-controls`; each tab is its own tab stop.
 - Product rows are `ChoiceCard`s (native buttons, `type="button"`); the mockup thumbnails are decorative. The photo row thumb has `alt=""`.
 - The quantity `Stepper`: the count is a `role="spinbutton"` named "Quantity" (↑ / ↓ step it); its buttons are labelled "Fewer" / "More" and use `disabled` at the limits.
 - Orientation is a `radiogroup` ("Orientation") of `role="radio"` tabs with `aria-checked`.
