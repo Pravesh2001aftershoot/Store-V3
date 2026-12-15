@@ -7,7 +7,7 @@ import { TextField } from '../../gallery/templates/cover/controls'
 import { isEmail } from '../../gallery/templates/footer/config'
 import { FACTS, LIMITS, allWorkPhotos, usePortfolio } from '../../portfolio/data/config'
 import { formatDate } from '../../portfolio/data/portfolio'
-import { Button, Chip, Field, Section, Switch, Tag, Tooltip } from '../../components/ui'
+import { Button, Field, Section, Switch, Tabs, Tag, Tooltip } from '../../components/ui'
 
 /**
  * The portfolio's parts, as the parts rail and the chips list them. `detail` is the rail tooltip's
@@ -317,11 +317,15 @@ function WorkTab({ p }) {
 
       <Section title="Galleries" hint="Hide a gallery to take it off your portfolio. Tap a title to rename it.">
         <Field size="md" corner="pill" icon={MagnifyingGlass} type="search" value={q} onChange={(e) => { setQ(e.target.value); setShown(20) }} onClear={() => { setQ(''); setShown(20) }} placeholder="Search galleries" aria-label="Search galleries" />
-        <div className="no-scrollbar -mx-5 flex gap-1.5 overflow-x-auto px-5">
-          <Chip selected={genre === 'all'} onClick={() => { setGenre('all'); setShown(20) }} size="sm">All</Chip>
-          {p.allGenres.map((g) => (
-            <Chip key={g.id} selected={genre === g.id} onClick={() => { setGenre(g.id); setShown(20) }} size="sm">{g.label}</Chip>
-          ))}
+        <div className="-mx-5 border-b border-border px-5">
+          <Tabs
+            size="sm"
+            label="Genres"
+            items={[{ id: 'all', label: 'All' }, ...p.allGenres.map((g) => ({ id: g.id, label: g.label }))]}
+            value={genre}
+            onChange={(id) => { setGenre(id); setShown(20) }}
+            className="-mb-px"
+          />
         </div>
         <ul className="divide-y divide-border">
           {list.slice(0, shown).map((g) => (

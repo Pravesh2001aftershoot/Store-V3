@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Reorder, animate, motion, useDragControls, useMotionValue } from 'framer-motion'
 import { ArrowCounterClockwise, ArrowSquareOut, ArrowsDownUp, CaretLeft, PencilSimpleLine, DotsSixVertical, HandHeart, Images, Lightning, Package as PackageIcon, Plus, Rows, SquaresFour, Storefront, Truck } from '@phosphor-icons/react'
-import { Button, Chip, IconButton, Switch, Tag, Tooltip, Dialog } from '../../components/ui'
+import { Button, IconButton, Switch, Tabs, Tag, Tooltip, Dialog } from '../../components/ui'
 import { ProductImage } from '../../components/ProductMockup'
 import { productById } from '../../data/catalog'
 import { cn, money, plural } from '../../lib/utils'
@@ -17,6 +17,9 @@ import { usePhone } from '../lib/hooks'
 import { InlineName } from '../components/InlineName'
 import { fulfilmentLabel, markupLabel } from '../../data/labs'
 import { MarkupField } from './LabFields'
+
+// A category tab's quick-buy mark: the filled lightning, at the tab's icon size.
+const QuickBuyMark = (props) => <Lightning {...props} weight="fill" />
 
 const VIEWS = [
   { id: 'products', label: 'Products' },
@@ -176,16 +179,18 @@ function CatalogEditor({ catalogId }) {
         transition={{ duration: 0.3, ease }}
       >
       {view === 'products' && (
-        <div className="no-scrollbar -mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-          <Chip selected={cat === 'all'} count={s.allProducts.length} onClick={() => setCat('all')}>All</Chip>
-          {s.categories.map((c) => (
-            <Chip key={c.id} selected={cat === c.id} count={catCount[c.id]} onClick={() => setCat(c.id)}>
-              {c.name}
-              {qbCats.has(c.id) && <Lightning size={12} weight="fill" aria-label="In quick buy" />}
-            </Chip>
-          ))}
-          <span aria-hidden className="mx-0.5 h-9 w-px shrink-0 self-center bg-border" />
-          <Button variant="outline" size="lg" icon={ArrowsDownUp} onClick={() => setOrdering(true)} title="Change the order categories show in the store and the gallery’s Buy panel" className="shrink-0">
+        <div className="-mx-4 mt-3 flex items-center gap-3 border-b border-border px-4 sm:mx-0 sm:px-0">
+          <Tabs
+            label="Categories"
+            items={[
+              { id: 'all', label: 'All', count: s.allProducts.length },
+              ...s.categories.map((c) => ({ id: c.id, label: c.name, count: catCount[c.id], ...(qbCats.has(c.id) && { icon: QuickBuyMark, hint: 'In quick buy' }) })),
+            ]}
+            value={cat}
+            onChange={setCat}
+            className="-mb-px min-w-0 flex-1"
+          />
+          <Button variant="outline" size="md" icon={ArrowsDownUp} onClick={() => setOrdering(true)} title="Change the order categories show in the store and the gallery’s Buy panel" className="shrink-0">
             Reorder
           </Button>
         </div>

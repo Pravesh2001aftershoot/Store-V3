@@ -4,7 +4,7 @@ import {
   AddressBook, ArrowsClockwise, CheckCircle, FolderPlus, DotsThree, DownloadSimple, EnvelopeSimple, FileCsv, Images, MagnifyingGlass,
   PencilSimple, Plus, Trash, UploadSimple, WarningCircle,
 } from '@phosphor-icons/react'
-import { Avatar, Button, Checkbox, Chip, Field, IconButton, Menu, Select, Tooltip, Dialog } from '../../components/ui'
+import { Avatar, Button, Checkbox, Field, IconButton, Menu, Select, Tabs, Tooltip, Dialog } from '../../components/ui'
 import { cn, plural } from '../../lib/utils'
 import { useGalleries } from '../../data/galleries'
 import { notify } from '../../gallery/lib/actions'
@@ -72,14 +72,16 @@ export default function ContactsPage() {
         <>
           <div className="mt-8 flex flex-col gap-3 lg:flex-row lg:items-center">
             <Field size="md" corner="pill" icon={MagnifyingGlass} type="search" value={q} onChange={(e) => setQ(e.target.value)} onClear={() => setQ('')} placeholder="Search by name, email or company" aria-label="Search contacts" className="w-full lg:max-w-[360px]" />
-            <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0 lg:min-w-0">
-              {FILTERS.map((f) => (
-                <Chip key={f} selected={filter === f} count={f === 'all' ? contacts.length : contacts.filter((c) => c.type === f).length} onClick={() => setFilter(f)}>
-                  {f === 'all' ? 'All' : TYPES.find((t) => t.id === f).plural}
-                </Chip>
-              ))}
-            </div>
             <p className="shrink-0 text-13-r tabular-nums text-type-3 max-lg:hidden lg:ml-auto">{plural(shown.length, 'contact')}</p>
+          </div>
+          <div className="-mx-4 mt-3 border-b border-border px-4 md:mx-0 md:px-0">
+            <Tabs
+              label="Contact type"
+              items={FILTERS.map((f) => ({ id: f, label: f === 'all' ? 'All' : TYPES.find((t) => t.id === f).plural, count: f === 'all' ? contacts.length : contacts.filter((c) => c.type === f).length }))}
+              value={filter}
+              onChange={setFilter}
+              className="-mb-px"
+            />
           </div>
 
           {shown.length === 0 ? (

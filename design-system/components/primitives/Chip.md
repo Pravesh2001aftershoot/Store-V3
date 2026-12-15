@@ -5,7 +5,7 @@ A pill you pick from a row of options: categories and filters.
 | | |
 |---|---|
 | Source | `src/components/ui/atoms.jsx` (`export const Chip`) |
-| Used in | The cover photo picker's collection filters (S, `aria-pressed`). Dashboard (the dashboard's own Chip was merged into it): category, status and type filters with a `count` (Store, Albums, Contacts, variant sizes), download size chips in Settings, the portfolio genre filter (S). |
+| Used in | The cover photo picker's collection filters (S, `aria-pressed`). Dashboard (the dashboard's own Chip was merged into it): the variant size picker with a `count` (pricing), download size chips in Settings. |
 | Built on | `forwardRef`, `cn()` |
 
 ## Anatomy

@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Rectangle, Desktop, DeviceMobile, DeviceTablet } from '@phosphor-icons/react'
-import { Tab, Tabs, TAB_SIZE_NAMES, TAB_VARIANTS } from '../../components/ui'
+import { ArrowsDownUp, Rectangle, Desktop, DeviceMobile, DeviceTablet, Lightning } from '@phosphor-icons/react'
+import { Button, Tab, Tabs, TAB_SIZE_NAMES, TAB_VARIANTS } from '../../components/ui'
 import { CORNER_NAMES } from '../../components/ui/corners'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Tabs.md?raw'
@@ -77,6 +77,31 @@ export const AnalyticsActivity = {
   render: function AnalyticsActivityDemo(args) {
     const [value, setValue] = useState(args.value)
     return <Tabs {...args} value={value} onChange={setValue} />
+  },
+}
+const QuickBuyMark = (props) => <Lightning {...props} weight="fill" />
+/** Dashboard store categories (M, counts): quick-buy categories carry a filled lightning `icon` and a hint; Reorder sits at the end of the row on the same hairline. */
+export const StoreCategories = {
+  name: 'Store categories (M, counts, end button)',
+  args: {
+    items: [
+      { id: 'all', label: 'All', count: 24 },
+      { id: 'wall', label: 'Wall Art', count: 9, icon: QuickBuyMark, hint: 'In quick buy' },
+      { id: 'fine', label: 'Fine Prints', count: 4, icon: QuickBuyMark, hint: 'In quick buy' },
+      { id: 'desk', label: 'Desk & Gifts', count: 6 },
+      { id: 'albums', label: 'Albums', count: 5 },
+    ],
+    value: 'all',
+    label: 'Categories',
+  },
+  render: function StoreCategoriesDemo(args) {
+    const [value, setValue] = useState(args.value)
+    return (
+      <div className="flex items-center gap-3 border-b border-border">
+        <Tabs {...args} value={value} onChange={setValue} className="-mb-px min-w-0 flex-1" />
+        <Button variant="outline" size="md" icon={ArrowsDownUp} className="shrink-0">Reorder</Button>
+      </div>
+    )
   },
 }
 export const Overflow = {

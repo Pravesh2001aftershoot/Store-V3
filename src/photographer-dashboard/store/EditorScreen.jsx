@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowCounterClockwise, CaretLeft, SidebarSimple } from '@phosphor-icons/react'
-import { Button, IconButton } from '../../components/ui'
+import { Button, IconButton, Tabs } from '../../components/ui'
 import { cn } from '../../lib/utils'
 import { ease } from '../components/ui'
 import { Segmented } from '../../gallery/templates/cover/controls'
@@ -159,19 +159,9 @@ export default function EditorScreen({ title, panelTitle, tabs, tab, onTab, onRe
   )
 
   const tabBar = tabs.length > 1 && (
-    <div role="tablist" className={cn('no-scrollbar flex shrink-0 gap-2 overflow-x-auto', docked ? 'px-5' : 'mx-auto max-w-[680px] px-4 sm:px-6')}>
-      {tabs.map((t) => (
-        <button
-          key={t.id}
-          role="tab"
-          aria-selected={tab === t.id}
-          onClick={() => onTab(t.id)}
-          className={cn('relative h-11 min-w-max flex-1 px-1 text-12-m uppercase text-type-2 transition hover:text-type-0', tab === t.id && 'text-type-0')}
-        >
-          {tab === t.id && <motion.span layoutId="store-screen-tab" className="absolute inset-x-0 bottom-0 h-0.5 bg-type-0" transition={{ duration: 0.4, ease }} />}
-          <span className="relative">{t.label}</span>
-        </button>
-      ))}
+    // Docked, the row draws its own hairline; stacked, it sits on the sticky bar's bottom border.
+    <div className={cn('shrink-0', docked ? 'border-b border-border px-5' : 'mx-auto max-w-[680px] px-4 sm:px-6')}>
+      <Tabs size="sm" label={panelTitle ?? title} items={tabs.map((t) => ({ id: t.id, label: t.label }))} value={tab} onChange={onTab} className="-mb-px" />
     </div>
   )
 

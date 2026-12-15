@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { BookOpen, Copy, DotsThree, PencilSimple, Plus, Sparkle, SquaresFour, Trash } from '@phosphor-icons/react'
-import { Button, ChoiceCard, ChoiceGroup, Chip, IconButton, Menu, Select, Switch, Tag, Dialog } from '../../components/ui'
+import { Button, ChoiceCard, ChoiceGroup, IconButton, Menu, Select, Switch, Tabs, Tag, Dialog } from '../../components/ui'
 import { cn, plural } from '../../lib/utils'
 import { COVERS, LIMITS, SIZES, STATUS, openComments, sizeOf, useAlbums } from '../../data/albums'
 import { GalleryProvider, useGalleries } from '../../data/galleries'
@@ -46,12 +46,14 @@ export default function AlbumsPage() {
         actions={!phone && <Button size="xl" onClick={() => setForm(true)} icon={Plus}>New album</Button>}
       />
 
-      <div className="no-scrollbar -mx-4 mt-8 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
-        {FILTERS.map((f) => (
-          <Chip key={f} selected={filter === f} count={f === 'all' ? albums.length : albums.filter((a) => a.status === f).length} onClick={() => setFilter(f)}>
-            {f === 'all' ? 'All' : STATUS[f].label}
-          </Chip>
-        ))}
+      <div className="-mx-4 mt-8 border-b border-border px-4 md:mx-0 md:px-0">
+        <Tabs
+          label="Album status"
+          items={FILTERS.map((f) => ({ id: f, label: f === 'all' ? 'All' : STATUS[f].label, count: f === 'all' ? albums.length : albums.filter((a) => a.status === f).length }))}
+          value={filter}
+          onChange={setFilter}
+          className="-mb-px"
+        />
       </div>
 
       {albums.length === 0 ? (
