@@ -367,6 +367,7 @@ function ProductRow({ p, mockup, price, onPick }) {
   return (
     <ChoiceCard
       control="action"
+      titleTone="soft"
       onClick={() => onPick(p)}
       media={mockup}
       title={<>{p.name}{p.badge && <Badge tone="muted">{p.badge}</Badge>}</>}

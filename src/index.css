@@ -640,6 +640,7 @@
   --ui--ring-choice-offset: var(--surface-1); /* the 2px gap inside the focus ring */
   --ui--text-choice-title: var(--type-0);
   --ui--text-choice-title-plain: var(--type-1);
+  --ui--text-choice-title-soft: var(--type-1);
   --ui--text-choice-description: var(--type-2);
   --ui--text-choice-aside: var(--type-0);
   /* Swatches (Swatches.jsx): the inner edge of each swatch per state, the keyboard focus ring and the tile labels */

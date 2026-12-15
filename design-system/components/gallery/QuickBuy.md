@@ -186,7 +186,7 @@ Shown only when `product.allowOrientation`. Picking an orientation also resets t
 
 - A Foundations `ChoiceCard` (`control="action"`, default `md` size): `rounded-xl`, 0.5px `edge-4`, `surface-1`, 14px / 12px padding, 12px gap; the mockup is its `media`, the price line its `children`, a 16px › at the end.
 - Mockup: 84×84 (`w-[84px] aspect-square`), `rounded-lg`. `PrintRow` draws the product in its scene; `FileRow` passes `scene={false}` on `surface-2`.
-- Name `14-M` `type-0` (the card's `md` title), then the optional badge, 6px apart.
+- Name `14-M` `type-1` (the card's `md` title, `titleTone="soft"`: `--ui--text-choice-title-soft`), then the optional badge, 6px apart.
 - No tagline: the row shows only the name and price (the tagline is on the Size & finish step).
 - Price: 4px below the name (`mt-1`), `16-SB` `type-0` (an owned file's "Yours: download it from the photo" stays `13-M` `success`).
 - Row height: 108px (84px mockup + 24px padding) for typical content.

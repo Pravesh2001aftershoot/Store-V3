@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Bank, Copy, CreditCard, ArrowsLeftRight, GoogleLogo, Images, UploadSimple, Briefcase, Storefront, UsersThree } from '@phosphor-icons/react'
-import { ChoiceCard, ChoiceGroup, CHOICE_CONTROLS, CHOICE_SIZES, CHOICE_TITLE_SIZES, CHOICE_VARIANTS, Tag } from '../../components/ui'
+import { ChoiceCard, ChoiceGroup, CHOICE_CONTROLS, CHOICE_SIZES, CHOICE_TITLE_SIZES, CHOICE_TITLE_TONES, CHOICE_VARIANTS, Tag } from '../../components/ui'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/ChoiceCard.md?raw'
 import { PartTokens, TokenIntro } from './tokenTable'
@@ -26,6 +26,7 @@ export default {
     control: { control: 'inline-radio', options: CHOICE_CONTROLS, description: '`radio` (in a ChoiceGroup), `checkbox` (toggles on its own) or `action` (moves on when tapped; a › in place of the indicator).' },
     variant: { control: 'inline-radio', options: CHOICE_VARIANTS },
     size: { control: 'inline-radio', options: CHOICE_SIZES },
+    titleTone: { control: 'inline-radio', options: CHOICE_TITLE_TONES, description: '`default` (`--ui--text-choice-title`, type-0) or `soft` (`--ui--text-choice-title-soft`, type-1).' },
     titleSize: { control: 'inline-radio', options: [undefined, ...CHOICE_TITLE_SIZES], description: 'The title\'s type on its own: `sm` 13-M · `md` 14-M · `lg` 16-SB. Unset: follows `size`.' },
     icon: { control: false },
   },
@@ -116,6 +117,14 @@ export const Actions = {
       </div>
       <ChoiceCard
         control="action"
+        titleTone="soft"
+        media={<span className="aspect-square w-[84px] shrink-0 rounded-lg bg-surface-2" />}
+        title="Framed Print"
+      >
+        <p className="mt-1 text-16-sb text-type-0">From $65</p>
+      </ChoiceCard>
+      <ChoiceCard
+        control="action"
         titleSize="lg"
         media={<span className="aspect-square w-[84px] shrink-0 rounded-lg bg-surface-2" />}
         title={<>The Heirloom<Tag tone="success">Save 22%</Tag></>}
@@ -136,7 +145,7 @@ export const Tokens = {
       <PartTokens
         groups={[
           ['card', ['surface-choice', 'surface-choice-hover', 'surface-choice-selected', 'border-choice', 'border-choice-hover', 'border-choice-selected', 'border-choice-focus']],
-          ['text', ['text-choice-title', 'text-choice-title-plain', 'text-choice-description', 'text-choice-aside']],
+          ['text', ['text-choice-title', 'text-choice-title-plain', 'text-choice-title-soft', 'text-choice-description', 'text-choice-aside']],
         ]}
       />
     </div>

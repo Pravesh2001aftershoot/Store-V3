@@ -5,7 +5,7 @@ A choice card: one choice picked from a short list, showing a title, a descripti
 | | |
 |---|---|
 | Source | `src/components/ui/ChoiceCard.jsx` (`export const ChoiceCard`, `export function ChoiceGroup`, `CHOICE_SIZES`, `CHOICE_VARIANTS`, `CHOICE_LAYOUTS`, `CHOICE_CONTROLS`) |
-| Used in | Client: `SizePrompt` (download sizes, File size), `DownloadPane` (`FileChoices`, `sm`, radio at the start, price aside), `Payment` (payment method, `lg`, icon), `OptionGroup` `card` options (no radio, price difference aside). Checkbox rows (`control="checkbox" variant="row"`): `DownloadPane` `SourceRow` (cover thumbnail as `media`), `SizePrompt` `CheckRow` (box at the start, photo as `aside`). Actions (`control="action"`): `SignIn` role picker (`lg`, icon), `QuickBuy` product rows (`md`, mockup as `media`, price as `children`), its package rows (`md`, `titleSize="lg"`, collage as `media`) and its store card (`lg`, icon), `GalleryOffer` (`sm`, Sparkle). Dashboard: `GalleryForm` "Start with" and `SendToGallery` "Copy or move" (tiles), `AlbumsPage` page size (centred tiles with a size glyph), `SettingsStep` `Radios` (`plain`). `Swatches` uses `ChoiceGroup`. |
+| Used in | Client: `SizePrompt` (download sizes, File size), `DownloadPane` (`FileChoices`, `sm`, radio at the start, price aside), `Payment` (payment method, `lg`, icon), `OptionGroup` `card` options (no radio, price difference aside). Checkbox rows (`control="checkbox" variant="row"`): `DownloadPane` `SourceRow` (cover thumbnail as `media`), `SizePrompt` `CheckRow` (box at the start, photo as `aside`). Actions (`control="action"`): `SignIn` role picker (`lg`, icon), `QuickBuy` product rows (`md`, `titleTone="soft"`, mockup as `media`, price as `children`), its package rows (`md`, `titleSize="lg"`, collage as `media`) and its store card (`lg`, icon), `GalleryOffer` (`sm`, Sparkle). Dashboard: `GalleryForm` "Start with" and `SendToGallery` "Copy or move" (tiles), `AlbumsPage` page size (centred tiles with a size glyph), `SettingsStep` `Radios` (`plain`). `Swatches` uses `ChoiceGroup`. |
 | Built on | `Radio`, `Checkbox` (box only), Phosphor `CaretRight`, `cn()` |
 
 ## Anatomy
@@ -35,6 +35,7 @@ A choice card: one choice picked from a short list, showing a title, a descripti
 | `center` | boolean | `false` | Centres a tile's content. |
 | `variant` | `card` · `row` · `plain` | `card` | `row`: no edge; fills on hover and while selected (a list in a pane). `plain`: no box; a radio list row. |
 | `size` | `sm` · `md` · `lg` | `md` | See Sizes. |
+| `titleTone` | `default` · `soft` | `default` | `soft`: the title reads `--ui--text-choice-title-soft` (`type-1`) in place of `--ui--text-choice-title` (`type-0`), in every state. Quick buy's product rows use it so the name sits quieter than the `16-SB` price. Not for `plain`. |
 | `titleSize` | `sm` · `md` · `lg` | follows `size` | The title's type on its own: `sm` `13-M`, `md` `14-M`, `lg` `16-SB`. Padding and icon still follow `size`. Quick buy's package rows use `lg` so the name matches the `16-SB` price under it. |
 | `disabled` | boolean | | 50% opacity, not clickable. |
 | `children` | node | | Extra content under the description. |
@@ -64,7 +65,7 @@ Layouts: `row` (default: dot, icon, text, aside in a line) and `tile` (icon or m
 
 ### Tokens (L1)
 
-`--ui--surface-choice[-hover|-selected]`, `--ui--border-choice[-hover|-selected|-focus]`, `--ui--ring-choice-offset` (→ `surface-1`, the plain row's focus-ring gap), `--ui--text-choice-{title|title-plain|description|aside}` in `src/index.css`. The dot reads the Radio tokens. Storybook: Foundations/ChoiceCard › Tokens (L1).
+`--ui--surface-choice[-hover|-selected]`, `--ui--border-choice[-hover|-selected|-focus]`, `--ui--ring-choice-offset` (→ `surface-1`, the plain row's focus-ring gap), `--ui--text-choice-{title|title-plain|title-soft|description|aside}` in `src/index.css`. The dot reads the Radio tokens. Storybook: Foundations/ChoiceCard › Tokens (L1).
 
 ## States
 
