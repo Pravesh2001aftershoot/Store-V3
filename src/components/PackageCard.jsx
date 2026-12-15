@@ -6,7 +6,8 @@ import { cn, money } from '../lib/utils'
 import ProductMockup from './ProductMockup'
 import { Badge } from './ui'
 
-export function PackageCollage({ pkg, className }) {
+/** Up to 3 of the package's products, the first one tall. `counts` (default true) shows "× N" on slots with N > 1. */
+export function PackageCollage({ pkg, counts = true, className }) {
   const slots = pkg.slots.slice(0, 3)
   return (
     <div className={cn('grid aspect-[4/3] grid-cols-2 grid-rows-2 gap-1.5 overflow-hidden', className)}>
@@ -15,7 +16,7 @@ export function PackageCollage({ pkg, className }) {
         return (
           <div key={s.id} className={cn('relative overflow-hidden', i === 0 && 'row-span-2')}>
             <ProductMockup product={product} variant={defaultVariant(product, s.variant)} className="!aspect-auto h-full" />
-            {s.qty > 1 && <Badge className="absolute bottom-2 left-2">× {s.qty}</Badge>}
+            {counts && s.qty > 1 && <Badge className="absolute bottom-2 left-2">× {s.qty}</Badge>}
           </div>
         )
       })}

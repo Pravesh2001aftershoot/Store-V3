@@ -6,6 +6,7 @@ import { categories, products } from '../data/catalog'
 import { fromPrice } from '../lib/pricing'
 import { Eyebrow, SplitText, Select } from '../components/ui'
 import ProductCard from '../components/ProductCard'
+import { useStoreHomeOn } from '../data/storeConfig'
 
 const ease = [0.22, 1, 0.36, 1]
 
@@ -13,6 +14,8 @@ export default function Shop() {
   const { categoryId } = useParams()
   const [sort, setSort] = useState('featured')
   const cat = categories.find((c) => c.id === categoryId)
+  // With no store home page, Shop all is the store's front door: its trail has no "Store" to go back to.
+  const homeOn = useStoreHomeOn()
 
   const list = useMemo(() => {
     const l = products.filter((p) => !cat || p.category === cat.id)
@@ -24,7 +27,7 @@ export default function Shop() {
   return (
     <div className="mx-auto max-w-[1360px] px-4 pt-10 md:px-8 md:pt-14">
       <nav className="text-13-r text-type-3">
-        <Link to="/store" className="hover:text-type-0">Store</Link> <span className="mx-1.5">/</span>
+        {(homeOn || cat) && <><Link to={homeOn ? '/store' : '/shop'} className="hover:text-type-0">{homeOn ? 'Store' : 'Shop all'}</Link> <span className="mx-1.5">/</span></>}
         <span className="text-type-1">{cat ? cat.name : 'Shop all'}</span>
       </nav>
       <div className="mt-6 flex flex-col justify-between gap-6 md:flex-row md:items-end">

@@ -60,6 +60,9 @@ import { allVariants, fromPrice, variantCount } from '../lib/pricing'
 //       quickBuyOff  — true: Quick buy is off. The Buy panel ignores `quickBuy` and lists every single-photo
 //                      product on sale, in every category, in store order (no LIMITS.quickBuy cap). `quickBuy`
 //                      is kept, so switching it back on restores the photographer's pick. Missing = false.
+//       homePage     — true: the store has a home page, and `/store` (where every Buy prints / Shop prints CTA
+//                      goes) shows it. Missing or false (the default): `/store` sends the client to `/shop`
+//                      (Shop all) and the store has no home page. `copy` is kept either way.
 //       copy         — the store home page's words (null = STORE_COPY): { hero: { badge, title, body, primary,
 //                      secondary, showSecondary, priceCard, images: [slot | null] × 3 }, sections: { [categories|bestsellers|packages|faq]:
 //                      { show, eyebrow, title } }, order: [sectionId] | null (below the hero; null = COPY_SECTIONS),
@@ -289,7 +292,7 @@ export const original = {
 }
 
 const SELF = { by: 'self', lab: null, markup: MARKUP.default, priceMarkup: RETAIL_MARKUP.default }
-const blank = (id, name) => ({ id, name, created: Date.now(), fulfilment: SELF, blank: false, products: {}, order: null, categoryOrder: null, packages: {}, packageOrder: null, custom: [], customProducts: [], quickBuy: null, quickBuyOff: false, copy: null })
+const blank = (id, name) => ({ id, name, created: Date.now(), fulfilment: SELF, blank: false, products: {}, order: null, categoryOrder: null, packages: {}, packageOrder: null, custom: [], customProducts: [], quickBuy: null, quickBuyOff: false, homePage: false, copy: null })
 
 const num = (v, fallback, min = 0, max = Infinity) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback)
 export const sizeLabel = (w, h) => `${w} × ${h}"`
@@ -418,6 +421,7 @@ const readCatalog = (c) => {
     customProducts,
     quickBuy: readQuickBuy(c.quickBuy),
     quickBuyOff: c.quickBuyOff === true,
+    homePage: c.homePage === true,
     copy: readCopy(c.copy),
   }
 }
@@ -767,6 +771,12 @@ export function useStoreCopy() {
   return useMemo(() => resolveCopy(cat.copy), [cat.copy])
 }
 
+/** Whether the live catalog has a store home page (`homePage`). Off: `/store` goes to Shop all. */
+export function useStoreHomeOn() {
+  useCatalogVersion()
+  return !!(findCatalog(activeId()) ?? store.get().catalogs[0]).homePage
+}
+
 /** Changes whenever the live catalog does. The store layout keys its pages on it so they re-read the catalog. */
 export const useCatalogVersion = () => useSyncExternalStore((fn) => { versionSubs.add(fn); return () => versionSubs.delete(fn) }, () => version)
 
@@ -808,6 +818,7 @@ export function useCatalogs() {
       c.custom = c.custom.map((p) => ({ ...p, slots: p.slots.map((s) => ({ ...s, productId: pids[s.productId] ?? s.productId })) }))
       c.quickBuy = src.quickBuy?.map((e) => ({ category: e.category, products: e.products.map((k) => pids[k] ?? k) })) ?? null
       c.quickBuyOff = src.quickBuyOff
+      c.homePage = src.homePage
     }
     if (from === 'blank') c.blank = true
     if (from === 'none') {
@@ -965,6 +976,8 @@ function useCatalogApi(cfg, setCfg, live) {
   const setQuickBuy = useCallback((list) => setCfg(() => ({ quickBuy: list && list.slice(0, LIMITS.quickBuy) })), [setCfg])
   /** Quick buy off: the Buy panel lists every single-photo product (see `quickBuyOff` above). */
   const setQuickBuyOff = useCallback((off) => setCfg(() => ({ quickBuyOff: !!off })), [setCfg])
+  /** The store home page on or off (see `homePage` above). */
+  const setHomePage = useCallback((on) => setCfg(() => ({ homePage: !!on })), [setCfg])
 
   // Packages the photographer builds.
   const createPackage = useCallback((name) => {
@@ -1029,7 +1042,7 @@ function useCatalogApi(cfg, setCfg, live) {
     fulfilment: readFulfilment(c.fulfilment?.lab ? { ...c.fulfilment, markup } : { ...c.fulfilment, priceMarkup: markup }),
   })), [setCfg])
 
-  const empty = { fulfilment: SELF, blank: false, products: {}, packages: {}, custom: [], customProducts: [], order: null, categoryOrder: null, packageOrder: null, quickBuy: null, quickBuyOff: false, copy: null }
+  const empty = { fulfilment: SELF, blank: false, products: {}, packages: {}, custom: [], customProducts: [], order: null, categoryOrder: null, packageOrder: null, quickBuy: null, quickBuyOff: false, homePage: false, copy: null }
   const c = cfg ?? empty
   const allProducts = useMemo(() => byOrder(productDefs(c).map((p) => (live && productById[p.id]) || resolveDef(c, p)), c.order), [c, live, version]) // eslint-disable-line react-hooks/exhaustive-deps
   const allPackages = useMemo(() => byOrder(packageDefs(c).map((p) => (live && packageById[p.id]) || resolvePackage(p, c.packages[p.id])), c.packageOrder), [c, live, version]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -1088,7 +1101,7 @@ function useCatalogApi(cfg, setCfg, live) {
     fulfilment, lab: labById[fulfilment.lab] ?? null, labFulfilled: labFulfilled(c), setMarkup,
     /** The markup in force: on the lab's cost, or (no lab) on the suggested prices. */
     markup: fulfilment.lab ? fulfilment.markup : fulfilment.priceMarkup ?? 0,
-    copy: c.copy, setCopy, resetCopy,
+    copy: c.copy, setCopy, resetCopy, homePage: !!c.homePage, setHomePage,
     edited: c.order != null || c.categoryOrder != null || c.packageOrder != null || Object.keys(c.products).length > 0 || Object.keys(c.packages).length > 0,
   }
 }

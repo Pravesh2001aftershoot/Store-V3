@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { ArrowUpRight, Cursor, Crop, ImagesSquare, Sliders, ArrowRight } from '@phosphor-icons/react'
 import { categories, packages, products } from '../data/catalog'
@@ -10,7 +10,7 @@ import PhotographerLink from '../components/PhotographerLink'
 import ProductCard from '../components/ProductCard'
 import PackageCard from '../components/PackageCard'
 import { packagePrice, packageSavePct } from '../lib/pricing'
-import { heroImage, useStoreCopy } from '../data/storeConfig'
+import { heroImage, useStoreCopy, useStoreHomeOn } from '../data/storeConfig'
 
 const ease = [0.22, 1, 0.36, 1]
 
@@ -320,10 +320,21 @@ function Faq({ copy, items }) {
 }
 
 /**
- * The store's home page. Its words come from the live catalog (`useStoreCopy`); the dashboard's store
- * page editor passes its unsaved draft as `copy` instead (src/pages/StorePreview.jsx).
+ * `/store`, where every Buy prints / Shop prints CTA goes. With the live catalog's store home page off
+ * (`homePage`, the default) the client lands on Shop all instead, keeping the query (`?catalog=`).
  */
-export default function Home({ copy: draft }) {
+export default function StoreHome() {
+  const on = useStoreHomeOn()
+  const { search } = useLocation()
+  return on ? <Home /> : <Navigate to={{ pathname: '/shop', search }} replace />
+}
+
+/**
+ * The store's home page. Its words come from the live catalog (`useStoreCopy`); the dashboard's store
+ * page editor passes its unsaved draft as `copy` instead (src/pages/StorePreview.jsx), and shows it
+ * whether the home page is on or not.
+ */
+export function Home({ copy: draft }) {
   const live = useStoreCopy()
   const copy = draft ?? live
   const { sections: sec } = copy

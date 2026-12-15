@@ -18,3 +18,7 @@ export const ThreeSlots = { name: '3 slots' }
 export const TwoSlots = { name: '2 slots', args: { pkg: packageById['the-keepsake'] } }
 export const OneSlot = { name: '1 slot', args: { pkg: { ...heirloom, slots: heirloom.slots.slice(0, 1) } } }
 export const Quantities = { name: 'Quantity badges', args: { pkg: packageById['family-share'] } }
+export const Thumb = {
+  name: 'Thumbnail (Quick buy row)',
+  args: { pkg: packageById['family-share'], counts: false, className: 'aspect-square w-[84px] gap-0.5 rounded-lg' },
+}

@@ -6,7 +6,7 @@ The "Buy" side panel that turns one gallery photo into a print or a high-res fil
 |---|---|
 | Source | `src/gallery/components/QuickBuy.jsx` (`export default QuickBuy`; inner `Flow`, `ProductStep`, `ProductRow`, `PrintRow`, `FileRow`, `FileStep`, `OptionsStep`, `CropStep`, `AddedStep`) |
 | Used in | `GalleryPage` (one instance, driven by `panel.kind === 'buy'`). Opened by the tile's Buy button (`Photo`, `aria-label="Buy a print of this photo"`), the lightbox's "Buy print" pill (`Lightbox`), and "Buy for $X" in [SizePrompt](./SizePrompt.md) (opens on `digital-download` with that version picked) |
-| Built on | The Foundations [Dialog](../primitives/Dialog.md) (`variant="panel" size="lg"`, `initialFocus`, its own `DialogHeader` with the step bars, a `DialogBody` for the steps, `DialogClose` on Keep shopping), framer-motion (`AnimatePresence`, variants, `layoutId`), `useReducer` state machine, the Foundations `Button`, `IconButton`, `ChoiceCard` (`control="action"`: product rows and the store link), `Badge`, `Chip`, `AnimatedNumber`, `StepProgress`, `Stepper`, `Tabs` (fill), `Slider` and `Alert`, `ProductMockup`, `OptionGroup`, `CropEditor`, `PhotographerLink`, Phosphor icons |
+| Built on | The Foundations [Dialog](../primitives/Dialog.md) (`variant="panel" size="lg"`, `initialFocus`, its own `DialogHeader` with the step bars, a `DialogBody` for the steps, `DialogClose` on Keep shopping), framer-motion (`AnimatePresence`, variants, `layoutId`), `useReducer` state machine, the Foundations `Button`, `IconButton`, `ChoiceCard` (`control="action"`: product rows and the store card), [PackageCollage](../store/PackageCollage.md) (package row thumbnails), `Badge`, `Chip`, `AnimatedNumber`, `StepProgress`, `Stepper`, `Tabs` (fill), `Slider` and `Alert`, `ProductMockup`, `OptionGroup`, `CropEditor`, `PhotographerLink`, Phosphor icons |
 
 ## Anatomy
 
@@ -15,8 +15,9 @@ The "Buy" side panel that turns one gallery photo into a print or a high-res fil
 3. **Header** (bottom border):
    1. Back button (Options and Crop steps only).
    2. Title: "Buy", the product name, or "Added to cart".
-   3. Close button (✕).
-   4. Step progress (`StepProgress`): one bar per step, each with a label.
+   3. **Full store** (Product step only): an outline `Button size="md"` with the `Storefront` icon; goes to `/store`.
+   4. Close button (✕).
+   5. Step progress (`StepProgress`): one bar per step, each with a label.
 4. **Body**: scrolls; holds one step at a time (Product, Options or Details, Crop, Added).
 5. **Action bar** (Options, Details and Crop steps only, top border): summary line and total on the left, one large button on the right.
 
@@ -102,7 +103,13 @@ Fixed size; one row.
 
 ### Empty state (Product step)
 
-No categories with products: the chips and list are replaced by `13-R` (13/16, 400) `type-2` (#71717a) "Nothing to make from one photo here yet. Prints, albums and packages are in the full store." The store link below still shows.
+No categories with products: the chips and list are replaced by `13-R` (13/16, 400) `type-2` (#71717a) "Nothing to make from one photo here yet. Prints, albums and packages are in the full store." The packages row and the store card below still show.
+
+### Packages and store card (Product step)
+
+Under the product list, after a 1px `border` divider (28px above, 24px below): the heading "Save with a package" (`13-M type-0`, the same as "What would you like to make?") with a ghost `Button size="sm"` "See all →" at the right (goes to `/packages`). Below, up to 3 live packages ("Most loved" first, then biggest saving) as `PackageRow`s, 8px apart, built like the product rows: `ChoiceCard control="action"` (`md`) with an 84px square `PackageCollage` (`counts={false}`, 2px gaps, `rounded-lg`), the name with a `Badge tone="success"` "Save N%", what's in it (each product, with "{qty} × " in front when more than one, joined by " · ", 2 lines) and the price `16-SB type-0` with the full value struck in `13-R type-3`, then the caret. Tapping a row closes the panel and opens that package's page (`/packages/{id}`), where the client builds it with their photos. With no live packages the section is left out.
+
+Last, 24px below: the store card, a `ChoiceCard control="action" size="lg"` (bordered) with the `Storefront` icon, "Shop the full print store" and "Albums, photo sets, packages and every size and finish"; tapping it goes to `/store`. The header's **Full store** button does the same from the top of the step.
 
 ### FileStep note (`Alert`, `md`)
 
@@ -173,16 +180,17 @@ Shown only when `product.allowOrientation`. Picking an orientation also resets t
 - Prompt: `13-M` `type-0`, 24px above (`mt-6`), 12px below (`mb-3`).
 - Chip row: `role="tablist"`, `flex gap-1.5` (6px), scrolls sideways with no scrollbar (`no-scrollbar overflow-x-auto`), bleeds to the panel edges (`-mx-5 px-5`), 12px below (`mb-3`). Each chip: 36px tall (`h-9`), `px-3.5` (14px), `rounded-full`, `13-M`, `shrink-0`.
 - Product list: `space-y-2` (8px).
-- Store link: a `ChoiceCard control="action" variant="row" size="sm"`, full width, 20px above (`mt-5`): `Storefront` 16px, the label in `13-M type-0`, a 16px `CaretRight` on the right. No edge; hover fills `surface-2`.
+- Store card: a `ChoiceCard control="action" size="lg"`, full width, 24px above (`mt-6`): `Storefront` 20px, "Shop the full print store" `14-M type-0` over its description `12-R type-2`, a 16px `CaretRight` on the right; bordered, hover fills `surface-2`.
 
 ### Product row (`ProductRow`, shared by `PrintRow` and `FileRow`)
 
-- A Foundations `ChoiceCard` (`control="action" size="sm"`): `rounded-xl`, 0.5px `edge-4`, `surface-1`, 12px / 8px padding, 12px gap; the mockup is its `media`, the price line its `children`, a 16px › at the end.
+- A Foundations `ChoiceCard` (`control="action"`, default `md` size): `rounded-xl`, 0.5px `edge-4`, `surface-1`, 14px / 12px padding, 12px gap; the mockup is its `media`, the price line its `children`, a 16px › at the end.
 - Mockup: 84×84 (`w-[84px] aspect-square`), `rounded-lg`. `PrintRow` draws the product in its scene; `FileRow` passes `scene={false}` on `surface-2`.
-- Name `13-M` `type-0` (the card's `sm` title), then the optional badge, 6px apart.
+- Name `14-M` `type-0` (the card's `md` title), then the optional badge, 6px apart.
 - Tagline: the card's description, `12-R` `type-2`, clamped to 2 lines.
-- Price: 4px below (`mt-1`), `13-M`.
-- Row height: 100px (84px mockup + 16px padding) for typical content.
+- Price: 4px below (`mt-1`), `16-SB` `type-0` (an owned file's "Yours: download it from the photo" stays `13-M` `success`).
+- Row height: 108px (84px mockup + 24px padding) for typical content.
+- Package rows (`PackageRow`) use the same card, size and type: name `14-M` with the success badge, price `16-SB` with the full value struck in `13-R type-3`.
 
 ### Details step (`FileStep`)
 
@@ -269,7 +277,9 @@ All eased transitions use the app curve `ease = [0.22, 1, 0.36, 1]`.
 | Print row price | "From {$min}" |
 | File row price | "From {$min} this photo" (several versions), "{$price} this photo" (one version), "Yours: download it from the photo" (owned) |
 | Empty | "Nothing to make from one photo here yet. Prints, albums and packages are in the full store." |
-| Store link | "Albums, sets and packages are in the full store" |
+| Header | "Full store" (Product step) |
+| Packages | "Save with a package", "See all"; rows: name, "Save N%", products ("{qty} × " when more than one) joined by " · ", price, struck full value |
+| Store card | "Shop the full print store", "Albums, photo sets, packages and every size and finish" |
 | Details price | "{$price} all photos" / "{$price} this photo" |
 | Details note | See FileStep note states |
 | Size & finish | "{$price} each", "Quantity", "Copies of this photo" |
@@ -282,7 +292,7 @@ All eased transitions use the app curve `ease = [0.22, 1, 0.36, 1]`.
 - **Do:** open it through `GalleryPage`'s `buy(photo, productId?, variant?)`, which registers the photo with the store first and closes the lightbox.
 - **Do:** pass `startProduct` and `startVariant` when the visitor has already chosen (for example "Buy for $15" in SizePrompt), so they land on Details with that version picked.
 - **Do:** pass `digital` only when the gallery sells High res; otherwise digital products stay out of the list.
-- **Don't:** list sets, albums or packages here. The menu only holds the catalog's quick-buy categories (`quickBuyMenu()`, `mode === 'unit'` products, up to 5 categories), or, with the catalog's `quickBuyOff`, every category's `mode === 'unit'` products; the rest lives in the full store.
+- **Don't:** sell sets, albums or packages inside the panel. Packages are only advertised (the packages row) and open in the store; the menu only holds the catalog's quick-buy categories (`quickBuyMenu()`, `mode === 'unit'` products, up to 5 categories), or, with the catalog's `quickBuyOff`, every category's `mode === 'unit'` products; the rest lives in the full store.
 - **Don't:** open it over the lightbox. Every panel except SizePrompt closes the lightbox first.
 
 ## Known gaps

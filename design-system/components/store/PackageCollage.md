@@ -5,7 +5,7 @@ A 4:3 collage of up to three product mockups that shows what's in a package.
 | | |
 |---|---|
 | Source | `src/components/PackageCard.jsx` (`export function PackageCollage`) |
-| Used in | `PackageCard` only. 1 use. (`PackageDetail.jsx` lays out its own mockup grid.) |
+| Used in | `PackageCard`, and Quick buy's package rows (`PackageRow` in `src/gallery/components/QuickBuy.jsx`: an 84px square thumbnail, `counts={false}`). 2 uses. (`PackageDetail.jsx` lays out its own mockup grid.) |
 | Built on | `ProductMockup`, `Badge`, `defaultVariant()` from `src/lib/pricing.js`, `productById` from `src/data/catalog.js`, `cn()` |
 
 ## Anatomy
@@ -20,7 +20,8 @@ A 4:3 collage of up to three product mockups that shows what's in a package.
 | Prop | Type | Default | What it does |
 |---|---|---|---|
 | `pkg` | package | required | Uses `pkg.slots` (`id`, `productId`, `qty`, `variant`). Slots after the third are left out. |
-| `className` | string | | Merged onto the grid. `PackageCard` passes none. |
+| `counts` | boolean | `true` | Shows the "× N" badge on slots with more than one piece. Off for small thumbnails, where the badges would cover the mockups. |
+| `className` | string | | Merged onto the grid (layout only: size, aspect, gap, radius). `PackageCard` passes none; Quick buy passes `aspect-square w-[84px] gap-0.5 rounded-lg`. |
 
 ## Variants
 

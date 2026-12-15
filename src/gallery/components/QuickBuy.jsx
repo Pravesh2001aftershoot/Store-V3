@@ -13,14 +13,15 @@ import {
   Check,
   DownloadSimple,
 } from '@phosphor-icons/react'
-import { productById } from '../../data/catalog'
+import { packages, productById } from '../../data/catalog'
 import { quickBuyMenu } from '../../data/storeConfig'
 import { gallery } from '../../data/gallery'
-import { cellAspect, choicePrices, defaultOrientation, defaultVariant, frameInches, fromPrice, sizeOf, unitPrice } from '../../lib/pricing'
+import { cellAspect, choicePrices, defaultOrientation, defaultVariant, frameInches, fromPrice, packagePrice, packageSavePct, packageValue, sizeOf, unitPrice } from '../../lib/pricing'
 import { DEFAULT_CROP, printDpi, quality } from '../../lib/crop'
 import { useStore } from '../../state/store'
 import { Alert, AnimatedNumber, Badge, Button, ChoiceCard, Dialog, DialogClose, DialogBody, DialogHeader, Chip, Slider, StepProgress, Stepper, Tabs } from '../../components/ui'
 import ProductMockup from '../../components/ProductMockup'
+import { PackageCollage } from '../../components/PackageCard'
 import OptionGroup from '../../components/OptionGroup'
 import CropEditor from '../../components/CropEditor'
 import PhotographerLink from '../../components/PhotographerLink'
@@ -161,6 +162,11 @@ function Flow({ photo, start, startVariant, digital, onClose }) {
       <DialogHeader
         title={step === QB.ADDED ? 'Added to cart' : step === QB.PRODUCT ? 'Buy' : product.name}
         onBack={step === QB.OPTIONS || step === QB.CROP ? () => send({ type: 'back' }) : undefined}
+        actions={step === QB.PRODUCT && (
+          <Button variant="outline" size="md" icon={Storefront} onClick={() => leave('/store')}>
+            Full store
+          </Button>
+        )}
       >
         <StepProgress steps={steps.map(([, label]) => label)} current={steps.findIndex(([i]) => i === step)} className="mt-3" />
       </DialogHeader>
@@ -183,7 +189,7 @@ function Flow({ photo, start, startVariant, digital, onClose }) {
             transition={{ duration: 0.3, ease }}
             className="p-5"
           >
-            {step === QB.PRODUCT && <ProductStep photo={photo} menu={menu} cat={cat} onCat={setCat} digital={digital} onPick={pick} onStore={() => leave('/store')} />}
+            {step === QB.PRODUCT && <ProductStep photo={photo} menu={menu} cat={cat} onCat={setCat} digital={digital} onPick={pick} onStore={() => leave('/store')} onPackages={() => leave('/packages')} onOpenPackage={leave} />}
             {step === QB.OPTIONS && file && <FileStep product={product} variant={variant} entry={entry} owned={owned} inCart={inCart} onOption={(id, value) => send({ type: 'option', id, value })} />}
             {step === QB.OPTIONS && !file && (
               <OptionsStep
@@ -249,7 +255,7 @@ function Flow({ photo, start, startVariant, digital, onClose }) {
 
 // ---------------------------------------------------------------------------
 
-function ProductStep({ photo, menu, cat, onCat, digital, onPick, onStore }) {
+function ProductStep({ photo, menu, cat, onCat, digital, onPick, onStore, onPackages, onOpenPackage }) {
   const current = menu.find((c) => c.id === cat) ?? menu[0]
   return (
     <div>
@@ -297,16 +303,61 @@ function ProductStep({ photo, menu, cat, onCat, digital, onPick, onStore }) {
         <p className="mt-6 text-13-r text-type-2">Nothing to make from one photo here yet. Prints, albums and packages are in the full store.</p>
       )}
 
+      <PackagesRow onAll={onPackages} onOpen={onOpenPackage} />
+
       <ChoiceCard
         control="action"
-        variant="row"
-        size="sm"
+        size="lg"
         icon={Storefront}
-        title="Albums, sets and packages are in the full store"
+        title="Shop the full print store"
+        description="Albums, photo sets, packages and every size and finish"
         onClick={onStore}
-        className="mt-5"
+        className="mt-6"
       />
     </div>
+  )
+}
+
+/**
+ * The store's packages, as rows like the products above (most loved first, then biggest saving; up to 3). A row
+ * opens the package's page in the store, closing the panel first; "See all" opens /packages. Hidden with none.
+ */
+function PackagesRow({ onAll, onOpen }) {
+  const list = [...packages].sort((a, b) => (b.popular ? 1 : 0) - (a.popular ? 1 : 0) || packageSavePct(b) - packageSavePct(a)).slice(0, 3)
+  if (!list.length) return null
+  return (
+    <section aria-labelledby="qb-packages" className="mt-7 border-t border-border pt-6">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <p id="qb-packages" className="text-13-m text-type-0">Save with a package</p>
+        <Button variant="ghost" size="sm" icon={ArrowRight} iconPosition="right" onClick={onAll} className="-mr-2 shrink-0">
+          See all
+        </Button>
+      </div>
+      <div className="space-y-2">
+        {list.map((p) => <PackageRow key={p.id} pkg={p} onOpen={onOpen} />)}
+      </div>
+    </section>
+  )
+}
+
+/** A package row: its collage, name (+ saving), what's in it and its price; a tap opens its page in the store. */
+function PackageRow({ pkg, onOpen }) {
+  const value = packageValue(pkg)
+  const price = packagePrice(pkg)
+  const pct = packageSavePct(pkg)
+  return (
+    <ChoiceCard
+      control="action"
+      onClick={() => onOpen(`/packages/${pkg.id}`)}
+      media={<PackageCollage pkg={pkg} counts={false} className="aspect-square w-[84px] shrink-0 gap-0.5 overflow-hidden rounded-lg" />}
+      title={<>{pkg.name}{pct > 0 && <Badge tone="success">Save {pct}%</Badge>}</>}
+      description={<span className="line-clamp-2">{pkg.slots.map((x) => `${x.qty > 1 ? `${x.qty} × ` : ''}${productById[x.productId]?.name}`).join(' · ')}</span>}
+    >
+      <p className="mt-1 flex items-baseline gap-1.5 text-16-sb text-type-0">
+        {money(price)}
+        {value > price && <span className="text-13-r text-type-3 line-through">{money(value)}</span>}
+      </p>
+    </ChoiceCard>
   )
 }
 
@@ -315,7 +366,6 @@ function ProductRow({ p, mockup, price, onPick }) {
   return (
     <ChoiceCard
       control="action"
-      size="sm"
       onClick={() => onPick(p)}
       media={mockup}
       title={<>{p.name}{p.badge && <Badge tone="muted">{p.badge}</Badge>}</>}
@@ -333,7 +383,7 @@ function PrintRow({ p, photo, onPick }) {
       p={p}
       onPick={onPick}
       mockup={<ProductMockup product={p} items={items} className="aspect-square w-[84px] shrink-0 rounded-lg" />}
-      price={<p className="mt-1 text-13-m text-type-0">From {money(fromPrice(p))}</p>}
+      price={<p className="mt-1 text-16-sb text-type-0">From {money(fromPrice(p))}</p>}
     />
   )
 }
@@ -346,7 +396,7 @@ function FileRow({ p, photo, mine, onPick }) {
       onPick={onPick}
       mockup={<ProductMockup product={p} items={[{ photoId: photo.id }]} scene={false} className="aspect-square w-[84px] shrink-0 rounded-lg bg-surface-2" />}
       price={
-        <p className={cn('mt-1 text-13-m', mine ? 'text-type-success' : 'text-type-0')}>
+        <p className={cn('mt-1', mine ? 'text-13-m text-type-success' : 'text-16-sb text-type-0')}>
           {mine ? 'Yours: download it from the photo' : `${p.options[0].values.length > 1 ? 'From ' : ''}${money(fromPrice(p))} this photo`}
         </p>
       }

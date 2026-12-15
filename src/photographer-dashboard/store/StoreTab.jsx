@@ -129,6 +129,7 @@ function CatalogEditor({ catalogId }) {
       {/* One card: who fulfils orders, a hairline, then the summary. */}
       <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-surface-1">
       <Fulfilment s={s} onEdit={() => setPricing(true)} />
+      <HomePage s={s} />
       <div className="grid grid-cols-2 gap-x-6 gap-y-4 border-t border-border p-4 md:grid-cols-4 md:p-5">
         <Stat label="Products live" value={`${live.length}/${s.allProducts.length}`} hint={plural(s.categories.length, 'category', 'categories')} />
         <Stat label="Packages live" value={`${s.allPackages.filter((p) => !p.hidden).length}/${s.allPackages.length}`} hint="Bundles at a discount" />
@@ -282,6 +283,31 @@ function CatalogEditor({ catalogId }) {
  * store's suggested prices when self-fulfilled without one. A blank catalog has only the photographer's
  * own products, priced by hand, so it has no markup.
  */
+/**
+ * The catalog's store home page switch (`homePage`, off by default). Off: the gallery's Buy prints / Shop
+ * prints buttons open Shop all. On: they open the store home page, whose words Edit store page changes.
+ */
+function HomePage({ s }) {
+  const set = (on) => {
+    s.setHomePage(on)
+    notify(on ? 'Store home page on — Buy prints opens it' : 'Store home page off — Buy prints opens Shop all')
+  }
+  return (
+    <div className="flex items-center gap-3 border-t border-border p-4 md:px-5">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface-2 text-type-1"><Storefront size={20} /></span>
+      <div className="min-w-0 flex-1">
+        <p className="text-14-m text-type-0">Store home page</p>
+        <p className="text-12-r-p text-type-2">
+          {s.homePage
+            ? 'Buy prints opens your store’s home page first. Change its words with Edit store page.'
+            : 'Buy prints takes clients straight to Shop all. Turn on to open with your store’s home page.'}
+        </p>
+      </div>
+      <Switch checked={s.homePage} onChange={set} label="Store home page" />
+    </div>
+  )
+}
+
 function Fulfilment({ s, onEdit }) {
   const { lab, labFulfilled, fulfilment } = s
   const pct = markupLabel(s.markup)

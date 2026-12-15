@@ -169,7 +169,7 @@ const AFTERSHOOT_URL = 'https://aftershoot.com'
 function PoweredBy({ d, className }) {
   if (!d.poweredBy) return null
   return (
-    <a href={AFTERSHOOT_URL} target="_blank" rel="noreferrer" className={cn('underline-offset-2 transition hover:text-type-0 hover:underline', className)}>
+    <a href={AFTERSHOOT_URL} target="_blank" rel="noreferrer" className={cn('w-fit underline-offset-2 transition hover:text-type-0 hover:underline', className)}>
       Powered by Aftershoot
     </a>
   )

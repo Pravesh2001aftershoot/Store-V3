@@ -4,7 +4,7 @@ import { packageById, productById } from '../data/catalog'
 import { scrollToEl, usePreviewData, usePreviewTarget, useStayOnPage } from '../lib/embed'
 import { ProductView } from './Product'
 import { PackageView } from './PackageDetail'
-import Home from './Home'
+import { Home } from './Home'
 
 /**
  * /preview/product/:id and /preview/package/:id — the store's product or package page, as the
