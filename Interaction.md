@@ -52,7 +52,7 @@ These appear on several screens. The screen sections below refer back here inste
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
-| Circle | Hover / press | Fill (and icon colour) per variant from the `--ui--*-icon-*` tokens; `muted` #f6f6f6 → #e4e4e7. Pressed keeps the hover colour | `duration-300`, `[0.22, 1, 0.36, 1]` | Tailwind |
+| Circle | Hover / press | Fill (and icon colour) per variant from the `--ui--*-icon-*` tokens; `muted` #f6f6f6 → #e4e4e7, `negative` `destructive → destructive-hover` (#dc2626 → #ef4444), `negative-secondary` `destructive-bg → destructive-bg-hover`, `negative-outline` `surface-1 → destructive-bg` (red icon and edge stay). Pressed keeps the hover colour | `duration-300`, `[0.22, 1, 0.36, 1]` | Tailwind |
 | Circle | Keyboard focus | 2px outline in `--ui--border-icon-{variant}-focus` with a 2px offset, like `Button` | | Tailwind |
 | Circle | Disabled | The shared disabled greys (`-disabled` tokens: `grey-500-40` text, `grey-600-40` / `grey-200-20` fills), no pointer events | | Tailwind |
 | Circle | `active` (its popover is open) | Holds the variant's pressed fill (`ghost`: `surface-2`) until the popover closes. `Button` takes the same `active` prop (the gallery nav's Layout, People, Hidden, Favourites and Download) | `duration-300` | Tailwind |

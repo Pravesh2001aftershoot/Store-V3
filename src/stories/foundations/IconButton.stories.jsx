@@ -1,12 +1,13 @@
 import { useState } from 'react'
-import { X, ArrowLeft, PencilSimple, Heart, DownloadSimple, DotsThree, Lightning, UserCircle } from '@phosphor-icons/react'
+import { X, ArrowLeft, PencilSimple, Heart, DownloadSimple, DotsThree, Lightning, UserCircle, Trash } from '@phosphor-icons/react'
 import { IconButton, ICON_BUTTON_CORNERS, INTERACTION_NAMES } from '../../components/ui'
 import { ALL_ICONS, ICON_NAMES, PREFERRED_ICONS } from '../../components/ui/icons'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/IconButton.md?raw'
 import { StateTokens } from './tokenTable'
 
-const VARIANTS = ['muted', 'ghost', 'clear', 'outline', 'photo', 'glass', 'dark']
+const VARIANTS = ['muted', 'ghost', 'clear', 'outline', 'photo', 'glass', 'dark', 'negative', 'negative-secondary', 'negative-outline']
+const NEGATIVE = ['negative', 'negative-secondary', 'negative-outline']
 const SIZES = ['sm', 'md', 'lg']
 
 export default {
@@ -51,6 +52,23 @@ export const Variants = {
         <IconButton {...args} icon={args.icon ?? Heart} variant="dark" size="lg" aria-label="Favourite" />
         <IconButton {...args} icon={args.icon ?? X} variant="dark" size="lg" aria-label="Close" />
       </div>
+      {NEGATIVE.map((v) => <IconButton key={v} {...args} icon={args.icon ?? Trash} variant={v} aria-label="Delete" />)}
+    </div>
+  ),
+}
+
+/** The three destructive levels, as on Button: `negative` (solid red), `negative-secondary` (red icon on a red tint) and `negative-outline` (tertiary: red icon and edge, tinting on hover), with disabled. */
+export const Negative = {
+  name: 'Negative (Primary · Secondary · Tertiary)',
+  render: (args) => (
+    <div className="space-y-4">
+      {NEGATIVE.map((v) => (
+        <div key={v} className="flex items-center gap-4">
+          {SIZES.map((s) => <IconButton key={s} {...args} variant={v} size={s} icon={args.icon ?? Trash} aria-label="Delete" />)}
+          <IconButton {...args} variant={v} icon={args.icon ?? Trash} aria-label="Delete" disabled />
+          <span className="text-12-r text-type-2">{v} · S / M / L · disabled</span>
+        </div>
+      ))}
     </div>
   ),
 }
@@ -114,6 +132,8 @@ export const Pressed = { name: 'Pressed (toggle)', render: (args) => <PressedDem
 
 // L1 icon button tokens: --ui--{surface|text|border}-icon-{variant}[-{state}] (src/index.css).
 const TOKEN_ROWS = [...VARIANTS.filter((v) => v !== 'glass'), 'pressed'] // glass shares Button's --ui--*-glass tokens
+// negative-outline reads the icon-negative-tertiary tokens (the spec's name, as on Button).
+const TOKEN_PREFIX = { 'negative-outline': 'negative-tertiary' }
 
 /** The L1 tokens behind every variant, the pressed toggle and each state. The checker shows transparency. */
 /** `active`: the variant's own pressed look held on, with no ARIA. A trigger whose popover is open (the gallery nav's account menu); pass `aria-expanded`. */
@@ -142,7 +162,7 @@ export const Tokens = {
             </div>
             <span className="text-12-r text-type-3">{v === 'pressed' ? 'pressed (any variant)' : `variant="${v}"`}</span>
           </div>
-          <StateTokens prefix={`icon-${v}`} />
+          <StateTokens prefix={`icon-${TOKEN_PREFIX[v] ?? v}`} />
         </section>
       ))}
     </div>

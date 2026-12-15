@@ -442,6 +442,54 @@
   --ui--border-icon-dark-active: transparent;
   --ui--border-icon-dark-focus: var(--edge-focus);
   --ui--border-icon-dark-disabled: transparent;
+  /* icon-negative */
+  --ui--surface-icon-negative: var(--destructive);
+  --ui--surface-icon-negative-hover: var(--destructive-hover);
+  --ui--surface-icon-negative-active: var(--destructive-hover);
+  --ui--surface-icon-negative-focus: var(--destructive);
+  --ui--surface-icon-negative-disabled: var(--surface-disabled-inverse);
+  --ui--text-icon-negative: var(--type-inverse);
+  --ui--text-icon-negative-hover: var(--type-inverse);
+  --ui--text-icon-negative-active: var(--type-inverse);
+  --ui--text-icon-negative-focus: var(--type-inverse);
+  --ui--text-icon-negative-disabled: var(--type-disabled-inverse);
+  --ui--border-icon-negative: transparent;
+  --ui--border-icon-negative-hover: transparent;
+  --ui--border-icon-negative-active: transparent;
+  --ui--border-icon-negative-focus: var(--edge-focus);
+  --ui--border-icon-negative-disabled: transparent;
+  /* icon-negative-secondary */
+  --ui--surface-icon-negative-secondary: var(--destructive-bg);
+  --ui--surface-icon-negative-secondary-hover: var(--destructive-bg-hover);
+  --ui--surface-icon-negative-secondary-active: var(--destructive-bg-hover);
+  --ui--surface-icon-negative-secondary-focus: var(--destructive-bg);
+  --ui--surface-icon-negative-secondary-disabled: var(--surface-disabled);
+  --ui--text-icon-negative-secondary: var(--type-error);
+  --ui--text-icon-negative-secondary-hover: var(--type-error);
+  --ui--text-icon-negative-secondary-active: var(--type-error);
+  --ui--text-icon-negative-secondary-focus: var(--type-error);
+  --ui--text-icon-negative-secondary-disabled: var(--type-disabled);
+  --ui--border-icon-negative-secondary: transparent;
+  --ui--border-icon-negative-secondary-hover: transparent;
+  --ui--border-icon-negative-secondary-active: transparent;
+  --ui--border-icon-negative-secondary-focus: var(--edge-focus);
+  --ui--border-icon-negative-secondary-disabled: transparent;
+  /* icon-negative-tertiary (outline) */
+  --ui--surface-icon-negative-tertiary: var(--surface-1);
+  --ui--surface-icon-negative-tertiary-hover: var(--destructive-bg);
+  --ui--surface-icon-negative-tertiary-active: var(--destructive-bg);
+  --ui--surface-icon-negative-tertiary-focus: var(--surface-1);
+  --ui--surface-icon-negative-tertiary-disabled: var(--surface-disabled);
+  --ui--text-icon-negative-tertiary: var(--type-error);
+  --ui--text-icon-negative-tertiary-hover: var(--type-error);
+  --ui--text-icon-negative-tertiary-active: var(--type-error);
+  --ui--text-icon-negative-tertiary-focus: var(--type-error);
+  --ui--text-icon-negative-tertiary-disabled: var(--type-disabled);
+  --ui--border-icon-negative-tertiary: var(--edge-error);
+  --ui--border-icon-negative-tertiary-hover: var(--edge-error);
+  --ui--border-icon-negative-tertiary-active: var(--edge-error);
+  --ui--border-icon-negative-tertiary-focus: var(--edge-focus);
+  --ui--border-icon-negative-tertiary-disabled: var(--edge-disabled);
   /* icon-pressed */
   --ui--surface-icon-pressed: var(--primary);
   --ui--surface-icon-pressed-hover: var(--primary);
