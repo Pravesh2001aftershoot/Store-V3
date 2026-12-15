@@ -22,6 +22,8 @@ A pill you pick from a row of options: categories and filters.
 | `size` | `sm` · `md` | `md` | Height, padding and type token. |
 | `corner` | `pill` · `rounded` · `sharp` | `pill` | Corner style, the same as `Button`: `rounded-full`, 4px (`rounded-[4px]`) or square (`rounded-none`). |
 | `count` | number | | A number after the label (filter totals): `type-3`, `static-white-60` when selected. |
+| `icon` | Phosphor component or element | | An icon in the chip: 14px at `sm`, 16px at `md`, in the text colour. The side with the icon loses 2px of padding (`sm` 10px, `md` 12px). |
+| `iconPosition` | `left` · `right` | `left` | `left`: before the label. `right`: after the label and `count` (a ✕ on an active filter). |
 | `...props` | | | `onClick`, `disabled`. Renders `type="button"`. |
 
 ## Variants

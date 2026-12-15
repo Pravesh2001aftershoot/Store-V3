@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { Chip } from '../../components/ui'
+import { Chip, CHIP_ICON_POSITIONS } from '../../components/ui'
+import { iconControl } from './iconOptions'
+import { Sparkle, X } from '@phosphor-icons/react'
 import { CORNER_NAMES } from '../../components/ui/corners'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Chip.md?raw'
@@ -20,8 +22,16 @@ export default {
   title: 'Foundations/Chip',
   component: Chip,
   parameters: specDocs(spec),
-  args: { children: 'Prints', selected: false, size: 'md', corner: 'pill', disabled: false },
-  argTypes: { size: { control: 'inline-radio', options: ['sm', 'md'] }, corner: { control: 'inline-radio', options: CORNER_NAMES } },
+  args: { children: 'Prints', selected: false, size: 'md', corner: 'pill', disabled: false, showIcon: false, icon: 'Sparkle', iconPosition: 'left' },
+  // `showIcon` is a story switch: the chip shows `icon` only when it's given.
+  render: ({ showIcon, icon, ...args }) => <Chip {...args} icon={showIcon ? icon : undefined} />,
+  argTypes: {
+    size: { control: 'inline-radio', options: ['sm', 'md'] },
+    corner: { control: 'inline-radio', options: CORNER_NAMES },
+    showIcon: { control: 'boolean', name: 'show icon', description: 'Story switch: shows `icon` (off by default).' },
+    icon: { ...iconControl(), if: { arg: 'showIcon' }, description: 'A Phosphor icon: 14px at `sm`, 16px at `md`.' },
+    iconPosition: { control: 'inline-radio', options: CHIP_ICON_POSITIONS, if: { arg: 'showIcon' }, description: '`left` (before the label) or `right` (after the label and count).' },
+  },
 }
 
 export const Playground = {}
@@ -43,6 +53,23 @@ export const Sizes = {
     <div className="space-y-3">
       <div className="flex items-center gap-2"><Chip size="sm">All</Chip><Chip size="sm" selected>Golden Hour</Chip><span className="text-12-r text-type-2">S · 32px · 12-M</span></div>
       <div className="flex items-center gap-2"><Chip size="md">Prints</Chip><Chip size="md" selected>Frames</Chip><span className="text-12-r text-type-2">M · 36px · 13-M</span></div>
+    </div>
+  ),
+}
+/** `icon` with `iconPosition` `left` or `right`, at both sizes. */
+export const WithIcon = {
+  name: 'With an icon (left · right)',
+  render: () => (
+    <div className="space-y-3">
+      {['sm', 'md'].map((sz) => (
+        <div key={sz} className="flex items-center gap-2">
+          <Chip size={sz} icon={Sparkle}>Favourites</Chip>
+          <Chip size={sz} icon={Sparkle} selected>Favourites</Chip>
+          <Chip size={sz} icon={X} iconPosition="right" selected>Golden Hour</Chip>
+          <Chip size={sz} icon={X} iconPosition="right" count={12}>Portraits</Chip>
+          <span className="text-12-r text-type-2">{sz}</span>
+        </div>
+      ))}
     </div>
   ),
 }

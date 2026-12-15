@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { isValidElement, useId, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { CaretDown, Plus, Minus } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
@@ -9,17 +9,28 @@ export { IconButton, ICON_BUTTON_VARIANTS, ICON_BUTTON_SIZES, ICON_BUTTON_CORNER
 export { INTERACTIONS, INTERACTION_NAMES } from './interactions'
 export { CORNERS, CORNER_NAMES, cornerClass } from './corners'
 
-/** Small label over a photo or card ("Sold out", "New"). `corner`: `pill` (default), `rounded` (4px) or `sharp`. */
-export function Badge({ className, tone = 'default', corner = 'pill', children }) {
+export const BADGE_ICON_POSITIONS = ['left', 'right']
+
+/**
+ * Small label over a photo or card ("Sold out", "New"). `corner`: `pill` (default), `rounded` (4px) or `sharp`.
+ * `icon` (a Phosphor component, 12px bold, or an element) with `iconPosition` `left` (default) or `right`.
+ * Every tone is the same height: the stroke is there on all of them, in the badge's own fill except on `default`.
+ */
+export function Badge({ className, tone = 'default', corner = 'pill', icon: Icon, iconPosition = 'left', children }) {
+  // Every tone carries the same stroke (in its own fill where it isn't drawn), so all tones are the same height.
   const tones = {
-    default: 'bg-(--ui--surface-badge-default) text-(--ui--text-badge-default) border-(length:--stroke) border-(color:--ui--border-badge-default) backdrop-blur',
-    dark: 'bg-(--ui--surface-badge-dark) text-(--ui--text-badge-dark)',
-    success: 'bg-(--ui--surface-badge-success) text-(--ui--text-badge-success)',
-    muted: 'bg-(--ui--surface-badge-muted) text-(--ui--text-badge-muted)',
+    default: 'bg-(--ui--surface-badge-default) text-(--ui--text-badge-default) border-(color:--ui--border-badge-default) backdrop-blur',
+    dark: 'bg-(--ui--surface-badge-dark) text-(--ui--text-badge-dark) border-(color:--ui--surface-badge-dark)',
+    success: 'bg-(--ui--surface-badge-success) text-(--ui--text-badge-success) border-(color:--ui--surface-badge-success)',
+    muted: 'bg-(--ui--surface-badge-muted) text-(--ui--text-badge-muted) border-(color:--ui--surface-badge-muted)',
   }
+  const glyph = Icon && (isValidElement(Icon) ? Icon : <Icon size={12} weight="bold" className="shrink-0" />)
+  const right = iconPosition === 'right'
   return (
-    <span className={cn('inline-flex items-center gap-1 px-2.5 py-0.5 text-11-m', cornerClass(corner), tones[tone], className)}>
+    <span className={cn('inline-flex items-center gap-1 border-(length:--stroke) px-2.5 py-0.5 text-11-m', glyph && (right ? 'pr-2' : 'pl-2'), cornerClass(corner), tones[tone] ?? tones.default, className)}>
+      {glyph && !right && glyph}
       {children}
+      {glyph && right && glyph}
     </span>
   )
 }
@@ -193,5 +204,5 @@ export { Avatar, AvatarStack, AVATAR_SIZES, AVATAR_TONES, initialsOf } from './A
 export { AccountButton } from './AccountButton'
 export { Section, Label } from './Section'
 export { Swatches, SWATCH_SIZES, SWATCH_SHAPES } from './Swatches'
-export { ChoiceCard, ChoiceGroup, CHOICE_SIZES, CHOICE_TITLE_SIZES, CHOICE_TITLE_TONES, CHOICE_VARIANTS, CHOICE_LAYOUTS, CHOICE_CONTROLS } from './ChoiceCard'
-export { Tab, Tabs, TAB_SIZE_NAMES, TAB_VARIANTS, Chip, Tag, CountBadge, Checkbox, Radio, Switch, Spinner } from './atoms'
+export { ChoiceCard, ChoiceGroup, CHOICE_SIZES, CHOICE_TITLE_SIZES, CHOICE_TITLE_TONES, CHOICE_VARIANTS, CHOICE_LAYOUTS, CHOICE_CONTROLS, CHOICE_TRAILING } from './ChoiceCard'
+export { Tab, Tabs, TAB_SIZE_NAMES, TAB_VARIANTS, Chip, CHIP_ICON_POSITIONS, Tag, CountBadge, Checkbox, Radio, Switch, Spinner } from './atoms'

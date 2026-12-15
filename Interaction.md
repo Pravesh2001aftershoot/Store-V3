@@ -149,7 +149,8 @@ Radio cards and colour pickers on both sides: OptionGroup, Download photo, the D
 | Group | ← → ↑ ↓ while one has focus | Focus moves to the next or previous option (wrapping round) and picks it; disabled ones are skipped | n/a | React |
 | Card / swatch | Keyboard focus | 2px `edge-focus` ring | n/a | Tailwind |
 | Checkbox card | Click or tap | Toggles it (`role="checkbox"`, `aria-checked`); the box fills and the check pops in. A `row` card fills `surface-2` while ticked | Check `scale 0 → 1`, 0.2s, app curve | framer-motion |
-| Action card | Hover / click or tap | Hover: fill `surface-2` (card: border `edge-3`), the › turns `type-0` and nudges 2px right. Click runs the action | Tailwind default | Tailwind |
+| Indeterminate checkbox (`Checkbox indeterminate`, e.g. "Select all" over a partly ticked list) | Click or tap | Shows a dash while some are ticked (`aria-checked="mixed"`). Clicking calls `onChange(true)` (tick all); clicking again unticks all, and the dash returns once some but not all are ticked | Dash / tick `scale 0 → 1`, 0.2s, app curve | framer-motion |
+| Action card | Hover / click or tap | Hover: fill `surface-2` (card: border `edge-3`), the › turns `type-0` and nudges 2px right. Click runs the action. With `trailing="icon"` or `"text"` the right-hand CTA is drawn only: clicking it, or anywhere on the card, runs the same action | Tailwind default | Tailwind |
 
 ### `ProductMockup`: [src/components/ProductMockup.jsx](src/components/ProductMockup.jsx)
 

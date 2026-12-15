@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Bank, Copy, CreditCard, ArrowsLeftRight, GoogleLogo, Images, UploadSimple, Briefcase, Storefront, UsersThree } from '@phosphor-icons/react'
-import { ChoiceCard, ChoiceGroup, CHOICE_CONTROLS, CHOICE_SIZES, CHOICE_TITLE_SIZES, CHOICE_TITLE_TONES, CHOICE_VARIANTS, Tag } from '../../components/ui'
+import { ChoiceCard, ChoiceGroup, CHOICE_CONTROLS, CHOICE_SIZES, CHOICE_TRAILING, CHOICE_TITLE_SIZES, CHOICE_TITLE_TONES, CHOICE_VARIANTS, Tag } from '../../components/ui'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/ChoiceCard.md?raw'
 import { PartTokens, TokenIntro } from './tokenTable'
+import { iconControl } from './iconOptions'
 import { photos } from '../../data/gallery'
 
 const photo = (i) => photos[i].thumb ?? photos[i].src
@@ -22,7 +23,7 @@ export default {
   title: 'Foundations/ChoiceCard',
   component: ChoiceCard,
   parameters: specDocs(spec),
-  args: { title: 'High res', description: 'Original resolution, no watermark', selected: false, control: 'radio', indicator: 'end', layout: 'row', variant: 'card', size: 'md', disabled: false, showThumbnail: false, thumbnail: photo(0) },
+  args: { title: 'High res', description: 'Original resolution, no watermark', selected: false, control: 'radio', indicator: 'end', layout: 'row', variant: 'card', size: 'md', disabled: false, showThumbnail: false, thumbnail: photo(0), trailing: 'caret', trailingIcon: 'DownloadSimple', trailingText: 'Select' },
   // `showThumbnail` is a story switch: the card shows `thumbnail` only when it's given.
   render: ({ showThumbnail, thumbnail, ...args }) => <ChoiceCard {...args} thumbnail={showThumbnail ? thumbnail : undefined} />,
   argTypes: {
@@ -36,6 +37,9 @@ export default {
     titleTone: { control: 'inline-radio', options: CHOICE_TITLE_TONES, description: '`default` (`--ui--text-choice-title`, type-0) or `soft` (`--ui--text-choice-title-soft`, type-1).' },
     titleSize: { control: 'inline-radio', options: [undefined, ...CHOICE_TITLE_SIZES], description: 'The title\'s type on its own: `sm` 13-M · `md` 14-M · `lg` 16-SB. Unset: follows `size`.' },
     icon: { control: false },
+    trailing: { control: 'inline-radio', options: CHOICE_TRAILING, if: { arg: 'control', eq: 'action' }, description: 'Action cards only: the › (`caret`), an icon CTA (`icon`) or a text CTA (`text`) on the right.' },
+    trailingIcon: { ...iconControl(), if: { arg: 'trailing', eq: 'icon' }, description: 'The icon CTA\'s icon (default →).' },
+    trailingText: { control: 'text', if: { arg: 'trailing', eq: 'text' }, description: 'The text CTA\'s label (default "Select").' },
   },
   decorators: [(Story) => <div className="max-w-[420px]"><Story /></div>],
 }
@@ -123,6 +127,19 @@ function Checks() {
 }
 /** `control="checkbox"`, `variant="row"`: a list of things to tick, no edge; a row fills while ticked (DownloadPane sources, SizePrompt's checks). */
 export const CheckboxRows = { name: 'Checkbox rows (DownloadPane, SizePrompt)', render: () => <Checks /> }
+
+/** An action card's right-hand slot: the › (default), an icon CTA or a text CTA. The whole card stays the one button. */
+export const ActionTrailing = {
+  name: 'Actions · right slot (› · icon CTA · text CTA)',
+  render: () => (
+    <div className="grid gap-2">
+      <ChoiceCard control="action" icon={Images} title="Choose from the gallery" description='trailing="caret" (default)' />
+      <ChoiceCard control="action" icon={UploadSimple} title="Upload a photo" description='trailing="icon"' trailing="icon" trailingIcon={UploadSimple} />
+      <ChoiceCard control="action" thumbnail={photo(2)} title="Golden Hour" description='trailing="text"' trailing="text" trailingText="Open" />
+      <ChoiceCard control="action" icon={Storefront} title="Full print store" description="With an aside" aside="128 items" trailing="text" trailingText="Shop" />
+    </div>
+  ),
+}
 
 /** `control="action"`: a card that moves on when tapped, with a › at the end (SignIn's role picker, Quick buy's products, packages (`titleSize="lg"`) and store card, the whole-gallery offer). */
 export const Actions = {

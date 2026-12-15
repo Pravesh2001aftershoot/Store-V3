@@ -6,7 +6,7 @@ The 20px tick box used in checkbox rows.
 |---|---|
 | Source | `src/components/ui/atoms.jsx` (`export function Checkbox`) |
 | Used in | Visual box: `DownloadPane` source rows, `SizePrompt` check rows ("Remember my choice", personal use), the dashboard's contact and order pickers. Full control (`onChange`, merged from the dashboard's own Checkbox): gallery Settings options, Share's Include and QR options, the website gallery picker, product Watermark. |
-| Built on | framer-motion, Phosphor `Check` |
+| Built on | framer-motion, Phosphor `Check` and `Minus` |
 
 ## Anatomy
 
@@ -19,6 +19,7 @@ The 20px tick box used in checkbox rows.
 | Prop | Type | Default | What it does |
 |---|---|---|---|
 | `checked` | boolean | | Ticked or not. |
+| `indeterminate` | boolean | `false` | Some but not all of a group are ticked ("Select all" over a partly picked list). A 12px bold dash in the checked colours; `aria-checked="mixed"`. Clicking it calls `onChange(true)`. Wins over `checked`. |
 | `onChange` | `(checked) => void` | | Makes it a complete control: a `role="checkbox"` button (box plus label) that calls `onChange(!checked)` on click. |
 | `children` | node | | The label (with `onChange`). |
 | `disabled` | boolean | | With `onChange`: 40%, no clicks. |
@@ -45,6 +46,7 @@ One size: 20px. No size variants.
 | Off | `surface-1` (#ffffff) | `edge-3` (#a1a1aa) | none |
 | Hover (with `onChange`) | | `edge-1` (#474747) | |
 | On | `primary` (#181818) | `edge-0` | `type-inverse` (#fafafa), 12px bold; the label turns `type-0` |
+| Indeterminate | `primary` (#181818) | `edge-0` | A dash (`Minus`) in `type-inverse`, 12px bold; the label turns `type-0` |
 | Disabled | 40% (the row, or the whole control with `onChange`) | | |
 | Focus | The row shows the 2px focus ring; with `onChange`, a 2px `edge-focus` ring with a 2px offset round the box | | |
 
@@ -60,7 +62,7 @@ Same at every width.
 
 | What moves | Property | Duration | Easing | Trigger |
 |---|---|---|---|---|
-| Tick | scale 0 → 1 (and back) | 0.2s | `[0.22, 1, 0.36, 1]` | Checking or unchecking |
+| Tick or dash | scale 0 → 1 (and back) | 0.2s | `[0.22, 1, 0.36, 1]` | Checking, unchecking, or switching between tick and dash |
 | Box | colours | 150ms | CSS default | Checking or unchecking |
 
 ## Accessibility

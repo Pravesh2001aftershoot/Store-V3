@@ -1,5 +1,6 @@
-import { Check } from '@phosphor-icons/react'
-import { Badge } from '../../components/ui'
+import { Check, Sparkle } from '@phosphor-icons/react'
+import { Badge, BADGE_ICON_POSITIONS } from '../../components/ui'
+import { iconControl } from './iconOptions'
 import { CORNER_NAMES } from '../../components/ui/corners'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Badge.md?raw'
@@ -11,8 +12,17 @@ export default {
   title: 'Foundations/Badge',
   component: Badge,
   parameters: specDocs(spec),
-  args: { children: 'Bestseller', tone: 'default', corner: 'pill' },
-  argTypes: { tone: { control: 'inline-radio', options: TONES }, corner: { control: 'inline-radio', options: CORNER_NAMES }, children: { control: 'text' } },
+  args: { children: 'Bestseller', tone: 'default', corner: 'pill', showIcon: false, icon: 'Sparkle', iconPosition: 'left' },
+  // `showIcon` is a story switch: the badge shows `icon` only when it's given.
+  render: ({ showIcon, icon, ...args }) => <Badge {...args} icon={showIcon ? icon : undefined} />,
+  argTypes: {
+    tone: { control: 'inline-radio', options: TONES },
+    corner: { control: 'inline-radio', options: CORNER_NAMES },
+    children: { control: 'text' },
+    showIcon: { control: 'boolean', name: 'show icon', description: 'Story switch: shows `icon` (off by default).' },
+    icon: { ...iconControl(), if: { arg: 'showIcon' }, description: 'A Phosphor icon, 12px bold.' },
+    iconPosition: { control: 'inline-radio', options: BADGE_ICON_POSITIONS, if: { arg: 'showIcon' }, description: '`left` (default) or `right`.' },
+  },
 }
 
 export const Playground = {}
@@ -35,10 +45,25 @@ export const Tones = {
   ),
 }
 
+/** `icon` with `iconPosition` `left` or `right`, in every tone. */
 export const WithIcon = {
-  name: 'With icon',
-  args: { tone: 'success' },
-  render: (args) => <Badge {...args}><Check size={12} weight="bold" /> Great quality</Badge>,
+  name: 'With icon (left · right)',
+  render: () => (
+    <div className="space-y-3 bg-surface-2 p-4">
+      <div className="flex flex-wrap items-center gap-2">{TONES.map((t) => <Badge key={t} tone={t} icon={Check}>Great quality</Badge>)}</div>
+      <div className="flex flex-wrap items-center gap-2">{TONES.map((t) => <Badge key={t} tone={t} icon={Sparkle} iconPosition="right">New</Badge>)}</div>
+    </div>
+  ),
+}
+
+/** Every tone is the same height: the stroke is on all of them, drawn only on `default`, so swapping tones doesn't move anything. */
+export const SameHeight = {
+  name: 'Same height in every tone',
+  render: () => (
+    <div className="flex items-start gap-2 bg-surface-2 p-4">
+      {TONES.map((t) => <Badge key={t} tone={t}>{t}</Badge>)}
+    </div>
+  ),
 }
 
 export const OnPhoto = {

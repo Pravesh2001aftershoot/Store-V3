@@ -1,6 +1,6 @@
-import { forwardRef, useId } from 'react'
+import { forwardRef, isValidElement, useId } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Check } from '@phosphor-icons/react'
+import { Check, Minus } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import { withoutOverridden } from './colourOverride'
 import { cornerClass } from './corners'
@@ -11,6 +11,9 @@ import { Tooltip } from './Tooltip'
 // Specs: design-system/components/primitives/<Name>.md
 
 const ease = [0.22, 1, 0.36, 1]
+
+// A Phosphor component or a ready element, at `size`.
+const iconNode = (Icon, size) => (isValidElement(Icon) ? Icon : <Icon size={size} className="shrink-0" />)
 
 /* ── Tabs (underline, fill) ───────────────────────────────────────────────── */
 
@@ -141,6 +144,9 @@ const CHIP_SIZES = {
   // Category chips (QuickBuy).
   md: 'h-9 px-3.5 text-13-m',
 }
+// Icon size per chip size; the side with an icon loses 2px of padding so it looks even.
+const CHIP_ICON = { sm: { size: 14, left: 'pl-2.5', right: 'pr-2.5' }, md: { size: 16, left: 'pl-3', right: 'pr-3' } }
+export const CHIP_ICON_POSITIONS = ['left', 'right']
 
 // Each state reads the L1 chip tokens (--ui--{surface|text|border}-{chip|chip-selected}[-{state}], src/index.css).
 const CHIP_COLOURS = {
@@ -152,8 +158,13 @@ const CHIP_COLOURS = {
  * Pill you pick from a row of options (filters, categories). Use `selected` and put the row in a
  * `role="tablist"` or group. `count` shows a number after the label (filter totals).
  * `corner`: `pill` (default), `rounded` (4px) or `sharp`. `title` shows as its `Tooltip`.
+ * `icon` (a Phosphor component or element; 14px at `sm`, 16px at `md`) with `iconPosition` `left` (default) or
+ * `right` (after the label and count).
  */
-export const Chip = forwardRef(function Chip({ selected = false, size = 'md', corner = 'pill', count, title, className, children, ...props }, ref) {
+export const Chip = forwardRef(function Chip({ selected = false, size = 'md', corner = 'pill', count, icon, iconPosition = 'left', title, className, children, ...props }, ref) {
+  const ic = CHIP_ICON[size] ?? CHIP_ICON.md
+  const right = iconPosition === 'right'
+  const glyph = icon && iconNode(icon, ic.size)
   return (
     <button
       ref={ref}
@@ -164,13 +175,16 @@ export const Chip = forwardRef(function Chip({ selected = false, size = 'md', co
         cornerClass(corner),
         'outline-none ring-offset-(color:--ui--ring-chip-offset) focus-visible:ring-2 focus-visible:ring-offset-2',
         CHIP_SIZES[size],
+        glyph && (right ? ic.right : ic.left),
         withoutOverridden(CHIP_COLOURS[selected ? 'selected' : 'default'], className),
         className
       )}
       {...props}
     >
+      {glyph && !right && glyph}
       {children}
       {count != null && <span className={cn('tabular-nums', selected ? 'text-(--ui--text-chip-selected-count)' : 'text-(--ui--text-chip-count)')}>{count}</span>}
+      {glyph && right && glyph}
       {title && <Tooltip title={title} />}
     </button>
   )
@@ -274,14 +288,15 @@ export function Switch({ checked, onChange, label, disabled, className }) {
 
 /* ── Checkbox and Radio ───────────────────────────────────────────────────── */
 
-/** The 20px box. `hover` darkens its edge while the row around it is hovered (a `group`). */
-function CheckboxBox({ checked, hover, className }) {
+/** The 20px box. `hover` darkens its edge while the row around it is hovered (a `group`). Indeterminate shows a dash in the checked colours. */
+function CheckboxBox({ checked, indeterminate, hover, className }) {
+  const on = checked || indeterminate
   return (
-    <span aria-hidden className={cn('grid h-5 w-5 shrink-0 place-items-center rounded-sm border-(length:--stroke) transition', checked ? 'border-(color:--ui--border-checkbox-checked) bg-(--ui--surface-checkbox-checked) text-(--ui--text-checkbox-checked)' : cn('border-(color:--ui--border-checkbox) bg-(--ui--surface-checkbox)', hover && 'group-hover:border-(color:--ui--border-checkbox-hover)'), className)}>
+    <span aria-hidden className={cn('grid h-5 w-5 shrink-0 place-items-center rounded-sm border-(length:--stroke) transition', on ? 'border-(color:--ui--border-checkbox-checked) bg-(--ui--surface-checkbox-checked) text-(--ui--text-checkbox-checked)' : cn('border-(color:--ui--border-checkbox) bg-(--ui--surface-checkbox)', hover && 'group-hover:border-(color:--ui--border-checkbox-hover)'), className)}>
       <AnimatePresence>
-        {checked && (
-          <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={{ duration: 0.2, ease }}>
-            <Check size={12} weight="bold" />
+        {on && (
+          <motion.span key={indeterminate ? 'dash' : 'tick'} className="grid" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={{ duration: 0.2, ease }}>
+            {indeterminate ? <Minus size={12} weight="bold" /> : <Check size={12} weight="bold" />}
           </motion.span>
         )}
       </AnimatePresence>
@@ -295,19 +310,22 @@ function CheckboxBox({ checked, hover, className }) {
  *   anywhere on it calls `onChange(!checked)` (dashboard settings and forms).
  * - Without: the 20px box alone, visual only. Put it inside the element that has `role="checkbox"` /
  *   `aria-checked` (a row or card), as DownloadPane and SizePrompt do.
+ * - `indeterminate`: some but not all of a group are ticked ("Select all" over a partly picked list). Shows a
+ *   dash in the checked colours and sets `aria-checked="mixed"`; clicking it calls `onChange(true)`. It wins
+ *   over `checked`.
  */
-export function Checkbox({ checked, onChange, disabled, className, children }) {
-  if (!onChange) return <CheckboxBox checked={checked} className={className} />
+export function Checkbox({ checked, indeterminate = false, onChange, disabled, className, children }) {
+  if (!onChange) return <CheckboxBox checked={checked} indeterminate={indeterminate} className={className} />
   return (
     <button
       type="button"
       role="checkbox"
-      aria-checked={checked}
+      aria-checked={indeterminate ? 'mixed' : !!checked}
       disabled={disabled}
-      onClick={() => onChange(!checked)}
-      className={cn('group flex items-center gap-2 text-left text-14-r outline-none transition disabled:pointer-events-none disabled:opacity-40 focus-visible:[&>span:first-child]:ring-2 focus-visible:[&>span:first-child]:ring-(color:--ui--border-checkbox-focus) focus-visible:[&>span:first-child]:ring-offset-2 [&>span:first-child]:ring-offset-(color:--ui--ring-checkbox-offset)', checked ? 'text-(--ui--text-checkbox-label-checked)' : 'text-(--ui--text-checkbox-label)', className)}
+      onClick={() => onChange(indeterminate ? true : !checked)}
+      className={cn('group flex items-center gap-2 text-left text-14-r outline-none transition disabled:pointer-events-none disabled:opacity-40 focus-visible:[&>span:first-child]:ring-2 focus-visible:[&>span:first-child]:ring-(color:--ui--border-checkbox-focus) focus-visible:[&>span:first-child]:ring-offset-2 [&>span:first-child]:ring-offset-(color:--ui--ring-checkbox-offset)', checked || indeterminate ? 'text-(--ui--text-checkbox-label-checked)' : 'text-(--ui--text-checkbox-label)', className)}
     >
-      <CheckboxBox checked={checked} hover />
+      <CheckboxBox checked={checked} indeterminate={indeterminate} hover />
       {children != null && <span className="flex items-center">{children}</span>}
     </button>
   )

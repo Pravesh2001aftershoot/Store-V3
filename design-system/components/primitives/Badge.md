@@ -21,7 +21,9 @@ A small pill that tags a product, package or cart line with a short status or fa
 | `tone` | `default` · `dark` · `success` · `muted` | `default` | Colour treatment, see Variants. An unknown value gets no colour classes. |
 | `corner` | `pill` · `rounded` · `sharp` | `pill` | Corner style, the same as `Button`: `rounded-full`, 4px (`rounded-[4px]`) or square (`rounded-none`). |
 | `className` | string | | Merged last with `cn()`. Callers use it to position the badge (`absolute left-3 top-3`), stretch it (`w-full justify-center`) or override the type (`text-12-m`). |
-| `children` | node | | Label and optional icon. |
+| `icon` | Phosphor component or element | | 12px bold, in the text colour, 4px from the label. The side with the icon takes 8px padding (`pl-2` / `pr-2`). |
+| `iconPosition` | `left` · `right` | `left` | Which side of the label the icon sits. |
+| `children` | node | | The label. |
 
 It takes no other props. `ref`, `title`, `aria-*` and event handlers are not passed through.
 
@@ -32,9 +34,9 @@ Usage counts are from the client side.
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
 | `default` (4 uses) | `surface-1` (#ffffff) at 90%, `backdrop-blur` (8px) | `type-0` (#181818) | 0.5px (`--stroke`) `border` (#e4e4e7) | none | Labels laid over a photo or mockup: `product.badge` ("Bestseller", "New", "Signature", "Best value"), "× 2", "2 × Canvas" |
-| `dark` (2 uses) | `primary` (#181818) | `primary-foreground` (#fafafa) | none | none | The one highlight on a package: "Most loved" |
-| `success` (7 uses) | `success-bg` (#f0fdf4) | `type-success` (#15803d) | none | none | Savings and good news: "Save 20%", "You save $40", "Package", "New item" |
-| `muted` (7 uses) | `surface-2` (#f6f6f6) | `type-1` (#474747) | none | none | Neutral facts in a row: "Qty 2", "12 photos", "$45 each", "+$10 extra photos", "Set by package", the QuickBuy product badge |
+| `dark` (2 uses) | `primary` (#181818) | `primary-foreground` (#fafafa) | 0.5px in its own fill (invisible) | none | The one highlight on a package: "Most loved" |
+| `success` (7 uses) | `success-bg` (#f0fdf4) | `type-success` (#15803d) | 0.5px in its own fill (invisible) | none | Savings and good news: "Save 20%", "You save $40", "Package", "New item" |
+| `muted` (7 uses) | `surface-2` (#f6f6f6) | `type-1` (#474747) | 0.5px in its own fill (invisible) | none | Neutral facts in a row: "Qty 2", "12 photos", "$45 each", "+$10 extra photos", "Set by package", the QuickBuy product badge |
 
 ## Sizes
 
@@ -42,7 +44,7 @@ The badge has one fixed size and no size variants.
 
 | Scale | Prop value | Height | Padding (x / y) | Gap | Type token | Icon | Radius |
 |---|---|---|---|---|---|---|---|
-| XS | (none) | 16px; 17px for `default`, whose 0.5px border adds to the height | 10px / 2px (`px-2.5 py-0.5`) | 4px (`gap-1`) | `text-11-m` (11/12, 500) | 11–12px, set by the caller | `rounded-full`; 4px with `corner="rounded"`, 0 with `sharp` |
+| XS | (none) | 18px in every tone: each carries the 0.5px stroke (drawn only on `default`), so switching tone never changes the height | 10px / 2px (`px-2.5 py-0.5`) | 4px (`gap-1`) | `text-11-m` (11/12, 500) | 12px bold via `icon` | `rounded-full`; 4px with `corner="rounded"`, 0 with `sharp` |
 | S / M / L | — | — | — | — | — | — | — |
 
 Two callers resize it through `className`: `PackageDetail` sets `text-12-m` (12/16, 500), so that badge is 20px tall; the `Builder` savings badge sets `py-1`, so it's 20px tall too.

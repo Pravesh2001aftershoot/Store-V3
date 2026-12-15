@@ -4,9 +4,9 @@ A choice card: one choice picked from a short list, showing a title, a descripti
 
 | | |
 |---|---|
-| Source | `src/components/ui/ChoiceCard.jsx` (`export const ChoiceCard`, `export function ChoiceGroup`, `CHOICE_SIZES`, `CHOICE_VARIANTS`, `CHOICE_LAYOUTS`, `CHOICE_CONTROLS`) |
+| Source | `src/components/ui/ChoiceCard.jsx` (`export const ChoiceCard`, `export function ChoiceGroup`, `CHOICE_SIZES`, `CHOICE_VARIANTS`, `CHOICE_LAYOUTS`, `CHOICE_CONTROLS`, `CHOICE_TRAILING`) |
 | Used in | Client: `SizePrompt` (download sizes, File size), `DownloadPane` (`FileChoices`, `sm`, radio at the start, price aside), `Payment` (payment method, `lg`, icon), `OptionGroup` `card` options (no radio, price difference aside). Checkbox rows (`control="checkbox" variant="row"`): `DownloadPane` `SourceRow` (cover thumbnail as `media`), `SizePrompt` `CheckRow` (box at the start, photo as `aside`). Actions (`control="action"`): `SignIn` role picker (`lg`, icon), `QuickBuy` product rows (`md`, `titleTone="soft"`, mockup as `media`, price as `children`), its package rows (`md`, `titleSize="lg"`, collage as `media`) and its store card (`lg`, icon), `GalleryOffer` (`sm`, Sparkle). Dashboard: `GalleryForm` "Start with" and `SendToGallery` "Copy or move" (tiles), `AlbumsPage` page size (centred tiles with a size glyph), `SettingsStep` `Radios` (`plain`). `Swatches` uses `ChoiceGroup`. |
-| Built on | `Radio`, `Checkbox` (box only), Phosphor `CaretRight`, `cn()` |
+| Built on | `Radio`, `Checkbox` (box only), `Button` and `IconButton` (the drawn CTAs), Phosphor `CaretRight` / `ArrowRight`, `cn()` |
 
 ## Anatomy
 
@@ -31,6 +31,9 @@ A choice card: one choice picked from a short list, showing a title, a descripti
 | `media` | node | | Any visual in place of the icon. |
 | `thumbnail` | string (image URL) | | A photo on the left in place of the icon: a `rounded-lg` `object-cover` square, 32 / 40 / 48px for `sm` / `md` / `lg` (48px on a tile). Off unless given; `media` wins over it. |
 | `aside` | node | | Right-hand content (`13-M tabular-nums`). |
+| `trailing` | `caret` · `icon` · `text` · node | `caret` | Action cards only: what sits on the right. `caret`: the 16px ›. `icon`: an icon CTA, a muted 32px `IconButton` showing `trailingIcon`. `text`: a text CTA, an outline `sm` `Button` reading `trailingText`. Any other node is placed as is. The CTA is drawn (`as="span"`, `aria-hidden`), not a second button: the whole card is the one action. `aside` sits before it. |
+| `trailingIcon` | Phosphor component | `ArrowRight` | The icon CTA's icon (`trailing="icon"`). |
+| `trailingText` | string | `Select` | The text CTA's label (`trailing="text"`). |
 | `indicator` | `start` · `end` · `none` | `end` | Where the radio dot, checkbox or › sits. |
 | `layout` | `row` · `tile` | `row` | `tile` stacks the icon above the text, for 2–4 across. |
 | `center` | boolean | `false` | Centres a tile's content. |

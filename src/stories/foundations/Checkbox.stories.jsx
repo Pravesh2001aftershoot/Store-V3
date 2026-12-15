@@ -19,15 +19,16 @@ export default {
   title: 'Foundations/Checkbox',
   component: Checkbox,
   parameters: specDocs(spec),
-  args: { checked: true },
+  args: { checked: true, indeterminate: false },
+  argTypes: { indeterminate: { control: 'boolean', description: 'Some but not all ticked: a dash, `aria-checked="mixed"`. Wins over `checked`.' } },
 }
 
 export const Playground = {}
 export const States = {
   render: () => (
     <div className="flex items-center gap-4">
-      <Checkbox checked={false} /><Checkbox checked /><span className="opacity-40"><Checkbox checked={false} /></span><span className="opacity-40"><Checkbox checked /></span>
-      <span className="text-12-r text-type-2">off · on · disabled off · disabled on</span>
+      <Checkbox checked={false} /><Checkbox checked /><Checkbox indeterminate /><span className="opacity-40"><Checkbox checked={false} /></span><span className="opacity-40"><Checkbox checked /></span><span className="opacity-40"><Checkbox indeterminate /></span>
+      <span className="text-12-r text-type-2">off · on · indeterminate · disabled off · disabled on · disabled indeterminate</span>
     </div>
   ),
 }
@@ -46,6 +47,22 @@ export const WithLabel = {
     </div>
   ),
 }
+/** "Select all" over a list: indeterminate while some are ticked; clicking it ticks them all, clicking again clears them. */
+function SelectAll() {
+  const items = ['Golden Hour', 'Portraits', 'Details', 'Ceremony']
+  const [on, setOn] = useState(['Portraits'])
+  const all = on.length === items.length
+  return (
+    <div className="space-y-3">
+      <Checkbox checked={all} indeterminate={on.length > 0 && !all} onChange={(v) => setOn(v ? items : [])}>Select all</Checkbox>
+      <div className="space-y-3 pl-7">
+        {items.map((it) => <Checkbox key={it} checked={on.includes(it)} onChange={(v) => setOn(v ? [...on, it] : on.filter((x) => x !== it))}>{it}</Checkbox>)}
+      </div>
+    </div>
+  )
+}
+export const Indeterminate = { name: 'Indeterminate (select all)', render: () => <SelectAll /> }
+
 export const InARow = {
   name: 'In a row (click to toggle)',
   render: () => (

@@ -1,7 +1,9 @@
 import { forwardRef } from 'react'
-import { CaretRight } from '@phosphor-icons/react'
+import { ArrowRight, CaretRight } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import { Checkbox, Radio } from './atoms'
+import { Button } from './Button'
+import { IconButton } from './IconButton'
 
 // One choice from a list (a radio card), and the radiogroup around a set of them. Read the L1 choice tokens
 // (--ui--{surface|text|border}-choice-*, src/index.css). Spec: design-system/components/primitives/ChoiceCard.md
@@ -19,6 +21,8 @@ export const CHOICE_SIZES = Object.keys(SIZES)
 export const CHOICE_VARIANTS = ['card', 'row', 'plain']
 export const CHOICE_CONTROLS = ['radio', 'checkbox', 'action']
 export const CHOICE_LAYOUTS = ['row', 'tile']
+// What an action card shows on its right: the › (default), an icon CTA or a text CTA.
+export const CHOICE_TRAILING = ['caret', 'icon', 'text']
 // `titleSize`: the title's type, apart from the size's own. `lg` for a row whose name should carry as much weight as its
 // price (Quick buy's package rows).
 const TITLE_SIZES = { sm: 'text-13-m', md: 'text-14-m', lg: 'text-16-sb' }
@@ -51,6 +55,10 @@ const ROW = cn(
  *   content: a price), `children` (extra content under the description).
  * - `thumbnail`: an image URL shown as a rounded square on the left (32 / 40 / 48px for sm / md / lg; 48px on a
  *   tile), in place of the icon. Off unless given; `media` still wins over it.
+ * - `trailing` (action only): what sits on the right. `caret` (default, the ›), `icon` (an icon CTA: a muted 32px
+ *   `IconButton` showing `trailingIcon`, default →) or `text` (a text CTA: an outline `sm` `Button` reading
+ *   `trailingText`, default "Select"), or any node. The CTA is drawn, not a second button: the whole card is the
+ *   one action, so `onClick` goes on the card. `aside` still sits before it.
  * - `indicator`: where the radio dot / checkbox / › sits, `start`, `end` (default) or `none`.
  * - `layout`: `row` (default) or `tile` (icon or media on top, for 2–4 across); `center` centres a tile.
  * - `variant`: `card` (default, bordered), `row` (no edge; fills on hover and while selected: a list row in a
@@ -60,7 +68,7 @@ const ROW = cn(
  * - `titleTone`: `default` · `soft` (`--ui--text-choice-title-soft`, a quieter title). Not for `plain`, which has its own.
  */
 export const ChoiceCard = forwardRef(function ChoiceCard(
-  { selected = false, control = 'radio', title, description, icon: Icon, media, thumbnail, aside, indicator = 'end', layout = 'row', center = false, variant = 'card', size = 'md', titleSize, titleTone = 'default', disabled, className, children, ...props },
+  { selected = false, control = 'radio', title, description, icon: Icon, media, thumbnail, aside, trailing = 'caret', trailingIcon = ArrowRight, trailingText = 'Select', indicator = 'end', layout = 'row', center = false, variant = 'card', size = 'md', titleSize, titleTone = 'default', disabled, className, children, ...props },
   ref
 ) {
   const s = SIZES[size] ?? SIZES.md
@@ -68,7 +76,12 @@ export const ChoiceCard = forwardRef(function ChoiceCard(
   const tile = layout === 'tile'
   const action = control === 'action'
   const radio = indicator !== 'none' && (
-    action ? <CaretRight size={16} className="shrink-0 text-(--ui--text-choice-description) transition group-hover:translate-x-0.5 group-hover:text-(--ui--text-choice-title)" />
+    action ? (
+      trailing === 'icon' ? <IconButton as="span" aria-hidden variant="muted" size="sm" icon={trailingIcon} tooltip={false} />
+      : trailing === 'text' ? <Button as="span" aria-hidden variant="outline" size="sm" className="shrink-0">{trailingText}</Button>
+      : trailing === 'caret' || trailing == null ? <CaretRight size={16} className="shrink-0 text-(--ui--text-choice-description) transition group-hover:translate-x-0.5 group-hover:text-(--ui--text-choice-title)" />
+      : trailing
+    )
     : control === 'checkbox' ? <Checkbox checked={selected} className={plain ? 'mt-0.5' : undefined} />
     : <Radio checked={selected} size={plain ? 'md' : s.radio} className={plain ? 'mt-0.5' : undefined} />
   )
