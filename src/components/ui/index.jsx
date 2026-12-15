@@ -193,5 +193,5 @@ export { Avatar, AvatarStack, AVATAR_SIZES, AVATAR_TONES, initialsOf } from './A
 export { AccountButton } from './AccountButton'
 export { Section, Label } from './Section'
 export { Swatches, SWATCH_SIZES, SWATCH_SHAPES } from './Swatches'
-export { ChoiceCard, ChoiceGroup, CHOICE_SIZES, CHOICE_VARIANTS, CHOICE_LAYOUTS, CHOICE_CONTROLS } from './ChoiceCard'
+export { ChoiceCard, ChoiceGroup, CHOICE_SIZES, CHOICE_TITLE_SIZES, CHOICE_VARIANTS, CHOICE_LAYOUTS, CHOICE_CONTROLS } from './ChoiceCard'
 export { Tab, Tabs, TAB_SIZE_NAMES, TAB_VARIANTS, Chip, Tag, CountBadge, Checkbox, Radio, Switch, Spinner } from './atoms'

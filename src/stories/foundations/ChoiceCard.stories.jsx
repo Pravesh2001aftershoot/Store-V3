@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Bank, Copy, CreditCard, ArrowsLeftRight, GoogleLogo, Images, UploadSimple, Briefcase, Storefront, UsersThree } from '@phosphor-icons/react'
-import { ChoiceCard, ChoiceGroup, CHOICE_CONTROLS, CHOICE_SIZES, CHOICE_VARIANTS, Tag } from '../../components/ui'
+import { ChoiceCard, ChoiceGroup, CHOICE_CONTROLS, CHOICE_SIZES, CHOICE_TITLE_SIZES, CHOICE_VARIANTS, Tag } from '../../components/ui'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/ChoiceCard.md?raw'
 import { PartTokens, TokenIntro } from './tokenTable'
@@ -26,6 +26,7 @@ export default {
     control: { control: 'inline-radio', options: CHOICE_CONTROLS, description: '`radio` (in a ChoiceGroup), `checkbox` (toggles on its own) or `action` (moves on when tapped; a › in place of the indicator).' },
     variant: { control: 'inline-radio', options: CHOICE_VARIANTS },
     size: { control: 'inline-radio', options: CHOICE_SIZES },
+    titleSize: { control: 'inline-radio', options: [undefined, ...CHOICE_TITLE_SIZES], description: 'The title\'s type on its own: `sm` 13-M · `md` 14-M · `lg` 16-SB. Unset: follows `size`.' },
     icon: { control: false },
   },
   decorators: [(Story) => <div className="max-w-[420px]"><Story /></div>],
@@ -104,7 +105,7 @@ function Checks() {
 /** `control="checkbox"`, `variant="row"`: a list of things to tick, no edge; a row fills while ticked (DownloadPane sources, SizePrompt's checks). */
 export const CheckboxRows = { name: 'Checkbox rows (DownloadPane, SizePrompt)', render: () => <Checks /> }
 
-/** `control="action"`: a card that moves on when tapped, with a › at the end (SignIn's role picker, Quick buy's products and its store link, the whole-gallery offer). */
+/** `control="action"`: a card that moves on when tapped, with a › at the end (SignIn's role picker, Quick buy's products, packages (`titleSize="lg"`) and store card, the whole-gallery offer). */
 export const Actions = {
   name: 'Actions (SignIn, Quick buy)',
   render: () => (
@@ -113,7 +114,16 @@ export const Actions = {
         <ChoiceCard control="action" size="lg" icon={UsersThree} title="I’m a guest" description="I was at the wedding" />
         <ChoiceCard control="action" size="lg" icon={Briefcase} title="I’m a vendor" description="I worked on the day" />
       </div>
-      <ChoiceCard control="action" variant="row" size="sm" icon={Storefront} title="Albums, sets and packages are in the full store" />
+      <ChoiceCard
+        control="action"
+        titleSize="lg"
+        media={<span className="aspect-square w-[84px] shrink-0 rounded-lg bg-surface-2" />}
+        title={<>The Heirloom<Tag tone="success">Save 22%</Tag></>}
+        description="Heirloom Album · Framed Print · 2 × Fine Art Print"
+      >
+        <p className="mt-1 text-16-sb text-type-0">$540</p>
+      </ChoiceCard>
+      <ChoiceCard control="action" size="lg" icon={Storefront} title="Shop the full print store" description="Albums, photo sets, packages and every size and finish" />
     </div>
   ),
 }

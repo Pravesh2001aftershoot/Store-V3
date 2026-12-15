@@ -348,6 +348,7 @@ function PackageRow({ pkg, onOpen }) {
   return (
     <ChoiceCard
       control="action"
+      titleSize="lg"
       onClick={() => onOpen(`/packages/${pkg.id}`)}
       media={<PackageCollage pkg={pkg} counts={false} className="aspect-square w-[84px] shrink-0 gap-0.5 overflow-hidden rounded-lg" />}
       title={<>{pkg.name}{pct > 0 && <Badge tone="success">Save {pct}%</Badge>}</>}
@@ -361,7 +362,7 @@ function PackageRow({ pkg, onOpen }) {
   )
 }
 
-/** A product row: its mockup on this photo, name (+ badge), tagline and price; a tap opens it. */
+/** A product row: its mockup on this photo, name (+ badge) and price; a tap opens it. */
 function ProductRow({ p, mockup, price, onPick }) {
   return (
     <ChoiceCard
@@ -369,7 +370,6 @@ function ProductRow({ p, mockup, price, onPick }) {
       onClick={() => onPick(p)}
       media={mockup}
       title={<>{p.name}{p.badge && <Badge tone="muted">{p.badge}</Badge>}</>}
-      description={<span className="line-clamp-2">{p.tagline}</span>}
     >
       {price}
     </ChoiceCard>

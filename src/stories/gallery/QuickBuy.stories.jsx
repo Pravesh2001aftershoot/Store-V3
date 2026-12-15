@@ -121,6 +121,19 @@ export const ProductQuickBuyOff = {
   },
 }
 
+/**
+ * The end of the Product step: "Save with a package" (up to 3 package rows, name and price in 16-SB, each opening its
+ * package page; See all → /packages) and the "Shop the full print store" card. The header's Full store button is
+ * on every Product step story. Scrolls the panel to the bottom.
+ */
+export const ProductPackages = {
+  name: 'Product step, packages and full store',
+  play: async ({ canvasElement }) => {
+    const heading = await body(canvasElement).findByText('Save with a package')
+    heading.closest('[role="dialog"]')?.querySelector('.overflow-y-auto')?.scrollTo({ top: 99999 })
+  },
+}
+
 // ── Print flow ───────────────────────────────────────────────────────────────
 
 export const SizeAndFinish = {
@@ -200,6 +213,8 @@ export const WholeGalleryOwned = {
 const phone = { globals: { viewport: { value: 'phone' } } }
 
 export const PhoneProduct = { ...phone, name: 'Phone, product step' }
+
+export const PhonePackages = { ...phone, name: 'Phone, packages and full store', play: ProductPackages.play }
 
 export const PhoneQuickBuyOff = { ...phone, name: 'Phone, quick buy off', args: { quickBuyOff: true }, play: ProductQuickBuyOff.play }
 

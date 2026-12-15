@@ -107,7 +107,7 @@ No categories with products: the chips and list are replaced by `13-R` (13/16, 4
 
 ### Packages and store card (Product step)
 
-Under the product list, after a 1px `border` divider (28px above, 24px below): the heading "Save with a package" (`13-M type-0`, the same as "What would you like to make?") with a ghost `Button size="sm"` "See all →" at the right (goes to `/packages`). Below, up to 3 live packages ("Most loved" first, then biggest saving) as `PackageRow`s, 8px apart, built like the product rows: `ChoiceCard control="action"` (`md`) with an 84px square `PackageCollage` (`counts={false}`, 2px gaps, `rounded-lg`), the name with a `Badge tone="success"` "Save N%", what's in it (each product, with "{qty} × " in front when more than one, joined by " · ", 2 lines) and the price `16-SB type-0` with the full value struck in `13-R type-3`, then the caret. Tapping a row closes the panel and opens that package's page (`/packages/{id}`), where the client builds it with their photos. With no live packages the section is left out.
+Under the product list, after a 1px `border` divider (28px above, 24px below): the heading "Save with a package" (`13-M type-0`, the same as "What would you like to make?") with a ghost `Button size="sm"` "See all →" at the right (goes to `/packages`). Below, up to 3 live packages ("Most loved" first, then biggest saving) as `PackageRow`s, 8px apart, built like the product rows: `ChoiceCard control="action"` (`md`, `titleSize="lg"`: the name in `16-SB`, the same as the price) with an 84px square `PackageCollage` (`counts={false}`, 2px gaps, `rounded-lg`), the name with a `Badge tone="success"` "Save N%", what's in it (each product, with "{qty} × " in front when more than one, joined by " · ", 2 lines) and the price `16-SB type-0` with the full value struck in `13-R type-3`, then the caret. Tapping a row closes the panel and opens that package's page (`/packages/{id}`), where the client builds it with their photos. With no live packages the section is left out.
 
 Last, 24px below: the store card, a `ChoiceCard control="action" size="lg"` (bordered) with the `Storefront` icon, "Shop the full print store" and "Albums, photo sets, packages and every size and finish"; tapping it goes to `/store`. The header's **Full store** button does the same from the top of the step.
 
@@ -187,10 +187,10 @@ Shown only when `product.allowOrientation`. Picking an orientation also resets t
 - A Foundations `ChoiceCard` (`control="action"`, default `md` size): `rounded-xl`, 0.5px `edge-4`, `surface-1`, 14px / 12px padding, 12px gap; the mockup is its `media`, the price line its `children`, a 16px › at the end.
 - Mockup: 84×84 (`w-[84px] aspect-square`), `rounded-lg`. `PrintRow` draws the product in its scene; `FileRow` passes `scene={false}` on `surface-2`.
 - Name `14-M` `type-0` (the card's `md` title), then the optional badge, 6px apart.
-- Tagline: the card's description, `12-R` `type-2`, clamped to 2 lines.
-- Price: 4px below (`mt-1`), `16-SB` `type-0` (an owned file's "Yours: download it from the photo" stays `13-M` `success`).
+- No tagline: the row shows only the name and price (the tagline is on the Size & finish step).
+- Price: 4px below the name (`mt-1`), `16-SB` `type-0` (an owned file's "Yours: download it from the photo" stays `13-M` `success`).
 - Row height: 108px (84px mockup + 24px padding) for typical content.
-- Package rows (`PackageRow`) use the same card, size and type: name `14-M` with the success badge, price `16-SB` with the full value struck in `13-R type-3`.
+- Package rows (`PackageRow`) use the same card and size, with the name in `16-SB` (`titleSize="lg"`, matching the price) and the success badge, price `16-SB` with the full value struck in `13-R type-3`.
 
 ### Details step (`FileStep`)
 

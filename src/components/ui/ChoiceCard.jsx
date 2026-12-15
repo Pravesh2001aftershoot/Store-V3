@@ -19,6 +19,10 @@ export const CHOICE_SIZES = Object.keys(SIZES)
 export const CHOICE_VARIANTS = ['card', 'row', 'plain']
 export const CHOICE_CONTROLS = ['radio', 'checkbox', 'action']
 export const CHOICE_LAYOUTS = ['row', 'tile']
+// `titleSize`: the title's type, apart from the size's own. `lg` for a row whose name should carry as much weight as its
+// price (Quick buy's package rows).
+const TITLE_SIZES = { sm: 'text-13-m', md: 'text-14-m', lg: 'text-16-sb' }
+export const CHOICE_TITLE_SIZES = Object.keys(TITLE_SIZES)
 
 const CARD = cn(
   'rounded-xl border-(length:--stroke) bg-(--ui--surface-choice) border-(color:--ui--border-choice)',
@@ -47,9 +51,10 @@ const ROW = cn(
  * - `variant`: `card` (default, bordered), `row` (no edge; fills on hover and while selected: a list row in a
  *   pane) or `plain` (no box: a radio list row, as in the dashboard's settings).
  * - `size`: `sm` · `md` (default) · `lg`. `disabled` fades to 50%.
+ * - `titleSize`: `sm` (13-M) · `md` (14-M) · `lg` (16-SB) sets the title's type on its own; by default it follows `size`.
  */
 export const ChoiceCard = forwardRef(function ChoiceCard(
-  { selected = false, control = 'radio', title, description, icon: Icon, media, aside, indicator = 'end', layout = 'row', center = false, variant = 'card', size = 'md', disabled, className, children, ...props },
+  { selected = false, control = 'radio', title, description, icon: Icon, media, aside, indicator = 'end', layout = 'row', center = false, variant = 'card', size = 'md', titleSize, disabled, className, children, ...props },
   ref
 ) {
   const s = SIZES[size] ?? SIZES.md
@@ -84,7 +89,7 @@ export const ChoiceCard = forwardRef(function ChoiceCard(
           <span
             className={cn(
               'flex flex-wrap items-center gap-1.5',
-              plain ? cn('text-14-r', selected ? 'text-(--ui--text-choice-title)' : 'text-(--ui--text-choice-title-plain)') : cn(tile ? 'text-13-m' : s.title, 'text-(--ui--text-choice-title)'),
+              plain ? cn('text-14-r', selected ? 'text-(--ui--text-choice-title)' : 'text-(--ui--text-choice-title-plain)') : cn(TITLE_SIZES[titleSize] ?? (tile ? 'text-13-m' : s.title), 'text-(--ui--text-choice-title)'),
               tile && center && 'justify-center'
             )}
           >

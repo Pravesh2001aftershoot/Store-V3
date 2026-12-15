@@ -5,7 +5,7 @@ A choice card: one choice picked from a short list, showing a title, a descripti
 | | |
 |---|---|
 | Source | `src/components/ui/ChoiceCard.jsx` (`export const ChoiceCard`, `export function ChoiceGroup`, `CHOICE_SIZES`, `CHOICE_VARIANTS`, `CHOICE_LAYOUTS`, `CHOICE_CONTROLS`) |
-| Used in | Client: `SizePrompt` (download sizes, File size), `DownloadPane` (`FileChoices`, `sm`, radio at the start, price aside), `Payment` (payment method, `lg`, icon), `OptionGroup` `card` options (no radio, price difference aside). Checkbox rows (`control="checkbox" variant="row"`): `DownloadPane` `SourceRow` (cover thumbnail as `media`), `SizePrompt` `CheckRow` (box at the start, photo as `aside`). Actions (`control="action"`): `SignIn` role picker (`lg`, icon), `QuickBuy` product rows (`sm`, mockup as `media`, price as `children`) and its store link (`row`, `sm`), `GalleryOffer` (`sm`, Sparkle). Dashboard: `GalleryForm` "Start with" and `SendToGallery` "Copy or move" (tiles), `AlbumsPage` page size (centred tiles with a size glyph), `SettingsStep` `Radios` (`plain`). `Swatches` uses `ChoiceGroup`. |
+| Used in | Client: `SizePrompt` (download sizes, File size), `DownloadPane` (`FileChoices`, `sm`, radio at the start, price aside), `Payment` (payment method, `lg`, icon), `OptionGroup` `card` options (no radio, price difference aside). Checkbox rows (`control="checkbox" variant="row"`): `DownloadPane` `SourceRow` (cover thumbnail as `media`), `SizePrompt` `CheckRow` (box at the start, photo as `aside`). Actions (`control="action"`): `SignIn` role picker (`lg`, icon), `QuickBuy` product rows (`md`, mockup as `media`, price as `children`), its package rows (`md`, `titleSize="lg"`, collage as `media`) and its store card (`lg`, icon), `GalleryOffer` (`sm`, Sparkle). Dashboard: `GalleryForm` "Start with" and `SendToGallery` "Copy or move" (tiles), `AlbumsPage` page size (centred tiles with a size glyph), `SettingsStep` `Radios` (`plain`). `Swatches` uses `ChoiceGroup`. |
 | Built on | `Radio`, `Checkbox` (box only), Phosphor `CaretRight`, `cn()` |
 
 ## Anatomy
@@ -35,6 +35,7 @@ A choice card: one choice picked from a short list, showing a title, a descripti
 | `center` | boolean | `false` | Centres a tile's content. |
 | `variant` | `card` · `row` · `plain` | `card` | `row`: no edge; fills on hover and while selected (a list in a pane). `plain`: no box; a radio list row. |
 | `size` | `sm` · `md` · `lg` | `md` | See Sizes. |
+| `titleSize` | `sm` · `md` · `lg` | follows `size` | The title's type on its own: `sm` `13-M`, `md` `14-M`, `lg` `16-SB`. Padding and icon still follow `size`. Quick buy's package rows use `lg` so the name matches the `16-SB` price under it. |
 | `disabled` | boolean | | 50% opacity, not clickable. |
 | `children` | node | | Extra content under the description. |
 | `...props` | | | `onClick` and other button props. |
@@ -58,6 +59,8 @@ Layouts: `row` (default: dot, icon, text, aside in a line) and `tile` (icon or m
 | S | `sm` | content | 12px / 8px | 12px | Title `13-M`, description `12-R` | 16px; radio 16px | 12px |
 | M | `md` (default) | content | 14px / 12px | 12px | Title `14-M` (tiles `13-M`), description `12-R` | 20px; radio 20px | 12px |
 | L | `lg` | content | 16px | 12px | Title `14-M`, description `12-R` | 20px; radio 20px | 12px |
+
+`titleSize` overrides only the title's type token (`sm` `13-M`, `md` `14-M`, `lg` `16-SB`); everything else in the table still follows `size`.
 
 ### Tokens (L1)
 
