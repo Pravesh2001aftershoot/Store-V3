@@ -5,7 +5,7 @@ Tabs in two variants: `underline` (text tabs with a 2px underline that slides to
 | | |
 |---|---|
 | Source | `src/components/ui/atoms.jsx` (`export function Tabs`, `export const Tab`) |
-| Used in | `Tabs variant="fill"`: QuickBuy crop orientation (`md`, icons), the editor `Segmented` (`sm`, radiogroup; cover, footer, heading editors and many dashboard settings). `Tabs size="sm"`: editor tabs (`EditorPane`) and QuickBuy's category tabs (`label="Categories"`, on a `border` hairline that bleeds to the panel edges). `Tab` inside a `<nav>` with `aria-current`: gallery collection tabs (`NavBar`, `group="collection-underline"`) and portfolio genre tabs (`WorkGrid`, `group="genre-underline"`, with counts). |
+| Used in | `Tabs variant="fill"`: QuickBuy crop orientation (`md`, icons), the editor `Segmented` (`sm`, radiogroup; cover, footer, heading editors and many dashboard settings). `Tabs size="sm"`: editor tabs (`EditorPane`) QuickBuy's category tabs (`label="Categories"`) and the dashboard Analytics person dialog's activity tabs (`label="Activity"`, with counts), each on a `border` hairline that bleeds to the panel edges. `Tab` inside a `<nav>` with `aria-current`: gallery collection tabs (`NavBar`, `group="collection-underline"`) and portfolio genre tabs (`WorkGrid`, `group="genre-underline"`, with counts). |
 | Built on | framer-motion `layoutId` (one per instance via `useId`), `cn()` |
 
 ## Anatomy
@@ -61,7 +61,7 @@ For a pill row that scrolls, use `Chip`.
 
 | Scale | Prop value | Variant | Height | Padding (x) | Type token | Gap | Use |
 |---|---|---|---|---|---|---|---|
-| S | `sm` | underline | 40px row (`h-10`) | 0 | `13-M` (13/20, 500) | 24px | Editor panes, QuickBuy categories |
+| S | `sm` | underline | 40px row (`h-10`) | 0 | `13-M` (13/20, 500) | 24px | Editor panes, QuickBuy categories, Analytics person dialog |
 | M | `md` (default) | underline | 48px row (`h-12`) | 0 | `14-R` (14/20, 400) | 24px | Page nav (collections, genres) |
 | S | `sm` | fill | 32px option, 40px track | 8px | `12-M` | 4px | Editor settings (`Segmented`) |
 | M | `md` (default) | fill | 36px option, 44px track | 12px | `13-M` | 4px | QuickBuy orientation |

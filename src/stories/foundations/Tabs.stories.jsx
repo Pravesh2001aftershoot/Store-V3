@@ -64,6 +64,21 @@ export const QuickBuyCategories = {
     )
   },
 }
+/** Dashboard Analytics person dialog: activity kinds with counts (S) on the dialog's hairline. */
+export const AnalyticsActivity = {
+  name: 'Analytics activity (S, counts)',
+  args: {
+    size: 'sm',
+    items: [['downloads', 'Downloads', 12], ['favourites', 'Favourites', 8], ['shares', 'Shares', 3], ['comments', 'Comments', 0], ['orders', 'Orders', 1]].map(([id, label, count]) => ({ id, label, count })),
+    value: 'downloads',
+    label: 'Activity',
+  },
+  decorators: [(Story) => <div className="max-w-[480px] overflow-hidden rounded-2xl bg-surface-1 px-5 py-4"><div className="-mx-5 border-b border-border px-5 [&>[role=tablist]]:-mb-px"><Story /></div></div>],
+  render: function AnalyticsActivityDemo(args) {
+    const [value, setValue] = useState(args.value)
+    return <Tabs {...args} value={value} onChange={setValue} />
+  },
+}
 export const Overflow = {
   name: 'Phone (scrolls sideways)',
   globals: { viewport: { value: 'phone' } },

@@ -4,7 +4,7 @@ import {
   CaretRight, ChartBar, ChatCircle, CopySimple, CurrencyDollar, DownloadSimple, EnvelopeSimple,
   FileZip, Heart, Images, MagnifyingGlass, ShareNetwork, ShoppingBag, Users,
 } from '@phosphor-icons/react'
-import { Avatar, Button, Chip, Field, Select, Tag, Dialog } from '../../components/ui'
+import { Avatar, Button, Field, Select, Tabs, Tag, Dialog } from '../../components/ui'
 import { cn, money, plural } from '../../lib/utils'
 import { notify } from '../../gallery/lib/actions'
 import { Empty, PageHeader } from '../components/ui'
@@ -255,10 +255,8 @@ function PersonSheet({ person, photoById, onClose }) {
     >
       {p && (
         <>
-          <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 scrollbar-none sm:flex-wrap" role="tablist" aria-label="Activity">
-            {TABS.map((t) => (
-              <Chip key={t.id} role="tab" aria-selected={tab === t.id} selected={tab === t.id} count={t.n(p)} onClick={() => setTab(t.id)}>{t.label}</Chip>
-            ))}
+          <div className="-mx-5 border-b border-border px-5">
+            <Tabs size="sm" label="Activity" items={TABS.map((t) => ({ id: t.id, label: t.label, count: t.n(p) }))} value={tab} onChange={setTab} className="-mb-px" />
           </div>
           <div className="mt-4 pb-2" role="tabpanel">
             {tab === 'downloads' && <Downloads person={p} photoById={photoById} />}
