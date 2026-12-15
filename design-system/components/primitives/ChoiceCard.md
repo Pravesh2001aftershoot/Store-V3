@@ -31,9 +31,11 @@ A choice card: one choice picked from a short list, showing a title, a descripti
 | `media` | node | | Any visual in place of the icon. |
 | `thumbnail` | string (image URL) | | A photo on the left in place of the icon: a `rounded-lg` `object-cover` square, 32 / 40 / 48px for `sm` / `md` / `lg` (48px on a tile). Off unless given; `media` wins over it. |
 | `aside` | node | | Right-hand content (`13-M tabular-nums`). |
-| `trailing` | `caret` · `icon` · `text` · node | `caret` | Action cards only: what sits on the right. `caret`: the 16px ›. `icon`: an icon CTA, a muted 32px `IconButton` showing `trailingIcon`. `text`: a text CTA, an outline `sm` `Button` reading `trailingText`. Any other node is placed as is. The CTA is drawn (`as="span"`, `aria-hidden`), not a second button: the whole card is the one action. `aside` sits before it. |
+| `trailing` | `caret` · `icon` · `text` · node | `caret` | Action cards only: what sits on the right. `caret`: the 16px ›. `icon`: an icon CTA, a muted 32px `IconButton` showing `trailingIcon`. `text`: a text CTA, an outline `sm` `Button` reading `trailingText`. Any other node is placed as is. Without `onTrailingClick` the CTA is only drawn (`as="span"`, `aria-hidden`) and the whole card is the one action. `aside` sits before it. |
 | `trailingIcon` | Phosphor component | `ArrowRight` | The icon CTA's icon (`trailing="icon"`). |
 | `trailingText` | string | `Select` | The text CTA's label (`trailing="text"`). |
+| `onTrailingClick` | `() => void` | | Makes an `icon` or `text` CTA its own button, clickable apart from the card: it runs `onTrailingClick` and the card's `onClick` doesn't fire. The card then renders inside a `relative` wrapper (which takes `className`), and the real CTA sits over the spot the drawn one keeps (centred, at the card's right padding: 12 / 14 / 16px for `sm` / `md` / `lg`). Row layout with `indicator="end"` only; otherwise the CTA stays drawn. |
+| `trailingLabel` | string | `Open` | The icon CTA's accessible name and tooltip, with `onTrailingClick`. |
 | `indicator` | `start` · `end` · `none` | `end` | Where the radio dot, checkbox or › sits. |
 | `layout` | `row` · `tile` | `row` | `tile` stacks the icon above the text, for 2–4 across. |
 | `center` | boolean | `false` | Centres a tile's content. |

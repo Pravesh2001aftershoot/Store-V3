@@ -17,6 +17,8 @@ const SIZES = {
   // Roomy forms (Payment method).
   lg: { box: 'gap-3 p-4', title: 'text-14-m', icon: 20, radio: 'md', thumb: 'size-12' },
 }
+// Where a separately clickable CTA sits: the card's right padding per size.
+const CTA_RIGHT = { sm: 'right-3', md: 'right-3.5', lg: 'right-4' }
 export const CHOICE_SIZES = Object.keys(SIZES)
 export const CHOICE_VARIANTS = ['card', 'row', 'plain']
 export const CHOICE_CONTROLS = ['radio', 'checkbox', 'action']
@@ -57,8 +59,11 @@ const ROW = cn(
  *   tile), in place of the icon. Off unless given; `media` still wins over it.
  * - `trailing` (action only): what sits on the right. `caret` (default, the ›), `icon` (an icon CTA: a muted 32px
  *   `IconButton` showing `trailingIcon`, default →) or `text` (a text CTA: an outline `sm` `Button` reading
- *   `trailingText`, default "Select"), or any node. The CTA is drawn, not a second button: the whole card is the
- *   one action, so `onClick` goes on the card. `aside` still sits before it.
+ *   `trailingText`, default "Select"), or any node. `aside` still sits before it.
+ *   - With `onTrailingClick`, the icon or text CTA is its own button, clickable apart from the card: it runs
+ *     `onTrailingClick` and the card's `onClick` doesn't fire. `trailingLabel` names an icon CTA (its tooltip
+ *     too; default "Open"). Row layout with the indicator at the end only.
+ *   - Without it, the CTA is only drawn and the whole card is the one action.
  * - `indicator`: where the radio dot / checkbox / › sits, `start`, `end` (default) or `none`.
  * - `layout`: `row` (default) or `tile` (icon or media on top, for 2–4 across); `center` centres a tile.
  * - `variant`: `card` (default, bordered), `row` (no edge; fills on hover and while selected: a list row in a
@@ -68,17 +73,20 @@ const ROW = cn(
  * - `titleTone`: `default` · `soft` (`--ui--text-choice-title-soft`, a quieter title). Not for `plain`, which has its own.
  */
 export const ChoiceCard = forwardRef(function ChoiceCard(
-  { selected = false, control = 'radio', title, description, icon: Icon, media, thumbnail, aside, trailing = 'caret', trailingIcon = ArrowRight, trailingText = 'Select', indicator = 'end', layout = 'row', center = false, variant = 'card', size = 'md', titleSize, titleTone = 'default', disabled, className, children, ...props },
+  { selected = false, control = 'radio', title, description, icon: Icon, media, thumbnail, aside, trailing = 'caret', trailingIcon = ArrowRight, trailingText = 'Select', trailingLabel = 'Open', onTrailingClick, indicator = 'end', layout = 'row', center = false, variant = 'card', size = 'md', titleSize, titleTone = 'default', disabled, className, children, ...props },
   ref
 ) {
   const s = SIZES[size] ?? SIZES.md
   const plain = variant === 'plain'
   const tile = layout === 'tile'
   const action = control === 'action'
+  // A CTA of its own: a real button laid over the drawn one, which stays (invisible) to keep the layout.
+  const split = action && onTrailingClick && (trailing === 'icon' || trailing === 'text') && indicator === 'end' && !tile
+  const ghost = split ? 'invisible' : undefined
   const radio = indicator !== 'none' && (
     action ? (
-      trailing === 'icon' ? <IconButton as="span" aria-hidden variant="muted" size="sm" icon={trailingIcon} tooltip={false} />
-      : trailing === 'text' ? <Button as="span" aria-hidden variant="outline" size="sm" className="shrink-0">{trailingText}</Button>
+      trailing === 'icon' ? <IconButton as="span" aria-hidden variant="muted" size="sm" icon={trailingIcon} tooltip={false} className={ghost} />
+      : trailing === 'text' ? <Button as="span" aria-hidden variant="outline" size="sm" className={cn('shrink-0', ghost)}>{trailingText}</Button>
       : trailing === 'caret' || trailing == null ? <CaretRight size={16} className="shrink-0 text-(--ui--text-choice-description) transition group-hover:translate-x-0.5 group-hover:text-(--ui--text-choice-title)" />
       : trailing
     )
@@ -89,7 +97,7 @@ export const ChoiceCard = forwardRef(function ChoiceCard(
     <img src={thumbnail} alt="" draggable={false} className={cn('shrink-0 rounded-lg bg-(--ui--surface-choice-thumb) object-cover', tile ? 'size-12' : s.thumb)} />
   )
   const visual = media ?? thumb ?? (Icon && <Icon size={tile ? 20 : s.icon} weight={selected ? 'fill' : 'regular'} className="shrink-0 text-(--ui--text-choice-title)" />)
-  return (
+  const card = (
     <button
       ref={ref}
       type="button"
@@ -100,7 +108,7 @@ export const ChoiceCard = forwardRef(function ChoiceCard(
         'group flex w-full text-left outline-none transition disabled:pointer-events-none disabled:opacity-50',
         plain ? 'items-start gap-2.5 rounded-lg focus-visible:ring-2 focus-visible:ring-(color:--ui--border-choice-focus) focus-visible:ring-offset-2 ring-offset-(color:--ui--ring-choice-offset)' : cn(variant === 'row' ? ROW : CARD, s.box),
         tile ? cn('flex-col gap-2', center ? 'items-center text-center' : 'items-start') : !plain && 'items-center',
-        className
+        !split && className
       )}
       {...props}
     >
@@ -124,6 +132,18 @@ export const ChoiceCard = forwardRef(function ChoiceCard(
       {aside != null && <span className="shrink-0 text-13-m tabular-nums text-(--ui--text-choice-aside)">{aside}</span>}
       {indicator === 'end' && radio}
     </button>
+  )
+  if (!split) return card
+  const at = cn('absolute top-1/2 -translate-y-1/2', CTA_RIGHT[size] ?? CTA_RIGHT.md)
+  return (
+    <div className={cn('relative w-full', className)}>
+      {card}
+      {trailing === 'icon' ? (
+        <IconButton variant="muted" size="sm" icon={trailingIcon} label={trailingLabel} disabled={disabled} onClick={onTrailingClick} className={at} />
+      ) : (
+        <Button variant="outline" size="sm" disabled={disabled} onClick={onTrailingClick} className={cn(at, 'shrink-0')}>{trailingText}</Button>
+      )}
+    </div>
   )
 })
 
