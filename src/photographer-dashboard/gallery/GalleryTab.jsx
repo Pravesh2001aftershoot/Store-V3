@@ -52,7 +52,7 @@ function Workspace({ data, step }) {
   const empty = ws.library.photos.length === 0
   const [panel, setPanel] = useState(false) // image management panel beside the rail
   // The guided tour: starts once when the first photos arrive; the rail's last button replays it.
-  const tour = useGalleryTour({ base: ws.base, screen: step, empty })
+  const tour = useGalleryTour({ id: data.meta.id, base: ws.base, screen: step, empty })
 
   return (
     // Step rail on the left, then the content; on Design (docked) the parts rail on the right.

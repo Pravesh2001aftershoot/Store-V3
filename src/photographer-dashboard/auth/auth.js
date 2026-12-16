@@ -44,6 +44,9 @@ const findUser = (email) => {
   return usersStore.get().find((u) => u.email === e) ?? null
 }
 
+/** When an account was created (ms), or 0 for the demo account and unknown emails. */
+export const accountCreated = (email) => findUser(email ?? '')?.created ?? 0
+
 /** Whether an account (the demo one or a created one) uses this email. */
 export const accountExists = (email) => !!findUser(email)
 

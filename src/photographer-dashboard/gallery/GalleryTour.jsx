@@ -3,15 +3,32 @@ import { useNavigate } from 'react-router-dom'
 import { Signpost } from '@phosphor-icons/react'
 import { Coachmark, IconButton, Tooltip } from '../../components/ui'
 import { persisted, readJSON } from '../../lib/persisted'
+import { DEFAULT_GALLERY, useGalleries } from '../../data/galleries'
+import { accountCreated, useSession } from '../auth/auth'
 
-// The gallery editor's guided tour. It starts by itself once, the first time photos arrive in a gallery
-// (upload, folder or sample photos), and covers the big three: Publish, Share and Settings. Its last
-// overview step opens Settings and carries on through that screen. Skip tour, Esc or Done ends it and
-// marks it seen for the account, so it never starts by itself again; the Signpost button at the
-// bottom of the step rail replays it from the start.
+// The gallery editor's guided tour. It starts by itself when photos first arrive in a gallery (upload,
+// folder or sample photos): always in the account's first gallery, and in any other gallery only while
+// the account hasn't seen it. It covers the big three: Publish, Share and Settings. Its last overview
+// step opens Settings and carries on through that screen. Skip tour, Esc or Done ends it and marks it
+// seen for the account; the Signpost button at the bottom of the step rail replays it from the start.
 
-/** `'done'` once the tour was finished or skipped, else null. Account-wide, per browser. */
-const seenStore = persisted('store-v3:dash-gallery-tour', (k) => (readJSON(k) === 'done' ? 'done' : null))
+/** `{ [email]: 'done' }`: the accounts that finished or skipped the tour, in this browser. */
+const seenStore = persisted('store-v3:dash-gallery-tour', (k) => {
+  const v = readJSON(k)
+  return v && typeof v === 'object' && !Array.isArray(v) ? v : {}
+})
+
+/**
+ * The account's first gallery: the oldest of its own galleries (not the bundled sample) made since the
+ * account was created. The demo account counts from the beginning.
+ */
+function useFirstGallery(email) {
+  const { galleries } = useGalleries()
+  const since = accountCreated(email)
+  return galleries
+    .filter((g) => g.id !== DEFAULT_GALLERY && (g.created ?? 0) >= since)
+    .sort((a, b) => a.created - b.created)[0]?.id ?? null
+}
 
 /**
  * The steps, in order. `target` is a `data-tour` value in the page; `screen` is the gallery step the
@@ -57,22 +74,26 @@ export const TOUR = [
 ]
 
 /**
- * The tour's state for one gallery's editor. `screen` is the gallery step on show, `base` the gallery's
- * URL, `empty` whether it has no photos yet. Returns `{ at, start, next, back, skip }`; `at` is the
- * open step's index, or null.
+ * The tour's state for one gallery's editor. `id` is the gallery, `screen` the gallery step on show,
+ * `base` the gallery's URL, `empty` whether it has no photos yet. Returns `{ at, start, next, back,
+ * skip }`; `at` is the open step's index, or null.
  */
-export function useGalleryTour({ base, screen, empty }) {
+export function useGalleryTour({ id, base, screen, empty }) {
   const navigate = useNavigate()
-  const [seen, setSeen] = seenStore.use()
+  const email = useSession()?.email ?? ''
+  const [seenBy, setSeenBy] = seenStore.use()
+  const seen = seenBy[email] === 'done'
+  const first = useFirstGallery(email) === id
   const [at, setAt] = useState(null)
 
-  // The first photos arriving (empty → photos) queue the tour, once per account. It opens after a
-  // moment, once the preview has taken the drop zone's place.
+  // Photos arriving in an empty gallery queue the tour: always in the account's first gallery, elsewhere
+  // only until the account has seen it. It opens after a moment, once the preview has taken the drop
+  // zone's place.
   const [wasEmpty, setWasEmpty] = useState(empty)
   const [queued, setQueued] = useState(false)
   if (wasEmpty !== empty) {
     setWasEmpty(empty)
-    if (wasEmpty && !empty && !seen) setQueued(true)
+    if (wasEmpty && !empty && (first || !seen)) setQueued(true)
   }
 
   const go = (i) => {
@@ -86,7 +107,7 @@ export function useGalleryTour({ base, screen, empty }) {
     return () => clearTimeout(t)
   }, [queued]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const end = () => { setAt(null); setQueued(false); setSeen('done') }
+  const end = () => { setAt(null); setQueued(false); setSeenBy((m) => ({ ...m, [email]: 'done' })) }
   return {
     at,
     start: () => go(0),
