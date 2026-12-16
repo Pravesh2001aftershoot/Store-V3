@@ -30,6 +30,7 @@ A panel that opens from a trigger: anchored to it on tablet and desktop, a botto
 | `align` | `start` · `end` | `start` | Lines the popover up with the trigger's left or right edge. |
 | `role` | `dialog` · `menu` | `dialog` | The panel's role. |
 | `disabled` | boolean | | `toggle` does nothing and an open popover closes. |
+| `open` | `boolean` | | Controlled: holds the panel open (or shut) from outside. Leave it out (default) and the trigger toggles it. An outside click or Esc still calls `onOpenChange(false)`. |
 | `onOpenChange` | `(open) => void` | | Called when it opens or closes. |
 | `className` | string | | Layout on the wrapper only. |
 

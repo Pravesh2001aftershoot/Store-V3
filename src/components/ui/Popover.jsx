@@ -30,12 +30,15 @@ export function useIsPhone() {
  * - `padded`: 16px inside (a panel of controls); off (default), 4px for a list of rows.
  * - `side` `bottom` (default) | `top` (bars docked at the bottom); `align` `start` (default) | `end`.
  * - `role`: `dialog` (default) or `menu`.
+ * - `open`: set it to hold the panel open (or shut) from outside, e.g. a guided tour showing a menu; leave it
+ *   out (default) and the trigger opens and closes it. Closing calls `onOpenChange(false)` either way.
  * The popover is portalled (a card with overflow-hidden can't clip it) and follows the trigger on scroll and
  * resize; outside clicks and Esc close it. className is for layout only (on the wrapper round the trigger).
  */
-export function Popover({ label, trigger, heading = false, width, padded = false, side = 'bottom', align = 'start', role = 'dialog', disabled, onOpenChange, className, children }) {
+export function Popover({ label, trigger, heading = false, width, padded = false, side = 'bottom', align = 'start', role = 'dialog', open: openProp, disabled, onOpenChange, className, children }) {
   const isPhone = useIsPhone()
-  const [open, setOpenState] = useState(false)
+  const [openState, setOpenState] = useState(false)
+  const open = openProp ?? openState
   const wrap = useRef(null)
   const pop = useRef(null)
   const [at, setAt] = useState(null)

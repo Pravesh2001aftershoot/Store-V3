@@ -30,6 +30,7 @@ A button that opens a list of actions: a popover on tablet and desktop, and a bo
 | `align` | `'start'` · `'end'` | `'start'` | Lines the popover up with the trigger's left or right edge. |
 | `variant` / `size` | `Button` variant / size | `outline` / `xl` | The default trigger's look. |
 | `disabled` | boolean | | Disables the trigger and closes an open menu. |
+| `open` | `boolean` | | Holds the menu open (or shut) from outside, e.g. the dashboard feature tour showing the account menu. Leave it out and the trigger opens and closes it. |
 | `onOpenChange` | `(open) => void` | | Called when it opens or closes (for example so a parent's Esc handler can wait). |
 | `className` | string | | Layout on the wrapper only. |
 

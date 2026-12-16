@@ -43,9 +43,9 @@ function Items({ items, sheet, onPick }) {
  * to open it from your own IconButton or Button. `title` names the menu (aria-label and the sheet title).
  * `header`: content above the items (the account menu's avatar, name and email), then a divider; the
  * popover is 264px wide. side 'top' opens the popover above (bars docked at the bottom); align 'end'
- * lines it up on the right.
+ * lines it up on the right. `open`: hold it open from outside (Popover's `open`); leave it out normally.
  */
-export function Menu({ label, title, items, trigger, header, side = 'bottom', align = 'start', variant = 'outline', size = 'xl', disabled, onOpenChange, className }) {
+export function Menu({ label, title, items, trigger, header, side = 'bottom', align = 'start', variant = 'outline', size = 'xl', open, disabled, onOpenChange, className }) {
   return (
     <Popover
       label={title ?? label}
@@ -53,6 +53,7 @@ export function Menu({ label, title, items, trigger, header, side = 'bottom', al
       side={side}
       align={align}
       width={header ? 264 : undefined}
+      open={open}
       disabled={disabled}
       onOpenChange={onOpenChange}
       className={className}

@@ -1,14 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { BookOpen, Compass, Globe, Storefront, UserCircle, UserCircleGear, X } from '@phosphor-icons/react'
-import { Button, Carousel, Coachmark, Dialog, Eyebrow, IconButton } from '../../components/ui'
+import { Button, Carousel, Coachmark, Dialog, Eyebrow, IconButton, useIsPhone } from '../../components/ui'
 import { notify } from '../../gallery/lib/actions'
 import { photos } from '../../data/gallery'
 
 // The dashboard's feature tour, from the sample gallery's "Explore other features" (`?tour=features` on any
 // dashboard URL). First an intro modal: feature cards in a carousel on the left, and on the right a call-out
 // to take the guided tour. Start the tour walks Portfolio, Website, Store › Catalogs and Album designer, then
-// the three Account tabs, one `Coachmark` each. The modal and every step can be skipped. Nothing is saved:
+// the way into Account (the avatar, then its menu, opened by the tour) and the three Account tabs, one
+// `Coachmark` each. The modal and every step can be skipped. Nothing is saved:
 // it runs again whenever the link is followed.
 
 /** The query that opens it: `/dashboard/galleries?tour=features`. */
@@ -27,21 +28,35 @@ const FEATURES = [
 /**
  * The tour's steps, in order. `path`: the page it opens. `nav`: the sidebar item it points at (`data-tour="nav-…"`);
  * on phones, where the sidebar is a drawer, the section's name in the top bar (`data-tour="phone-section"`).
- * `account`: points at the Account page's open tab instead.
+ * `account`: points at the Account page's open tab instead. `menu`: points at the sidebar's account button
+ * (`'button'`), or opens the account menu and points at it (`'open'`); no `path`, so the page stays put.
+ * The `menu` steps are left out on phones, where the account button is inside the menu drawer.
  */
 export const FEATURE_TOUR = [
   { path: '/dashboard/portfolio', nav: 'portfolio', title: 'Your portfolio', body: 'Pick a layout, add projects and your bio. It’s the public page clients find you on.' },
   { path: '/dashboard/website', nav: 'website', title: 'Your website', body: 'Build a one-page site for your studio and link it to your portfolio and store.' },
   { path: '/dashboard/store', nav: 'store', title: 'Store › Catalogs', body: 'A catalog holds your products, packages and prices. Each gallery uses one, so clients can order prints right from it.' },
   { path: '/dashboard/albums', nav: 'albums', title: 'Album designer', body: 'Design albums spread by spread with photos from your galleries.' },
+  { menu: 'button', title: 'Your account', body: 'Your profile, store and billing settings are in the menu under your name.' },
+  { menu: 'open', title: 'Account settings', body: 'Profile settings, Store and Billing each open a tab of your account. Sign out is here too.' },
   { path: '/dashboard/account', account: true, title: 'Account › Profile', body: 'Your name, studio and contact details, and what your public pages show.' },
   { path: '/dashboard/account/store', account: true, title: 'Account › Store', body: 'How your store gets paid, its currency and taxes, and how orders are handled.' },
   { path: '/dashboard/account/billing', account: true, title: 'Account › Billing', body: 'Your plan, storage, payment card and invoices.' },
 ]
 
-const targetOf = (s) => (s.account
-  ? '[data-tour="account-tabs"] [role="tab"][aria-selected="true"]'
-  : `[data-tour="nav-${s.nav}"], [data-tour="phone-section"]`)
+const targetOf = (s) => {
+  if (s.menu === 'button') return '[data-tour="account-button"]'
+  if (s.menu === 'open') return '[role="menu"][aria-label="Account"]'
+  if (s.account) return '[data-tour="account-tabs"] [role="tab"][aria-selected="true"]'
+  return `[data-tour="nav-${s.nav}"], [data-tour="phone-section"]`
+}
+
+// Whether the tour is holding the sidebar's account menu open (read by AccountMenu in PhotographerDashboard).
+let menuOpen = false
+const menuSubs = new Set()
+const setMenuOpen = (v) => { if (menuOpen !== v) { menuOpen = v; menuSubs.forEach((fn) => fn()) } }
+/** True while the feature tour shows the account menu: pass it to the menu's `open` (as `open || undefined`). */
+export const useTourMenuOpen = () => useSyncExternalStore((fn) => { menuSubs.add(fn); return () => menuSubs.delete(fn) }, () => menuOpen, () => false)
 
 /** Mounted once in the dashboard shell. Opens on `?tour=features`, then removes it from the URL. */
 export default function FeatureTour() {
@@ -49,6 +64,8 @@ export default function FeatureTour() {
   const navigate = useNavigate()
   const [intro, setIntro] = useState(false)
   const [at, setAt] = useState(null) // the open step's index, or null
+  const phone = useIsPhone()
+  const steps = phone ? FEATURE_TOUR.filter((s) => !s.menu) : FEATURE_TOUR
 
   useEffect(() => {
     const q = new URLSearchParams(search)
@@ -59,14 +76,21 @@ export default function FeatureTour() {
     setIntro(true)
   }, [search]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const go = (i) => { navigate(FEATURE_TOUR[i].path); setAt(i) }
+  const go = (i) => {
+    if (steps[i].path) navigate(steps[i].path)
+    setMenuOpen(steps[i].menu === 'open')
+    setAt(i)
+  }
+  const stop = () => { setMenuOpen(false); setAt(null) }
   const start = () => { setIntro(false); go(0) }
   const finish = () => {
-    setAt(null)
+    stop()
     navigate('/dashboard/galleries')
     notify('That’s the tour. Create a gallery when you’re ready')
   }
-  const s = at === null ? null : FEATURE_TOUR[at]
+  // Closing the tour any other way (leaving the dashboard) lets go of the menu.
+  useEffect(() => () => setMenuOpen(false), [])
+  const s = at === null ? null : steps[at]
 
   return (
     <>
@@ -76,11 +100,11 @@ export default function FeatureTour() {
         target={s && targetOf(s)}
         side={s?.account ? 'bottom' : 'right'}
         step={at + 1}
-        total={FEATURE_TOUR.length}
+        total={steps.length}
         title={s?.title}
-        onNext={() => (at + 1 < FEATURE_TOUR.length ? go(at + 1) : finish())}
+        onNext={() => (at + 1 < steps.length ? go(at + 1) : finish())}
         onBack={() => at > 0 && go(at - 1)}
-        onSkip={() => setAt(null)}
+        onSkip={stop}
       >
         {s?.body}
       </Coachmark>

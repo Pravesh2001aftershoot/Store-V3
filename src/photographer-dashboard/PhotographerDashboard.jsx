@@ -36,7 +36,7 @@ import AftershootAlbumsPage from './aftershoot/AftershootAlbumsPage'
 import AftershootAlbumPage from './aftershoot/AftershootAlbumPage'
 import { ALBUMS_PATH, useAftershootAlbums } from './aftershoot/albums'
 import { useContacts } from './contacts/contacts'
-import FeatureTour from './components/FeatureTour'
+import FeatureTour, { useTourMenuOpen } from './components/FeatureTour'
 
 /**
  * The sidebar's collapse toggle: 'full' (248px) or 'rail' (72px icons). Unset until the photographer
@@ -352,9 +352,11 @@ function AccountMenu({ full, name, initials }) {
   const { pathname } = useLocation()
   const here = pathname.startsWith('/dashboard/account')
   const email = useSession()?.email
+  const tourOpen = useTourMenuOpen() // the feature tour's "Account settings" step holds it open
   return (
     <Menu
       title="Account"
+      open={tourOpen || undefined}
       className={full ? 'min-w-0 flex-1' : undefined}
       side="bottom"
       header={
@@ -379,6 +381,7 @@ function AccountMenu({ full, name, initials }) {
           open={open}
           current={here}
           onClick={toggle}
+          data-tour="account-button"
           aria-haspopup="menu"
           aria-expanded={open}
         />
