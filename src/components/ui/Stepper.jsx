@@ -7,11 +7,13 @@ import { cornerClass, CORNER_NAMES } from './corners'
 // Number input with − / + buttons (QuickBuy quantity). Reads the L1 stepper tokens
 // (--ui--{surface|text|border}-stepper-*, src/index.css). Spec: design-system/components/primitives/Stepper.md
 
-// Box padding, button size (IconButton) and value width / type per size. Outer heights: 38 / 42 / 46px.
+// Box padding, button size (IconButton) and value width / type per size. Outer heights: 38 / 42 / 46 / 48px.
 const SIZES = {
   sm: { box: 'p-0.5', button: 'sm', value: 'w-7 text-13-m' },
   md: { box: 'p-1', button: 'sm', value: 'w-8 text-14-m' },
   lg: { box: 'p-1', button: 'md', value: 'w-10 text-16-m' },
+  // Phone touch size (store screens on phones): 40px − / + and a 40px tall value field.
+  xl: { box: 'p-1', button: 'lg', value: 'h-10 w-10 text-16-m' },
 }
 export const STEPPER_SIZES = Object.keys(SIZES)
 export const STEPPER_CORNERS = CORNER_NAMES
@@ -20,7 +22,8 @@ export const STEPPER_CORNERS = CORNER_NAMES
  * A bordered number stepper: −, the value (typeable), +. `onChange` gets a number clamped to `min`–`max`.
  * − / + disable at the limits. The value is a text field (`inputMode="numeric"`): typing commits on blur or
  * Enter (empty or not a number puts the last value back); ↑ / ↓ step. Name it with `label` (aria-label).
- * `corner`: `pill` (default), `rounded` (6px, the box is 38px+) or `sharp`.
+ * `corner`: `pill` (default), `rounded` (6px, the box is 38px+) or `sharp`. `size`: `sm` · `md` (default) · `lg` ·
+ * `xl` (touch: 40px buttons and value field, 48px box; store screens on phones).
  */
 export function Stepper({ value, onChange, min = 1, max = 99, step = 1, size = 'md', corner = 'pill', label = 'Quantity', decreaseLabel = 'Fewer', increaseLabel = 'More', disabled = false, className }) {
   const s = SIZES[size] ?? SIZES.md

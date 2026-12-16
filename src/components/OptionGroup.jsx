@@ -1,5 +1,5 @@
 import { money, cn } from '../lib/utils'
-import { ChoiceCard, ChoiceGroup, Swatches } from './ui'
+import { ChoiceCard, ChoiceGroup, Swatches, useIsPhone } from './ui'
 
 /**
  * One product option (size / swatch / segmented / card). `compact` fits narrow side panels.
@@ -11,6 +11,9 @@ import { ChoiceCard, ChoiceGroup, Swatches } from './ui'
  */
 export default function OptionGroup({ option, value, onChange, compact = false, prices = null }) {
   const current = option.values.find((v) => v.id === value)
+  // Phones: 40px swatches and `md` cards (40px+ tall), whatever `compact` asks for.
+  const phone = useIsPhone()
+  const small = compact && !phone
   const files = option.type === 'size' && option.values.some((v) => v.note)
   const sizePrice = (v) => prices?.[v.id] ?? v.price
   const extra = (v) => (prices ? prices[v.id] ?? 0 : v.delta ?? 0)
@@ -28,7 +31,7 @@ export default function OptionGroup({ option, value, onChange, compact = false, 
       {option.type === 'swatch' && (
         <Swatches
           shape="circle"
-          size={compact ? 'sm' : 'md'}
+          size={small ? 'sm' : 'md'}
           label={option.label}
           options={option.values.map((v) => ({ id: v.id, label: v.label, bg: v.hex }))}
           value={value}
@@ -41,7 +44,7 @@ export default function OptionGroup({ option, value, onChange, compact = false, 
           {option.values.map((v) => (
             <ChoiceCard
               key={v.id}
-              size={compact ? 'sm' : 'md'}
+              size={small ? 'sm' : 'md'}
               indicator="none"
               selected={value === v.id}
               onClick={() => onChange(v.id)}
@@ -66,7 +69,7 @@ export default function OptionGroup({ option, value, onChange, compact = false, 
           {option.values.map((v) => (
             <ChoiceCard
               key={v.id}
-              size="sm"
+              size={phone ? 'md' : 'sm'}
               indicator="none"
               selected={value === v.id}
               onClick={() => onChange(v.id)}
@@ -82,7 +85,7 @@ export default function OptionGroup({ option, value, onChange, compact = false, 
           {option.values.map((v) => (
             <ChoiceCard
               key={v.id}
-              size={compact ? 'sm' : 'md'}
+              size={small ? 'sm' : 'md'}
               indicator="none"
               selected={value === v.id}
               onClick={() => onChange(v.id)}

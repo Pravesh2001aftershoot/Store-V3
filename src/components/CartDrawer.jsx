@@ -4,7 +4,7 @@ import { Handbag, Trash, Tag, PencilSimple, ArrowRight } from '@phosphor-icons/r
 import { useStore } from '../state/store'
 import { lineSubtotal, lineCompareAt } from '../lib/pricing'
 import { money } from '../lib/utils'
-import { Button, Dialog, DialogHeader } from './ui'
+import { Button, Dialog, DialogHeader, useIsPhone } from './ui'
 import { LineThumb, lineEditable, lineParts, lineTitle, PartSummary } from './CartBits'
 
 const ease = [0.22, 1, 0.36, 1]
@@ -12,13 +12,15 @@ const ease = [0.22, 1, 0.36, 1]
 export default function CartDrawer() {
   const { drawer, setDrawer, lines, totals, dispatch, shipped } = useStore()
   const nav = useNavigate()
+  // Phones: the line actions become 40px ghost buttons (40px tap areas).
+  const phone = useIsPhone()
   const go = (to) => {
     setDrawer(false)
     nav(to)
   }
 
   return (
-    <Dialog open={drawer} onOpenChange={setDrawer} variant="panel" initialFocus>
+    <Dialog open={drawer} onOpenChange={setDrawer} variant="panel" initialFocus touch>
       <DialogHeader
         title={
           <>
@@ -68,13 +70,13 @@ export default function CartDrawer() {
                                   </p>
                                 ))}
                               </div>
-                              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+                              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 max-sm:-ml-3 max-sm:gap-x-1">
                                 {lineEditable(line) && (
-                                  <Button variant="link" size="xs" icon={PencilSimple} onClick={() => go(`/build/edit/${line.id}`)}>
+                                  <Button variant={phone ? 'ghost' : 'link'} size={phone ? 'xl' : 'xs'} icon={PencilSimple} onClick={() => go(`/build/edit/${line.id}`)}>
                                     Edit
                                   </Button>
                                 )}
-                                <Button variant="link" size="xs" icon={Trash} onClick={() => dispatch({ type: 'remove', id: line.id })}>
+                                <Button variant={phone ? 'ghost' : 'link'} size={phone ? 'xl' : 'xs'} icon={Trash} onClick={() => dispatch({ type: 'remove', id: line.id })}>
                                   Remove
                                 </Button>
                               </div>

@@ -22,6 +22,8 @@ const TAB_SIZES = {
   sm: { row: 'h-10', tab: 'text-13-m', fill: 'h-8 px-2 text-12-m' },
   // md: page nav (gallery collections, portfolio genres) fills the bar's height; fill: 36px options (QuickBuy orientation).
   md: { row: 'h-12', tab: 'text-14-r', fill: 'h-9 px-3 text-13-m' },
+  // lg: touch size (store screens on phones): 48px underline rows with tabs at least 40px wide, 40px fill options.
+  lg: { row: 'h-12', tab: 'min-w-10 text-14-r', fill: 'h-10 px-3 text-14-m' },
 }
 export const TAB_SIZE_NAMES = Object.keys(TAB_SIZES)
 export const TAB_VARIANTS = ['underline', 'fill']

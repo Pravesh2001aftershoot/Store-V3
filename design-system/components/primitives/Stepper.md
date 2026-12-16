@@ -24,7 +24,7 @@ A number input with − and + buttons either side, for small counts such as prin
 | `min` | number | `1` | Lowest value; − disables at it. |
 | `max` | number | `99` | Highest value; + disables at it. |
 | `step` | number | `1` | Amount − / + and ↑ / ↓ move by. |
-| `size` | `sm` · `md` · `lg` | `md` | See Sizes. |
+| `size` | `sm` · `md` · `lg` · `xl` | `md` | See Sizes. |
 | `corner` | `pill` · `rounded` · `sharp` | `pill` | Box and button corners. `rounded` is 6px on the box (38px+), 4px on the buttons. |
 | `label` | string | `"Quantity"` | `aria-label` of the value field. |
 | `decreaseLabel` / `increaseLabel` | string | `"Fewer"` / `"More"` | Names of − / +. |
@@ -44,6 +44,7 @@ A number input with − and + buttons either side, for small counts such as prin
 | S | `sm` | 38px | 2px | 4px | `13-M`, value 28px wide | 16px in 32px buttons | per `corner` |
 | M | `md` (default) | 42px | 4px | 4px | `14-M`, value 32px wide | 16px in 32px buttons | per `corner` |
 | L | `lg` | 46px | 4px | 4px | `16-M`, value 40px wide | 16px in 36px buttons | per `corner` |
+| XL | `xl` | 48px | 4px | 4px | `16-M`, value 40 × 40px | 20px in 40px buttons | per `corner` |
 
 ### Tokens (L1)
 
@@ -68,7 +69,7 @@ A number input with − and + buttons either side, for small counts such as prin
 
 | Width | Behaviour |
 |---|---|
-| Phone (< 640) | Same size; the 32px buttons are the tap targets. |
+| Phone (< 640) | The store passes `xl` on phones (QuickBuy quantity) so − / + and the value are 40px tap areas. Other sizes keep 32–36px buttons. |
 | Tablet / desktop | Same. |
 
 ## Motion

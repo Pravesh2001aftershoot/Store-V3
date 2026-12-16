@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import { Check, ArrowRight } from '@phosphor-icons/react'
+import { ArrowRight } from '@phosphor-icons/react'
 import { useStore, SHIPPING } from '../state/store'
 import CheckoutShell from '../components/CheckoutShell'
-import { Button, Field } from '../components/ui'
-import { cn, money } from '../lib/utils'
+import { Button, ChoiceCard, ChoiceGroup, Field, useIsPhone } from '../components/ui'
+import { money } from '../lib/utils'
 
 const REQUIRED = ['email', 'firstName', 'lastName', 'address', 'city', 'state', 'zip']
 /** A cart of only digital downloads ships nothing: just who it's for. */
@@ -49,6 +48,7 @@ export default function Checkout() {
     if (!Object.keys(errs).length) nav('/payment')
   }
 
+  const phone = useIsPhone()
   const fillDemo = () =>
     setForm({ ...form, email: 'lexie@example.com', phone: '(555) 201-4410', firstName: 'Lexie', lastName: 'Taylor', address: '24 Orchard Lane', apt: 'Apt 3', city: 'Austin', state: 'TX', zip: '78701' })
 
@@ -57,9 +57,9 @@ export default function Checkout() {
       <form onSubmit={submit} className="space-y-4" noValidate>
         <div className="flex items-end justify-between gap-4">
           <h1 className="text-36-sb">Checkout</h1>
-          <button type="button" onClick={fillDemo} className="text-13-r text-type-2 underline-offset-4 hover:text-type-0 hover:underline">
+          <Button type="button" variant="ghost" size={phone ? 'xl' : 'sm'} onClick={fillDemo} className="-mr-3">
             Fill demo details
-          </button>
+          </Button>
         </div>
 
         <Section n={1} title="Contact">
@@ -94,35 +94,19 @@ export default function Checkout() {
         </Section>
 
         <Section n={3} title="Delivery method">
-          <div className="space-y-2">
-            {SHIPPING.map((s) => {
-              const active = shipping === s.id
-              return (
-                <button
-                  type="button"
-                  key={s.id}
-                  onClick={() => dispatch({ type: 'shipping', value: s.id })}
-                  className={cn(
-                    'flex w-full items-center gap-3 rounded-xl border p-4 text-left transition',
-                    active ? 'border-edge-0 shadow-[0_0_0_1px_var(--type-0)]' : 'border-border hover:border-edge-3'
-                  )}
-                >
-                  <span className={cn('grid h-5 w-5 place-items-center rounded-full border transition', active ? 'border-primary bg-primary text-primary-foreground' : 'border-input')}>
-                    {active && (
-                      <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }}>
-                        <Check size={12} weight="bold" />
-                      </motion.span>
-                    )}
-                  </span>
-                  <span className="flex-1">
-                    <span className="block text-14-m">{s.label}</span>
-                    <span className="block text-12-r text-type-2">{s.eta}</span>
-                  </span>
-                  <span className="text-14-m">{s.price ? money(s.price) : 'Free'}</span>
-                </button>
-              )
-            })}
-          </div>
+          <ChoiceGroup label="Delivery method">
+            {SHIPPING.map((s) => (
+              <ChoiceCard
+                key={s.id}
+                indicator="start"
+                selected={shipping === s.id}
+                onClick={() => dispatch({ type: 'shipping', value: s.id })}
+                title={s.label}
+                description={s.eta}
+                aside={<span className="text-14-m text-type-0">{s.price ? money(s.price) : 'Free'}</span>}
+              />
+            ))}
+          </ChoiceGroup>
         </Section>
         </>}
 

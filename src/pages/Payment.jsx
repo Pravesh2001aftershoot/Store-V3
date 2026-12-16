@@ -93,7 +93,7 @@ export default function Payment() {
             <div key={k} className="flex items-center gap-4 px-5 py-3.5">
               <span className="w-20 shrink-0 text-type-2">{k}</span>
               <span className="min-w-0 flex-1 truncate">{v}</span>
-              <Link to="/checkout" className="text-13-m underline-offset-4 hover:underline">
+              <Link to="/checkout" className="inline-flex items-center text-13-m underline-offset-4 hover:underline max-sm:min-h-10">
                 Change
               </Link>
             </div>

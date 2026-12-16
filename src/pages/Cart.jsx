@@ -4,7 +4,7 @@ import { Handbag, PencilSimple, Copy, Trash, Package as PackageIcon, ShieldCheck
 import { useStore } from '../state/store'
 import { lineCompareAt, lineSubtotal, unitPrice, sizeOf } from '../lib/pricing'
 import { money, plural } from '../lib/utils'
-import { Badge, Button, SplitText } from '../components/ui'
+import { Badge, Button, SplitText, useIsPhone } from '../components/ui'
 import { LineThumb, lineDuplicable, lineEditLabel, lineEditable, lineParts, lineTitle, PartSummary, PhotoStrip, partVariantText } from '../components/CartBits'
 import { PromoField, Totals } from '../components/OrderSummary'
 
@@ -12,6 +12,8 @@ const ease = [0.22, 1, 0.36, 1]
 
 function CartLine({ line }) {
   const { dispatch } = useStore()
+  // Phones: 40px line actions.
+  const act = useIsPhone() ? 'xl' : 'md'
   const nav = useNavigate()
   const parts = lineParts(line)
   const pkg = line.kind === 'package'
@@ -82,16 +84,16 @@ function CartLine({ line }) {
 
           <div className="mt-4 flex flex-wrap gap-1">
             {lineEditable(line) && (
-              <Button variant="ghost" size="md" onClick={() => nav(`/build/edit/${line.id}`)} icon={PencilSimple}>
+              <Button variant="ghost" size={act} onClick={() => nav(`/build/edit/${line.id}`)} icon={PencilSimple}>
                 {lineEditLabel(line)}
               </Button>
             )}
             {lineDuplicable(line) && (
-              <Button variant="ghost" size="md" onClick={() => dispatch({ type: 'duplicate', id: line.id })} icon={Copy}>
+              <Button variant="ghost" size={act} onClick={() => dispatch({ type: 'duplicate', id: line.id })} icon={Copy}>
                 Duplicate
               </Button>
             )}
-            <Button variant="negative-outline" size="md" onClick={() => dispatch({ type: 'remove', id: line.id })} icon={Trash}>
+            <Button variant="negative-outline" size={act} onClick={() => dispatch({ type: 'remove', id: line.id })} icon={Trash}>
               Remove
             </Button>
           </div>
@@ -115,11 +117,11 @@ export default function Cart() {
         </div>
         <h1 className="mt-6 text-30-m">Your cart is empty</h1>
         <p className="mt-2 text-type-2">Pick a product, choose your favourite photos and we’ll take care of the rest.</p>
-        <div className="mt-8 flex gap-3">
-          <Button as={Link} to="/shop" size="2xl" icon={ArrowRight} iconPosition="right" interaction="slide">
+        <div className="mt-8 flex gap-3 max-sm:w-full max-sm:flex-col">
+          <Button as={Link} to="/shop" size="2xl" className="max-sm:w-full" icon={ArrowRight} iconPosition="right" interaction="slide">
             Shop products
           </Button>
-          <Button as={Link} to="/packages" size="2xl" variant="outline">
+          <Button as={Link} to="/packages" size="2xl" variant="outline" className="max-sm:w-full">
             See packages
           </Button>
         </div>
@@ -138,7 +140,7 @@ export default function Cart() {
               <CartLine key={l.id} line={l} />
             ))}
           </AnimatePresence>
-          <Link to="/shop" className="inline-block pt-2 text-14-m text-type-1 underline-offset-4 hover:underline">
+          <Link to="/shop" className="inline-flex items-center pt-2 text-14-m max-sm:min-h-10 max-sm:pt-0 text-type-1 underline-offset-4 hover:underline">
             ← Continue shopping
           </Link>
         </div>

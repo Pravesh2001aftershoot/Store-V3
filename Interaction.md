@@ -137,6 +137,7 @@ Esc and backdrop tap also close the sheet. Body scroll is locked while it's open
 |---|---|---|---|---|
 | Swatch ([Swatches](#choicecard-and-swatches-srccomponentsuichoicecardjsx) `circle`) | Hover / select / ← → ↑ ↓ | Ring changes; arrow keys move to the next colour and pick it | Hover ring `--ui--border-swatch-hover`. Selected 2px `edge-0` ring with a 2px gap. Tailwind default | Tailwind |
 | Size / segmented / card option ([ChoiceCard](#choicecard-and-swatches-srccomponentsuichoicecardjsx), no dot) | Hover / select / ← → ↑ ↓ | Border and fill; arrow keys move to the next option and pick it | Hover border `edge-3`, fill `surface-2`. Selected `edge-0` border on `surface-2`. Tailwind default | Tailwind |
+| Phone tap areas | < 640px | Swatches are 40px circles (`md`) and size / segmented / card options are `md` ChoiceCards (44px+ tall), even where `compact` (Builder's print options panel) asks for the small ones | n/a | n/a |
 | Prices on a variant-priced product | Any option changes | Size tiles re-read their price (that size with the other current choices); cards re-read their difference from the current choice ("+$20" / "−$10" / "Incl."); the header's "+$X" isn't shown. No transition | `choicePrices()` → `prices` | React |
 
 ### `ChoiceCard` and `Swatches`: [src/components/ui/ChoiceCard.jsx](src/components/ui/ChoiceCard.jsx), [Swatches.jsx](src/components/ui/Swatches.jsx)
@@ -190,8 +191,8 @@ The drawer opens from the header cart button on every store screen. It also open
 | Cart line | Removed | Slides right and fades | `opacity → 0`, `x → 40`, `0.4s`, `ease` | framer-motion |
 | Cart line | Another line is removed | Moves to its new position | `layout` | framer-motion |
 | Cart line | Hover | Background | `→ surface-2`, Tailwind default | Tailwind |
-| Edit / Remove links (no Duplicate in the drawer; it's on the Cart page) | Hover / press | [Button](#button-srccomponentsuibuttonjsx) `link` `xs`: underlined on hover | Button | Tailwind |
-| Close button | Hover | Background | Tailwind default | Tailwind |
+| Edit / Remove links (no Duplicate in the drawer; it's on the Cart page) | Hover / press | [Button](#button-srccomponentsuibuttonjsx) `link` `xs`: underlined on hover. On phones (< 640) they are ghost `xl` Buttons (40px tall) | Button | Tailwind |
+| Close button | Hover | Background. 36px; 40px on phones (`Dialog touch`) | Tailwind default | Tailwind |
 
 ---
 
@@ -542,8 +543,9 @@ The panel opens from "Buy print" on a tile or in the lightbox, or on Digital Dow
 | Unit price and total | Option or quantity change | [AnimatedNumber](#animatednumber-prices-srccomponentsuiindexjsx) roll | n/a | framer-motion |
 | Quantity (`Stepper`) | Tap − / +, type, ↑ / ↓ | − / + change the count by 1 (1–20; each button disables at its limit). Tapping the count opens the number pad; the typed count commits on blur or Enter, clamped to 1–20, and an empty entry puts the last count back. Box edge darkens on hover and turns `edge-focus` while focused | Colour, Tailwind default | Tailwind |
 | Crop editor (step 3) | Drag, pinch, wheel | See [CropEditor](#cropeditor-srccomponentscropeditorjsx) | n/a | n/a |
-| Orientation (`Tabs variant="fill"`, step 3) | Tap Portrait / Landscape | The white thumb slides to it and the crop resets | Thumb `layoutId`, `0.35s`, `ease` | framer-motion |
-| Zoom (`Slider`, step 3) | Drag, arrow keys, or the − / + magnifiers | The crop zooms live; − / + nudge by 10% and disable at 100% / 300%. The thumb edge darkens on hover and scales to 1.1 while dragged | Thumb `150ms` | CSS |
+| Orientation (`Tabs variant="fill"`, step 3) | Tap Portrait / Landscape | The white thumb slides to it and the crop resets. 36px options, 40px on phones | Thumb `layoutId`, `0.35s`, `ease` | framer-motion |
+| Zoom (`Slider`, step 3) | Drag, arrow keys, or the − / + magnifiers | The crop zooms live; − / + nudge by 10% and disable at 100% / 300%. The thumb edge darkens on hover and scales to 1.1 while dragged. On phones it is `Slider size="xl"` (40px tall row, 40px − / +) | Thumb `150ms` | CSS |
+| Phone tap areas | < 640px | The header's ← and ✕ are 40px (`Dialog touch`); Full store, See all, Reset and Keep browsing are `xl` Buttons; the quantity is `Stepper size="xl"`; swatches are 40px circles and option cards `md` (through `OptionGroup`) | n/a | n/a |
 | Quality note (`Alert`, step 3) | Zoom or size change | Tone follows the print DPI: success "Great quality", neutral "Good quality", warning "Low resolution"; Reset puts the crop back to the default | Instant | React |
 | "In your cart" badge (done step) | Step appears | Pops in | `scale 0.6 → 1`, `opacity 0 → 1`, `0.4s`, `ease`, delay `0.15s` | framer-motion |
 
@@ -661,6 +663,7 @@ Applies to `/store`, `/shop`, `/product/:id`, `/packages`, `/packages/:id` and `
 | Header bar | Scroll past 12px | The bottom border appears. The background is always solid `surface-0` | Border `transparent → border`, `transition-colors duration-500` | Tailwind |
 | Nav underline (desktop) | Route changes | Slides to the active link | `layoutId="nav-underline"`, `0.4s`, `ease` | framer-motion |
 | Nav links, "Back to gallery", footer links | Hover | Colour / background | Tailwind default | Tailwind |
+| Wordmark, footer links, "Back to {client} gallery" (phone menu) | Tap | Text links with a 40px tall tap area on phones (the footer lists drop their 10px gaps there to make room) | n/a | n/a |
 | Cart button count | Item count changes | The Button's `count` badge pops in with the new number (not on page load). The button's name reads "Open cart, N items" | `scale 0.6 → 1`, `0.3s`, `ease` | framer-motion (in `Button`) |
 | Cart button | Hover / press | [Button](#button-srccomponentsuibuttonjsx) `default`: background `→ primary-hover` (#303030), presses to 0.98 | Button | Tailwind |
 | Mobile menu | Open / close | Wipes down from the top | `clipPath inset(0 0 100% 0) → inset(0 0 0% 0)`, `0.6s`, `ease`. Exit reverses it | framer-motion |
@@ -727,14 +730,15 @@ The words, the hero's three images (photo or product mockup; the motion above is
 |---|---|---|---|---|
 | Preview | View switch (In room / Detail / Photo) | Crossfade | `opacity 0 → 1`, exit `→ 0`, `0.4s`. `mode="wait"`, `initial={false}` | framer-motion |
 | Preview, "Detail" view | Switch to Detail | Zooms into the piece | `scale 1 → 2.1`, `0.8s`, `ease`, origin `30% 30%` ([ProductMockup](#productmockup-srccomponentsproductmockupjsx)) | framer-motion |
-| View switcher pill | View changes | The dark pill slides | `layoutId="view-pill"`, `0.4s`, `ease`. Text colour uses the Tailwind default | framer-motion |
+| View switcher (`Tabs variant="fill"`, `role="radiogroup"`, "Preview") | View changes | The white thumb slides to In room / Detail / Photo. Options are 36px, 40px on phones | Thumb `layoutId`, `0.35s`, `ease` | framer-motion |
 | Price | Option change | [AnimatedNumber](#animatednumber-prices-srccomponentsuiindexjsx) | n/a | framer-motion |
 | Options | Hover / select | [OptionGroup](#optiongroup-swatches-sizes-cards-srccomponentsoptiongroupjsx). The mockup resizes with `layout` `0.6s` | n/a | Tailwind + framer-motion |
 | "Choose photos" CTA | Hover / press | [Button](#button-srccomponentsuibuttonjsx) with the `slide` arrow | n/a | Tailwind |
 | "Save more in a package" rows | Hover | Background `→ surface-2`. The arrow nudges right `4px` | Tailwind default | Tailwind |
 | Details / Shipping / Care | Click | [Accordion](#accordion-srccomponentsuiindexjsx). The first item is open by default. Shipping & production and Care show only when the product has that text. In the dashboard preview, the editor's Content tab opens every item | n/a | framer-motion |
 | Related products | Hover | [ProductCard](#productcard-srccomponentsproductcardjsx) | n/a | Tailwind |
-| Image thumbnails (photographer's own products with images) | Click | Shows that image in the preview with the same crossfade; the first thumbnail (the mockup) goes back to it, and changing an option does too. The view switcher hides while an image shows. Selected: 2px `type-0` ring with a 2px offset; others at 70% opacity, 100% on hover | `0.4s` crossfade | framer-motion + Tailwind |
+| Image thumbnails (photographer's own products with images; 64px [PhotoTile](src/components/ui/PhotoTile.jsx)s, `aria-pressed`) | Click | Shows that image in the preview with the same crossfade; the first thumbnail (the mockup, "Preview with your photo") goes back to it, and changing an option does too. The view switcher hides while an image shows. Selected: 2px `edge-0` ring with a 2px offset and a ✓ badge; others fade to 85% on hover | `0.4s` crossfade | framer-motion + Tailwind |
+| Breadcrumbs (Store / category) | Tap | Text links; 40px tall on phones | n/a | n/a |
 | Whole Gallery Download button | Click | No Builder: adds the item to the cart and opens the [CartDrawer](#cartdrawer-srccomponentscartdrawerjsx). Its File cards pick the version; the button reads "In your cart" (opens the drawer) once that version is added, and "You own the whole gallery in this file" (disabled) once bought. Digital products show no view switcher | n/a | n/a |
 | In the dashboard's live preview (`/preview/product/:id`, also `/preview/package/:id`) | Editor change / tab switch / click | Re-renders with the unsaved draft on every change (no motion). A tab switch smooth-scrolls to the size and option pickers (`options`) or the top (128px offset). Links and the main button do nothing; pickers, views and thumbnails work as usual | `usePreviewData`, `usePreviewTarget` + `scrollToEl`, `useStayOnPage` | Browser native |
 
@@ -764,28 +768,29 @@ The words, the hero's three images (photo or product mockup; the motion above is
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
-| Step pill (top bar) | Step changes | The dark pill slides to the active step | `layoutId="step-pill"`, `0.45s`, `ease` | framer-motion |
-| Step connector lines | Step reached | Colour `border → type-0` | `transition-colors`, Tailwind default | Tailwind |
-| Total (top bar) | Selection or variant change | [AnimatedNumber](#animatednumber-prices-srccomponentsuiindexjsx) | n/a | framer-motion |
+| Steps (top bar: `Tabs variant="fill"`, "Steps": Photos · Crop · Review) | Step changes / tap a step | The white thumb slides to the active step; a passed step shows a ✓. Steps that can't be reached yet are disabled. Options are 36px, 40px on phones, where the labels always show | Thumb `layoutId`, `0.35s`, `ease` | framer-motion |
+| Total (top bar) | Selection or variant change | [AnimatedNumber](#animatednumber-prices-srccomponentsuiindexjsx). Hidden on phones, where the bottom bar already shows the total | n/a | framer-motion |
 | Step content | Step changes | Old step slides out left, new step slides in from the right | Enter `opacity 0 → 1`, `x 24 → 0`. Exit `x → -24`. `0.45s`, `ease`. `mode="wait"`. The window jumps to the top on each step change | framer-motion |
 | Notice toast (top centre, `ToastStack placement="top"` with an info icon) | Validation or variant-switch message | Drops in, fades out after 2.2s | Enter `opacity 0 → 1`, `y -8 → 0`. Exit `opacity → 0`, `y → -4`. `0.2s`, `ease` | framer-motion |
-| Close button | Hover | Background | Tailwind default | Tailwind |
-| Back / Continue buttons | Hover / press | [Button](#button-srccomponentsuibuttonjsx) | n/a | Tailwind |
+| Close button (`IconButton` `lg`, 40px) | Hover | Background | Tailwind default | Tailwind |
+| Back / Continue buttons | Hover / press | [Button](#button-srccomponentsuibuttonjsx) `2xl`. On phones Back is the ← alone, still named "Back" | n/a | Tailwind |
 | Add to cart | Click | Goes to the product or package page, then opens the [CartDrawer](#cartdrawer-srccomponentscartdrawerjsx) after `350ms` | `setTimeout` | n/a |
 
 ### Step 1: Photos
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
-| Collection tab underline | Collection changes | The underline slides | `layoutId="col-underline"`, `0.4s`, `ease` | framer-motion |
+| Collection tabs (`Tabs`, underline `md`, 48px row; `lg` on phones, each tab at least 40px wide) | Collection changes | The underline slides | Underline `layoutId`, `0.4s`, `ease` | framer-motion |
+| Select all / Fill selection / Clear | Tap | Ghost `Button` `md`; `xl` (40px) on phones | n/a | Tailwind |
 | Photo tile | Enters (first load / collection change) | Staggered fade up | `opacity 0 → 1`, `y 20 → 0`, `0.6s`, `ease`, delay `min(i, 12) × 0.03s` (capped at 0.36s) | framer-motion |
 | Photo grid | Collection changes | Reflows | `layout` on the masonry container | framer-motion |
 | Photo tile frame | Select / deselect | A dark frame grows around the photo | Padding `0 → 6px` (`p-1.5`), bg `transparent → type-0`, `transition-all duration-300` | Tailwind |
 | Photo image | Hover (unselected only) | Zoom | `scale 1 → 1.03`, `duration-700` | Tailwind |
 | Selection badge (top right) | Hover / select | Unselected: a hollow ring scales up on hover. Selected: a white disc with the order number | `scale 0.9 → 1`, bg `scrim-20 → white`. `transition-all duration-300` | Tailwind |
-| Preview button (top left) | Tile hover | Fades in | `opacity 0 → 1`, Tailwind default | Tailwind |
+| Preview button (top left, `IconButton variant="photo"`, "Preview {name}") | Tile hover or keyboard focus | Fades in. Always visible on touch screens (`pointer: coarse`), which have no hover. 32px; 40px on phones | `opacity 0 → 1`, Tailwind default | Tailwind |
 | Slot pill (package or multi-item) | Hover / active | Border and outline | Tailwind default | Tailwind |
 | Builder lightbox photo | Next / previous / arrow keys | Crossfade with a slight scale | Enter `opacity 0 → 1`, `scale 0.98 → 1`. Exit `opacity → 0`. `0.3s`. `mode="wait"`. The Radix overlay itself does not animate | framer-motion + Radix |
+| Builder lightbox ✕ / ‹ / › | Tap | `IconButton variant="dark"` `lg` (40px), named "Close", "Previous photo", "Next photo" | Tailwind default | Tailwind |
 | Selected-photo chips (bottom bar, ≥768px) | Select / deselect | Pop in / out, and the others shift over | `opacity 0 → 1`, `scale 0.6 → 1`. Exit reverses it. `layout`, framer default | framer-motion |
 | Selected-photo chip | Hover | A dark overlay with ✕ fades in | `opacity 0 → 1`, Tailwind default | Tailwind |
 
@@ -794,11 +799,13 @@ The words, the hero's three images (photo or product mockup; the motion above is
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
 | Crop stage | Drag, pinch, wheel; photo change | See [CropEditor](#cropeditor-srccomponentscropeditorjsx) | n/a | framer-motion + pointer events |
-| Film-strip thumbs | Current / hover | Current: `ring-2 ring-offset-2`. Others `opacity 70%`, hover `100%` | Tailwind default | Tailwind |
-| Print options panel ("Switch") | Open / close | Expands | `height 0 → auto`, `opacity 0 → 1`, `0.4s`, `ease`. `initial={false}` | framer-motion |
+| Film-strip thumbs ("Crop photo N", `aria-current` on the current one) | Current / hover | Current: `ring-2 ring-offset-2`. Others `opacity 70%`, hover `100%` | Tailwind default | Tailwind |
+| ‹ / › on the crop stage | Tap | `IconButton variant="outline"` `lg` (40px), "Previous photo" / "Next photo"; disabled at the ends | Tailwind default | Tailwind |
+| Print options panel ("Switch" / "Cancel", a `secondary` Button: `sm`, `xl` on phones) | Open / close | Expands | `height 0 → auto`, `opacity 0 → 1`, `0.4s`, `ease`. `initial={false}` | framer-motion |
 | Apply buttons | A draft option changes | The side panel scrolls to keep them visible | `scrollIntoView({ block: 'nearest', behavior: 'smooth' })` | Browser native |
-| Orientation (`Tabs variant="fill"`, Portrait / Landscape) | Tap | The white thumb slides to it and the crop resets | Thumb `layoutId`, `0.35s`, `ease` | framer-motion |
-| Zoom (`Slider`) | Drag, arrow keys, or the − / + magnifiers | The crop zooms live (100–300%); − / + nudge by 10% and disable at the ends | Thumb `150ms` | CSS |
+| Orientation (`Tabs variant="fill"`, Portrait / Landscape) | Tap | The white thumb slides to it and the crop resets. 36px options, 40px on phones | Thumb `layoutId`, `0.35s`, `ease` | framer-motion |
+| Zoom (`Slider`) | Drag, arrow keys, or the − / + magnifiers | The crop zooms live (100–300%); − / + nudge by 10% and disable at the ends. On phones it is `Slider size="xl"`: the whole 40px row takes a tap and − / + are 40px | Thumb `150ms` | CSS |
+| Reset / Remove photo | Tap | `Button` `md`; `xl` (40px) on phones | n/a | Tailwind |
 | Quality note (`Alert`) | Zoom or photo change | Tone follows the print quality: success, neutral or warning | Instant | React |
 
 ### Step 3: Review
@@ -806,7 +813,7 @@ The words, the hero's three images (photo or product mockup; the motion above is
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
 | Item cards | Step appears | Staggered fade up | `opacity 0 → 1`, `y 16 → 0`, `0.6s`, `ease`, delay `si × 0.08s` | framer-motion |
-| "Edit crops" | Click | Jumps back to step 2 at that item, using the step slide above | n/a | framer-motion |
+| "Edit crops" (ghost `Button` `sm`, `xl` on phones) | Click | Jumps back to step 2 at that item, using the step slide above | n/a | framer-motion |
 | Digital Download build | Steps | The Crop step is skipped: the top bar shows Photos → Review, the Photos button reads "Review" with "N photos → N high-res files", Review shows plain thumbnails (no "Edit crops") and a download note, and editing a cart line starts on Photos | Same step slide | framer-motion |
 
 ---
@@ -819,9 +826,9 @@ The words, the hero's three images (photo or product mockup; the motion above is
 | Cart line | Added (for example by Duplicate) | Fade up | `opacity 0 → 1`, `y 16 → 0`, `0.5s`, `ease`. `initial={false}` on the list | framer-motion |
 | Cart line | Removed | Slides left and fades | `opacity → 0`, `x → -40`, `0.3s` (the exit sets its own duration) | framer-motion |
 | Cart line | Neighbour added or removed | Moves to its new position | `layout` | framer-motion |
-| Edit / Duplicate / Remove | Hover | Edit and Duplicate: ghost [Button](#button-srccomponentsuibuttonjsx). Remove: `negative-outline` Button (red text and edge, `surface-1 → destructive-bg` on hover) | Tailwind `duration-300` | Tailwind |
+| Edit / Duplicate / Remove | Hover | Edit and Duplicate: ghost [Button](#button-srccomponentsuibuttonjsx). Remove: `negative-outline` Button (red text and edge, `surface-1 → destructive-bg` on hover). `md` (32px); `xl` (40px) on phones | Tailwind `duration-300` | Tailwind |
 | Digital lines | n/a | "Edit photos" instead of Edit, no Duplicate; "Original resolution · No watermark · Instant download". With only files in the cart, shipping reads "Instant download" and the drawer note "Taxes calculated at checkout. Downloads unlock as soon as you pay." | n/a | n/a |
-| Discount code (`PromoField`) | Apply or Enter | A valid code (any case) swaps the `Field` for a "{CODE} · N% off" row; anything else shows "That code isn’t valid" as the field's error, which clears as soon as you type. ✕ (`IconButton`, "Remove code") takes the code off and brings the field back | n/a | n/a |
+| Discount code (`PromoField`) | Apply or Enter | A valid code (any case) swaps the `Field` for a "{CODE} · N% off" row; anything else shows "That code isn’t valid" as the field's error, which clears as soon as you type. ✕ (`IconButton`, "Remove code", 32px, 40px on phones) takes the code off and brings the field back | n/a | n/a |
 | Promo code, totals, empty state | n/a | No animation | n/a | n/a |
 
 ---
@@ -832,9 +839,9 @@ The words, the hero's three images (photo or product mockup; the motion above is
 |---|---|---|---|---|
 | Form column (shared with Payment) | Page load | Fade up | `opacity 0 → 1`, `y 14 → 0`, `0.6s`, `ease` | framer-motion |
 | Text fields | Focus | See [Field](#field-text-input-srccomponentsuiindexjsx) | n/a | Tailwind |
-| Delivery method card | Hover / select | Border and outline | Tailwind default | Tailwind |
-| Radio dot | Select | Fills dark | `transition`, Tailwind default | Tailwind |
-| Radio check icon | Select | Pops in | `scale 0 → 1`, framer default (spring) | framer-motion |
+| Delivery method (`ChoiceCard`s in a `ChoiceGroup` "Delivery method", radio at the start, price as `aside`) | Hover / select / ←→↑↓ | Selected: `edge-0` border on `surface-2`, the `Radio` dot pops in. Arrow keys move and pick | Radio dot `scale 0 → 1`, `0.2s`, `ease` | framer-motion |
+| "Fill demo details" | Tap | Fills the form with demo details. Ghost `Button` `sm`; `xl` (40px) on phones | n/a | n/a |
+| Steps (Cart › Details › Payment, `nav` "Checkout steps") | Tap an earlier step | Goes back to it; the current step is bold with `aria-current="step"`. In the header from 640px; on phones a 48px row of its own under the header, with 40px tall links, so Cart and Details stay reachable | n/a | n/a |
 | "Continue to payment" | Hover / press | [Button](#button-srccomponentsuibuttonjsx) with the `slide` arrow | n/a | Tailwind |
 | Files-only cart | Page load | Only Email (full row) and First / Last name, with "Nothing to ship: your downloads unlock…"; no address or delivery method. Continue checks just those three | n/a | n/a |
 
@@ -859,7 +866,7 @@ These are observations, not changes. They are useful when tidying up motion.
 2. **Hover timing differs from DesignSystem.md.** That doc says 0.3s for hover changes. Most hovers use bare `transition`, which is Tailwind's 150ms. Only `Button` and a few tiles use `duration-300`.
 3. **`ease` is redeclared in about 15 files.** A single export (for example from `src/lib/utils.js`) would keep it in one place.
 4. **Two different lightboxes.** The gallery loupe slides horizontally (`0.25s`, `easeOut`, swipe support). The Builder lightbox crossfades with a scale (`0.3s`, no swipe) and has no overlay animation.
-5. **Some animations use framer defaults.** The cart and Quick buy overlays, the bottom-bar photo chips, the checkout radio check, and the Accordion plus icon set no `transition`. They use framer's spring/tween defaults instead of the shared `ease`.
+5. **Some animations use framer defaults.** The cart and Quick buy overlays, the bottom-bar photo chips and the Accordion plus icon set no `transition`. They use framer's spring/tween defaults instead of the shared `ease`.
 6. **The Home hero image 3** has both an entrance `y` (`40 → 0`) and a scroll-linked `y` (`0 → -200px`) on the same element.
 7. **Portfolio hover scrub is mouse-only.** Touch visitors see only the cover, and there is no keyboard equivalent.
 8. **Portfolio photos don't fade in.** Gallery tiles fade in over `500ms` when loaded; portfolio covers and gallery-page photos appear abruptly over the grey placeholder.

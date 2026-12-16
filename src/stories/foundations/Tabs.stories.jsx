@@ -132,11 +132,11 @@ export const SingleTab = {
 /** `variant="fill"`: equal options on a `surface-2` track, the chosen one on a sliding white thumb. */
 export const Fill = { name: 'Fill', args: { variant: 'fill', items: textSizes, value: 'm', label: 'Text size', role: 'radiogroup' } }
 export const FillSizes = {
-  name: 'Fill sizes (S · M)',
+  name: 'Fill sizes (S · M · L)',
   render: () => (
     <div className="max-w-[400px] space-y-4">
       {TAB_SIZE_NAMES.map((s, i) => (
-        <div key={s} className="space-y-1.5"><span className="text-12-r text-type-2">{s} · {[32, 36][i]}px options, {[40, 44][i]}px track</span><Controlled variant="fill" size={s} items={textSizes} value="m" label={`Text size ${s}`} role="radiogroup" /></div>
+        <div key={s} className="space-y-1.5"><span className="text-12-r text-type-2">{s} · {[32, 36, 40][i]}px options, {[40, 44, 48][i]}px track</span><Controlled variant="fill" size={s} items={textSizes} value="m" label={`Text size ${s}`} role="radiogroup" /></div>
       ))}
     </div>
   ),

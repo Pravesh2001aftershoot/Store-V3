@@ -4,19 +4,20 @@ import { useStore, PROMOS } from '../state/store'
 import { lineSubtotal } from '../lib/pricing'
 import { money } from '../lib/utils'
 import { LineThumb, lineParts, lineTitle, PartSummary } from './CartBits'
-import { Button, Field, IconButton } from './ui'
+import { Button, Field, IconButton, useIsPhone } from './ui'
 
 export function PromoField() {
   const { promo, dispatch } = useStore()
   const [code, setCode] = useState('')
   const [err, setErr] = useState('')
+  const phone = useIsPhone()
   if (promo)
     return (
       <div className="flex items-center justify-between rounded-lg bg-surface-2 px-3 py-2 text-13-r">
         <span className="flex items-center gap-1.5 font-medium">
           <Tag size={16} /> {promo} · {PROMOS[promo] * 100}% off
         </span>
-        <IconButton variant="ghost" size="sm" icon={X} label="Remove code" onClick={() => dispatch({ type: 'promo', value: null })} />
+        <IconButton variant="ghost" size={phone ? 'lg' : 'sm'} icon={X} label="Remove code" onClick={() => dispatch({ type: 'promo', value: null })} />
       </div>
     )
   const apply = (e) => {

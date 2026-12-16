@@ -20,11 +20,11 @@ export default {
 
 export const Playground = {}
 export const Sizes = {
-  name: 'Sizes (S · M · L)',
+  name: 'Sizes (S · M · L · XL)',
   render: () => (
     <div className="flex flex-wrap items-center gap-4">
       {STEPPER_SIZES.map((s, i) => (
-        <div key={s} className="flex flex-col items-start gap-1.5"><span className="text-12-r text-type-2">{s} · {[38, 42, 46][i]}px</span><Controlled size={s} value={2} min={1} max={20} /></div>
+        <div key={s} className="flex flex-col items-start gap-1.5"><span className="text-12-r text-type-2">{s} · {[38, 42, 46, 48][i]}px</span><Controlled size={s} value={2} min={1} max={20} /></div>
       ))}
     </div>
   ),

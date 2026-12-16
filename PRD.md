@@ -227,6 +227,7 @@ A one-page website the photographer builds in the dashboard's Website tab (see [
 - Fully responsive (mobile, tablet, desktop), with touch gestures for cropping.
 - Motion is subtle and meaningful: reveals on scroll, animated prices, step transitions.
 - Accessible: icon buttons have labels, toggles use `aria-pressed`, the lightbox supports the keyboard, and dialogs use Radix.
+- Touch-friendly on phones: on every store screen (shop, product, packages, Builder, cart, checkout, payment, Quick buy), each button, icon button, field, option, slider and text link gives at least a 40px tap area below 640px (beyond WCAG 2.2 AA's 24px), with links inside a sentence the only exception. Every action is reachable at every width: the checkout steps (Cart › Details › Payment) show on phones as a row under the header, and the Builder's photo Preview is always visible on touch screens.
 
 ## 8. Success metrics (for the real product)
 

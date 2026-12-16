@@ -13,7 +13,11 @@ const SIZES = {
   md: '[--range-track:4px] [--range-thumb:18px]',
   // Touch-first controls.
   lg: '[--range-track:6px] [--range-thumb:22px]',
+  // Phone touch size (store crop zoom on phones): a 40px tall hit area and 40px ± buttons.
+  xl: 'range-touch [--range-track:6px] [--range-thumb:24px]',
 }
+// ± button size per slider size: 32px, 40px at `xl`.
+const BUTTON = { xl: 'lg' }
 export const SLIDER_SIZES = Object.keys(SIZES)
 
 /**
@@ -21,6 +25,7 @@ export const SLIDER_SIZES = Object.keys(SIZES)
  * (`showValue={false}` hides it). Without a label, pass `aria-label`. `startIcon` / `endIcon` (Phosphor
  * components) add ghost buttons either side that move the value by `nudge` (default 10 steps), as the
  * QuickBuy crop zoom does; name them with `startLabel` / `endLabel`. `disabled` greys it out.
+ * `size`: `sm` · `md` (default) · `lg` · `xl` (touch: 40px tall hit area, 24px thumb, 40px ± buttons; store screens on phones).
  */
 export function Slider({
   label,
@@ -54,7 +59,7 @@ export function Slider({
         </label>
       )}
       <div className="flex items-center gap-2">
-        {Start && <IconButton variant="ghost" size="sm" label={startLabel} icon={Start} disabled={disabled || value <= min} onClick={() => onChange(clamp(value - by))} />}
+        {Start && <IconButton variant="ghost" size={BUTTON[size] ?? 'sm'} label={startLabel} icon={Start} disabled={disabled || value <= min} onClick={() => onChange(clamp(value - by))} />}
         <input
           id={id}
           type="range"
@@ -68,7 +73,7 @@ export function Slider({
           style={{ '--p': `${pct}%` }}
           {...props}
         />
-        {End && <IconButton variant="ghost" size="sm" label={endLabel} icon={End} disabled={disabled || value >= max} onClick={() => onChange(clamp(value + by))} />}
+        {End && <IconButton variant="ghost" size={BUTTON[size] ?? 'sm'} label={endLabel} icon={End} disabled={disabled || value >= max} onClick={() => onChange(clamp(value + by))} />}
       </div>
     </div>
   )

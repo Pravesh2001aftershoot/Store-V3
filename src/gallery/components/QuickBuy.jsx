@@ -19,7 +19,7 @@ import { gallery } from '../../data/gallery'
 import { cellAspect, choicePrices, defaultOrientation, defaultVariant, frameInches, fromPrice, packagePrice, packageSavePct, packageValue, sizeOf, unitPrice } from '../../lib/pricing'
 import { DEFAULT_CROP, printDpi, quality } from '../../lib/crop'
 import { useStore } from '../../state/store'
-import { Alert, AnimatedNumber, Badge, Button, ChoiceCard, Dialog, DialogClose, DialogBody, DialogHeader, Slider, StepProgress, Stepper, Tabs } from '../../components/ui'
+import { Alert, AnimatedNumber, Badge, Button, ChoiceCard, Dialog, DialogClose, DialogBody, DialogHeader, Slider, StepProgress, Stepper, Tabs, useIsPhone } from '../../components/ui'
 import ProductMockup from '../../components/ProductMockup'
 import { PackageCollage } from '../../components/PackageCard'
 import OptionGroup from '../../components/OptionGroup'
@@ -53,7 +53,7 @@ export default function QuickBuy({ photo, onClose, startProduct, startVariant, d
   const open = !!photo
 
   return (
-    <Dialog open={open} onClose={onClose} variant="panel" size="lg" initialFocus>
+    <Dialog open={open} onClose={onClose} variant="panel" size="lg" initialFocus touch>
       {last.current && <Flow key={`${last.current.id}:${startProduct ?? ''}:${startVariant?.size ?? ''}`} photo={last.current} start={startProduct} startVariant={startVariant} digital={digital} onClose={onClose} />}
     </Dialog>
   )
@@ -113,6 +113,7 @@ const validChoices = (product, variant) => Object.fromEntries(
 function Flow({ photo, start, startVariant, digital, onClose }) {
   const { lines, dispatch, totals } = useStore()
   const nav = useNavigate()
+  const phone = useIsPhone()
   const bodyRef = useRef(null)
   const [flow, send] = useReducer(flowReducer, FLOW_START, (s) =>
     start && productById[start] ? flowReducer(s, { type: 'pick', product: productById[start], photo, variant: startVariant }) : s
@@ -163,7 +164,7 @@ function Flow({ photo, start, startVariant, digital, onClose }) {
         title={step === QB.ADDED ? 'Added to cart' : step === QB.PRODUCT ? 'Buy' : product.name}
         onBack={step === QB.OPTIONS || step === QB.CROP ? () => send({ type: 'back' }) : undefined}
         actions={step === QB.PRODUCT && (
-          <Button variant="outline" size="md" icon={Storefront} onClick={() => leave('/store')}>
+          <Button variant="outline" size={phone ? 'xl' : 'md'} icon={Storefront} onClick={() => leave('/store')}>
             Full store
           </Button>
         )}
@@ -320,13 +321,14 @@ function ProductStep({ photo, menu, cat, onCat, digital, onPick, onStore, onPack
  * opens the package's page in the store, closing the panel first; "See all" opens /packages. Hidden with none.
  */
 function PackagesRow({ onAll, onOpen }) {
+  const phone = useIsPhone()
   const list = [...packages].sort((a, b) => (b.popular ? 1 : 0) - (a.popular ? 1 : 0) || packageSavePct(b) - packageSavePct(a)).slice(0, 3)
   if (!list.length) return null
   return (
     <section aria-labelledby="qb-packages" className="mt-7 border-t border-border pt-6">
       <div className="mb-3 flex items-center justify-between gap-3">
         <p id="qb-packages" className="text-13-m text-type-0">Save with a package</p>
-        <Button variant="ghost" size="sm" icon={ArrowRight} iconPosition="right" onClick={onAll} className="-mr-2 shrink-0">
+        <Button variant="ghost" size={phone ? 'xl' : 'sm'} icon={ArrowRight} iconPosition="right" onClick={onAll} className="-mr-2 shrink-0">
           See all
         </Button>
       </div>
@@ -439,6 +441,7 @@ function FileStep({ product, variant, entry, owned, inCart, onOption }) {
 }
 
 function OptionsStep({ product, variant, entry, qty, setQty, onOption }) {
+  const phone = useIsPhone()
   return (
     <div>
       <ProductMockup product={product} variant={variant} items={[entry]} className="aspect-[5/4] rounded-xl" />
@@ -460,7 +463,7 @@ function OptionsStep({ product, variant, entry, qty, setQty, onOption }) {
             <p className="text-13-m text-type-0">Quantity</p>
             <p className="text-12-r text-type-2">Copies of this photo</p>
           </div>
-          <Stepper value={qty} onChange={setQty} min={1} max={MAX_QTY} label="Quantity" />
+          <Stepper size={phone ? 'xl' : 'md'} value={qty} onChange={setQty} min={1} max={MAX_QTY} label="Quantity" />
         </div>
       </div>
     </div>
@@ -471,6 +474,8 @@ function OptionsStep({ product, variant, entry, qty, setQty, onOption }) {
 const PortraitIcon = (props) => <Rectangle {...props} className={cn(props.className, 'rotate-90')} />
 
 function CropStep({ photo, product, variant, entry, setEntry }) {
+  // Phones: 40px orientation options, zoom buttons and Reset; a 40px tall zoom slider.
+  const phone = useIsPhone()
   const crop = entry.crop || DEFAULT_CROP
   const aspect = cellAspect(product, variant, entry.orientation)
   const inches = frameInches(product, variant, entry.orientation)
@@ -496,6 +501,7 @@ function CropStep({ photo, product, variant, entry, setEntry }) {
           <p className="mb-2 text-13-m">Orientation</p>
           <Tabs
             variant="fill"
+            size={phone ? 'lg' : 'md'}
             role="radiogroup"
             label="Orientation"
             items={[{ id: 'portrait', label: 'Portrait', icon: PortraitIcon }, { id: 'landscape', label: 'Landscape', icon: Rectangle }]}
@@ -506,6 +512,7 @@ function CropStep({ photo, product, variant, entry, setEntry }) {
       )}
 
       <Slider
+        size={phone ? 'xl' : 'md'}
         label="Zoom"
         min={1}
         max={3}
@@ -525,7 +532,7 @@ function CropStep({ photo, product, variant, entry, setEntry }) {
         icon={q.tone === 'low' ? undefined : CheckCircle}
         title={q.label}
         action={
-          <Button variant="ghost" size="md" onClick={() => update({ crop: DEFAULT_CROP })} icon={ArrowCounterClockwise}>
+          <Button variant="ghost" size={phone ? 'xl' : 'md'} onClick={() => update({ crop: DEFAULT_CROP })} icon={ArrowCounterClockwise}>
             Reset
           </Button>
         }
@@ -572,7 +579,7 @@ function AddedStep({ product, variant, entry, qty, total, itemCount, onCheckout,
         </Button>
       </div>
       <DialogClose asChild>
-        <Button variant="ghost" size="lg" className="mt-2">Keep browsing the gallery</Button>
+        <Button variant="ghost" size="xl" className="mt-2">Keep browsing the gallery</Button>
       </DialogClose>
     </div>
   )

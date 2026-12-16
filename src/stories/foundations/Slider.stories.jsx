@@ -22,10 +22,10 @@ export default {
 
 export const Playground = {}
 export const Sizes = {
-  name: 'Sizes (S · M · L)',
+  name: 'Sizes (S · M · L · XL)',
   render: () => (
     <div className="space-y-6">
-      {SLIDER_SIZES.map((s, i) => <Controlled key={s} label={`${s} · thumb ${[16, 18, 22][i]}px, track ${[4, 4, 6][i]}px`} size={s} value={40} min={0} max={100} format={(v) => `${v}%`} />)}
+      {SLIDER_SIZES.map((s, i) => <Controlled key={s} label={`${s} · thumb ${[16, 18, 22, 24][i]}px, track ${[4, 4, 6, 6][i]}px${s === 'xl' ? ', 40px tall hit area' : ''}`} size={s} value={40} min={0} max={100} format={(v) => `${v}%`} />)}
     </div>
   ),
 }

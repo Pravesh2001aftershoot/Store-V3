@@ -25,7 +25,7 @@ export const DIALOG_SIDES = ['right', 'left']
 const CENTER_W = { sm: 'w-[min(400px,calc(100vw-32px))]', md: 'w-[min(520px,calc(100vw-32px))]', lg: 'w-[min(880px,calc(100vw-32px))]' }
 const PANEL_W = { sm: 'w-[min(300px,86vw)]', md: 'w-full sm:w-[440px]', lg: 'w-full sm:w-[460px]' }
 
-const Ctx = createContext({ variant: 'center', size: 'md', sheet: false })
+const Ctx = createContext({ variant: 'center', size: 'md', sheet: false, touch: false })
 
 function usePhone() {
   const [phone, setPhone] = useState(() => typeof window !== 'undefined' && window.matchMedia(PHONE).matches)
@@ -54,13 +54,15 @@ function usePhone() {
  * `children` sit under the row (Quick buy's step bars). Panels get a divider under it.
  */
 export function DialogHeader({ title, description, icon: Icon, actions, onBack, backLabel = 'Back', closable = true, children, className }) {
-  const { variant, size, sheet } = useContext(Ctx)
+  const { variant, size, sheet, touch } = useContext(Ctx)
   const panel = variant === 'panel'
   const big = !panel && !sheet && size !== 'sm'
+  // ← and ✕: 36px, or 40px on phones when the Dialog is `touch`.
+  const control = touch ? 'lg' : 'md'
   return (
     <div className={cn('shrink-0 px-5', panel ? 'border-b border-(--ui--border-dialog-header) pb-3 pt-4' : sheet ? 'pb-2 pt-1' : 'pb-2 pt-5', className)}>
       <div className={cn('flex gap-3', panel || Icon ? 'items-center' : 'items-start')}>
-        {onBack && <IconButton variant="ghost" icon={ArrowLeft} label={backLabel} onClick={onBack} className="-ml-1.5 -mr-1 text-(--ui--text-dialog-title)" />}
+        {onBack && <IconButton variant="ghost" size={control} icon={ArrowLeft} label={backLabel} onClick={onBack} className="-ml-1.5 -mr-1 text-(--ui--text-dialog-title)" />}
         {Icon && (
           <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-(--ui--surface-dialog-icon) text-(--ui--text-dialog-icon)">
             {isValidElement(Icon) ? Icon : <Icon size={20} />}
@@ -75,7 +77,7 @@ export function DialogHeader({ title, description, icon: Icon, actions, onBack, 
             {actions}
             {closable && (
               <RD.Close asChild>
-                <IconButton icon={X} label="Close" />
+                <IconButton size={control} icon={X} label="Close" />
               </RD.Close>
             )}
           </div>
@@ -148,6 +150,7 @@ function openFocus(e, surface, focus) {
  * - Or the shortcut: with a `title` it builds those three parts itself: the header (plus `description`, `onBack`,
  *   and `header` under the row), `children` in the body, `footer` in the footer's right slot and `footerStart`
  *   in its left slot (a `Checkbox`, `IconButton`s).
+ * - `touch`: on phones (< 640) the header's ← and ✕ are 40px instead of 36px (the store's 40px tap areas).
  * - `initialFocus`: focus the first field on open (default for `center`, off for panels). Otherwise focus
  *   goes to the surface, so Tab starts at the top.
  */
@@ -166,6 +169,7 @@ export function Dialog({
   footerStart,
   label,
   initialFocus,
+  touch = false,
   className,
   bodyClassName,
   children,
@@ -233,7 +237,7 @@ export function Dialog({
             </RD.Overlay>
             <RD.Content asChild forceMount aria-describedby={undefined} onOpenAutoFocus={(e) => openFocus(e, surfaceRef.current, focus)}>
               <motion.div ref={surfaceRef} {...box} className={cn(box.className, z, className)}>
-                <Ctx.Provider value={{ variant, size, sheet }}>
+                <Ctx.Provider value={{ variant, size, sheet, touch: touch && phone }}>
                   {sheet && (
                     <div onPointerDown={(e) => drag.start(e)} className="flex shrink-0 cursor-grab touch-none justify-center pb-2 pt-3 active:cursor-grabbing">
                       <span className="h-1 w-10 rounded-full bg-(--ui--surface-dialog-handle)" />

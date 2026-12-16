@@ -29,7 +29,7 @@ Fill:
 | `value` | id | | The chosen tab. |
 | `onChange` | `(id) => void` | | Called with the tab's id. |
 | `variant` | `underline` · `fill` | `underline` | See Variants. |
-| `size` | `sm` · `md` | `md` | See Sizes. |
+| `size` | `sm` · `md` · `lg` | `md` | See Sizes. |
 | `corner` | `pill` · `rounded` · `sharp` | `pill` | Fill only: track and thumb shape (`rounded`: 6px track, 4px thumb). |
 | `role` | `tablist` · `radiogroup` | `tablist` | `radiogroup` for a setting: tabs become `role="radio"` with `aria-checked`. |
 | `label` | string | | `aria-label` for the row. |
@@ -42,7 +42,7 @@ Fill:
 | `selected` | boolean | `false` | Shows the underline (or thumb) and `type-0` text. |
 | `group` | string | | framer-motion `layoutId` for the underline or thumb. Tabs that share it slide one between them. |
 | `variant` | `underline` · `fill` | `underline` | |
-| `size` | `sm` · `md` | `md` | See Sizes. An underline tab fills its row's height. |
+| `size` | `sm` · `md` · `lg` | `md` | See Sizes. An underline tab fills its row's height. |
 | `corner` | `pill` · `rounded` · `sharp` | `pill` | Fill thumb shape. |
 | `icon` / `iconOnly` | Phosphor component / boolean | | As on `items`. |
 | `count` | number | | Shown after the label in `type-3`. |
@@ -64,9 +64,11 @@ For a pill row that scrolls, use `Chip`.
 | S | `sm` | underline | 40px row (`h-10`) | 0 | `13-M` (13/20, 500) | 24px | Editor panes, QuickBuy categories, Analytics person dialog, portfolio genres |
 | M | `md` (default) | underline | 48px row (`h-12`) | 0 | `14-R` (14/20, 400) | 24px | Page nav (collections, genres), dashboard filters (Store categories, Albums status, Contacts type) |
 | S | `sm` | fill | 32px option, 40px track | 8px | `12-M` | 4px | Editor settings (`Segmented`) |
-| M | `md` (default) | fill | 36px option, 44px track | 12px | `13-M` | 4px | QuickBuy orientation |
+| M | `md` (default) | fill | 36px option, 44px track | 12px | `13-M` | 4px | QuickBuy and Builder orientation, Builder steps, the product view switch |
+| L | `lg` | underline | 48px row (`h-12`), each tab at least 40px wide (`min-w-10`) | 0 | `14-R` | 24px | The store's phone size for `md` rows (Builder collections) |
+| L | `lg` | fill | 40px option, 48px track | 12px | `14-M` | 4px | The store's phone size (< 640) for the `md` uses above: a 40px tap area |
 
-Icons are 16px at both sizes, 6px from the label.
+Icons are 16px at every size, 6px from the label.
 
 ### Tokens (L1)
 

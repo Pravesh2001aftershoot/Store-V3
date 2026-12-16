@@ -27,7 +27,7 @@ A range slider with an optional label and value above it, and optional − / + b
 | `step` | number | `1` | Step size. |
 | `format` | `(v) => node` | `(v) => v` | Formats the value on the right ("25%"). |
 | `showValue` | boolean | `true` | Show the value in the label row. |
-| `size` | `sm` · `md` · `lg` | `md` | Thumb and track size. |
+| `size` | `sm` · `md` · `lg` · `xl` | `md` | Thumb and track size; `xl` also makes the row and the ± buttons 40px. |
 | `disabled` | boolean | `false` | Greys the fill, fades to 60%, blocks input. |
 | `startIcon` / `endIcon` | Phosphor component | | Adds − / + style buttons either side. |
 | `startLabel` / `endLabel` | string | `"Decrease"` / `"Increase"` | Names of those buttons. |
@@ -48,8 +48,9 @@ A range slider with an optional label and value above it, and optional − / + b
 | S | `sm` | Track 4px, thumb 16px | 0 | Label → track 8px; icons 8px | Label `13-M`, value `12-R` | 16px in 32px buttons | full |
 | M | `md` (default) | Track 4px, thumb 18px | 0 | Same | Same | Same | full |
 | L | `lg` | Track 6px, thumb 22px | 0 | Same | Same | Same | full |
+| XL | `xl` | Track 6px, thumb 24px, input 40px tall | 0 | Same | Same | 20px in 40px buttons | full |
 
-The size sets `--range-track` and `--range-thumb`, which `.range` reads.
+The size sets `--range-track` and `--range-thumb`, which `.range` reads. `xl` adds `.range-touch`: the input is 40px tall with a transparent background, and the track (fill and empty) is drawn on `::-webkit-slider-runnable-track` / `::-moz-range-track`, so a tap anywhere on the row moves the thumb.
 
 ### Tokens (L1)
 
@@ -75,7 +76,7 @@ The size sets `--range-track` and `--range-thumb`, which `.range` reads.
 
 | Width | Behaviour |
 |---|---|
-| Phone (< 640) | Same, full width. Use `lg` where a bigger thumb helps; the icon buttons are 32px targets. |
+| Phone (< 640) | Same, full width. The store passes `xl` on phones (Builder and QuickBuy crop zoom) for 40px tap areas; other sizes keep 32px icon buttons. |
 | Tablet / desktop | Same. |
 
 ## Motion

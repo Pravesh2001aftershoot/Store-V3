@@ -74,6 +74,7 @@ export default {
   argTypes: {
     variant: { control: 'inline-radio', options: DIALOG_VARIANTS },
     size: { control: 'inline-radio', options: DIALOG_SIZES },
+    touch: { control: 'boolean', description: 'On phones (< 640) the header ← and ✕ are 40px instead of 36px (store screens)' },
     side: { control: 'inline-radio', options: DIALOG_SIDES },
     children: { control: false },
     footer: { control: false },
@@ -214,6 +215,15 @@ export const Panel = {
       </ChoiceGroup>
     </Demo>
   ),
+}
+
+/** `touch`: on phones the header's ← and ✕ grow from 36px to 40px (the store's cart drawer and Quick buy). View it at the phone viewport. */
+export const Touch = {
+  name: 'Touch (40px ← and ✕ on phones)',
+  args: { variant: 'panel', title: 'Your cart', description: '', touch: true, onBack: () => {} },
+  parameters: NO_FOOTER_CONTROLS,
+  globals: { viewport: { value: 'phone' } },
+  render: (args) => <Demo {...args}><p className="text-14-r text-type-2">The ← and ✕ above are 40px on phones.</p></Demo>,
 }
 
 /** A flow draws its own `DialogHeader`, so the title, ← Back and the line under it follow its step. */

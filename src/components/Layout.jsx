@@ -17,7 +17,7 @@ const ease = [0.22, 1, 0.36, 1]
 /** Photographer branding — swap `gallery.logo` for the photographer's own logo. */
 export function Wordmark({ className, inverted = false }) {
   return (
-    <Link to="/store" className={cn('flex shrink-0 items-center', className)} aria-label={`${gallery.studio} home`}>
+    <Link to="/store" className={cn('flex min-h-10 shrink-0 items-center', className)} aria-label={`${gallery.studio} home`}>
       <img
         src={gallery.logo}
         alt={gallery.studio}
@@ -147,7 +147,7 @@ function Header() {
                 </motion.div>
               ))}
             </nav>
-            <Link to={back} className="mt-auto flex items-center gap-2 text-14-r text-type-2">
+            <Link to={back} className="mt-auto flex min-h-10 items-center gap-2 text-14-r text-type-2">
               <Images size={16} /> Back to {active.client} gallery
             </Link>
           </motion.div>
@@ -178,10 +178,10 @@ function Footer() {
           ].map(([h, ls]) => (
             <div key={h}>
               <p className="mb-4 text-12-sb uppercase text-static-white-40">{h}</p>
-              <ul className="space-y-2.5">
+              <ul className="space-y-2.5 max-sm:space-y-0">
                 {ls.map(([t, to]) => (
                   <li key={t}>
-                    <Link to={to} className="text-14-r text-static-white-80 transition hover:text-static-white">
+                    <Link to={to} className="inline-flex items-center text-14-r text-static-white-80 transition hover:text-static-white max-sm:min-h-10">
                       {t}
                     </Link>
                   </li>

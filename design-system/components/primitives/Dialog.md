@@ -42,6 +42,7 @@ Build a Dialog from these three parts as its children, or pass `title`, `footer`
 | `variant` | `center` · `panel` | `center` | See Variants. |
 | `size` | `sm` · `md` · `lg` | `md` | Width (see Sizes). |
 | `side` | `right` · `left` | `right` | Panels only. |
+| `touch` | boolean | `false` | On phones (< 640) the header's ← and ✕ are 40px (`IconButton size="lg"`) instead of 36px. The store's cart drawer and QuickBuy set it. |
 | `title` | node | | Shortcut: builds `DialogHeader`, `DialogBody` (around `children`) and `DialogFooter` (`footer` on the right, `footerStart` on the left). Without it, `children` are the parts themselves. |
 | `description` | node | | A line under the title. |
 | `onBack` | `() => void` | | Shows ← before the title. |
@@ -95,7 +96,7 @@ Header: 20px side padding. Centre: 20px top, title `20-M` (`16-SB` at `sm` and i
 
 ## Responsive
 
-- Under 640px a centred Dialog is a bottom sheet; a `md` / `lg` panel fills the screen.
+- Under 640px a centred Dialog is a bottom sheet; a `md` / `lg` panel fills the screen. With `touch`, the header's ← and ✕ grow to 40px there.
 - Footers stack full width on phones, primary on top (`max-sm:flex-col-reverse`, 48px buttons), per the phone rules.
 
 ## Accessibility

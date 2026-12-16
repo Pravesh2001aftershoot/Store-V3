@@ -14,7 +14,7 @@ import {
 } from '../lib/pricing'
 import { DEFAULT_CROP, printDpi, quality } from '../lib/crop'
 import { useStore } from '../state/store'
-import { Alert, AnimatedNumber, Badge, Button, IconButton, Slider, Tabs, ToastStack } from '../components/ui'
+import { Alert, AnimatedNumber, Badge, Button, IconButton, Slider, Tabs, ToastStack, useIsPhone } from '../components/ui'
 import CropEditor from '../components/CropEditor'
 import OptionGroup from '../components/OptionGroup'
 import CroppedImage from '../components/CroppedImage'
@@ -158,45 +158,28 @@ function switchSlotVariant(slots, si, pi, variant) {
 // ---------------------------------------------------------------------------
 
 function TopBar({ title, step, goTo, canGo, total, compareAt, onClose, noCrop }) {
+  const phone = useIsPhone()
+  // Digital files have no crop: the steps are Photos and Review.
+  const items = STEPS.map((label, i) => ({ id: i, label, icon: i < step ? Check : undefined, disabled: !canGo(i) })).filter((t) => !(noCrop && t.id === STEP.CROP))
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-surface-0-90 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-3 px-3 md:px-6">
-        <div className="flex min-w-0 items-center gap-3">
-          <IconButton onClick={onClose} aria-label="Close">
-            <X size={16} />
-          </IconButton>
+        <div className="flex min-w-0 items-center gap-3 md:flex-1">
+          <IconButton size="lg" icon={X} label="Close" onClick={onClose} />
           <p className="hidden truncate text-14-sb md:block">{title}</p>
         </div>
-        <nav className="flex items-center gap-1">
-          {STEPS.map((s, i) => {
-            // Digital files have no crop: the pills are Photos and Review, numbered 1 and 2.
-            if (noCrop && i === STEP.CROP) return null
-            const done = i < step
-            const active = i === step
-            const n = noCrop && i > STEP.CROP ? i : i + 1
-            return (
-              <div key={s} className="flex items-center gap-1">
-                {i > 0 && <span className={cn('h-px w-4 transition-colors sm:w-8', done || active ? 'bg-primary' : 'bg-border')} />}
-                <button
-                  onClick={() => goTo(i)}
-                  disabled={!canGo(i)}
-                  className={cn(
-                    'relative flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-13-r transition disabled:cursor-not-allowed',
-                    active ? 'text-static-white' : done ? 'text-type-0 hover:bg-surface-2' : 'text-type-3'
-                  )}
-                >
-                  {active && <motion.span layoutId="step-pill" className="absolute inset-0 rounded-full bg-primary" transition={{ duration: 0.45, ease }} />}
-                  <span className={cn('relative grid h-5 w-5 place-items-center rounded-full text-11-m', active ? 'bg-static-white-20' : done ? 'bg-primary text-primary-foreground' : 'bg-surface-2')}>
-                    {done ? <Check size={12} weight="bold" /> : n}
-                  </span>
-                  <span className="relative hidden sm:inline">{s}</span>
-                </button>
-              </div>
-            )
-          })}
-        </nav>
-        <div className="flex shrink-0 items-baseline gap-2 text-right">
-          {compareAt && <span className="hidden text-13-r text-type-3 line-through sm:inline">{money(compareAt)}</span>}
+        <Tabs
+          variant="fill"
+          size={phone ? 'lg' : 'md'}
+          label="Steps"
+          items={items}
+          value={step}
+          onChange={goTo}
+          className="w-full min-w-0 max-w-[360px] max-sm:flex-1"
+        />
+        {/* Phones: the total is in the bottom bar, so the steps get the room. */}
+        <div className="flex shrink-0 items-baseline justify-end gap-2 text-right max-sm:hidden md:flex-1">
+          {compareAt && <span className="text-13-r text-type-3 line-through">{money(compareAt)}</span>}
           <span className="text-16-sb">
             <AnimatedNumber value={total} format={money} />
           </span>
@@ -256,14 +239,12 @@ function Lightbox({ index, setIndex, selected, onToggle }) {
                 <p className="text-13-r text-static-white-60">
                   {photo.name} · {index + 1} / {photos.length}
                 </p>
-                <Dialog.Close className="grid h-10 w-10 place-items-center rounded-full bg-static-white-10 hover:bg-static-white-20">
-                  <X size={20} />
+                <Dialog.Close asChild>
+                  <IconButton variant="dark" size="lg" icon={X} label="Close" />
                 </Dialog.Close>
               </div>
               <div className="relative flex flex-1 items-center justify-center py-4">
-                <button onClick={() => setIndex((index - 1 + photos.length) % photos.length)} className="absolute left-0 z-10 grid h-12 w-12 place-items-center rounded-full bg-static-white-10 text-static-white hover:bg-static-white-20">
-                  <CaretLeft size={20} />
-                </button>
+                <IconButton variant="dark" size="lg" icon={CaretLeft} label="Previous photo" onClick={() => setIndex((index - 1 + photos.length) % photos.length)} className="absolute left-0 z-10" />
                 <AnimatePresence mode="wait">
                   <motion.img
                     key={photo.id}
@@ -276,9 +257,7 @@ function Lightbox({ index, setIndex, selected, onToggle }) {
                     className="max-h-[78vh] max-w-full rounded object-contain"
                   />
                 </AnimatePresence>
-                <button onClick={() => setIndex((index + 1) % photos.length)} className="absolute right-0 z-10 grid h-12 w-12 place-items-center rounded-full bg-static-white-10 text-static-white hover:bg-static-white-20">
-                  <CaretRight size={20} />
-                </button>
+                <IconButton variant="dark" size="lg" icon={CaretRight} label="Next photo" onClick={() => setIndex((index + 1) % photos.length)} className="absolute right-0 z-10" />
               </div>
               <div className="flex justify-center">
                 <Button size="xl" variant={selected(photo.id) ? 'light' : 'outline'} className={selected(photo.id) ? '' : 'border-static-white-35 bg-transparent text-static-white hover:bg-static-white-10'} onClick={() => onToggle(photo)} icon={selected(photo.id) ? <Check weight="bold" /> : undefined}>
@@ -294,6 +273,7 @@ function Lightbox({ index, setIndex, selected, onToggle }) {
 }
 
 function PhotosStep({ slot, toggle, selectMany, clear }) {
+  const phone = useIsPhone()
   const [col, setCol] = useState('All')
   const [lightbox, setLightbox] = useState(null)
   const visible = photos.filter((p) => col === 'All' || p.collection === col)
@@ -303,27 +283,22 @@ function PhotosStep({ slot, toggle, selectMany, clear }) {
   return (
     <div>
       <div className="sticky top-16 z-20 -mx-3 flex flex-wrap items-center justify-between gap-3 bg-surface-0-90 px-3 py-3 backdrop-blur-xl md:-mx-6 md:px-6">
-        <div className="no-scrollbar flex gap-6 overflow-x-auto">
-          {gallery.collections.map((c) => (
-            <button
-              key={c}
-              onClick={() => setCol(c)}
-              aria-current={col === c}
-              className={cn('relative shrink-0 pt-1.5 pb-2.5 text-14-r transition', col === c ? 'text-type-0' : 'text-type-2 hover:text-type-0')}
-            >
-              {col === c && <motion.span layoutId="col-underline" className="absolute inset-x-0 bottom-0 h-0.5 bg-type-0" transition={{ duration: 0.4, ease }} />}
-              <span className="relative">{c}</span>
-            </button>
-          ))}
-        </div>
+        <Tabs
+          size={phone ? 'lg' : 'md'}
+          label="Collections"
+          items={gallery.collections.map((c) => ({ id: c, label: c }))}
+          value={col}
+          onChange={setCol}
+          className="min-w-0 max-w-full"
+        />
         <div className="flex items-center gap-1">
           {req.max > 1 && (
-            <Button variant="ghost" size="md" onClick={() => selectMany(visible)}>
+            <Button variant="ghost" size={phone ? 'xl' : 'md'} onClick={() => selectMany(visible)}>
               {req.max >= 100 ? 'Select all' : slot.product.mode === 'book' ? `Fill to ${req.min}` : 'Fill selection'}
             </Button>
           )}
           {slot.photos.length > 0 && (
-            <Button variant="ghost" size="md" onClick={clear}>
+            <Button variant="ghost" size={phone ? 'xl' : 'md'} onClick={clear}>
               Clear
             </Button>
           )}
@@ -363,13 +338,16 @@ function PhotosStep({ slot, toggle, selectMany, clear }) {
                   {sel ? o + 1 : <Check size={12} />}
                 </span>
               </button>
-              <button
+              {/* Shows on hover with a mouse; always there on touch screens, which have no hover. */}
+              <IconButton
+                variant="photo"
+                size={phone ? 'lg' : 'sm'}
+                icon={ArrowsOut}
+                label={`Preview ${p.name}`}
+                title="Preview"
                 onClick={() => setLightbox(photos.indexOf(p))}
-                className="absolute left-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-scrim-35 text-static-white opacity-0 backdrop-blur transition group-hover:opacity-100"
-                aria-label="Preview"
-              >
-                <ArrowsOut size={16} />
-              </button>
+                className="absolute left-3 top-3 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+              />
             </motion.div>
           )
         })}
@@ -391,6 +369,7 @@ function VariantPanel({ slot, draft, setDraft, twin, locked, onApply }) {
   const priceOf = (v) => (per ? unitPrice(product, v) : unitPrice(product, v, slot.photos.length))
   const twinLabel = twin && `${product.name} ${sizeOf(product, twin.variant).label}`
   const actionsRef = useRef(null)
+  const phone = useIsPhone()
   const draftKey = draft ? JSON.stringify(draft) : ''
   // keep the apply buttons in view as options change (the side panel can scroll)
   useEffect(() => {
@@ -407,12 +386,9 @@ function VariantPanel({ slot, draft, setDraft, twin, locked, onApply }) {
         {locked ? (
           <Badge tone="muted" className="shrink-0">Set by package</Badge>
         ) : (
-          <button
-            onClick={() => setDraft(draft ? null : { ...slot.variant })}
-            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface-2 px-3 py-1 text-12-m text-type-0 transition hover:bg-surface-3"
-          >
-            {draft ? 'Cancel' : <><Swap size={12} /> Switch</>}
-          </button>
+          <Button variant="secondary" size={phone ? 'xl' : 'sm'} icon={draft ? undefined : Swap} onClick={() => setDraft(draft ? null : { ...slot.variant })} className="shrink-0">
+            {draft ? 'Cancel' : 'Switch'}
+          </Button>
         )}
       </div>
 
@@ -441,7 +417,7 @@ function VariantPanel({ slot, draft, setDraft, twin, locked, onApply }) {
                   </p>
                   {canSplit && (
                     <div>
-                      <Button size="md" className="w-full" onClick={() => onApply('photo', draft)} icon={PlusCircle}>
+                      <Button size={phone ? 'xl' : 'md'} className="w-full" onClick={() => onApply('photo', draft)} icon={PlusCircle}>
                         Only this photo
                       </Button>
                       <p className="mt-1.5 text-11-r text-type-2">
@@ -451,7 +427,7 @@ function VariantPanel({ slot, draft, setDraft, twin, locked, onApply }) {
                       </p>
                     </div>
                   )}
-                  <Button size="md" variant={canSplit ? 'outline' : 'default'} className="w-full" onClick={() => onApply('all', draft)}>
+                  <Button size={phone ? 'xl' : 'md'} variant={canSplit ? 'outline' : 'default'} className="w-full" onClick={() => onApply('all', draft)}>
                     {canSplit ? `Apply to all ${slot.photos.length} photos` : 'Apply'}
                   </Button>
                   {!canSplit && twin && <p className="text-11-r text-type-2">Combines with your matching {twinLabel} item.</p>}
@@ -468,6 +444,8 @@ function VariantPanel({ slot, draft, setDraft, twin, locked, onApply }) {
 }
 
 function CropStep({ slots, items, index, setIndex, updatePhoto, removePhoto, locked, onSwitch }) {
+  // Phones: 40px orientation options, zoom buttons, Reset and Remove; a 40px tall zoom slider.
+  const phone = useIsPhone()
   const cur = items[index]
   const slot = cur && slots[cur.si]
   const entry = slot?.photos[cur.pi]
@@ -502,15 +480,11 @@ function CropStep({ slots, items, index, setIndex, updatePhoto, removePhoto, loc
             <Hand size={16} /> Drag to reposition · scroll or pinch to zoom
           </div>
           <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2">
-            <button onClick={() => setIndex(Math.max(0, index - 1))} disabled={index === 0} className="grid h-10 w-10 place-items-center rounded-full bg-static-white shadow disabled:opacity-40">
-              <CaretLeft size={16} />
-            </button>
+            <IconButton variant="outline" size="lg" icon={CaretLeft} label="Previous photo" onClick={() => setIndex(Math.max(0, index - 1))} disabled={index === 0} />
             <span className="rounded-full bg-static-white px-3 py-2 text-12-m tabular-nums shadow">
               {index + 1} / {items.length}
             </span>
-            <button onClick={() => setIndex(Math.min(items.length - 1, index + 1))} disabled={index === items.length - 1} className="grid h-10 w-10 place-items-center rounded-full bg-static-white shadow disabled:opacity-40">
-              <CaretRight size={16} />
-            </button>
+            <IconButton variant="outline" size="lg" icon={CaretRight} label="Next photo" onClick={() => setIndex(Math.min(items.length - 1, index + 1))} disabled={index === items.length - 1} />
           </div>
         </div>
 
@@ -531,6 +505,8 @@ function CropStep({ slots, items, index, setIndex, updatePhoto, removePhoto, loc
                 )}
                 <button
                   onClick={() => setIndex(i)}
+                  aria-label={`Crop photo ${i + 1}`}
+                  aria-current={i === index ? 'true' : undefined}
                   className={cn('relative overflow-hidden rounded-md transition', i === index ? 'ring-2 ring-edge-0 ring-offset-2' : 'opacity-70 hover:opacity-100')}
                 >
                   <CroppedImage photo={getPhoto(e.photoId)} crop={e.crop} aspect={cellAspect(s.product, s.variant, e.orientation)} className="h-16" />
@@ -574,6 +550,7 @@ function CropStep({ slots, items, index, setIndex, updatePhoto, removePhoto, loc
             <p className="mb-2 text-13-m">Orientation</p>
             <Tabs
               variant="fill"
+              size={phone ? 'lg' : 'md'}
               role="radiogroup"
               label="Orientation"
               items={[{ id: 'portrait', label: 'Portrait', icon: PortraitIcon }, { id: 'landscape', label: 'Landscape', icon: Rectangle }]}
@@ -584,6 +561,7 @@ function CropStep({ slots, items, index, setIndex, updatePhoto, removePhoto, loc
         )}
 
         <Slider
+          size={phone ? 'xl' : 'md'}
           label="Zoom"
           min={1}
           max={3}
@@ -603,11 +581,11 @@ function CropStep({ slots, items, index, setIndex, updatePhoto, removePhoto, loc
         </Alert>
 
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="md" onClick={() => updatePhoto(cur.si, cur.pi, { crop: DEFAULT_CROP })} icon={ArrowCounterClockwise}>
+          <Button variant="outline" size={phone ? 'xl' : 'md'} onClick={() => updatePhoto(cur.si, cur.pi, { crop: DEFAULT_CROP })} icon={ArrowCounterClockwise}>
             Reset
           </Button>
           {canRemove && (
-            <Button variant="ghost" size="md" onClick={() => removePhoto(cur.si, cur.pi)} icon={Trash}>
+            <Button variant="ghost" size={phone ? 'xl' : 'md'} onClick={() => removePhoto(cur.si, cur.pi)} icon={Trash}>
               Remove photo
             </Button>
           )}
@@ -624,6 +602,7 @@ function CropStep({ slots, items, index, setIndex, updatePhoto, removePhoto, loc
 // Step 3 – Review
 
 function ReviewStep({ state, slots, goCrop, total, compareAt, noCrop }) {
+  const phone = useIsPhone()
   const pkg = state.packageId && packageById[state.packageId]
   return (
     <div className="mx-auto max-w-3xl space-y-4 py-4">
@@ -701,9 +680,9 @@ function ReviewStep({ state, slots, goCrop, total, compareAt, noCrop }) {
                 {s.photos.length > 14 && <span className="self-center text-12-r text-type-2">+{s.photos.length - 14}</span>}
               </div>
               {!s.product.digital && (
-                <button onClick={() => goCrop(si)} className="mt-4 inline-flex items-center gap-1.5 text-13-m text-type-1 hover:text-type-0">
-                  <PencilSimple size={16} /> Edit crops
-                </button>
+                <Button variant="ghost" size={phone ? 'xl' : 'sm'} icon={PencilSimple} onClick={() => goCrop(si)} className="-ml-3 mt-3">
+                  Edit crops
+                </Button>
               )}
             </div>
           </motion.div>
@@ -749,7 +728,7 @@ export default function Builder() {
   const slots = state?.slots || []
   const items = useMemo(() => slots.flatMap((s, si) => s.photos.map((_, pi) => ({ si, pi }))), [slots])
 
-  if (!state) return <p className="p-20 text-center">Nothing to edit. <button className="underline" onClick={() => nav('/cart')}>Back to cart</button></p>
+  if (!state) return <div className="flex flex-col items-center gap-3 p-20 text-center"><p>Nothing to edit.</p><Button variant="outline" size="xl" onClick={() => nav('/cart')}>Back to cart</Button></div>
 
   const pkg = state.packageId && packageById[state.packageId]
   const extras = slots.reduce((s, x) => s + bookExtras(x.product, x.photos.length), 0)
@@ -887,9 +866,9 @@ export default function Builder() {
                     <div className="p-4">
                       <p className="text-16-sb">{slot.product.name}</p>
                       <p className="text-13-r text-type-2">{variantLabel(slot.product, slot.variant)}</p>
-                      <button onClick={close} className="mt-2 inline-flex items-center gap-1 text-12-m text-type-1 hover:text-type-0">
-                        <ArrowLeft size={12} /> Change options
-                      </button>
+                      <Button variant="ghost" size="sm" icon={ArrowLeft} onClick={close} className="-ml-3 mt-2">
+                        Change options
+                      </Button>
                     </div>
                   </div>
                 )}
@@ -967,7 +946,7 @@ export default function Builder() {
             </p>
           </div>
           {step > STEP.PHOTOS && (
-            <Button variant="outline" size="2xl" onClick={() => goTo(noCrop ? STEP.PHOTOS : step - 1)} className="max-sm:px-4" icon={ArrowLeft}>
+            <Button variant="outline" size="2xl" onClick={() => goTo(noCrop ? STEP.PHOTOS : step - 1)} className="max-sm:px-4" icon={ArrowLeft} aria-label="Back">
               <span className="max-sm:hidden">Back</span>
             </Button>
           )}

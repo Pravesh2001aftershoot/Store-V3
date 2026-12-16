@@ -1036,6 +1036,20 @@
   cursor: not-allowed;
   background: linear-gradient(to right, var(--ui--surface-slider-fill-disabled) var(--p, 0%), var(--ui--surface-slider-track) var(--p, 0%));
 }
+/* Touch size (Slider size="xl"): the input is 40px tall so the whole row takes a tap; the track is drawn on the
+   track pseudo-elements instead of the input's own background. */
+.range-touch, .range-touch:disabled { height: 40px; background: transparent; }
+.range-touch::-webkit-slider-runnable-track {
+  height: var(--range-track, 6px); border-radius: 999px;
+  background: linear-gradient(to right, var(--ui--surface-slider-fill) var(--p, 0%), var(--ui--surface-slider-track) var(--p, 0%));
+}
+.range-touch::-moz-range-track {
+  height: var(--range-track, 6px); border-radius: 999px;
+  background: linear-gradient(to right, var(--ui--surface-slider-fill) var(--p, 0%), var(--ui--surface-slider-track) var(--p, 0%));
+}
+.range-touch:disabled::-webkit-slider-runnable-track { background: linear-gradient(to right, var(--ui--surface-slider-fill-disabled) var(--p, 0%), var(--ui--surface-slider-track) var(--p, 0%)); }
+.range-touch:disabled::-moz-range-track { background: linear-gradient(to right, var(--ui--surface-slider-fill-disabled) var(--p, 0%), var(--ui--surface-slider-track) var(--p, 0%)); }
+.range-touch::-webkit-slider-thumb { margin-top: calc((var(--range-track, 6px) - var(--range-thumb, 24px)) / 2); }
 .range::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: var(--range-thumb, 18px); height: var(--range-thumb, 18px); border-radius: 999px;

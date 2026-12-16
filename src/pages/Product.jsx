@@ -5,7 +5,7 @@ import { Check, Info, ImagesSquare, Package as PackageIcon, ArrowRight, Truck, A
 import { categories, packages, productById, products } from '../data/catalog'
 import { getPhoto } from '../data/gallery'
 import { choicePrices, defaultVariant, sizeOf, unitPrice, packageSavePct } from '../lib/pricing'
-import { Accordion, AnimatedNumber, Badge, Button } from '../components/ui'
+import { Accordion, AnimatedNumber, Badge, Button, PhotoTile, Tabs, useIsPhone } from '../components/ui'
 import ProductMockup from '../components/ProductMockup'
 import ProductCard from '../components/ProductCard'
 import OptionGroup from '../components/OptionGroup'
@@ -92,6 +92,7 @@ export function ProductView({ product, preview = false, focus }) {
   const inPackages = packages.filter((p) => p.slots.some((s) => s.productId === product.id))
   const related = products.filter((p) => p.id !== product.id && p.category === product.category).concat(products.filter((p) => p.category !== product.category)).slice(0, 3)
 
+  const phone = useIsPhone()
   const views = [
     { id: 'wall', label: 'In room', icon: FrameCorners },
     { id: 'detail', label: 'Detail', icon: ArrowsOut },
@@ -116,8 +117,8 @@ export function ProductView({ product, preview = false, focus }) {
   return (
     <div className="mx-auto max-w-[1360px] px-4 pt-6 md:px-8 md:pt-10">
       <nav className="text-13-r text-type-3">
-        <Link to="/store" className="hover:text-type-0">Store</Link> <span className="mx-1.5">/</span>
-        <Link to={`/shop/${cat.id}`} className="hover:text-type-0">{cat.name}</Link> <span className="mx-1.5">/</span>
+        <Link to="/store" className="inline-flex items-center justify-center hover:text-type-0 max-sm:min-h-10 max-sm:min-w-10">Store</Link> <span className="mx-1.5">/</span>
+        <Link to={`/shop/${cat.id}`} className="inline-flex items-center justify-center hover:text-type-0 max-sm:min-h-10 max-sm:min-w-10">{cat.name}</Link> <span className="mx-1.5">/</span>
         <span className="text-type-1">{product.name}</span>
       </nav>
 
@@ -141,40 +142,27 @@ export function ProductView({ product, preview = false, focus }) {
               </motion.div>
             </AnimatePresence>
             {product.badge && <Badge className="absolute left-4 top-4">{product.badge}</Badge>}
-            {!image && !digital && <div className="absolute bottom-4 left-1/2 flex w-max max-w-[calc(100%-1rem)] -translate-x-1/2 gap-1 rounded-full bg-surface-1-90 p-1 shadow-sm ring-1 ring-border backdrop-blur">
-              {views.map((v) => (
-                <button
-                  key={v.id}
-                  onClick={() => setView(v.id)}
-                  className={cn('relative flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-12-r transition', view === v.id ? 'text-static-white' : 'text-type-1 hover:text-type-0')}
-                >
-                  {view === v.id && <motion.span layoutId="view-pill" className="absolute inset-0 rounded-full bg-primary" transition={{ duration: 0.4, ease }} />}
-                  <v.icon size={16} className="relative" />
-                  <span className="relative">{v.label}</span>
-                </button>
-              ))}
-            </div>}
+            {!image && !digital && (
+              <div className="absolute bottom-4 left-1/2 w-[340px] max-w-[calc(100%-1rem)] -translate-x-1/2 rounded-full shadow-sm">
+                <Tabs
+                  variant="fill"
+                  size={phone ? 'lg' : 'md'}
+                  role="radiogroup"
+                  label="Preview"
+                  value={view}
+                  onChange={setView}
+                  items={views.map((v) => ({ id: v.id, label: v.label, icon: v.icon }))}
+                />
+              </div>
+            )}
           </div>
           {images.length > 0 && (
-            <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
-              <button
-                onClick={() => setShot(null)}
-                aria-label="Preview with your photo"
-                aria-pressed={shot == null}
-                className={cn('h-16 w-16 shrink-0 overflow-hidden rounded-xl transition', shot == null ? 'ring-2 ring-edge-0 ring-offset-2' : 'opacity-70 ring-1 ring-border hover:opacity-100')}
-              >
-                <ProductMockup product={product} variant={variant} className="h-full w-full" />
-              </button>
+            <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto p-1">
+              <PhotoTile label="Preview with your photo" selected={shot == null} onClick={() => setShot(null)} className="h-16 w-16 shrink-0">
+                <ProductMockup product={product} variant={variant} className="absolute inset-0 h-full w-full" />
+              </PhotoTile>
               {images.map((img, i) => (
-                <button
-                  key={i}
-                  onClick={() => setShot(i)}
-                  aria-label={`Image ${i + 1}`}
-                  aria-pressed={shot === i}
-                  className={cn('h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-surface-2 transition', shot === i ? 'ring-2 ring-edge-0 ring-offset-2' : 'opacity-70 ring-1 ring-border hover:opacity-100')}
-                >
-                  <img src={img.src} alt="" className="h-full w-full object-cover" />
-                </button>
+                <PhotoTile key={i} src={img.src} label={`Image ${i + 1}`} selected={shot === i} onClick={() => setShot(i)} className="h-16 w-16 shrink-0" />
               ))}
             </div>
           )}
@@ -224,7 +212,7 @@ export function ProductView({ product, preview = false, focus }) {
               </p>
               <div className="mt-3 space-y-1">
                 {inPackages.map((p) => (
-                  <Link key={p.id} to={`/packages/${p.id}`} className="group flex items-center justify-between rounded-lg px-2 py-2 text-14-r transition hover:bg-surface-2">
+                  <Link key={p.id} to={`/packages/${p.id}`} className="group flex min-h-10 items-center justify-between rounded-lg px-2 py-2 text-14-r transition hover:bg-surface-2">
                     <span>{p.name}</span>
                     <span className="flex items-center gap-2 text-type-2">
                       {packageSavePct(p) > 0 && <Badge tone="success">Save {packageSavePct(p)}%</Badge>}
