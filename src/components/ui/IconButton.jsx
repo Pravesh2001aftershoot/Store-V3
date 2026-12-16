@@ -38,7 +38,7 @@ const SIZES = {
   lg: { box: 'h-10 w-10 [&_svg]:size-5', slot: 'size-5' },
 }
 // Corner style, as on Button: `rounded` is the spec's 4px at every size here (32–40px).
-import { CORNERS, CORNER_NAMES } from './corners'
+import { CORNERS, CORNER_NAMES, useCorner } from './corners'
 // `active`: the variant's pressed look held on (its popover is open), with no ARIA of its own.
 const ACTIVE = {
   muted: 'bg-(--ui--surface-icon-muted-active) text-(--ui--text-icon-muted-active)',
@@ -69,9 +69,10 @@ export const ICON_BUTTON_CORNERS = CORNER_NAMES
  * pass `aria-expanded`). `as="a"` renders a link. `corner`: `pill` (round, default), `rounded` (4px) or `sharp`.
  */
 export const IconButton = forwardRef(function IconButton(
-  { variant = 'muted', size = 'md', corner = 'pill', icon, label, title, tooltip = 'top', interaction = 'none', pressed, active = false, as: Comp = 'button', className, children, ...props },
+  { variant = 'muted', size = 'md', corner: cornerProp, icon, label, title, tooltip = 'top', interaction = 'none', pressed, active = false, as: Comp = 'button', className, children, ...props },
   ref
 ) {
+  const corner = useCorner(cornerProp)
   const s = SIZES[size] ?? SIZES.md
   return (
     <Comp

@@ -11,8 +11,13 @@ src/photographer-dashboard/
 │   ├── PreviewFrame.jsx       Live preview: client page in an iframe, device widths, scaled to fit; optional toolbar `heading` + `actions`; `toolbar={false}` + controlled `device` / `reloadKey` when a screen puts the exported `PreviewTools` (device switch, reload, Open) in its own header
 │   ├── InlineName.jsx         Click-to-rename title (edits in the shared `Field`, `size="inline"`)
 │   ├── StorageCard.jsx        The plan's storage at the foot of the sidebar: card (progress ring round the icon, used / total, plan, Manage storage) or the rail's icon + "N% used"; reads nothing itself, the sidebar passes `PLAN` from `account/account.js`
+│   ├── AftershootAlbums.jsx   Galleries › Aftershoot albums building blocks: `AftershootAlbumCard`, `AftershootStatusTag`, `AftershootAlbumsEmpty`, `OpenAftershootButton`, `AlbumGalleryCard` (the album page's Create gallery / Open gallery card), `photoCount`
 │   ├── SaveBar.jsx            "Unsaved changes" bar with Dismiss / Save (dark pill; bottom CTA bar on phones), used by Settings and, on phones, the store item screens
 │   └── ui.jsx                 PageHeader, BottomCTA, PHONE_STACK, StickyBar, Stat, Empty, useFileDrop + FileDropOverlay + UPLOAD_FORMATS (file drag and drop), PriceInput (money input on the shared `Field`). Select, Menu, Chip, Tag, Checkbox, IconButton, Tooltip (the rails' tooltips), Avatar, ChoiceCard, Section, Swatches and Slider come from the shared src/components/ui/
+├── aftershoot/
+│   ├── albums.js              Albums from the Aftershoot culling and editing app (sample data in the prototype: `ALBUMS`, `ALBUM_STATUS`, `coverOf`, `albumPhotos`), and which gallery was made from each: `store-v3:aftershoot-links` `{ [albumId]: galleryId }` (seeded with `as-lexie-taylor` → `lexie-taylor`). `useAftershootAlbums()` (newest first, each with `galleryId` or null when it has none or it was deleted), `useCreateGallery()` (create, link, toast, open at Design), `galleryOf`, `linkAlbum`, `getAlbum`, `ALBUMS_PATH`, `albumPath`
+│   ├── AftershootAlbumsPage.jsx  /dashboard/galleries/aftershoot: the album cards with status Tabs
+│   └── AftershootAlbumPage.jsx   /dashboard/galleries/aftershoot/:albumId: photos and the Create gallery / Open gallery card (`BottomCTA` on phones)
 ├── lib/hooks.js               useMedia, useDocked (≥960px), usePhone (<640px), useWideNav (≥1024px), useTopOffset
 ├── galleries/
 │   ├── GalleriesPage.jsx      Gallery cards, search, card menu
@@ -90,6 +95,7 @@ Settings modules (outside this folder, owned by their module):
 | Portfolio | `src/portfolio/data/config.js` (`usePortfolio`) | `store-v3:portfolio` |
 | Website | `src/website/data/config.js` (`useWebsite`) | `store-v3:website` |
 | Albums | `src/data/albums.js` (`useAlbums`) | `store-v3:albums` |
+| Aftershoot album → gallery links | `aftershoot/albums.js` (`useAftershootAlbums`, `linkAlbum`): `{ [albumId]: galleryId }`; the albums themselves are sample data, not saved | `store-v3:aftershoot-links` |
 | Contacts | `photographer-dashboard/contacts/contacts.js` (`useContacts`) | `store-v3:contacts` |
 | Account settings | `photographer-dashboard/account/account.js` (`useAccount`) | `store-v3:account` |
 | Auto-renew | `photographer-dashboard/account/account.js` (`useAutoRenew`) | `store-v3:account-renew` |
@@ -107,7 +113,7 @@ The components in `components/` read dashboard L1 colour tokens, `--ui--{surface
 
 ## Routing
 
-`App.jsx` mounts `dashboard/*` → `RequireAuth` → `PhotographerDashboard`, which has nested routes. With no session `RequireAuth` redirects to `/sign-in?next=<path>` (plain `/sign-in` for `/dashboard` itself, and after `signOut` in this tab); with `session.welcome` it redirects to `/welcome`. `App.jsx` also mounts the sign-in screens outside the dashboard: `/sign-in`, `/sign-up`, `/forgot-password` → `AuthPage` (`mode` `sign-in` | `sign-up` | `forgot`), and `/welcome` → `WelcomePage`. The welcome screen's **Create your first gallery** calls `useNewGallery()` with `{ replace: true }`, so it lands on the new gallery's Design step and Back doesn't return to `/welcome`. Its **View sample gallery** opens `/g/<id>?tour=sample` for the `DEFAULT_GALLERY` (else the first `sample` gallery, else the first) with `window.open(…, '_blank', 'noopener')`, then replaces this tab with `/dashboard/galleries`.
+`App.jsx` mounts `dashboard/*` → `RequireAuth` → `PhotographerDashboard`, which has nested routes. The dashboard, sign-in, sign-up, forgot-password and welcome routes share a pathless parent route that wraps them in `<CornerProvider value="pill">` (`src/components/ui/corners.js`): every Foundations control without a `corner` prop is a pill on this side. With no session `RequireAuth` redirects to `/sign-in?next=<path>` (plain `/sign-in` for `/dashboard` itself, and after `signOut` in this tab); with `session.welcome` it redirects to `/welcome`. `App.jsx` also mounts the sign-in screens outside the dashboard: `/sign-in`, `/sign-up`, `/forgot-password` → `AuthPage` (`mode` `sign-in` | `sign-up` | `forgot`), and `/welcome` → `WelcomePage`. The welcome screen's **Create your first gallery** calls `useNewGallery()` with `{ replace: true }`, so it lands on the new gallery's Design step and Back doesn't return to `/welcome`. Its **View sample gallery** opens `/g/<id>?tour=sample` for the `DEFAULT_GALLERY` (else the first `sample` gallery, else the first) with `window.open(…, '_blank', 'noopener')`, then replaces this tab with `/dashboard/galleries`.
 
 | Path | View |
 |---|---|
@@ -124,6 +130,8 @@ The components in `components/` read dashboard L1 colour tokens, `--ui--{surface
 | `/dashboard/store/:catalogId/page` | `StorePageScreen`; an unknown catalog redirects to the list. The sidebar is hidden from 640px. |
 | `/dashboard/albums` | `AlbumsPage` |
 | `/dashboard/albums/:albumId` | `AlbumDesigner`; an unknown album redirects to the list. The sidebar is hidden from 640px, like inside a gallery. |
+| `/dashboard/galleries/aftershoot` | `AftershootAlbumsPage` (Galleries › Aftershoot albums). Declared before `galleries/:galleryId/:step?`; the sidebar stays (the `inGallery` check skips `ALBUMS_PATH`). `useGalleries().create` never gives a gallery the id `aftershoot`. |
+| `/dashboard/galleries/aftershoot/:albumId` | `AftershootAlbumPage`; an unknown album redirects to the list. |
 | `/dashboard/contacts` | `ContactsPage` |
 | `/dashboard/account/:tab?` | `AccountPage`: Profile (no tab), `billing` or `store`; any other tab redirects to `/dashboard/account`. Opened from the account menu on the sidebar's profile row (`AccountMenu` in `PhotographerDashboard.jsx`). |
 | `/dashboard/gallery/:step?` | Old URL: redirects to the sample gallery |
@@ -384,6 +392,7 @@ The photographer's changes are saved in `store-v3:dash-orders` as `{ [orderId]: 
 ## Known gaps
 
 - **Sign-in protects nothing.** It only gates the dashboard's routes in the browser: passwords are stored as typed in `store-v3:dash-users`, and every setting is still readable in localStorage. All accounts share the same dashboard data, and a new account sees the sample photographer's name and galleries.
+- **Aftershoot albums are sample data.** `aftershoot/albums.js` lists six fixed albums; production reads them from the photographer's Aftershoot account. A gallery created from one starts with the bundled sample photos (`sample: true`), not that album's edited photos; the album page shows sample photos too, and nothing syncs back when the album changes in Aftershoot.
 - **Orders are seeded.** The client checkout (`pages/Payment.jsx`) doesn't write orders, so the Orders list is a fixed dummy set; Approve, Mark as paid, Cancel, Resend and parcels only change the saved edits (no charge or email). Order crops aren't read by anything downstream.
 - **Store settings aren't wired up.** Payment connections are mocked and checkout doesn't read them; the order hold doesn't change Orders (no auto-approval); prices everywhere still format as USD through `money()` in `src/lib/utils.js`, whatever the store currency.
 - **Account settings aren't wired up.** Public profile page, the search-engine switches, time zone, language and Optimize originals are saved but nothing reads them yet (only `poweredBy` is read, by the gallery footer's `Footer.jsx`); billing is dummy data (no plan change, card update or real invoices).

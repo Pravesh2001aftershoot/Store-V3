@@ -443,15 +443,17 @@ The base radius is `--radius: 0.75rem` (12px).
 
 | Class | Value | Use |
 |---|---|---|
-| `rounded-full` | pill | The default `corner` of Button, IconButton, Select, Chip, Tag, Badge and CountBadge; swatches, tabs |
+| `rounded-full` | pill | The default `corner` of Button, IconButton, Select, Stepper, Chip, Tag, Badge and CountBadge; every control on the photographer dashboard (its `CornerProvider`); swatches, tabs |
 | `rounded-[4px]` | 4px | `corner="rounded"` on any control under 44px (the Button spec's Corner Radius) |
-| `rounded-[6px]` | 6px | `corner="rounded"` on controls 44px and taller: Button `2xl`, Select `lg`, and `Field` (its default) |
-| `rounded-2xl` | 16px | Large cards, sheets, image containers |
+| `rounded-[6px]` | 6px | `corner="rounded"` on controls 44px and taller: Button `2xl`, Select `lg`, and `Field` (its default on the client side) |
+| `rounded-2xl` | 16px | Large cards, sheets, image containers; a multiline `Field` whose corner is `pill` |
 | `rounded-xl` | 12px | Cards, notices, option cards |
 | `rounded-lg` | 12px (`--radius`) | List rows, hand-built inputs not yet on `Field` |
 | `rounded-md` / `rounded-sm` | 10px / 8px | Small inner elements |
 
-**The `corner` prop.** Every control takes the same `corner`: `pill`, `rounded` or `sharp`, from one map in `src/components/ui/corners.js` (`CORNERS`, `CORNER_NAMES`, `cornerClass(corner, large)`). `rounded` is 4px, or 6px when the control is 44px or taller, so the corner keeps its proportion. It covers `Button`, `IconButton`, `Field` (default `rounded`), `Select`, `Chip`, `Tag`, `Badge`, `CountBadge`, and the dashboard's `PriceInput` (default `rounded`). Match it to the controls beside it. Set it with the prop, never with a `rounded-*` class.
+**The `corner` prop.** Every control takes the same `corner`: `pill`, `rounded` or `sharp`, from one map in `src/components/ui/corners.js` (`CORNERS`, `CORNER_NAMES`, `cornerClass(corner, large)`). `rounded` is 4px, or 6px when the control is 44px or taller, so the corner keeps its proportion. It covers `Button`, `IconButton`, `Field` (default `rounded`), `Select`, `Stepper`, `Chip`, `Tabs` / `Tab`, `Tag`, `Badge`, `CountBadge`, and the dashboard's `PriceInput`. Match it to the controls beside it. Set it with the prop, never with a `rounded-*` class. A `pill` `Field` with `multiline` (a textarea) takes 16px (`rounded-2xl`) instead.
+
+**An area's corner (`CornerProvider`).** `corners.js` also exports `CornerProvider` and `useCorner(corner, fallback)`. A control with no `corner` prop takes the nearest provider's value, then its own default. The photographer dashboard (`/dashboard/*`, sign-in, sign-up, forgot password, welcome) is wrapped in `<CornerProvider value="pill">` in `src/App.jsx`, so every dashboard control is a pill. The client side sets no provider, so its controls keep their own defaults (`Field` rounded, the rest pill). An explicit `corner` prop always wins.
 
 Product mockups use tiny literal radii such as `rounded-[2px]` to imitate physical objects. This is intentional.
 

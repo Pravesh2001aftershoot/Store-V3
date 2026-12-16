@@ -80,7 +80,7 @@ export default function GalleryForm({ open, onOpenChange, gallery }) {
         </div>
         <div>
           <p className="mb-1.5 text-13-m text-type-0">Print store catalog</p>
-          <Select size="sm" corner="rounded" variant="subtle" label="Print store catalog" value={f.catalogId} onChange={(v) => set({ catalogId: v })} options={catalogs.map((c) => ({ value: c.id, label: c.name }))} className="w-full" />
+          <Select size="sm" variant="subtle" label="Print store catalog" value={f.catalogId} onChange={(v) => set({ catalogId: v })} options={catalogs.map((c) => ({ value: c.id, label: c.name }))} className="w-full" />
           <p className="mt-1.5 text-12-r text-type-3">The products, packages and prices this gallery’s clients can order.</p>
         </div>
         <div className="border-t border-border pt-4">

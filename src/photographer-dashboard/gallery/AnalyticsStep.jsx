@@ -89,7 +89,7 @@ export default function AnalyticsStep({ ws }) {
       </div>
       <div className="mt-3 flex items-center gap-2">
         <Field size="sm" corner="pill" icon={MagnifyingGlass} type="search" value={q} onChange={(e) => setQ(e.target.value)} onClear={() => setQ('')} placeholder="Search people" aria-label="Search people" className="min-w-0 flex-1 sm:max-w-[320px]" />
-        <Select size="sm" corner="rounded" variant="subtle" value={sort} onChange={setSort} options={SORTS} label="Sort people" className="w-[150px] shrink-0 sm:w-[170px]" />
+        <Select size="sm" variant="subtle" value={sort} onChange={setSort} options={SORTS} label="Sort people" className="w-[150px] shrink-0 sm:w-[170px]" />
         <p className="ml-auto hidden shrink-0 text-13-r tabular-nums text-type-3 sm:block">{plural(people.length, 'person', 'people')}</p>
       </div>
 

@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Check, Minus } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import { withoutOverridden } from './colourOverride'
-import { cornerClass } from './corners'
+import { cornerClass, useCorner } from './corners'
 import { Tooltip } from './Tooltip'
 
 // Small shared atoms. Each one is the pattern already hand-written in the gallery, store and portfolio,
@@ -42,7 +42,8 @@ const TAB_COLOURS = {
  * `icon` (a Phosphor component) sits before the label; with `iconOnly` the label is dropped (pass `aria-label`).
  * Use it on its own inside a `<nav>` (pass `aria-current`), or through `Tabs` for a tablist or radiogroup.
  */
-export const Tab = forwardRef(function Tab({ selected = false, group, variant = 'underline', size = 'md', corner = 'pill', icon: Icon, iconOnly = false, count, title, className, children, ...props }, ref) {
+export const Tab = forwardRef(function Tab({ selected = false, group, variant = 'underline', size = 'md', corner: cornerProp, icon: Icon, iconOnly = false, count, title, className, children, ...props }, ref) {
+  const corner = useCorner(cornerProp)
   const s = TAB_SIZES[size] ?? TAB_SIZES.md
   const fill = variant === 'fill'
   const content = (
@@ -95,7 +96,8 @@ export const Tab = forwardRef(function Tab({ selected = false, group, variant = 
  * `role`: `tablist` (default, for panels) or `radiogroup` (a setting: items become `role="radio"` with `aria-checked`).
  * `hint` shows as the item's `Tooltip`; an `iconOnly` item uses its `label` as `aria-label` and tooltip.
  */
-export function Tabs({ items, value, onChange, variant = 'underline', size = 'md', corner = 'pill', role = 'tablist', label, className }) {
+export function Tabs({ items, value, onChange, variant = 'underline', size = 'md', corner: cornerProp, role = 'tablist', label, className }) {
+  const corner = useCorner(cornerProp)
   const id = useId()
   const fill = variant === 'fill'
   const radio = role === 'radiogroup'
@@ -163,7 +165,8 @@ const CHIP_COLOURS = {
  * `icon` (a Phosphor component or element; 14px at `sm`, 16px at `md`) with `iconPosition` `left` (default) or
  * `right` (after the label and count).
  */
-export const Chip = forwardRef(function Chip({ selected = false, size = 'md', corner = 'pill', count, icon, iconPosition = 'left', title, className, children, ...props }, ref) {
+export const Chip = forwardRef(function Chip({ selected = false, size = 'md', corner: cornerProp, count, icon, iconPosition = 'left', title, className, children, ...props }, ref) {
+  const corner = useCorner(cornerProp)
   const ic = CHIP_ICON[size] ?? CHIP_ICON.md
   const right = iconPosition === 'right'
   const glyph = icon && iconNode(icon, ic.size)
@@ -222,7 +225,8 @@ const TAG_SIZES = {
  * Short status or price label next to a title (SizePrompt price tags, order statuses, dashboard rows). Not interactive.
  * `corner`: `pill` (default), `rounded` (4px) or `sharp`.
  */
-export function Tag({ tone = 'neutral', size = 'sm', corner = 'pill', className, children }) {
+export function Tag({ tone = 'neutral', size = 'sm', corner: cornerProp, className, children }) {
+  const corner = useCorner(cornerProp)
   return <span className={cn('inline-flex shrink-0 items-center px-2 text-11-sb tabular-nums', cornerClass(corner), TAG_SIZES[size], TAG_TONES[tone], className)}>{children}</span>
 }
 
@@ -239,7 +243,8 @@ const COUNT_SIZES = {
  * Number pinned to an icon's corner. Caps at `max` ("999+"). Position it with `className` (e.g. `absolute -right-1 -top-1`).
  * `corner`: `pill` (default), `rounded` (4px) or `sharp`.
  */
-export function CountBadge({ count, max = 999, size = 'sm', tone = 'dark', corner = 'pill', className }) {
+export function CountBadge({ count, max = 999, size = 'sm', tone = 'dark', corner: cornerProp, className }) {
+  const corner = useCorner(cornerProp)
   return (
     <span
       aria-hidden

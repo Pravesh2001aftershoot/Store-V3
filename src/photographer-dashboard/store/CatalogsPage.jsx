@@ -305,7 +305,7 @@ function SelectField({ label, ...props }) {
   return (
     <div>
       <p className="mb-1.5 text-13-m text-(--ui--text-field-label)">{label}</p>
-      <Select size="lg" corner="rounded" label={label.replace('*', '')} className="w-full" {...props} />
+      <Select size="lg" label={label.replace('*', '')} className="w-full" {...props} />
     </div>
   )
 }

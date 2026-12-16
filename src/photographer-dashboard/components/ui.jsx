@@ -165,11 +165,11 @@ export const UPLOAD_FORMATS = 'JPEG, PNG, WebP or AVIF · resized to 2400px'
 
 /**
  * Money input on the shared `Field`: a `$` / `+$` prefix, whole or cents. Empty clears the override (`onChange(null)`).
- * The edge darkens (`modified`) while the value differs from `original`. `corner`: `rounded` (4px, default) or
- * `pill`, the filled look of the store editors' side panel. `blankZero`: 0 shows as an empty field (its
+ * The edge darkens (`modified`) while the value differs from `original`. It's an outlined pill (the dashboard's
+ * corner); `corner="pill"` passed explicitly gives the filled (`muted`) look of the store editors' side panel. `blankZero`: 0 shows as an empty field (its
  * `placeholder`, no prefix) rather than "0". className is for layout (width; 104px by default).
  */
-export function PriceInput({ value, onChange, original, label, prefix = '$', placeholder, blankZero = false, corner = 'rounded', className }) {
+export function PriceInput({ value, onChange, original, label, prefix = '$', placeholder, blankZero = false, corner, className }) {
   const show = (n) => (blankZero && !n ? '' : String(n))
   const [text, setText] = useState(show(value))
   useEffect(() => { setText(show(value)) }, [value]) // eslint-disable-line react-hooks/exhaustive-deps

@@ -247,7 +247,7 @@ function HeroSlot({ label, img, products, onChange }) {
         onChange={(kind) => kind !== img.kind && (kind === 'photo' || products.length) && onChange({ kind })}
       />
       {isProduct && (
-        <Select size="sm" corner="rounded" variant="subtle"
+        <Select size="sm" variant="subtle"
           label="Product"
           className="w-full"
           value={img.product.id}

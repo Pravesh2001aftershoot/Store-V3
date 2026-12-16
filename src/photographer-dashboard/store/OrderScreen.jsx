@@ -506,7 +506,7 @@ function AddTracking({ open, order, onClose, onAdd }) {
       <div className="space-y-4">
         <div>
           <span className="mb-1.5 block text-13-m text-type-1">Carrier</span>
-          <Select size="lg" corner="rounded" label="Carrier" value={carrier} onChange={setCarrier} options={CARRIERS} className="w-full" />
+          <Select size="lg" label="Carrier" value={carrier} onChange={setCarrier} options={CARRIERS} className="w-full" />
         </div>
         <Field label="Tracking number" value={number} maxLength={LIMITS.tracking} onChange={(e) => setNumber(e.target.value)} placeholder="1Z999AA10123456784" error={tried && errors.number} autoFocus />
         <Field

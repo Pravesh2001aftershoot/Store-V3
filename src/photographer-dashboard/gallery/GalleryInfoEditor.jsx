@@ -67,7 +67,7 @@ export default function GalleryInfoEditor({ open, onClose, phone, peek, onPeek, 
         <TextField label="Date" value={f.date} onChange={(v) => set({ date: v })} limit={LIMITS.date} placeholder={new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })} hint="As you’d like it written" />
       </Section>
       <Section title="Print store" hint="The products, packages and prices this gallery’s clients can order.">
-        <Select size="sm" corner="rounded" variant="subtle" label="Print store catalog" value={f.catalogId} onChange={(v) => set({ catalogId: v })} options={catalogs.map((c) => ({ value: c.id, label: c.name }))} className="w-full" />
+        <Select size="sm" variant="subtle" label="Print store catalog" value={f.catalogId} onChange={(v) => set({ catalogId: v })} options={catalogs.map((c) => ({ value: c.id, label: c.name }))} className="w-full" />
       </Section>
       <Section title="Delete gallery" hint={galleries.length > 1 ? 'Removes its photos, design and client link.' : 'You need at least one gallery.'}>
         <Button type="button" variant="negative-outline" size="md" className="max-sm:h-10 max-sm:w-full" disabled={galleries.length < 2} onClick={del} icon={Trash}>

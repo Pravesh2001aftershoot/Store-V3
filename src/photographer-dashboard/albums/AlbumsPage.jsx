@@ -206,7 +206,7 @@ function FormBody({ f, set, gallery, galleries, open, onOpenChange }) {
       <form onSubmit={submit} className="space-y-4">
         <div>
           <p className="mb-1.5 text-13-m text-type-0">Gallery</p>
-          <Select size="sm" corner="rounded" variant="subtle" label="Gallery" value={f.galleryId} onChange={(v) => set({ galleryId: v })} options={galleries.map((g) => ({ value: g.id, label: g.title }))} className="w-full" />
+          <Select size="sm" variant="subtle" label="Gallery" value={f.galleryId} onChange={(v) => set({ galleryId: v })} options={galleries.map((g) => ({ value: g.id, label: g.title }))} className="w-full" />
           <p className="mt-1.5 text-12-r text-type-3">{count ? `${plural(count, 'photo')} to design with` : 'This gallery has no photos yet — upload some first, or start with empty spreads.'}</p>
         </div>
         <TextField label="Album title" value={f.title} onChange={(v) => set({ title: v })} limit={LIMITS.title} placeholder={gallery ? `${gallery.title} — Album` : 'Sam & Alex — Album'} hint="Only you see this" />
@@ -234,7 +234,7 @@ function FormBody({ f, set, gallery, galleries, open, onOpenChange }) {
         </div>
         <div>
           <p className="mb-1.5 text-13-m text-type-0">Cover</p>
-          <Select size="sm" corner="rounded" variant="subtle" label="Cover" value={f.cover} onChange={(v) => set({ cover: v })} options={COVERS.map((c) => ({ value: c.id, label: c.label }))} className="w-full" />
+          <Select size="sm" variant="subtle" label="Cover" value={f.cover} onChange={(v) => set({ cover: v })} options={COVERS.map((c) => ({ value: c.id, label: c.label }))} className="w-full" />
         </div>
         <div className="rounded-xl border border-border p-3">
           <div className="flex items-start gap-3">
@@ -247,7 +247,7 @@ function FormBody({ f, set, gallery, galleries, open, onOpenChange }) {
           </div>
           <div className="mt-3 flex items-center gap-3 border-t border-border pt-3">
             <p className="flex-1 text-13-r text-type-1">Spreads to start with</p>
-            <Select size="sm" corner="rounded" variant="subtle" label="Spreads to start with" value={String(f.spreads)} onChange={(v) => set({ spreads: Number(v) })} options={SPREAD_COUNTS.map((n) => ({ value: String(n), label: `${n} spreads` }))} className="w-[132px]" />
+            <Select size="sm" variant="subtle" label="Spreads to start with" value={String(f.spreads)} onChange={(v) => set({ spreads: Number(v) })} options={SPREAD_COUNTS.map((n) => ({ value: String(n), label: `${n} spreads` }))} className="w-[132px]" />
           </div>
         </div>
         <button type="submit" hidden />

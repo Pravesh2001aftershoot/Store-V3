@@ -1,7 +1,7 @@
 import { forwardRef, useId } from 'react'
 import { X } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
-import { cornerClass } from './corners'
+import { cornerClass, useCorner } from './corners'
 import { IconButton } from './IconButton'
 
 // Height, type and side padding per size, the same steps as Select. `end`: the right padding when a 32px
@@ -49,10 +49,11 @@ export const Field = forwardRef(function Field(
   {
     label, labelAside, error, hint, prefix, suffix, icon: Icon, onClear, trailing, modified = false, numeric = false,
     limit, multiline = false, rows = 2,
-    size = 'lg', variant = 'outline', corner = 'rounded', align = 'start', className, id: idProp, ...props
+    size = 'lg', variant = 'outline', corner: cornerProp, align = 'start', className, id: idProp, ...props
   },
   ref
 ) {
+  const corner = useCorner(cornerProp, 'rounded')
   const auto = useId()
   const id = idProp ?? auto
   const s = FIELD_SIZES[size] ?? FIELD_SIZES.lg
@@ -78,7 +79,8 @@ export const Field = forwardRef(function Field(
           multiline ? s.box.replace(/\bh-\S+/, '') : s.box,
           corner === 'pill' && size !== 'inline' && !multiline ? 'px-4' : s.pad,
           end && s.end,
-          cornerClass(corner, size === 'lg' || size === 'xl'),
+          // A textarea can't be a pill: it takes a 16px radius instead.
+          corner === 'pill' && multiline ? 'rounded-2xl' : cornerClass(corner, size === 'lg' || size === 'xl'),
           FIELD_VARIANTS[variant] ?? FIELD_VARIANTS.outline,
           modified && 'border-(color:--ui--border-field-modified)',
           error && 'border-(color:--ui--border-field-error)'

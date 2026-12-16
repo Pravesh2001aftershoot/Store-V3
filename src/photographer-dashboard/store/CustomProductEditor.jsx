@@ -225,7 +225,7 @@ function Images({ def, live, edit }) {
           <div className="min-w-0 flex-1 space-y-3">
             <div>
               <p className="mb-1.5 text-13-m text-type-0">Look</p>
-              <Select size="sm" corner="rounded" variant="subtle" label="Preview look" value={def.style} options={LOOKS.map((l) => ({ value: l.id, label: l.label }))} onChange={(v) => edit({ style: v })} className="w-full" />
+              <Select size="sm" variant="subtle" label="Preview look" value={def.style} options={LOOKS.map((l) => ({ value: l.id, label: l.label }))} onChange={(v) => edit({ style: v })} className="w-full" />
             </div>
             <Row label="Landscape photos" hint="Clients can turn the crop sideways">
               <Switch checked={def.allowOrientation} onChange={(on) => edit({ allowOrientation: on })} label="Allow landscape photos" />

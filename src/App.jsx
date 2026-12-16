@@ -1,4 +1,5 @@
-import { Navigate, Routes, Route } from 'react-router-dom'
+import { Navigate, Outlet, Routes, Route } from 'react-router-dom'
+import { CornerProvider } from './components/ui/corners'
 import Layout from './components/Layout'
 import Home from './pages/Home'
 import Shop from './pages/Shop'
@@ -32,12 +33,15 @@ export default function App() {
       <Route path="site" element={<WebsitePage />} />
       {/* Photographer dashboard: set up the gallery, portfolio and store clients see. */}
       {/* Behind the pretend sign-in (photographer-dashboard/auth): no session → /sign-in?next=… */}
-      <Route path="dashboard/*" element={<RequireAuth><PhotographerDashboard /></RequireAuth>} />
-      <Route path="sign-in" element={<AuthPage mode="sign-in" />} />
-      <Route path="sign-up" element={<AuthPage mode="sign-up" />} />
-      <Route path="forgot-password" element={<AuthPage mode="forgot" />} />
-      {/* Once, after Create account: what Galleries offers, then the dashboard. */}
-      <Route path="welcome" element={<WelcomePage />} />
+      {/* Every control on the dashboard side is pill-shaped: Foundations controls with no `corner` prop take it from here. */}
+      <Route element={<CornerProvider value="pill"><Outlet /></CornerProvider>}>
+        <Route path="dashboard/*" element={<RequireAuth><PhotographerDashboard /></RequireAuth>} />
+        <Route path="sign-in" element={<AuthPage mode="sign-in" />} />
+        <Route path="sign-up" element={<AuthPage mode="sign-up" />} />
+        <Route path="forgot-password" element={<AuthPage mode="forgot" />} />
+        {/* Once, after Create account: what Galleries offers, then the dashboard. */}
+        <Route path="welcome" element={<WelcomePage />} />
+      </Route>
       <Route element={<Layout />}>
         <Route path="store" element={<Home />} />
         <Route path="shop" element={<Shop />} />

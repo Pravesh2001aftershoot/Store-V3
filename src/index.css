@@ -846,6 +846,17 @@
   --ui--text-dash-storage-link: var(--type-2);
   --ui--text-dash-storage-link-hover: var(--type-0);
   --ui--surface-dash-storage-link-hover: var(--surface-2-60);
+  /* AftershootAlbums: Galleries › Aftershoot albums cards and the album page's Create gallery card */
+  --ui--ring-dash-aftershoot-focus: var(--edge-0);
+  --ui--surface-dash-aftershoot-cover: var(--surface-2);
+  --ui--text-dash-aftershoot-title: var(--type-0);
+  --ui--text-dash-aftershoot-detail: var(--type-2);
+  --ui--text-dash-aftershoot-meta: var(--type-3);
+  --ui--surface-dash-aftershoot-photo: var(--surface-2);
+  --ui--surface-dash-aftershoot-cta: var(--surface-1);
+  --ui--border-dash-aftershoot-cta: var(--edge-4);
+  --ui--surface-dash-aftershoot-cta-icon: var(--surface-2);
+  --ui--text-dash-aftershoot-cta-icon: var(--type-0);
   /* AccountButton: the account row that opens the account menu */
   --ui--surface-account-button: transparent;
   --ui--surface-account-button-hover: var(--surface-2-60);

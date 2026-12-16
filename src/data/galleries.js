@@ -77,7 +77,8 @@ export function useGalleries() {
   const [list, setList] = registry.use()
 
   const create = useCallback((fields) => {
-    const taken = new Set(registry.get().map((g) => g.id))
+    // 'aftershoot' is a dashboard page (/dashboard/galleries/aftershoot), so no gallery may take it.
+    const taken = new Set([...registry.get().map((g) => g.id), 'aftershoot'])
     let id = slug(fields.title)
     for (let k = 2; taken.has(id); k++) id = `${slug(fields.title)}-${k}`
     const g = {

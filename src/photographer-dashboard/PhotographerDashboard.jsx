@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, matchPath, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { AddressBook, ArrowSquareOut, BookOpen, CaretDown, CreditCard, SidebarSimple, UserCircleGear, Globe, Images, List, Receipt, SignOut, Storefront, UserCircle, X } from '@phosphor-icons/react'
+import { AddressBook, Aperture, ArrowSquareOut, BookOpen, CaretDown, CreditCard, SidebarSimple, UserCircleGear, Globe, Images, List, Receipt, SignOut, Storefront, UserCircle, X } from '@phosphor-icons/react'
 import { gallery as brand } from '../data/gallery'
 import { DEFAULT_GALLERY, useGalleries } from '../data/galleries'
 import { useCatalogs } from '../data/storeConfig'
@@ -15,7 +15,6 @@ import { ease } from './components/ui'
 import { AccountButton, Avatar } from '../components/ui'
 import { PHONE_BAR_H, usePhone, useWideNav } from './lib/hooks'
 import GalleriesPage from './galleries/GalleriesPage'
-import WithGallery, { CoverImage } from './galleries/GalleryCover'
 import GalleryTab from './gallery/GalleryTab'
 import PortfolioTab from './portfolio/PortfolioTab'
 import CatalogsPage from './store/CatalogsPage'
@@ -33,9 +32,10 @@ import AccountPage, { accountPath } from './account/AccountPage'
 import { PLAN } from './account/account'
 import { signOut, useSession } from './auth/auth'
 import StorageCard from './components/StorageCard'
+import AftershootAlbumsPage from './aftershoot/AftershootAlbumsPage'
+import AftershootAlbumPage from './aftershoot/AftershootAlbumPage'
+import { ALBUMS_PATH, useAftershootAlbums } from './aftershoot/albums'
 import { useContacts } from './contacts/contacts'
-
-const RECENT = 5
 
 /**
  * The sidebar's collapse toggle: 'full' (248px) or 'rail' (72px icons). Unset until the photographer
@@ -69,7 +69,8 @@ export default function PhotographerDashboard() {
   const [drawer, setDrawer] = useState(false)
   const { pathname } = useLocation()
   useEffect(() => { setDrawer(false) }, [pathname])
-  const inGallery = !!matchPath('/dashboard/galleries/:galleryId/*', pathname) || !!matchPath('/dashboard/albums/:albumId', pathname) || !!matchPath('/dashboard/store/:catalogId/:kind/:itemId', pathname) || !!matchPath('/dashboard/store/:catalogId/page', pathname)
+  // Galleries › Aftershoot albums (`/dashboard/galleries/aftershoot/…`) keeps the sidebar: it's a list page, not a gallery.
+  const inGallery = (!!matchPath('/dashboard/galleries/:galleryId/*', pathname) && !pathname.startsWith(ALBUMS_PATH)) || !!matchPath('/dashboard/albums/:albumId', pathname) || !!matchPath('/dashboard/store/:catalogId/:kind/:itemId', pathname) || !!matchPath('/dashboard/store/:catalogId/page', pathname)
 
 
   return (
@@ -92,6 +93,8 @@ export default function PhotographerDashboard() {
         <Routes>
           <Route index element={<Navigate to="galleries" replace />} />
           <Route path="galleries" element={<GalleriesPage />} />
+          <Route path="galleries/aftershoot" element={<AftershootAlbumsPage />} />
+          <Route path="galleries/aftershoot/:albumId" element={<AftershootAlbumPage />} />
           <Route path="galleries/:galleryId/:step?" element={<GalleryTab />} />
           <Route path="portfolio" element={<PortfolioTab />} />
           <Route path="website" element={<WebsiteTab />} />
@@ -147,7 +150,15 @@ function PhoneBar({ onMenu }) {
 }
 
 const SECTIONS = [
-  { to: '/dashboard/galleries', label: 'Galleries', icon: Images },
+  {
+    to: '/dashboard/galleries',
+    label: 'Galleries',
+    icon: Images,
+    children: [
+      { to: '/dashboard/galleries', label: 'All galleries', icon: Images },
+      { to: ALBUMS_PATH, label: 'Aftershoot albums', icon: Aperture },
+    ],
+  },
   { to: '/dashboard/portfolio', label: 'Portfolio', icon: UserCircle },
   { to: '/dashboard/website', label: 'Website', icon: Globe },
   {
@@ -173,7 +184,7 @@ const childActive = (c, pathname) => {
 
 /**
  * Top to bottom: the profile row (opens the account menu) over a divider, the six sections (with
- * counts), recent galleries, and at the foot the storage card and the collapse / expand toggle. `onToggle` switches between
+ * counts; Galleries and Store open to their nested pages), and at the foot the storage card and the collapse / expand toggle. `onToggle` switches between
  * full and the icon rail; the phone drawer passes `onClose` instead (✕ in the top row, no toggle).
  * On the rail, clicking any link or button in it also calls `onExpand`, so the sidebar opens out
  * while the click still does its own job (navigates, opens the account menu).
@@ -184,8 +195,9 @@ function Sidebar({ full, onToggle, onExpand, onClose }) {
   const { albums } = useAlbums()
   const { contacts } = useContacts()
   const { orders } = useOrders()
+  const aftershootAlbums = useAftershootAlbums()
   const { profile } = usePortfolio()
-  const counts = { '/dashboard/galleries': galleries.length, '/dashboard/store': catalogs.length, '/dashboard/store/orders': orders.length, '/dashboard/albums': albums.length, '/dashboard/contacts': contacts.length }
+  const counts = { '/dashboard/galleries': galleries.length, [ALBUMS_PATH]: aftershootAlbums.length, '/dashboard/store': catalogs.length, '/dashboard/store/orders': orders.length, '/dashboard/albums': albums.length, '/dashboard/contacts': contacts.length }
   const initials = profile.name.split(' ').map((w) => w[0]).slice(0, 2).join('')
 
   // Capture phase, so it runs before the item's own handler. The toggle is left to its own onClick.
@@ -235,35 +247,6 @@ function Sidebar({ full, onToggle, onExpand, onClose }) {
         ))}
       </nav>
 
-      {full && (
-        <div className="mt-6 mb-2 min-h-0 flex-1 overflow-y-auto px-3">
-          <p className="px-3 text-11-sb uppercase text-type-3">Recent galleries</p>
-          <ul className="mt-2 space-y-0.5">
-            {galleries.slice(0, RECENT).map((g) => (
-              <li key={g.id}>
-                <NavLink
-                  to={`/dashboard/galleries/${g.id}`}
-                  className={({ isActive }) => cn('flex h-10 items-center gap-2.5 rounded-lg px-2 text-13-r transition', isActive ? 'bg-surface-2 text-type-0' : 'text-type-1 hover:bg-surface-2-60 hover:text-type-0')}
-                >
-                  <WithGallery id={g.id}>
-                    {({ photo, empty }) => (
-                      <span className="h-7 w-7 shrink-0 overflow-hidden rounded-md bg-surface-2">
-                        {empty ? <Images size={16} className="m-auto mt-[7px] text-type-3" /> : <CoverImage photo={photo} className="h-full w-full object-cover" />}
-                      </span>
-                    )}
-                  </WithGallery>
-                  <span className="truncate">{g.title}</span>
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-          {galleries.length > RECENT && (
-            <Link to="/dashboard/galleries" className="mt-1 block px-3 py-2 text-12-m text-type-2 hover:text-type-0">
-              All {galleries.length} galleries
-            </Link>
-          )}
-        </div>
-      )}
 
       {/* The foot: the plan's storage, then (beside the page) the collapse / expand toggle. */}
       <div className="mt-auto shrink-0 px-2 py-3">
@@ -281,7 +264,7 @@ function Sidebar({ full, onToggle, onExpand, onClose }) {
 }
 
 /**
- * A section with nested pages (Store: Catalogs, Orders). Full sidebar: the section's row toggles the
+ * A section with nested pages (Galleries: All galleries, Aftershoot albums; Store: Catalogs, Orders). Full sidebar: the section's row toggles the
  * list under it (a caret turns), which opens by itself whenever you're in the section; the nested
  * rows sit on a hairline under the icon. Icon rail: the section's icon opens its first page, and
  * while you're in the section the other pages' icons show under it.

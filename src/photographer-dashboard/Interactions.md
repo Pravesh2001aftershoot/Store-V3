@@ -42,9 +42,8 @@ Breakpoints: **phone** under 640px, **rail** 640–1023px and **full sidebar** f
 | Collapse / expand toggle (sidebar icon at the foot of the sidebar, 640px and up) | Collapses the full sidebar to the icon rail, or expands the rail to the full sidebar; the width slides (0.3s). The choice is remembered in this browser at every width; until it's first used, the sidebar is full from 1024px and a rail from 640px. Tooltip: "Collapse sidebar" / "Expand sidebar". Not shown in the phone drawer. |
 | Store on the rail | The Store icon opens Catalogs. While you're in Store, an Orders icon (`Receipt`) shows under it. |
 | Open a gallery (640px and up) | The sidebar is hidden while you're inside the gallery; the editor fills the width. The rail's Back goes back to the list and brings the sidebar back. On phones the top bar and ☰ stay. |
-| Hover or focus an item on the rail | A dark tooltip (the shared `Tooltip`) slides in to its right (0.2s; after 400ms on hover, at once on keyboard focus or when moving from one item to the next): sections show their name and count ("Galleries · 1"), Store's pages too ("Orders · 34"), the avatar shows your name over "Account", the storage item shows "Starter plan" over "38.4 / 100 GB used", and the toggle shows "Expand sidebar". Moving away or blurring hides it. The avatar's tooltip hides while its menu is open. The rail shows no recent galleries. |
+| Hover or focus an item on the rail | A dark tooltip (the shared `Tooltip`) slides in to its right (0.2s; after 400ms on hover, at once on keyboard focus or when moving from one item to the next): sections show their name and count ("Galleries · 1"), Store's pages too ("Orders · 34"), the avatar shows your name over "Account", the storage item shows "Starter plan" over "38.4 / 100 GB used", and the toggle shows "Expand sidebar". Moving away or blurring hides it. The avatar's tooltip hides while its menu is open. |
 | Phone: tap ☰ in the top bar | The sidebar slides in from the left as a drawer over a dimmed page. Tapping the page, ✕ (end of the profile row) or any link closes it. |
-| A recent gallery | Opens it (its Photos step). The open one is highlighted. "All N galleries" appears after five. |
 | Profile at the top | Opens the account menu below the row (avatar, name and signed-in email on top; **Profile settings**, **Store**, **Billing**, then **Sign out** under a divider). The row stays highlighted while the menu is open or you're on Account. Outside click or Esc closes it; on phones it's a bottom sheet titled "Account". The ↗ icon beside it (full sidebar only) opens the portfolio in a new tab. The caret beside the name turns while the menu is open. On the rail, the initials disc opens the same menu. |
 | **Profile settings** / **Store** / **Billing** (account menu) | Closes the menu and opens that tab: Profile (`/dashboard/account`), Store (`/dashboard/account/store`), Billing (`/dashboard/account/billing`). |
 | Any edit, anywhere | Saved immediately. It shows in the preview and in any open client tab without a reload. Only dialogs (new gallery, settings, new catalog, rename) have a Save or Create button. |
@@ -57,6 +56,20 @@ Breakpoints: **phone** under 640px, **rail** 640–1023px and **full sidebar** f
 | Click a card's photo or title | Opens the gallery editor at Photos. |
 | Card ⋯ | Edit gallery, Settings, View as client (new tab, `/g/<id>`), **Publish** (a draft; toasts "Gallery published. You can share it now" the first time, "Gallery published" after) or **Move to draft** (published; toasts "Moved to draft. Your links and QR codes stay the same"), Delete. The card's tag follows: Draft or green Published. Delete asks first, then removes it and toasts. It's disabled for the last gallery. |
 | **New gallery** | No dialog: makes an empty draft gallery at once ("Untitled gallery", or "Untitled gallery 2", 3, … when the title is taken; this month's date; the first catalog) and opens its Design step, which asks for photos first (see Gallery: Design › First photos). On phones the button is the full-width bar fixed to the bottom of the screen (`BottomCTA`); the header button and the dashed New gallery card are hidden. The card menu's **Settings** dialog (title, client, date, catalog, Delete) stacks its footer full width on phones, Save on top and Cancel below. |
+
+### Aftershoot albums
+Galleries › Aftershoot albums in the sidebar (on the rail: the `Aperture` icon under Galleries while you're in the section).
+
+| Action | Result |
+|---|---|
+| Status tab (All, Edited, Editing, Culling) | Filters the cards; each tab shows its count. A tab with nothing shows "No <status> albums". |
+| Click an album card | Opens the album's page (`/dashboard/galleries/aftershoot/<id>`). |
+| **Open Aftershoot** | Opens aftershoot.com in a new tab (header, and the empty state's button). |
+| No albums | "No Aftershoot albums yet", "Albums you cull and edit in Aftershoot show up here. Open one to create a gallery from it.", **Open Aftershoot**. |
+| ← Aftershoot albums (album page) | Back to the list. |
+| **Create gallery** (album page) | Makes a gallery from the album (its name, client, date and photos, on the first catalog), toasts "Gallery created from <album name>" and opens it in the editor at Design. The album shows a "Gallery" tag on the list from then on. On phones the button is the bottom bar. |
+| **Open gallery** (album page, once it has a gallery) | Opens that gallery in the editor at Design. If the gallery was deleted, the page shows Create gallery again. |
+| An unknown album id in the URL | Goes back to the list. |
 
 ### Inside a gallery
 - Photos, Settings, Share and Analytics have no gallery header bar; each step starts with its own content. Back and the steps are in the rail on the left edge.

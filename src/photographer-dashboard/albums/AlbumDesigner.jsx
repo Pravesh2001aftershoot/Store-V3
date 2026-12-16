@@ -429,11 +429,11 @@ function DesignPanel({ album, spread, at, locked, editSpread, update, actions, c
       <Section title="Album" hint={`${plural(count, 'spread')} · ${count * 2} pages · ${plural(usedCount, 'photo')}${empty ? ` · ${plural(empty, 'empty frame')}` : ''}`}>
         <div>
           <p className="mb-1.5 text-13-m text-type-0">Page size</p>
-          <Select size="sm" corner="rounded" variant="subtle" label="Page size" value={album.size} onChange={(v) => update({ size: v })} options={SIZES.map((s) => ({ value: s.id, label: s.label }))} className="w-full" />
+          <Select size="sm" variant="subtle" label="Page size" value={album.size} onChange={(v) => update({ size: v })} options={SIZES.map((s) => ({ value: s.id, label: s.label }))} className="w-full" />
         </div>
         <div>
           <p className="mb-1.5 text-13-m text-type-0">Cover</p>
-          <Select size="sm" corner="rounded" variant="subtle" label="Cover" value={album.cover} onChange={(v) => update({ cover: v })} options={COVERS.map((c) => ({ value: c.id, label: c.label }))} className="w-full" />
+          <Select size="sm" variant="subtle" label="Cover" value={album.cover} onChange={(v) => update({ cover: v })} options={COVERS.map((c) => ({ value: c.id, label: c.label }))} className="w-full" />
         </div>
       </Section>
     </div>

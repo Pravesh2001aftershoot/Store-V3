@@ -2,12 +2,12 @@ import { isValidElement, useId, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { CaretDown, Plus, Minus } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
-import { cornerClass } from './corners'
+import { cornerClass, useCorner } from './corners'
 
 export { Button, buttonVariants, BUTTON_VARIANTS, BUTTON_SIZES, BUTTON_CORNERS, ICON_POSITIONS } from './Button'
 export { IconButton, ICON_BUTTON_VARIANTS, ICON_BUTTON_SIZES, ICON_BUTTON_CORNERS } from './IconButton'
 export { INTERACTIONS, INTERACTION_NAMES } from './interactions'
-export { CORNERS, CORNER_NAMES, cornerClass } from './corners'
+export { CORNERS, CORNER_NAMES, cornerClass, CornerProvider, useCorner } from './corners'
 
 export const BADGE_ICON_POSITIONS = ['left', 'right']
 
@@ -16,7 +16,8 @@ export const BADGE_ICON_POSITIONS = ['left', 'right']
  * `icon` (a Phosphor component, 12px bold, or an element) with `iconPosition` `left` (default) or `right`.
  * Every tone is the same height: the stroke is there on all of them, in the badge's own fill except on `default`.
  */
-export function Badge({ className, tone = 'default', corner = 'pill', icon: Icon, iconPosition = 'left', children }) {
+export function Badge({ className, tone = 'default', corner: cornerProp, icon: Icon, iconPosition = 'left', children }) {
+  const corner = useCorner(cornerProp)
   // Every tone carries the same stroke (in its own fill where it isn't drawn), so all tones are the same height.
   const tones = {
     default: 'bg-(--ui--surface-badge-default) text-(--ui--text-badge-default) border-(color:--ui--border-badge-default) backdrop-blur',

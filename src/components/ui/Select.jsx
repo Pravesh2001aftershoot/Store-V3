@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { CaretDown, Check, X } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import { IconButton } from './IconButton'
-import { CORNER_NAMES, cornerClass } from './corners'
+import { CORNER_NAMES, cornerClass, useCorner } from './corners'
 
 const ease = [0.22, 1, 0.36, 1]
 const PHONE = '(max-width: 767px)'
@@ -108,7 +108,8 @@ export const SELECT_VARIANT_NAMES = Object.keys(SELECT_VARIANTS)
  * corner pill | rounded (4px; 6px at lg) | sharp · variant outline (white) | muted (grey fill, no edge) | subtle (page fill).
  * className is for layout only (width, margin): the select is as wide as its wrapper.
  */
-export function Select({ value, onChange, options, label, placeholder, size = 'md', corner = 'pill', variant = 'outline', className }) {
+export function Select({ value, onChange, options, label, placeholder, size = 'md', corner: cornerProp, variant = 'outline', className }) {
+  const corner = useCorner(cornerProp)
   const isPhone = useIsPhone()
   const [open, setOpen] = useState(false)
   const current = options.find((o) => o.value === value)

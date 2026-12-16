@@ -326,7 +326,7 @@ function FileList({ files, onChange }) {
         {files.map((f) => (
           <li key={f.id} className="space-y-2.5 rounded-xl border border-border p-2.5">
             <div className="flex items-center gap-2">
-              <Select size="sm" corner="rounded" variant="subtle"
+              <Select size="sm" variant="subtle"
                 label={`${fileName(f)} resolution`}
                 value={f.edge ? String(f.edge) : 'original'}
                 onChange={(v) => set(f.id, { edge: v === 'original' ? null : Number(v) })}

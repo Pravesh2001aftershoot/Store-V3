@@ -68,11 +68,11 @@ export default function SendToGallery({ photos, galleryId, onClose, onMoved }) {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <p className="mb-1.5 text-13-m text-type-0">Gallery</p>
-              <Select size="sm" corner="rounded" variant="subtle" label="Gallery" value={target.id} onChange={setTo} options={others.map((g) => ({ value: g.id, label: g.title }))} className="w-full" />
+              <Select size="sm" variant="subtle" label="Gallery" value={target.id} onChange={setTo} options={others.map((g) => ({ value: g.id, label: g.title }))} className="w-full" />
             </div>
             <div>
               <p className="mb-1.5 text-13-m text-type-0">Set</p>
-              <Select size="sm" corner="rounded" variant="subtle" label="Set" value={set} onChange={setSet} options={sets.map((c) => ({ value: c, label: c }))} className="w-full" />
+              <Select size="sm" variant="subtle" label="Set" value={set} onChange={setSet} options={sets.map((c) => ({ value: c, label: c }))} className="w-full" />
             </div>
           </div>
           <div>

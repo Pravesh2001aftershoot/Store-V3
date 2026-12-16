@@ -297,7 +297,7 @@ function ContactForm({ open, onOpenChange, contact, galleryTitle }) {
       <form onSubmit={submit} className="space-y-4 pb-1" noValidate>
         <div>
           <p className="mb-1.5 text-13-m text-type-1">Contact type</p>
-          <Select size="lg" corner="rounded" label="Contact type" value={f.type} onChange={(v) => set({ type: v })} options={TYPES.map((t) => ({ value: t.id, label: t.label }))} className="w-full" />
+          <Select size="lg" label="Contact type" value={f.type} onChange={(v) => set({ type: v })} options={TYPES.map((t) => ({ value: t.id, label: t.label }))} className="w-full" />
         </div>
         <Field label="Name" value={f.name} onChange={(e) => set({ name: e.target.value.slice(0, LIMITS.name) })} placeholder="Alex Turner" autoFocus error={show('name')} />
         <div className="grid gap-4 sm:grid-cols-2">

@@ -177,7 +177,7 @@ function EditContents({ pkg, s }) {
           return (
             <li key={slot.id} className="rounded-xl border border-border p-2.5">
               <div className="flex items-center gap-2">
-                <Select size="sm" corner="rounded" variant="subtle" label="Product" value={slot.productId} options={products} onChange={(v) => s.editSlot(pkg.id, slot.id, { productId: v })} className="min-w-0 flex-1" />
+                <Select size="sm" variant="subtle" label="Product" value={slot.productId} options={products} onChange={(v) => s.editSlot(pkg.id, slot.id, { productId: v })} className="min-w-0 flex-1" />
                 <button
                   onClick={() => s.removeSlot(pkg.id, slot.id)}
                   aria-label={`Remove ${product.name}`}
@@ -187,7 +187,7 @@ function EditContents({ pkg, s }) {
                 </button>
               </div>
               <div className="mt-2 flex items-center gap-2">
-                <Select size="sm" corner="rounded" variant="subtle" label="Size" value={slot.variant.size} options={sizes.map((v) => ({ value: v.id, label: v.label }))} onChange={(v) => s.editSlot(pkg.id, slot.id, { variant: { ...slot.variant, size: v } })} className="min-w-0 flex-1" />
+                <Select size="sm" variant="subtle" label="Size" value={slot.variant.size} options={sizes.map((v) => ({ value: v.id, label: v.label }))} onChange={(v) => s.editSlot(pkg.id, slot.id, { variant: { ...slot.variant, size: v } })} className="min-w-0 flex-1" />
                 {book ? (
                   <span className="shrink-0 text-12-r text-type-3">1 book</span>
                 ) : (

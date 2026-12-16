@@ -6,7 +6,7 @@ import { cn } from '../../lib/utils'
 import { CountBadge, Spinner } from './atoms'
 import { IconSlot } from './interactions'
 import { withoutOverridden } from './colourOverride'
-import { CORNERS, CORNER_NAMES } from './corners'
+import { CORNERS, CORNER_NAMES, useCorner } from './corners'
 import { Tooltip } from './Tooltip'
 
 // Button. Dimensions (sizes, padding, icon sizes, type) follow the Confluence spec "Button: Specifications,
@@ -120,9 +120,10 @@ export const ICON_POSITIONS = ['none', 'left', 'right', 'both']
  * sets no ARIA: pass `aria-pressed` or `aria-expanded` yourself.
  */
 export const Button = forwardRef(function Button(
-  { className, variant = 'default', size = 'md', corner = 'pill', iconPosition, icon, iconRight, count, countMax = 99, interaction = 'none', status, title, active = false, children, as: Comp = 'button', disabled, ...props },
+  { className, variant = 'default', size = 'md', corner: cornerProp, iconPosition, icon, iconRight, count, countMax = 99, interaction = 'none', status, title, active = false, children, as: Comp = 'button', disabled, ...props },
   ref
 ) {
+  const corner = useCorner(cornerProp)
   const s = PADDING[size] ? size : 'md'
   const hasCount = count != null && count !== false
   // The badge pops (scale 0.6 → 1) when the count changes, not on first render or with reduced motion.

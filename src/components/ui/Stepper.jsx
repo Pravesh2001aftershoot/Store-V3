@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Minus, Plus } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import { IconButton } from './IconButton'
-import { cornerClass, CORNER_NAMES } from './corners'
+import { cornerClass, CORNER_NAMES, useCorner } from './corners'
 
 // Number input with − / + buttons (QuickBuy quantity). Reads the L1 stepper tokens
 // (--ui--{surface|text|border}-stepper-*, src/index.css). Spec: design-system/components/primitives/Stepper.md
@@ -25,7 +25,8 @@ export const STEPPER_CORNERS = CORNER_NAMES
  * `corner`: `pill` (default), `rounded` (6px, the box is 38px+) or `sharp`. `size`: `sm` · `md` (default) · `lg` ·
  * `xl` (touch: 40px buttons and value field, 48px box; store screens on phones).
  */
-export function Stepper({ value, onChange, min = 1, max = 99, step = 1, size = 'md', corner = 'pill', label = 'Quantity', decreaseLabel = 'Fewer', increaseLabel = 'More', disabled = false, className }) {
+export function Stepper({ value, onChange, min = 1, max = 99, step = 1, size = 'md', corner: cornerProp, label = 'Quantity', decreaseLabel = 'Fewer', increaseLabel = 'More', disabled = false, className }) {
+  const corner = useCorner(cornerProp)
   const s = SIZES[size] ?? SIZES.md
   const [draft, setDraft] = useState(null)
   const clamp = (v) => Math.min(max, Math.max(min, v))

@@ -40,7 +40,7 @@ export function SelectField({ label, ...props }) {
   return (
     <div>
       <span className="mb-1.5 block text-13-m text-type-1">{label}</span>
-      <Select size="lg" corner="rounded" label={label} className="w-full" {...props} />
+      <Select size="lg" label={label} className="w-full" {...props} />
     </div>
   )
 }

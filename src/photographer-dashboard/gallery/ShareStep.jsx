@@ -507,7 +507,7 @@ function EmailComposer({ ws, access, base }) {
 
         <div>
           <p className="mb-1.5 text-13-m text-type-1">Template</p>
-          <Select size="sm" corner="rounded" variant="subtle" value={tpl.id} onChange={pick} options={templateOptions} label="Email template" className="w-full" />
+          <Select size="sm" variant="subtle" value={tpl.id} onChange={pick} options={templateOptions} label="Email template" className="w-full" />
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5">
             {edited && <span className="text-12-r text-type-3">Changed from “{tpl.name}”</span>}
             <button type="button" className={link} onClick={() => (templates.full ? notify(`You can save up to ${TEMPLATE_LIMIT} templates. Delete one first`) : setSaving(true))}>

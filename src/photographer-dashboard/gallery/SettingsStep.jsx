@@ -681,7 +681,7 @@ function WebSizeOptions({ web, edit }) {
     <div className="space-y-3">
       <div>
         <span className="mb-1.5 block text-12-m text-type-2">Web size</span>
-        <Select size="sm" corner="rounded" variant="subtle"
+        <Select size="sm" variant="subtle"
           label="Web size"
           value={String(web.edge)}
           onChange={(v) => edit((w) => { w.edge = Number(v) })}
