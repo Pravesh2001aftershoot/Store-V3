@@ -111,7 +111,9 @@ Defined in `src/App.jsx`.
 | `/portfolio/:slug` | `ProjectPage` | Own layout (`PortfolioHeader` + `Contact` footer) |
 | `/g/:galleryId` | `GalleryPage` for that gallery | Own layout (cover + sticky nav). The client's link; the sample is `/g/lexie-taylor`. Unknown ids show "This gallery isn't available". With access settings saved, the sign-in screen shows first (see Sign-in and permissions). `?role=client|guest|vendor` picks the role on a per-role link |
 | `/site` | `WebsitePage` | Own layout (sticky header + footer). The photographer's one-page website; sections and order come from `store-v3:website` |
-| `/dashboard/*` | `PhotographerDashboard` (galleries, galleries/:id/:step, portfolio, website, store, store/:catalogId, store/:catalogId/products|packages/:itemId, albums, albums/:albumId, contacts) | Own layout; see `src/photographer-dashboard/Architecture.md` |
+| `/sign-in`, `/sign-up`, `/forgot-password` | `AuthPage` (`photographer-dashboard/auth/`): the dashboard's pretend sign-in, create account and reset password; signed in, they go to `/dashboard` (`/welcome` for a new account) | Own layout |
+| `/welcome` | `WelcomePage` (`photographer-dashboard/auth/`): shown once after Create account, until its actions are used | Own layout |
+| `/dashboard/*` | Behind `RequireAuth` (no session → `/sign-in?next=…`; session in `store-v3:dash-session`, accounts in `store-v3:dash-users`), then `PhotographerDashboard` (galleries, galleries/:id/:step, portfolio, website, store, store/:catalogId, store/:catalogId/products|packages/:itemId, albums, albums/:albumId, contacts) | Own layout; see `src/photographer-dashboard/Architecture.md` |
 | `/store` | `StoreHome` (default export of `pages/Home.jsx`): `Home` when the live catalog's `homePage` is on (`useStoreHomeOn()` in `data/storeConfig.js`); otherwise `<Navigate replace>` to `/shop`, keeping the query (`?catalog=`). Every Buy / Shop prints CTA links to `/store`, so this one redirect covers them all | `Layout` (header, footer, cart drawer) |
 | `/shop`, `/shop/:categoryId` | `Shop` | `Layout` |
 | `/product/:productId` | `Product` | `Layout` |

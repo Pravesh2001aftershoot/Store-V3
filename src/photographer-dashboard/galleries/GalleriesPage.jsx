@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowSquareOut, DotsThree, GearSix, Images, MagnifyingGlass, PencilSimple, Plus, Storefront, Trash, PencilSimpleLine, RocketLaunch } from '@phosphor-icons/react'
 import { Button, Field, IconButton, Menu, Tag } from '../../components/ui'
 import { plural } from '../../lib/utils'
@@ -22,7 +22,13 @@ export default function GalleriesPage() {
   const { catalogs } = useCatalogs()
   const phone = usePhone()
   const [q, setQ] = useState('')
-  const [form, setForm] = useState(null) // null | 'new' | gallery
+  // The welcome screen's "Create your first gallery" arrives with `state.newGallery`: New gallery opens at once.
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [form, setForm] = useState(() => (location.state?.newGallery ? 'new' : null)) // null | 'new' | gallery
+  useEffect(() => {
+    if (location.state?.newGallery) navigate(location.pathname, { replace: true, state: null })
+  }, [location.state, location.pathname, navigate])
   const shown = useMemo(() => {
     const t = q.trim().toLowerCase()
     return t ? galleries.filter((g) => `${g.title} ${g.client} ${g.date}`.toLowerCase().includes(t)) : galleries

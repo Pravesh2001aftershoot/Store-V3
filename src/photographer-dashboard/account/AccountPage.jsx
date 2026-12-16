@@ -10,6 +10,7 @@ import { PageHeader, Stat, StickyBar } from '../components/ui'
 import { Avatar } from '../../components/ui'
 import { Rows, SelectField, Section, ToggleRow } from './parts'
 import StoreSettingsTab from './StoreSettingsTab'
+import { useSession } from '../auth/auth'
 import SaveBar from '../components/SaveBar'
 import { usePhone } from '../lib/hooks'
 import {
@@ -40,6 +41,7 @@ export default function AccountPage() {
   const { tab = 'profile' } = useParams()
   const navigate = useNavigate()
   const { profile } = usePortfolio()
+  const email = useSession()?.email ?? accountEmail(profile.name)
   const initials = profile.name.split(' ').map((w) => w[0]).slice(0, 2).join('')
   if (!TABS.some((t) => t.id === tab)) return <Navigate to="/dashboard/account" replace />
 
@@ -54,7 +56,7 @@ export default function AccountPage() {
             <p className="truncate text-16-sb text-type-0">{profile.name}</p>
             <Tag>{PLAN.name}</Tag>
           </div>
-          <p className="mt-0.5 truncate text-13-r text-type-2">{accountEmail(profile.name)}</p>
+          <p className="mt-0.5 truncate text-13-r text-type-2">{email}</p>
         </div>
       </div>
 
@@ -67,7 +69,7 @@ export default function AccountPage() {
         />
       </StickyBar>
 
-      {tab === 'profile' ? <ProfileTab email={accountEmail(profile.name)} /> : tab === 'billing' ? <BillingTab /> : <StoreSettingsTab />}
+      {tab === 'profile' ? <ProfileTab email={email} /> : tab === 'billing' ? <BillingTab /> : <StoreSettingsTab />}
     </div>
   )
 }

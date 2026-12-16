@@ -15,6 +15,8 @@ import PortfolioPage from './portfolio/PortfolioPage'
 import ProjectPage from './portfolio/ProjectPage'
 import WebsitePage from './website/WebsitePage'
 import PhotographerDashboard from './photographer-dashboard/PhotographerDashboard'
+import AuthPage, { RequireAuth } from './photographer-dashboard/auth/AuthPage'
+import WelcomePage from './photographer-dashboard/auth/WelcomePage'
 
 export default function App() {
   return (
@@ -29,7 +31,13 @@ export default function App() {
       {/* Photographer website: a static one-page site built in the dashboard's Website tab. */}
       <Route path="site" element={<WebsitePage />} />
       {/* Photographer dashboard: set up the gallery, portfolio and store clients see. */}
-      <Route path="dashboard/*" element={<PhotographerDashboard />} />
+      {/* Behind the pretend sign-in (photographer-dashboard/auth): no session → /sign-in?next=… */}
+      <Route path="dashboard/*" element={<RequireAuth><PhotographerDashboard /></RequireAuth>} />
+      <Route path="sign-in" element={<AuthPage mode="sign-in" />} />
+      <Route path="sign-up" element={<AuthPage mode="sign-up" />} />
+      <Route path="forgot-password" element={<AuthPage mode="forgot" />} />
+      {/* Once, after Create account: what Galleries offers, then the dashboard. */}
+      <Route path="welcome" element={<WelcomePage />} />
       <Route element={<Layout />}>
         <Route path="store" element={<Home />} />
         <Route path="shop" element={<Shop />} />

@@ -10,11 +10,32 @@ Breakpoints: **phone** under 640px, **rail** 640–1023px and **full sidebar** f
 **Dialogs.** Every dialog is the shared `Dialog` (`src/components/ui/Dialog.jsx`): a centred card that focuses its first field, closed by ✕, Esc or a click on the backdrop; on phones a sheet from the bottom that also closes when its handle is dragged down, with its actions stacked full width. The phone menu (☰) is the same `Dialog` as a 300px panel from the left.
 
 **Tooltips.** Every tooltip is the shared `Tooltip` (`src/components/ui/Tooltip.jsx`): icon buttons show their name above them, the rails show name and hint beside each icon. Mouse hover opens one after 400ms (at once when moving from another), keyboard focus at once; a click, `Esc`, moving away, scroll or resize closes it. None on phones or touch. A disabled quick buy toggle still explains itself: its tooltip sits on a wrapper.
+## Sign-in (prototype)
+
+| Action | Result |
+|---|---|
+| Open any `/dashboard` URL signed out | Goes to Sign in (`/sign-in?next=<that page>`; plain `/sign-in` for `/dashboard`). |
+| Open `/sign-in`, `/sign-up` or `/forgot-password` signed in | Goes straight to the dashboard (or `?next=`). |
+| **Fill in** (demo note) | Puts the demo email and password in the form and clears any error. Nothing is submitted. |
+| **Sign in** / Enter in a field | The button shows a spinner for 0.5s, then either opens `?next=` (default `/dashboard`, i.e. Galleries) or shows the first error under its field in red: "Enter a valid email address", "Enter your password", "No account uses this email", "Incorrect password". Typing in either field clears the error. |
+| **Continue with Google** / **Sign up with Google** | A spinner for 0.5s, then signs in to the demo account. No Google window. Sign up with Google then opens the welcome screen. |
+| Eye / crossed eye in Password | Shows or hides the password ("Show password" / "Hide password"). |
+| **Forgot password?** | Opens Reset password with the typed email filled in. |
+| **Create an account** / **Sign in** / **Back to sign in** links | Switch screens; the form fades and rises 12px (0.3s). `?next=` is kept. |
+| **Create account** | Spinner 0.5s, then signs in and opens the welcome screen, or shows "Enter a valid email address", "An account already uses this email" (any letter case) or "Use at least 8 characters". |
+| Welcome screen opens | Eyebrow and line fade up (0.6–0.7s); the heading's words rise out of a mask one after another (`SplitText`, 0.06s apart, from 0.15s); the actions fade up at 0.6s; the five photos rise from 140px below and settle into their fan (1s each, from 0.5s, middle card first, 0.08s apart), then drift up and down 8px forever, each on its own 5–7.4s beat. With reduced motion the photos only fade in and don't drift, and the cards don't rise. |
+| Scroll to the offerings | Each card fades up 24px (0.7s) as it enters, staggered 0.08s across a row. Hovering a card lifts it 3px. |
+| **Create your first gallery** (welcome) | Leaves the welcome screen for good and opens Galleries with the New gallery dialog open. |
+| **Go to dashboard** (welcome) | Leaves the welcome screen for good and opens Galleries. |
+| Any dashboard URL or reload before leaving the welcome screen | Back to `/welcome`. After leaving, `/welcome` goes to the dashboard. |
+| **Send reset link** | An invalid email shows "Enter a valid email address" at once; otherwise a 0.5s spinner, then "Check your email" with **Back to sign in**. No email is sent. |
+| **Sign out** (account menu) | Ends the session and opens a plain `/sign-in`. Other open dashboard tabs go to Sign in too (keeping their page in `?next=`). |
+
 ## Shell
 
 | Action | Result |
 |---|---|
-| Open `/dashboard` | Redirects to Galleries. |
+| Open `/dashboard` | Redirects to Galleries (signed in). |
 | Click a section in the sidebar | Goes to it. The highlight slides to it and its icon fills. Galleries, Album designer and Contacts show their counts. |
 | Click **Store** (full sidebar) | Opens or closes its nested pages, **Catalogs** and **Orders** (each with its count); the caret turns. It opens by itself whenever you're on a Store page. While closed and you're in Store, the Store row carries the highlight. |
 | Storage card (sidebar foot) | Shows "<used> / <total> GB used", the plan name and a ring round its icon that fills with the share used. **Manage storage** opens Account › Billing (`/dashboard/account/billing`). On the rail it's an icon with "N% used"; clicking it opens Billing too, and its tooltip shows the plan and the full figures. |
@@ -25,7 +46,7 @@ Breakpoints: **phone** under 640px, **rail** 640–1023px and **full sidebar** f
 | Hover or focus an item on the rail | A dark tooltip (the shared `Tooltip`) slides in to its right (0.2s; after 400ms on hover, at once on keyboard focus or when moving from one item to the next): sections show their name and count ("Galleries · 1"), Store's pages too ("Orders · 34"), the avatar shows your name over "Account", the storage item shows "Starter plan" over "38.4 / 100 GB used", and the toggle shows "Expand sidebar". Moving away or blurring hides it. The avatar's tooltip hides while its menu is open. The rail shows no recent galleries. |
 | Phone: tap ☰ in the top bar | The sidebar slides in from the left as a drawer over a dimmed page. Tapping the page, ✕ (end of the profile row) or any link closes it. |
 | A recent gallery | Opens it (its Photos step). The open one is highlighted. "All N galleries" appears after five. |
-| Profile at the top | Opens the account menu below the row (avatar, name and email on top; **Profile settings**, **Store**, **Billing**). The row stays highlighted while the menu is open or you're on Account. Outside click or Esc closes it; on phones it's a bottom sheet titled "Account". The ↗ icon beside it (full sidebar only) opens the portfolio in a new tab. The caret beside the name turns while the menu is open. On the rail, the initials disc opens the same menu. |
+| Profile at the top | Opens the account menu below the row (avatar, name and signed-in email on top; **Profile settings**, **Store**, **Billing**, then **Sign out** under a divider). The row stays highlighted while the menu is open or you're on Account. Outside click or Esc closes it; on phones it's a bottom sheet titled "Account". The ↗ icon beside it (full sidebar only) opens the portfolio in a new tab. The caret beside the name turns while the menu is open. On the rail, the initials disc opens the same menu. |
 | **Profile settings** / **Store** / **Billing** (account menu) | Closes the menu and opens that tab: Profile (`/dashboard/account`), Store (`/dashboard/account/store`), Billing (`/dashboard/account/billing`). |
 | Any edit, anywhere | Saved immediately. It shows in the preview and in any open client tab without a reload. Only dialogs (new gallery, settings, new catalog, rename) have a Save or Create button. |
 

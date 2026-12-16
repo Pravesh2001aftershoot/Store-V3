@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, matchPath, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { AddressBook, ArrowSquareOut, BookOpen, CaretDown, CreditCard, SidebarSimple, UserCircleGear, Globe, Images, List, Receipt, Storefront, UserCircle, X } from '@phosphor-icons/react'
+import { AddressBook, ArrowSquareOut, BookOpen, CaretDown, CreditCard, SidebarSimple, UserCircleGear, Globe, Images, List, Receipt, SignOut, Storefront, UserCircle, X } from '@phosphor-icons/react'
 import { gallery as brand } from '../data/gallery'
 import { DEFAULT_GALLERY, useGalleries } from '../data/galleries'
 import { useCatalogs } from '../data/storeConfig'
@@ -30,7 +30,8 @@ import AlbumsPage from './albums/AlbumsPage'
 import AlbumDesigner from './albums/AlbumDesigner'
 import ContactsPage from './contacts/ContactsPage'
 import AccountPage, { accountPath } from './account/AccountPage'
-import { PLAN, accountEmail } from './account/account'
+import { PLAN } from './account/account'
+import { signOut, useSession } from './auth/auth'
 import StorageCard from './components/StorageCard'
 import { useContacts } from './contacts/contacts'
 
@@ -355,15 +356,16 @@ const ACCOUNT_ITEMS = [
 
 /**
  * The profile row at the top of the sidebar: avatar, name and a caret (just the avatar on the icon
- * rail). Clicking it opens the account menu: avatar, name and sign-in email on top, then Profile
- * settings, Store and Billing, each opening that tab of Account. It opens downwards from the row; on
+ * rail). Clicking it opens the account menu: avatar, name and the signed-in email on top, then Profile
+ * settings, Store and Billing, each opening that tab of Account, and under a divider Sign out (back to
+ * /sign-in). It opens downwards from the row; on
  * phones it's a bottom sheet.
  */
 function AccountMenu({ full, name, initials }) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const here = pathname.startsWith('/dashboard/account')
-  const email = accountEmail(name)
+  const email = useSession()?.email
   return (
     <Menu
       title="Account"
@@ -378,7 +380,11 @@ function AccountMenu({ full, name, initials }) {
           </div>
         </div>
       }
-      items={ACCOUNT_ITEMS.map((it) => ({ label: it.label, icon: it.icon, onSelect: () => navigate(accountPath(it.tab)) }))}
+      items={[
+        ...ACCOUNT_ITEMS.map((it) => ({ label: it.label, icon: it.icon, onSelect: () => navigate(accountPath(it.tab)) })),
+        null,
+        { label: 'Sign out', icon: SignOut, onSelect: signOut },
+      ]}
       trigger={({ open, toggle }) => (
         <AccountButton
           name={name}

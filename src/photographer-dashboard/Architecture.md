@@ -48,6 +48,10 @@ src/photographer-dashboard/
 ├── contacts/
 │   ├── contacts.js            Contacts model: saved contacts (`store-v3:contacts`), live gallery contacts from every gallery's approved lists (`galleryAccessStore(id)`), merged by email in `useContacts()`; `TYPES`, `LIMITS`, validation, CSV template (`downloadTemplate`, `COLUMNS`) and import (`parseCsv`)
 │   └── ContactsPage.jsx       /dashboard/contacts: empty-state `UploadZone`, search + type `Tabs`, table (phones: a list), row `Menu`; `ContactForm` (Add / Edit contact `Dialog`; adding has an optional second step, Add to a gallery), `LinkModal` (Add to gallery from the row ⋯), `GalleryPicker` (the gallery checklist both use) and `ImportModal` (pick → review → import)
+├── auth/
+│   ├── auth.js                Pretend sign-in: accounts (`store-v3:dash-users`) and the session (`store-v3:dash-session`), both `persisted`; `DEMO` account (built in, never stored), `signIn`, `signUp`, `signInWithGoogle`, `signOut`, `useSession`, `emailOk`, `PASSWORD_MIN` (8)
+│   ├── AuthPage.jsx           /sign-in, /sign-up, /forgot-password: `AuthPage` (redirects when signed in; to /welcome while `session.welcome`) → `AuthScreen` (photo + form; Storybook renders this); `RequireAuth`, the guard around `dashboard/*`
+│   └── WelcomePage.jsx        /welcome: `WelcomePage` (signed out → /sign-in, already welcomed → /dashboard) → `WelcomeScreen` (hero, `PhotoFan`, `OFFERINGS` cards, `BottomCTA` on phones; Storybook renders this)
 ├── account/
 │   ├── account.js             Account model: profile settings (`store-v3:account`, `useAccount`), auto-renew (`store-v3:account-renew`, `useAutoRenew`), store settings (`store-v3:store-settings`, `useStoreSettings`, `PAYMENT_PROVIDERS`, `HOLD_DAYS`, `CURRENCIES`), option lists (`COUNTRIES`, `LANGUAGES`, `TIME_ZONES`), `LIMITS`, `accountEmail(name)`, and the dummy subscription (`PLAN`, `nextRenewal(today)`, `transactions(today)`, `CHARGE_CATEGORIES`)
 │   ├── AccountPage.jsx        /dashboard/account/:tab?: header (`Avatar`, name, plan `Tag`, email), `Tabs` (Profile / Store / Billing), `accountPath(tab)`; `ProfileTab` (draft via `useDraft` + `SaveBar`), `BillingTab` (plan card, `Stat`s, Auto-renew, card, Transactions `CollapsibleCard` with a category `Select` filter, table / phone list, `DownloadInvoice`)
@@ -102,7 +106,7 @@ The components in `components/` read dashboard L1 colour tokens, `--ui--{surface
 
 ## Routing
 
-`App.jsx` mounts `dashboard/*` → `PhotographerDashboard`, which has nested routes:
+`App.jsx` mounts `dashboard/*` → `RequireAuth` → `PhotographerDashboard`, which has nested routes. With no session `RequireAuth` redirects to `/sign-in?next=<path>` (plain `/sign-in` for `/dashboard` itself, and after `signOut` in this tab); with `session.welcome` it redirects to `/welcome`. `App.jsx` also mounts the sign-in screens outside the dashboard: `/sign-in`, `/sign-up`, `/forgot-password` → `AuthPage` (`mode` `sign-in` | `sign-up` | `forgot`), and `/welcome` → `WelcomePage`. `GalleriesPage` opens New gallery when it arrives with `location.state.newGallery` (the welcome screen's **Create your first gallery**), then clears that state with a replace so Back or a reload doesn't reopen it.
 
 | Path | View |
 |---|---|
@@ -337,6 +341,15 @@ The photographer's changes are saved in `store-v3:dash-orders` as `{ [orderId]: 
 - **Merge (`useContacts`).** By lowercased email. Saved contacts win on every field and come first, newest first. Each merged contact has `linked` (attached galleries that still exist), `approved` (galleries whose approved list it's on) and `galleries` (both, attached first), which the row's gallery note shows. Remaining gallery contacts follow by name, minus `hidden` emails and galleries that no longer exist. Each merged contact has `saved` (true for stored ones). Actions: `add`, `update(contact, fields)` (a gallery contact becomes a saved one with `source: 'gallery'`), `remove(contact)` (also adds the email to `hidden` when the contact is on a gallery's approved list), `link(contact, ids)` (sets `linked`; a gallery contact becomes a saved one; returns the newly attached ids), `importRows(rows)` and `emailTaken(email, exceptId)`. `add` and `importRows` take emails back out of `hidden`.
 - **CSV.** `downloadTemplate()` builds the template from `COLUMNS` (with a UTF-8 BOM so Excel reads accents). `parseCsv(text, taken)` handles quotes, `""`, CRLF / LF and a BOM, picks `,`, `;` or tab from the header row, matches headers through `ALIASES`, and returns `{ error }` or `{ ready, skipped: [{ line, name, reason }] }`. Limits: `MAX_IMPORT_BYTES` (2 MB), `MAX_IMPORT_ROWS` (2,000).
 
+## Sign-in: `auth/auth.js`
+
+- **Accounts** `[{ email, password, created }]` under `store-v3:dash-users`, emails lower-cased; `load` drops entries without string `email` / `password`. **Session** `{ email, via: 'password' | 'google', at, welcome }` or `null`; `welcome` is `true` from `signUp` or `signInWithGoogle({ welcome: true })` (Sign up with Google) until `finishWelcome()` under `store-v3:dash-session`. Both are `persisted()`, so every tab follows sign-in and sign-out through the `storage` event.
+- **`DEMO`** = `{ email: accountEmail(gallery.photographer) /* estebangill@aftershoot.com */, password: 'aftershoot' }`, built in so a fresh browser can always sign in. Google sign-in signs in to it.
+- `signIn(email, password)` and `signUp(email, password)` return `null` on success (and set the session) or `{ field: 'email' | 'password', message }`. `AuthPage` waits 500ms (`WAIT`) before calling them so the buttons' loading state shows.
+- `WelcomePage`'s actions call `finishWelcome()` and navigate in the same handler; a ref (`leaving`) stops its own "already welcomed → /dashboard" redirect from overtaking that navigation.
+- `signOut()` clears the session and sets a flag (`signedOutHere`, cleared by the next sign-in) so `RequireAuth` sends this tab to a plain `/sign-in`.
+- The account menu and Account header show `useSession().email`; Account falls back to `accountEmail(profile.name)`. Store settings' **Connect** still uses `accountEmail(profile.name)`.
+
 ## Account: `account/account.js`
 
 - **Profile settings** `{ phone, publicProfile, address, city, zip, country, timeZone, language, search: { portfolio, collections, galleries }, optimizeOriginals, poweredBy }`; `poweredBy` defaults to `true`. `load` trims text to `LIMITS` (phone 20, address 120, city 60, zip 12), keeps `country` only if it's in `COUNTRIES` (else `''`), and falls back to `DEFAULTS` for an unknown time zone or language. `ProfileTab` edits a `useDraft` copy and writes it on Save.
@@ -363,12 +376,13 @@ The photographer's changes are saved in `store-v3:dash-orders` as `{ [orderId]: 
 | Lab price sheets in `data/labs.js` (a rate of the delivered price) | Each lab's price sheet synced from the lab, orders on lab-fulfilled catalogs submitted to the lab with the client's shipping address, lab shipping and tax passed through |
 | Albums in localStorage; sample client comments; Send to lab only sets a status | Album records per photographer referencing gallery photo ids; a client proof link with real comments and approval; lab integration that renders print-ready spreads and places the order |
 | Contacts in localStorage; gallery contacts derived in the browser from each gallery's settings | A contacts resource per photographer; approved lists reference contact ids; server-side import (CSV and .xlsx, platform presets) with a job and an error report |
-| Everyone can open `/dashboard` | Photographer auth; client pages hide every edit affordance |
+| Pretend sign-in: accounts and plain-text passwords in localStorage, Google signs in to the demo account, no reset email | A hosted auth provider (e.g. Supabase Auth, Firebase Auth or Clerk): hashed passwords, email verification, real Google OAuth, reset emails, a server session checked by every API call; client pages hide every edit affordance |
 | Store settings in localStorage; Connect marks a provider connected after a timeout | OAuth / Connect onboarding with Stripe, PayPal and Square storing the merchant account id server-side; a scheduled job that auto-approves held orders when the hold ends; currency on the catalog / order records |
 | Account settings and auto-renew in localStorage; dummy plan and transactions built in the browser | An account resource (contact, business, formats, SEO, upload prefs) and a billing provider (subscription, renewals, card, invoices as PDFs) |
 
 ## Known gaps
 
+- **Sign-in protects nothing.** It only gates the dashboard's routes in the browser: passwords are stored as typed in `store-v3:dash-users`, and every setting is still readable in localStorage. All accounts share the same dashboard data, and a new account sees the sample photographer's name and galleries.
 - **Orders are seeded.** The client checkout (`pages/Payment.jsx`) doesn't write orders, so the Orders list is a fixed dummy set; Approve, Mark as paid, Cancel, Resend and parcels only change the saved edits (no charge or email). Order crops aren't read by anything downstream.
 - **Store settings aren't wired up.** Payment connections are mocked and checkout doesn't read them; the order hold doesn't change Orders (no auto-approval); prices everywhere still format as USD through `money()` in `src/lib/utils.js`, whatever the store currency.
 - **Account settings aren't wired up.** Public profile page, the search-engine switches, time zone, language and Optimize originals are saved but nothing reads them yet (only `poweredBy` is read, by the gallery footer's `Footer.jsx`); billing is dummy data (no plan change, card update or real invoices).

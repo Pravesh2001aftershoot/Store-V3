@@ -27,7 +27,8 @@ Every change saves as it's made and shows on the client pages straight away. The
 
 - Real billing. Account → Billing is dummy data: no plan changes, card updates, payments or PDF invoices.
 - Real payment connections. Account → Store's **Connect** is mocked: no Stripe, PayPal or Square OAuth, and checkout doesn't take payment through them yet.
-- Accounts and sign-in. A gallery's "client" is still just a name on the gallery; Contacts isn't linked to it yet (see Open questions).
+- Real photographer accounts. Sign-in, Create account and Reset password (AU1–AU5) are pretend: accounts live in this browser's localStorage, passwords are stored as typed, **Continue with Google** opens no Google window and no reset email is sent.
+- Client accounts. A gallery's "client" is still just a name on the gallery; Contacts isn't linked to it yet (see Open questions).
 - A server. Settings live in this browser (see [Architecture.md](Architecture.md)).
 - Actually delivering the Share step's email (**Send** is simulated in the prototype), a client list, order management and fulfilment.
 - Real event tracking. Gallery analytics show sample data (see Gallery: Analytics).
@@ -40,6 +41,16 @@ Every change saves as it's made and shows on the client pages straight away. The
 **The photographer.** They deliver dozens of galleries a year and are comfortable with Lightroom-style photo managers. They want defaults that look good, and a fast way to make each gallery feel personal.
 
 ## Requirements
+
+### Sign-in (prototype)
+
+- AU1. **The dashboard needs a signed-in session.** Any `/dashboard/*` URL without one goes to **Sign in** (`/sign-in`), remembering the page in `?next=`; signing in returns there (only `/dashboard…` paths are honoured, anything else goes to `/dashboard`). Visiting `/sign-in`, `/sign-up` or `/forgot-password` while signed in goes straight to the dashboard.
+- AU2. **Sign in** (`/sign-in`): "Sign in" / "Welcome back. Sign in to your dashboard."; a demo-account note ("Demo account: estebangill@aftershoot.com · aftershoot", **Fill in** puts both in the form); **Continue with Google**; "or"; Email and Password (show / hide toggle, **Forgot password?** beside its label); **Sign in**; "New to Aftershoot? **Create an account**". Errors under the field: "Enter a valid email address", "Enter your password", "No account uses this email", "Incorrect password". Emails match case-insensitively.
+- AU3. **Create account** (`/sign-up`): "Create your account"; **Sign up with Google**; Email and Password (hint "At least 8 characters"); **Create account** signs you in and opens the welcome screen (AU7). Errors: "Enter a valid email address", "An account already uses this email", "Use at least 8 characters". No name is asked: the dashboard keeps showing the portfolio profile's name.
+- AU4. **Reset password** (`/forgot-password`): Email (filled from the sign-in form when opened from it) and **Send reset link**, then "Check your email" / "If an account uses <email>, a link to reset its password is on its way." with "Prototype: no email is sent." and **Back to sign in**. It accepts any valid email, whether or not an account uses it, so it doesn't reveal which emails have accounts.
+- AU5. **Sign out** is the last item in the account menu (AC0). It ends the session and opens a plain `/sign-in` (no `?next=`). Signing out in another tab sends this one to Sign in too.
+- AU6. **Continue with Google** and **Sign up with Google** sign in to the demo account after the same short wait; the session records `via: 'google'`. **Sign up with Google** counts as a new account and opens the welcome screen; **Continue with Google** doesn't.
+- AU7. **Welcome screen** (`/welcome`), once per new account, animated: eyebrow "Your account is ready", heading "Welcome to Galleries", "Deliver, share and sell your photos from one place. Here's what you can do.", the actions, "Signed in as <email>", a fan of five portfolio photos, then "What Galleries does for you" with six offerings: **Client galleries**, **Private by design**, **A print store in every gallery**, **Album designer**, **Portfolio and website**, **Know what clients love**. Actions: **Create your first gallery** (opens Galleries with the New gallery dialog open) and **Go to dashboard**. Until one is used, every dashboard URL (and a reload) brings it back; afterwards `/welcome` goes to the dashboard. Signing in to an existing account never shows it.
 
 ### Shell
 
@@ -208,8 +219,8 @@ Follows the Gallery Settings Revamp PRD (Confluence, GA space, 26 Nov 2026), plu
 
 ### Account
 
-- AC0. **Account menu.** Clicking the profile row at the top of the sidebar (initials disc, studio name and a caret; just the disc on the icon rail; the drawer's row on phones) opens a menu below it: a 48px initials disc with the studio name and sign-in email under it, a divider, then **Profile settings**, **Store** and **Billing**. Each opens that tab of Account. On phones it's a bottom sheet titled "Account".
-- AC1. **Account** (`/dashboard/account`). The header shows the initials disc, the studio name, a **Starter** plan tag and the sign-in email. Three tabs, in this order, with the tab in the URL: **Profile** (`/dashboard/account`), **Store** (`/dashboard/account/store`) and **Billing** (`/dashboard/account/billing`); an unknown tab (including the old `/dashboard/account/settings`) goes to Profile.
+- AC0. **Account menu.** Clicking the profile row at the top of the sidebar (initials disc, studio name and a caret; just the disc on the icon rail; the drawer's row on phones) opens a menu below it: a 48px initials disc with the studio name and the signed-in email under it, a divider, then **Profile settings**, **Store** and **Billing** (each opens that tab of Account), a divider and **Sign out** (AU5). On phones it's a bottom sheet titled "Account".
+- AC1. **Account** (`/dashboard/account`). The header shows the initials disc, the studio name, a **Starter** plan tag and the signed-in email (also Profile's read-only Account email). Three tabs, in this order, with the tab in the URL: **Profile** (`/dashboard/account`), **Store** (`/dashboard/account/store`) and **Billing** (`/dashboard/account/billing`); an unknown tab (including the old `/dashboard/account/settings`) goes to Profile.
 - AC2. **Profile** (formerly Settings), in six groups (title and one line on the left from 1024px, the card on the right):
   - *Contact details*: Account email (read-only, "This is your sign-in email. Contact support to change it."), Mobile number (digits, spaces and `+ - ( )`, 20 characters), and **Public profile page** (on by default).
   - *Business details*: Business address (120), City (60), Zip / postal code (12), Country (20 countries, "Select your country" until picked).
