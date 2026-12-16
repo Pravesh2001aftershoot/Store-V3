@@ -771,6 +771,11 @@
   --ui--text-coachmark-count: var(--type-3);
   --ui--text-coachmark-title: var(--type-0);
   --ui--text-coachmark-body: var(--type-2);
+  /* Carousel (Carousel.jsx): the dots under the slides */
+  --ui--surface-carousel-dot: var(--surface-3);
+  --ui--surface-carousel-dot-hover: var(--edge-3);
+  --ui--surface-carousel-dot-active: var(--primary);
+  --ui--border-carousel-dot-focus: var(--edge-focus);
   /* Alert (Alert.jsx): fill and text (icon follows the text) per tone */
   --ui--surface-alert-neutral: var(--surface-2);
   --ui--text-alert-neutral: var(--type-1);

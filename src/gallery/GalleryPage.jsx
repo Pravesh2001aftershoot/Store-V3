@@ -516,7 +516,7 @@ function ClientGallery({ data }) {
     <div className="min-h-screen bg-background">
       {tour && (
         <SampleBanner
-          onExplore={() => { endSampleTour(); navigate('/dashboard/galleries') }}
+          onExplore={() => { endSampleTour(); navigate('/dashboard/galleries?tour=features') }}
           onCreate={() => { endSampleTour(); newGallery() }}
           hidden={selecting || (dockShown && !atEnd)}
         />

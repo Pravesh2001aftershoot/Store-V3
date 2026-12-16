@@ -61,12 +61,14 @@ export default function AccountPage() {
       </div>
 
       <StickyBar className="mt-4 pt-2">
-        <Tabs
-          label="Account"
-          items={TABS}
-          value={tab}
-          onChange={(id) => navigate(accountPath(id))}
-        />
+        <div data-tour="account-tabs">
+          <Tabs
+            label="Account"
+            items={TABS}
+            value={tab}
+            onChange={(id) => navigate(accountPath(id))}
+          />
+        </div>
       </StickyBar>
 
       {tab === 'profile' ? <ProfileTab email={email} /> : tab === 'billing' ? <BillingTab /> : <StoreSettingsTab />}

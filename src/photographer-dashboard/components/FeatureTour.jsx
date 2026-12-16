@@ -1,0 +1,139 @@
+import { useEffect, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { BookOpen, Compass, Globe, Storefront, UserCircle, UserCircleGear, X } from '@phosphor-icons/react'
+import { Button, Carousel, Coachmark, Dialog, Eyebrow, IconButton } from '../../components/ui'
+import { notify } from '../../gallery/lib/actions'
+import { photos } from '../../data/gallery'
+
+// The dashboard's feature tour, from the sample gallery's "Explore other features" (`?tour=features` on any
+// dashboard URL). First an intro modal: feature cards in a carousel on the left, and on the right a call-out
+// to take the guided tour. Start the tour walks Portfolio, Website, Store › Catalogs and Album designer, then
+// the three Account tabs, one `Coachmark` each. The modal and every step can be skipped. Nothing is saved:
+// it runs again whenever the link is followed.
+
+/** The query that opens it: `/dashboard/galleries?tour=features`. */
+export const FEATURE_TOUR_PARAM = 'tour'
+export const FEATURE_TOUR_VALUE = 'features'
+
+/** The carousel's feature cards. `photo`: an index into the sample photos. */
+const FEATURES = [
+  { icon: UserCircle, title: 'Portfolio', body: 'Show your best work on a public portfolio, with projects, your story and a way to get in touch.', photo: 2 },
+  { icon: Globe, title: 'Website', body: 'A one-page website for your studio: services, about, reviews and contact, ready in minutes.', photo: 7 },
+  { icon: Storefront, title: 'Print store', body: 'Sell prints, frames and downloads from every gallery, priced from your own catalogs.', photo: 12 },
+  { icon: BookOpen, title: 'Album designer', body: 'Lay out albums spread by spread from your gallery photos.', photo: 18 },
+  { icon: UserCircleGear, title: 'Your account', body: 'Your profile, how your store gets paid, and your plan and billing in one place.', photo: 24 },
+]
+
+/**
+ * The tour's steps, in order. `path`: the page it opens. `nav`: the sidebar item it points at (`data-tour="nav-…"`);
+ * on phones, where the sidebar is a drawer, the section's name in the top bar (`data-tour="phone-section"`).
+ * `account`: points at the Account page's open tab instead.
+ */
+export const FEATURE_TOUR = [
+  { path: '/dashboard/portfolio', nav: 'portfolio', title: 'Your portfolio', body: 'Pick a layout, add projects and your bio. It’s the public page clients find you on.' },
+  { path: '/dashboard/website', nav: 'website', title: 'Your website', body: 'Build a one-page site for your studio and link it to your portfolio and store.' },
+  { path: '/dashboard/store', nav: 'store', title: 'Store › Catalogs', body: 'A catalog holds your products, packages and prices. Each gallery uses one, so clients can order prints right from it.' },
+  { path: '/dashboard/albums', nav: 'albums', title: 'Album designer', body: 'Design albums spread by spread with photos from your galleries.' },
+  { path: '/dashboard/account', account: true, title: 'Account › Profile', body: 'Your name, studio and contact details, and what your public pages show.' },
+  { path: '/dashboard/account/store', account: true, title: 'Account › Store', body: 'How your store gets paid, its currency and taxes, and how orders are handled.' },
+  { path: '/dashboard/account/billing', account: true, title: 'Account › Billing', body: 'Your plan, storage, payment card and invoices.' },
+]
+
+const targetOf = (s) => (s.account
+  ? '[data-tour="account-tabs"] [role="tab"][aria-selected="true"]'
+  : `[data-tour="nav-${s.nav}"], [data-tour="phone-section"]`)
+
+/** Mounted once in the dashboard shell. Opens on `?tour=features`, then removes it from the URL. */
+export default function FeatureTour() {
+  const { pathname, search } = useLocation()
+  const navigate = useNavigate()
+  const [intro, setIntro] = useState(false)
+  const [at, setAt] = useState(null) // the open step's index, or null
+
+  useEffect(() => {
+    const q = new URLSearchParams(search)
+    if (q.get(FEATURE_TOUR_PARAM) !== FEATURE_TOUR_VALUE) return
+    q.delete(FEATURE_TOUR_PARAM)
+    navigate({ pathname, search: q.toString() ? `?${q}` : '' }, { replace: true })
+    setAt(null)
+    setIntro(true)
+  }, [search]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const go = (i) => { navigate(FEATURE_TOUR[i].path); setAt(i) }
+  const start = () => { setIntro(false); go(0) }
+  const finish = () => {
+    setAt(null)
+    navigate('/dashboard/galleries')
+    notify('That’s the tour. Create a gallery when you’re ready')
+  }
+  const s = at === null ? null : FEATURE_TOUR[at]
+
+  return (
+    <>
+      <FeatureIntro open={intro} onStart={start} onClose={() => setIntro(false)} />
+      <Coachmark
+        open={!!s}
+        target={s && targetOf(s)}
+        side={s?.account ? 'bottom' : 'right'}
+        step={at + 1}
+        total={FEATURE_TOUR.length}
+        title={s?.title}
+        onNext={() => (at + 1 < FEATURE_TOUR.length ? go(at + 1) : finish())}
+        onBack={() => at > 0 && go(at - 1)}
+        onSkip={() => setAt(null)}
+      >
+        {s?.body}
+      </Coachmark>
+    </>
+  )
+}
+
+/**
+ * The intro modal: a `Dialog` `lg` (880px). Left, the feature cards in a `Carousel` (5s each); right, the
+ * call-out: "New here?", "Take a guided tour", a line on what it covers, **Start the tour** and
+ * **Explore on my own**. Stacked on phones (the Dialog is a bottom sheet there), call-out first.
+ */
+export function FeatureIntro({ open, onStart, onClose }) {
+  return (
+    <Dialog open={open} onClose={onClose} size="lg" label="Take a guided tour">
+      <div className="relative grid gap-6 overflow-y-auto p-5 sm:grid-cols-[minmax(0,1fr)_280px] sm:gap-8 sm:p-6">
+        <IconButton variant="ghost" size="sm" icon={X} label="Close" tooltip={false} onClick={onClose} className="absolute right-3 top-3 z-10" />
+        <Carousel label="What you can do" items={FEATURES.map((f) => <FeatureCard key={f.title} feature={f} />)} className="max-sm:order-2" />
+        <div className="flex flex-col justify-center max-sm:order-1 max-sm:pr-8">
+          <Eyebrow>New here?</Eyebrow>
+          <h2 className="mt-2 text-30-m text-type-0 max-sm:text-24-m">Take a guided tour</h2>
+          <p className="mt-2 text-14-r-p text-type-2">
+            A quick walk through your portfolio, website, print store, album designer and account. It takes about a minute, and you can skip it any time.
+          </p>
+          <div className="mt-6 flex flex-col gap-2 max-sm:hidden">
+            <Button size="xl" icon={Compass} onClick={onStart}>Start the tour</Button>
+            <Button variant="ghost" size="xl" onClick={onClose}>Explore on my own</Button>
+          </div>
+        </div>
+        {/* Phones: the actions at the bottom of the sheet, under the cards, primary on top. */}
+        <div className="order-3 flex flex-col gap-2 sm:hidden">
+          <Button size="2xl" icon={Compass} onClick={onStart}>Start the tour</Button>
+          <Button variant="outline" size="2xl" onClick={onClose}>Explore on my own</Button>
+        </div>
+      </div>
+    </Dialog>
+  )
+}
+
+/** One feature card in the intro's carousel: a sample photo with the feature's icon, its name and a line. */
+function FeatureCard({ feature: f }) {
+  const photo = photos[f.photo % photos.length]
+  const Icon = f.icon
+  return (
+    <div>
+      <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-surface-2">
+        <img src={photo.thumb ?? photo.src} alt="" draggable={false} className="h-full w-full object-cover" />
+        <span className="absolute left-3 top-3 grid h-10 w-10 place-items-center rounded-full bg-surface-1 text-type-0">
+          <Icon size={20} />
+        </span>
+      </div>
+      <p className="mt-4 text-18-m text-type-0">{f.title}</p>
+      <p className="mt-1 text-14-r-p text-type-2">{f.body}</p>
+    </div>
+  )
+}

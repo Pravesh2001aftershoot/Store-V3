@@ -294,7 +294,7 @@ A sticky dark bar at the top of the page, above the cover, when the sample galle
 
 | Interaction | Result |
 |---|---|
-| **Explore other features** | Ends the tour for the tab and opens the dashboard's Galleries list (`/dashboard/galleries`) in the same tab. |
+| **Explore other features** | Ends the tour for the tab and opens the dashboard's Galleries list in the same tab with `?tour=features`, which opens the dashboard's feature tour intro (a feature carousel and **Take a guided tour**; see the dashboard Interactions.md › Sign-in and welcome). |
 | **Create your own** | Ends the tour, makes an empty draft "Untitled gallery" and opens its Design step on the upload screen. |
 | Scroll | The bar stays pinned at the top; once the nav bar reaches it, the nav sticks directly under it (`--gallery-sticky-top`). Collection tab jumps, "back to grid" when switching views and the phone dock's "stuck" check all allow for its height (`stickyTop()`). The lightbox, selection bar and sheets cover it. |
 | Phones | The top bar shows only its line of text. The two actions sit in a `BottomCTA` fixed to the bottom of the screen, stacked full width with Create your own on top; it slides in and out (`y 100% ↔ 0`, 0.45s). Only one bottom bar shows at a time: the CTA shows on the cover; once the phone dock appears in the grid the CTA slides away; when the footer scrolls into view the dock hides and the CTA comes back. While multi-selecting the CTA is away so the selection bar has the bottom. |

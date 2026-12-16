@@ -36,6 +36,7 @@ import AftershootAlbumsPage from './aftershoot/AftershootAlbumsPage'
 import AftershootAlbumPage from './aftershoot/AftershootAlbumPage'
 import { ALBUMS_PATH, useAftershootAlbums } from './aftershoot/albums'
 import { useContacts } from './contacts/contacts'
+import FeatureTour from './components/FeatureTour'
 
 /**
  * The sidebar's collapse toggle: 'full' (248px) or 'rail' (72px icons). Unset until the photographer
@@ -122,6 +123,7 @@ export default function PhotographerDashboard() {
         </Dialog>
       )}
 
+      <FeatureTour />
       <Toaster />
     </div>
   )
@@ -144,7 +146,7 @@ function PhoneBar({ onMenu }) {
       </button>
       <img src={brand.logo} alt={brand.studio} className="h-5 w-auto select-none" draggable={false} />
       <span className="h-4 w-px bg-border" />
-      <span className="truncate text-14-m text-type-0">{(child && child !== section.children[0] ? child.label : section?.label) ?? (pathname.startsWith('/dashboard/account') ? 'Account' : 'Dashboard')}</span>
+      <span data-tour="phone-section" className="truncate text-14-m text-type-0">{(child && child !== section.children[0] ? child.label : section?.label) ?? (pathname.startsWith('/dashboard/account') ? 'Account' : 'Dashboard')}</span>
     </header>
   )
 }
@@ -227,6 +229,7 @@ function Sidebar({ full, onToggle, onExpand, onClose }) {
           <NavLink
             key={s.to}
             to={s.to}
+            data-tour={`nav-${s.to.replace('/dashboard/', '')}`}
             aria-label={full ? undefined : s.label}
             className={({ isActive }) => cn(
               'group relative flex h-10 items-center gap-3 rounded-lg text-13-m transition',
@@ -285,7 +288,7 @@ function NavGroup({ s, full, counts }) {
           const on = childActive(c, pathname)
           const Icon = i === 0 ? s.icon : c.icon
           return (
-            <Link key={c.to} to={c.to} aria-label={i === 0 ? s.label : c.label} aria-current={on ? 'page' : undefined} className={cn(row, 'group justify-center', i === 0 ? 'h-10' : 'h-9', on ? 'text-type-0' : 'text-type-2 hover:bg-surface-2-60 hover:text-type-0')}>
+            <Link key={c.to} to={c.to} data-tour={i === 0 ? `nav-${s.to.replace('/dashboard/', '')}` : undefined} aria-label={i === 0 ? s.label : c.label} aria-current={on ? 'page' : undefined} className={cn(row, 'group justify-center', i === 0 ? 'h-10' : 'h-9', on ? 'text-type-0' : 'text-type-2 hover:bg-surface-2-60 hover:text-type-0')}>
               {on && pill}
               <Icon size={i === 0 ? 20 : 16} weight={on ? 'fill' : 'regular'} className="relative shrink-0" />
               <Tooltip side="right" title={i === 0 ? s.label : c.label} detail={counts[c.to] != null ? String(counts[c.to]) : undefined} />
@@ -313,10 +316,10 @@ function NavGroup({ s, full, counts }) {
         {open && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease }} className="overflow-hidden">
             <div className="ml-[21px] space-y-0.5 border-l border-border py-0.5 pl-2">
-              {s.children.map((c) => {
+              {s.children.map((c, i) => {
                 const on = childActive(c, pathname)
                 return (
-                  <Link key={c.to} to={c.to} aria-current={on ? 'page' : undefined} className={cn(row, 'h-9 gap-3 px-3', on ? 'text-type-0' : 'text-type-2 hover:bg-surface-2-60 hover:text-type-0')}>
+                  <Link key={c.to} to={c.to} data-tour={i === 0 ? `nav-${s.to.replace('/dashboard/', '')}` : undefined} aria-current={on ? 'page' : undefined} className={cn(row, 'h-9 gap-3 px-3', on ? 'text-type-0' : 'text-type-2 hover:bg-surface-2-60 hover:text-type-0')}>
                     {on && pill}
                     <span className="relative flex-1">{c.label}</span>
                     {counts[c.to] != null && <span className="relative text-12-r tabular-nums text-type-3">{counts[c.to]}</span>}
