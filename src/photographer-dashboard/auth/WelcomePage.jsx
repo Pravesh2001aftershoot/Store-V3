@@ -1,23 +1,15 @@
 import { useRef } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
-import { BookOpen, ChartLineUp, Globe, Images, LockKey, Plus, Storefront } from '@phosphor-icons/react'
+import { Plus } from '@phosphor-icons/react'
 import { Button, Eyebrow, SplitText } from '../../components/ui'
 import { gallery as brand } from '../../data/gallery'
 import { galleries } from '../../portfolio/data/portfolio'
 import { BottomCTA, ease } from '../components/ui'
 import { usePhone } from '../lib/hooks'
 import { finishWelcome, useSession } from './auth'
-
-/** What Galleries offers, one card each. */
-export const OFFERINGS = [
-  { icon: Images, title: 'Client galleries', body: 'Deliver every shoot in a gallery that looks like you: collections, a designed cover, grid and footer, on any screen.' },
-  { icon: LockKey, title: 'Private by design', body: 'Passwords, approved-client lists, roles for guests and vendors, face-scan sign-in and expiry dates.' },
-  { icon: Storefront, title: 'A print store in every gallery', body: 'Clients order prints, wall art and digital downloads of their own photos. Fulfil them yourself or through a lab.' },
-  { icon: BookOpen, title: 'Album designer', body: 'Auto-design an album from a gallery, send it for client review, resolve comments and send it to the lab.' },
-  { icon: Globe, title: 'Portfolio and website', body: 'Show your best work on a portfolio and a one-page website, built from your galleries.' },
-  { icon: ChartLineUp, title: 'Know what clients love', body: 'See who visited, and what they favourited, downloaded, shared and bought, gallery by gallery.' },
-]
+import { useNewGallery } from '../galleries/GalleryForm'
+import { DEFAULT_GALLERY, galleryPath, useGalleries } from '../../data/galleries'
 
 // One cover from each of the first five portfolio galleries, for the fan.
 const FAN = galleries.slice(0, 5).map((g) => g.cover).filter(Boolean)
@@ -37,31 +29,38 @@ const SPOT = [
 export default function WelcomePage() {
   const session = useSession()
   const navigate = useNavigate()
+  const newGallery = useNewGallery()
+  const { galleries: list } = useGalleries()
   // Set while one of the actions is leaving, so the "already welcomed" redirect below doesn't
-  // overtake its navigation (and drop `state.newGallery`).
+  // overtake its navigation.
   const leaving = useRef(false)
   if (!session) return <Navigate to="/sign-in" replace />
   if (!session.welcome && !leaving.current) return <Navigate to="/dashboard" replace />
-  const leave = (to, state) => { leaving.current = true; finishWelcome(); navigate(to, { replace: true, state }) }
+  const leave = (go) => { leaving.current = true; finishWelcome(); go() }
   return (
     <WelcomeScreen
       email={session.email}
-      onCreate={() => leave('/dashboard/galleries', { newGallery: true })}
-      onSkip={() => leave('/dashboard')}
+      onCreate={() => leave(() => newGallery({ replace: true }))}
+      onSkip={() => leave(() => {
+        // The sample opens in a new tab with the sample banner; this tab moves on to Galleries.
+        const sample = list.find((g) => g.id === DEFAULT_GALLERY) ?? list.find((g) => g.sample) ?? list[0]
+        window.open(`${galleryPath(sample.id)}?tour=sample`, '_blank', 'noopener')
+        navigate('/dashboard/galleries', { replace: true })
+      })}
     />
   )
 }
 
 /**
  * The screen itself (Storybook renders this): the hero (eyebrow, heading, line, actions), a fan of
- * five portfolio photos, then the six offerings. On phones the actions sit in a `BottomCTA`.
+ * five portfolio photos. On phones the actions sit in a `BottomCTA`.
  */
 export function WelcomeScreen({ email, onCreate, onSkip }) {
   const phone = usePhone()
   const reduced = useReducedMotion()
   const actions = (
     <>
-      <Button variant="outline" size={phone ? '2xl' : 'xl'} onClick={onSkip}>Go to dashboard</Button>
+      <Button variant="outline" size={phone ? '2xl' : 'xl'} onClick={onSkip}>View sample gallery</Button>
       <Button size={phone ? '2xl' : 'xl'} icon={Plus} onClick={onCreate}>Create your first gallery</Button>
     </>
   )
@@ -99,28 +98,6 @@ export function WelcomeScreen({ email, onCreate, onSkip }) {
           <PhotoFan reduced={reduced} />
         </section>
 
-        <section className="mt-10 md:mt-16" aria-labelledby="welcome-offer">
-          <h2 id="welcome-offer" className="text-center text-24-m text-type-0">What Galleries does for you</h2>
-          <ul className="mt-6 grid gap-3 sm:grid-cols-2 md:mt-8 md:gap-4 lg:grid-cols-3">
-            {OFFERINGS.map((o, i) => (
-              <motion.li
-                key={o.title}
-                initial={{ opacity: 0, y: reduced ? 0 : 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '0px 0px -10% 0px' }}
-                transition={{ duration: 0.7, ease, delay: 0.2 + (i % 3) * 0.08 }}
-                whileHover={reduced ? undefined : { y: -3 }}
-                className="rounded-2xl border border-border bg-surface-1 p-5"
-              >
-                <span className="grid h-10 w-10 place-items-center rounded-full bg-surface-2 text-type-0">
-                  <o.icon size={20} />
-                </span>
-                <h3 className="mt-4 text-16-m text-type-0">{o.title}</h3>
-                <p className="mt-1 text-14-r-p text-type-2">{o.body}</p>
-              </motion.li>
-            ))}
-          </ul>
-        </section>
       </main>
 
       <BottomCTA>{actions}</BottomCTA>

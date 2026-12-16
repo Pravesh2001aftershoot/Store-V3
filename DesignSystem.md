@@ -688,6 +688,7 @@ The screens use these atoms instead of writing the patterns by hand: pane close 
 | `ProjectRow` | List-view row: 56px (72px from `md`) square thumbnail, title, genre, location, photo count and an arrow. Below `md` it shows the thumbnail, the title over a `13-R type-2` "Genre · Location" line, and the short year (’24); genre, location and photo count get their own columns from `md`. |
 | `WorkGrid` | "Selected work" section: genre tabs, search, sort select, grid/list toggle, year group headings (`24-M` + count + hairline rule) |
 | `Contact` | Footer CTA on `surface-1` with a top border: `36-SB` / `60-SB` heading, email and "Browse galleries" buttons (full width below `sm`), and key–value rows |
+| `SampleBanner` (`src/gallery/components/SampleBanner.jsx`, story *Gallery/SampleBanner*) | Top of the sample gallery on the tour (PRD G47). The Foundations `Alert` `info` `md` with a `Sparkle` icon, title "This is a sample gallery" and one line, inside `bg-background` with 8px padding (12px from 640px), in the page flow above the cover. From 640px the actions are on the alert's right, 8px apart: `Button` `outline` `md` **Explore other features**, then `Button` `md` **Create your own**. On phones they stack under the alert, 8px below, full width `2xl`, Create your own on top. |
 
 ### Common patterns
 

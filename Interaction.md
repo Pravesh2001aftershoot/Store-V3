@@ -291,6 +291,16 @@ Opens from the pencil on any collection heading. The editor uses the shared shel
 | Headings (page and stage) | Template, type or spacing change | Update instantly; no transition between templates | n/a | n/a |
 | Headings | Cover changes while Match cover is on | The title's font, weight, case and size, and the alignment, follow the cover instantly | n/a | n/a |
 
+### Sample gallery banner: [src/gallery/components/SampleBanner.jsx](src/gallery/components/SampleBanner.jsx)
+
+Shown above the cover when the sample gallery opens with `?tour=sample` (the dashboard welcome's **View sample gallery**, in a new tab). The tab remembers it (`sessionStorage['store-v3:sample-tour']`), so moving around the gallery and the store and coming back keeps it; other tabs don't show it. Not shown in the dashboard's preview or on other galleries.
+
+| Interaction | Result |
+|---|---|
+| **Explore other features** | Ends the tour for the tab and opens the dashboard's Galleries list (`/dashboard/galleries`) in the same tab. |
+| **Create your own** | Ends the tour, makes an empty draft "Untitled gallery" and opens its Design step on the upload screen. |
+| Phones | The two buttons stack full width under the alert, Create your own on top. |
+
 ### Sign-in: [src/gallery/components/SignIn.jsx](src/gallery/components/SignIn.jsx), [visitor.js](src/gallery/lib/visitor.js)
 
 Shown in front of the gallery when its Settings were saved and a step is left (see PRD G41). Steps show one at a time; which ones depends on the visitor's audience.

@@ -2,7 +2,7 @@
 
 How each part of the dashboard behaves, step by step. On phones, every ⋯ menu and **Move to** opens as a bottom sheet below 640px, and every select below 768px (drag down, tap outside, ✕ or Esc to close; picking an option closes it), and action buttons span the full width. On tablet and desktop a ⋯ button keeps its pressed fill while its menu is open, and the menu is drawn over the page, so it is never cut off by the card it belongs to. Danger items (Delete, Remove) are red and sit under a divider.
 
-Radio cards and radio rows (New gallery's Start with, Copy or move, New album's page sizes, the settings radios) are the shared `ChoiceCard`: click or tap picks one, and ←/→/↑/↓ move to the next option and pick it.
+Radio cards and radio rows (Copy or move, New album's page sizes, the settings radios) are the shared `ChoiceCard`: click or tap picks one, and ←/→/↑/↓ move to the next option and pick it.
 
 Breakpoints: **phone** under 640px, **rail** 640–1023px and **full sidebar** from 1024px (until the collapse toggle is used), **docked** editors from 960px.
 
@@ -23,10 +23,9 @@ Breakpoints: **phone** under 640px, **rail** 640–1023px and **full sidebar** f
 | **Forgot password?** | Opens Reset password with the typed email filled in. |
 | **Create an account** / **Sign in** / **Back to sign in** links | Switch screens; the form fades and rises 12px (0.3s). `?next=` is kept. |
 | **Create account** | Spinner 0.5s, then signs in and opens the welcome screen, or shows "Enter a valid email address", "An account already uses this email" (any letter case) or "Use at least 8 characters". |
-| Welcome screen opens | Eyebrow and line fade up (0.6–0.7s); the heading's words rise out of a mask one after another (`SplitText`, 0.06s apart, from 0.15s); the actions fade up at 0.6s; the five photos rise from 140px below and settle into their fan (1s each, from 0.5s, middle card first, 0.08s apart), then drift up and down 8px forever, each on its own 5–7.4s beat. With reduced motion the photos only fade in and don't drift, and the cards don't rise. |
-| Scroll to the offerings | Each card fades up 24px (0.7s) as it enters, staggered 0.08s across a row. Hovering a card lifts it 3px. |
-| **Create your first gallery** (welcome) | Leaves the welcome screen for good and opens Galleries with the New gallery dialog open. |
-| **Go to dashboard** (welcome) | Leaves the welcome screen for good and opens Galleries. |
+| Welcome screen opens | Eyebrow and line fade up (0.6–0.7s); the heading's words rise out of a mask one after another (`SplitText`, 0.06s apart, from 0.15s); the actions fade up at 0.6s; the five photos rise from 140px below and settle into their fan (1s each, from 0.5s, middle card first, 0.08s apart), then drift up and down 8px forever, each on its own 5–7.4s beat. With reduced motion the photos only fade in and don't drift. |
+| **Create your first gallery** (welcome) | Leaves the welcome screen for good and does what **New gallery** does: makes "Untitled gallery" and opens its Design step on the upload screen. |
+| **View sample gallery** (welcome) | Leaves the welcome screen for good: opens the sample gallery as the client sees it in a new tab (`/g/<sample>?tour=sample`, with the sample banner, see the root Interaction.md › Sample gallery banner), and this tab moves on to the Galleries list. |
 | Any dashboard URL or reload before leaving the welcome screen | Back to `/welcome`. After leaving, `/welcome` goes to the dashboard. |
 | **Send reset link** | An invalid email shows "Enter a valid email address" at once; otherwise a 0.5s spinner, then "Check your email" with **Back to sign in**. No email is sent. |
 | **Sign out** (account menu) | Ends the session and opens a plain `/sign-in`. Other open dashboard tabs go to Sign in too (keeping their page in `?next=`). |
@@ -57,7 +56,7 @@ Breakpoints: **phone** under 640px, **rail** 640–1023px and **full sidebar** f
 | Type in the search | Filters cards by title, client or date as you type. The New gallery card hides while searching; ✕ clears. No match shows an empty state with Clear search. |
 | Click a card's photo or title | Opens the gallery editor at Photos. |
 | Card ⋯ | Edit gallery, Settings, View as client (new tab, `/g/<id>`), **Publish** (a draft; toasts "Gallery published. You can share it now" the first time, "Gallery published" after) or **Move to draft** (published; toasts "Moved to draft. Your links and QR codes stay the same"), Delete. The card's tag follows: Draft or green Published. Delete asks first, then removes it and toasts. It's disabled for the last gallery. |
-| **New gallery** | Dialog: Gallery title (required; Create is disabled until it has text), Client name, Date, Print store catalog, and Start with **Empty** or **Sample photos**. Enter submits. Creating toasts "<title> created" and opens its Photos step. On phones the button is the full-width bar fixed to the bottom of the screen (`BottomCTA`); the header button and the dashed New gallery card are hidden. On phones every dialog's footer stacks its actions full width with the primary (Create gallery, Save, Add…) on top and Cancel below. |
+| **New gallery** | No dialog: makes an empty draft gallery at once ("Untitled gallery", or "Untitled gallery 2", 3, … when the title is taken; this month's date; the first catalog) and opens its Design step, which asks for photos first (see Gallery: Design › First photos). On phones the button is the full-width bar fixed to the bottom of the screen (`BottomCTA`); the header button and the dashed New gallery card are hidden. The card menu's **Settings** dialog (title, client, date, catalog, Delete) stacks its footer full width on phones, Save on top and Cancel below. |
 
 ### Inside a gallery
 - Photos, Settings, Share and Analytics have no gallery header bar; each step starts with its own content. Back and the steps are in the rail on the left edge.
@@ -133,6 +132,13 @@ Hovering a photo shows its check outline and, in All or Removed, its collection 
 - Not available in Removed or while searching. Phones can't drag; use Move to.
 
 ## Gallery: Design
+
+### First photos (no photos yet)
+1. While the gallery has no photos, Design is an upload screen: a dashed box with "Drag and drop photos here" (phones: "Add your photos") and "Or browse your computer to start designing the cover, grid, headings and footer. JPEG, PNG, WebP or AVIF · resized to 2400px." It takes the preview's place. The editor column and all five parts stay. Docked (960px and wider) **Gallery info** opens first and is written to the URL (`?part=info`), so it stays open once photos arrive; any other part can be picked and edited before there's a photo. Narrower screens show all five chips, none open. The image panel and its toggle, Publish and the editor-column toggle are hidden.
+2. **Browse files** (primary) opens the file picker (multiple files); dragging files anywhere over the screen shows the full-screen "Drop to add to Highlights" overlay. Photos go to the first collection. While it works the button shows a spinner and "Adding 3/12"; then a toast "Added 12 photos" ("· 2 skipped" for unreadable files), or "Those files aren’t images we can read".
+3. The secondary action: on the photographer's first own gallery (the oldest that isn't the bundled sample), **Use sample photos** fills it with the bundled sample set and toasts "Sample photos added". On every later gallery, **Browse folder** opens a folder picker; every image in it (subfolders included) goes to the first collection, with the same progress and toast as Browse files. The line reads "Or browse your files or a folder…" there.
+4. As soon as the first photo is in, the preview replaces the upload screen; the open part stays as it was.
+5. On phones the two buttons are the `BottomCTA`, Browse files on top.
 
 ### Docked (960px and wider)
 1. The five parts (Gallery info, then Cover, Grid, Collection headings, Footer) are in the parts rail on the right edge (see Step rail). The column on the right of the preview holds only the open editor.

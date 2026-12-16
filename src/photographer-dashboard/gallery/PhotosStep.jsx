@@ -8,7 +8,7 @@ import { Button, Field, IconButton, Menu, Tag, Tooltip } from '../../components/
 import { cn, plural } from '../../lib/utils'
 import { notify } from '../../gallery/lib/actions'
 import { NAME_LIMIT } from '../../gallery/lib/library'
-import { BottomCTA, Empty, PageHeader, ease } from '../components/ui'
+import { BottomCTA, Empty, FileDropOverlay, PageHeader, ease, useFileDrop } from '../components/ui'
 import { usePhone, useTopOffset } from '../lib/hooks'
 
 const MIME = 'application/x-store-v3-photos' // photo ids being dragged inside the dashboard
@@ -29,8 +29,6 @@ export default function PhotosStep({ ws }) {
   const [selected, setSelected] = useState(() => new Set())
   const anchor = useRef(null)
   const [progress, setProgress] = useState(null) // { done, total } while uploading
-  const [fileDrag, setFileDrag] = useState(false)
-  const dragDepth = useRef(0)
   const input = useRef(null)
   const [naming, setNaming] = useState(null) // { mode: 'new' | 'rename', from?, value }
   const [query, setQuery] = useState('')
@@ -106,19 +104,7 @@ export default function PhotosStep({ ws }) {
     notify(`Added ${plural(added, 'photo')} to ${to}${failed ? ` · ${failed} skipped` : ''}`)
   }
 
-  const isFiles = (e) => [...(e.dataTransfer?.types ?? [])].includes('Files')
-  const dropZone = {
-    onDragEnter: (e) => { if (!isFiles(e)) return; e.preventDefault(); dragDepth.current++; setFileDrag(true) },
-    onDragOver: (e) => { if (isFiles(e)) e.preventDefault() },
-    onDragLeave: (e) => { if (!isFiles(e)) return; if (--dragDepth.current <= 0) { dragDepth.current = 0; setFileDrag(false) } },
-    onDrop: (e) => {
-      if (!isFiles(e)) return
-      e.preventDefault()
-      dragDepth.current = 0
-      setFileDrag(false)
-      upload(e.dataTransfer.files)
-    },
-  }
+  const { dragging: fileDrag, zone: dropZone } = useFileDrop(upload)
 
   // ── Collections ───────────────────────────────────────────────────────────
   const commitName = (raw) => {
@@ -437,24 +423,7 @@ export default function PhotosStep({ ws }) {
       </p>
       <p aria-live="polite" className="sr-only">{live}</p>
 
-      {/* Drop files overlay */}
-      <AnimatePresence>
-        {fileDrag && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
-            className="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-surface-0-90 p-6 backdrop-blur-sm"
-          >
-            <div className="flex flex-col items-center rounded-3xl border-2 border-dashed border-edge-0 bg-surface-1 px-12 py-10 text-center shadow-xl">
-              <UploadSimple size={24} />
-              <p className="mt-3 text-20-m text-type-0">Drop to add to {target}</p>
-              <p className="mt-1 text-13-r text-type-2">JPEG, PNG, WebP or AVIF · resized to 2400px</p>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <FileDropOverlay open={fileDrag} title={`Drop to add to ${target}`} />
 
       {selectedList.length === 0 && <BottomCTA>{headerActions}</BottomCTA>}
 

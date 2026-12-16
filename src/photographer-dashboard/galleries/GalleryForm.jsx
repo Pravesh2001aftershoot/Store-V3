@@ -1,27 +1,37 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Images, Sparkle, Trash } from '@phosphor-icons/react'
-import { Button, ChoiceCard, ChoiceGroup, Select, Dialog } from '../../components/ui'
+import { Trash } from '@phosphor-icons/react'
+import { Button, Select, Dialog } from '../../components/ui'
 import { galleryKey, LIMITS, useGalleries } from '../../data/galleries'
 import { useCatalogs } from '../../data/storeConfig'
 import { purgeUploads } from '../../gallery/lib/library'
 import { notify } from '../../gallery/lib/actions'
 import { TextField } from '../../gallery/templates/cover/controls'
 
-const STARTS = [
-  { id: 'empty', icon: Images, title: 'Empty', body: 'Upload your own photos' },
-  { id: 'sample', icon: Sparkle, title: 'Sample photos', body: 'Try it out with 200+ photos' },
-]
+export const UNTITLED = 'Untitled gallery'
 
 /**
- * New gallery (no `gallery`) or a gallery's settings: title, client, date and which store catalog
- * its clients buy from. Settings also hold Delete.
+ * New gallery: makes an empty draft gallery at once ("Untitled gallery", then "Untitled gallery 2",
+ * …, the first catalog) and opens its Design step, which asks for photos first (FirstPhotos). Its
+ * title, client, date and catalog are changed later in Design › Gallery info or Settings.
  */
-export default function GalleryForm({ open, onOpenChange, gallery }) {
-  const editing = !!gallery
-  const { galleries, create, update } = useGalleries()
+export function useNewGallery() {
+  const { galleries, create } = useGalleries()
   const { catalogs } = useCatalogs()
   const navigate = useNavigate()
+  return (options) => {
+    const titles = new Set(galleries.map((g) => g.title))
+    let title = UNTITLED
+    for (let k = 2; titles.has(title); k++) title = `${UNTITLED} ${k}`
+    const g = create({ title, catalogId: catalogs[0]?.id })
+    navigate(`/dashboard/galleries/${g.id}/design`, options)
+  }
+}
+
+/** A gallery's settings: title, client, date and which store catalog its clients buy from, plus Delete. */
+export default function GalleryForm({ open, onOpenChange, gallery }) {
+  const { galleries, update } = useGalleries()
+  const { catalogs } = useCatalogs()
   const [f, setF] = useState(null)
 
   useEffect(() => {
@@ -31,7 +41,6 @@ export default function GalleryForm({ open, onOpenChange, gallery }) {
       client: gallery?.client ?? '',
       date: gallery?.date ?? '',
       catalogId: gallery?.catalogId ?? catalogs[0].id,
-      start: 'empty',
     })
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -45,16 +54,9 @@ export default function GalleryForm({ open, onOpenChange, gallery }) {
   const submit = (e) => {
     e?.preventDefault()
     if (!valid) return
-    if (editing) {
-      update(gallery.id, { title: f.title.trim(), client: f.client.trim() || f.title.trim(), date: f.date.trim() || gallery.date, catalogId: f.catalogId })
-      notify('Gallery updated')
-      onOpenChange(false)
-    } else {
-      const g = create({ ...f, sample: f.start === 'sample' })
-      onOpenChange(false)
-      notify(`${g.title} created`)
-      navigate(`/dashboard/galleries/${g.id}/photos`)
-    }
+    update(gallery.id, { title: f.title.trim(), client: f.client.trim() || f.title.trim(), date: f.date.trim() || gallery.date, catalogId: f.catalogId })
+    notify('Gallery updated')
+    onOpenChange(false)
   }
 
 
@@ -62,11 +64,11 @@ export default function GalleryForm({ open, onOpenChange, gallery }) {
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      title={editing ? 'Gallery settings' : 'New gallery'}
+      title="Gallery settings"
       footer={
         <>
           <Button variant="ghost" size="md" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button size="md" onClick={submit} disabled={!valid}>{editing ? 'Save' : 'Create gallery'}</Button>
+          <Button size="md" onClick={submit} disabled={!valid}>Save</Button>
         </>
       }
     >
@@ -81,25 +83,13 @@ export default function GalleryForm({ open, onOpenChange, gallery }) {
           <Select size="sm" corner="rounded" variant="subtle" label="Print store catalog" value={f.catalogId} onChange={(v) => set({ catalogId: v })} options={catalogs.map((c) => ({ value: c.id, label: c.name }))} className="w-full" />
           <p className="mt-1.5 text-12-r text-type-3">The products, packages and prices this gallery’s clients can order.</p>
         </div>
-        {!editing && (
-          <div>
-            <p className="mb-1.5 text-13-m text-type-0">Start with</p>
-            <ChoiceGroup label="Start with" className="grid-cols-2">
-              {STARTS.map((s) => (
-                <ChoiceCard key={s.id} layout="tile" indicator="none" size="sm" selected={f.start === s.id} onClick={() => set({ start: s.id })} icon={s.icon} title={s.title} description={s.body} />
-              ))}
-            </ChoiceGroup>
-          </div>
-        )}
-        {editing && (
-          <div className="border-t border-border pt-4">
-            <p className="text-13-m text-type-0">Delete gallery</p>
-            <p className="mt-0.5 text-12-r text-type-2">{galleries.length > 1 ? 'Removes its photos, design and client link.' : 'You need at least one gallery.'}</p>
-            <Button type="button" variant="negative-outline" size="md" className="mt-2 max-sm:h-10 max-sm:w-full" disabled={galleries.length < 2} onClick={del} icon={Trash}>
-              Delete gallery
-            </Button>
-          </div>
-        )}
+        <div className="border-t border-border pt-4">
+          <p className="text-13-m text-type-0">Delete gallery</p>
+          <p className="mt-0.5 text-12-r text-type-2">{galleries.length > 1 ? 'Removes its photos, design and client link.' : 'You need at least one gallery.'}</p>
+          <Button type="button" variant="negative-outline" size="md" className="mt-2 max-sm:h-10 max-sm:w-full" disabled={galleries.length < 2} onClick={del} icon={Trash}>
+            Delete gallery
+          </Button>
+        </div>
         <button type="submit" hidden />
       </form>
     </Dialog>

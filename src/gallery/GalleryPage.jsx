@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { useGridSettings } from './lib/settings'
 import { useBreakpoint, useMeasuredPhotos } from './lib/hooks'
 import CoverSection from './templates/cover/CoverSection'
@@ -21,6 +21,8 @@ import { MAX_SETS, downloadPhoto, notify, sharePhotos, useFavorites, useHidden, 
 import { DownloadContext, useDownloads, useSizePref, useTermsAgreed, versionOf } from './lib/downloads'
 import { VisitorContext, approvedPerson, useVisitor, useVisitorState } from './lib/visitor'
 import SignIn from './components/SignIn'
+import SampleBanner, { endSampleTour, sampleTourOn } from './components/SampleBanner'
+import { useNewGallery } from '../photographer-dashboard/galleries/GalleryForm'
 import ScreenshotGuard from './components/ScreenshotGuard'
 import { useCoverPhoto } from './templates/cover/photo'
 import FooterSection from './templates/footer/FooterSection'
@@ -159,6 +161,10 @@ function ClientGallery({ data }) {
   // Face scan → "Only photos they're in": everything the visitor browses is their own photos.
   const photos = useMemo(() => (perms.faceOnly ? withFaces(measured, [perms.faceOnly]) : measured), [measured, perms.faceOnly])
   const embedded = isEmbedded() // dashboard preview: editing happens in the dashboard, not here
+  // Opened from the dashboard welcome's View sample gallery (`?tour=sample`, kept for the tab).
+  const [tour] = useState(() => !embedded && data.meta.sample && sampleTourOn())
+  const navigate = useNavigate()
+  const newGallery = useNewGallery()
 
   // Cover settings live here (not in CoverSection) so collection headings can match the cover's style.
   const coverText = useMemo(() => coverDefaults(gallery, photos.length), [gallery, photos.length])
@@ -500,6 +506,12 @@ function ClientGallery({ data }) {
   return (
     <DownloadContext.Provider value={downloadAction}>
     <div className="min-h-screen bg-background">
+      {tour && (
+        <SampleBanner
+          onExplore={() => { endSampleTour(); navigate('/dashboard/galleries') }}
+          onCreate={() => { endSampleTour(); newGallery() }}
+        />
+      )}
       <CoverSection editable={!embedded} gallery={gallery} cover={cover} photo={coverPhoto} photos={everything} collections={tabs} onEnter={() => gridRef.current?.scrollIntoView({ behavior: 'smooth' })} />
 
       <div ref={gridRef}>

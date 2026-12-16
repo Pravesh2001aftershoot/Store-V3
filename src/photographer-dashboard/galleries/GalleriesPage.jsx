@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useMemo, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { ArrowSquareOut, DotsThree, GearSix, Images, MagnifyingGlass, PencilSimple, Plus, Storefront, Trash, PencilSimpleLine, RocketLaunch } from '@phosphor-icons/react'
 import { Button, Field, IconButton, Menu, Tag } from '../../components/ui'
 import { plural } from '../../lib/utils'
@@ -11,7 +11,7 @@ import { BottomCTA, Empty, PageHeader } from '../components/ui'
 import { usePublishing } from '../gallery/Publish'
 import { usePhone } from '../lib/hooks'
 import WithGallery, { CoverImage } from './GalleryCover'
-import GalleryForm from './GalleryForm'
+import GalleryForm, { useNewGallery } from './GalleryForm'
 
 /**
  * Every client gallery, newest first, as cover cards. Search by title or client; each card opens
@@ -22,13 +22,8 @@ export default function GalleriesPage() {
   const { catalogs } = useCatalogs()
   const phone = usePhone()
   const [q, setQ] = useState('')
-  // The welcome screen's "Create your first gallery" arrives with `state.newGallery`: New gallery opens at once.
-  const location = useLocation()
-  const navigate = useNavigate()
-  const [form, setForm] = useState(() => (location.state?.newGallery ? 'new' : null)) // null | 'new' | gallery
-  useEffect(() => {
-    if (location.state?.newGallery) navigate(location.pathname, { replace: true, state: null })
-  }, [location.state, location.pathname, navigate])
+  const [form, setForm] = useState(null) // the gallery whose Settings are open
+  const newGallery = useNewGallery()
   const shown = useMemo(() => {
     const t = q.trim().toLowerCase()
     return t ? galleries.filter((g) => `${g.title} ${g.client} ${g.date}`.toLowerCase().includes(t)) : galleries
@@ -47,7 +42,7 @@ export default function GalleriesPage() {
     <div className="mx-auto max-w-[1400px] px-4 pb-6 pt-6 sm:pb-24 md:px-8 md:pt-10">
       <PageHeader
         title="Galleries"
-        actions={!phone && <Button size="xl" onClick={() => setForm('new')} icon={Plus}>New gallery</Button>}
+        actions={!phone && <Button size="xl" onClick={() => newGallery()} icon={Plus}>New gallery</Button>}
       />
 
       <div className="mt-8 flex items-center gap-3">
@@ -66,7 +61,7 @@ export default function GalleriesPage() {
           {!q && !phone && (
             <li>
               <button
-                onClick={() => setForm('new')}
+                onClick={() => newGallery()}
                 className="group flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border text-type-2 transition hover:border-edge-2 hover:text-type-0"
               >
                 <span className="grid h-12 w-12 place-items-center rounded-full bg-surface-2 transition group-hover:scale-105"><Plus size={20} /></span>
@@ -83,10 +78,10 @@ export default function GalleriesPage() {
       )}
 
       <BottomCTA>
-        <Button size="2xl" onClick={() => setForm('new')} icon={Plus}>New gallery</Button>
+        <Button size="2xl" onClick={() => newGallery()} icon={Plus}>New gallery</Button>
       </BottomCTA>
 
-      <GalleryForm open={!!form} onOpenChange={(o) => !o && setForm(null)} gallery={form === 'new' ? null : form} />
+      <GalleryForm open={!!form} onOpenChange={(o) => !o && setForm(null)} gallery={form} />
     </div>
   )
 }

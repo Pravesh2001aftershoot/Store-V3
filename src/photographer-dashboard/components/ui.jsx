@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
+import { UploadSimple } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import { Field } from '../../components/ui'
 import { usePhone, useTopOffset } from '../lib/hooks'
@@ -112,6 +113,55 @@ export function Empty({ icon: Icon, title, children, action }) {
     </div>
   )
 }
+
+/**
+ * Files dragged in from the computer: spread `zone` on the element that takes the drop, show
+ * `FileDropOverlay` while `dragging`. Drags of anything else (photos inside the page) are ignored.
+ */
+export function useFileDrop(onFiles) {
+  const [dragging, setDragging] = useState(false)
+  const depth = useRef(0)
+  const isFiles = (e) => [...(e.dataTransfer?.types ?? [])].includes('Files')
+  const zone = {
+    onDragEnter: (e) => { if (!isFiles(e)) return; e.preventDefault(); depth.current++; setDragging(true) },
+    onDragOver: (e) => { if (isFiles(e)) e.preventDefault() },
+    onDragLeave: (e) => { if (!isFiles(e)) return; if (--depth.current <= 0) { depth.current = 0; setDragging(false) } },
+    onDrop: (e) => {
+      if (!isFiles(e)) return
+      e.preventDefault()
+      depth.current = 0
+      setDragging(false)
+      onFiles(e.dataTransfer.files)
+    },
+  }
+  return { dragging, zone }
+}
+
+/** Full-screen "drop to add" card shown while files are dragged over a `useFileDrop` zone. */
+export function FileDropOverlay({ open, title }) {
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.15 }}
+          className="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-surface-0-90 p-6 backdrop-blur-sm"
+        >
+          <div className="flex flex-col items-center rounded-3xl border-2 border-dashed border-edge-0 bg-surface-1 px-12 py-10 text-center shadow-xl">
+            <UploadSimple size={24} />
+            <p className="mt-3 text-20-m text-type-0">{title}</p>
+            <p className="mt-1 text-13-r text-type-2">{UPLOAD_FORMATS}</p>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
+}
+
+/** What uploads accept, as shown to the photographer. */
+export const UPLOAD_FORMATS = 'JPEG, PNG, WebP or AVIF · resized to 2400px'
 
 /**
  * Money input on the shared `Field`: a `$` / `+$` prefix, whole or cents. Empty clears the override (`onChange(null)`).

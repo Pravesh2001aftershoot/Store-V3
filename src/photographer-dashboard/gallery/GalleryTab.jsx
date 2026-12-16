@@ -46,6 +46,9 @@ function Workspace({ data, step }) {
   const top = useTopOffset()
   const ws = { ...useGalleryWorkspace(data), base: `/dashboard/galleries/${data.meta.id}` }
   const design = step === 'design'
+  // A gallery with no photos yet: Design shows the drop zone (FirstPhotos) in place of the preview,
+  // with Gallery info open first; the image panel stays shut.
+  const empty = ws.library.photos.length === 0
   const [panel, setPanel] = useState(false) // image management panel beside the rail
 
   return (
@@ -53,16 +56,16 @@ function Workspace({ data, step }) {
     // Design is a workspace: it fills the screen instead of scrolling.
     <div className="flex" style={design ? { height: `calc(100svh - ${top}px)` } : undefined}>
       <StepRail step={step} ws={ws} top={top} />
-      <ImagePanel open={panel && design} onClose={() => setPanel(false)} ws={ws} top={top} />
+      <ImagePanel open={panel && design && !empty} onClose={() => setPanel(false)} ws={ws} top={top} />
       <div className={cn('min-w-0 flex-1', design && 'flex flex-col')}>
         {/* Design's preview toolbar starts with the image panel toggle. */}
         {step === 'photos' && <PhotosStep ws={ws} />}
-        {design && <DesignStep ws={ws} title={<PanelToggle open={panel} onToggle={() => setPanel((o) => !o)} />} actions={<PublishControl meta={ws.meta} />} />}
+        {design && <DesignStep empty={empty} ws={ws} title={empty ? null : <PanelToggle open={panel} onToggle={() => setPanel((o) => !o)} />} actions={<PublishControl meta={ws.meta} />} />}
         {step === 'settings' && <SettingsStep ws={ws} />}
         {step === 'share' && <ShareStep ws={ws} />}
         {step === 'analytics' && <AnalyticsStep ws={ws} />}
       </div>
-      <PartsRail step={step} ws={ws} top={top} />
+      <PartsRail step={step} ws={ws} top={top} empty={empty} />
     </div>
   )
 }
@@ -133,11 +136,11 @@ function StepRail({ step, ws, top }) {
  * Footer); picking one switches the open editor (`?part=`). Slides in and out with the step;
  * tooltips open to the left.
  */
-function PartsRail({ step, ws, top }) {
+function PartsRail({ step, ws, top, empty }) {
   const docked = useDocked()
   const [params] = useSearchParams()
   const parts = step === 'design' && docked ? designParts(ws) : null
-  const part = parts?.some((p) => p.id === params.get('part')) ? params.get('part') : 'cover'
+  const part = parts?.some((p) => p.id === params.get('part')) ? params.get('part') : empty ? 'info' : 'cover'
   return (
     <AnimatePresence initial={false}>
       {parts && (

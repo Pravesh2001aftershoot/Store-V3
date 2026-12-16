@@ -17,6 +17,7 @@ import { useDocked, usePhone } from '../lib/hooks'
 import { galleryPath } from '../../data/galleries'
 import GridEditor from './GridEditor'
 import GalleryInfoEditor from './GalleryInfoEditor'
+import FirstPhotos from './FirstPhotos'
 
 const name = (list, id) => list.find((t) => t.id === id)?.name ?? 'Custom'
 const label = (list, id) => list.find((o) => o.id === id)?.label
@@ -35,7 +36,7 @@ const label = (list, id) => list.find((o) => o.id === id)?.label
  * the preview's toolbar here, so there's one bar instead of two. Docked, the toolbar's last button
  * hides or shows the editor column (the preview takes the width); picking a part shows it again.
  */
-export default function DesignStep({ ws, title, actions }) {
+export default function DesignStep({ ws, title, actions, empty = false }) {
   const docked = useDocked()
   const phone = usePhone()
   const [params, setParams] = useSearchParams()
@@ -47,7 +48,9 @@ export default function DesignStep({ ws, title, actions }) {
     return next
   }, { replace: true })
   // Docked, one editor is always open (Cover to start); as a sheet, none until a part is picked.
-  const editing = docked ? picked ?? 'cover' : picked
+  const editing = docked ? picked ?? (empty ? 'info' : 'cover') : picked
+  // No photos yet (docked): Gallery info opens first, and is put in the URL so it stays open once photos arrive.
+  useEffect(() => { if (empty && docked && !picked) setEditing('info') }, [empty, docked, picked]) // eslint-disable-line react-hooks/exhaustive-deps
   const [peek, setPeek] = useState(false)
   const [heading, setHeading] = useState(ws.sections[0]?.title)
   useEffect(() => { setPeek(false) }, [editing])
@@ -99,21 +102,23 @@ export default function DesignStep({ ws, title, actions }) {
   if (docked) {
     return (
       <div className="flex min-h-0 flex-1">
-        <PreviewFrame
-          src={galleryPath(ws.gallery.id)}
-          target={target}
-          label="Client gallery"
-          heading={title}
-          actions={
-            <>
-              {actions}
-              <IconButton variant="clear" size="sm" label={panel ? 'Hide editor panel' : 'Show editor panel'} aria-pressed={panel} onClick={() => setPanel((v) => !v)}>
-                <SidebarSimple size={16} weight={panel ? 'fill' : 'regular'} className="-scale-x-100" />
-              </IconButton>
-            </>
-          }
-          className="min-w-0 flex-1"
-        />
+        {empty ? <FirstPhotos ws={ws} /> : (
+          <PreviewFrame
+            src={galleryPath(ws.gallery.id)}
+            target={target}
+            label="Client gallery"
+            heading={title}
+            actions={
+              <>
+                {actions}
+                <IconButton variant="clear" size="sm" label={panel ? 'Hide editor panel' : 'Show editor panel'} aria-pressed={panel} onClick={() => setPanel((v) => !v)}>
+                  <SidebarSimple size={16} weight={panel ? 'fill' : 'regular'} className="-scale-x-100" />
+                </IconButton>
+              </>
+            }
+            className="min-w-0 flex-1"
+          />
+        )}
         <motion.div
           className="shrink-0 overflow-hidden"
           initial={false}
@@ -144,7 +149,7 @@ export default function DesignStep({ ws, title, actions }) {
           </button>
         ))}
       </div>
-      <PreviewFrame src={galleryPath(ws.gallery.id)} target={target} fit={phone} label="Client gallery" heading={title} actions={actions} className="min-h-0 flex-1" />
+      {empty ? <FirstPhotos ws={ws} /> : <PreviewFrame src={galleryPath(ws.gallery.id)} target={target} fit={phone} label="Client gallery" heading={title} actions={actions} className="min-h-0 flex-1" />}
       {editors}
     </div>
   )
@@ -152,7 +157,9 @@ export default function DesignStep({ ws, title, actions }) {
 
 const PART_IDS = ['info', 'cover', 'grid', 'headings', 'footer']
 
-/** The parts of the Design step — Gallery info, then the four looks — with each one's current setting (`detail`) for tooltips. */
+/**
+ * The parts of the Design step — Gallery info, then the four looks — with each one's current setting (`detail`) for tooltips.
+ */
 export function designParts(ws) {
   const { cover, media, headings, footer, grid } = ws
   return [
