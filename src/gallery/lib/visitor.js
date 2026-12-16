@@ -14,8 +14,9 @@ import { people } from '../data/faces'
 // sessionStorage under `<galleryKey(id, 'visitor')>`, so a reload doesn't ask again but a new
 // visit does. Sign out clears it.
 //
-// A gallery whose settings were never saved, and the dashboard's preview (`?embed=1`), are OPEN:
-// no sign-in and every action on, so an unconfigured gallery isn't locked by the dashboard's defaults.
+// A gallery whose settings were never saved, the dashboard's preview (`?embed=1`) and the sample
+// gallery on its tour (`?tour=sample`, the photographer looking round) are OPEN: no sign-in and every
+// action on, so an unconfigured gallery isn't locked by the dashboard's defaults.
 
 // ── Session (per tab) ───────────────────────────────────────────────────────
 
@@ -68,8 +69,8 @@ export const faceScanAvailable = () => people.length > 0
  * `{ open, mode, roles, roleFixed, aud, d, expired, steps, signedIn }`.
  * `steps` are the sign-in steps still to do, in order: 'role' → 'email' → 'password' → 'face'.
  */
-export function resolveVisitor({ access, configured, embedded, roleParam, session }) {
-  if (!configured || embedded) return { open: true, steps: [], signedIn: false }
+export function resolveVisitor({ access, configured, embedded, tour, roleParam, session }) {
+  if (!configured || embedded || tour) return { open: true, steps: [], signedIn: false }
   const roles = access.mode === 'roles'
   // One link per role: the role is in the link. One link for all (or a role link without a role): the visitor picks.
   const roleFixed = roles && !access.singleLink && access.roles.includes(roleParam) ? roleParam : null
@@ -144,8 +145,11 @@ export function permissionsFor(v, session) {
   }
 }
 
-/** Resolves this visitor for the current gallery. Used by the sign-in gate and the gallery. */
-export function useVisitorState() {
+/**
+ * Resolves this visitor for the current gallery. Used by the sign-in gate and the gallery.
+ * `tour`: the sample gallery opened on its tour (`?tour=sample`), which skips sign-in.
+ */
+export function useVisitorState({ tour = false } = {}) {
   const id = useGalleryId()
   const [access] = useGalleryAccess()
   const [params] = useSearchParams()
@@ -154,8 +158,8 @@ export function useVisitorState() {
   const embedded = isEmbedded()
   const roleParam = params.get('role')
   const visitor = useMemo(
-    () => resolveVisitor({ access, configured, embedded, roleParam, session }),
-    [access, configured, embedded, roleParam, session]
+    () => resolveVisitor({ access, configured, embedded, tour, roleParam, session }),
+    [access, configured, embedded, tour, roleParam, session]
   )
   const perms = useMemo(() => permissionsFor(visitor, session), [visitor, session])
   return { access, visitor, perms, session, setSession, signOut: () => setSession(null) }

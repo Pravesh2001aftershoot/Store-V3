@@ -290,7 +290,7 @@ Opens from the dashboard's Design step only; collection headings in the client g
 
 ### Sample gallery banner: [src/gallery/components/SampleBanner.jsx](src/gallery/components/SampleBanner.jsx)
 
-A sticky dark bar at the top of the page, above the cover, when the sample gallery opens with `?tour=sample` (the dashboard welcome's **View sample gallery**, in a new tab). The tab remembers it (`sessionStorage['store-v3:sample-tour']`), so moving around the gallery and the store and coming back keeps it; other tabs don't show it. Not shown in the dashboard's preview or on other galleries.
+A sticky dark bar at the top of the page, above the cover, when the sample gallery opens with `?tour=sample` (the dashboard welcome's **View sample gallery**, in a new tab). The tab remembers it (`sessionStorage['store-v3:sample-tour']`), so moving around the gallery and the store and coming back keeps it; other tabs don't show it. Not shown in the dashboard's preview or on other galleries. On the tour the sign-in screen never shows: the gallery opens straight away with every action on, whatever the sample gallery's Settings say.
 
 | Interaction | Result |
 |---|---|
@@ -301,7 +301,7 @@ A sticky dark bar at the top of the page, above the cover, when the sample galle
 
 ### Sign-in: [src/gallery/components/SignIn.jsx](src/gallery/components/SignIn.jsx), [visitor.js](src/gallery/lib/visitor.js)
 
-Shown in front of the gallery when its Settings were saved and a step is left (see PRD G41). Steps show one at a time; which ones depends on the visitor's audience.
+Shown in front of the gallery when its Settings were saved and a step is left (see PRD G41). Never shown in the dashboard preview or on the sample gallery's tour (`?tour=sample`). Steps show one at a time; which ones depends on the visitor's audience.
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|

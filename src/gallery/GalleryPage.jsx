@@ -61,7 +61,9 @@ const EMPTY = new Set()
  * visitor's permissions in VisitorContext.
  */
 function VisitorGate({ data }) {
-  const state = useVisitorState()
+  // The photographer looking round the sample gallery from the dashboard welcome: no sign-in.
+  const [tour] = useState(() => !!data.meta.sample && sampleTourOn())
+  const state = useVisitorState({ tour })
   const { visitor, session } = state
   const gated = !visitor.open && (visitor.expired || visitor.steps.length > 0)
   // The sign-in screen's cover and face scan need the gallery's photos (uploads included).
