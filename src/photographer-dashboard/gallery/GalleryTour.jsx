@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { Signpost } from '@phosphor-icons/react'
 import { Coachmark, IconButton, Tooltip } from '../../components/ui'
 import { persisted, readJSON } from '../../lib/persisted'
-import { DEFAULT_GALLERY, useGalleries } from '../../data/galleries'
-import { accountCreated, useSession } from '../auth/auth'
+import { useSession } from '../auth/auth'
+import { useFirstGallery } from './useFirstGallery'
 
 // The gallery editor's guided tour. It starts by itself when photos first arrive in a gallery (upload,
 // folder or sample photos): always in the account's first gallery, and in any other gallery only while
@@ -17,18 +17,6 @@ const seenStore = persisted('store-v3:dash-gallery-tour', (k) => {
   const v = readJSON(k)
   return v && typeof v === 'object' && !Array.isArray(v) ? v : {}
 })
-
-/**
- * The account's first gallery: the oldest of its own galleries (not the bundled sample) made since the
- * account was created. The demo account counts from the beginning.
- */
-function useFirstGallery(email) {
-  const { galleries } = useGalleries()
-  const since = accountCreated(email)
-  return galleries
-    .filter((g) => g.id !== DEFAULT_GALLERY && (g.created ?? 0) >= since)
-    .sort((a, b) => a.created - b.created)[0]?.id ?? null
-}
 
 /**
  * The steps, in order. `target` is a `data-tour` value in the page; `screen` is the gallery step the
@@ -83,7 +71,7 @@ export function useGalleryTour({ id, base, screen, empty }) {
   const email = useSession()?.email ?? ''
   const [seenBy, setSeenBy] = seenStore.use()
   const seen = seenBy[email] === 'done'
-  const first = useFirstGallery(email) === id
+  const first = useFirstGallery() === id
   const [at, setAt] = useState(null)
 
   // Photos arriving in an empty gallery queue the tour: always in the account's first gallery, elsewhere

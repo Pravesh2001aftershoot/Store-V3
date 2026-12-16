@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
 import { FolderSimple, Sparkle, UploadSimple } from '@phosphor-icons/react'
 import { Button } from '../../components/ui'
-import { DEFAULT_GALLERY, useGalleries } from '../../data/galleries'
+import { useGalleries } from '../../data/galleries'
+import { useFirstGallery } from './useFirstGallery'
 import { notify } from '../../gallery/lib/actions'
 import { plural } from '../../lib/utils'
 import { BottomCTA, Empty, FileDropOverlay, UPLOAD_FORMATS, useFileDrop } from '../components/ui'
@@ -10,19 +11,18 @@ import { usePhone } from '../lib/hooks'
 /**
  * Design, before the gallery has a photo: a drop zone in place of the preview (the editors stay
  * beside it). Drop photos anywhere on it, or Browse files; they go to the first collection, and the
- * preview takes over once one is added. The photographer's first own gallery (the oldest one that
- * isn't the bundled sample) offers "Use sample photos", which fills it with the bundled sample set;
+ * preview takes over once one is added. The account's first gallery (`useFirstGallery`: the oldest one
+ * made since the account was created, not the bundled sample) offers "Use sample photos", which fills it with the bundled sample set;
  * every later gallery offers "Browse folder" instead (every image in a chosen folder, subfolders
  * included). On phones the two actions sit in the `BottomCTA`.
  */
 export default function FirstPhotos({ ws }) {
   const phone = usePhone()
-  const { galleries, update } = useGalleries()
+  const { update } = useGalleries()
   const input = useRef(null)
   const folder = useRef(null)
-  // The first gallery made after signing up: the oldest of the photographer's own galleries.
-  const own = galleries.filter((g) => g.id !== DEFAULT_GALLERY).sort((a, b) => a.created - b.created)
-  const first = own[0]?.id === ws.meta.id
+  // The account's first gallery (the oldest made since it signed up) offers the sample photos.
+  const first = useFirstGallery() === ws.meta.id
   const [progress, setProgress] = useState(null) // { done, total } while uploading
   const to = ws.library.collections[0]
 
