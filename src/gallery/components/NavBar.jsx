@@ -2,37 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { CaretLeft, CheckCircle, DownloadSimple, EyeSlash, Handbag, Heart, PencilSimple, SignOut, SlidersHorizontal, Stack, UserCircle, UserFocus } from '@phosphor-icons/react'
+import { CaretLeft, CheckCircle, DownloadSimple, EyeSlash, Handbag, Heart, PencilSimple, SignOut, Stack, UserCircle, UserFocus } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
-import { ORIENTATION, SIZE, SPACING } from '../lib/settings'
 import { useBreakpoint } from '../lib/hooks'
 import { FaceStack, MATCH } from './FacePane'
-import { Avatar, Button, CountBadge, IconButton, Menu, Popover, Tab, Tabs, Tooltip } from '../../components/ui'
+import { STICKY_TOP_VAR, stickyTop } from './SampleBanner'
+import { Avatar, Button, CountBadge, IconButton, Menu, Tab, Tooltip } from '../../components/ui'
 import { roleLabel } from '../../photographer-dashboard/gallery/access'
 
 const ease = [0.22, 1, 0.36, 1]
-
-/** One grid setting: its name, the options as a fill `Tabs` radiogroup, and the chosen option's hint. */
-function LayoutSetting({ label, options, value, onChange }) {
-  const hint = options.find((o) => o.id === value)?.hint
-  return (
-    <div>
-      <p className="mb-2 text-11-sb uppercase text-type-2">{label}</p>
-      <Tabs variant="fill" size="sm" role="radiogroup" label={label} items={options} value={value} onChange={onChange} />
-      {hint && <p className="mt-1.5 text-12-r text-type-3">{hint}</p>}
-    </div>
-  )
-}
-
-function LayoutControls({ settings, onChange }) {
-  return (
-    <>
-      <LayoutSetting label="Orientation" options={ORIENTATION} value={settings.orientation} onChange={(v) => onChange('orientation', v)} />
-      <LayoutSetting label="Thumbnail size" options={SIZE} value={settings.size} onChange={(v) => onChange('size', v)} />
-      <LayoutSetting label="Spacing" options={SPACING} value={settings.spacing} onChange={(v) => onChange('spacing', v)} />
-    </>
-  )
-}
 
 /**
  * A top-bar action: an icon and its label on desktop; the icon alone on tablet and phone (an `IconButton`),
@@ -47,38 +25,6 @@ function BarButton({ wide, icon, label, count, title, active, ...props }) {
     <Button variant="ghost" size="xl" icon={icon} title={title} active={active} {...props}>
       {text}
     </Button>
-  )
-}
-
-/** Grid properties: a `Popover` on tablet / desktop (titled, with ✕), a bottom sheet on phones. */
-function LayoutMenu({ settings, onChange, renderTrigger, wide, className }) {
-  return (
-    <Popover
-      label="Grid layout"
-      heading
-      padded
-      width={320}
-      align="end"
-      className={className}
-      trigger={({ open, toggle }) => renderTrigger ? renderTrigger({ open, toggle }) : (
-        <BarButton
-          wide={wide}
-          icon={SlidersHorizontal}
-          label="Layout"
-          aria-label="Grid layout"
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          active={open}
-          onClick={toggle}
-        />
-      )}
-    >
-      {({ sheet }) => (
-        <div className={cn('space-y-5', sheet && 'pt-2')}>
-          <LayoutControls settings={settings} onChange={onChange} />
-        </div>
-      )}
-    </Popover>
   )
 }
 
@@ -154,7 +100,7 @@ function useDockVisible(navRef, enabled) {
       const nav = navRef.current
       const area = nav?.parentElement
       if (!nav || !area) return
-      const stuck = area.getBoundingClientRect().top <= 1
+      const stuck = area.getBoundingClientRect().top <= stickyTop() + 1
       const gridLeft = area.getBoundingClientRect().bottom > window.innerHeight * 0.6
       setVisible(stuck && gridLeft)
     }
@@ -176,14 +122,16 @@ function useDockVisible(navRef, enabled) {
  * results open like a bucket too (`view` is `faces`), described by `faceFilter`.
  * Download (`onDownload`, left out when the photographer has turned downloads off) opens the download pane.
  */
-export default function NavBar({ navRef, collections, collection, onCollection, gallery, counts, settings, onSetting, favCount, hiddenCount, sets = [], onDeleteSet, view, onView, onClearFavs, onUnhideAll, selecting, onSelecting, onFaces, facesOpen, faceFilter, faceCount, onClearFaces, onDownload, downloadOpen, canFavorite = true, canHide = true, account }) {
+export default function NavBar({ navRef, collections, collection, onCollection, gallery, counts,  favCount, hiddenCount, sets = [], onDeleteSet, view, onView, onClearFavs, onUnhideAll, selecting, onSelecting, onFaces, facesOpen, faceFilter, faceCount, onClearFaces, onDownload, downloadOpen, canFavorite = true, canHide = true, account, onDockChange, dockOff = false }) {
   // Keep the active tab in view when it changes (the tab row scrolls sideways on small screens).
   const tabsRef = useRef(null)
   const bp = useBreakpoint()
   const isPhone = bp === 'mobile'
   const wide = bp === 'desktop'
   // The selection bar takes the dock's place while selecting.
-  const dockVisible = useDockVisible(navRef, isPhone) && !selecting
+  const dockVisible = useDockVisible(navRef, isPhone) && !selecting && !dockOff
+  // Tells the page when the dock shows, so the sample tour's bottom bar can step aside for it.
+  useEffect(() => { onDockChange?.(dockVisible) }, [dockVisible, onDockChange])
   useEffect(() => {
     const row = tabsRef.current
     const btn = row?.querySelector('[aria-current="true"]')
@@ -270,7 +218,7 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 24 }}
           transition={{ duration: 0.3, ease }}
-          className="fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-40 flex items-stretch gap-0.5 rounded-full border border-border bg-surface-1-95 p-1.5 shadow-[0_20px_50px_-15px_rgba(0,0,0,.3)] backdrop-blur-xl"
+          className="fixed inset-x-3 bottom-[calc(12px+var(--bottom-cta-h,env(safe-area-inset-bottom)))] z-40 flex items-stretch gap-0.5 rounded-full border border-border bg-surface-1-95 p-1.5 shadow-[0_20px_50px_-15px_rgba(0,0,0,.3)] backdrop-blur-xl"
         >
           {onFaces && (
             <DockButton
@@ -300,14 +248,6 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
             count={hiddenCount}
             label="Hidden"
           />}
-          <LayoutMenu
-            settings={settings}
-            onChange={onSetting}
-            className="min-w-0 flex-1"
-            renderTrigger={({ open, toggle }) => (
-              <DockButton onClick={toggle} aria-expanded={open} aria-haspopup="dialog" active={open} icon={<SlidersHorizontal size={24} />} label="Layout" />
-            )}
-          />
           {canSelect && (
             <DockButton onClick={onSelecting} aria-pressed={selecting} icon={<CheckCircle size={24} />} label="Select" />
           )}
@@ -318,7 +258,7 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
   )
 
   return (
-    <div ref={navRef} className="sticky top-0 z-40 border-b border-border bg-surface-0">
+    <div ref={navRef} className="sticky z-40 border-b border-border bg-surface-0" style={{ top: `var(${STICKY_TOP_VAR}, 0px)` }}>
       <div className="mx-auto flex h-16 max-w-[1800px] items-center gap-3 px-4 md:gap-6 md:px-8">
         <div className={cn('min-w-0', isPhone ? 'flex-1' : 'max-w-[40%] shrink-0 md:max-w-[240px]')}>
           <p className="truncate text-16-sb text-type-0">{gallery.client}</p>
@@ -338,7 +278,6 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
         <div className="flex shrink-0 items-center gap-1">
           {!isPhone && (
             <>
-              <LayoutMenu settings={settings} onChange={onSetting} wide={wide} />
               {onFaces && (
                 <BarButton
                   wide={wide}

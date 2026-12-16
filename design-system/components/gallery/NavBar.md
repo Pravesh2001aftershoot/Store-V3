@@ -4,9 +4,9 @@ The sticky gallery nav: the client and photographer names, the collection tabs (
 
 | | |
 |---|---|
-| Source | `src/gallery/components/NavBar.jsx` (`export default NavBar`; internal `LayoutSetting`, `LayoutControls`, `BarButton`, `LayoutMenu`, `AccountMenu`, `DockButton`, `useDockVisible`) |
+| Source | `src/gallery/components/NavBar.jsx` (`export default NavBar`; internal `BarButton`, `AccountMenu`, `DockButton`, `useDockVisible`) |
 | Used in | `GalleryPage` (`src/gallery/GalleryPage.jsx`), between the cover and the grid, on `/g/:galleryId` |
-| Built on | framer-motion (`motion`, `AnimatePresence`, `layoutId`), `createPortal`, react-router `Link`, the Foundations `Button` (with `active`), `IconButton`, `Tab`, `Tabs` (`fill`), `Popover`, `Menu`, `Avatar`, `CountBadge`, `Tooltip` (`src/components/ui`), `FaceStack` / `MATCH` (`FacePane.jsx`), `useBreakpoint` (`src/gallery/lib/hooks.js`), `ORIENTATION` / `SIZE` / `SPACING` (`src/gallery/lib/settings.js`), `roleLabel` (`photographer-dashboard/gallery/access.js`), Phosphor icons, `cn()` |
+| Built on | framer-motion (`motion`, `AnimatePresence`, `layoutId`), `createPortal`, react-router `Link`, the Foundations `Button` (with `active`), `IconButton`, `Tab`, `Menu`, `Avatar`, `CountBadge`, `Tooltip` (`src/components/ui`), `FaceStack` / `MATCH` (`FacePane.jsx`), `useBreakpoint` (`src/gallery/lib/hooks.js`), `roleLabel` (`photographer-dashboard/gallery/access.js`), Phosphor icons, `cn()` |
 
 ## Anatomy
 
@@ -14,11 +14,12 @@ The sticky gallery nav: the client and photographer names, the collection tabs (
 2. **Names**: client name over the photographer link (to `/portfolio`).
 3. **Divider** (tablet / desktop): a 24px hairline.
 4. **Middle slot**: either the **collection tabs** (collections, a 16px hairline, then the client's **set tabs**), or a **view header** when Favourites, Hidden, People or a set is open.
-5. **Actions** (right, in order): Layout, People, Hidden, Favourites (tablet / desktop only), Download, Account, Shop.
-6. **Layout menu**: a `Popover` (tablet / desktop) or a sheet (phone) with three fill `Tabs`.
-7. **Account menu**: a `Menu` (popover on tablet / desktop, sheet on phones) with an identity header and Sign out.
-8. **Phone tab row**: a 44px row under the bar that holds the middle slot on phones.
-9. **Phone dock**: a floating pill at the bottom of the screen, portalled into `document.body`: People, Favourites, Hidden, Layout, Select.
+5. **Actions** (right, in order): People, Hidden, Favourites (tablet / desktop only), Download, Account, Shop.
+6. **Account menu**: a `Menu` (popover on tablet / desktop, sheet on phones) with an identity header and Sign out.
+7. **Phone tab row**: a 44px row under the bar that holds the middle slot on phones.
+8. **Phone dock**: a floating pill at the bottom of the screen, portalled into `document.body`: People, Favourites, Hidden, Select.
+
+There is no grid layout menu: orientation, thumbnail size and spacing are set by the photographer in the dashboard's Design step.
 
 ## API
 
@@ -30,8 +31,6 @@ The sticky gallery nav: the client and photographer names, the collection tabs (
 | `collection` | string | | The active collection (underlined). |
 | `onCollection` | `(name) => void` | | Tab click. |
 | `counts` | object | | Accepted but not used. |
-| `settings` | `{ orientation, size, spacing }` | | Current grid layout, shown in the Layout menu. |
-| `onSetting` | `(key, value) => void` | | Layout menu change. |
 | `favCount` / `hiddenCount` | number | | Counts on Favourites and Hidden. |
 | `sets` | `{ id, name, count }[]` | `[]` | The client's sets, shown as tabs after the collections. |
 | `onDeleteSet` | `(id) => void` | | "Delete set" in an open set's header. |
@@ -48,6 +47,8 @@ The sticky gallery nav: the client and photographer names, the collection tabs (
 | `downloadOpen` | boolean | | Download pressed state. |
 | `canFavorite` / `canHide` | boolean | `true` | Leave out Favourites / Hidden (bar and dock). |
 | `account` | `{ email, role, onSignOut }` or `null` | | Shows the Account button after a sign-in. |
+| `onDockChange` | `(visible) => void` | | Called when the phone dock shows or hides (the sample tour's bottom bar steps aside for it). |
+| `dockOff` | `boolean` | `false` | Keeps the phone dock hidden (the sample tour, once the footer is on screen). |
 
 ## Variants
 
@@ -88,7 +89,6 @@ Each action is a `BarButton`: a ghost `Button` `xl` (40px, `text-14-m type-1`, 1
 
 | Button | Icon | Label (desktop) | Count | `active` while |
 |---|---|---|---|---|
-| Layout | `SlidersHorizontal` | "Layout" | — | Its popover is open |
 | People | `UserFocus`, bold in the People view | "People" | — | The face pane or People view is open |
 | Hidden | `EyeSlash`, bold in the Hidden view | "Hidden" | `hiddenCount`, always shown | The Hidden view is open |
 | Favourites | `Heart`, filled `destructive` (#dc2626) once there's a favourite or the view is open | "Favourites" | `favCount`, always shown | The Favourites view is open |
@@ -97,15 +97,6 @@ Each action is a `BarButton`: a ghost `Button` `xl` (40px, `text-14-m type-1`, 1
 | Shop | `Handbag` | "Shop prints"; "Shop" on phones; none on tablet (a 40px circle) | — | — |
 
 Shop is a primary `Button as={Link} size="xl"` (`primary`, hover `primary-hover`) with 4px extra space before it (`ml-1`).
-
-### Layout menu
-
-| Part | Spec |
-|---|---|
-| Popover (tablet / desktop) | The Foundations `Popover` with `heading`, `padded`, `width={320}`, `align="end"`: `surface-1`, 0.5px `edge-4` border, `rounded-xl` (12px), 16px padding, 20px between blocks (`space-y-5`). Opens 8px below the trigger, right-aligned. |
-| Popover header | "Grid layout" `text-14-sb` `type-0` and a ghost `sm` ✕ `IconButton`, 16px above the settings. |
-| Sheet (phone) | The `Popover`'s `BottomSheet`, titled "Grid layout"; the settings sit 8px below the title. The dock's Layout opens it. |
-| Setting (`LayoutSetting`) | Label `text-11-sb` uppercase `type-2`, 8px above. The options are `Tabs variant="fill" size="sm" role="radiogroup"`: a `surface-2` track, 32px options in `text-12-m`, a white thumb that slides to the chosen one. Each option's hint is its tooltip; the chosen option's hint also follows 6px below in `text-12-r type-3`. |
 
 ### Account menu
 
@@ -122,7 +113,7 @@ Shop is a primary `Button as={Link} size="xl"` (`primary`, hover `primary-hover`
 | Dock | `rounded-full`, `surface-1-95` with `backdrop-blur-xl`, 1px `border`, 6px padding (`p-1.5`), 2px gap, shadow `0 20px 50px -15px rgba(0,0,0,.3)`. |
 | Dock button | Equal share of the width, 56px tall (`h-14`), `rounded-full`, a 24px icon over the label with a 4px gap, `text-11-m` (11/12, 500) `type-2`. Labels truncate. |
 | Count badge (Favourites, Hidden) | On the icon's top right (`-right-2.5 -top-1.5`, 10 / 6px out): `CountBadge size="md" max={99}`: an 18px `type-0` pill, min 18px wide, `px-1`, `surface-0` text in `10-SB`, `tabular-nums`. Shown above 0, `99+` past 99. |
-| Icons | People `UserFocus` (bold in the People view), Favourites `Heart` (filled `destructive` with any favourite), Hidden `EyeSlash` (bold in the view), Layout `SlidersHorizontal`, Select `CheckCircle`. |
+| Icons | People `UserFocus` (bold in the People view), Favourites `Heart` (filled `destructive` with any favourite), Hidden `EyeSlash` (bold in the view), Select `CheckCircle`. |
 
 ## Sizes
 
@@ -146,15 +137,13 @@ None of these is a prop: each part has one fixed size, from the Foundations comp
 | Hover (tabs, set tabs, photographer link) | Pointer over | none | `type-0` | | Photographer link also underlines (2px offset). |
 | Hover (Shop) | Pointer over | `primary-hover` (#303030) | | | |
 | Hover (dock button, not active) | Pointer over | none | `type-0` | | |
-| Hover (layout option) | Pointer over | none | `type-0` | | |
 | Hover (Sign out) | Pointer over | `surface-2` (menu item) | | | |
 | Focus-visible | Keyboard focus | | | 2px `edge-focus` outline with a 2px offset (`Button`, `IconButton`), an inset ring (fill `Tabs`) | Dock buttons, the photographer link and collection tabs keep their own (browser default; tabs underline). |
 | Pressed (dock button) | `:active` | | | | Scales to 0.96. |
 | Selected / on: active tab | `collection` matches | | `type-0` | 2px `type-0` underline | `aria-current="true"`. |
-| Selected / on: Layout, People, Download, Account | Its menu, pane or view is open | `surface-2` (`active`) | `type-0` | | People: icon bold in the People view. |
+| Selected / on: People, Download, Account | Its menu, pane or view is open | `surface-2` (`active`) | `type-0` | | People: icon bold in the People view. |
 | Selected / on: Hidden, Favourites | Their view is open | `surface-2` (`active`) | `type-0` | | `aria-pressed`. Hidden icon bold. Favourites heart fills `destructive` (also whenever `favCount > 0`). |
 | Selected / on: dock button | Its view or sheet is open | `surface-2` | `type-0` | | |
-| Selected / on: layout option | `value` matches | White thumb slides under it | `type-0` | | `aria-checked`. |
 | Open view | `view` is not `all` | | | | The tabs are replaced by the view header. |
 | Selecting | `selecting` | | | | The dock hides so the selection bar can take its place. |
 | Disabled | | | | | Not used. Actions the photographer turned off are left out, not disabled. |
@@ -168,24 +157,24 @@ None of these is a prop: each part has one fixed size, from the Foundations comp
 - Names: take the free width on phones (`flex-1`). Elsewhere `max-w-[40%]`, 240px from `md`, and they don't shrink.
 - Middle slot: `flex-1 min-w-0`, full bar height, so the tab underline sits on the bar's bottom border.
 - Action group: 4px gap (`gap-1`), doesn't shrink.
-- Layout and Account popovers: portalled, `fixed z-[70]`, 8px below the trigger and lined up with its right edge (`align="end"`); they follow it on scroll.
+- The Account popover: portalled, `fixed z-[70]`, 8px below the trigger and lined up with its right edge (`align="end"`); it follows it on scroll.
 - Phone tab row: `h-11` (44px), `border-t`, `px-4`.
 - Dock: `fixed`, 12px from each side (`inset-x-3`), 12px plus the safe area above the bottom, `z-40`.
-- Layout and Account sheets: the shared `BottomSheet` (`z-[80]`).
+- The Account sheet: the shared `BottomSheet` (`z-[80]`).
 - The tab row keeps the active tab centred: on change it scrolls to `scrollLeft + (tab.left − row.left) − (row.width − tab.width) / 2`, smoothly.
 
 ## Responsive behaviour
 
 | Width | Behaviour |
 |---|---|
-| Phone (< 640) | The bar keeps the names (full width), Download (40px icon), Account and a labelled "Shop" pill. The tabs or view header move to a 44px row below. People, Favourites, Hidden, Layout and Select move to the dock. The dock shows only while the nav is stuck to the top (its parent's top ≤ 1px) and the grid area still reaches past 60% of the screen height, and never while selecting. The Layout menu and Account menu open as sheets. In the People header the label drops to avatars and count, and "Change" to its icon. |
+| Phone (< 640) | The bar keeps the names (full width), Download (40px icon), Account and a labelled "Shop" pill. The tabs or view header move to a 44px row below. People, Favourites, Hidden and Select move to the dock. The dock shows only while the nav is stuck to the top (its parent's top ≤ 1px) and the grid area still reaches past 60% of the screen height, and never while selecting. The Account menu opens as a sheet. In the People header the label drops to avatars and count, and "Change" to its icon. |
 | Tablet (640–1023) | One row: names, divider, tabs, then icon buttons with counts (no labels), Download icon only, and Shop as a 40px icon circle. Menus open as popovers. No dock and no Select button: selection starts from a tile's check. |
-| Desktop (≥ 1024) | As tablet, with labels: "Layout", "People", "Hidden", "Favourites", "Download", and "Shop prints". |
+| Desktop (≥ 1024) | As tablet, with labels: "People", "Hidden", "Favourites", "Download", and "Shop prints". |
 
 CLAUDE.md phone rules:
 - **Full-width buttons:** Sign out is a full-width menu row in the account sheet. The bar's own buttons are compact header toolbar buttons and the dock's buttons are a shared row of icon buttons, which are both exceptions.
 - **Bottom fixed CTA:** the gallery's actions sit in the bottom dock on phones. Shop stays in the top bar.
-- **Dropdowns as bottom sheets:** the Layout `Popover` and the Account `Menu` open as `BottomSheet`s on phones.
+- **Dropdowns as bottom sheets:** the Account `Menu` opens as a `BottomSheet` on phones.
 
 ## Motion
 
@@ -194,24 +183,22 @@ CLAUDE.md phone rules:
 | Tab underline | position (`layoutId="collection-underline"`) | 0.4s | `[0.22, 1, 0.36, 1]` | Active collection changes |
 | Tab row | `scrollLeft` | browser smooth scroll | browser | Active tab changes |
 | Tab, buttons, links | colour, background | 150ms | Tailwind default `transition` | Hover |
-| Layout option thumb | position (fill `Tabs` `layoutId`) | 0.35s | `[0.22, 1, 0.36, 1]` | Option chosen |
-| Layout and Account popovers | `opacity 0 → 1`, `y −4 → 0`, `scale 0.98 → 1` (`Popover`) | 0.15s | `[0.22, 1, 0.36, 1]` | Open; exit reverses |
-| Layout and Account sheets (`BottomSheet`) | Backdrop fades (0.25s); `y 100% → 0`; drag down to close past 80px or 500px/s (`dragElastic` bottom 0.6) | 0.35s | `[0.22, 1, 0.36, 1]` | Open / close / drag |
+| Account popover | `opacity 0 → 1`, `y −4 → 0`, `scale 0.98 → 1` (`Popover`) | 0.15s | `[0.22, 1, 0.36, 1]` | Open; exit reverses |
+| Account sheet (`BottomSheet`) | Backdrop fades (0.25s); `y 100% → 0`; drag down to close past 80px or 500px/s (`dragElastic` bottom 0.6) | 0.35s | `[0.22, 1, 0.36, 1]` | Open / close / drag |
 | Dock | `opacity 0 → 1`, `y 24 → 0` | 0.3s | `[0.22, 1, 0.36, 1]` | Shows / hides (exit reverses) |
 | Dock button | `scale → 0.96` | 150ms | Tailwind default | Press |
 
 ## Accessibility
 
 - Collections are a `<nav aria-label="Collections">`; the active tab has `aria-current="true"`.
-- Layout: `aria-haspopup="dialog"`, `aria-expanded`, `aria-label="Grid layout"`. The popover is `role="dialog" aria-label="Grid layout"`; the phone sheet is `role="dialog" aria-modal="true"` and locks body scroll. Each setting is a `role="radiogroup"` named by its label ("Orientation", "Thumbnail size", "Spacing"); options are `role="radio"` with `aria-checked`.
 - People: `aria-haspopup="dialog"`, `aria-expanded`, `aria-label="Find people"`.
 - Hidden / Favourites: `aria-pressed`; labelled "Show hidden photos" / "Show favourites", or "Show all photos" while open, with matching `title`s.
 - Download: `aria-haspopup="dialog"`, `aria-expanded`, `aria-label="Download photos"`.
 - Account: `aria-haspopup="menu"`, `aria-expanded`, `aria-label="Your account"`, tooltip is the email. The list is `role="menu" aria-label="Your account"`; Sign out is a `menuitem`.
 - Shop: a link with `aria-label="Shop prints"`.
 - People header "Change" is labelled "Change people".
-- Dock: `<nav aria-label="Gallery actions">`. Favourites and Hidden are labelled "Favourites, N" / "Hidden, N" with `aria-pressed`; People and Layout use `aria-haspopup="dialog"` and `aria-expanded`; Select uses `aria-pressed`.
-- Keyboard: Esc closes the Layout and Account popovers; a pointer-down outside closes them; the Layout popover also has a ✕. The sheets close from their backdrop, ✕, a drag or Esc.
+- Dock: `<nav aria-label="Gallery actions">`. Favourites and Hidden are labelled "Favourites, N" / "Hidden, N" with `aria-pressed`; People uses `aria-haspopup="dialog"` and `aria-expanded`; Select uses `aria-pressed`.
+- Keyboard: Esc closes the Account popover; a pointer-down outside closes it. The sheet closes from their backdrop, ✕, a drag or Esc.
 - Focus: the Foundations controls show their focus ring; popovers don't move or trap focus.
 
 ## Content
@@ -220,9 +207,8 @@ CLAUDE.md phone rules:
 - Set tab `title`: "Open the set “{name}”".
 - View header: "All photos", "Favourites", "Hidden", "{set name}", "1 person", "N people", "N people together", "Change", "Clear all", "Unhide all", "Delete set", "Clear".
 - Confirms (`window.confirm`): "Remove all N favourites?", "Show all N hidden photos in the gallery again?", "Delete the set “{name}”? The photos stay in the gallery."
-- Layout menu: "Grid layout"; "Orientation": Vertical ("Masonry columns"), Horizontal ("Justified rows"); "Thumbnail size": Small ("4 per row"), Medium ("3 per row"), Large ("2 per row"); "Spacing": Airy, Thin, None.
 - Account: the email (or "Signed in"), "Viewing as {role}" (lower case) or "Signed in to this gallery", "Sign out".
-- Buttons: "Layout", "People", "Hidden", "Favourites", "Download", "Shop prints" / "Shop", "Select".
+- Buttons: "People", "Hidden", "Favourites", "Download", "Shop prints" / "Shop", "Select".
 
 ## Usage
 

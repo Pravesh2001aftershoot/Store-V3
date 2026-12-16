@@ -5,7 +5,6 @@ import { useBreakpoint, useMeasuredPhotos } from './lib/hooks'
 import CoverSection from './templates/cover/CoverSection'
 import { defaultContent as coverDefaults, useCoverConfig } from './templates/cover/config'
 import { useSectionConfig } from './templates/set-header/config'
-import SectionEditor from './templates/set-header/SectionEditor'
 import NavBar from './components/NavBar'
 import GalleryGrid, { sectionId } from './components/GalleryGrid'
 import Lightbox from './components/Lightbox'
@@ -21,7 +20,7 @@ import { MAX_SETS, downloadPhoto, notify, sharePhotos, useFavorites, useHidden, 
 import { DownloadContext, useDownloads, useSizePref, useTermsAgreed, versionOf } from './lib/downloads'
 import { VisitorContext, approvedPerson, useVisitor, useVisitorState } from './lib/visitor'
 import SignIn from './components/SignIn'
-import SampleBanner, { endSampleTour, sampleTourOn } from './components/SampleBanner'
+import SampleBanner, { endSampleTour, sampleTourOn, stickyTop } from './components/SampleBanner'
 import { useNewGallery } from '../photographer-dashboard/galleries/GalleryForm'
 import ScreenshotGuard from './components/ScreenshotGuard'
 import { useCoverPhoto } from './templates/cover/photo'
@@ -100,7 +99,7 @@ function GalleryNotFound() {
 
 function ClientGallery({ data }) {
   const { gallery, base: allPhotos, baseCollections: BASE_COLLECTIONS } = data
-  const [settings, setSetting] = useGridSettings()
+  const [settings] = useGridSettings()
   const isPhone = useBreakpoint() === 'mobile' // the phone dock sits where toasts would
   const [collection, setCollection] = useState(BASE_COLLECTIONS[0])
   const { perms, visitor, session, signOut } = useVisitor()
@@ -130,7 +129,6 @@ function ClientGallery({ data }) {
   //   { kind: 'download', initial, pick?, size? }       DownloadPane
   //   { kind: 'size', mode, photo, size, remember? }    SizePrompt ('download' | 'change')
   //   { kind: 'faces' }                                 FacePane (Find people)
-  //   { kind: 'heading', collection }                   SectionEditor
   // Opening a panel replaces the one open. Only SizePrompt opens over the lightbox; every other panel
   // closes it. `closePanel(kind)` only closes that kind, so a panel closing late can't close the next.
   const [lightboxId, setLightboxId] = useState(null)
@@ -146,6 +144,9 @@ function ClientGallery({ data }) {
   const [jump, setJump] = useState(null)
   const gridRef = useRef(null)
   const navRef = useRef(null)
+  const [dockShown, setDockShown] = useState(false) // the phone dock is up (SampleBanner's bottom bar hides for it)
+  const footerRef = useRef(null)
+  const [atEnd, setAtEnd] = useState(false) // the footer is on screen (sample tour only: its bottom bar takes over from the dock)
   const lock = useRef(null) // set while a tab jump is scrolling, so the spy doesn't flick through tabs
 
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }) }, [])
@@ -163,6 +164,13 @@ function ClientGallery({ data }) {
   const embedded = isEmbedded() // dashboard preview: editing happens in the dashboard, not here
   // Opened from the dashboard welcome's View sample gallery (`?tour=sample`, kept for the tab).
   const [tour] = useState(() => !embedded && data.meta.sample && sampleTourOn())
+  useEffect(() => {
+    const el = footerRef.current
+    if (!tour || !el) return
+    const io = new IntersectionObserver(([e]) => setAtEnd(e.isIntersecting))
+    io.observe(el)
+    return () => io.disconnect()
+  }, [tour])
   const navigate = useNavigate()
   const newGallery = useNewGallery()
 
@@ -462,7 +470,7 @@ function ClientGallery({ data }) {
     if (!jump) return
     const el = document.getElementById(sectionId(jump.title))
     if (!el) return
-    const top = el.getBoundingClientRect().top + window.scrollY - (navRef.current?.offsetHeight ?? 0)
+    const top = el.getBoundingClientRect().top + window.scrollY - (navRef.current?.offsetHeight ?? 0) - stickyTop()
     lock.current = jump.title
     const release = () => {
       lock.current = null
@@ -482,7 +490,7 @@ function ClientGallery({ data }) {
 
   // Keep the nav pinned at the top of the grid when switching between all photos and a bucket.
   const toGrid = () => {
-    const top = gridRef.current?.offsetTop ?? 0
+    const top = (gridRef.current?.offsetTop ?? 0) - stickyTop()
     if (window.scrollY > top) window.scrollTo({ top, behavior: 'instant' })
   }
 
@@ -510,20 +518,21 @@ function ClientGallery({ data }) {
         <SampleBanner
           onExplore={() => { endSampleTour(); navigate('/dashboard/galleries') }}
           onCreate={() => { endSampleTour(); newGallery() }}
+          hidden={selecting || (dockShown && !atEnd)}
         />
       )}
-      <CoverSection editable={!embedded} gallery={gallery} cover={cover} photo={coverPhoto} photos={everything} collections={tabs} onEnter={() => gridRef.current?.scrollIntoView({ behavior: 'smooth' })} />
+      <CoverSection editable={false} gallery={gallery} cover={cover} photo={coverPhoto} photos={everything} collections={tabs} onEnter={() => gridRef.current?.scrollIntoView({ behavior: 'smooth' })} />
 
       <div ref={gridRef}>
         <NavBar
           navRef={navRef}
+          onDockChange={setDockShown}
+          dockOff={tour && atEnd}
           gallery={gallery}
           collections={tabs}
           collection={collection}
           onCollection={goTo}
           counts={counts}
-          settings={settings}
-          onSetting={setSetting}
           favCount={favPhotos.length}
           hiddenCount={hidden.size}
           sets={setsWithCounts}
@@ -559,7 +568,6 @@ function ClientGallery({ data }) {
           selected={selected}
           onSelect={openSet ? undefined : select} // no multi-select inside a client's own set
           headings={headings}
-          onEditHeading={selecting || embedded ? undefined : (collection) => openPanel({ kind: 'heading', collection })}
           resetKey={view}
           minCount={inBucket ? 0 : minCount}
           emptyMessage={
@@ -572,7 +580,9 @@ function ClientGallery({ data }) {
         />
       </div>
 
-      <FooterSection editable={!embedded} gallery={gallery} coverPhoto={coverPhoto} photos={everything} onGallery={() => gridRef.current?.scrollIntoView({ behavior: 'smooth' })} />
+      <div ref={footerRef}>
+      <FooterSection editable={false} gallery={gallery} coverPhoto={coverPhoto} photos={everything} onGallery={() => gridRef.current?.scrollIntoView({ behavior: 'smooth' })} />
+      </div>
 
       <Lightbox
         photos={visible}
@@ -584,16 +594,6 @@ function ClientGallery({ data }) {
         hidden={hidden}
         onHide={toggleHide}
         onBuy={buy}
-      />
-      <SectionEditor
-        open={panel?.kind === 'heading'}
-        onClose={() => closePanel('heading')}
-        collection={panelOf('heading')?.collection ?? sections[0]?.title}
-        onCollection={(collection) => setPanel({ kind: 'heading', collection })}
-        sections={sections}
-        headings={headings}
-        photos={ordered}
-        cover={cover.config}
       />
       <DownloadPane
         open={!!downloading}

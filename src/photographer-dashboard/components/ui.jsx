@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { UploadSimple } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
-import { Field } from '../../components/ui'
+import { BottomCTA, Field, PHONE_STACK } from '../../components/ui'
 import { usePhone, useTopOffset } from '../lib/hooks'
 
 // Small building blocks used across the dashboard tabs. Everything is built from the app's tokens
@@ -25,52 +25,8 @@ export function PageHeader({ title, actions, className }) {
   )
 }
 
-/**
- * Phones (< 640px): two or more actions stack vertically, each full width and 48px tall. Write them
- * in desktop order (secondary first, primary last); the column is reversed so the primary sits on
- * top. Used by `BottomCTA`, `PageHeader` and editor footers (the shared `Dialog` has its own copy).
- */
-export const PHONE_STACK = 'max-sm:w-full max-sm:flex-col-reverse max-sm:items-stretch max-sm:[&>*]:h-12 max-sm:[&>*]:w-full'
-
-/**
- * Phones only (< 640px): the page's primary action(s) in a bar fixed to the bottom of the screen,
- * within thumb reach. Renders nothing on tablet and desktop, where the actions stay in the
- * `PageHeader` (pass them there only when `!phone`). One action fills the bar; two stack (primary on
- * top, see `PHONE_STACK`). A spacer the bar's height stays in the flow so the last row of content
- * can scroll clear of it.
- */
-export function BottomCTA({ children, className }) {
-  const phone = usePhone()
-  const bar = useRef(null)
-  const [h, setH] = useState(72)
-  useEffect(() => {
-    if (!phone || !bar.current) return
-    const ro = new ResizeObserver(([e]) => setH(e.target.offsetHeight))
-    ro.observe(bar.current)
-    return () => ro.disconnect()
-  }, [phone])
-  if (!phone) return null
-  return (
-    <>
-      <div aria-hidden style={{ height: h }} />
-      <motion.div
-        ref={bar}
-        initial={{ y: '100%' }}
-        animate={{ y: 0 }}
-        exit={{ y: '100%' }}
-        transition={{ duration: 0.45, ease }}
-        className={cn(
-          'fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t-(length:--stroke) border-(color:--ui--border-dash-bottom-cta) bg-(--ui--surface-dash-bottom-cta) px-4 pt-3 backdrop-blur-md',
-          'pb-[max(12px,env(safe-area-inset-bottom))]',
-          PHONE_STACK,
-          className
-        )}
-      >
-        {children}
-      </motion.div>
-    </>
-  )
-}
+// Phone stacking and the phone bottom action bar live in the Foundations (src/components/ui/BottomCTA.jsx).
+export { BottomCTA, PHONE_STACK }
 
 /**
  * Keeps a row (a page's tabs) pinned to the top while the page scrolls: under the phone top bar on

@@ -792,13 +792,14 @@
   --ui--border-spinner-track: color-mix(in srgb, var(--edge-3) 30%, transparent);
   --ui--border-spinner-arc: var(--edge-2);
 
+  /* BottomCTA (Foundations, src/components/ui/BottomCTA.jsx): the phone bottom action bar, both sides */
+  --ui--surface-bottom-cta: var(--surface-1-95);
+  --ui--border-bottom-cta: var(--edge-4);
+
   /* Photographer dashboard components (L1). --ui--{surface|text|border|ring}-dash-{component}[-{part}][-{state}]
      for src/photographer-dashboard/components/ (dashboard only). Each points at an L1 semantic token. */
   /* PageHeader */
   --ui--text-dash-page-title: var(--type-0);
-  /* BottomCTA: phone bottom action bar */
-  --ui--surface-dash-bottom-cta: var(--surface-1-95);
-  --ui--border-dash-bottom-cta: var(--edge-4);
   /* StickyBar */
   --ui--surface-dash-sticky-bar: var(--surface-0-90);
   /* Stat */

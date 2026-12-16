@@ -20,12 +20,12 @@ const FACES = people.slice(0, 2).map((p) => p.id)
 
 /**
  * The nav over a grid of the sample gallery, with GalleryPage's state: the view, favourites, hidden
- * photos, sets, the face filter and selection. The Layout menu changes the real grid settings.
+ * photos, sets, the face filter and selection.
  * Args are where each story starts.
  */
 function Demo({ view: startView = 'all', favourites = 4, hiddenCount = 2, withSets = false, account = null, people: withPeople = true, download = true, canFavorite = true, canHide = true, selecting: startSelecting = false }) {
   const navRef = useRef(null)
-  const [settings, setSetting] = useGridSettings()
+  const [settings] = useGridSettings()
   const headings = useHeadings(ordered.length)
   const [view, setView] = useState(startView)
   const [collection, setCollection] = useState(COLLECTIONS[0])
@@ -59,8 +59,6 @@ function Demo({ view: startView = 'all', favourites = 4, hiddenCount = 2, withSe
           collection={collection}
           onCollection={goTo}
           counts={COUNTS}
-          settings={settings}
-          onSetting={setSetting}
           favCount={view === 'favs' ? shown.length : visibleAll.filter((p) => favorites.has(p.id)).length}
           hiddenCount={hidden.size}
           sets={sets.map((x) => ({ ...x, count: x.ids.filter((id) => !hidden.has(id)).length }))}
@@ -120,7 +118,7 @@ export default {
     canFavorite: { control: 'boolean' },
     canHide: { control: 'boolean' },
     navRef: { control: false }, collections: { control: false }, collection: { control: false }, onCollection: { control: false }, gallery: { control: false },
-    counts: { control: false }, settings: { control: false }, onSetting: { control: false }, favCount: { control: false }, sets: { control: false },
+    counts: { control: false }, favCount: { control: false }, sets: { control: false },
     onDeleteSet: { control: false }, onView: { control: false }, onClearFavs: { control: false }, onUnhideAll: { control: false }, selecting: { control: false },
     onSelecting: { control: false }, onFaces: { control: false }, facesOpen: { control: false }, faceFilter: { control: false }, faceCount: { control: false },
     onClearFaces: { control: false }, onDownload: { control: false }, downloadOpen: { control: false }, account: { control: false },
@@ -141,14 +139,6 @@ export const Hidden = { name: 'Hidden view', args: { view: 'hidden' }, globals: 
 export const SetView = { name: 'A set open', args: { view: 'set:wall', withSets: true }, globals: { viewport: { value: 'desktop' } } }
 
 export const PeopleView = { name: 'People view', args: { view: 'faces' }, globals: { viewport: { value: 'desktop' } } }
-
-export const LayoutMenu = {
-  name: 'Layout menu open',
-  globals: { viewport: { value: 'desktop' } },
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(await canvas.findByRole('button', { name: 'Grid layout' }))
-  },
-}
 
 export const AccountMenu = {
   name: 'Signed in, account menu open',
@@ -172,21 +162,6 @@ export const Phone = { name: 'Phone (top bar, tab row and dock)', globals: { vie
 export const PhoneView = { name: 'Phone, Favourites view', args: { view: 'favs' }, globals: { viewport: { value: 'phone' } } }
 
 export const PhonePeople = { name: 'Phone, People view', args: { view: 'faces' }, globals: { viewport: { value: 'phone' } } }
-
-export const PhoneLayout = {
-  name: 'Phone, layout sheet open',
-  globals: { viewport: { value: 'phone' } },
-  play: async ({ canvasElement, userEvent }) => {
-    // The dock is portalled into document.body, outside the story's canvas.
-    const body = canvasElement.ownerDocument.body
-    let button
-    for (let i = 0; i < 40 && !button; i++) {
-      button = [...body.querySelectorAll('nav[aria-label="Gallery actions"] button')].find((b) => b.textContent.includes('Layout'))
-      if (!button) await new Promise((r) => setTimeout(r, 50))
-    }
-    if (button) await userEvent.click(button)
-  },
-}
 
 export const PhoneAccount = {
   name: 'Phone, signed in as a guest',

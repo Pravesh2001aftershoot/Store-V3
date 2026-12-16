@@ -55,7 +55,7 @@ These appear on several screens. The screen sections below refer back here inste
 | Circle | Hover / press | Fill (and icon colour) per variant from the `--ui--*-icon-*` tokens; `muted` #f6f6f6 → #e4e4e7, `negative` `destructive → destructive-hover` (#dc2626 → #ef4444), `negative-secondary` `destructive-bg → destructive-bg-hover`, `negative-outline` `surface-1 → destructive-bg` (red icon and edge stay). Pressed keeps the hover colour | `duration-300`, `[0.22, 1, 0.36, 1]` | Tailwind |
 | Circle | Keyboard focus | 2px outline in `--ui--border-icon-{variant}-focus` with a 2px offset, like `Button` | | Tailwind |
 | Circle | Disabled | The shared disabled greys (`-disabled` tokens: `grey-500-40` text, `grey-600-40` / `grey-200-20` fills), no pointer events | | Tailwind |
-| Circle | `active` (its popover is open) | Holds the variant's pressed fill (`ghost`: `surface-2`) until the popover closes. `Button` takes the same `active` prop (the gallery nav's Layout, People, Hidden, Favourites and Download) | `duration-300` | Tailwind |
+| Circle | `active` (its popover is open) | Holds the variant's pressed fill (`ghost`: `surface-2`) until the popover closes. `Button` takes the same `active` prop (the gallery nav's People, Hidden, Favourites and Download) | `duration-300` | Tailwind |
 
 ### `Chip`: [src/components/ui/atoms.jsx](src/components/ui/atoms.jsx)
 
@@ -208,18 +208,17 @@ The drawer opens from the header cart button on every store screen. It also open
 | Text block | Position, alignment or width changes in the editor | Glides to its new place | `layout="position"`, `0.5s`, `ease` | framer-motion |
 | Cover frame | Editor opens / closes, or the phone sheet collapses | Shrinks to the space beside (desktop) or above (phone) the editor, and grows back | `left` / `bottom`, `550ms`, `cubic-bezier(.22,1,.36,1)` | Tailwind |
 | Logo ("In text" position) | Page load | Fade up | `y 12 → 0`, `0.9s`, `ease`, delay `0.2s` | framer-motion |
-| "Edit cover" button (top bar) | Hover / press | [Button](#button-srccomponentsuibuttonjsx) `glass` on a photo cover (`static-white-10 → static-white-20`), `light` on a composed one. Icon only on phones (`IconButton`). Hidden while editing | Tailwind default | Tailwind |
 | Date · photo count | Page load | Fade up | `opacity 0 → 1`, `y 12 → 0`, `0.9s`, `ease`, delay `0.3s` | framer-motion |
 | Client name (H1) | Page load | Fade up | `y 24 → 0`, `1s`, `ease`, delay `0.4s` | framer-motion |
 | "Photographed by" | Page load | Fade up | `y 16 → 0`, `0.9s`, `ease`, delay `0.55s` | framer-motion |
 | CTA row | Page load | Fade up | `y 16 → 0`, `0.9s`, `ease`, delay `0.7s` | framer-motion |
 | "View gallery" button | Click | Smooth-scrolls to the grid. Also has the [Button](#button-srccomponentsuibuttonjsx) press and hover effects | `scrollIntoView({ behavior: 'smooth' })` | Browser native |
 | "Shop prints" button | Hover | [Button](#button-srccomponentsuibuttonjsx) arrow `slide` interaction | n/a | Tailwind |
-| "Print store" link (top right) | Hover / press | Same as Edit cover (a `Button` rendered as a link to `/store`) | Tailwind default | Tailwind |
+| "Print store" link (top right) | Hover / press | A `Button` rendered as a link to `/store`: `glass` on a photo cover (`static-white-10 → static-white-20`), `light` on a composed one | Tailwind default | Tailwind |
 
 ### Cover editor: [src/gallery/templates/cover/CoverEditor.jsx](src/gallery/templates/cover/CoverEditor.jsx), [controls.jsx](src/gallery/templates/cover/controls.jsx)
 
-Opens from "Edit cover". The pane, sheet, tabs, tab body and footer come from the shared [EditorPane.jsx](src/gallery/templates/editor/EditorPane.jsx). It uses Radix Dialog with a transparent overlay, so the cover stays visible as the live preview. Clicks outside don't close it; Done, Esc and ✕ do.
+Opens from the dashboard's Design step only; the client gallery has no "Edit cover" button. The pane, sheet, tabs, tab body and footer come from the shared [EditorPane.jsx](src/gallery/templates/editor/EditorPane.jsx). It uses Radix Dialog with a transparent overlay, so the cover stays visible as the live preview. Clicks outside don't close it; Done, Esc and ✕ do.
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
@@ -243,11 +242,10 @@ Opens from "Edit cover". The pane, sheet, tabs, tab body and footer come from th
 
 ### Footer and footer editor: [src/gallery/templates/footer/Footer.jsx](src/gallery/templates/footer/Footer.jsx), [FooterEditor.jsx](src/gallery/templates/footer/FooterEditor.jsx), [FooterSection.jsx](src/gallery/templates/footer/FooterSection.jsx)
 
-Opens from "Edit footer". The editor uses the cover editor's shell ([EditorPane.jsx](src/gallery/templates/editor/EditorPane.jsx)): same pane and sheet motion, phone collapse, underlined tabs (Templates / Content / Socials / Style), tab body crossfade, Reset all and Done. It's non-modal (`modal={false}`): there's no overlay, so the preview stage can scroll, and `FooterSection` locks page scroll itself. Done, Esc and ✕ close it; clicks outside don't.
+Opens from the dashboard's Design step only; the client gallery footer has no "Edit footer" button. The editor uses the cover editor's shell ([EditorPane.jsx](src/gallery/templates/editor/EditorPane.jsx)): same pane and sheet motion, phone collapse, underlined tabs (Templates / Content / Socials / Style), tab body crossfade, Reset all and Done. It's non-modal (`modal={false}`): there's no overlay, so the preview stage can scroll, and `FooterSection` locks page scroll itself. Done, Esc and ✕ close it; clicks outside don't.
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
-| "Edit footer" button (top right of the footer) | Hover / press | Outline [Button](#button-srccomponentsuibuttonjsx): `surface-1 → surface-2`. Icon only below a `28rem` footer width. Hidden while editing | Tailwind default | Tailwind |
 | Preview stage | Editor opens / closes | Fades in beside the pane (or above the phone sheet); follows the sheet as it collapses | `opacity 0 → 1`, `0.35s`, `ease`; `left` / `bottom`, `550ms`, `cubic-bezier(.22,1,.36,1)` | framer-motion + Tailwind |
 | Links and buttons in the stage | Click | Nothing: the preview is display only | n/a | n/a |
 | "Live preview" label | Stage scrolls | Stays pinned to the top-left of the stage | `sticky top-0` | CSS |
@@ -271,11 +269,10 @@ Opens from "Edit footer". The editor uses the cover editor's shell ([EditorPane.
 
 ### Collection headings and heading editor: [src/gallery/templates/set-header/SectionHeader.jsx](src/gallery/templates/set-header/SectionHeader.jsx), [SectionEditor.jsx](src/gallery/templates/set-header/SectionEditor.jsx)
 
-Opens from the pencil on any collection heading. The editor uses the shared shell ([EditorPane.jsx](src/gallery/templates/editor/EditorPane.jsx)): same pane and sheet motion, phone collapse, underlined tabs (Templates / Text), tab body crossfade, Reset all and Done. Like the footer editor it's non-modal (`modal={false}`), and `SectionEditor` locks page scroll itself. Done, Esc and ✕ close it; clicks outside don't.
+Opens from the dashboard's Design step only; collection headings in the client gallery have no edit pencil. The editor uses the shared shell ([EditorPane.jsx](src/gallery/templates/editor/EditorPane.jsx)): same pane and sheet motion, phone collapse, underlined tabs (Templates / Text), tab body crossfade, Reset all and Done. Like the footer editor it's non-modal (`modal={false}`), and `SectionEditor` locks page scroll itself. Done, Esc and ✕ close it; clicks outside don't.
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
-| Edit pencil (top corner of each heading) | Heading hover or keyboard focus | Fades in. Always visible on touch screens. Sits on the side away from the text. Not shown while multi-selecting | `opacity 0 → 1`, Tailwind default | Tailwind |
 | Edit pencil | Hover | Background `surface-1 → surface-2`, icon `type-1 → type-0` | Tailwind default | Tailwind |
 | Preview stage | Editor opens / closes | Fades in beside the pane (or above the phone sheet); follows the sheet as it collapses | `opacity 0 → 1`, `0.35s`, `ease`; `left` / `bottom`, `550ms`, `cubic-bezier(.22,1,.36,1)` | framer-motion + Tailwind |
 | "Live preview · <collection>" label | Stage scrolls | Stays pinned to the top-left of the stage | `sticky top-0` | CSS |
@@ -293,13 +290,14 @@ Opens from the pencil on any collection heading. The editor uses the shared shel
 
 ### Sample gallery banner: [src/gallery/components/SampleBanner.jsx](src/gallery/components/SampleBanner.jsx)
 
-Shown above the cover when the sample gallery opens with `?tour=sample` (the dashboard welcome's **View sample gallery**, in a new tab). The tab remembers it (`sessionStorage['store-v3:sample-tour']`), so moving around the gallery and the store and coming back keeps it; other tabs don't show it. Not shown in the dashboard's preview or on other galleries.
+A sticky dark bar at the top of the page, above the cover, when the sample gallery opens with `?tour=sample` (the dashboard welcome's **View sample gallery**, in a new tab). The tab remembers it (`sessionStorage['store-v3:sample-tour']`), so moving around the gallery and the store and coming back keeps it; other tabs don't show it. Not shown in the dashboard's preview or on other galleries.
 
 | Interaction | Result |
 |---|---|
 | **Explore other features** | Ends the tour for the tab and opens the dashboard's Galleries list (`/dashboard/galleries`) in the same tab. |
 | **Create your own** | Ends the tour, makes an empty draft "Untitled gallery" and opens its Design step on the upload screen. |
-| Phones | The two buttons stack full width under the alert, Create your own on top. |
+| Scroll | The bar stays pinned at the top; once the nav bar reaches it, the nav sticks directly under it (`--gallery-sticky-top`). Collection tab jumps, "back to grid" when switching views and the phone dock's "stuck" check all allow for its height (`stickyTop()`). The lightbox, selection bar and sheets cover it. |
+| Phones | The top bar shows only its line of text. The two actions sit in a `BottomCTA` fixed to the bottom of the screen, stacked full width with Create your own on top; it slides in and out (`y 100% ↔ 0`, 0.45s). Only one bottom bar shows at a time: the CTA shows on the cover; once the phone dock appears in the grid the CTA slides away; when the footer scrolls into view the dock hides and the CTA comes back. While multi-selecting the CTA is away so the selection bar has the bottom. |
 
 ### Sign-in: [src/gallery/components/SignIn.jsx](src/gallery/components/SignIn.jsx), [visitor.js](src/gallery/lib/visitor.js)
 
@@ -337,21 +335,18 @@ Buttons for actions the photographer turned off (Favourites, Hidden, People, Dow
 | Collection tab | Tap | The page scrolls so the section heading sits under the nav. Scroll-spy is locked until `scrollend`, wheel or touch (1.5s fallback) | `window.scrollTo({ behavior: 'smooth' })` | Browser native |
 | People button | Click | Opens the Find people pane. `surface-2` (`active`) while the pane or the People view is open; the icon turns bold in the People view | Tailwind default | Tailwind |
 | Download button | Click | Opens the [Download pane](#download-srcgallerycomponentsdownloadpanejsx) on the current view (Favourites, a set or People) or Whole gallery. `surface-2` (`active`) while the pane is open. Labelled "Download" from `lg` up, an icon button on tablet, a 40px icon beside Shop in the phone top bar. Not shown when the photographer has turned downloads off | Tailwind default | Tailwind |
-| Layout / Hidden / Favourites buttons | Hover / pressed | Background `→ surface-2`. Text labels show from `lg` up; on tablet they're icon plus count. On phones they move to the [dock](#phone-dock) instead. "Shop prints" is an icon-only circle on tablet and a labelled "Shop" pill on phones | Tailwind default | Tailwind |
+| Hidden / Favourites buttons | Hover / pressed | Background `→ surface-2`. Text labels show from `lg` up; on tablet they're icon plus count. On phones they move to the [dock](#phone-dock) instead. "Shop prints" is an icon-only circle on tablet and a labelled "Shop" pill on phones | Tailwind default | Tailwind |
 | Hidden button | Hover / pressed | Background `→ surface-2`; the eye-slash icon turns bold while the Hidden view is open | Tailwind default | Tailwind |
 | Favourites / Hidden toggle, set tab | Click | Opens that view (or goes back to all photos if it's already open) and jumps back to the top of the grid if scrolled past it. Any selection is cleared | `scrollTo({ behavior: 'instant' })` | Browser native |
 | Set tab | Hover | Text `type-2 → type-0`. No underline: sets aren't part of scroll-spy | Tailwind default | Tailwind |
 | Bucket header (Favourites, Hidden or a set) | View opens | Replaces the tab row instantly: "‹ All photos", name and count, and Clear all / Unhide all / Delete set | n/a | n/a |
 | Delete set / Clear all / Unhide all | Click | A browser `confirm()` dialog; on OK the action runs and the gallery returns to all photos | n/a | Browser native |
-| Layout popover (tablet and desktop) | Open / close | A [Popover](#bottomsheet-and-select-srccomponentsuiselectjsx) titled "Grid layout" with a ✕, 320px, lined up with the Layout button's right edge. Closes on the ✕, the button, a click outside or Esc | `opacity 0 → 1`, `y -4 → 0`, `scale 0.98 → 1`, `0.15s`, `ease`. Exit reverses it | framer-motion |
-| Layout sheet (phone) | Open / close / drag | The shared [BottomSheet](#bottomsheet-and-select-srccomponentsuiselectjsx): backdrop `0.25s`, sheet `y 100% → 0` `0.35s`, drag-to-close at `80px` or `500px/s` | n/a | framer-motion |
-| Layout setting (Orientation / Thumbnail size / Spacing) | Option chosen | A fill `Tabs` radiogroup: the white thumb slides to the chosen option and the grid re-lays out straight away. The chosen option's hint shows under it | `layoutId`, `0.35s`, `ease` | framer-motion |
 | Account button | Click | Shown only after a sign-in. Opens a [Menu](#menu-srccomponentsuimenujsx) (264px popover on tablet / desktop, a bottom sheet on phones) headed by the avatar, the email and "Viewing as {role}", with one item: **Sign out**, which closes the menu, clears the session and shows the sign-in screen again. The button keeps its `surface-2` fill while the menu is open. Outside tap or Esc closes the popover | `opacity 0 → 1`, `y -4 → 0`, `scale 0.98 → 1`, `0.15s`, `ease` | framer-motion |
 | Photographer name | Hover / click | Text `type-2 → type-0` and an underline appears. Click opens [`/portfolio`](#portfolio-portfolio-srcportfolioportfoliopagejsx) | Tailwind default | Tailwind |
 
 #### Phone dock
 
-On phones (below 640px) the top bar keeps only the names, the Download icon and "Shop"; People, Favourites, Hidden, Layout and Select live in a floating dock rendered into `document.body`.
+On phones (below 640px) the top bar keeps only the names, the Download icon and "Shop"; People, Favourites, Hidden and Select live in a floating dock rendered into `document.body`.
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
@@ -443,7 +438,6 @@ Opens from the People button in the nav, or "Change" in the People view. The Fou
 | Tile | Long press (touch) | Enters selection mode with that photo selected; a short vibration. The tap that follows is ignored, and the system image menu is suppressed | Hold `450ms`; cancelled by more than `10px` of movement, scrolling or lifting the finger. `navigator.vibrate(10)` | Pointer events (custom) |
 | Tile | Tap / click while selecting | Toggles the photo instead of opening the lightbox. Shift-click selects the range from the last photo toggled. Hover zoom and hover actions are off; the heart badge moves to the bottom left | n/a | n/a |
 | Selected tile image | Selected / deselected | Shrinks into the tile with rounded corners; the check fills `primary` with a white tick | `scale 1 → 0.9`, `border-radius 0 → 4px`, `500ms`, `ease-out` | Tailwind |
-| Collection heading pencils | Selection mode on | Hidden until selection ends | n/a | n/a |
 
 ### Lightbox / loupe: [src/gallery/components/Lightbox.jsx](src/gallery/components/Lightbox.jsx)
 
@@ -880,7 +874,7 @@ These are observations, not changes. They are useful when tidying up motion.
 6. **The Home hero image 3** has both an entrance `y` (`40 → 0`) and a scroll-linked `y` (`0 → -200px`) on the same element.
 7. **Portfolio hover scrub is mouse-only.** Touch visitors see only the cover, and there is no keyboard equivalent.
 8. **Portfolio photos don't fade in.** Gallery tiles fade in over `500ms` when loaded; portfolio covers and gallery-page photos appear abruptly over the grey placeholder.
-9. **Two toggle styles.** The portfolio grid/list toggle jumps between options, while the gallery layout menu's fill `Tabs` slide a thumb with `layoutId`.
+9. **Two toggle styles.** The portfolio grid/list toggle jumps between options, while fill `Tabs` (DownloadPane's Size, the editors' segmented settings) slide a thumb with `layoutId`.
 10. **Portfolio header is always visible.** The store header hides on scroll down; the portfolio header stays put, and the work toolbar stacks under it, so about 170px of the viewport is chrome while browsing work on mobile (120px on desktop).
 11. **Cover editor collection chips don't slide.** They switch instantly, while the editor's tab bar and segmented controls slide a pill with `layoutId`.
 12. **Footer changes don't animate.** Switching footer templates or backgrounds swaps the layout instantly, while the cover's text block glides between positions. Adding or removing a social profile has no motion either.

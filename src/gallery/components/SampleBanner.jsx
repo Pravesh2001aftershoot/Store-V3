@@ -1,5 +1,7 @@
-import { Sparkle } from '@phosphor-icons/react'
-import { Alert, Button, useIsPhone } from '../../components/ui'
+import { useLayoutEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
+import { AnimatePresence } from 'framer-motion'
+import { BottomCTA, Button, useIsPhone } from '../../components/ui'
 
 // Set for this browser tab when a gallery opens with `?tour=sample` (the dashboard welcome's View sample gallery).
 export const SAMPLE_TOUR = 'store-v3:sample-tour'
@@ -14,26 +16,59 @@ export function sampleTourOn() {
 }
 export const endSampleTour = () => { try { sessionStorage.removeItem(SAMPLE_TOUR) } catch { /* ignore */ } }
 
+// The banner's height, in px, as a CSS variable on <html>: the sticky NavBar sits below it, and tab jumps
+// and the phone dock's "stuck" check allow for it. Unset (0) when there's no banner.
+export const STICKY_TOP_VAR = '--gallery-sticky-top'
+export const stickyTop = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(STICKY_TOP_VAR)) || 0
+
 /**
- * Strip at the very top of a gallery opened as the photographer's sample: "This is a sample gallery",
- * with **Explore other features** and **Create your own**. Built on the library `Alert` (`info`).
- * From 640px the two buttons sit on the right of the alert; on phones they stack under it, full
- * width, Create your own on top.
+ * Sticky bar at the very top of a gallery opened as the photographer's sample: a dark `primary` strip
+ * (`type-inverse` text) with one line: "A sample gallery, as your clients see it".
+ * From 640px the actions sit on its right: **Explore other features** (`glass`) and **Create your own**
+ * (`light`). On phones the bar keeps only the title, and the actions move to the Foundations `BottomCTA`
+ * (stacked, full width, Create your own on top), slid away while `hidden`: the page passes it while
+ * multi-selecting or while the phone dock is showing, so only one bar holds the bottom at a time. Its height is published as `--gallery-sticky-top` so the NavBar sticks just under it.
  */
-export default function SampleBanner({ onExplore, onCreate }) {
+export default function SampleBanner({ onExplore, onCreate, hidden = false }) {
   const phone = useIsPhone()
-  const actions = (
-    <>
-      <Button variant="outline" size={phone ? '2xl' : 'md'} onClick={onExplore}>Explore other features</Button>
-      <Button size={phone ? '2xl' : 'md'} onClick={onCreate}>Create your own</Button>
-    </>
-  )
+  const ref = useRef(null)
+
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const root = document.documentElement
+    const set = () => root.style.setProperty(STICKY_TOP_VAR, `${el.offsetHeight}px`)
+    set()
+    const ro = new ResizeObserver(set)
+    ro.observe(el)
+    return () => { ro.disconnect(); root.style.removeProperty(STICKY_TOP_VAR) }
+  }, [])
+
   return (
-    <div className="bg-background p-2 sm:p-3">
-      <Alert tone="info" icon={Sparkle} title="This is a sample gallery" action={!phone && <div className="flex gap-2">{actions}</div>}>
-        It’s what your clients see when you share a gallery. Explore the rest of Galleries, or create your own.
-      </Alert>
-      {phone && <div className="mt-2 flex flex-col-reverse gap-2">{actions}</div>}
-    </div>
+    <>
+      <div ref={ref} role="region" aria-label="Sample gallery" className="sticky top-0 z-[45] bg-primary pt-[env(safe-area-inset-top)] text-type-inverse">
+        <div className="mx-auto flex min-h-12 max-w-[1800px] items-center gap-3 px-4 py-2 sm:min-h-14 md:px-8">
+          <p className="min-w-0 flex-1 truncate text-14-sb">A sample gallery, as your clients see it</p>
+          {!phone && (
+            <div className="flex shrink-0 items-center gap-2">
+              <Button variant="glass" size="md" onClick={onExplore}>Explore other features</Button>
+              <Button variant="light" size="md" onClick={onCreate}>Create your own</Button>
+            </div>
+          )}
+        </div>
+      </div>
+      {/* Portalled to the end of <body>, so BottomCTA's spacer lands after the page, not above the cover. */}
+      {phone && createPortal(
+        <AnimatePresence>
+          {!hidden && (
+            <BottomCTA key="sample-cta">
+              <Button variant="outline" size="2xl" onClick={onExplore}>Explore other features</Button>
+              <Button size="2xl" onClick={onCreate}>Create your own</Button>
+            </BottomCTA>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
+    </>
   )
 }
