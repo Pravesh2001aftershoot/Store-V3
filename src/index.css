@@ -763,6 +763,14 @@
   --ui--surface-tooltip: var(--primary);
   --ui--text-tooltip-title: var(--type-inverse);
   --ui--text-tooltip-detail: var(--static-white-60);
+  /* Coachmark (Coachmark.jsx): a guided-tour step: the dim with its target cut out, the ring round the target, and the card */
+  --ui--surface-coachmark-scrim: var(--scrim-40);
+  --ui--border-coachmark-spotlight: var(--surface-1);
+  --ui--surface-coachmark: var(--surface-1);
+  --ui--border-coachmark: var(--edge-4);
+  --ui--text-coachmark-count: var(--type-3);
+  --ui--text-coachmark-title: var(--type-0);
+  --ui--text-coachmark-body: var(--type-2);
   /* Alert (Alert.jsx): fill and text (icon follows the text) per tone */
   --ui--surface-alert-neutral: var(--surface-2);
   --ui--text-alert-neutral: var(--type-1);

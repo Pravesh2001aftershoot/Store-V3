@@ -16,6 +16,7 @@ import ShareStep from './ShareStep'
 import AnalyticsStep from './AnalyticsStep'
 import PublishControl from './Publish'
 import ImagePanel from './ImagePanel'
+import GalleryTour, { TourButton, useGalleryTour } from './GalleryTour'
 
 export const STEPS = [
   { id: 'photos', label: 'Photos', icon: Images, hint: 'Add and arrange' },
@@ -50,22 +51,25 @@ function Workspace({ data, step }) {
   // with Gallery info open first; the image panel stays shut.
   const empty = ws.library.photos.length === 0
   const [panel, setPanel] = useState(false) // image management panel beside the rail
+  // The guided tour: starts once when the first photos arrive; the rail's last button replays it.
+  const tour = useGalleryTour({ base: ws.base, screen: step, empty })
 
   return (
     // Step rail on the left, then the content; on Design (docked) the parts rail on the right.
     // Design is a workspace: it fills the screen instead of scrolling.
     <div className="flex" style={design ? { height: `calc(100svh - ${top}px)` } : undefined}>
-      <StepRail step={step} ws={ws} top={top} />
+      <StepRail step={step} ws={ws} top={top} tour={tour} empty={empty} />
       <ImagePanel open={panel && design && !empty} onClose={() => setPanel(false)} ws={ws} top={top} />
       <div className={cn('min-w-0 flex-1', design && 'flex flex-col')}>
         {/* Design's preview toolbar starts with the image panel toggle. */}
         {step === 'photos' && <PhotosStep ws={ws} />}
-        {design && <DesignStep empty={empty} ws={ws} title={empty ? null : <PanelToggle open={panel} onToggle={() => setPanel((o) => !o)} />} actions={<PublishControl meta={ws.meta} />} />}
+        {design && <DesignStep empty={empty} ws={ws} title={empty ? null : <PanelToggle open={panel} onToggle={() => setPanel((o) => !o)} />} actions={<span data-tour="publish" className="inline-flex"><PublishControl meta={ws.meta} /></span>} />}
         {step === 'settings' && <SettingsStep ws={ws} />}
         {step === 'share' && <ShareStep ws={ws} />}
         {step === 'analytics' && <AnalyticsStep ws={ws} />}
       </div>
       <PartsRail step={step} ws={ws} top={top} empty={empty} />
+      <GalleryTour tour={tour} />
     </div>
   )
 }
@@ -81,15 +85,15 @@ function PanelToggle({ open, onToggle }) {
 
 /**
  * Icon-only rail docked on the left edge: Back (to the Galleries grid), then the five steps —
- * Photos, Design, Settings, Share, Analytics — stacked vertically. Sticks under the top bar while
- * the page scrolls. Hovering or focusing an icon shows its name and hint in a tooltip to the right
- * (not on phones).
+ * Photos, Design, Settings, Share, Analytics — stacked vertically, and at the bottom the tour's replay
+ * button (`TourButton`). Sticks under the top bar while the page scrolls. Hovering or focusing an icon
+ * shows its name and hint in a tooltip to the right (not on phones).
  */
-function StepRail({ step, ws, top }) {
+function StepRail({ step, ws, top, tour, empty }) {
   return (
     <nav
       aria-label="Gallery steps"
-      className="sticky z-30 w-14 shrink-0 self-start border-r border-border bg-surface-1 md:w-16"
+      className="sticky z-30 flex w-14 shrink-0 flex-col self-start border-r border-border bg-surface-1 md:w-16"
       style={{ top, height: `calc(100svh - ${top}px)` }}
     >
       <div className="flex justify-center pt-3">
@@ -111,6 +115,7 @@ function StepRail({ step, ws, top }) {
             <li key={s.id}>
               <Link
                 to={`${ws.base}/${s.id}`}
+                data-tour={`step-${s.id}`}
                 aria-label={s.label}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
@@ -126,6 +131,9 @@ function StepRail({ step, ws, top }) {
           )
         })}
       </ul>
+      <div className="mt-auto flex justify-center pb-3">
+        <TourButton onStart={tour.start} disabled={empty} />
+      </div>
     </nav>
   )
 }

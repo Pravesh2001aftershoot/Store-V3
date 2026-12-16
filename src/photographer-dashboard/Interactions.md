@@ -82,6 +82,15 @@ Galleries › Aftershoot albums in the sidebar (on the rail: the `Aperture` icon
 - A vertical, icon-only rail on the left edge: **Back**, a divider, then the tabs **Photos**, **Design**, **Settings**, **Share**, **Analytics**. **Back** (tooltip "Back · All galleries") goes to the Galleries grid (`/dashboard/galleries`). Every tab is a link, so steps can be visited in any order; there is no progress or ticks.
 - The rail stays in view while the page scrolls. Hovering or focusing a tab shows its name and hint ("Add and arrange", "Cover, grid, headings, footer", "Access, engagement, privacy", "Send to your client", "Visitors, downloads, revenue") to the right; on phones the icons carry `aria-label`s only.
 - Browser Back and Forward move between steps, since the step is in the URL.
+- At the bottom of the rail, **Take the tour** (Signpost, tooltip "Take the tour · Publish, Share and Settings") replays the guided tour from step 1, opening Design first if needed. Until the gallery has a photo it's dimmed and does nothing; its tooltip says "Add photos first".
+
+## Gallery: guided tour
+
+- **Starts by itself** once per account (per browser): the first time a gallery goes from no photos to some (Browse files, Browse folder, a drop, or Use sample photos), on Design, 0.7s after the preview appears. It won't start by itself again once it was finished or skipped (`store-v3:dash-gallery-tour`). **Take the tour** in the step rail replays it any time.
+- **Each step:** the page dims (`scrim-40`) except the control being explained, which is cut out with a 2px ring; the spotlight glides to the next control over 0.35s. A card beside it shows "N of 7", a title and a line of help. The page underneath can't be clicked while the tour is open; it moves only through the card. Focus sits on Next, so Enter moves on.
+- **Steps:** 1 **Publish when you’re ready** (the publish control, Design) · 2 **Send it to your client** (rail Share tab) · 3 **Choose who gets in** (rail Settings tab; its button reads **Show me Settings** and opens the Settings step) · 4 **Who can open the gallery** (Anyone with the link / By role) · 5 **Your gallery link** (link and expiry) · 6 **What visitors can do** (search, then the groups) · 7 **Take the tour again anytime** (the rail's Take the tour button; its button reads **Done**). A step on another screen opens that screen first (Back from step 2 returns to Design).
+- **Back** (from step 2) goes one step back. **Skip tour** (all but the last step), **Esc** or **Done** ends the tour and marks it seen. Leaving the gallery closes it without marking it seen.
+- **Phones:** the card is docked at the bottom of the screen (at the top when the control is low on the screen, like the replay button), Next and Back stack full width with Next on top, and Skip tour is the ✕ in the card's top row.
 
 ## Gallery: image panel
 

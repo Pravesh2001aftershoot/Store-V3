@@ -133,15 +133,17 @@ export default function SettingsStep({ ws }) {
 
       {/* Who can open it */}
       <div className="mt-8 rounded-2xl border border-border bg-surface-1 p-4 md:p-5">
-        <Segmented
-          label="Who can open this gallery"
-          value={draft.mode}
-          onChange={(mode) => edit((n) => { n.mode = mode })}
-          options={[
-            { id: 'anyone', label: 'Anyone with the link', hint: 'One link for everyone. Choose how visitors sign in below.' },
-            { id: 'roles', label: 'By role', hint: 'Clients, guests and vendors each get their own access and permissions.' },
-          ]}
-        />
+        <div data-tour="settings-access">
+          <Segmented
+            label="Who can open this gallery"
+            value={draft.mode}
+            onChange={(mode) => edit((n) => { n.mode = mode })}
+            options={[
+              { id: 'anyone', label: 'Anyone with the link', hint: 'One link for everyone. Choose how visitors sign in below.' },
+              { id: 'roles', label: 'By role', hint: 'Clients, guests and vendors each get their own access and permissions.' },
+            ]}
+          />
+        </div>
 
         {roles && (
           <div className="mt-5 border-t border-border pt-5">
@@ -185,7 +187,7 @@ export default function SettingsStep({ ws }) {
           </div>
         )}
 
-        <div className="mt-5 space-y-4 border-t border-border pt-5">
+        <div data-tour="settings-link" className="mt-5 space-y-4 border-t border-border pt-5">
           {links.map((l) => (
             <LinkRow
               key={l.key}
@@ -209,7 +211,7 @@ export default function SettingsStep({ ws }) {
       </div>
 
       {/* What visitors can do */}
-      <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div data-tour="settings-visitors" className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
         {roles && (
           <div className="sm:w-[320px]">
             <Segmented value={aud} onChange={setRole} options={draft.roles.map((r) => ({ id: r, label: rolePlural(r) }))} />
