@@ -26,7 +26,7 @@ export function useNewGallery() {
     const titles = new Set(galleries.map((g) => g.title))
     let title = UNTITLED
     for (let k = 2; titles.has(title); k++) title = `${UNTITLED} ${k}`
-    const g = create({ title, catalogId: catalogs[0]?.id })
+    const g = create({ title, catalogId: catalogs[0]?.id, template })
     if (template) copyDesign(template, g.id)
     navigate(`/dashboard/galleries/${g.id}/design`, options)
   }

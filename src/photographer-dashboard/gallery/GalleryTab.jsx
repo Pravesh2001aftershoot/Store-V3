@@ -14,7 +14,7 @@ import DesignStep, { designParts } from './DesignStep'
 import SettingsStep from './SettingsStep'
 import ShareStep from './ShareStep'
 import AnalyticsStep from './AnalyticsStep'
-import PublishControl from './Publish'
+import PublishControl, { usePublishing } from './Publish'
 import ImagePanel from './ImagePanel'
 import GalleryTour, { TourButton, useGalleryTour } from './GalleryTour'
 
@@ -52,7 +52,8 @@ function Workspace({ data, step }) {
   const empty = ws.library.photos.length === 0
   const [panel, setPanel] = useState(false) // image management panel beside the rail
   // The guided tour: starts once when the first photos arrive; the rail's last button replays it.
-  const tour = useGalleryTour({ id: data.meta.id, base: ws.base, screen: step, empty })
+  const publishing = usePublishing(ws.meta)
+  const tour = useGalleryTour({ id: data.meta.id, base: ws.base, screen: step, empty, published: publishing.everPublished, onPublish: publishing.publish })
 
   return (
     // Step rail on the left, then the content; on Design (docked) the parts rail on the right.
@@ -164,33 +165,41 @@ function PartsRail({ step, ws, top, empty }) {
           transition={{ duration: 0.3, ease }}
         >
           <ul className="flex w-16 flex-col items-center gap-2 py-3">
-            {parts.map((p) => {
-              const on = p.id === part
-              const PartIcon = p.icon
-              return (
-                <li key={p.id} className="flex flex-col items-center gap-2">
-                  <Link
-                    to={`${ws.base}/design?part=${p.id}`}
-                    replace
-                    aria-label={p.title}
-                    aria-current={on ? 'true' : undefined}
-                    className={cn(
-                      'group relative grid h-11 w-11 place-items-center rounded-xl transition-colors',
-                      on ? 'text-type-0' : 'text-type-2 hover:bg-surface-2 hover:text-type-0'
-                    )}
-                  >
-                    {on && <motion.span layoutId="design-part" className="absolute inset-0 rounded-xl bg-surface-2" transition={{ duration: 0.3, ease }} />}
-                    <PartIcon size={20} weight={on ? 'fill' : 'regular'} className="relative" />
-                    <Tooltip side="left" title={p.title} detail={p.detail} />
-                  </Link>
-                  {/* Gallery info, then the gallery's look. */}
-                  {p.id === 'info' && <span aria-hidden className="block h-px w-8 bg-border" />}
-                </li>
-              )
-            })}
+            {/* Gallery info, a divider, then the gallery's look: the four are grouped so the guided tour can
+                point at them together (`design-looks`). */}
+            <li className="flex flex-col items-center gap-2">
+              <PartLink p={parts[0]} on={parts[0].id === part} base={ws.base} />
+              <span aria-hidden className="block h-px w-8 bg-border" />
+            </li>
+            <li>
+              <ul data-tour="design-looks" className="flex flex-col items-center gap-2">
+                {parts.slice(1).map((p) => <li key={p.id}><PartLink p={p} on={p.id === part} base={ws.base} /></li>)}
+              </ul>
+            </li>
           </ul>
         </motion.nav>
       )}
     </AnimatePresence>
+  )
+}
+
+/** One part in the Design parts rail: its icon, the picked one on a sliding `surface-2` fill, a tooltip to the left. */
+function PartLink({ p, on, base }) {
+  const PartIcon = p.icon
+  return (
+    <Link
+      to={`${base}/design?part=${p.id}`}
+      replace
+      aria-label={p.title}
+      aria-current={on ? 'true' : undefined}
+      className={cn(
+        'group relative grid h-11 w-11 place-items-center rounded-xl transition-colors',
+        on ? 'text-type-0' : 'text-type-2 hover:bg-surface-2 hover:text-type-0'
+      )}
+    >
+      {on && <motion.span layoutId="design-part" className="absolute inset-0 rounded-xl bg-surface-2" transition={{ duration: 0.3, ease }} />}
+      <PartIcon size={20} weight={on ? 'fill' : 'regular'} className="relative" />
+      <Tooltip side="left" title={p.title} detail={p.detail} />
+    </Link>
   )
 }

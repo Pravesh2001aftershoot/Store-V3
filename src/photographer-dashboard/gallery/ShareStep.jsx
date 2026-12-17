@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowRight, ArrowUpRight, CopySimple, DownloadSimple, Lightbulb, LockSimple, PaperPlaneTilt,
@@ -30,18 +30,27 @@ const copy = async (text, ok) => {
   }
 }
 
+const SHARE_METHODS = ['links', 'email', 'qr']
+
 /**
  * Step 4 — Share. Locked until the gallery has been published once: until then an empty state asks to
  * publish (PublishFirst). After the first publish it stays unlocked with the same links, even back in
  * draft, where a note above the card says so (DraftNote). No page title; one "Share your gallery" card with three tabs: Links (each link with its passwords, download
  * PINs and expiry, built from the Settings step), Email (one email for everyone; wording, details and
- * recipients editable) and QR code (one QR card); then the history of emails sent.
+ * recipients editable) and QR code (one QR card); then the history of emails sent. The open tab is in the
+ * URL (`?share=links|email|qr`), so the guided tour can open each one.
  * (Send is simulated in the prototype: it checks there are recipients and toasts.)
  */
 export default function ShareStep({ ws }) {
   const [access] = useGalleryAccess()
   const base = `${window.location.origin}${galleryPath(ws.gallery.id)}`
-  const [method, setMethod] = useState('links')
+  const [params, setParams] = useSearchParams()
+  const method = SHARE_METHODS.includes(params.get('share')) ? params.get('share') : 'links'
+  const setMethod = (m) => setParams((prev) => {
+    const next = new URLSearchParams(prev)
+    if (m === 'links') next.delete('share'); else next.set('share', m)
+    return next
+  }, { replace: true })
   const pub = usePublishing(ws.meta)
 
   if (!pub.everPublished) return <PublishFirst onPublish={pub.publish} />
@@ -54,7 +63,7 @@ export default function ShareStep({ ws }) {
         <section className="min-w-0 overflow-hidden rounded-2xl border border-border bg-surface-1">
           <div className="flex flex-col gap-3 border-b border-border px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 md:px-6 md:py-4">
             <h1 className="whitespace-nowrap text-20-m text-type-0 max-sm:text-16-sb">Share your gallery</h1>
-            <div className="w-full sm:w-[320px]">
+            <div data-tour="share-methods" className="w-full sm:w-[320px]">
               <Segmented value={method} onChange={setMethod} options={[{ id: 'links', label: 'Links' }, { id: 'email', label: 'Email' }, { id: 'qr', label: 'QR code' }]} />
             </div>
           </div>
@@ -83,9 +92,11 @@ export default function ShareStep({ ws }) {
 function PublishFirst({ onPublish }) {
   const phone = usePhone()
   const action = (
-    <Button size="xl" onClick={onPublish} icon={RocketLaunch}>
-      Publish gallery
-    </Button>
+    <span data-tour="share-publish" className="inline-flex max-sm:w-full">
+      <Button size={phone ? '2xl' : 'xl'} onClick={onPublish} icon={RocketLaunch} className="max-sm:w-full">
+        Publish gallery
+      </Button>
+    </span>
   )
   return (
     <div className="mx-auto max-w-[720px] px-4 pb-40 pt-6 md:px-6 md:pt-10">

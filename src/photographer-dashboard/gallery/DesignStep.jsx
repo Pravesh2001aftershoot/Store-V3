@@ -136,17 +136,22 @@ export default function DesignStep({ ws, title, actions, empty = false }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="no-scrollbar flex shrink-0 gap-2 overflow-x-auto border-b border-border bg-surface-1 px-4 py-3">
-        {parts.map((p) => (
-          <button
-            key={p.id}
-            onClick={() => setEditing(p.id)}
-            className={cn('flex h-9 shrink-0 items-center gap-2 rounded-full pl-1.5 pr-3.5 text-13-m transition', editing === p.id ? 'bg-primary text-primary-foreground' : 'bg-surface-2 text-type-1 hover:text-type-0')}
-          >
-            <span className="grid h-6 w-6 place-items-center overflow-hidden rounded-full bg-surface-1 text-type-0">
-              {p.thumb ?? <p.icon size={16} />}
-            </span>
-            {p.title}
-          </button>
+        {[parts.slice(0, 1), parts.slice(1)].map((group, g) => (
+          // The four looks are grouped so the guided tour can point at them together (`design-looks`).
+          <div key={g} data-tour={g ? 'design-looks' : undefined} className="flex shrink-0 gap-2">
+            {group.map((p) => (
+              <button
+                key={p.id}
+                onClick={() => setEditing(p.id)}
+                className={cn('flex h-9 shrink-0 items-center gap-2 rounded-full pl-1.5 pr-3.5 text-13-m transition', editing === p.id ? 'bg-primary text-primary-foreground' : 'bg-surface-2 text-type-1 hover:text-type-0')}
+              >
+                <span className="grid h-6 w-6 place-items-center overflow-hidden rounded-full bg-surface-1 text-type-0">
+                  {p.thumb ?? <p.icon size={16} />}
+                </span>
+                {p.title}
+              </button>
+            ))}
+          </div>
         ))}
       </div>
       {empty ? <FirstPhotos ws={ws} /> : <PreviewFrame src={galleryPath(ws.gallery.id)} target={target} fit={phone} label="Client gallery" heading={title} actions={actions} className="min-h-0 flex-1" />}

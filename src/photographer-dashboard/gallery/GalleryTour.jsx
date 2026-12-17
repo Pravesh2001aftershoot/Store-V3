@@ -5,12 +5,14 @@ import { Coachmark, IconButton, Tooltip } from '../../components/ui'
 import { persisted, readJSON } from '../../lib/persisted'
 import { useSession } from '../auth/auth'
 import { useFirstGallery } from './useFirstGallery'
+import { useDocked } from '../lib/hooks'
 
 // The gallery editor's guided tour. It starts by itself when photos first arrive in a gallery (upload,
 // folder or sample photos): always in the account's first gallery, and in any other gallery only while
-// the account hasn't seen it. It covers the big three: Publish, Share and Settings. Its last overview
-// step opens Settings and carries on through that screen. Skip tour, Esc or Done ends it and marks it
-// seen for the account; the Signpost button at the bottom of the step rail replays it from the start.
+// the account hasn't seen it. It follows the order of the work: make it yours (the four looks in Design,
+// in one step), then who gets in (Settings), then publish and share (Share: Publish this gallery, then
+// Links, Email and QR code). Skip tour, Esc or Done ends it and marks it seen for the account; the
+// Signpost button at the bottom of the step rail replays it from the start.
 
 /** `{ [email]: 'done' }`: the accounts that finished or skipped the tour, in this browser. */
 const seenStore = persisted('store-v3:dash-gallery-tour', (k) => {
@@ -20,23 +22,16 @@ const seenStore = persisted('store-v3:dash-gallery-tour', (k) => {
 
 /**
  * The steps, in order. `target` is a `data-tour` value in the page; `screen` is the gallery step the
- * target lives on (the rail's icons are on every step, so those have none). `next`: Next's words.
+ * target lives on (the rail's icons are on every step, so those have none), `query` anything that step
+ * puts in the URL (the Share tab). `narrowSide`: the card's side below 960px, where the target moves
+ * (Design's looks are a rail on the right when docked, a row of chips above the preview otherwise). `next`: Next's words. `action: 'publish'`: Next publishes the gallery
+ * first; that step is left out when the gallery has already been published once.
  */
 export const TOUR = [
   {
-    id: 'publish', screen: 'design', target: 'publish', side: 'bottom',
-    title: 'Publish when you’re ready',
-    body: 'Your gallery stays a draft until you publish it. Publishing unlocks sharing: links, email and QR codes.',
-  },
-  {
-    id: 'share', target: 'step-share', side: 'right',
-    title: 'Send it to your client',
-    body: 'Once it’s published, copy the gallery link, email it to your client or print a QR code.',
-  },
-  {
-    id: 'settings', target: 'step-settings', side: 'right',
-    title: 'Choose who gets in',
-    body: 'Passwords, downloads, favorites and comments all live in Settings.',
+    id: 'looks', screen: 'design', target: 'design-looks', side: 'left', narrowSide: 'bottom',
+    title: 'Make it yours',
+    body: 'Cover, Grid, Collection headings and Footer: pick one to change it, and the preview updates as you go.',
     next: 'Show me Settings',
   },
   {
@@ -53,6 +48,28 @@ export const TOUR = [
     id: 'visitors', screen: 'settings', target: 'settings-visitors', side: 'bottom',
     title: 'What visitors can do',
     body: 'Settings are grouped as Access, Engagement and Privacy. Switch on what you need, or search for one, then Save.',
+    next: 'Show me Share',
+  },
+  {
+    id: 'publish', screen: 'share', target: 'share-publish', side: 'bottom', action: 'publish',
+    title: 'Publish this gallery',
+    body: 'Your gallery is a draft until it’s published. Publishing unlocks sharing, and your links stay the same from then on.',
+    next: 'Publish gallery',
+  },
+  {
+    id: 'share-links', screen: 'share', query: 'share=links', target: 'share-methods', side: 'bottom',
+    title: 'Share a link',
+    body: 'Copy the gallery link, with its passwords and download PINs, and send it however you like.',
+  },
+  {
+    id: 'share-email', screen: 'share', query: 'share=email', target: 'share-methods', side: 'bottom',
+    title: 'Send it by email',
+    body: 'Write one email for everyone, pick the recipients and send it from here.',
+  },
+  {
+    id: 'share-qr', screen: 'share', query: 'share=qr', target: 'share-methods', side: 'bottom',
+    title: 'Print a QR code',
+    body: 'Download a QR card for a print, a card or a screen at the event.',
   },
   {
     id: 'replay', target: 'tour-replay', side: 'right',
@@ -63,16 +80,19 @@ export const TOUR = [
 
 /**
  * The tour's state for one gallery's editor. `id` is the gallery, `screen` the gallery step on show,
- * `base` the gallery's URL, `empty` whether it has no photos yet. Returns `{ at, start, next, back,
- * skip }`; `at` is the open step's index, or null.
+ * `base` the gallery's URL, `empty` whether it has no photos yet, `published` whether it has ever been
+ * published, `onPublish` publishes it (the Publish this gallery step). Returns `{ at, steps, start, next,
+ * back, skip }`; `at` is the open step's index in `steps` (fixed when the tour starts), or null.
  */
-export function useGalleryTour({ id, base, screen, empty }) {
+export function useGalleryTour({ id, base, screen, empty, published, onPublish }) {
   const navigate = useNavigate()
   const email = useSession()?.email ?? ''
   const [seenBy, setSeenBy] = seenStore.use()
   const seen = seenBy[email] === 'done'
   const first = useFirstGallery() === id
   const [at, setAt] = useState(null)
+  // Fixed for the run, so publishing during the tour doesn't shift the steps.
+  const [steps, setSteps] = useState(TOUR)
 
   // Photos arriving in an empty gallery queue the tour: always in the account's first gallery, elsewhere
   // only until the account has seen it. It opens after a moment, once the preview has taken the drop
@@ -84,22 +104,33 @@ export function useGalleryTour({ id, base, screen, empty }) {
     if (wasEmpty && !empty && (first || !seen)) setQueued(true)
   }
 
-  const go = (i) => {
-    const s = TOUR[i]
-    if (s.screen && s.screen !== screen) navigate(`${base}/${s.screen}`)
+  const go = (i, list = steps) => {
+    const s = list[i]
+    const url = `${base}/${s.screen}${s.query ? `?${s.query}` : ''}`
+    // Another screen, or the same one with a different tab (Share's Links / Email / QR code).
+    if (s.screen && (s.screen !== screen || s.query)) navigate(url, { replace: s.screen === screen })
     setAt(i)
+  }
+  const start = () => {
+    const list = TOUR.filter((s) => !(s.action === 'publish' && published))
+    setSteps(list)
+    go(0, list)
   }
   useEffect(() => {
     if (!queued) return
-    const t = setTimeout(() => { setQueued(false); go(0) }, 700)
+    const t = setTimeout(() => { setQueued(false); start() }, 700)
     return () => clearTimeout(t)
   }, [queued]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const end = () => { setAt(null); setQueued(false); setSeenBy((m) => ({ ...m, [email]: 'done' })) }
   return {
     at,
-    start: () => go(0),
-    next: () => (at + 1 < TOUR.length ? go(at + 1) : end()),
+    steps,
+    start,
+    next: () => {
+      if (steps[at]?.action === 'publish' && !published) onPublish?.()
+      return at + 1 < steps.length ? go(at + 1) : end()
+    },
     back: () => at > 0 && go(at - 1),
     skip: end,
   }
@@ -107,14 +138,15 @@ export function useGalleryTour({ id, base, screen, empty }) {
 
 /** The open step, as a `Coachmark`. */
 export default function GalleryTour({ tour }) {
-  const s = tour.at === null ? null : TOUR[tour.at]
+  const docked = useDocked()
+  const s = tour.at === null ? null : tour.steps[tour.at]
   return (
     <Coachmark
       open={!!s}
       target={s && `[data-tour="${s.target}"]`}
-      side={s?.side}
+      side={!docked && s?.narrowSide ? s.narrowSide : s?.side}
       step={tour.at + 1}
-      total={TOUR.length}
+      total={tour.steps.length}
       title={s?.title}
       nextLabel={s?.next}
       onNext={tour.next}
@@ -142,7 +174,7 @@ export function TourButton({ onStart, disabled }) {
         aria-disabled={disabled || undefined}
         onClick={() => !disabled && onStart()}
       />
-      <Tooltip side="right" title="Take the tour" detail={disabled ? 'Add photos first' : 'Publish, Share and Settings'} />
+      <Tooltip side="right" title="Take the tour" detail={disabled ? 'Add photos first' : 'Design, Settings and Share'} />
     </span>
   )
 }

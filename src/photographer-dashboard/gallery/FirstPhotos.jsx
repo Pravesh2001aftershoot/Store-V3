@@ -13,16 +13,18 @@ import { usePhone } from '../lib/hooks'
  * beside it). Drop photos anywhere on it, or Browse files; they go to the first collection, and the
  * preview takes over once one is added. The account's first gallery (`useFirstGallery`: the oldest one
  * made since the account was created, not the bundled sample) offers "Use sample photos", which fills it with the bundled sample set;
- * every later gallery offers "Browse folder" instead (every image in a chosen folder, subfolders
- * included). On phones the two actions sit in the `BottomCTA`.
+ * every later gallery, and any gallery started from a sample's "Use this as a template" (`meta.template`,
+ * the photographer's own photos go into that design), offers "Browse folder" instead (every image in a
+ * chosen folder, subfolders included). On phones the two actions sit in the `BottomCTA`.
  */
 export default function FirstPhotos({ ws }) {
   const phone = usePhone()
   const { update } = useGalleries()
   const input = useRef(null)
   const folder = useRef(null)
-  // The account's first gallery (the oldest made since it signed up) offers the sample photos.
-  const first = useFirstGallery() === ws.meta.id
+  // The account's first gallery (the oldest made since it signed up) offers the sample photos, unless it
+  // was started from a sample's design: then it's the photographer's own photos, from files or a folder.
+  const first = useFirstGallery() === ws.meta.id && !ws.meta.template
   const [progress, setProgress] = useState(null) // { done, total } while uploading
   const to = ws.library.collections[0]
 

@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
-import { motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Plus } from '@phosphor-icons/react'
 import { Button, Eyebrow, SplitText } from '../../components/ui'
 import { gallery as brand } from '../../data/gallery'
@@ -44,6 +44,8 @@ const SPOTS = {
     { left: 22.5, rotate: 7.5, y: 18 },
   ],
 }
+// The opening reveal: how long the centred logo holds before it lifts away and the page rises in.
+const INTRO_MS = 1300
 const openSample = (id) => window.open(`${galleryPath(id)}?tour=sample`, '_blank', 'noopener')
 
 /**
@@ -81,10 +83,22 @@ export default function WelcomePage() {
  * The screen itself (Storybook renders this): the hero (eyebrow, heading, line, actions) and a fan of
  * sample galleries (`samples`, one `SampleCard` each; `onOpenSample(id)` opens one). On phones the
  * actions sit in a `BottomCTA`.
+ *
+ * It opens with a reveal (`intro`, on by default): the logo alone in the middle of a plain screen,
+ * which fades and lifts away after 1.3s; then the header logo fades in and the page rises into place,
+ * its parts arriving one after another. A click or a key skips the wait. Reduced motion skips it.
  */
-export function WelcomeScreen({ email, samples = sampleCards(), onOpenSample, onCreate, onSkip }) {
+export function WelcomeScreen({ email, samples = sampleCards(), onOpenSample, onCreate, onSkip, intro = true }) {
   const phone = usePhone()
   const reduced = useReducedMotion()
+  const [revealing, setRevealing] = useState(intro && !reduced)
+  useEffect(() => {
+    if (!revealing) return
+    const done = () => setRevealing(false)
+    const t = setTimeout(done, INTRO_MS)
+    window.addEventListener('keydown', done)
+    return () => { clearTimeout(t); window.removeEventListener('keydown', done) }
+  }, [revealing])
   const actions = (
     <>
       <Button variant="outline" size={phone ? '2xl' : 'xl'} onClick={onSkip}>View sample gallery</Button>
@@ -93,13 +107,49 @@ export function WelcomeScreen({ email, samples = sampleCards(), onOpenSample, on
   )
 
   return (
-    <div className="min-h-svh overflow-x-hidden bg-surface-0">
-      <header className="flex h-16 items-center px-5 md:px-10">
-        <img src={brand.logo} alt={brand.studio} className="h-5 w-auto select-none" draggable={false} />
-      </header>
+    // A full-height column: the hero is centred in the space under the header, and the 64px bottom padding
+    // matches the 64px header, so it sits in the middle of the screen. Taller than the screen, it just scrolls.
+    <div className="flex min-h-svh flex-col overflow-x-hidden bg-surface-0">
+      <AnimatePresence>
+        {revealing && (
+          <motion.div
+            key="intro"
+            aria-hidden
+            onClick={() => setRevealing(false)}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, transition: { duration: 0.6, ease } }}
+            exit={{ opacity: 0, y: -48, transition: { duration: 0.7, ease } }}
+            className="fixed inset-0 z-50 flex cursor-pointer items-center justify-center"
+          >
+            <img src={brand.logo} alt="" className="h-8 w-auto select-none md:h-10" draggable={false} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+      {!revealing && <Page phone={phone} reduced={reduced} email={email} samples={samples} onOpenSample={onOpenSample} actions={actions} />}
+    </div>
+  )
+}
 
-      <main className="mx-auto max-w-[1120px] px-5 pb-16 md:px-10">
-        <section className="flex flex-col items-center pt-4 text-center md:pt-8">
+/** Everything under the reveal. Mounted when the reveal ends, so each part's entrance plays then. */
+function Page({ phone, reduced, email, samples, onOpenSample, actions }) {
+  return (
+    <>
+      <motion.header
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.8, ease, delay: 0.2 }}
+        className="flex h-16 shrink-0 items-center px-5 md:px-10"
+      >
+        <img src={brand.logo} alt={brand.studio} className="h-5 w-auto select-none" draggable={false} />
+      </motion.header>
+
+      <motion.main
+        initial={{ y: reduced ? 0 : 64 }}
+        animate={{ y: 0 }}
+        transition={{ duration: 1.2, ease }}
+        className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col justify-center px-5 pb-16 md:px-10"
+      >
+        <section className="flex flex-col items-center text-center">
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease }}>
             <Eyebrow>Your account is ready</Eyebrow>
           </motion.div>
@@ -124,11 +174,10 @@ export function WelcomeScreen({ email, samples = sampleCards(), onOpenSample, on
           )}
           <SampleFan samples={samples} onOpen={onOpenSample} reduced={reduced} phone={phone} />
         </section>
-
-      </main>
+      </motion.main>
 
       <BottomCTA>{actions}</BottomCTA>
-    </div>
+    </>
   )
 }
 

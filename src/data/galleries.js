@@ -10,8 +10,10 @@ import { sampleGalleryById } from './sampleGalleries'
 // the original sample, and keeps the storage keys it had before galleries existed, so nothing
 // saved earlier is lost.
 //
-//   { id, title, client, date, collections, catalogId, sample, created, status, publishedAt }
+//   { id, title, client, date, collections, catalogId, sample, template, created, status, publishedAt }
 //   sample — starts with the bundled sample photos (otherwise it starts empty: uploads only)
+//   template — the sample gallery whose design it was started from (the sample banner's Use this as a
+//     template), or null. Its first-photos screen then offers Browse folder instead of sample photos.
 //   status — 'draft' | 'published'. Every gallery starts as a draft.
 //   publishedAt — when it was first published (ms), or null. Set once and never cleared: sharing
 //     (links, email, QR codes) unlocks on the first publish and stays unlocked, with the same links,
@@ -91,6 +93,7 @@ export function useGalleries() {
       collections: fields.collections?.length ? fields.collections : ['Highlights'],
       catalogId: fields.catalogId || DEFAULT_CATALOG,
       sample: !!fields.sample,
+      template: fields.template ?? null,
       created: Date.now(),
       status: 'draft',
       publishedAt: null,
