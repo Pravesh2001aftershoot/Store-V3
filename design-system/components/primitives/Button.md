@@ -8,13 +8,13 @@ The pill-shaped action button used across the store, gallery, portfolio, website
 | Shares | `src/components/ui/interactions.jsx` (icon interaction library, `IconSlot`, `renderIcon`) with `IconButton`; `src/components/ui/icons.js` (`PREFERRED_ICONS` for the icon swap) |
 | Used in | About 100 places: `Home`, `Product`, `Cart`, `Checkout`, `Payment`, `Builder`, `CartDrawer`, `OrderSummary`, `QuickBuy`, `SizePrompt`, `DownloadPane`, `FacePane`, `SignIn`, `EditorPane`, `Cover`, `Composed`, `Footer`, portfolio `Hero` / `Contact` / `PortfolioHeader`, `WebsitePage`, `Menu`, and the dashboard's gallery, store, albums, contacts and account screens |
 | Built on | `class-variance-authority` (`cva`), `forwardRef`, Phosphor icons, `Spinner`, `CountBadge`, framer-motion (the count pop), merged with `cn()` |
-| Story | Foundations/Button: Playground, Variants, Sizes, Corners, Interactions, States, Negative, Loading and done, Both slots, Long label, Full width, Phone. Controls: **Icon position** (`none` / `left` / `right` / `both`), **Right icon** (shown at `both`), **Count** and **Count max**, then, once the icon is on, **icon**: any of the ~1,500 Phosphor icons (`ALL_ICONS` / `ICON_NAMES` in `icons.js`, the preferred ones first), starting at Plus. Every story uses that icon; with the icon off, each story shows its own sample icon. |
+| Story | Foundations/Button: Playground, Variants, Sizes, Corners, Interactions, States, Negative, Loading and done, Both slots, Slots only (text off), Long label, Full width, Phone. Controls: **Icon position** (`none` / `left` / `right` / `both`), **Right icon** (shown at `both`), **Count** and **Count max**, **Show text**, then, once the icon is on, **icon**: any of the ~1,500 Phosphor icons (`ALL_ICONS` / `ICON_NAMES` in `icons.js`, the preferred ones first), starting at Plus. Every story uses that icon; with the icon off, each story shows its own sample icon. |
 
 ## Anatomy
 
 1. **Container**: an inline-flex box with the `corner` style (pill by default), content centred, 4px gap (`gap-1`), `max-w-full`.
 2. **Left slot** (optional): an icon (`iconPosition` `left` or `both`), swappable (`icon`, Plus by default). Its box, size and colour come from the button.
-3. **Label**: the `children`, one line, truncated with an ellipsis (`min-w-0 truncate`).
+3. **Label**: the `children`, one line, truncated with an ellipsis (`min-w-0 truncate`). `showText={false}` turns it off, leaving only the left and right slots.
 4. **Right slot** (optional): an icon (`iconPosition` `right`, or `both` with `iconRight`), or a number badge (`count`, a `CountBadge`). The badge takes the right icon's place. Left and right slots can both be on: icon + icon, or icon + count.
 5. **Status icon** (optional, `status`): a spinner or a check takes the left icon's place (on the left when the icon is off; on the right only when a right icon is the sole icon). A count stays put.
 
@@ -30,6 +30,7 @@ The pill-shaped action button used across the store, gallery, portfolio, website
 | `iconRight` | any Phosphor icon | `ArrowRight` | The right slot's icon at `iconPosition="both"`. Sized and coloured like `icon`. Ignored when `count` is set. |
 | `count` | number | | A `CountBadge` in the right slot, after the label, in place of a right icon. `0` still shows; leave it `undefined` (or `false`) to hide it. Size follows the button (16px tall `xs`–`xl`, 18px at `2xl`); tone follows the variant: `light` on `default`, `negative` and `glass`, `dark` on the rest. The badge is `aria-hidden`, so put the number in the button's name (`aria-label="Cart, 3 items"`). |
 | `countMax` | number | `99` | Above it the badge reads "99+". The store's cart button passes `999`. |
+| `showText` | boolean | `true` | `false` hides the label and leaves only the left and right slots: icon + icon (`iconPosition="both"`), icon + count, or one icon. If no slot is on, the left icon comes on (Plus unless `icon` says otherwise). Padding is the `both` padding on each side (see Sizes). A string `children` becomes the `aria-label` unless one is passed; pass `aria-label` yourself when `children` isn't a string. Status icons still swap in. |
 | `interaction` | `none` · `slide` · `nudge` · `lift` · `pop` · `rotate` · `wiggle` | `none` | The icons' hover motion from the interaction library. `none` turns it off. Works on every variant, `link` included. |
 | `status` | `loading` · `done` | | `loading`: a spinner replaces the icon, `aria-busy`, clicks and key presses do nothing, the variant keeps its colours. `done`: a check replaces the icon. The caller changes the label ("Connecting…", "Downloaded"). |
 | `active` | boolean | `false` | Holds the variant's pressed look (`--ui--{surface|text}-{variant}-active`; a `ghost` fills `surface-2` with `type-0` text) while true: a toolbar toggle that's on, or a trigger whose `Popover` is open (the gallery `NavBar`'s Layout, People, Hidden, Favourites and Download). Sets no ARIA: pass `aria-pressed` or `aria-expanded`. Storybook: Foundations/Button › Active. |
@@ -101,6 +102,8 @@ From the Figma set. Padding is tighter on the icon's side.
 
 The count badge is 16px tall (`CountBadge` `sm`) from XS to XL and 18px (`md`) at 2XL.
 
+With the text off (`showText={false}`), every slot combination uses the "With both slots" padding on each side (6 / 6 at XS, 8 / 8 at S–M, 12 / 12 at L, 16 / 16 at XL and 2XL), with the 4px gap between the two slots.
+
 `2xl` isn't in the spec. It's the 48px touch size our phone CTAs, panes, sign-in and checkout use. There are no icon-only sizes: use `IconButton`.
 
 ## Corners
@@ -170,7 +173,7 @@ From the library in `src/components/ui/interactions.jsx` (shared with `IconButto
 
 - `title` shows as a `Tooltip` above the button (not the browser's own). A disabled button shows none.
 - Native `<button>` by default, so Enter and Space work. Pass `type="button"` inside forms unless it submits.
-- Icons are `aria-hidden`; the label carries the name.
+- Icons are `aria-hidden`; the label carries the name. With `showText={false}` the string label moves to `aria-label`, so the name stays.
 - Focus edge uses `focus-visible`, so it shows for the keyboard and not for clicks.
 - Loading sets `aria-busy`; the spinner has `role="status"`.
 - With `as={Link}` or `as="a"`, it's a link: use it for navigation, not actions.
@@ -189,7 +192,7 @@ From the library in `src/components/ui/interactions.jsx` (shared with `IconButto
 - **Do:** use `2xl` for phone CTAs and full-width actions in panes and checkout; `xl` in footers and page headers; `md` inside cards and dense rows; `xs` / `sm` in tight toolbars.
 - **Do:** pass the icon through `icon` (+ `iconPosition="right"` for arrows, external links and carets), not as children, so the padding adjusts. For a left icon and a right one (an arrow or caret), use `iconPosition="both"` with `icon` and `iconRight`; for a left icon and a number, use `icon` with `count`. Don't put a second icon or a `CountBadge` in `children`.
 - **Don't:** set heights, type, colours or radius with `className`. Add a variant or size instead.
-- **Don't:** use `Button` for icon-only actions. Use `IconButton`.
+- **Don't:** use `Button` for a single icon on its own. Use `IconButton`. `showText={false}` is for two-slot buttons that lose their label (icon + caret, icon + count), or a button that hides its label at some widths and keeps the same component.
 - **Don't:** use `light` on light surfaces; it disappears.
 
 ## Known gaps

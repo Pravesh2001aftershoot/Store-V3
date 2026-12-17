@@ -16,7 +16,7 @@ export default {
   title: 'Foundations/Button',
   component: Button,
   parameters: specDocs(spec),
-  args: { children: 'Add to cart', variant: 'default', size: 'md', corner: 'pill', iconPosition: 'none', icon: 'Plus', iconRight: 'ArrowRight', count: undefined, countMax: 99, interaction: 'none', status: 'none', active: false, disabled: false },
+  args: { children: 'Add to cart', variant: 'default', size: 'md', corner: 'pill', iconPosition: 'none', icon: 'Plus', iconRight: 'ArrowRight', count: undefined, countMax: 99, interaction: 'none', status: 'none', active: false, showText: true, disabled: false },
   argTypes: {
     variant: { control: 'inline-radio', options: BUTTON_VARIANTS },
     size: { control: 'inline-radio', options: BUTTON_SIZES },
@@ -26,6 +26,7 @@ export default {
     iconRight: { name: 'Right icon', control: 'select', options: ICON_NAMES, mapping: ALL_ICONS, if: { arg: 'iconPosition', eq: 'both' }, description: 'The right slot\'s icon when Icon position is `both` (ArrowRight by default). A `count` takes its place.' },
     count: { name: 'Count', control: 'number', description: 'A number badge in the right slot (`CountBadge`), in place of a right icon. Pair it with a left icon for a two-slot button. Clear it to remove.' },
     countMax: { name: 'Count max', control: 'number', if: { arg: 'count', exists: true }, description: 'Above this the badge reads "99+".' },
+    showText: { name: 'Show text', control: 'boolean', description: 'Off: the label goes, leaving only the left and right slots with even padding. The left icon comes on if no slot is. A string label becomes the `aria-label`.' },
     interaction: { control: 'select', options: INTERACTION_NAMES, description: 'Icon hover motion. `none` turns interactions off.' },
     status: { control: 'inline-radio', options: ['none', 'loading', 'done'], mapping: { none: undefined } },
     disabled: { control: 'boolean' },
@@ -182,14 +183,36 @@ export const BothSlots = {
       {['default', 'secondary', 'outline', 'ghost', 'negative'].map((v) => (
         <div key={v} className="flex flex-wrap items-center gap-3">
           <span className="w-20 text-12-r text-type-2">{v}</span>
-          <Button {...args} variant={v} icon={Handbag} count={3}>Cart</Button>
-          <Button {...args} variant={v} icon={EyeSlash} count={12}>Hidden</Button>
-          <Button {...args} variant={v} icon={Heart} count={240}>Favourites</Button>
-          <Button {...args} variant={v} icon={Handbag} count={3} status="loading">Cart</Button>
-          <Button {...args} variant={v} icon={Handbag} count={3} disabled>Cart</Button>
+          <Button {...args} variant={v} icon={Handbag} iconPosition="left" count={3}>Cart</Button>
+          <Button {...args} variant={v} icon={EyeSlash} iconPosition="left" count={12}>Hidden</Button>
+          <Button {...args} variant={v} icon={Heart} iconPosition="left" count={240}>Favourites</Button>
+          <Button {...args} variant={v} icon={Handbag} iconPosition="left" count={3} status="loading">Cart</Button>
+          <Button {...args} variant={v} icon={Handbag} iconPosition="left" count={3} disabled>Cart</Button>
         </div>
       ))}
       <p className="text-12-r text-type-2">The badge is hidden from screen readers: put the count in the button's name too (<code>aria-label=&quot;Cart, 3 items&quot;</code>).</p>
+    </div>
+  ),
+}
+
+/** `showText={false}`: the label goes and only the left and right slots stay (icon + icon, icon + count, or one icon), with the `both` padding on each side. The string label becomes the `aria-label`. For a single icon on its own, prefer `IconButton`. */
+export const SlotsOnly = {
+  name: 'Slots only (text off)',
+  render: (args) => (
+    <div className="space-y-4">
+      {[{ label: 'icon + icon', props: { iconPosition: 'both', icon: DownloadSimple, iconRight: CaretDown } }, { label: 'icon + count', props: { icon: Handbag, iconPosition: 'left', count: 3 } }, { label: 'left icon', props: { icon: Heart, iconPosition: 'left' } }, { label: 'right icon', props: { icon: ArrowRight, iconPosition: 'right' } }].map((row) => (
+        <div key={row.label} className="flex flex-wrap items-center gap-3">
+          <span className="w-24 text-12-r text-type-2">{row.label}</span>
+          {BUTTON_SIZES.map((s) => (
+            <Button key={s} {...args} variant={row.label === 'icon + count' ? 'secondary' : args.variant} {...row.props} size={s} showText={false}>{row.label}</Button>
+          ))}
+        </div>
+      ))}
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="w-24 text-12-r text-type-2">toggle</span>
+        <Button {...args} iconPosition="both" icon={DownloadSimple} iconRight={CaretDown}>Download</Button>
+        <Button {...args} iconPosition="both" icon={DownloadSimple} iconRight={CaretDown} showText={false}>Download</Button>
+      </div>
     </div>
   ),
 }

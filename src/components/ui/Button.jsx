@@ -83,6 +83,7 @@ const ACTIVE = {
 const variantClasses = (variant, className) => withoutOverridden(VARIANTS[variant] ?? VARIANTS.default, className)
 
 // Figma padding per size: text only, with one slot filled, and with both (each filled side is tighter).
+// With the text off (`showText={false}`) the slots alone use the `both` padding on each side, so it stays even.
 const PADDING = {
   xs: { text: 'px-2', left: 'pl-1.5 pr-2', right: 'pl-2 pr-1.5', both: 'px-1.5' },
   sm: { text: 'px-3', left: 'pl-2 pr-3', right: 'pl-3 pr-2', both: 'px-2' },
@@ -117,10 +118,12 @@ export const ICON_POSITIONS = ['none', 'left', 'right', 'both']
  * a check. Long labels truncate with an ellipsis. `corner`: `pill` (default), `rounded` (4px; 6px at 2XL) or
  * `sharp` (square). `title` shows as a `Tooltip` above it (not the browser's own). `active` holds the variant's
  * pressed look (a ghost fills `surface-2`): a toolbar toggle that's on, or a trigger whose popover is open. It
- * sets no ARIA: pass `aria-pressed` or `aria-expanded` yourself.
+ * sets no ARIA: pass `aria-pressed` or `aria-expanded` yourself. `showText={false}` turns the label off, leaving only
+ * the left and right slots (icon + icon, icon + count, or one icon; the left icon comes on if no slot is) with even
+ * padding; a string `children` becomes the `aria-label`.
  */
 export const Button = forwardRef(function Button(
-  { className, variant = 'default', size = 'md', corner: cornerProp, iconPosition, icon, iconRight, count, countMax = 99, interaction = 'none', status, title, active = false, children, as: Comp = 'button', disabled, ...props },
+  { className, variant = 'default', size = 'md', corner: cornerProp, iconPosition, icon, iconRight, count, countMax = 99, interaction = 'none', status, title, active = false, showText = true, children, as: Comp = 'button', disabled, ...props },
   ref
 ) {
   const corner = useCorner(cornerProp)
@@ -132,7 +135,10 @@ export const Button = forwardRef(function Button(
   useEffect(() => { mounted.current = true }, [])
   const loading = status === 'loading'
   const done = status === 'done'
-  const position = iconPosition ?? (icon ? 'left' : 'none')
+  const textOn = showText !== false
+  // With the text off, a slot must show: the left icon comes on when nothing else would.
+  const asked = iconPosition ?? (icon ? 'left' : 'none')
+  const position = !textOn && asked === 'none' && !hasCount ? 'left' : asked
   // A status takes the icon's place (on the left when the icon is off).
   const statusIcon = loading ? <Spinner size={SPINNER[s]} tone="current" label="Loading" /> : done ? Check : null
   const onLeft = position === 'left' || position === 'both'
@@ -142,7 +148,7 @@ export const Button = forwardRef(function Button(
   const left = statusRight ? null : statusIcon ?? (onLeft ? icon ?? Plus : null)
   const right = statusRight ? statusIcon : onRight && !hasCount ? (position === 'both' ? iconRight ?? ArrowRight : icon ?? Plus) : null
   const filledRight = !!right || hasCount
-  const pad = variant === 'link' ? 'h-auto px-0' : left && filledRight ? PADDING[s].both : left ? PADDING[s].left : filledRight ? PADDING[s].right : PADDING[s].text
+  const pad = variant === 'link' ? 'h-auto px-0' : !textOn || (left && filledRight) ? PADDING[s].both : left ? PADDING[s].left : filledRight ? PADDING[s].right : PADDING[s].text
   const isNative = Comp === 'button'
 
   const slot = (ic, side) =>
@@ -154,12 +160,13 @@ export const Button = forwardRef(function Button(
       className={cn(buttonVariants({ size: s, corner }), variantClasses(variant, className), active && withoutOverridden(ACTIVE[variant] ?? ACTIVE.default, className), pad, className)}
       // Loading keeps the variant's look (no disabled styling) but takes no clicks or key presses.
       {...(isNative ? { disabled } : { 'aria-disabled': disabled || undefined })}
+      {...(!textOn && typeof children === 'string' && !props['aria-label'] ? { 'aria-label': children } : {})}
       {...props}
       aria-busy={loading || undefined}
       onClick={loading ? (e) => e.preventDefault() : props.onClick}
     >
       {left && slot(left, 'left')}
-      {children != null && children !== false && (
+      {textOn && children != null && children !== false && (
         <span className="min-w-0 truncate [&>svg]:mr-1 [&>svg]:inline-block [&>svg]:align-[-0.15em]">{children}</span>
       )}
       {right && slot(right, 'right')}
