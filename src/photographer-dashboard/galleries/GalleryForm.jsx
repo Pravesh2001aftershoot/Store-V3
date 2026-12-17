@@ -6,6 +6,7 @@ import { galleryKey, LIMITS, useGalleries } from '../../data/galleries'
 import { useCatalogs } from '../../data/storeConfig'
 import { purgeUploads } from '../../gallery/lib/library'
 import { notify } from '../../gallery/lib/actions'
+import { copyDesign } from '../../gallery/lib/sampleDesign'
 import { TextField } from '../../gallery/templates/cover/controls'
 
 export const UNTITLED = 'Untitled gallery'
@@ -19,11 +20,14 @@ export function useNewGallery() {
   const { galleries, create } = useGalleries()
   const { catalogs } = useCatalogs()
   const navigate = useNavigate()
-  return (options) => {
+  // `template`: a gallery id whose cover, grid and footer design the new gallery starts with
+  // (the sample banner's Use this as a template; see gallery/lib/sampleDesign.js).
+  return (options, { template } = {}) => {
     const titles = new Set(galleries.map((g) => g.title))
     let title = UNTITLED
     for (let k = 2; titles.has(title); k++) title = `${UNTITLED} ${k}`
     const g = create({ title, catalogId: catalogs[0]?.id })
+    if (template) copyDesign(template, g.id)
     navigate(`/dashboard/galleries/${g.id}/design`, options)
   }
 }

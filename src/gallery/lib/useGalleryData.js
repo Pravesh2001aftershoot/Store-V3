@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { DEFAULT_GALLERY, useGalleries, withBranding } from '../../data/galleries'
 import { gallery as sample } from '../../data/gallery'
 import { coverPhoto as sampleCover, photos as samplePhotos } from '../data/photos'
+import { sampleGalleryById } from '../../data/sampleGalleries'
 
 const NONE = []
 
@@ -18,24 +19,27 @@ export const PLACEHOLDER_COVER = {
 
 /**
  * What a gallery page renders from: the gallery object (registry details + branding), its base
- * photos (the bundled sample photos for the sample gallery, none for a new one — those only have
- * uploads), its starting collections, and its default cover. Null for an unknown id.
+ * photos (the bundled sample photos for the sample gallery, a genre sample's own photos for a
+ * built-in genre sample, none for a new one — those only have uploads), its starting collections,
+ * and its default cover. Null for an unknown id.
  */
 export function useGalleryData(id) {
   const { galleries } = useGalleries()
-  const meta = galleries.find((g) => g.id === id)
+  const builtIn = sampleGalleryById[id]
+  const meta = galleries.find((g) => g.id === id) ?? builtIn?.meta
   return useMemo(() => {
     if (!meta) return null
+    const genre = meta.builtIn ? builtIn : null
     return {
       meta,
       gallery: withBranding(meta),
-      base: meta.sample ? samplePhotos : NONE,
+      base: genre ? genre.photos : meta.sample ? samplePhotos : NONE,
       baseCollections: meta.collections,
-      defaultCover: meta.sample ? sampleCover : null,
+      defaultCover: genre ? genre.cover : meta.sample ? sampleCover : null,
       /** Key for the client's own favourites / hidden / sets. The sample keeps its original key. */
       clientKey: id === DEFAULT_GALLERY ? sample.client : `gallery:${id}`,
     }
-  }, [meta, id])
+  }, [meta, builtIn, id])
 }
 
 /** The cover to fall back to: the gallery's default, else its first photo, else a placeholder. */

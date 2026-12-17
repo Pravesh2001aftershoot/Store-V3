@@ -815,6 +815,10 @@
   --ui--text-dash-page-title: var(--type-0);
   /* StickyBar */
   --ui--surface-dash-sticky-bar: var(--surface-0-90);
+  /* SampleCard: the welcome screen's sample gallery cards */
+  --ui--border-dash-sample-card: var(--surface-1);
+  --ui--surface-dash-sample-card: var(--surface-2);
+  --ui--border-dash-sample-card-focus: var(--edge-focus);
   /* Stat */
   --ui--text-dash-stat-label: var(--type-3);
   --ui--text-dash-stat-value: var(--type-0);

@@ -1,6 +1,7 @@
 import { createContext, createElement, useCallback, useContext, useSyncExternalStore } from 'react'
 import { persisted, persistedFamily, readJSON } from '../lib/persisted'
 import { gallery as sample } from './gallery'
+import { sampleGalleryById } from './sampleGalleries'
 
 // Every client gallery the photographer has made, and which one a page is showing.
 //
@@ -68,7 +69,8 @@ export const withBranding = (meta) => ({
 })
 
 export const getGalleries = () => registry.get()
-export const getGallery = (id) => registry.get().find((g) => g.id === id) ?? null
+/** A gallery by id: one from the registry, or a built-in genre sample (`sampleGalleries.js`). */
+export const getGallery = (id) => registry.get().find((g) => g.id === id) ?? sampleGalleryById[id]?.meta ?? null
 
 const slug = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '').slice(0, 40) || 'gallery'
 
@@ -149,7 +151,7 @@ export function useActiveGallery() {
   useSyncExternalStore(subscribeActiveGallery, () => active)
   const [list] = registry.use()
   const id = getActiveGalleryId()
-  return withBranding(list.find((g) => g.id === id) ?? list[0])
+  return withBranding(list.find((g) => g.id === id) ?? sampleGalleryById[id]?.meta ?? list[0])
 }
 
 /** Client URL for a gallery. */

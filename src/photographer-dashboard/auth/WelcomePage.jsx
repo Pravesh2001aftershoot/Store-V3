@@ -1,26 +1,50 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Plus } from '@phosphor-icons/react'
 import { Button, Eyebrow, SplitText } from '../../components/ui'
 import { gallery as brand } from '../../data/gallery'
-import { galleries } from '../../portfolio/data/portfolio'
-import { BottomCTA, ease } from '../components/ui'
+import { photos as engagementPhotos } from '../../gallery/data/photos'
+import { SAMPLE_GALLERIES } from '../../data/sampleGalleries'
+import { BottomCTA, SampleCard, ease } from '../components/ui'
 import { usePhone } from '../lib/hooks'
 import { finishWelcome, useSession } from './auth'
 import { useNewGallery } from '../galleries/GalleryForm'
 import { DEFAULT_GALLERY, galleryPath, useGalleries } from '../../data/galleries'
 
-// One cover from each of the first five portfolio galleries, for the fan.
-const FAN = galleries.slice(0, 5).map((g) => g.cover).filter(Boolean)
-// Per card, left to right: horizontal offset (% of the row), tilt, drop.
-const SPOT = [
-  { left: -30, rotate: -10, y: 28 },
-  { left: -15, rotate: -5, y: 8 },
-  { left: 0, rotate: 0, y: 0 },
-  { left: 15, rotate: 5, y: 8 },
-  { left: 30, rotate: 10, y: 28 },
-]
+// The fan's sample galleries, left to right: the built-in genre samples (src/data/sampleGalleries.js)
+// with Wedding in the middle, and the original sample (Lexie & Taylor, an engagement) when it's still
+// in the photographer's list. Each card opens its gallery in a new tab on the sample tour.
+const ORDER = ['sample-couple', 'sample-family', 'sample-wedding', DEFAULT_GALLERY, 'sample-portraits']
+const ENGAGEMENT = {
+  id: DEFAULT_GALLERY,
+  label: 'Engagement',
+  src: (engagementPhotos.find((p) => p.h > p.w) ?? engagementPhotos[0])?.src,
+}
+const GENRES = Object.fromEntries(SAMPLE_GALLERIES.map((g) => [g.meta.id, { id: g.meta.id, label: g.label, src: g.card.src }]))
+
+/** The fan's cards: `[{ id, label, src }]`. `withEngagement` false leaves the original sample out. */
+export function sampleCards(withEngagement = true) {
+  return ORDER.map((id) => (id === DEFAULT_GALLERY ? (withEngagement ? ENGAGEMENT : null) : GENRES[id])).filter((c) => c?.src)
+}
+
+// Per card, left to right: horizontal offset (% of the row), tilt, drop. Five cards, or four.
+const SPOTS = {
+  5: [
+    { left: -30, rotate: -10, y: 28 },
+    { left: -15, rotate: -5, y: 8 },
+    { left: 0, rotate: 0, y: 0 },
+    { left: 15, rotate: 5, y: 8 },
+    { left: 30, rotate: 10, y: 28 },
+  ],
+  4: [
+    { left: -22.5, rotate: -7.5, y: 18 },
+    { left: -7.5, rotate: -2.5, y: 3 },
+    { left: 7.5, rotate: 2.5, y: 3 },
+    { left: 22.5, rotate: 7.5, y: 18 },
+  ],
+}
+const openSample = (id) => window.open(`${galleryPath(id)}?tour=sample`, '_blank', 'noopener')
 
 /**
  * /welcome: shown once, right after Create account (or Sign up with Google), until one of its actions
@@ -40,11 +64,13 @@ export default function WelcomePage() {
   return (
     <WelcomeScreen
       email={session.email}
+      samples={sampleCards(list.some((g) => g.id === DEFAULT_GALLERY))}
+      onOpenSample={openSample}
       onCreate={() => leave(() => newGallery({ replace: true }))}
       onSkip={() => leave(() => {
         // The sample opens in a new tab with the sample banner; this tab moves on to Galleries.
         const sample = list.find((g) => g.id === DEFAULT_GALLERY) ?? list.find((g) => g.sample) ?? list[0]
-        window.open(`${galleryPath(sample.id)}?tour=sample`, '_blank', 'noopener')
+        openSample(sample.id)
         navigate('/dashboard/galleries', { replace: true })
       })}
     />
@@ -52,10 +78,11 @@ export default function WelcomePage() {
 }
 
 /**
- * The screen itself (Storybook renders this): the hero (eyebrow, heading, line, actions), a fan of
- * five portfolio photos. On phones the actions sit in a `BottomCTA`.
+ * The screen itself (Storybook renders this): the hero (eyebrow, heading, line, actions) and a fan of
+ * sample galleries (`samples`, one `SampleCard` each; `onOpenSample(id)` opens one). On phones the
+ * actions sit in a `BottomCTA`.
  */
-export function WelcomeScreen({ email, onCreate, onSkip }) {
+export function WelcomeScreen({ email, samples = sampleCards(), onOpenSample, onCreate, onSkip }) {
   const phone = usePhone()
   const reduced = useReducedMotion()
   const actions = (
@@ -95,7 +122,7 @@ export function WelcomeScreen({ email, onCreate, onSkip }) {
               Signed in as {email}
             </motion.p>
           )}
-          <PhotoFan reduced={reduced} />
+          <SampleFan samples={samples} onOpen={onOpenSample} reduced={reduced} phone={phone} />
         </section>
 
       </main>
@@ -106,36 +133,82 @@ export function WelcomeScreen({ email, onCreate, onSkip }) {
 }
 
 /**
- * Five photos fanned like prints on a table: they rise in one after another (0.08s apart, from the
- * middle out), settle into their tilt, then drift up and down slowly, each on its own beat. With
- * reduced motion they only fade in and don't drift.
+ * The sample galleries fanned like prints on a table: they rise in one after another (0.08s apart,
+ * from the middle out), settle into their tilt, then drift up and down slowly, each on its own beat.
+ * Hovering or focusing a card brings it to the front and lifts it 12px. A click opens that sample in
+ * a new tab. With reduced motion they only fade in, and don't drift or lift. On phones, where a fanned
+ * card would be too narrow to tap and read, they sit flat in a row that scrolls sideways instead.
  */
-function PhotoFan({ reduced }) {
-  if (!FAN.length) return null
-  return (
-    <div className="relative mt-10 h-[200px] w-full max-w-[720px] md:mt-12 md:h-[300px]" aria-hidden>
-      {FAN.map((p, i) => {
-        const s = SPOT[i]
-        const order = Math.abs(i - 2)
-        return (
-          <motion.div
-            key={p.id}
-            initial={reduced ? { opacity: 0, x: '-50%', rotate: s.rotate, y: s.y } : { opacity: 0, x: '-50%', y: 140, rotate: 0, scale: 0.9 }}
-            animate={{ opacity: 1, x: '-50%', y: s.y, rotate: s.rotate, scale: 1 }}
-            transition={{ duration: 1, ease, delay: 0.5 + order * 0.08 }}
-            className="absolute top-0 w-[30%] max-w-[180px]"
-            style={{ left: `calc(50% + ${s.left}%)`, zIndex: 10 - order }}
-          >
+function SampleFan({ samples, onOpen, reduced, phone }) {
+  const [lifted, setLifted] = useState(null)
+  const spots = SPOTS[samples.length]
+  if (!spots) return null
+  const mid = (samples.length - 1) / 2
+  const name = (c) => `Open the sample ${c.label.toLowerCase()} gallery in a new tab`
+  const hint = (
+    <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.7, delay: 1.2 }} className="mt-4 text-12-r text-type-3 md:mt-6">
+      Open a sample to see a gallery as your clients do. It opens in a new tab.
+    </motion.p>
+  )
+  if (phone) {
+    return (
+      <>
+        <div role="group" aria-label="Sample galleries" className="-mx-5 mt-10 flex w-[calc(100%+40px)] snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-4 pt-1 [scrollbar-width:none]">
+          {samples.map((c, i) => (
             <motion.div
-              animate={reduced ? undefined : { y: [0, -8, 0] }}
-              transition={{ duration: 5 + i * 0.6, ease: 'easeInOut', repeat: Infinity, delay: 1.6 + i * 0.3 }}
-              className="aspect-[4/5] overflow-hidden rounded-xl border-4 border-surface-1 bg-surface-2 shadow-lg"
+              key={c.id}
+              initial={{ opacity: 0, y: reduced ? 0 : 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, ease, delay: 0.5 + i * 0.08 }}
+              className="w-[136px] shrink-0 snap-start"
             >
-              <img src={p.src} alt="" className="h-full w-full object-cover" draggable={false} />
+              <SampleCard src={c.src} label={c.label} name={name(c)} onClick={() => onOpen?.(c.id)} />
             </motion.div>
-          </motion.div>
-        )
-      })}
-    </div>
+          ))}
+        </div>
+        {hint}
+      </>
+    )
+  }
+  return (
+    <>
+      <div role="group" aria-label="Sample galleries" className="relative mt-10 h-[200px] w-full max-w-[720px] md:mt-12 md:h-[300px]">
+        {samples.map((c, i) => {
+          const s = spots[i]
+          const order = Math.abs(i - mid)
+          const up = lifted === c.id
+          return (
+            <motion.div
+              key={c.id}
+              initial={reduced ? { opacity: 0, x: '-50%', rotate: s.rotate, y: s.y } : { opacity: 0, x: '-50%', y: 140, rotate: 0, scale: 0.9 }}
+              animate={{ opacity: 1, x: '-50%', y: s.y, rotate: s.rotate, scale: 1 }}
+              transition={{ duration: 1, ease, delay: 0.5 + order * 0.08 }}
+              className="absolute top-0 w-[30%] max-w-[180px]"
+              style={{ left: `calc(50% + ${s.left}%)`, zIndex: up ? 20 : 10 - Math.ceil(order) }}
+              onHoverStart={() => setLifted(c.id)}
+              onHoverEnd={() => setLifted((l) => (l === c.id ? null : l))}
+            >
+              <motion.div animate={{ y: up && !reduced ? -12 : 0 }} transition={{ duration: 0.4, ease }}>
+                <motion.div
+                  animate={reduced ? undefined : { y: [0, -8, 0] }}
+                  transition={{ duration: 5 + i * 0.6, ease: 'easeInOut', repeat: Infinity, delay: 1.6 + i * 0.3 }}
+                >
+                  <SampleCard
+                    src={c.src}
+                    label={c.label}
+                    labelSide={i > mid ? 'right' : 'left'}
+                    name={name(c)}
+                    onClick={() => onOpen?.(c.id)}
+                    onFocus={() => setLifted(c.id)}
+                    onBlur={() => setLifted((l) => (l === c.id ? null : l))}
+                  />
+                </motion.div>
+              </motion.div>
+            </motion.div>
+          )
+        })}
+      </div>
+      {hint}
+    </>
   )
 }

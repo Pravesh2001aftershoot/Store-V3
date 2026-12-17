@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { useGridSettings } from './lib/settings'
 import { useBreakpoint, useMeasuredPhotos } from './lib/hooks'
 import CoverSection from './templates/cover/CoverSection'
@@ -21,6 +21,7 @@ import { DownloadContext, useDownloads, useSizePref, useTermsAgreed, versionOf }
 import { VisitorContext, approvedPerson, useVisitor, useVisitorState } from './lib/visitor'
 import SignIn from './components/SignIn'
 import SampleBanner, { endSampleTour, sampleTourOn, stickyTop } from './components/SampleBanner'
+import { seedSampleDesign } from './lib/sampleDesign'
 import { useNewGallery } from '../photographer-dashboard/galleries/GalleryForm'
 import ScreenshotGuard from './components/ScreenshotGuard'
 import { useCoverPhoto } from './templates/cover/photo'
@@ -43,6 +44,8 @@ export default function GalleryPage() {
   const { galleries } = useGalleries()
   // Rendered at `/g/:id`. Without an id (not routed today), fall back to the sample or the newest gallery.
   const galleryId = params.galleryId ?? (galleries.some((g) => g.id === DEFAULT_GALLERY) ? DEFAULT_GALLERY : galleries[0].id)
+  // A built-in genre sample starts with its own cover, grid and footer (idempotent: only fills unsaved keys).
+  seedSampleDesign(galleryId)
   const data = useGalleryData(galleryId)
   useEffect(() => { if (data) setActiveGallery(galleryId) }, [data, galleryId])
   if (!data) return <GalleryNotFound />
@@ -173,7 +176,6 @@ function ClientGallery({ data }) {
     io.observe(el)
     return () => io.disconnect()
   }, [tour])
-  const navigate = useNavigate()
   const newGallery = useNewGallery()
 
   // Cover settings live here (not in CoverSection) so collection headings can match the cover's style.
@@ -518,8 +520,8 @@ function ClientGallery({ data }) {
     <div className="min-h-screen bg-background">
       {tour && (
         <SampleBanner
-          onExplore={() => { endSampleTour(); navigate('/dashboard/galleries?tour=features') }}
-          onCreate={() => { endSampleTour(); newGallery() }}
+          kind={data.meta.kind}
+          onUseTemplate={() => { endSampleTour(); newGallery(undefined, { template: data.meta.id }) }}
           hidden={selecting || (dockShown && !atEnd)}
         />
       )}
@@ -545,7 +547,7 @@ function ClientGallery({ data }) {
           onView={(v) => { setView((cur) => (cur === v ? 'all' : v)); toGrid() }}
           onClearFavs={() => { clearFavs(); setView('all') }}
           onUnhideAll={() => { clearHidden(); setView('all') }}
-          onFaces={perms.faces && data.meta.sample && people.length ? () => openPanel({ kind: 'faces' }) : undefined}
+          onFaces={perms.faces && data.meta.sample && !data.meta.builtIn && people.length ? () => openPanel({ kind: 'faces' }) : undefined}
           canFavorite={perms.favorites.on}
           canHide={perms.hide.on}
           account={visitor.signedIn ? { email: session?.email, role: visitor.mode === 'roles' ? visitor.aud : null, onSignOut: signOut } : null}

@@ -5,8 +5,8 @@ import { Button, Carousel, Coachmark, Dialog, Eyebrow, IconButton, useIsPhone } 
 import { notify } from '../../gallery/lib/actions'
 import { photos } from '../../data/gallery'
 
-// The dashboard's feature tour, from the sample gallery's "Explore other features" (`?tour=features` on any
-// dashboard URL). First an intro modal: feature cards in a carousel on the left, and on the right a call-out
+// The dashboard's feature tour, opened by `?tour=features` on any dashboard URL (the sample banner's
+// "Explore other features" used to link here; it was replaced by "Use this as a template"). First an intro modal: feature cards in a carousel on the left, and on the right a call-out
 // to take the guided tour. Start the tour walks Portfolio, Website, Store › Catalogs and Album designer, then
 // the way into Account (the avatar, then its menu, opened by the tour) and the three Account tabs, one
 // `Coachmark` each. The modal and every step can be skipped. Nothing is saved:

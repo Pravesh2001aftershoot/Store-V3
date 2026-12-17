@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { UploadSimple } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
-import { BottomCTA, Field, PHONE_STACK } from '../../components/ui'
+import { BottomCTA, Field, PHONE_STACK, Tag } from '../../components/ui'
 import { usePhone, useTopOffset } from '../lib/hooks'
 
 // Small building blocks used across the dashboard tabs. Everything is built from the app's tokens
@@ -51,6 +51,30 @@ export function Stat({ label, value, hint }) {
       <p className="mt-1 truncate text-20-m tabular-nums text-(--ui--text-dash-stat-value)">{value}</p>
       {hint && <p className="mt-0.5 truncate text-12-r text-(--ui--text-dash-stat-hint)">{hint}</p>}
     </div>
+  )
+}
+
+/**
+ * A sample gallery to open (the welcome screen's fan): its photo at 4:5 in a 4px `surface-1` frame,
+ * `rounded-xl`, `shadow-lg` (`shadow-xl` on hover, when the photo also grows 4%), with the genre in a
+ * `neutral` `Tag` 8px in from the bottom left (`labelSide="right"`: bottom right, for a card whose left
+ * edge sits under another). A `<button>` named by `name`; `onClick` opens it.
+ */
+export function SampleCard({ src, label, labelSide = 'left', name, onClick, onFocus, onBlur, className }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      onFocus={onFocus}
+      onBlur={onBlur}
+      aria-label={name}
+      className={cn('group block w-full cursor-pointer rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ui--border-dash-sample-card-focus)', className)}
+    >
+      <span className="relative block aspect-[4/5] overflow-hidden rounded-xl border-4 border-(--ui--border-dash-sample-card) bg-(--ui--surface-dash-sample-card) shadow-lg transition-shadow duration-300 group-hover:shadow-xl">
+        {src && <img src={src} alt="" draggable={false} className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]" />}
+        {label && <Tag tone="neutral" size="md" className={cn('absolute bottom-2', labelSide === 'right' ? 'right-2' : 'left-2')}>{label}</Tag>}
+      </span>
+    </button>
   )
 }
 
