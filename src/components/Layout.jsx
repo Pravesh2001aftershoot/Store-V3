@@ -10,7 +10,7 @@ import { useStore } from '../state/store'
 import { cn } from '../lib/utils'
 import CartDrawer from './CartDrawer'
 import PhotographerLink from './PhotographerLink'
-import { Button, IconButton } from './ui'
+import { Button, IconButton, useIsPhone } from './ui'
 
 const ease = [0.22, 1, 0.36, 1]
 
@@ -30,9 +30,11 @@ export function Wordmark({ className, inverted = false }) {
 
 function CartButton() {
   const { totals, setDrawer } = useStore()
+  // Phones: the bag and the count only (`showText` off); the name still says "Open cart, N items".
+  const phone = useIsPhone()
   return (
-    <Button size="xl" icon={Handbag} count={totals.itemCount} countMax={999} onClick={() => setDrawer(true)} aria-label={`Open cart, ${totals.itemCount} ${totals.itemCount === 1 ? 'item' : 'items'}`}>
-      <span className="max-sm:hidden">Cart</span>
+    <Button size="xl" icon={Handbag} iconPosition="left" count={totals.itemCount} countMax={999} showText={!phone} onClick={() => setDrawer(true)} aria-label={`Open cart, ${totals.itemCount} ${totals.itemCount === 1 ? 'item' : 'items'}`}>
+      Cart
     </Button>
   )
 }

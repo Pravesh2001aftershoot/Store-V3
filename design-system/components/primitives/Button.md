@@ -192,7 +192,7 @@ From the library in `src/components/ui/interactions.jsx` (shared with `IconButto
 - **Do:** use `2xl` for phone CTAs and full-width actions in panes and checkout; `xl` in footers and page headers; `md` inside cards and dense rows; `xs` / `sm` in tight toolbars.
 - **Do:** pass the icon through `icon` (+ `iconPosition="right"` for arrows, external links and carets), not as children, so the padding adjusts. For a left icon and a right one (an arrow or caret), use `iconPosition="both"` with `icon` and `iconRight`; for a left icon and a number, use `icon` with `count`. Don't put a second icon or a `CountBadge` in `children`.
 - **Don't:** set heights, type, colours or radius with `className`. Add a variant or size instead.
-- **Don't:** use `Button` for a single icon on its own. Use `IconButton`. `showText={false}` is for two-slot buttons that lose their label (icon + caret, icon + count), or a button that hides its label at some widths and keeps the same component.
+- **Don't:** use `Button` for a single icon on its own. Use `IconButton`. `showText={false}` is for two-slot buttons that lose their label (icon + caret, icon + count), or a button that hides its label at some widths and keeps the same component: the store header's cart button (`CartButton` in `src/components/Layout.jsx`) passes `showText={!phone}`.
 - **Don't:** use `light` on light surfaces; it disappears.
 
 ## Known gaps
