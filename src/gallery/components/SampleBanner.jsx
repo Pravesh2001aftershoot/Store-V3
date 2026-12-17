@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { AnimatePresence } from 'framer-motion'
 import { BottomCTA, Button, useIsPhone } from '../../components/ui'
 
-// Set for this browser tab when a gallery opens with `?tour=sample` (the dashboard welcome's View sample gallery or a sample card).
+// Set for this browser tab when a gallery opens with `?tour=sample` (a dashboard welcome sample card).
 export const SAMPLE_TOUR = 'store-v3:sample-tour'
 export const SAMPLE_TOUR_PARAM = 'tour'
 

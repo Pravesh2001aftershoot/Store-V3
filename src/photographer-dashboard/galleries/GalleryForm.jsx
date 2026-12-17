@@ -7,6 +7,7 @@ import { useCatalogs } from '../../data/storeConfig'
 import { purgeUploads } from '../../gallery/lib/library'
 import { notify } from '../../gallery/lib/actions'
 import { copyDesign } from '../../gallery/lib/sampleDesign'
+import { finishWelcome } from '../auth/auth'
 import { TextField } from '../../gallery/templates/cover/controls'
 
 export const UNTITLED = 'Untitled gallery'
@@ -28,6 +29,10 @@ export function useNewGallery() {
     for (let k = 2; titles.has(title); k++) title = `${UNTITLED} ${k}`
     const g = create({ title, catalogId: catalogs[0]?.id, template })
     if (template) copyDesign(template, g.id)
+    // Making a gallery ends the welcome screen, wherever it's made from (the welcome's Create your first
+    // gallery, or a sample's Use this as a template in the tab the welcome opened it in), so the dashboard
+    // doesn't send this tab back to /welcome.
+    finishWelcome()
     navigate(`/dashboard/galleries/${g.id}/design`, options)
   }
 }

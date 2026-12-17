@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Plus } from '@phosphor-icons/react'
-import { Button, Eyebrow, SplitText } from '../../components/ui'
+import { Button, SplitText } from '../../components/ui'
 import { gallery as brand } from '../../data/gallery'
 import { photos as engagementPhotos } from '../../gallery/data/photos'
 import { SAMPLE_GALLERIES } from '../../data/sampleGalleries'
@@ -49,15 +49,14 @@ const INTRO_MS = 1300
 const openSample = (id) => window.open(`${galleryPath(id)}?tour=sample`, '_blank', 'noopener')
 
 /**
- * /welcome: shown once, right after Create account (or Sign up with Google), until one of its actions
- * is used. Signed out → /sign-in; already welcomed → the dashboard.
+ * /welcome: shown once, right after Create account (or Sign up with Google), until Create your first
+ * gallery is used. Signed out → /sign-in; already welcomed → the dashboard.
  */
 export default function WelcomePage() {
   const session = useSession()
-  const navigate = useNavigate()
   const newGallery = useNewGallery()
   const { galleries: list } = useGalleries()
-  // Set while one of the actions is leaving, so the "already welcomed" redirect below doesn't
+  // Set while Create your first gallery is leaving, so the "already welcomed" redirect below doesn't
   // overtake its navigation.
   const leaving = useRef(false)
   if (!session) return <Navigate to="/sign-in" replace />
@@ -65,30 +64,23 @@ export default function WelcomePage() {
   const leave = (go) => { leaving.current = true; finishWelcome(); go() }
   return (
     <WelcomeScreen
-      email={session.email}
       samples={sampleCards(list.some((g) => g.id === DEFAULT_GALLERY))}
       onOpenSample={openSample}
       onCreate={() => leave(() => newGallery({ replace: true }))}
-      onSkip={() => leave(() => {
-        // The sample opens in a new tab with the sample banner; this tab moves on to Galleries.
-        const sample = list.find((g) => g.id === DEFAULT_GALLERY) ?? list.find((g) => g.sample) ?? list[0]
-        openSample(sample.id)
-        navigate('/dashboard/galleries', { replace: true })
-      })}
     />
   )
 }
 
 /**
- * The screen itself (Storybook renders this): the hero (eyebrow, heading, line, actions) and a fan of
+ * The screen itself (Storybook renders this): the centred hero (logo, heading, line, the Create your first gallery action) and a fan of
  * sample galleries (`samples`, one `SampleCard` each; `onOpenSample(id)` opens one). On phones the
- * actions sit in a `BottomCTA`.
+ * action sits in a `BottomCTA`.
  *
  * It opens with a reveal (`intro`, on by default): the logo alone in the middle of a plain screen,
- * which fades and lifts away after 1.3s; then the header logo fades in and the page rises into place,
+ * which fades and lifts away after 1.3s; then the page rises into place, the logo settling above the heading,
  * its parts arriving one after another. A click or a key skips the wait. Reduced motion skips it.
  */
-export function WelcomeScreen({ email, samples = sampleCards(), onOpenSample, onCreate, onSkip, intro = true }) {
+export function WelcomeScreen({ samples = sampleCards(), onOpenSample, onCreate, intro = true }) {
   const phone = usePhone()
   const reduced = useReducedMotion()
   const [revealing, setRevealing] = useState(intro && !reduced)
@@ -99,16 +91,11 @@ export function WelcomeScreen({ email, samples = sampleCards(), onOpenSample, on
     window.addEventListener('keydown', done)
     return () => { clearTimeout(t); window.removeEventListener('keydown', done) }
   }, [revealing])
-  const actions = (
-    <>
-      <Button variant="outline" size={phone ? '2xl' : 'xl'} onClick={onSkip}>View sample gallery</Button>
-      <Button size={phone ? '2xl' : 'xl'} icon={Plus} onClick={onCreate}>Create your first gallery</Button>
-    </>
-  )
+  // The one action. The samples open from their cards.
+  const actions = <Button size={phone ? '2xl' : 'xl'} icon={Plus} onClick={onCreate}>Create your first gallery</Button>
 
   return (
-    // A full-height column: the hero is centred in the space under the header, and the 64px bottom padding
-    // matches the 64px header, so it sits in the middle of the screen. Taller than the screen, it just scrolls.
+    // A full-height column with the hero and the fan centred in it. Taller than the screen, it just scrolls.
     <div className="flex min-h-svh flex-col overflow-x-hidden bg-surface-0">
       <AnimatePresence>
         {revealing && (
@@ -125,35 +112,33 @@ export function WelcomeScreen({ email, samples = sampleCards(), onOpenSample, on
           </motion.div>
         )}
       </AnimatePresence>
-      {!revealing && <Page phone={phone} reduced={reduced} email={email} samples={samples} onOpenSample={onOpenSample} actions={actions} />}
+      {!revealing && <Page phone={phone} reduced={reduced} samples={samples} onOpenSample={onOpenSample} actions={actions} />}
     </div>
   )
 }
 
 /** Everything under the reveal. Mounted when the reveal ends, so each part's entrance plays then. */
-function Page({ phone, reduced, email, samples, onOpenSample, actions }) {
+function Page({ phone, reduced, samples, onOpenSample, actions }) {
   return (
     <>
-      <motion.header
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.8, ease, delay: 0.2 }}
-        className="flex h-16 shrink-0 items-center px-5 md:px-10"
-      >
-        <img src={brand.logo} alt={brand.studio} className="h-5 w-auto select-none" draggable={false} />
-      </motion.header>
-
       <motion.main
         initial={{ y: reduced ? 0 : 64 }}
         animate={{ y: 0 }}
         transition={{ duration: 1.2, ease }}
-        className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col justify-center px-5 pb-16 md:px-10"
+        className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col justify-center px-5 py-10 md:px-10"
       >
         <section className="flex flex-col items-center text-center">
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease }}>
-            <Eyebrow>Your account is ready</Eyebrow>
-          </motion.div>
-          <SplitText as="h1" text="Welcome to Galleries" delay={0.15} className="mt-3 text-30-m text-type-0 md:text-48-sb" />
+          {/* The logo the reveal lifted away lands here, above the heading. */}
+          <motion.img
+            initial={{ opacity: 0, y: reduced ? 0 : -16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease }}
+            src={brand.logo}
+            alt={brand.studio}
+            draggable={false}
+            className="mb-6 h-6 w-auto select-none md:mb-8 md:h-7"
+          />
+          <SplitText as="h1" text="Welcome to Galleries" delay={0.15} className="text-30-m text-type-0 md:text-48-sb" />
           <motion.p
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -163,14 +148,9 @@ function Page({ phone, reduced, email, samples, onOpenSample, actions }) {
             Deliver, share and sell your photos from one place. Here's what you can do.
           </motion.p>
           {!phone && (
-            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease, delay: 0.6 }} className="mt-7 flex gap-3">
+            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease, delay: 0.6 }} className="mt-7">
               {actions}
             </motion.div>
-          )}
-          {email && (
-            <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.7, delay: 0.75 }} className="mt-3 text-12-r text-type-3">
-              Signed in as {email}
-            </motion.p>
           )}
           <SampleFan samples={samples} onOpen={onOpenSample} reduced={reduced} phone={phone} />
         </section>
@@ -194,11 +174,6 @@ function SampleFan({ samples, onOpen, reduced, phone }) {
   if (!spots) return null
   const mid = (samples.length - 1) / 2
   const name = (c) => `Open the sample ${c.label.toLowerCase()} gallery in a new tab`
-  const hint = (
-    <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.7, delay: 1.2 }} className="mt-4 text-12-r text-type-3 md:mt-6">
-      Open a sample to see a gallery as your clients do. It opens in a new tab.
-    </motion.p>
-  )
   if (phone) {
     return (
       <>
@@ -215,7 +190,6 @@ function SampleFan({ samples, onOpen, reduced, phone }) {
             </motion.div>
           ))}
         </div>
-        {hint}
       </>
     )
   }
@@ -257,7 +231,6 @@ function SampleFan({ samples, onOpen, reduced, phone }) {
           )
         })}
       </div>
-      {hint}
     </>
   )
 }

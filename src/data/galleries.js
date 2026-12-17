@@ -11,9 +11,10 @@ import { sampleGalleryById } from './sampleGalleries'
 // saved earlier is lost.
 //
 //   { id, title, client, date, collections, catalogId, sample, template, created, status, publishedAt }
-//   sample — starts with the bundled sample photos (otherwise it starts empty: uploads only)
+//   sample — starts with the bundled sample photos (the original sample gallery; new galleries start
+//     empty and take uploads only)
 //   template — the sample gallery whose design it was started from (the sample banner's Use this as a
-//     template), or null. Its first-photos screen then offers Browse folder instead of sample photos.
+//     template), or null.
 //   status — 'draft' | 'published'. Every gallery starts as a draft.
 //   publishedAt — when it was first published (ms), or null. Set once and never cleared: sharing
 //     (links, email, QR codes) unlocks on the first publish and stays unlocked, with the same links,

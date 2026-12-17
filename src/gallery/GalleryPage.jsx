@@ -167,7 +167,7 @@ function ClientGallery({ data }) {
   // Face scan → "Only photos they're in": everything the visitor browses is their own photos.
   const photos = useMemo(() => (perms.faceOnly ? withFaces(measured, [perms.faceOnly]) : measured), [measured, perms.faceOnly])
   const embedded = isEmbedded() // dashboard preview: editing happens in the dashboard, not here
-  // Opened from the dashboard welcome's View sample gallery (`?tour=sample`, kept for the tab).
+  // Opened from a dashboard welcome sample card (`?tour=sample`, kept for the tab).
   const [tour] = useState(() => !embedded && data.meta.sample && sampleTourOn())
   useEffect(() => {
     const el = footerRef.current

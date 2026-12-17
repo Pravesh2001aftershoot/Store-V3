@@ -7,8 +7,9 @@ import { useSession } from '../auth/auth'
 import { useFirstGallery } from './useFirstGallery'
 import { useDocked } from '../lib/hooks'
 
-// The gallery editor's guided tour. It starts by itself when photos first arrive in a gallery (upload,
-// folder or sample photos): always in the account's first gallery, and in any other gallery only while
+// The gallery editor's guided tour. It starts by itself when photos first arrive in a gallery (files,
+// a folder or a drop): always in the account's first gallery and in a gallery started from a sample's
+// Use this as a template, and in any other gallery only while
 // the account hasn't seen it. It follows the order of the work: make it yours (the four looks in Design,
 // in one step), then who gets in (Settings), then publish and share (Share: Publish this gallery, then
 // Links, Email and QR code). Skip tour, Esc or Done ends it and marks it seen for the account; the
@@ -84,7 +85,7 @@ export const TOUR = [
  * published, `onPublish` publishes it (the Publish this gallery step). Returns `{ at, steps, start, next,
  * back, skip }`; `at` is the open step's index in `steps` (fixed when the tour starts), or null.
  */
-export function useGalleryTour({ id, base, screen, empty, published, onPublish }) {
+export function useGalleryTour({ id, base, screen, empty, template, published, onPublish }) {
   const navigate = useNavigate()
   const email = useSession()?.email ?? ''
   const [seenBy, setSeenBy] = seenStore.use()
@@ -94,14 +95,15 @@ export function useGalleryTour({ id, base, screen, empty, published, onPublish }
   // Fixed for the run, so publishing during the tour doesn't shift the steps.
   const [steps, setSteps] = useState(TOUR)
 
-  // Photos arriving in an empty gallery queue the tour: always in the account's first gallery, elsewhere
-  // only until the account has seen it. It opens after a moment, once the preview has taken the drop
+  // Photos arriving in an empty gallery queue the tour: always in the account's first gallery and in a
+  // gallery started from a sample's Use this as a template (`template`), elsewhere only until the account
+  // has seen it. It opens after a moment, once the preview has taken the drop
   // zone's place.
   const [wasEmpty, setWasEmpty] = useState(empty)
   const [queued, setQueued] = useState(false)
   if (wasEmpty !== empty) {
     setWasEmpty(empty)
-    if (wasEmpty && !empty && (first || !seen)) setQueued(true)
+    if (wasEmpty && !empty && (first || template || !seen)) setQueued(true)
   }
 
   const go = (i, list = steps) => {

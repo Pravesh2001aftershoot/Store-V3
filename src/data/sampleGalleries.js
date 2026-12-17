@@ -1,6 +1,6 @@
 import { galleries as work } from '../portfolio/data/portfolio'
 
-// Built-in sample galleries, one per genre, for the dashboard welcome's sample fan. They're read-only
+// Built-in sample galleries, one per genre, for the dashboard welcome's samples. They're read-only
 // and live outside the gallery registry (`store-v3:galleries`), so they never show in the photographer's
 // Galleries list and can't be edited or deleted. `getGallery(id)` and `useGalleryData(id)` resolve them,
 // so `/g/<id>` renders them like any gallery; per-gallery settings (cover, grid, favourites…) are saved
@@ -70,7 +70,7 @@ const build = (def) => {
     label: def.label,
     design: DESIGNS[def.genre],
     photos,
-    // The gallery cover is wide: the first landscape photo. The fan card is 4:5: the first portrait one.
+    // The gallery cover is wide: the first landscape photo. The welcome card is 4:5: the first portrait one.
     cover: photos.find((p) => p.w > p.h) ?? photos[0],
     card: photos.find((p) => p.h > p.w) ?? photos[0],
   }

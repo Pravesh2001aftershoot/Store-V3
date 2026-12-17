@@ -53,7 +53,7 @@ function Workspace({ data, step }) {
   const [panel, setPanel] = useState(false) // image management panel beside the rail
   // The guided tour: starts once when the first photos arrive; the rail's last button replays it.
   const publishing = usePublishing(ws.meta)
-  const tour = useGalleryTour({ id: data.meta.id, base: ws.base, screen: step, empty, published: publishing.everPublished, onPublish: publishing.publish })
+  const tour = useGalleryTour({ id: data.meta.id, base: ws.base, screen: step, empty, template: !!data.meta.template, published: publishing.everPublished, onPublish: publishing.publish })
 
   return (
     // Step rail on the left, then the content; on Design (docked) the parts rail on the right.
