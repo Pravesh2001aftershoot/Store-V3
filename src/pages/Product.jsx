@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Check, Info, ImagesSquare, Package as PackageIcon, ArrowRight, Truck, DownloadSimple, Handbag } from '@phosphor-icons/react'
+import { Check, Info, ImagesSquare, Package as PackageIcon, ArrowRight, Handbag } from '@phosphor-icons/react'
 import { categories, packages, productById, products } from '../data/catalog'
 import { getPhoto } from '../data/gallery'
 import { choicePrices, defaultVariant, sizeOf, unitPrice, packageSavePct } from '../lib/pricing'
@@ -191,13 +191,6 @@ export function ProductView({ product, preview = false, focus }) {
             <Button size="2xl" className="h-14 w-full" onClick={start} disabled={owned} icon={ArrowRight} iconPosition={owned ? 'none' : 'right'} interaction="slide">
               {owned ? <><Check /> You own the whole gallery in this file</> : wholeGallery ? <><Handbag /> {inCart ? 'In your cart' : 'Add to cart'}</> : <><ImagesSquare /> Choose photos from gallery</>}
             </Button>
-            <p className="flex items-center justify-center gap-1.5 text-12-r text-type-3">
-              {digital ? (
-                <><DownloadSimple size={16} /> Download instantly after payment, from your gallery</>
-              ) : (
-                <><Truck size={16} /> Ships in 5–7 business days · Free returns on damaged items</>
-              )}
-            </p>
           </div>
 
           {inPackages.length > 0 && (
