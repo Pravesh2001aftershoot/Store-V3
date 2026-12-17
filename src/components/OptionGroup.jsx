@@ -1,5 +1,24 @@
+import { useState } from 'react'
+import { CaretDown, CaretUp } from '@phosphor-icons/react'
 import { money, cn } from '../lib/utils'
-import { ChoiceCard, ChoiceGroup, Swatches, useIsPhone } from './ui'
+import { Button, ChoiceCard, ChoiceGroup, Swatches, useIsPhone } from './ui'
+
+/**
+ * How many choices show before the rest fold behind "Show N more", by layout: two full rows of size tiles
+ * (8 on the 4-column grid, 6 on the 3-column one: phones and `compact`), then file versions, segmented
+ * tiles and cards. Swatches always show in full. A list only folds when at least two would be hidden
+ * (no "Show 1 more").
+ */
+export const OPTION_VISIBLE = { size: 8, sizeNarrow: 6, files: 4, segmented: 4, card: 4 }
+
+/** The choices to show: all of them, or the first `max` with the chosen one kept in view (it takes the last place). */
+export function visibleChoices(values, value, max, open) {
+  if (open || values.length <= max + 1) return values
+  const first = values.slice(0, max)
+  if (first.some((v) => v.id === value)) return first
+  const chosen = values.find((v) => v.id === value)
+  return chosen ? [...first.slice(0, max - 1), chosen] : first
+}
 
 /**
  * One product option (size / swatch / segmented / card). `compact` fits narrow side panels.
@@ -8,6 +27,8 @@ import { ChoiceCard, ChoiceGroup, Swatches, useIsPhone } from './ui'
  * `prices` (a variant-priced product, from `choicePrices` in lib/pricing.js): { [valueId]: number }, a
  * size's full price and any other choice's difference from the chosen one. Without it, sizes show
  * their price and choices their add-on.
+ * Long lists (more than OPTION_VISIBLE + 1 choices) show the first few, then a "Show N more" link that
+ * unfolds the rest in place ("Show fewer" folds them again). The chosen choice is always in view.
  */
 export default function OptionGroup({ option, value, onChange, compact = false, prices = null }) {
   const current = option.values.find((v) => v.id === value)
@@ -18,6 +39,11 @@ export default function OptionGroup({ option, value, onChange, compact = false, 
   const sizePrice = (v) => prices?.[v.id] ?? v.price
   const extra = (v) => (prices ? prices[v.id] ?? 0 : v.delta ?? 0)
   const extraLabel = (n) => (n > 0 ? `+${money(n)}` : n < 0 ? `−${money(-n)}` : 'Incl.')
+  const [open, setOpen] = useState(false)
+  const max = OPTION_VISIBLE[files ? 'files' : option.type === 'size' && (compact || phone) ? 'sizeNarrow' : option.type]
+  const shown = max ? visibleChoices(option.values, value, max, open) : option.values
+  const folds = max != null && option.values.length > max + 1
+  const more = option.values.length - shown.length
   return (
     <div>
       <div className={cn('flex items-baseline justify-between', compact ? 'mb-2' : 'mb-2.5')}>
@@ -41,7 +67,7 @@ export default function OptionGroup({ option, value, onChange, compact = false, 
 
       {files && (
         <ChoiceGroup label={option.label} className={cn(!compact && 'sm:grid-cols-2')}>
-          {option.values.map((v) => (
+          {shown.map((v) => (
             <ChoiceCard
               key={v.id}
               size={small ? 'sm' : 'md'}
@@ -66,7 +92,7 @@ export default function OptionGroup({ option, value, onChange, compact = false, 
           label={option.label}
           className={option.type === 'size' ? (compact ? 'grid-cols-3' : 'grid-cols-3 sm:grid-cols-4') : 'grid-cols-2'}
         >
-          {option.values.map((v) => (
+          {shown.map((v) => (
             <ChoiceCard
               key={v.id}
               size={phone ? 'md' : 'sm'}
@@ -82,7 +108,7 @@ export default function OptionGroup({ option, value, onChange, compact = false, 
 
       {option.type === 'card' && (
         <ChoiceGroup label={option.label} className={cn(!compact && 'sm:grid-cols-2')}>
-          {option.values.map((v) => (
+          {shown.map((v) => (
             <ChoiceCard
               key={v.id}
               size={small ? 'sm' : 'md'}
@@ -95,6 +121,20 @@ export default function OptionGroup({ option, value, onChange, compact = false, 
             />
           ))}
         </ChoiceGroup>
+      )}
+
+      {folds && (
+        <Button
+          variant="link"
+          size="sm"
+          iconPosition="right"
+          icon={open ? CaretUp : CaretDown}
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+          className="mt-2 max-sm:min-h-10"
+        >
+          {open ? 'Show fewer' : `Show ${more} more`}
+        </Button>
       )}
     </div>
   )

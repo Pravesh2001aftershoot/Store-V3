@@ -19,6 +19,7 @@ One product option (size, colour swatch, segmented choice or card choice) with i
    - **File** (a `size` option whose values have a `note`): a list of cards with label, note and price.
    - **Segmented**: a two-column grid of label-only tiles.
    - **Card**: a list of cards with label, note and "+$X" or "Incl.".
+3. **Show N more** (long lists only): a `Button` `variant="link"` `size="sm"` with a caret down (up when open, "Show fewer"), 8px under the choices.
 
 ## API
 
@@ -44,6 +45,21 @@ Every choice is a Foundations component, so the looks and states come from them.
 
 An unknown `type` renders the header row only.
 
+### Long lists
+
+Long lists fold: a size option shows two full rows of tiles (8 on the 4-column grid, 6 on phones and in `compact` panels), and file versions, segmented and card options show 4; the rest sit behind a **Show N more** link (`Button` `link` `sm` with a caret, 40px tall on phones) that unfolds them in place and becomes **Show fewer**. A list folds only when at least two choices would be hidden. The chosen choice is always in view: if it's past the cut-off it takes the last visible place. Swatches never fold. Limits in `OPTION_VISIBLE`.
+
+| Layout | Shows before folding |
+|---|---|
+| Size tiles, 4 columns (non-`compact`, ≥ 640) | 8 (`OPTION_VISIBLE.size`) |
+| Size tiles, 3 columns (phones, `compact`) | 6 (`OPTION_VISIBLE.sizeNarrow`) |
+| File versions | 4 (`OPTION_VISIBLE.files`) |
+| Segmented | 4 (`OPTION_VISIBLE.segmented`) |
+| Card | 4 (`OPTION_VISIBLE.card`) |
+| Swatch | all |
+
+`visibleChoices(values, value, max, open)` (exported) picks what shows. Story: Store/OptionGroup › Many choices (folded).
+
 ## Sizes
 
 `compact` (side panels) uses `sm` swatches (32px) and `sm` cards; the default uses `md` swatches (40px) and `md` file and card choices. Size and segmented tiles are `sm` at both.
@@ -66,7 +82,7 @@ From [ChoiceCard](../primitives/ChoiceCard.md) and [Swatches](../primitives/Swat
 | Phone (< 640) | Size tiles 3 per row; file and card lists one column; segmented 2 per row. |
 | Tablet / desktop (≥ 640) | Non-compact: size tiles 4 per row, file and card lists 2 per row. `compact` doesn't change with width. |
 
-Phone rules from CLAUDE.md: options are always shown as visible choices, never a dropdown, so the bottom-sheet rule doesn't apply.
+Phone rules from CLAUDE.md: options are always shown as visible choices, never a dropdown, so the bottom-sheet rule doesn't apply. Long lists fold after 6 size tiles (two rows of 3) or 4 cards, and the Show N more link is 40px tall (`max-sm:min-h-10`).
 
 ## Motion
 
@@ -78,6 +94,7 @@ Phone rules from CLAUDE.md: options are always shown as visible choices, never a
 
 - Each choice group is a `role="radiogroup"` named by the option label; choices are `role="radio"` with `aria-checked`.
 - ←/→/↑/↓ move between choices and pick (from `ChoiceGroup`).
+- Show N more / Show fewer sets `aria-expanded`; arrow keys only move through the choices on screen.
 - Swatches are named by `aria-label` (the value's label).
 
 ## Content

@@ -114,3 +114,25 @@ export const Phone = {
     </div>
   ),
 }
+
+// A print with every size the photographer can add (10), and a paper option with 8 choices.
+const manySizes = {
+  id: 'size', label: 'Size', type: 'size',
+  values: ['5x7', '8x10', '11x14', '12x18', '16x20', '20x24', '20x30', '24x36', '30x40', '40x60'].map((id, i) => ({ id, label: id.replace('x', ' × '), price: 18 + i * 14 })),
+}
+const manyPapers = {
+  id: 'paper', label: 'Paper', type: 'card',
+  values: ['Lustre', 'Matte', 'Glossy', 'Metallic', 'Pearl', 'Cotton rag', 'Baryta', 'Watercolour'].map((label, i) => ({ id: label.toLowerCase().replace(' ', '-'), label, note: i ? 'Archival, 300gsm' : 'Our standard paper', delta: i * 6 })),
+}
+
+/** Long lists fold: 6 size tiles (4 cards) show, then "Show N more". The chosen one stays in view. */
+export const ManyChoices = {
+  name: 'Many choices (folded)',
+  render: () => (
+    <div className="space-y-7">
+      <Controlled option={manySizes} value="11x14" />
+      <Controlled option={manySizes} value="30x40" />
+      <Controlled option={manyPapers} value="lustre" />
+    </div>
+  ),
+}
