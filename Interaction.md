@@ -733,9 +733,8 @@ The words, the hero's three images (photo or product mockup; the motion above is
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
-| Preview | View switch (In room / Detail / Photo) | Crossfade | `opacity 0 → 1`, exit `→ 0`, `0.4s`. `mode="wait"`, `initial={false}` | framer-motion |
-| Preview, "Detail" view | Switch to Detail | Zooms into the piece | `scale 1 → 2.1`, `0.8s`, `ease`, origin `30% 30%` ([ProductMockup](#productmockup-srccomponentsproductmockupjsx)) | framer-motion |
-| View switcher (`Tabs variant="fill"`, `role="radiogroup"`, "Preview") | View changes | The white thumb slides to In room / Detail / Photo. Options are 36px, 40px on phones | Thumb `layoutId`, `0.35s`, `ease` | framer-motion |
+| Preview carousel (`Carousel`, "Product preview", no autoplay) | Dots, ‹ / › under the image, ← / → while focus is inside, or a horizontal swipe | Three slides: the mockup in a room, the same mockup up close (`ProductMockup zoom={2.1}`), and the photo on its own. The next slide fades and slides in 24px; it wraps at both ends. Digital products show the one mockup, no carousel | `0.4s`, app curve; slides clipped at the sides (`overflow-x-clip`) | framer-motion |
+| Preview | Picking a product image thumbnail, or back to "Preview with your photo" | Crossfade between the image and the carousel | `opacity 0 → 1`, exit `→ 0`, `0.4s`. `mode="wait"`, `initial={false}` | framer-motion |
 | Price | Option change | [AnimatedNumber](#animatednumber-prices-srccomponentsuiindexjsx) | n/a | framer-motion |
 | Options | Hover / select | [OptionGroup](#optiongroup-swatches-sizes-cards-srccomponentsoptiongroupjsx). The mockup resizes with `layout` `0.6s` | n/a | Tailwind + framer-motion |
 | "Choose photos" CTA | Hover / press | [Button](#button-srccomponentsuibuttonjsx) with the `slide` arrow | n/a | Tailwind |

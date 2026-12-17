@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Check, Info, ImagesSquare, Package as PackageIcon, ArrowRight, Truck, ArrowsOut, Image as ImageIcon, FrameCorners, DownloadSimple, Handbag } from '@phosphor-icons/react'
+import { Check, Info, ImagesSquare, Package as PackageIcon, ArrowRight, Truck, DownloadSimple, Handbag } from '@phosphor-icons/react'
 import { categories, packages, productById, products } from '../data/catalog'
 import { getPhoto } from '../data/gallery'
 import { choicePrices, defaultVariant, sizeOf, unitPrice, packageSavePct } from '../lib/pricing'
-import { Accordion, AnimatedNumber, Badge, Button, PhotoTile, Tabs, useIsPhone } from '../components/ui'
+import { Accordion, AnimatedNumber, Badge, Button, Carousel, PhotoTile } from '../components/ui'
 import ProductMockup from '../components/ProductMockup'
 import ProductCard from '../components/ProductCard'
 import OptionGroup from '../components/OptionGroup'
@@ -73,7 +73,6 @@ export default function Product() {
  */
 export function ProductView({ product, preview = false, focus }) {
   const [params, setParams] = useSearchParams()
-  const [view, setView] = useState('wall')
   // A photographer's own product can carry images: null shows the mockup, a number shows that image.
   const [shot, setShot] = useState(null)
   const nav = useNavigate()
@@ -92,12 +91,6 @@ export function ProductView({ product, preview = false, focus }) {
   const inPackages = packages.filter((p) => p.slots.some((s) => s.productId === product.id))
   const related = products.filter((p) => p.id !== product.id && p.category === product.category).concat(products.filter((p) => p.category !== product.category)).slice(0, 3)
 
-  const phone = useIsPhone()
-  const views = [
-    { id: 'wall', label: 'In room', icon: FrameCorners },
-    { id: 'detail', label: 'Detail', icon: ArrowsOut },
-    { id: 'photo', label: 'Photo', icon: ImageIcon },
-  ]
 
   const digital = !!product.digital
   const wholeGallery = product.mode === 'gallery'
@@ -125,36 +118,38 @@ export function ProductView({ product, preview = false, focus }) {
       <div className="mt-6 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-14">
         {/* Preview */}
         <div className="lg:sticky lg:top-28 lg:self-start">
-          <div className="relative overflow-hidden rounded-2xl">
+          <div className="relative">
             <AnimatePresence mode="wait" initial={false}>
-              <motion.div key={image ? `shot-${shot}` : view} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4 }}>
+              <motion.div key={image ? `shot-${shot}` : 'views'} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4 }}>
                 {image ? (
-                  <div className="relative aspect-[4/5] bg-surface-2 md:aspect-[5/5]">
+                  <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-surface-2 md:aspect-[5/5]">
                     <img src={image.src} alt={`${product.name}, image ${shot + 1}`} className="absolute inset-0 h-full w-full object-cover" />
                   </div>
-                ) : view === 'photo' ? (
-                  <div className="grid aspect-[4/5] place-items-center bg-surface-2 p-10 md:aspect-[5/5]">
-                    <img src={getPhoto('p1043').src} alt="" className="max-h-full rounded-lg object-contain shadow-lg" />
+                ) : digital ? (
+                  <div className="overflow-hidden rounded-2xl">
+                    <ProductMockup product={product} variant={variant} className="md:aspect-[5/5]" />
                   </div>
                 ) : (
-                  <ProductMockup product={product} variant={variant} zoom={view === 'detail' ? 2.1 : 1} className="md:aspect-[5/5]" />
+                  // The mockup in a room, up close, and the photo on its own: a carousel (no autoplay).
+                  <Carousel
+                    label="Product preview"
+                    interval={0}
+                    items={[
+                      <div key="wall" className="overflow-hidden rounded-2xl">
+                        <ProductMockup product={product} variant={variant} className="md:aspect-[5/5]" />
+                      </div>,
+                      <div key="detail" className="overflow-hidden rounded-2xl">
+                        <ProductMockup product={product} variant={variant} zoom={2.1} className="md:aspect-[5/5]" />
+                      </div>,
+                      <div key="photo" className="grid aspect-[4/5] place-items-center overflow-hidden rounded-2xl bg-surface-2 p-10 md:aspect-[5/5]">
+                        <img src={getPhoto('p1043').src} alt="" className="max-h-full rounded-lg object-contain shadow-lg" />
+                      </div>,
+                    ]}
+                  />
                 )}
               </motion.div>
             </AnimatePresence>
             {product.badge && <Badge className="absolute left-4 top-4">{product.badge}</Badge>}
-            {!image && !digital && (
-              <div className="absolute bottom-4 left-1/2 w-[340px] max-w-[calc(100%-1rem)] -translate-x-1/2 rounded-full shadow-sm">
-                <Tabs
-                  variant="fill"
-                  size={phone ? 'lg' : 'md'}
-                  role="radiogroup"
-                  label="Preview"
-                  value={view}
-                  onChange={setView}
-                  items={views.map((v) => ({ id: v.id, label: v.label, icon: v.icon }))}
-                />
-              </div>
-            )}
           </div>
           {images.length > 0 && (
             <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto p-1">

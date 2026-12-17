@@ -15,7 +15,7 @@ const SWIPE = 40 // px of horizontal drag that turns the slide
  * nothing is pointing at or focused in it; 0 = no autoplay; off with reduced motion), `index` /
  * `onIndexChange` to control it (otherwise it keeps its own), `controls` (`true`: dots and ← / → under the
  * slides). Every slide shares one grid cell, so the carousel is as tall as its tallest slide and doesn't
- * jump. The current slide fades and slides in 24px over 0.4s (app curve). Arrow keys turn it while focus
+ * jump. The current slide fades and slides in 24px over 0.4s (app curve), clipped at the carousel's sides. Arrow keys turn it while focus
  * is inside; a horizontal swipe does too. Wraps at both ends. className is for layout only.
  */
 export function Carousel({ items, label, interval = 5000, index: controlled, onIndexChange, controls = true, className }) {
@@ -49,7 +49,7 @@ export function Carousel({ items, label, interval = 5000, index: controlled, onI
       }}
     >
       <div
-        className="grid touch-pan-y select-none"
+        className="grid touch-pan-y select-none overflow-x-clip"
         onPointerDown={(e) => { down.current = e.clientX }}
         onPointerUp={(e) => {
           if (down.current == null) return

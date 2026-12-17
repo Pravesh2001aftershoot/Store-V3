@@ -6,7 +6,7 @@ Slides shown one at a time, with dots and ← / → under them. For a short set 
 |---|---|
 | Source | `src/components/ui/Carousel.jsx` (`export function Carousel`) |
 | Story | Foundations/Carousel |
-| Used in | Dashboard: the feature tour's intro modal (`src/photographer-dashboard/components/FeatureTour.jsx`) |
+| Used in | Dashboard: the feature tour's intro modal (`src/photographer-dashboard/components/FeatureTour.jsx`). Store: the product page's preview (`src/pages/Product.jsx`, `interval={0}`: in a room, up close, the photo) |
 | Built on | `IconButton`, framer-motion |
 
 ## Anatomy
@@ -41,7 +41,7 @@ Storybook: Foundations/Carousel › Tokens (L1).
 
 | State | What happens |
 |---|---|
-| Turning | The new slide fades in and slides 24px from the side it comes from over 0.4s (app curve); the dot widens over 0.3s. Wraps at both ends. |
+| Turning | The new slide fades in and slides 24px from the side it comes from over 0.4s (app curve); the dot widens over 0.3s. Wraps at both ends. The slides are clipped at the carousel's sides (`overflow-x-clip`), so the ones waiting 24px off never widen the page at the screen edge. |
 | Autoplay | Turns every `interval` ms. Paused while the pointer is over it or focus is inside it, and off with reduced motion. |
 | Dot hover | `surface-carousel-dot-hover`. |
 | Dot focus | 2px `edge-focus` outline, 2px offset. |

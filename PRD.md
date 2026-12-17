@@ -125,7 +125,7 @@ Why: composed covers place the text and logo themselves and sit on a solid backg
 
 | # | Requirement | Status |
 |---|---|---|
-| P1 | Live mockup that updates as options change | ✅ |
+| P1 | Live mockup that updates as options change, in a carousel of three slides (in a room, up close, the photo on its own) turned with dots, arrows or a swipe; digital products show the one mockup | ✅ |
 | P2 | Option controls by type: size, colour swatch, segmented control, descriptive card. The price updates live as options change. On a product priced by variant, size tiles show that size's price with the other current choices and cards show each choice's difference from the current one ("+$20", "−$10", "Incl."). Options stay visible choices (not dropdowns) however many the photographer enables (up to 10 sizes, 8 choices per option): a long list shows two rows of size tiles (8, or 6 on phones and in side panels) or 4 file versions, segmented or card choices, then **Show N more** to unfold the rest; the chosen choice is always in view. If folding doesn't read well with real catalogs, the fallback is a `Select` dropdown above the same thresholds. | ✅ |
 | P3 | Explains how photo count maps to quantity for the product's mode | ✅ |
 | P4 | Details list, related packages and "You may also like". Printed products also have Shipping & production and Care sections; the photographer can change the description, highlights, care and shipping text per product in the dashboard, except on a lab-fulfilled catalog, where it's the lab's (Shipping gives the lab's turnaround) | ✅ |
