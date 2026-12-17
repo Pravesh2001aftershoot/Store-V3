@@ -20,6 +20,7 @@ export default {
     align: { control: 'inline-radio', options: ['start', 'end'] },
     variant: { control: 'select', options: ['outline', 'default', 'secondary', 'ghost'] },
     size: { control: 'inline-radio', options: ['xs', 'sm', 'md', 'lg', 'xl', '2xl'] },
+    open: { control: 'boolean', description: 'Controlled: holds it open or shut. Leave unset for the trigger to toggle it.' },
     items: { control: false }, onOpenChange: { control: false },
   },
   render: (args) => (
@@ -85,4 +86,10 @@ export const Tokens = {
       />
     </div>
   ),
+}
+
+/** `open` set: held open from outside, e.g. the dashboard feature tour showing the account menu. */
+export const HeldOpen = {
+  name: 'Held open (controlled)',
+  args: { open: true },
 }

@@ -34,6 +34,7 @@ export default {
     side: { control: 'inline-radio', options: ['bottom', 'top'] },
     align: { control: 'inline-radio', options: ['start', 'end'] },
     role: { control: 'inline-radio', options: ['dialog', 'menu'] },
+    open: { control: 'boolean', description: 'Controlled: holds it open or shut. Leave unset for the trigger to toggle it.' },
     trigger: { control: false }, children: { control: false }, onOpenChange: { control: false },
   },
   render: (args) => (
@@ -74,4 +75,10 @@ export const IconTrigger = {
       </Popover>
     </div>
   ),
+}
+
+/** `open` set: held open from outside (as a guided tour does). Clicking outside calls `onOpenChange(false)` but it stays. */
+export const HeldOpen = {
+  name: 'Held open (controlled)',
+  args: { open: true },
 }

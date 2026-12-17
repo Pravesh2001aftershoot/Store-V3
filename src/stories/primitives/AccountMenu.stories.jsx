@@ -1,6 +1,6 @@
-import { CreditCard, Storefront, UserCircleGear } from '@phosphor-icons/react'
-import { Menu } from '../../components/ui'
-import { AccountButton, Avatar } from '../../components/ui'
+import { useState } from 'react'
+import { CreditCard, SignOut, Storefront, UserCircleGear } from '@phosphor-icons/react'
+import { AccountButton, Avatar, Button, Coachmark, Menu } from '../../components/ui'
 
 // The shared `Menu` with a custom `trigger` and a `header`: the account menu on the sidebar's profile row. A popover
 // (264px wide) on tablet and desktop, a bottom sheet titled "Account" on phones.
@@ -59,4 +59,50 @@ export const Avatars = {
       <Avatar initials="EG" size="xl" tone="dark" />
     </div>
   ),
+}
+
+// The feature tour's way into Account (FeatureTour.jsx, steps 5 and 6 of 9): the coachmark points at the
+// account button, then Next holds the menu open (`open`) and the spotlight moves to it.
+const TOUR = [
+  { target: '[data-story-tour="account-button"]', title: 'Your account', body: 'Your profile, store and billing settings are in the menu under your name.' },
+  { target: '[role="menu"][aria-label="Account"]', title: 'Account settings', body: 'Profile settings, Store and Billing each open a tab of your account. Sign out is here too.' },
+]
+
+function TourSteps() {
+  const [at, setAt] = useState(0)
+  const s = at === null ? null : TOUR[at]
+  return (
+    <div className="min-h-[420px] w-[248px] p-3">
+      {at === null && <Button variant="link" size="sm" onClick={() => setAt(0)} className="mb-3">Start again</Button>}
+      <Menu
+        title="Account"
+        className="w-full"
+        open={at === 1 || undefined}
+        header={header}
+        items={[...items, null, { label: 'Sign out', icon: SignOut, onSelect: () => {} }]}
+        trigger={({ open, toggle }) => (
+          <AccountButton name="Esteban Gill" initials="EG" open={open} onClick={toggle} data-story-tour="account-button" aria-haspopup="menu" aria-expanded={open} />
+        )}
+      />
+      <Coachmark
+        open={!!s}
+        target={s?.target}
+        side="right"
+        step={(at ?? 0) + 5}
+        total={9}
+        title={s?.title}
+        onNext={() => setAt(at === 0 ? 1 : null)}
+        onBack={() => setAt(0)}
+        onSkip={() => setAt(null)}
+      >
+        {s?.body}
+      </Coachmark>
+    </div>
+  )
+}
+
+/** Feature tour: the account button, then the menu held open by the tour. Next on step 6 ends here (the real tour opens Account). */
+export const TourSteps56 = {
+  name: 'Feature tour: account button → menu',
+  render: () => <TourSteps />,
 }

@@ -2,6 +2,9 @@ import { Carousel } from '../../components/ui'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Carousel.md?raw'
 import { photos } from '../../data/gallery'
+import ProductMockup from '../../components/ProductMockup'
+import { defaultVariant } from '../../lib/pricing'
+import { getPhoto, productById } from '../store/fixtures'
 import { PartTokens, TokenIntro } from './tokenTable'
 
 // Slides one at a time. Hover or focus pauses autoplay; arrow keys and a swipe turn it.
@@ -41,4 +44,20 @@ export const Tokens = {
       <PartTokens groups={[['Dots', ['surface-carousel-dot', 'surface-carousel-dot-hover', 'surface-carousel-dot-active', 'border-carousel-dot-focus']]]} />
     </div>
   ),
+}
+
+const framed = productById['framed-print']
+const PREVIEW = [
+  <div key="wall" className="overflow-hidden rounded-2xl"><ProductMockup product={framed} variant={defaultVariant(framed)} className="md:aspect-[5/5]" /></div>,
+  <div key="detail" className="overflow-hidden rounded-2xl"><ProductMockup product={framed} variant={defaultVariant(framed)} zoom={2.1} className="md:aspect-[5/5]" /></div>,
+  <div key="photo" className="grid aspect-[4/5] place-items-center overflow-hidden rounded-2xl bg-surface-2 p-10 md:aspect-[5/5]">
+    <img src={getPhoto('p1043').src} alt="" className="max-h-full rounded-lg object-contain shadow-lg" />
+  </div>,
+]
+
+/** The product page's preview (src/pages/Product.jsx): in a room, up close, the photo on its own. No autoplay. */
+export const ProductPreview = {
+  name: 'Product page preview',
+  args: { label: 'Product preview', interval: 0 },
+  render: (args) => <div className="max-w-[560px] p-6"><Carousel {...args} items={PREVIEW} /></div>,
 }

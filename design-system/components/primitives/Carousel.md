@@ -5,7 +5,7 @@ Slides shown one at a time, with dots and ← / → under them. For a short set 
 | | |
 |---|---|
 | Source | `src/components/ui/Carousel.jsx` (`export function Carousel`) |
-| Story | Foundations/Carousel |
+| Story | Foundations/Carousel (Playground, Manual, Product page preview, Tokens) |
 | Used in | Dashboard: the feature tour's intro modal (`src/photographer-dashboard/components/FeatureTour.jsx`). Store: the product page's preview (`src/pages/Product.jsx`, `interval={0}`: in a room, up close, the photo) |
 | Built on | `IconButton`, framer-motion |
 
