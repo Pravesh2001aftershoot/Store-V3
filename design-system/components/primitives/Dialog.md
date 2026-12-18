@@ -57,7 +57,7 @@ Build a Dialog from these three parts as its children, or pass `title`, `footer`
 |---|---|
 | `DialogHeader` | `title`, `description` (sub-text), `icon` (Phosphor component or element), `actions` (slot before ✕), `onBack`, `backLabel` (`Back`), `closable` (`true`), `children` (under the row), `className` |
 | `DialogBody` | `padded` (default `true`: 20px sides; 12px top and bottom in a card, 16px in a panel; 20px at the bottom when it's the last part), `className`, `ref` (to reset its scroll), any `div` props |
-| `DialogFooter` | `start` (left slot), `end` or `children` (right slot), `stack` (`true`: on phones `start` sits on top and the `end` buttons stack full width, primary on top, so write the secondary first; `false`: one row on phones, for icon buttons or "Clear" + one action), `className` |
+| `DialogFooter` | `start` (left slot), `end` or `children` (right slot), `stack` (`true`: on phones `start` sits on top and the `end` buttons stack full width, primary on top, so write the secondary first; `false`: one row on phones, for icon buttons or "Clear" + one action, and the `end` text buttons grow to fill the row beside `start`, full width when there's no `start`; icon buttons keep their size), `className`. Items in `start` may be pulled to the edge with a negative margin (a ghost "Clear" at `-ml-2`) without truncating: the slot sets `max-w-none` on them |
 | `DialogClose` | Wraps a button that closes the Dialog (`<DialogClose asChild>`) |
 
 ## Variants

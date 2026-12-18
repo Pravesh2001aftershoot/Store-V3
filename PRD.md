@@ -140,6 +140,7 @@ Full-screen, three steps: **Photos → Crop → Review**. A sticky top bar shows
 | # | Requirement | Status |
 |---|---|---|
 | B1 | **Photos:** pick from the gallery with filters by collection, select many, clear, and preview in a lightbox | ✅ |
+| B10 | **Filter by face.** A "People" button in the Photos toolbar opens the gallery's "Find people" panel (scan your face, or pick one or more key faces, any of them or all together). The grid then shows only the matching photos in the chosen collection, so Select all / Fill selection picks just those. The active filter shows as a chip (faces, "1 person" / "N people [together]", the count) that reopens the panel, with an ✕ ("Show everyone") beside it. With no matches in the collection: "No photos of these people[ in {collection}]." (or "No photos with all of these people together here.") and a "Show everyone" button. Left out when the gallery has no key faces. | ✅ |
 | B2 | Selection rules follow the product mode. **Unit** products take any number of photos. **Set** products need multiples of the set size. **Books** hold min to max photos, and photos above the minimum cost extra. The footer shows a clear message when the selection is invalid. | ✅ |
 | B3 | **Packages:** one slot per package item, each with a fixed photo count and variant. The client switches between slots with pills. | ✅ |
 | B4 | **Crop:** pan and zoom for each photo, a portrait/landscape toggle where the product allows it, reset, and remove | ✅ |

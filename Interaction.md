@@ -791,7 +791,10 @@ The words, the hero's three images (photo or product mockup; the motion above is
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
 | Collection tabs (`Tabs`, underline `md`, 48px row; `lg` on phones, each tab at least 40px wide) | Collection changes | The underline slides | Underline `layoutId`, `0.4s`, `ease` | framer-motion |
-| Select all / Fill selection / Clear | Tap | Ghost `Button` `md`; `xl` (40px) on phones | n/a | Tailwind |
+| Select all / Fill selection / Clear | Tap | Ghost `Button` `md`; `xl` (40px) on phones. Select all / Fill selection acts on the photos in view (collection and face filter) and is hidden when none are in view | n/a | Tailwind |
+| People (ghost `Button` `md` with `UserFocus`; `xl` on phones) | Tap | Opens the "Find people" `FacePane` (side panel; full screen on phones). "Show N photos" or "Yes, that's me" closes it and filters the grid. Only when the gallery has key faces | Panel motion as in the gallery | framer-motion |
+| Face filter chip (selected `Chip` with `FaceStack`, "1 person" / "N people [together]", count) + ✕ (`IconButton` ghost `sm`; `lg` on phones, "Show everyone") | Tap chip / ✕ | Chip reopens the panel with the current people; ✕ clears the filter. The chip replaces the People button while a filter is on | n/a | n/a |
+| Face filter, no matches | Collection / filter leaves no photos | "No photos of these people[ in {collection}]." (all-together: "No photos with all of these people together here.") and an outline "Show everyone" button (full width on phones) | n/a | n/a |
 | Photo tile | Enters (first load / collection change) | Staggered fade up | `opacity 0 → 1`, `y 20 → 0`, `0.6s`, `ease`, delay `min(i, 12) × 0.03s` (capped at 0.36s) | framer-motion |
 | Photo grid | Collection changes | Reflows | `layout` on the masonry container | framer-motion |
 | Photo tile frame | Select / deselect | A dark frame grows around the photo | Padding `0 → 6px` (`p-1.5`), bg `transparent → type-0`, `transition-all duration-300` | Tailwind |

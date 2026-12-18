@@ -249,6 +249,7 @@ A three-step wizard: **Photos → Crop → Review**.
   - `switchPhotoVariant` moves the photo into an existing slot with the same variant, or splits it into a new slot placed after the original.
   - `switchSlotVariant` changes the whole slot, merging it into a matching slot if one exists.
   A toast reports the outcome: split, joined, merged or switched.
+- **Face filter (Photos step).** `PhotosStep` keeps `faceFilter` (`{ ids, mode }`, like `GalleryPage`) and `facesOpen` in local state, not persisted. It reuses `FacePane` (`src/gallery/components/FacePane.jsx`, given the Builder's `photos`) and `withFaces` / `people` from `src/gallery/data/faces.js`; `visible` = the collection's photos, then `withFaces(…, ids, mode)` when a filter is on. Shown only when `people.length > 0` (local photos with `faces.json`). The filter (like the collection tab) stays on while switching package slots, and resets when the client leaves the Photos step.
 - **Commit.** A product build adds one cart line per non-empty slot. A package build adds one package line. In edit mode the original line is swapped out with `replace`. After adding, the app navigates back to the product or package page and opens the cart drawer.
 
 ### Crop maths (`src/lib/crop.js`)

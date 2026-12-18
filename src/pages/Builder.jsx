@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import * as Dialog from '@radix-ui/react-dialog'
 import {
   X, Check, CheckCircle, ArrowLeft, ArrowRight, ArrowsOut, CaretLeft, CaretRight, MagnifyingGlassMinus, MagnifyingGlassPlus,
-  ArrowCounterClockwise, Rectangle, Warning, Hand, Trash, PencilSimple, Tag, ShieldCheck, Info, Swap, PlusCircle, DownloadSimple,
+  ArrowCounterClockwise, Rectangle, Warning, Hand, Trash, PencilSimple, Tag, ShieldCheck, Info, Swap, PlusCircle, DownloadSimple, UserFocus,
 } from '@phosphor-icons/react'
 import { productById, packageById } from '../data/catalog'
 import { gallery, photos, getPhoto } from '../data/gallery'
@@ -15,7 +15,9 @@ import {
 import { sizeLabel, sizeUnitPref } from '../lib/units'
 import { DEFAULT_CROP, printDpi, quality } from '../lib/crop'
 import { useStore } from '../state/store'
-import { Alert, AnimatedNumber, Badge, Button, IconButton, Slider, Tabs, ToastStack, useIsPhone } from '../components/ui'
+import { Alert, AnimatedNumber, Badge, Button, Chip, IconButton, Slider, Tabs, ToastStack, useIsPhone } from '../components/ui'
+import FacePane, { FaceStack, MATCH } from '../gallery/components/FacePane'
+import { people, withFaces } from '../gallery/data/faces'
 import CropEditor from '../components/CropEditor'
 import OptionGroup from '../components/OptionGroup'
 import CroppedImage from '../components/CroppedImage'
@@ -278,7 +280,15 @@ function PhotosStep({ slot, toggle, selectMany, clear }) {
   const phone = useIsPhone()
   const [col, setCol] = useState('All')
   const [lightbox, setLightbox] = useState(null)
-  const visible = photos.filter((p) => col === 'All' || p.collection === col)
+  // Face filter: the same "Find people" pane as the gallery (scan your face or pick key faces).
+  // Left out when the gallery has no key faces (no local photos / faces.json).
+  const [faceFilter, setFaceFilter] = useState({ ids: [], mode: 'any' })
+  const [facesOpen, setFacesOpen] = useState(false)
+  const byFace = faceFilter.ids.length > 0
+  const inCol = photos.filter((p) => col === 'All' || p.collection === col)
+  const visible = byFace ? withFaces(inCol, faceFilter.ids, faceFilter.mode) : inCol
+  const faceLabel = faceFilter.ids.length === 1 ? '1 person' : `${faceFilter.ids.length} people${faceFilter.mode === 'all' ? ' together' : ''}`
+  const clearFaces = () => setFaceFilter({ ids: [], mode: 'any' })
   const order = (id) => slot.photos.findIndex((p) => p.photoId === id)
   const req = requirement(slot.product, slot.qty)
 
@@ -293,8 +303,26 @@ function PhotosStep({ slot, toggle, selectMany, clear }) {
           onChange={setCol}
           className="min-w-0 max-w-full"
         />
-        <div className="flex items-center gap-1">
-          {req.max > 1 && (
+        <div className="flex flex-wrap items-center gap-1">
+          {people.length > 0 && (byFace ? (
+            <span className="flex items-center gap-0.5">
+              <Chip
+                selected
+                icon={<FaceStack ids={faceFilter.ids} />}
+                count={visible.length}
+                title={faceFilter.ids.length > 1 ? MATCH.find((m) => m.id === faceFilter.mode)?.hint : 'Change people'}
+                onClick={() => setFacesOpen(true)}
+              >
+                {faceLabel}
+              </Chip>
+              <IconButton variant="ghost" size={phone ? 'lg' : 'sm'} icon={X} label="Show everyone" title="Show everyone" onClick={clearFaces} />
+            </span>
+          ) : (
+            <Button variant="ghost" size={phone ? 'xl' : 'md'} icon={UserFocus} onClick={() => setFacesOpen(true)} aria-expanded={facesOpen}>
+              People
+            </Button>
+          ))}
+          {req.max > 1 && visible.length > 0 && (
             <Button variant="ghost" size={phone ? 'xl' : 'md'} onClick={() => selectMany(visible)}>
               {req.max >= 100 ? 'Select all' : slot.product.mode === 'book' ? `Fill to ${req.min}` : 'Fill selection'}
             </Button>
@@ -355,7 +383,29 @@ function PhotosStep({ slot, toggle, selectMany, clear }) {
         })}
       </motion.div>
 
+      {byFace && !visible.length && (
+        <div className="flex flex-col items-center gap-3 py-16 text-center">
+          <p className="text-14-r text-type-2">
+            {faceFilter.mode === 'all' && faceFilter.ids.length > 1
+              ? 'No photos with all of these people together here.'
+              : col === 'All' ? 'No photos of these people.' : `No photos of these people in ${col}.`}
+          </p>
+          <Button variant="outline" size={phone ? 'xl' : 'md'} onClick={clearFaces} className="max-sm:w-full">
+            Show everyone
+          </Button>
+        </div>
+      )}
+
       <Lightbox index={lightbox} setIndex={setLightbox} selected={(id) => order(id) > -1} onToggle={toggle} />
+      {people.length > 0 && (
+        <FacePane
+          open={facesOpen}
+          onClose={() => setFacesOpen(false)}
+          photos={photos}
+          filter={faceFilter}
+          onApply={(ids, mode) => { setFaceFilter({ ids, mode }); setFacesOpen(false) }}
+        />
+      )}
     </div>
   )
 }

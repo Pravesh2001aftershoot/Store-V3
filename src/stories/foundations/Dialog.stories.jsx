@@ -167,7 +167,7 @@ export const Slots = {
   },
 }
 
-/** `start` with icon buttons and `stack={false}`: one row on phones too. */
+/** `start` with icon buttons and `stack={false}`: one row on phones too, where Done fills the rest of the row. */
 export const FooterIcons = {
   name: 'Footer · icon buttons (one row on phones)',
   render: function FooterIconsDemo() {

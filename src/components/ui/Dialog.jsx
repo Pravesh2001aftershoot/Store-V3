@@ -107,7 +107,8 @@ export const DialogBody = forwardRef(function DialogBody({ padded = true, classN
  * The footer, fixed under the body, with two slots: `start` (left) and `end` (right; `children` go here too).
  * Either takes anything: a `Checkbox`, `IconButton`s, text `Button`s, a note or a total.
  * - `stack` (default `true`): on phones, `start` sits on top and the `end` buttons stack full width, primary on
- *   top (write the secondary first). `stack={false}` keeps one row on phones (icon buttons, "Clear" + one action).
+ *   top (write the secondary first). `stack={false}` keeps one row on phones (icon buttons, "Clear" + one action),
+ *   and the `end` text buttons grow to fill the row beside `start` (full width when there's no `start`).
  * Panels get a divider above it and room for the phone's home bar.
  */
 export function DialogFooter({ start, end, stack = true, className, children }) {
@@ -122,8 +123,20 @@ export function DialogFooter({ start, end, stack = true, className, children }) 
         className
       )}
     >
-      {start && <div className="flex min-w-0 items-center gap-2">{start}</div>}
-      {right && <div className={cn('ml-auto flex shrink-0 items-center gap-2', stack && cn('max-sm:ml-0', PHONE_STACK))}>{right}</div>}
+      {/* `max-w-none` on the items: a Button is `max-w-full`, so one pulled to the edge with a negative margin
+          (a ghost "Clear" at `-ml-2`) would be capped at its own margin box and truncate ("Cl…"). */}
+      {start && <div className="flex min-w-0 items-center gap-2 *:max-w-none">{start}</div>}
+      {right && (
+        <div
+          className={cn(
+            'ml-auto flex shrink-0 items-center gap-2',
+            // On phones: stacked, full width; or, in one row, text buttons fill what `start` leaves (icon buttons keep their size).
+            stack ? cn('max-sm:ml-0', PHONE_STACK) : 'max-sm:flex-1 max-sm:[&>button:not([aria-label])]:flex-1'
+          )}
+        >
+          {right}
+        </div>
+      )}
     </div>
   )
 }
