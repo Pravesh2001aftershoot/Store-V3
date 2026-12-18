@@ -20,7 +20,7 @@ This prototype covers the full client journey, **Gallery → Store → Product �
 1. **Gallery first.** The gallery is the home page, and buying is one tap away from any photo.
 2. **Previews use the client's photos.** Every product preview reflects the chosen photos, crop and options, such as frame colour, mat and cover.
 3. **Photo-led building.** The client picks photos first and quantity follows: one photo makes one print, three make a triptych, and an album holds a range.
-4. **Confidence before paying.** Crops can be adjusted per photo, each crop gets a print-quality warning, and a review step comes before the cart.
+4. **Confidence before paying.** Crops can be adjusted per photo, Quick buy's crop gets a print-quality warning, and a review step comes before the cart.
 5. **Packages drive order value.** Curated bundles are offered at up to 22% off, with the savings shown clearly.
 6. **Every gallery markets the photographer.** One tap from the gallery leads to a portfolio of all published work, filterable by genre, with a clear way to enquire.
 
@@ -135,16 +135,16 @@ Why: composed covers place the text and logo themselves and sit on a solid backg
 
 ### 5.4 Builder (`/build/...`)
 
-Full-screen, three steps: **Photos → Crop → Review**. A sticky top bar shows the steps and a live total.
+Full-screen, three steps: **Photos → Crop → Review**. A sticky top bar shows the close button, the title and the steps; the live total sits only in the fixed bottom bar, with the action buttons.
 
 | # | Requirement | Status |
 |---|---|---|
 | B1 | **Photos:** pick from the gallery with filters by collection, select many, clear, and preview in a lightbox | ✅ |
 | B10 | **Filter by face.** A "People" button in the Photos toolbar opens the gallery's "Find people" panel (scan your face, or pick one or more key faces, any of them or all together). The grid then shows only the matching photos in the chosen collection, so Select all / Fill selection picks just those. The active filter shows as a chip (faces, "1 person" / "N people [together]", the count) that reopens the panel, with an ✕ ("Show everyone") beside it. With no matches in the collection: "No photos of these people[ in {collection}]." (or "No photos with all of these people together here.") and a "Show everyone" button. Left out when the gallery has no key faces. | ✅ |
-| B2 | Selection rules follow the product mode. **Unit** products take any number of photos. **Set** products need multiples of the set size. **Books** hold min to max photos, and photos above the minimum cost extra. The footer shows a clear message when the selection is invalid. | ✅ |
+| B2 | Selection rules follow the product mode. **Unit** products take any number of photos. **Set** products need multiples of the set size. **Books** hold min to max photos, and photos above the minimum cost extra. The footer shows a clear message when the selection is invalid, on its own line under the total, so the price stays in view. | ✅ |
 | B3 | **Packages:** one slot per package item, each with a fixed photo count and variant. The client switches between slots with pills. | ✅ |
 | B4 | **Crop:** pan and zoom for each photo, a portrait/landscape toggle where the product allows it, reset, and remove | ✅ |
-| B5 | Print-quality badge for each crop, based on effective DPI: Great (200+), Good (130+), Low resolution (below 130) | ✅ |
+| B5 | No print-quality note on the Builder's Crop step: the controls panel shows no DPI or resolution banner (Quick buy keeps its quality note; thresholds under Print quality below) | ✅ |
 | B6 | Change the variant for one photo, which splits it into a new item or joins a matching one, or for the whole item, which merges with a matching item. A toast describes the result. | ✅ |
 | B7 | **Review:** each item's mockup with the client's crops, the photos and their prices, and an edit link back to crop | ✅ |
 | B8 | Adding to the cart returns to the product page and opens the cart drawer. Editing a cart line updates it in place. | ✅ |
@@ -218,7 +218,7 @@ A one-page website the photographer builds in the dashboard's Website tab (see [
 - **Shipping.** Charged per order. No charge when the cart is empty.
 
 **Print quality**
-- Thresholds are set in DPI. Low resolution produces a warning but does not block the order.
+- Thresholds are set in DPI: Great (200+), Good (130+), Low resolution (below 130). Low resolution produces a warning in Quick buy but does not block the order. The Builder doesn't show it.
 
 ## 7. Design principles
 

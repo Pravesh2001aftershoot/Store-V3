@@ -13,9 +13,9 @@ import {
   sizeOf, unitPrice, validate, variantLabel, bookExtras, frameInches,
 } from '../lib/pricing'
 import { sizeLabel, sizeUnitPref } from '../lib/units'
-import { DEFAULT_CROP, printDpi, quality } from '../lib/crop'
+import { DEFAULT_CROP } from '../lib/crop'
 import { useStore } from '../state/store'
-import { Alert, AnimatedNumber, Badge, Button, Chip, IconButton, Slider, Tabs, ToastStack, useIsPhone } from '../components/ui'
+import { AnimatedNumber, Badge, Button, Chip, IconButton, Slider, Tabs, ToastStack, useIsPhone } from '../components/ui'
 import FacePane, { FaceStack, MATCH } from '../gallery/components/FacePane'
 import { people, withFaces } from '../gallery/data/faces'
 import CropEditor from '../components/CropEditor'
@@ -160,14 +160,14 @@ function switchSlotVariant(slots, si, pi, variant) {
 
 // ---------------------------------------------------------------------------
 
-function TopBar({ title, step, goTo, canGo, total, compareAt, onClose, noCrop }) {
+function TopBar({ title, step, goTo, canGo, onClose, noCrop }) {
   const phone = useIsPhone()
   // Digital files have no crop: the steps are Photos and Review.
   const items = STEPS.map((label, i) => ({ id: i, label, icon: i < step ? Check : undefined, disabled: !canGo(i) })).filter((t) => !(noCrop && t.id === STEP.CROP))
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-surface-0-90 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-3 px-3 md:px-6">
-        <div className="flex min-w-0 items-center gap-3 md:flex-1">
+        <div className="flex min-w-0 items-center gap-3 sm:flex-1">
           <IconButton size="lg" icon={X} label="Close" onClick={onClose} />
           <p className="hidden truncate text-14-sb md:block">{title}</p>
         </div>
@@ -180,13 +180,8 @@ function TopBar({ title, step, goTo, canGo, total, compareAt, onClose, noCrop })
           onChange={goTo}
           className="w-full min-w-0 max-w-[360px] max-sm:flex-1"
         />
-        {/* Phones: the total is in the bottom bar, so the steps get the room. */}
-        <div className="flex shrink-0 items-baseline justify-end gap-2 text-right max-sm:hidden md:flex-1">
-          {compareAt && <span className="text-13-r text-type-3 line-through">{money(compareAt)}</span>}
-          <span className="text-16-sb">
-            <AnimatedNumber value={total} format={money} />
-          </span>
-        </div>
+        {/* The total lives in the bottom bar; this keeps the steps centred. */}
+        <div aria-hidden className="hidden sm:block sm:flex-1" />
       </div>
     </header>
   )
@@ -511,16 +506,14 @@ function CropStep({ slots, items, index, setIndex, updatePhoto, removePhoto, loc
   const photo = getPhoto(entry.photoId)
   const aspect = cellAspect(slot.product, v, entry.orientation)
   const inches = frameInches(slot.product, v, entry.orientation)
-  const dpi = printDpi(photo, entry.crop, aspect, inches.w)
   const twinIdx = draft ? slots.findIndex((s, i) => i !== cur.si && s.product.id === slot.product.id && sameVariant(s.variant, draft)) : -1
   const multi = !locked && slots.length > 1
-  const q = quality(dpi)
   const crop = entry.crop || DEFAULT_CROP
   const canRemove = validate(slot.product, slot.photos.length - 1, slot.qty).ok
   const setZoom = (z) => updatePhoto(cur.si, cur.pi, { crop: { ...crop, zoom: Math.min(3, Math.max(1, z)) } })
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
       <div className="min-w-0">
         <div className="relative overflow-hidden rounded-2xl bg-surface-3">
           <CropEditor
@@ -561,7 +554,7 @@ function CropStep({ slots, items, index, setIndex, updatePhoto, removePhoto, loc
                   onClick={() => setIndex(i)}
                   aria-label={`Crop photo ${i + 1}`}
                   aria-current={i === index ? 'true' : undefined}
-                  className={cn('relative overflow-hidden rounded-md transition', i === index ? 'ring-2 ring-edge-0 ring-offset-2' : 'opacity-70 hover:opacity-100')}
+                  className={cn('relative overflow-hidden transition', i === index ? 'ring-2 ring-edge-0 ring-offset-2' : 'opacity-70 hover:opacity-100')}
                 >
                   <CroppedImage photo={getPhoto(e.photoId)} crop={e.crop} aspect={cellAspect(s.product, s.variant, e.orientation)} className="h-16" />
                 </button>
@@ -571,8 +564,8 @@ function CropStep({ slots, items, index, setIndex, updatePhoto, removePhoto, loc
         </div>
       </div>
 
-      {/* controls */}
-      <aside className="no-scrollbar space-y-5 rounded-2xl border border-border bg-surface-1 p-5 lg:sticky lg:top-24 lg:max-h-[calc(100svh-190px)] lg:self-start lg:overflow-y-auto">
+      {/* controls: below the crop on phones and tablet, the left column from lg */}
+      <aside className="no-scrollbar space-y-5 lg:order-first rounded-2xl border border-border bg-surface-1 p-5 lg:sticky lg:top-24 lg:max-h-[calc(100svh-190px)] lg:self-start lg:overflow-y-auto">
         <div>
           <p className="text-12-sb uppercase text-type-3">
             Photo {index + 1} of {items.length}
@@ -629,10 +622,6 @@ function CropStep({ slots, items, index, setIndex, updatePhoto, removePhoto, loc
           endIcon={MagnifyingGlassPlus}
           endLabel="Zoom in"
         />
-
-        <Alert tone={{ good: 'success', ok: 'neutral', low: 'warning' }[q.tone]} icon={q.tone === 'low' ? undefined : CheckCircle} title={q.label}>
-          {q.tone === 'low' ? 'Zoom out or choose a smaller size for a sharper print.' : `Prints at ~${dpi} DPI at this size.`}
-        </Alert>
 
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size={phone ? 'xl' : 'md'} onClick={() => updatePhoto(cur.si, cur.pi, { crop: DEFAULT_CROP })} icon={ArrowCounterClockwise}>
@@ -902,7 +891,7 @@ export default function Builder() {
     <div className="min-h-screen bg-surface-0 pb-32">
       <ToastStack placement="top" className="z-40" toasts={notice ? [{ id: notice.id, message: notice.text, icon: Info }] : []} />
 
-      <TopBar title={title} step={step} goTo={goTo} canGo={canGo} total={total} compareAt={compareAt} onClose={close} noCrop={noCrop} />
+      <TopBar title={title} step={step} goTo={goTo} canGo={canGo} onClose={close} noCrop={noCrop} />
 
       <AnimatePresence mode="wait">
         <motion.div
@@ -978,7 +967,7 @@ export default function Builder() {
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.6 }}
                     onClick={() => toggle(getPhoto(e.photoId))}
-                    className="group relative h-11 w-11 shrink-0 overflow-hidden rounded-lg"
+                    className="group relative h-11 w-11 shrink-0 overflow-hidden"
                   >
                     <img src={getPhoto(e.photoId).thumb} alt="" className="h-full w-full object-cover" />
                     <span className="absolute inset-0 grid place-items-center bg-scrim-60 text-static-white opacity-0 transition group-hover:opacity-100">
@@ -991,15 +980,20 @@ export default function Builder() {
           )}
           <div className="min-w-0 flex-1 max-sm:basis-full">
             <p className="truncate text-14-m">{summary}</p>
-            <p className={cn('truncate text-12-r', step === STEP.PHOTOS && !v.ok && slot.photos.length ? 'text-type-warning' : 'text-type-2')}>
-              {step === STEP.PHOTOS && !v.ok && slot.photos.length
-                ? v.message
-                : pkg
-                  ? `${money(total)} package price${extras ? ` incl. ${money(extras)} extra photos` : ''}`
-                  : slot.photos.length
-                    ? `${money(total)} total`
-                    : `From ${money(unitPrice(slot.product, slot.variant, slot.product.mode === 'book' ? slot.product.book.min : 0))}`}
+            {/* The amount is the one thing to read at a glance: 16-SB type-0; its label stays 12-R type-2. */}
+            <p className="mt-0.5 truncate text-12-r text-type-2">
+              {!pkg && !slot.photos.length && 'From '}
+              {compareAt && <span className="mr-1.5 text-type-3 line-through">{money(compareAt)}</span>}
+              <span className="mr-1 text-16-sb text-type-0">
+                {pkg || slot.photos.length ? (
+                  <AnimatedNumber value={total} format={money} />
+                ) : (
+                  money(unitPrice(slot.product, slot.variant, slot.product.mode === 'book' ? slot.product.book.min : 0))
+                )}
+              </span>
+              {pkg ? `package price${extras ? ` incl. ${money(extras)} extra photos` : ''}` : slot.photos.length ? 'total' : ''}
             </p>
+            {step === STEP.PHOTOS && !v.ok && slot.photos.length > 0 && <p className="truncate text-12-r text-type-warning">{v.message}</p>}
           </div>
           {step > STEP.PHOTOS && (
             <Button variant="outline" size="2xl" onClick={() => goTo(noCrop ? STEP.PHOTOS : step - 1)} className="max-sm:px-4" icon={ArrowLeft} aria-label="Back">

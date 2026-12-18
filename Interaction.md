@@ -779,7 +779,8 @@ The words, the hero's three images (photo or product mockup; the motion above is
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
 | Steps (top bar: `Tabs variant="fill"`, "Steps": Photos · Crop · Review) | Step changes / tap a step | The white thumb slides to the active step; a passed step shows a ✓. Steps that can't be reached yet are disabled. Options are 36px, 40px on phones, where the labels always show | Thumb `layoutId`, `0.35s`, `ease` | framer-motion |
-| Total (top bar) | Selection or variant change | [AnimatedNumber](#animatednumber-prices-srccomponentsuiindexjsx). Hidden on phones, where the bottom bar already shows the total | n/a | framer-motion |
+| Total (bottom bar, second line under the summary) | Selection or variant change | [AnimatedNumber](#animatednumber-prices-srccomponentsuiindexjsx), the amount highlighted in `16-SB` `type-0` with its label in `12-R` `type-2`: "$X total" / "$X package price[ incl. $Y extra photos]"; "From $X" before any photo is picked. Packages that save show the compare-at value struck through (`type-3`) before it. The top bar shows no price at any width: its right side is an empty spacer that keeps the steps centred | n/a | framer-motion |
+| Selection warning (bottom bar, Photos step) | Selection breaks the product rule (set multiples, book min / max) | A third line in `12-R` `type-warning` under the total ("Add 2 more photos…" etc.); the total stays visible | n/a | n/a |
 | Step content | Step changes | Old step slides out left, new step slides in from the right | Enter `opacity 0 → 1`, `x 24 → 0`. Exit `x → -24`. `0.45s`, `ease`. `mode="wait"`. The window jumps to the top on each step change | framer-motion |
 | Notice toast (top centre, `ToastStack placement="top"` with an info icon) | Validation or variant-switch message | Drops in, fades out after 2.2s | Enter `opacity 0 → 1`, `y -8 → 0`. Exit `opacity → 0`, `y → -4`. `0.2s`, `ease` | framer-motion |
 | Close button (`IconButton` `lg`, 40px) | Hover | Background | Tailwind default | Tailwind |
@@ -804,7 +805,7 @@ The words, the hero's three images (photo or product mockup; the motion above is
 | Slot pill (package or multi-item) | Hover / active | Border and outline | Tailwind default | Tailwind |
 | Builder lightbox photo | Next / previous / arrow keys | Crossfade with a slight scale | Enter `opacity 0 → 1`, `scale 0.98 → 1`. Exit `opacity → 0`. `0.3s`. `mode="wait"`. The Radix overlay itself does not animate | framer-motion + Radix |
 | Builder lightbox ✕ / ‹ / › | Tap | `IconButton variant="dark"` `lg` (40px), named "Close", "Previous photo", "Next photo" | Tailwind default | Tailwind |
-| Selected-photo chips (bottom bar, ≥768px) | Select / deselect | Pop in / out, and the others shift over | `opacity 0 → 1`, `scale 0.6 → 1`. Exit reverses it. `layout`, framer default | framer-motion |
+| Selected-photo chips (bottom bar, ≥768px; 44px square thumbs, square corners) | Select / deselect | Pop in / out, and the others shift over | `opacity 0 → 1`, `scale 0.6 → 1`. Exit reverses it. `layout`, framer default | framer-motion |
 | Selected-photo chip | Hover | A dark overlay with ✕ fades in | `opacity 0 → 1`, Tailwind default | Tailwind |
 
 ### Step 2: Crop
@@ -819,7 +820,6 @@ The words, the hero's three images (photo or product mockup; the motion above is
 | Orientation (`Tabs variant="fill"`, Portrait / Landscape) | Tap | The white thumb slides to it and the crop resets. 36px options, 40px on phones | Thumb `layoutId`, `0.35s`, `ease` | framer-motion |
 | Zoom (`Slider`) | Drag, arrow keys, or the − / + magnifiers | The crop zooms live (100–300%); − / + nudge by 10% and disable at the ends. On phones it is `Slider size="xl"`: the whole 40px row takes a tap and − / + are 40px | Thumb `150ms` | CSS |
 | Reset / Remove photo | Tap | `Button` `md`; `xl` (40px) on phones | n/a | Tailwind |
-| Quality note (`Alert`) | Zoom or photo change | Tone follows the print quality: success, neutral or warning | Instant | React |
 
 ### Step 3: Review
 
