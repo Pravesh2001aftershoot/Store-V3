@@ -163,7 +163,7 @@ function switchSlotVariant(slots, si, pi, variant) {
 function TopBar({ title, step, goTo, canGo, onClose, noCrop }) {
   const phone = useIsPhone()
   // Digital files have no crop: the steps are Photos and Review.
-  const items = STEPS.map((label, i) => ({ id: i, label, icon: i < step ? Check : undefined, disabled: !canGo(i) })).filter((t) => !(noCrop && t.id === STEP.CROP))
+  const items = STEPS.map((label, i) => ({ id: i, label, disabled: !canGo(i) })).filter((t) => !(noCrop && t.id === STEP.CROP))
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-surface-0-90 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-3 px-3 md:px-6">
