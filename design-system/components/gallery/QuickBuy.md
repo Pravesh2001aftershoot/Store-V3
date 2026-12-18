@@ -109,7 +109,7 @@ No categories with products: the tabs and list are replaced by `13-R` (13/16, 40
 
 ### Packages and store card (Product step)
 
-Under the product list, after a 1px `border` divider (28px above, 24px below): the heading "Save with a package" (`13-M type-0`, the same as "What would you like to make?") with a ghost `Button size="sm"` "See all →" at the right (goes to `/packages`). Below, up to 3 live packages ("Most loved" first, then biggest saving) as `PackageRow`s, 8px apart, built like the product rows: `ChoiceCard control="action"` (`md`, `titleSize="lg"`: the name in `16-SB`, the same as the price) with an 84px square `PackageCollage` (`counts={false}`, 2px gaps, `rounded-lg`), the name with a `Badge tone="success"` "Save N%", what's in it (each product, with "{qty} × " in front when more than one, joined by " · ", 2 lines) and the price `16-SB type-0` with the full value struck in `13-R type-3`, then the caret. Tapping a row closes the panel and opens that package's page (`/packages/{id}`), where the client builds it with their photos. With no live packages the section is left out.
+Under the product list, after a 1px `border` divider (28px above, 24px below): the heading "Save with a package" (`13-M type-0`, the same as "What would you like to make?") with a ghost `Button size="sm"` "See all →" at the right (goes to `/packages`). Below, up to 3 live packages ("Most loved" first, then biggest saving) as `PackageRow`s, 8px apart, built like the product rows: `ChoiceCard control="action"` (`md`, `titleSize="lg"`: the name in `16-SB`, the same as the price) with an 84px square `PackageCollage` (`counts={false}`, 2px gaps, `rounded-lg`), the name (its `Badge tone="success"` "Save N%" is hidden for now: `SHOW_PACKAGE_SAVE_BADGE` in `src/lib/pricing.js`), what's in it (each product, with "{qty} × " in front when more than one, joined by " · ", 2 lines) and the price `16-SB type-0` with the full value struck in `13-R type-3`, then the caret. Tapping a row closes the panel and opens that package's page (`/packages/{id}`), where the client builds it with their photos. With no live packages the section is left out.
 
 Last, 24px below: the store card, a `ChoiceCard control="action" size="lg"` (bordered) with the `Storefront` icon, "Shop the full print store" and "Albums, photo sets, packages and every size and finish"; tapping it goes to `/store`. The header's **Full store** button does the same from the top of the step.
 
@@ -280,7 +280,7 @@ All eased transitions use the app curve `ease = [0.22, 1, 0.36, 1]`.
 | File row price | "From {$min} this photo" (several versions), "{$price} this photo" (one version), "Yours: download it from the photo" (owned) |
 | Empty | "Nothing to make from one photo here yet. Prints, albums and packages are in the full store." |
 | Header | "Full store" (Product step) |
-| Packages | "Save with a package", "See all"; rows: name, "Save N%", products ("{qty} × " when more than one) joined by " · ", price, struck full value |
+| Packages | "Save with a package", "See all"; rows: name, products ("{qty} × " when more than one) joined by " · ", price, struck full value |
 | Store card | "Shop the full print store", "Albums, photo sets, packages and every size and finish" |
 | Details price | "{$price} all photos" / "{$price} this photo" |
 | Details note | See FileStep note states |

@@ -15,7 +15,7 @@ The print store's page shell: promo banner, sticky header with nav and cart, pag
    2. **Bar**: 64px row on `surface-0` (#fafafa) holding the `Wordmark`, the category nav, "Back to gallery", the cart button and the menu button.
 2. **Phone menu** (below `lg`): a full-screen overlay with large nav links and a "Back to {client} gallery" link.
 3. **Main** (`motion.main`): the routed page, re-keyed on every path change.
-4. **Footer**: dark block with the inverted `Wordmark`, tagline, three link columns, a giant faded studio name and a legal row.
+4. **Footer**: dark block with the inverted `Wordmark`, tagline, three link columns and a legal row. (A giant faded studio name between them is hidden for now: `SHOW_FOOTER_WORDMARK = false`.)
 5. **CartDrawer**: always mounted, opened through the store's `drawer` state.
 
 ### Cart button (internal)
@@ -85,7 +85,7 @@ Fixed size. One row.
 - **Footer**: `mt-24` (96px) above, `bg-type-0 text-static-white`. Inner `max-w-[1360px] px-4 md:px-8 pt-16 pb-10` (64 / 40px). Grid `gap-10` (40px), `md:grid-cols-[1.4fr_1fr_1fr_1fr]`.
   - Brand column: inverted `Wordmark` with `mb-6` (24px), tagline `24-M` (24/28, 500) `static-white-90` capped at `max-w-sm` (384px), then `14-R static-white-60` "{studio} · {PhotographerLink}" `mt-4` (16px).
   - Link columns: heading `12-SB` (12/16, 600, +0.5% tracking) uppercase `static-white-40`, `mb-4` (16px); links `14-R static-white-80`, `space-y-2.5` (10px).
-  - Giant studio name: `mt-16` (64px), `text-[18vw]` (`md:text-[15vw]`), `font-semibold`, `leading-[0.8]`, `tracking-[-0.06em]`, `white/[0.06]`, lowercase, one line, clipped.
+  - Giant studio name (hidden for now, `SHOW_FOOTER_WORDMARK`; the legal row then takes its `mt-16` instead of `mt-6`): `mt-16` (64px), `text-[18vw]` (`md:text-[15vw]`), `font-semibold`, `leading-[0.8]`, `tracking-[-0.06em]`, `white/[0.06]`, lowercase, one line, clipped.
   - Legal row: `mt-6 pt-6` (24px), `border-t static-white-10`, `12-R static-white-40`, `gap-2` (8px).
 
 ## Responsive behaviour
@@ -121,7 +121,7 @@ All on the app curve `[0.22, 1, 0.36, 1]` unless noted.
 - Menu button: `aria-label="Menu"`. No `aria-expanded`, and the label doesn't change to "Close" when the icon becomes ✕.
 - Phone menu: not a dialog. No focus trap, Esc doesn't close it, and the page behind isn't scroll-locked. It closes on any route change.
 - Active nav link gets `aria-current="page"` from `NavLink`.
-- The footer's giant studio name is `select-none` text with no `aria-hidden`, so it is read out.
+- The footer's giant studio name, when shown, is `select-none` text with no `aria-hidden`, so it is read out.
 
 ## Content
 
