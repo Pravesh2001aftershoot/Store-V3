@@ -32,8 +32,10 @@ export function visibleChoices(values, value, max, open) {
  * unfolds the rest in place ("Show fewer" folds them again). The chosen choice is always in view.
  * A size option whose values carry dimensions (`w`, `h` in inches) gets an in / cm switch in its header; the
  * choice is shared by every size option and saved (`sizeUnitPref`, lib/units.js).
+ * `showPrices={false}` hides every price: the header's "+$X", the size tiles' and file cards' prices and the
+ * cards' "+$X" / "Incl." (every store screen: product page, Quick buy, Builder; each prices the whole combination once).
  */
-export default function OptionGroup({ option, value, onChange, compact = false, prices = null }) {
+export default function OptionGroup({ option, value, onChange, compact = false, prices = null, showPrices = true }) {
   const current = option.values.find((v) => v.id === value)
   // Phones: 40px swatches and `md` cards (40px+ tall), whatever `compact` asks for.
   const phone = useIsPhone()
@@ -56,7 +58,7 @@ export default function OptionGroup({ option, value, onChange, compact = false, 
           {option.label}
           {option.type === 'swatch' && <span className="ml-2 font-normal text-type-2">{current?.label}</span>}
         </p>
-        {!prices && current?.delta > 0 && <span className="text-12-r text-type-2">+{money(current.delta)}</span>}
+        {showPrices && !prices && current?.delta > 0 && <span className="text-12-r text-type-2">+{money(current.delta)}</span>}
         {dims && (
           <Tabs
             variant="fill"
@@ -93,12 +95,12 @@ export default function OptionGroup({ option, value, onChange, compact = false, 
               onClick={() => onChange(v.id)}
               title={v.label}
               description={v.note}
-              aside={
+              aside={showPrices && (
                 <span className="text-right">
                   {money(sizePrice(v))}
                   {v.compareAt && <s className="block text-12-r text-type-3">{money(v.compareAt)}</s>}
                 </span>
-              }
+              )}
             />
           ))}
         </ChoiceGroup>
@@ -117,7 +119,7 @@ export default function OptionGroup({ option, value, onChange, compact = false, 
               selected={value === v.id}
               onClick={() => onChange(v.id)}
               title={choiceLabel(option, v, unit)}
-              description={option.type === 'size' ? <span className="tabular-nums">{money(sizePrice(v))}</span> : undefined}
+              description={showPrices && option.type === 'size' ? <span className="tabular-nums">{money(sizePrice(v))}</span> : undefined}
             />
           ))}
         </ChoiceGroup>
@@ -134,7 +136,7 @@ export default function OptionGroup({ option, value, onChange, compact = false, 
               onClick={() => onChange(v.id)}
               title={choiceLabel(option, v, unit)}
               description={v.note}
-              aside={<span className="text-12-r text-type-2">{extraLabel(extra(v))}</span>}
+              aside={showPrices ? <span className="text-12-r text-type-2">{extraLabel(extra(v))}</span> : undefined}
             />
           ))}
         </ChoiceGroup>

@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Check, Info, ImagesSquare, Package as PackageIcon, ArrowRight, Handbag } from '@phosphor-icons/react'
 import { categories, packages, productById, products } from '../data/catalog'
 import { getPhoto } from '../data/gallery'
-import { choicePrices, defaultVariant, sizeOf, unitPrice, packageSavePct, SHOW_PACKAGE_SAVE_BADGE } from '../lib/pricing'
+import { defaultVariant, sizeOf, unitPrice, packageSavePct, SHOW_PACKAGE_SAVE_BADGE } from '../lib/pricing'
 import { Accordion, AnimatedNumber, Badge, Button, Carousel, PhotoTile } from '../components/ui'
 import ProductMockup from '../components/ProductMockup'
 import ProductCard from '../components/ProductCard'
@@ -114,8 +114,8 @@ export function ProductView({ product, preview = false, focus }) {
 
   return (
     <div className="mx-auto max-w-[1360px] px-4 pt-6 md:px-8 md:pt-10">
-      <nav className="text-13-r text-type-3">
-        <Link to="/store" className="inline-flex items-center justify-center hover:text-type-0 max-sm:min-h-10 max-sm:min-w-10">Store</Link> <span className="mx-1.5">/</span>
+      {/* The header tabs cover the store's sections, so the trail starts at this product's tab. */}
+      <nav aria-label="Breadcrumb" className="text-13-r text-type-3">
         <Link to={`/shop/${cat.id}`} className="inline-flex items-center justify-center hover:text-type-0 max-sm:min-h-10 max-sm:min-w-10">{cat.name}</Link> <span className="mx-1.5">/</span>
         <span className="text-type-1">{product.name}</span>
       </nav>
@@ -184,10 +184,16 @@ export function ProductView({ product, preview = false, focus }) {
             )}
             <span className="text-14-r text-type-2">{wholeGallery ? 'whole gallery' : digital ? 'per photo' : product.mode === 'unit' ? 'per piece' : product.mode === 'set' ? `per set of ${product.setSize}` : `incl. ${product.book.min} photos`}</span>
           </div>
+          {/* Options carry no prices: this one price follows the whole combination. Delivery is added at checkout. */}
+          {!digital && (
+            <p className="mt-1 text-13-r text-type-3">
+              Starting price for {product.mode === 'set' ? `one set of ${product.setSize}` : product.mode === 'book' ? `one book with ${product.book.min} photos` : 'one piece'} with the options below. The final cost is worked out at checkout, once you choose a delivery method.
+            </p>
+          )}
 
           <div id="preview-options" className={cn('mt-8 space-y-7 border-t border-border pt-7', !choices.length && 'hidden')}>
             {choices.map((o) => (
-              <OptionGroup key={o.id} option={o} value={variant[o.id]} onChange={(v) => setOpt(o.id, v)} prices={choicePrices(product, variant, o.id)} />
+              <OptionGroup key={o.id} option={o} value={variant[o.id]} onChange={(v) => setOpt(o.id, v)} showPrices={false} />
             ))}
           </div>
 

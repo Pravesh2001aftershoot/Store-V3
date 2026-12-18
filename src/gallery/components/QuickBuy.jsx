@@ -16,7 +16,7 @@ import {
 import { packages, productById } from '../../data/catalog'
 import { quickBuyMenu } from '../../data/storeConfig'
 import { gallery } from '../../data/gallery'
-import { cellAspect, choicePrices, defaultOrientation, defaultVariant, frameInches, fromPrice, packagePrice, packageSavePct, packageValue, SHOW_PACKAGE_SAVE_BADGE, sizeOf, unitPrice } from '../../lib/pricing'
+import { cellAspect, defaultOrientation, defaultVariant, frameInches, fromPrice, packagePrice, packageSavePct, packageValue, SHOW_PACKAGE_SAVE_BADGE, sizeOf, unitPrice } from '../../lib/pricing'
 import { DEFAULT_CROP, printDpi, quality } from '../../lib/crop'
 import { useStore } from '../../state/store'
 import { Alert, AnimatedNumber, Badge, Button, ChoiceCard, Dialog, DialogClose, DialogBody, DialogHeader, Slider, StepProgress, Stepper, Tabs, useIsPhone } from '../../components/ui'
@@ -421,7 +421,7 @@ function FileStep({ product, variant, entry, owned, inCart, onOption }) {
       </div>
       {versions.values.length > 1 && (
         <div className="mt-5 border-t border-border pt-5">
-          <OptionGroup option={versions} value={variant.size} onChange={(v) => onOption('size', v)} compact />
+          <OptionGroup option={versions} value={variant.size} onChange={(v) => onOption('size', v)} compact showPrices={false} />
         </div>
       )}
       <ul className="mt-5 space-y-2 border-t border-border pt-5 text-13-r text-type-1">
@@ -456,7 +456,7 @@ function OptionsStep({ product, variant, entry, qty, setQty, onOption }) {
 
       <div className="mt-5 space-y-6 border-t border-border pt-5">
         {product.options.map((o) => (
-          <OptionGroup key={o.id} option={o} value={variant[o.id]} onChange={(v) => onOption(o.id, v)} compact prices={choicePrices(product, variant, o.id)} />
+          <OptionGroup key={o.id} option={o} value={variant[o.id]} onChange={(v) => onOption(o.id, v)} compact showPrices={false} />
         ))}
 
         <div className="flex items-center justify-between">

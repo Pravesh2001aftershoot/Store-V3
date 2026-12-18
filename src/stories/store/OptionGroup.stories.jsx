@@ -18,7 +18,7 @@ export default {
   component: OptionGroup,
   parameters: specDocs(spec),
   args: { option: opt('framed-print', 'size'), value: '11x14', compact: false },
-  argTypes: { option: { control: false }, onChange: { control: false }, prices: { control: false }, value: { control: 'text' }, compact: { control: 'boolean' } },
+  argTypes: { option: { control: false }, onChange: { control: false }, prices: { control: false }, value: { control: 'text' }, compact: { control: 'boolean' }, showPrices: { control: 'boolean' } },
   render: (args) => <Controlled key={args.option.id + args.option.label} {...args} />,
   decorators: [(Story) => <div className="max-w-[480px]"><Story /></div>],
 }
@@ -88,6 +88,20 @@ export const Files = {
 export const FilesDiscounted = {
   name: 'File versions (Whole Gallery)',
   args: { option: opt('digital-gallery', 'size'), value: 'original' },
+}
+
+/** How the store uses it (product page, Quick buy, Builder): no prices on any choice; the screen shows one price for the whole combination. */
+export const NoPrices = {
+  name: 'Without prices (store screens)',
+  render: () => (
+    <div className="space-y-7">
+      <Controlled option={opt('framed-print', 'size')} value="11x14" showPrices={false} />
+      <Controlled option={opt('framed-print', 'frame')} value="walnut" showPrices={false} />
+      <Controlled option={opt('framed-print', 'mat')} value="white" showPrices={false} />
+      <Controlled option={opt('framed-print', 'glazing')} value="museum" showPrices={false} />
+      <Controlled option={opt('digital-download', 'size')} value="original" showPrices={false} />
+    </div>
+  ),
 }
 
 export const Compact = {

@@ -5,14 +5,14 @@ One product option (size, colour swatch, segmented choice or card choice) with i
 | | |
 |---|---|
 | Source | `src/components/OptionGroup.jsx` (`export default OptionGroup`) |
-| Used in | `Product.jsx` (product page, full size), `Builder.jsx` (options panel, `compact`), `QuickBuy.jsx` twice (file versions and print options, `compact`). 4 uses, 3 of them `compact`. |
+| Used in | `Product.jsx` (product page, full size), `Builder.jsx` (options panel, `compact`), `QuickBuy.jsx` twice (file versions and print options, `compact`). 4 uses, 3 of them `compact`; all pass `showPrices={false}`. |
 | Built on | [ChoiceCard / ChoiceGroup](../primitives/ChoiceCard.md) (size, segmented, file and card choices), [Swatches](../primitives/Swatches.md) (`shape="circle"`), [Tabs](../primitives/Tabs.md) (`fill`, the in / cm switch), `money()` and `cn()` from `src/lib/utils.js`, `sizeUnitPref` / `sizeLabel` from `src/lib/units.js` |
 
 ## Anatomy
 
 1. **Header row**
    1. **Label**: the option name. Swatches add the chosen value's name after it.
-   2. **Price change** (optional): "+$X" when the chosen value costs extra.
+   2. **Price change** (optional): "+$X" when the chosen value costs extra. Hidden with `showPrices={false}`.
    3. **Unit switch** (size options with dimensions only): `Tabs variant="fill" role="radiogroup"` with **in** / **cm**, 96px wide, `sm` on tablet and desktop, `md` on phones. The row centres its items when it shows.
 2. **Choices**, one layout per type:
    - **Swatch**: a row of colour circles.
@@ -31,6 +31,7 @@ One product option (size, colour swatch, segmented choice or card choice) with i
 | `onChange` | `(id) => void` | required | Called with a value's `id` on click. |
 | `compact` | boolean | `false` | Smaller swatches and tiles, fewer columns. For side panels (Builder, QuickBuy). |
 | `prices` | `{ [valueId]: number }` \| null | `null` | A product priced by variant (`choicePrices` in `src/lib/pricing.js`): a size's full price with the other current choices, any other choice's difference from the chosen one. Size tiles and file cards show it, cards show "+$X" / "−$X" / "Incl.", and the header's "+$X" is hidden. |
+| `showPrices` | boolean | `true` | `false` hides every price: the header's "+$X", the size tiles' and file cards' prices (and struck compare-at), and the cards' "+$X" / "−$X" / "Incl.". Size tiles then show the label only. Every store screen uses it (product page, Quick buy, Builder): each shows the whole combination's price once instead. |
 
 ## Variants
 
@@ -105,6 +106,7 @@ Phone rules from CLAUDE.md: options are always shown as visible choices, never a
 - Size tile: value label and price ("8 × 10"" / "$65").
 - File card: "3,600px long edge" / "No watermark" / "$12".
 - Card: label, note and "+$35" or "Incl." (priced by variant: also "−$10").
+- With `showPrices={false}` (every store screen) none of the prices above show: tiles carry the label only, cards the label and note.
 
 ## Usage
 
