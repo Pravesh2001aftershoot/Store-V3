@@ -11,7 +11,7 @@ One step of a guided tour. The page dims, the control the step explains is cut o
 
 ## Anatomy
 
-1. **Dim**: covers the screen (`z-[90]`, portalled into `document.body`) and blocks clicks on the page, so the tour moves only through its own buttons.
+1. **Dim**: covers the screen (`z-[90]`, portalled into `document.body`) and blocks clicks on the page, so the tour moves only through its own buttons. With `interactive`, four blockers frame the spotlight instead of one full-screen layer, so the target itself can be clicked (a tab to open, a button to press) and the rest of the page stays blocked.
 2. **Spotlight**: a box 6px larger than the target on every side, `rounded-xl`, with a 2px ring. Its 9999px shadow is the dim, so the target shows through undimmed. It glides to the next target over 350ms on the app curve.
 3. **Card**: 320px wide (never wider than the window less 24px), `rounded-2xl`, 16px padding, the menu shadow.
 4. **Count**: "2 of 7", `12-M`. Hidden on a one-step tour.
@@ -33,6 +33,7 @@ One step of a guided tour. The page dims, the control the step explains is cut o
 | `onSkip` | fn | | Skip tour, the phone ✕ and Esc. |
 | `nextLabel` | string | `Next` | Next's words. Left as `Next`, the last step says "Done". |
 | `skipLabel` | string | `Skip tour` | Skip's words (and the ✕'s name on phones). |
+| `interactive` | bool | `false` | The target takes clicks through the spotlight. The tour decides what the click does (usually move on, as Next would). |
 | `className` | string | | Layout only, on the card. |
 
 ### Tokens (L1)
@@ -57,6 +58,7 @@ Storybook: Foundations/Coachmark › Tokens (L1).
 | Next / Back | The spotlight glides to the new target; the card fades in beside it. Focus goes to Next, so Enter moves on. |
 | Target not in the page yet | The whole screen dims and the card sits in the middle until the target mounts. |
 | Skip | Skip tour, the ✕ (phones) or Esc calls `onSkip`. |
+| Interactive | The target under the spotlight can be clicked; everything else stays blocked. |
 
 ## Placement
 
@@ -76,4 +78,5 @@ Phones (< 640px): the card is docked 12px from the bottom and sides of the scree
 
 - Do point at one control per step, and say what it does for the photographer, not where it is.
 - Do keep a tour short (under 8 steps) and give every tour a way to replay it.
+- Do keep the card's button **Next** (and **Done** at the end). When a step wants the photographer to open a tab or press a button, ring it with `interactive` and say "Click …" in the body rather than naming the next step on the button.
 - Don't use a coachmark for an error or a confirmation: use `Alert`, `Toast` or `Dialog`.

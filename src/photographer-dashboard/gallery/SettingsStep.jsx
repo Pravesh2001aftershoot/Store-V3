@@ -133,7 +133,7 @@ export default function SettingsStep({ ws }) {
 
       {/* Who can open it */}
       <div className="mt-8 rounded-2xl border border-border bg-surface-1 p-4 md:p-5">
-        <div data-tour="settings-access">
+        <div>
           <Segmented
             label="Who can open this gallery"
             value={draft.mode}
@@ -187,7 +187,7 @@ export default function SettingsStep({ ws }) {
           </div>
         )}
 
-        <div data-tour="settings-link" className="mt-5 space-y-4 border-t border-border pt-5">
+        <div className="mt-5 space-y-4 border-t border-border pt-5">
           {links.map((l) => (
             <LinkRow
               key={l.key}
@@ -211,7 +211,7 @@ export default function SettingsStep({ ws }) {
       </div>
 
       {/* What visitors can do */}
-      <div data-tour="settings-visitors" className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
         {roles && (
           <div className="sm:w-[320px]">
             <Segmented value={aud} onChange={setRole} options={draft.roles.map((r) => ({ id: r, label: rolePlural(r) }))} />

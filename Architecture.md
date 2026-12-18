@@ -35,6 +35,7 @@ src/
 ├── lib/
 │   ├── pricing.js        Pricing (by variant, with each combination's starting price by option), photo-to-quantity rules, validation, packages, cart line maths
 │   ├── crop.js           Percentage-based crop maths + print DPI / quality check
+│   ├── units.js          Print size units: `SIZE_UNITS` (in / cm), `sizeUnitPref` (the saved unit, `localStorage['store-v3:size-unit']`, `'in'` by default), `toCm`, `sizeLabel(value, unit)` (sizes, whole cm), `measureLabel(label, unit)` (any other `N"` in an option label, e.g. canvas Depth and Thickness, one decimal under 10 cm; fractions like `1/2"` untouched), `choiceLabel(option, value, unit)`. `variantLabel(product, variant, { unit })` in `pricing.js` takes the unit too. Read by `OptionGroup`, `Product`'s note, `PartSummary` (cart drawer, order summary, order confirmation), the `Cart` page's line subtitles, the Builder (slot pills, options panel, crop and review steps, its toasts), `PackageView`, `PackageCard` and Quick buy's Added step; the order record the dashboard reads (`orders.js`, `variantLabel` without `unit`) keeps the catalog's inch labels
 │   └── utils.js          cn(), money(), plural(), uid()
 ├── components/           Store UI (Layout, CartDrawer, ProductMockup, CropEditor, OptionGroup, CheckoutShell, OrderSummary, OrderConfirmation…)
 ├── lib/looks.js          What each product option changes in the mockup: `OPTION_LOOKS`, `CHOICE_LOOKS`, `optionLook`, `choiceLook`, `looksOf`, `MAT_HEX`, `TONE_FILTER`, `SHEEN`
@@ -148,6 +149,7 @@ A single React Context backed by `useReducer`.
 { lines: CartLine[], checkout: {email, firstName, …}, shipping: 'standard'|'express'|'pickup', promo: string|null }
 ```
 
+- **Size unit.** Whether print sizes read in inches or centimetres is one store-wide choice, `localStorage['store-v3:size-unit']` (`'in' | 'cm'`, via `sizeUnitPref` in `lib/units.js`), not part of the cart. Sizes are stored in inches (`w`, `h` on each size value); centimetres are worked out for display only (`Math.round(in × 2.54)`).
 - **Persistence.** The whole state object is written to `localStorage['lumen-store-v3']` on every change and read back once on boot. Lines whose product or package no longer resolves (a photographer deleted their own product or package) are dropped on load.
 - **Actions.** `add`, `update`, `replace` (one line becomes several, in place; used when edits split a line by variant), `remove`, `duplicate`, `checkout`, `shipping`, `promo`.
 - **Derived totals** are computed in the provider's `useMemo`: subtotal, package savings, item count, promo discount, shipping, tax at a flat 8.25%, and total.

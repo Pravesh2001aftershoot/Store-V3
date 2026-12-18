@@ -6,13 +6,14 @@ One product option (size, colour swatch, segmented choice or card choice) with i
 |---|---|
 | Source | `src/components/OptionGroup.jsx` (`export default OptionGroup`) |
 | Used in | `Product.jsx` (product page, full size), `Builder.jsx` (options panel, `compact`), `QuickBuy.jsx` twice (file versions and print options, `compact`). 4 uses, 3 of them `compact`. |
-| Built on | [ChoiceCard / ChoiceGroup](../primitives/ChoiceCard.md) (size, segmented, file and card choices), [Swatches](../primitives/Swatches.md) (`shape="circle"`), `money()` and `cn()` from `src/lib/utils.js` |
+| Built on | [ChoiceCard / ChoiceGroup](../primitives/ChoiceCard.md) (size, segmented, file and card choices), [Swatches](../primitives/Swatches.md) (`shape="circle"`), [Tabs](../primitives/Tabs.md) (`fill`, the in / cm switch), `money()` and `cn()` from `src/lib/utils.js`, `sizeUnitPref` / `sizeLabel` from `src/lib/units.js` |
 
 ## Anatomy
 
 1. **Header row**
    1. **Label**: the option name. Swatches add the chosen value's name after it.
    2. **Price change** (optional): "+$X" when the chosen value costs extra.
+   3. **Unit switch** (size options with dimensions only): `Tabs variant="fill" role="radiogroup"` with **in** / **cm**, 96px wide, `sm` on tablet and desktop, `md` on phones. The row centres its items when it shows.
 2. **Choices**, one layout per type:
    - **Swatch**: a row of colour circles.
    - **Size**: a grid of tiles with the size and its price.
@@ -38,9 +39,9 @@ Every choice is a Foundations component, so the looks and states come from them.
 | Type | Built with | Shows | Use for |
 |---|---|---|---|
 | `swatch` | `Swatches shape="circle"` (`sm` compact, `md` default), the value's `hex` as `bg` | Colour circles; the chosen name in the header | Frame colour, canvas edge, album cover |
-| `size` | `ChoiceCard size="sm" indicator="none"` | Label over the price (`tabular-nums`) as its description | Print sizes |
+| `size` | `ChoiceCard size="sm" indicator="none"` | Label over the price (`tabular-nums`) as its description. With `w` / `h` on the values, the header's in / cm switch sets the label's unit ("8 × 10"" or "20 × 25 cm") | Print sizes |
 | File (`size` with `note`) | `ChoiceCard indicator="none"` (`sm` compact, `md` default) | Label over the note; price (and a struck compare-at in `12-R type-3`) as `aside` | Digital Download file versions |
-| `segmented` | `ChoiceCard size="sm" indicator="none"` | Label only | Mat, depth, finish, thickness, border, photobook cover |
+| `segmented` | `ChoiceCard size="sm" indicator="none"` | Label only; an inch measurement in it follows the in / cm switch ("0.75" Gallery" ↔ "1.9 cm Gallery") | Mat, depth, finish, thickness, border, photobook cover |
 | `card` | `ChoiceCard indicator="none"` (`sm` compact, `md` default) | Label over the note; "+$X" / "Incl." in `12-R type-2` as `aside` | Glazing, mount, paper |
 
 An unknown `type` renders the header row only.

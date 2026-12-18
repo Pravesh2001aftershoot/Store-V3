@@ -4,12 +4,13 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Check, Info, ImagesSquare, Package as PackageIcon, ArrowRight, Handbag } from '@phosphor-icons/react'
 import { categories, packages, productById, products } from '../data/catalog'
 import { getPhoto } from '../data/gallery'
-import { choicePrices, defaultVariant, sizeOf, unitPrice, packageSavePct } from '../lib/pricing'
+import { choicePrices, defaultVariant, sizeOf, unitPrice, packageSavePct, SHOW_PACKAGE_SAVE_BADGE } from '../lib/pricing'
 import { Accordion, AnimatedNumber, Badge, Button, Carousel, PhotoTile } from '../components/ui'
 import ProductMockup from '../components/ProductMockup'
 import ProductCard from '../components/ProductCard'
 import OptionGroup from '../components/OptionGroup'
 import { cn, money } from '../lib/utils'
+import { sizeLabel, sizeUnitPref } from '../lib/units'
 import { useStore } from '../state/store'
 import { getActiveGalleryId } from '../data/galleries'
 import { usePurchases } from '../data/purchases'
@@ -18,6 +19,7 @@ const ease = [0.22, 1, 0.36, 1]
 
 function HowManyNote({ product, variant }) {
   const size = sizeOf(product, variant)
+  const [unit] = sizeUnitPref.use()
   let text
   if (product.mode === 'gallery')
     text = (
@@ -35,7 +37,7 @@ function HowManyNote({ product, variant }) {
     text = (
       <>
         You can select <b className="font-medium text-type-0">multiple photos</b> next. Each photo becomes its own {product.name.toLowerCase()} in{' '}
-        {size.label} — e.g. 3 photos = <b className="font-medium text-type-0">3 × {product.name}</b>.
+        {sizeLabel(size, unit)} — e.g. 3 photos = <b className="font-medium text-type-0">3 × {product.name}</b>.
       </>
     )
   else if (product.mode === 'set')
@@ -71,6 +73,9 @@ export default function Product() {
  * to the first one. Sections carry `preview-options` / `preview-details` ids so the preview can scroll;
  * `focus` is the part the preview shows, and `details` opens every section of the accordion under it.
  */
+/** Hides the Details, Shipping & production and Care accordion sections on the product page for now. */
+const HIDE_INFO_SECTIONS = true
+
 export function ProductView({ product, preview = false, focus }) {
   const [params, setParams] = useSearchParams()
   // A photographer's own product can carry images: null shows the mockup, a number shows that image.
@@ -203,7 +208,7 @@ export function ProductView({ product, preview = false, focus }) {
                   <Link key={p.id} to={`/packages/${p.id}`} className="group flex min-h-10 items-center justify-between rounded-lg px-2 py-2 text-14-r transition hover:bg-surface-2">
                     <span>{p.name}</span>
                     <span className="flex items-center gap-2 text-type-2">
-                      {packageSavePct(p) > 0 && <Badge tone="success">Save {packageSavePct(p)}%</Badge>}
+                      {SHOW_PACKAGE_SAVE_BADGE && packageSavePct(p) > 0 && <Badge tone="success">Save {packageSavePct(p)}%</Badge>}
                       <ArrowRight size={16} className="transition group-hover:translate-x-1" />
                     </span>
                   </Link>
@@ -213,12 +218,13 @@ export function ProductView({ product, preview = false, focus }) {
           )}
 
           <div id="preview-details" />
-          <Accordion
+          {/* Details, Shipping & production and Care are hidden for now (HIDE_INFO_SECTIONS); digital products keep Delivery and Licence. */}
+          {(digital || !HIDE_INFO_SECTIONS) && <Accordion
             className="mt-8"
             defaultOpen={0}
             expanded={focus === 'details'}
             items={[
-              {
+              ...(HIDE_INFO_SECTIONS ? [] : [{
                 q: 'Details',
                 a: (
                   <>
@@ -232,18 +238,18 @@ export function ProductView({ product, preview = false, focus }) {
                     </ul>
                   </>
                 ),
-              },
+              }]),
               ...(digital
                 ? [
                     { q: 'Delivery', a: 'Nothing is shipped. As soon as you pay, the files unlock in your gallery: download them in High res from a photo, a selection or the whole gallery, as often as you like.' },
                     { q: 'Licence', a: 'For personal use: print them anywhere, share them with family and friends and post them online with credit. Ask your photographer about commercial use.' },
                   ]
-                : [
+                : HIDE_INFO_SECTIONS ? [] : [
                     ...(product.shipping ? [{ q: 'Shipping & production', a: <p className="whitespace-pre-line">{product.shipping}</p> }] : []),
                     ...(product.care ? [{ q: 'Care', a: <p className="whitespace-pre-line">{product.care}</p> }] : []),
                   ]),
             ]}
-          />
+          />}
         </div>
       </div>
 

@@ -46,12 +46,15 @@ function fits(side, p, w, h) {
  *   window; if neither side fits it sits at the bottom of the screen.
  * - `onNext`, `onBack` (no Back without it), `onSkip` (Skip tour, ✕ and Esc). `nextLabel` (`Next`; the last step
  *   says `Done`), `skipLabel` (`Skip tour`).
+ * - `interactive`: the target takes clicks through the spotlight (a tab to open, a button to press); the rest of the
+ *   page stays blocked. The tour decides what a click on it does.
  * Phones (< 640px): the card is docked at the bottom of the screen (at the top when the target is under it), full
- * width, its buttons stacked (Next on top), and Skip is the ✕. The dim blocks the page underneath: the tour moves only through its own buttons.
+ * width, its buttons stacked (Next on top), and Skip is the ✕. The dim blocks the page underneath: the tour moves only
+ * through its own buttons, or through the target when `interactive`.
  */
 export function Coachmark({
   open, target, title, children, step, total, side = 'bottom',
-  onNext, onBack, onSkip, nextLabel = 'Next', skipLabel = 'Skip tour', className,
+  onNext, onBack, onSkip, nextLabel = 'Next', skipLabel = 'Skip tour', interactive = false, className,
 }) {
   const phone = useIsPhone()
   const card = useRef(null)
@@ -115,9 +118,19 @@ export function Coachmark({
   return createPortal(
     <AnimatePresence>
       {open && (
-        <motion.div key="coachmark" className="fixed inset-0 z-[90]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2, ease }}>
-          {/* The dim, with the target cut out: one box whose huge shadow is the dim. Blocks clicks on the page. */}
-          <div className="absolute inset-0" aria-hidden />
+        <motion.div key="coachmark" className="pointer-events-none fixed inset-0 z-[90]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2, ease }}>
+          {/* The dim, with the target cut out: one box whose huge shadow is the dim. Blocks clicks on the page,
+              round the target too unless `interactive`, when four blockers frame the spotlight instead. */}
+          {interactive && rect ? (
+            [
+              { left: 0, top: 0, right: 0, height: Math.max(rect.top, 0) },
+              { left: 0, right: 0, bottom: 0, top: rect.top + rect.height },
+              { left: 0, top: rect.top, height: rect.height, width: Math.max(rect.left, 0) },
+              { right: 0, top: rect.top, height: rect.height, left: rect.left + rect.width },
+            ].map((style, i) => <div key={i} aria-hidden className="pointer-events-auto absolute" style={style} />)
+          ) : (
+            <div className="pointer-events-auto absolute inset-0" aria-hidden />
+          )}
           {rect ? (
             <motion.div
               aria-hidden
@@ -142,7 +155,7 @@ export function Coachmark({
             transition={{ duration: 0.25, ease }}
             style={phone ? undefined : { left: pos?.x ?? 0, top: pos?.y ?? 0, width: `min(${WIDTH}px, calc(100vw - ${EDGE * 2}px))` }}
             className={cn(
-              'absolute rounded-2xl border-(length:--stroke) border-(color:--ui--border-coachmark) bg-(--ui--surface-coachmark) p-4 shadow-[0_20px_50px_-20px_rgba(0,0,0,.35)]',
+              'pointer-events-auto absolute rounded-2xl border-(length:--stroke) border-(color:--ui--border-coachmark) bg-(--ui--surface-coachmark) p-4 shadow-[0_20px_50px_-20px_rgba(0,0,0,.35)]',
               phone && (high ? 'inset-x-3 top-3 pt-[max(16px,env(safe-area-inset-top))]' : 'inset-x-3 bottom-3 pb-[max(16px,env(safe-area-inset-bottom))]'),
               className
             )}

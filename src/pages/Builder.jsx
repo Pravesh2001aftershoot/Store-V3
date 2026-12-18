@@ -12,6 +12,7 @@ import {
   cellAspect, choicePrices, defaultOrientation, defaultVariant, lineQty, lineTotal, packagePrice, packageValue, requirement, requirementText,
   sizeOf, unitPrice, validate, variantLabel, bookExtras, frameInches,
 } from '../lib/pricing'
+import { sizeLabel, sizeUnitPref } from '../lib/units'
 import { DEFAULT_CROP, printDpi, quality } from '../lib/crop'
 import { useStore } from '../state/store'
 import { Alert, AnimatedNumber, Badge, Button, IconButton, Slider, Tabs, ToastStack, useIsPhone } from '../components/ui'
@@ -190,6 +191,7 @@ function TopBar({ title, step, goTo, canGo, total, compareAt, onClose, noCrop })
 }
 
 function SlotPill({ slot, active, onClick, index }) {
+  const [unit] = sizeUnitPref.use()
   const v = validate(slot.product, slot.photos.length, slot.qty)
   const req = requirement(slot.product, slot.qty)
   return (
@@ -209,7 +211,7 @@ function SlotPill({ slot, active, onClick, index }) {
           {slot.qty > 1 && `${slot.qty} × `}
           {slot.product.name}
         </p>
-        <p className="truncate text-12-r text-type-2">{variantLabel(slot.product, slot.variant)}</p>
+        <p className="truncate text-12-r text-type-2">{variantLabel(slot.product, slot.variant, { unit })}</p>
       </div>
       <span className={cn('flex items-center gap-1 text-12-r tabular-nums', v.ok ? 'text-type-success' : 'text-type-2')}>
         {v.ok ? <CheckCircle size={16} weight="fill" /> : `${slot.photos.length}/${req.min === req.max ? req.max : req.min + '+'}`}
@@ -362,12 +364,13 @@ function PhotosStep({ slot, toggle, selectMany, clear }) {
 // Step 2 – Crop
 
 function VariantPanel({ slot, draft, setDraft, twin, locked, onApply }) {
+  const [unit] = sizeUnitPref.use()
   const { product } = slot
   const changed = draft && !sameVariant(draft, slot.variant)
   const canSplit = product.mode === 'unit' && slot.photos.length > 1
   const per = product.mode === 'unit'
   const priceOf = (v) => (per ? unitPrice(product, v) : unitPrice(product, v, slot.photos.length))
-  const twinLabel = twin && `${product.name} ${sizeOf(product, twin.variant).label}`
+  const twinLabel = twin && `${product.name} ${sizeLabel(sizeOf(product, twin.variant), unit)}`
   const actionsRef = useRef(null)
   const phone = useIsPhone()
   const draftKey = draft ? JSON.stringify(draft) : ''
@@ -381,7 +384,7 @@ function VariantPanel({ slot, draft, setDraft, twin, locked, onApply }) {
       <div className="flex items-start justify-between gap-3 p-3">
         <div className="min-w-0">
           <p className="text-13-sb">Print options</p>
-          <p className="text-12-r text-type-2">{variantLabel(product, slot.variant)}</p>
+          <p className="text-12-r text-type-2">{variantLabel(product, slot.variant, { unit })}</p>
         </div>
         {locked ? (
           <Badge tone="muted" className="shrink-0">Set by package</Badge>
@@ -444,6 +447,7 @@ function VariantPanel({ slot, draft, setDraft, twin, locked, onApply }) {
 }
 
 function CropStep({ slots, items, index, setIndex, updatePhoto, removePhoto, locked, onSwitch }) {
+  const [unit] = sizeUnitPref.use()
   // Phones: 40px orientation options, zoom buttons, Reset and Remove; a 40px tall zoom slider.
   const phone = useIsPhone()
   const cur = items[index]
@@ -500,7 +504,7 @@ function CropStep({ slots, items, index, setIndex, updatePhoto, removePhoto, loc
                 {first && (
                   <span className="w-16 shrink-0 self-center text-11-r text-type-3">
                     <span className="block truncate" title={s.product.name}>{s.qty ? s.product.name : `Item ${it.si + 1}`}</span>
-                    <span className="text-type-1">{sizeOf(s.product, s.variant).label}</span>
+                    <span className="text-type-1">{sizeLabel(sizeOf(s.product, s.variant), unit)}</span>
                   </span>
                 )}
                 <button
@@ -602,6 +606,7 @@ function CropStep({ slots, items, index, setIndex, updatePhoto, removePhoto, loc
 // Step 3 – Review
 
 function ReviewStep({ state, slots, goCrop, total, compareAt, noCrop }) {
+  const [unit] = sizeUnitPref.use()
   const phone = useIsPhone()
   const pkg = state.packageId && packageById[state.packageId]
   return (
@@ -659,7 +664,7 @@ function ReviewStep({ state, slots, goCrop, total, compareAt, noCrop }) {
                     <p className="text-16-sb">{s.product.name}</p>
                     {!pkg && s.split && <Badge tone="success">New item</Badge>}
                   </div>
-                  <p className="text-13-r text-type-2">{variantLabel(s.product, s.variant)}</p>
+                  <p className="text-13-r text-type-2">{variantLabel(s.product, s.variant, { unit })}</p>
                 </div>
                 {!pkg && <p className="text-16-sb">{money(slotTotal(s))}</p>}
               </div>
@@ -707,6 +712,7 @@ export default function Builder() {
   const [params] = useSearchParams()
   const nav = useNavigate()
   const { lines, dispatch, setDrawer } = useStore()
+  const [unit] = sizeUnitPref.use()
   const [state, setState] = useState(() => initFrom(kind, id, Object.fromEntries(params), lines))
   // Digital files (Digital Download) have nothing to crop: the wizard goes Photos → Review.
   const noCrop = !!state?.slots?.length && state.slots.every((s) => s.product.digital)
@@ -770,13 +776,13 @@ export default function Builder() {
     const r = (scope === 'photo' ? switchPhotoVariant : switchSlotVariant)(slots, cur.si, cur.pi, variant)
     setState((st) => ({ ...st, slots: r.slots }))
     send({ type: 'restructured', cropIndex: r.index, slotCount: r.slots.length })
-    const name = `${src.product.name} ${sizeOf(src.product, variant).label}`
+    const name = `${src.product.name} ${sizeLabel(sizeOf(src.product, variant), unit)}`
     setFlash(
       {
         split: `Added as a new item · ${name}`,
         joined: `Moved to your ${name} item`,
         merged: `Combined with your matching ${name} item`,
-        switched: `Switched to ${variantLabel(src.product, variant)}`,
+        switched: `Switched to ${variantLabel(src.product, variant, { unit })}`,
       }[r.outcome]
     )
   }
@@ -828,7 +834,7 @@ export default function Builder() {
     ? `${pkg.name} Package`
     : slots.length > 1
       ? `${slot.product.name} · ${plural(slots.length, 'item')}`
-      : `${slot.product.name} · ${variantLabel(slot.product, slot.variant)}`
+      : `${slot.product.name} · ${variantLabel(slot.product, slot.variant, { unit })}`
 
   // bottom bar summary text
   const v = validate(slot.product, slot.photos.length, slot.qty)
@@ -836,9 +842,9 @@ export default function Builder() {
   let summary
   if (step === STEP.PHOTOS) {
     if (!slot.photos.length) summary = requirementText(slot.product, slot.qty)
-    else if (slot.product.mode === 'book') summary = `${plural(slot.photos.length, 'photo')} → 1 × ${slot.product.name} ${sizeOf(slot.product, slot.variant).label}`
+    else if (slot.product.mode === 'book') summary = `${plural(slot.photos.length, 'photo')} → 1 × ${slot.product.name} ${sizeLabel(sizeOf(slot.product, slot.variant), unit)}`
     else if (slot.product.digital) summary = `${plural(slot.photos.length, 'photo')} → ${plural(qty, 'high-res file')}`
-    else summary = `${plural(slot.photos.length, 'photo')} → ${qty} × ${slot.product.name} ${sizeOf(slot.product, slot.variant).label}`
+    else summary = `${plural(slot.photos.length, 'photo')} → ${qty} × ${slot.product.name} ${sizeLabel(sizeOf(slot.product, slot.variant), unit)}`
   } else if (step === STEP.CROP) summary = 'Adjust each crop, then review your order'
   else summary = 'Everything look right?'
 
@@ -865,7 +871,7 @@ export default function Builder() {
                     <ProductMockup product={slot.product} variant={slot.variant} items={slot.photos} className="aspect-square" />
                     <div className="p-4">
                       <p className="text-16-sb">{slot.product.name}</p>
-                      <p className="text-13-r text-type-2">{variantLabel(slot.product, slot.variant)}</p>
+                      <p className="text-13-r text-type-2">{variantLabel(slot.product, slot.variant, { unit })}</p>
                       <Button variant="ghost" size="sm" icon={ArrowLeft} onClick={close} className="-ml-3 mt-2">
                         Change options
                       </Button>

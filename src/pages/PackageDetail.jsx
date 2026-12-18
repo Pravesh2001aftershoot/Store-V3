@@ -2,6 +2,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ImagesSquare, Tag, Info, ArrowRight } from '@phosphor-icons/react'
 import { packageById, packages, productById } from '../data/catalog'
+import { sizeUnitPref } from '../lib/units'
 import { defaultVariant, packagePrice, packageSavePct, packageValue, requirementText, slotValue, variantLabel } from '../lib/pricing'
 import { Badge, Button, Reveal } from '../components/ui'
 import ProductMockup from '../components/ProductMockup'
@@ -24,6 +25,7 @@ export default function PackageDetail() {
  */
 export function PackageView({ pkg: given, preview = false }) {
   const nav = useNavigate()
+  const [unit] = sizeUnitPref.use()
   const pkg = preview ? { ...given, slots: given.slots.filter((s) => productById[s.productId]) } : given
   if (preview && !pkg.slots.length) {
     return (
@@ -100,7 +102,7 @@ export function PackageView({ pkg: given, preview = false }) {
                       <p className="text-14-sb">
                         {s.qty} × {product.name}
                       </p>
-                      <p className="truncate text-12-r text-type-2">{variantLabel(product, v)}</p>
+                      <p className="truncate text-12-r text-type-2">{variantLabel(product, v, { unit })}</p>
                       <p className="text-12-r text-type-3">{requirementText(product, product.mode === 'book' ? undefined : s.qty)}</p>
                     </div>
                     <span className="text-13-r text-type-3 line-through">{money(slotValue(s))}</span>

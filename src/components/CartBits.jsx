@@ -2,6 +2,7 @@ import { productById, packageById } from '../data/catalog'
 import { getPhoto } from '../data/gallery'
 import { cellAspect, lineQty, variantLabel, sizeOf } from '../lib/pricing'
 import { plural } from '../lib/utils'
+import { sizeLabel, sizeUnitPref } from '../lib/units'
 import CroppedImage from './CroppedImage'
 import ProductMockup from './ProductMockup'
 
@@ -32,11 +33,13 @@ export const lineDuplicable = (line) => !lineParts(line).every((p) => p.product.
 export function PartSummary({ part }) {
   const qty = lineQty(part.product, part.photos.length)
   const size = sizeOf(part.product, part.variant)
+  // Print sizes read in the client's chosen unit (in / cm); file versions keep their label.
+  const [unit] = sizeUnitPref.use()
   if (part.product.mode === 'gallery') return <span>Every photo in your gallery · {size.label}</span>
   if (part.product.digital) return <span>{plural(qty, 'high-res file')} · {size.label}</span>
   return (
     <span>
-      {qty} × {part.product.name} {size.label}
+      {qty} × {part.product.name} {sizeLabel(size, unit)}
       {part.product.mode === 'book' && ` · ${plural(part.photos.length, 'photo')}`}
     </span>
   )
@@ -64,4 +67,4 @@ export function PhotoStrip({ part, max = 8, size = 'h-9' }) {
   )
 }
 
-export const partVariantText = (part) => variantLabel(part.product, part.variant, { skipSize: true })
+export const partVariantText = (part, unit = 'in') => variantLabel(part.product, part.variant, { skipSize: true, unit })

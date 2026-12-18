@@ -71,6 +71,23 @@ export const NoTarget = {
   },
 }
 
+/** `interactive`: the ringed button takes the click (and moves the tour on); the rest of the page stays blocked. */
+export const Interactive = {
+  name: 'Interactive target',
+  render: () => {
+    const [open, setOpen] = useState(true)
+    return (
+      <div className="flex min-h-[320px] items-start gap-2 p-6">
+        <Button variant="outline" onClick={() => setOpen(true)}>Show</Button>
+        <span data-story-tour="click-me" className="inline-flex"><Button icon={RocketLaunch} onClick={() => setOpen(false)}>Publish</Button></span>
+        <Coachmark open={open} interactive target='[data-story-tour="click-me"]' title="Publish this gallery" step={1} total={1} onNext={() => setOpen(false)} onSkip={() => setOpen(false)}>
+          Click Publish, or press Next.
+        </Coachmark>
+      </div>
+    )
+  },
+}
+
 export const Tokens = {
   name: 'Tokens (L1)',
   render: () => (

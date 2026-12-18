@@ -38,7 +38,7 @@ const SHARE_METHODS = ['links', 'email', 'qr']
  * draft, where a note above the card says so (DraftNote). No page title; one "Share your gallery" card with three tabs: Links (each link with its passwords, download
  * PINs and expiry, built from the Settings step), Email (one email for everyone; wording, details and
  * recipients editable) and QR code (one QR card); then the history of emails sent. The open tab is in the
- * URL (`?share=links|email|qr`), so the guided tour can open each one.
+ * URL (`?share=links|email|qr`), so a link can open any of them.
  * (Send is simulated in the prototype: it checks there are recipients and toasts.)
  */
 export default function ShareStep({ ws }) {
@@ -63,7 +63,7 @@ export default function ShareStep({ ws }) {
         <section className="min-w-0 overflow-hidden rounded-2xl border border-border bg-surface-1">
           <div className="flex flex-col gap-3 border-b border-border px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 md:px-6 md:py-4">
             <h1 className="whitespace-nowrap text-20-m text-type-0 max-sm:text-16-sb">Share your gallery</h1>
-            <div data-tour="share-methods" className="w-full sm:w-[320px]">
+            <div className="w-full sm:w-[320px]">
               <Segmented value={method} onChange={setMethod} options={[{ id: 'links', label: 'Links' }, { id: 'email', label: 'Email' }, { id: 'qr', label: 'QR code' }]} />
             </div>
           </div>

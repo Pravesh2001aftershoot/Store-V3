@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { CaretDown, CaretUp } from '@phosphor-icons/react'
 import { money, cn } from '../lib/utils'
-import { Button, ChoiceCard, ChoiceGroup, Swatches, useIsPhone } from './ui'
+import { SIZE_UNITS, choiceLabel, sizeUnitPref } from '../lib/units'
+import { Button, ChoiceCard, ChoiceGroup, Swatches, Tabs, useIsPhone } from './ui'
 
 /**
  * How many choices show before the rest fold behind "Show N more", by layout: two full rows of size tiles
@@ -29,6 +30,8 @@ export function visibleChoices(values, value, max, open) {
  * their price and choices their add-on.
  * Long lists (more than OPTION_VISIBLE + 1 choices) show the first few, then a "Show N more" link that
  * unfolds the rest in place ("Show fewer" folds them again). The chosen choice is always in view.
+ * A size option whose values carry dimensions (`w`, `h` in inches) gets an in / cm switch in its header; the
+ * choice is shared by every size option and saved (`sizeUnitPref`, lib/units.js).
  */
 export default function OptionGroup({ option, value, onChange, compact = false, prices = null }) {
   const current = option.values.find((v) => v.id === value)
@@ -40,18 +43,32 @@ export default function OptionGroup({ option, value, onChange, compact = false, 
   const extra = (v) => (prices ? prices[v.id] ?? 0 : v.delta ?? 0)
   const extraLabel = (n) => (n > 0 ? `+${money(n)}` : n < 0 ? `−${money(-n)}` : 'Incl.')
   const [open, setOpen] = useState(false)
+  const dims = option.type === 'size' && !files && option.values.some((v) => v.w && v.h)
+  const [unit, setUnit] = sizeUnitPref.use()
   const max = OPTION_VISIBLE[files ? 'files' : option.type === 'size' && (compact || phone) ? 'sizeNarrow' : option.type]
   const shown = max ? visibleChoices(option.values, value, max, open) : option.values
   const folds = max != null && option.values.length > max + 1
   const more = option.values.length - shown.length
   return (
     <div>
-      <div className={cn('flex items-baseline justify-between', compact ? 'mb-2' : 'mb-2.5')}>
+      <div className={cn('flex justify-between gap-3', dims ? 'items-center' : 'items-baseline', compact ? 'mb-2' : 'mb-2.5')}>
         <p className="text-13-m text-type-0">
           {option.label}
           {option.type === 'swatch' && <span className="ml-2 font-normal text-type-2">{current?.label}</span>}
         </p>
         {!prices && current?.delta > 0 && <span className="text-12-r text-type-2">+{money(current.delta)}</span>}
+        {dims && (
+          <Tabs
+            variant="fill"
+            size={phone ? 'md' : 'sm'}
+            role="radiogroup"
+            label="Size unit"
+            items={SIZE_UNITS}
+            value={unit}
+            onChange={setUnit}
+            className="w-24 shrink-0"
+          />
+        )}
       </div>
 
       {option.type === 'swatch' && (
@@ -99,7 +116,7 @@ export default function OptionGroup({ option, value, onChange, compact = false, 
               indicator="none"
               selected={value === v.id}
               onClick={() => onChange(v.id)}
-              title={v.label}
+              title={choiceLabel(option, v, unit)}
               description={option.type === 'size' ? <span className="tabular-nums">{money(sizePrice(v))}</span> : undefined}
             />
           ))}
@@ -115,7 +132,7 @@ export default function OptionGroup({ option, value, onChange, compact = false, 
               indicator="none"
               selected={value === v.id}
               onClick={() => onChange(v.id)}
-              title={v.label}
+              title={choiceLabel(option, v, unit)}
               description={v.note}
               aside={<span className="text-12-r text-type-2">{extraLabel(extra(v))}</span>}
             />

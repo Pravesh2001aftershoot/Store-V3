@@ -14,6 +14,9 @@ import { Button, IconButton, useIsPhone } from './ui'
 
 const ease = [0.22, 1, 0.36, 1]
 
+/** The store footer's oversized studio name ("aftershoot") is hidden for now. Set to true to show it. */
+const SHOW_FOOTER_WORDMARK = false
+
 /** Photographer branding — swap `gallery.logo` for the photographer's own logo. */
 export function Wordmark({ className, inverted = false }) {
   return (
@@ -192,12 +195,13 @@ function Footer() {
             </div>
           ))}
         </div>
-        <div className="mt-16 overflow-hidden">
+        {/* The oversized studio name ("aftershoot") is hidden for now: SHOW_FOOTER_WORDMARK. */}
+        {SHOW_FOOTER_WORDMARK && <div className="mt-16 overflow-hidden">
           <p className="select-none whitespace-nowrap text-[18vw] font-semibold leading-[0.8] tracking-[-0.06em] text-static-white-10 md:text-[15vw]">
             {gallery.studio.toLowerCase()}
           </p>
-        </div>
-        <div className="mt-6 flex flex-col justify-between gap-2 border-t border-static-white-10 pt-6 text-12-r text-static-white-40 sm:flex-row">
+        </div>}
+        <div className={cn('flex flex-col justify-between gap-2 border-t border-static-white-10 pt-6 text-12-r text-static-white-40 sm:flex-row', SHOW_FOOTER_WORDMARK ? 'mt-6' : 'mt-16')}>
           <span>© 2026 {gallery.studio}. Prototype store.</span>
           <span>Powered by your photographer’s gallery</span>
         </div>

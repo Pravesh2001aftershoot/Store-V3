@@ -1,5 +1,6 @@
 import { productById, packageById } from '../data/catalog'
 import { plural } from './utils'
+import { choiceLabel } from './units'
 
 export const getOption = (product, optId) => product.options.find((o) => o.id === optId)
 
@@ -13,10 +14,11 @@ export const defaultVariant = (product, overrides = {}) =>
 
 export const sizeOf = (product, variant) => getValue(product, 'size', variant.size)
 
-export const variantLabel = (product, variant, { skipSize = false } = {}) =>
+/** "8 × 10" · Black Oak · No mat". `unit` ('in' | 'cm', the client's `sizeUnitPref`) converts sizes and inch measurements; the dashboard leaves it as inches. */
+export const variantLabel = (product, variant, { skipSize = false, unit = 'in' } = {}) =>
   product.options
     .filter((o) => !(skipSize && o.id === 'size'))
-    .map((o) => getValue(product, o.id, variant[o.id])?.label)
+    .map((o) => choiceLabel(o, getValue(product, o.id, variant[o.id]), unit))
     .filter(Boolean)
     .join(' · ')
 
@@ -175,6 +177,9 @@ export const packagePrice = (pkg) => {
   if (typeof pkg.price === 'number') return Math.min(pkg.price, value)
   return Math.round((value * (1 - pkg.discount)) / 5) * 5
 }
+/** The "Save N%" badge on packages (package cards, the product page's package list, Quick buy's package rows) is hidden for now. Set to true to show it. */
+export const SHOW_PACKAGE_SAVE_BADGE = false
+
 /** Whole-percent saving against buying separately (0 when there's none). */
 export const packageSavePct = (pkg) => {
   const value = packageValue(pkg)

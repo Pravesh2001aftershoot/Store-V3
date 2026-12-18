@@ -1,7 +1,8 @@
+import { sizeLabel, sizeUnitPref } from '../lib/units'
 import { Link } from 'react-router-dom'
 import { Check, ArrowUpRight } from '@phosphor-icons/react'
 import { productById } from '../data/catalog'
-import { defaultVariant, packagePrice, packageSavePct, packageValue, sizeOf } from '../lib/pricing'
+import { defaultVariant, packagePrice, packageSavePct, packageValue, SHOW_PACKAGE_SAVE_BADGE, sizeOf } from '../lib/pricing'
 import { cn, money } from '../lib/utils'
 import ProductMockup from './ProductMockup'
 import { Badge } from './ui'
@@ -25,6 +26,7 @@ export function PackageCollage({ pkg, counts = true, className }) {
 }
 
 export default function PackageCard({ pkg, dark = false }) {
+  const [unit] = sizeUnitPref.use()
   const value = packageValue(pkg)
   const price = packagePrice(pkg)
   return (
@@ -39,7 +41,7 @@ export default function PackageCard({ pkg, dark = false }) {
         <div className="transition-transform duration-[900ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.04]">
           <PackageCollage pkg={pkg} />
         </div>
-        {packageSavePct(pkg) > 0 && (
+        {SHOW_PACKAGE_SAVE_BADGE && packageSavePct(pkg) > 0 && (
           <Badge tone="success" className="absolute right-3 top-3 border-0">
             Save {packageSavePct(pkg)}%
           </Badge>
@@ -71,7 +73,7 @@ export default function PackageCard({ pkg, dark = false }) {
             return (
               <li key={s.id} className="flex items-center gap-2">
                 <Check size={12} weight="bold" className={dark ? 'text-static-white-40' : 'text-type-3'} />
-                {s.qty} × {p.name} · {sizeOf(p, defaultVariant(p, s.variant)).label}
+                {s.qty} × {p.name} · {sizeLabel(sizeOf(p, defaultVariant(p, s.variant)), unit)}
               </li>
             )
           })}

@@ -9,11 +9,12 @@ import { useDocked } from '../lib/hooks'
 
 // The gallery editor's guided tour. It starts by itself when photos first arrive in a gallery (files,
 // a folder or a drop): always in the account's first gallery and in a gallery started from a sample's
-// Use this as a template, and in any other gallery only while
-// the account hasn't seen it. It follows the order of the work: make it yours (the four looks in Design,
-// in one step), then who gets in (Settings), then publish and share (Share: Publish this gallery, then
-// Links, Email and QR code). Skip tour, Esc or Done ends it and marks it seen for the account; the
-// Signpost button at the bottom of the step rail replays it from the start.
+// Use this as a template, and in any other gallery only while the account hasn't seen it. It follows the
+// order of the work: make it yours (the four looks in Design), then the photographer opens Settings and
+// Share themselves from the step rail (clicking the spotlit tab, or Next), publishes, and the last step
+// points at the replay button. Every step's buttons are Next and Skip tour (the last says Done). Skip
+// tour, Esc or Done ends it and marks it seen for the account; the Signpost button at the bottom of the
+// step rail replays it from the start.
 
 /** `{ [email]: 'done' }`: the accounts that finished or skipped the tour, in this browser. */
 const seenStore = persisted('store-v3:dash-gallery-tour', (k) => {
@@ -23,59 +24,38 @@ const seenStore = persisted('store-v3:dash-gallery-tour', (k) => {
 
 /**
  * The steps, in order. `target` is a `data-tour` value in the page; `screen` is the gallery step the
- * target lives on (the rail's icons are on every step, so those have none), `query` anything that step
- * puts in the URL (the Share tab). `narrowSide`: the card's side below 960px, where the target moves
- * (Design's looks are a rail on the right when docked, a row of chips above the preview otherwise). `next`: Next's words. `action: 'publish'`: Next publishes the gallery
- * first; that step is left out when the gallery has already been published once.
+ * step is shown on (the rail is on every step, so the replay step has none). `narrowSide`: the card's
+ * side below 960px, where the target moves (Design's looks are a rail on the right when docked, a row of
+ * chips above the preview otherwise). `opens`: the target is a rail tab the photographer clicks; opening
+ * that screen, by the tab or by Next, moves the tour on. `action: 'publish'`: clicking the spotlit
+ * Publish gallery or Next publishes the gallery and moves on; that step is left out when the gallery has
+ * already been published once.
  */
 export const TOUR = [
   {
     id: 'looks', screen: 'design', target: 'design-looks', side: 'left', narrowSide: 'bottom',
     title: 'Make it yours',
     body: 'Cover, Grid, Collection headings and Footer: pick one to change it, and the preview updates as you go.',
-    next: 'Show me Settings',
   },
   {
-    id: 'access', screen: 'settings', target: 'settings-access', side: 'bottom',
-    title: 'Who can open the gallery',
-    body: 'One link for everyone, or by role: clients, guests and vendors each get their own access and permissions.',
+    id: 'open-settings', screen: 'design', target: 'step-settings', side: 'right', opens: 'settings',
+    title: 'Open Settings',
+    body: 'Click Settings to choose who can open the gallery, its link and expiry, and what visitors can do.',
   },
   {
-    id: 'link', screen: 'settings', target: 'settings-link', side: 'top',
-    title: 'Your gallery link',
-    body: 'Edit the gallery name in the link, copy it, and choose a date for the gallery to expire.',
-  },
-  {
-    id: 'visitors', screen: 'settings', target: 'settings-visitors', side: 'bottom',
-    title: 'What visitors can do',
-    body: 'Settings are grouped as Access, Engagement and Privacy. Switch on what you need, or search for one, then Save.',
-    next: 'Show me Share',
+    id: 'open-share', screen: 'settings', target: 'step-share', side: 'right', opens: 'share',
+    title: 'Now explore Share',
+    body: 'Access, Engagement and Privacy are all here whenever you need them. Click Share to publish the gallery and send it.',
   },
   {
     id: 'publish', screen: 'share', target: 'share-publish', side: 'bottom', action: 'publish',
     title: 'Publish this gallery',
-    body: 'Your gallery is a draft until it’s published. Publishing unlocks sharing, and your links stay the same from then on.',
-    next: 'Publish gallery',
-  },
-  {
-    id: 'share-links', screen: 'share', query: 'share=links', target: 'share-methods', side: 'bottom',
-    title: 'Share a link',
-    body: 'Copy the gallery link, with its passwords and download PINs, and send it however you like.',
-  },
-  {
-    id: 'share-email', screen: 'share', query: 'share=email', target: 'share-methods', side: 'bottom',
-    title: 'Send it by email',
-    body: 'Write one email for everyone, pick the recipients and send it from here.',
-  },
-  {
-    id: 'share-qr', screen: 'share', query: 'share=qr', target: 'share-methods', side: 'bottom',
-    title: 'Print a QR code',
-    body: 'Download a QR card for a print, a card or a screen at the event.',
+    body: 'Your gallery is a draft until it’s published. Publish it here, or press Next, and it’s ready to share by link, email or QR code.',
   },
   {
     id: 'replay', target: 'tour-replay', side: 'right',
     title: 'Take the tour again anytime',
-    body: 'This button at the bottom of the rail replays the tour from the start.',
+    body: 'That’s the tour. Start it again from this button at the bottom of the step rail.',
   },
 ]
 
@@ -108,9 +88,7 @@ export function useGalleryTour({ id, base, screen, empty, template, published, o
 
   const go = (i, list = steps) => {
     const s = list[i]
-    const url = `${base}/${s.screen}${s.query ? `?${s.query}` : ''}`
-    // Another screen, or the same one with a different tab (Share's Links / Email / QR code).
-    if (s.screen && (s.screen !== screen || s.query)) navigate(url, { replace: s.screen === screen })
+    if (s.screen && s.screen !== screen) navigate(`${base}/${s.screen}`)
     setAt(i)
   }
   const start = () => {
@@ -123,6 +101,15 @@ export function useGalleryTour({ id, base, screen, empty, template, published, o
     const t = setTimeout(() => { setQueued(false); start() }, 700)
     return () => clearTimeout(t)
   }, [queued]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The photographer clicked the spotlit tab (an `opens` step), or published from the spotlit button:
+  // move on. Next gets here too, but by then `at` has already moved past the step.
+  useEffect(() => {
+    if (at !== null && steps[at]?.opens === screen) go(at + 1)
+  }, [screen]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (at !== null && published && steps[at]?.action === 'publish') go(at + 1)
+  }, [published]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const end = () => { setAt(null); setQueued(false); setSeenBy((m) => ({ ...m, [email]: 'done' })) }
   return {
@@ -150,7 +137,7 @@ export default function GalleryTour({ tour }) {
       step={tour.at + 1}
       total={tour.steps.length}
       title={s?.title}
-      nextLabel={s?.next}
+      interactive={!!(s?.opens || s?.action)}
       onNext={tour.next}
       onBack={tour.back}
       onSkip={tour.skip}

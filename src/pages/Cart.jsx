@@ -5,6 +5,7 @@ import { useStore } from '../state/store'
 import { lineCompareAt, lineSubtotal, unitPrice, sizeOf } from '../lib/pricing'
 import { money, plural } from '../lib/utils'
 import { Badge, Button, SplitText, useIsPhone } from '../components/ui'
+import { sizeLabel, sizeUnitPref } from '../lib/units'
 import { LineThumb, lineDuplicable, lineEditLabel, lineEditable, lineParts, lineTitle, PartSummary, PhotoStrip, partVariantText } from '../components/CartBits'
 import { PromoField, Totals } from '../components/OrderSummary'
 
@@ -14,6 +15,7 @@ function CartLine({ line }) {
   const { dispatch } = useStore()
   // Phones: 40px line actions.
   const act = useIsPhone() ? 'xl' : 'md'
+  const [unit] = sizeUnitPref.use()
   const nav = useNavigate()
   const parts = lineParts(line)
   const pkg = line.kind === 'package'
@@ -45,7 +47,7 @@ function CartLine({ line }) {
                 <p className="mt-0.5 text-13-r text-type-2">
                   {parts[0].product.digital
                     ? `${sizeOf(parts[0].product, parts[0].variant).label} · ${sizeOf(parts[0].product, parts[0].variant).note ?? 'No watermark'} · Instant download`
-                    : `${sizeOf(parts[0].product, parts[0].variant).label} · ${partVariantText(parts[0])}`}
+                    : `${sizeLabel(sizeOf(parts[0].product, parts[0].variant), unit)} · ${partVariantText(parts[0], unit)}`}
                 </p>
               )}
             </div>
@@ -75,7 +77,7 @@ function CartLine({ line }) {
                   <p className="text-13-m text-type-1">
                     <PartSummary part={p} />
                   </p>
-                  <p className="mb-1.5 text-12-r text-type-3">{partVariantText(p)}</p>
+                  <p className="mb-1.5 text-12-r text-type-3">{partVariantText(p, unit)}</p>
                   <PhotoStrip part={p} max={8} size="h-8" />
                 </div>
               ))}

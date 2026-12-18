@@ -15,7 +15,7 @@ The dashboard has an unrelated local `PackageCard` in `src/photographer-dashboar
 1. **Card link**: the whole card, to `/packages/{id}`.
 2. **Media**: rounded, clipped box.
    1. `PackageCollage` (zooms on hover).
-   2. **Save badge** (top right): "Save N%".
+   2. **Save badge** (top right): "Save N%". Hidden for now (`SHOW_PACKAGE_SAVE_BADGE = false` in `src/lib/pricing.js`).
    3. **Popular badge** (top left): "Most loved".
 3. **Body**
    1. **Name** and **tagline**.
@@ -56,7 +56,7 @@ The arrow disc is 36px (`h-9 w-9`).
 | Default | | Per variant | | | |
 | Hover (light) | Pointer over the card | — | — | — | Shadow `0 20px 50px -20px rgba(0,0,0,.18)`; collage scales to 1.04; arrow disc rotates 45° |
 | Hover (dark) | Pointer over the card | `white/[0.06]` → `white/[0.1]` | — | — | Collage scales to 1.04; arrow disc rotates 45° |
-| Discounted | `packageSavePct(pkg) > 0` | | | | "Save N%" badge shows |
+| Discounted | `packageSavePct(pkg) > 0` | | | | "Save N%" badge would show (hidden for now, `SHOW_PACKAGE_SAVE_BADGE`); the compare-at price is struck through |
 | Popular | `pkg.popular` | | | | "Most loved" badge shows |
 | Below value | `packageValue > packagePrice` | | | | Full value shown struck through |
 | Focus-visible | Keyboard | — | — | Browser default outline | Hover effects don't run on focus |

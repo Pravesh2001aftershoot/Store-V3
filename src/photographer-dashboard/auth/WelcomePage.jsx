@@ -174,10 +174,22 @@ function SampleFan({ samples, onOpen, reduced, phone }) {
   if (!spots) return null
   const mid = (samples.length - 1) / 2
   const name = (c) => `Open the sample ${c.label.toLowerCase()} gallery in a new tab`
+  const heading = (
+    <motion.p
+      id="welcome-samples-heading"
+      initial={{ opacity: 0, y: reduced ? 0 : 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.7, ease, delay: 0.45 }}
+      className="mt-10 text-14-m text-type-2 md:mt-12"
+    >
+      Explore sample galleries
+    </motion.p>
+  )
   if (phone) {
     return (
       <>
-        <div role="group" aria-label="Sample galleries" className="-mx-5 mt-10 flex w-[calc(100%+40px)] snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-4 pt-1 [scrollbar-width:none]">
+        {heading}
+        <div role="group" aria-labelledby="welcome-samples-heading" className="-mx-5 mt-4 flex w-[calc(100%+40px)] snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-4 pt-1 [scrollbar-width:none]">
           {samples.map((c, i) => (
             <motion.div
               key={c.id}
@@ -195,7 +207,8 @@ function SampleFan({ samples, onOpen, reduced, phone }) {
   }
   return (
     <>
-      <div role="group" aria-label="Sample galleries" className="relative mt-10 h-[200px] w-full max-w-[720px] md:mt-12 md:h-[300px]">
+      {heading}
+      <div role="group" aria-labelledby="welcome-samples-heading" className="relative mt-6 h-[200px] w-full max-w-[720px] md:mt-8 md:h-[300px]">
         {samples.map((c, i) => {
           const s = spots[i]
           const order = Math.abs(i - mid)

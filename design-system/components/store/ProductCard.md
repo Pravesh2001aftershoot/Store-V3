@@ -1,6 +1,6 @@
 # ProductCard
 
-The catalogue tile for one product: picture, badge, name, tagline, starting price and colour swatches.
+The catalogue tile for one product: picture, name, tagline, starting price and colour swatches.
 
 | | |
 |---|---|
@@ -13,7 +13,7 @@ The catalogue tile for one product: picture, badge, name, tagline, starting pric
 1. **Card link**: the whole tile, to `/product/{id}`.
 2. **Media**: rounded, clipped box.
    1. `ProductImage` (zooms on hover).
-   2. **Badge** (optional, top left): `product.badge`.
+   2. **Badge** (optional, top left): `product.badge`. Hidden for now (`SHOW_BADGE = false`).
    3. **Arrow disc** (bottom right): appears on hover.
 3. **Text row**
    1. **Name** and **tagline** (left).
@@ -33,7 +33,7 @@ One variant. Content changes with the product:
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
 | Default | Media from `ProductImage` (`.wall` mockup or `surface-2` #f6f6f6 photo) | Name `type-0` (#181818), tagline `type-2` (#71717a), price `type-1` (#474747) with "from" in `type-3` (#919191) | none | none | Every product |
-| With badge | + `Badge` default tone (`surface-1-90`, `type-0`, 1px `border` #e4e4e7, `backdrop-blur`) | | | | "Bestseller", "New", "Signature", "Best value" |
+| With badge (hidden for now, `SHOW_BADGE`) | + `Badge` default tone (`surface-1-90`, `type-0`, 1px `border` #e4e4e7, `backdrop-blur`) | | | | "Bestseller", "New", "Signature", "Best value" |
 | With swatches | + 14px colour dots with a 1px `scrim-10` ring | "N sizes" `type-3` | | | Products with a `swatch` option (frames, canvas edge, album cover) |
 
 ## Sizes

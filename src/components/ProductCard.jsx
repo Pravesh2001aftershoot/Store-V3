@@ -1,9 +1,12 @@
 import { Link } from 'react-router-dom'
 import { ArrowUpRight } from '@phosphor-icons/react'
 import { ProductImage } from './ProductMockup'
-import { Badge } from './ui'
 import { fromPrice, getOption } from '../lib/pricing'
 import { money } from '../lib/utils'
+import { Badge } from './ui'
+
+/** Product badges (`product.badge`: Bestseller, New, …) are hidden on the cards for now. Set to true to show them. */
+const SHOW_BADGE = false
 
 export default function ProductCard({ product }) {
   const swatch = product.options.find((o) => o.type === 'swatch')
@@ -13,7 +16,7 @@ export default function ProductCard({ product }) {
         <div className="transition-transform duration-[900ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.05]">
           <ProductImage product={product} />
         </div>
-        {product.badge && <Badge className="absolute left-3 top-3">{product.badge}</Badge>}
+        {SHOW_BADGE && product.badge && <Badge className="absolute left-3 top-3">{product.badge}</Badge>}
         <span className="absolute bottom-3 right-3 grid h-10 w-10 translate-y-3 place-items-center rounded-full bg-primary text-primary-foreground opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
           <ArrowUpRight size={16} weight="bold" />
         </span>

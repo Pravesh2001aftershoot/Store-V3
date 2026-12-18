@@ -16,7 +16,7 @@ import {
 import { packages, productById } from '../../data/catalog'
 import { quickBuyMenu } from '../../data/storeConfig'
 import { gallery } from '../../data/gallery'
-import { cellAspect, choicePrices, defaultOrientation, defaultVariant, frameInches, fromPrice, packagePrice, packageSavePct, packageValue, sizeOf, unitPrice } from '../../lib/pricing'
+import { cellAspect, choicePrices, defaultOrientation, defaultVariant, frameInches, fromPrice, packagePrice, packageSavePct, packageValue, SHOW_PACKAGE_SAVE_BADGE, sizeOf, unitPrice } from '../../lib/pricing'
 import { DEFAULT_CROP, printDpi, quality } from '../../lib/crop'
 import { useStore } from '../../state/store'
 import { Alert, AnimatedNumber, Badge, Button, ChoiceCard, Dialog, DialogClose, DialogBody, DialogHeader, Slider, StepProgress, Stepper, Tabs, useIsPhone } from '../../components/ui'
@@ -25,6 +25,7 @@ import { PackageCollage } from '../../components/PackageCard'
 import OptionGroup from '../../components/OptionGroup'
 import CropEditor from '../../components/CropEditor'
 import PhotographerLink from '../../components/PhotographerLink'
+import { sizeLabel, sizeUnitPref } from '../../lib/units'
 import { cn, money } from '../../lib/utils'
 import { addOrderToCart } from '../lib/downloads'
 
@@ -350,7 +351,7 @@ function PackageRow({ pkg, onOpen }) {
       titleSize="lg"
       onClick={() => onOpen(`/packages/${pkg.id}`)}
       media={<PackageCollage pkg={pkg} counts={false} className="aspect-square w-[84px] shrink-0 gap-0.5 overflow-hidden rounded-lg" />}
-      title={<>{pkg.name}{pct > 0 && <Badge tone="success">Save {pct}%</Badge>}</>}
+      title={<>{pkg.name}{SHOW_PACKAGE_SAVE_BADGE && pct > 0 && <Badge tone="success">Save {pct}%</Badge>}</>}
       description={<span className="line-clamp-2">{pkg.slots.map((x) => `${x.qty > 1 ? `${x.qty} × ` : ''}${productById[x.productId]?.name}`).join(' · ')}</span>}
     >
       <p className="mt-1 flex items-baseline gap-1.5 text-16-sb text-type-0">
@@ -546,6 +547,7 @@ function CropStep({ photo, product, variant, entry, setEntry }) {
 }
 
 function AddedStep({ product, variant, entry, qty, total, itemCount, onCheckout, onCart, onAnother }) {
+  const [unit] = sizeUnitPref.use()
   return (
     <div className="flex flex-col items-center pt-2 text-center">
       <div className="relative w-full">
@@ -563,7 +565,7 @@ function AddedStep({ product, variant, entry, qty, total, itemCount, onCheckout,
         {product.digital ? product.name : `${qty} × ${product.name}`}
       </p>
       <p className="mt-0.5 text-13-r text-type-2">
-        {sizeOf(product, variant).label} · {money(total)}
+        {sizeLabel(sizeOf(product, variant), unit)} · {money(total)}
       </p>
       {product.digital && <p className="mt-2 max-w-[320px] text-13-r text-type-2">Pay at checkout and it unlocks in this gallery straight away.</p>}
 
