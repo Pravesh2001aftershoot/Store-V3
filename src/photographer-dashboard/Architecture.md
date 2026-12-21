@@ -54,6 +54,16 @@ src/photographer-dashboard/
 │   ├── AlbumsPage.jsx         /dashboard/albums: album cards (first spread), status `Tabs`, card menu; exports `AlbumForm` (New album modal: gallery, title, size, cover, auto design, spread count)
 │   ├── AlbumDesigner.jsx      /dashboard/albums/:albumId: header (rename, status, Auto design, status action, ⋯), photo tray, spread canvas, `SpreadStrip`, Design / Comments panels; stacked tabs below 960px
 │   └── Spread.jsx             `Spread` (one spread: pages, fold, layout frames; static or interactive with drop / swap / clear), `LayoutThumb`, `WithAlbumPhotos` (a gallery's photos + `byId` inside its provider)
+├── emails/
+│   ├── core/                  Framework-free email core: `tokens.js` (light / dark palettes, 6 accents, 4 font pairs, button shapes, `mix`), `blocks.js` (11 block kinds: factories `B`, `createBlock`, `cloneBlock`, `summary`, `BLOCK_LABELS`), `illustrations.js` (the 19 Figma drawings: `ILLUSTRATIONS`, `resolveIllustration` (maps the first version's ids), `illustrationUri(id, dark)`; the SVGs are `art/<id>-light.svg` / `-dark.svg`, read with `import.meta.glob(…?raw)`), `uid.js`, `doc.js` (`createDoc(templateId)`), `render.js` (`renderEmail(doc, brand, { mode, selectedId })`: email-safe HTML, the one renderer for preview, thumbnails and exports), `rank.js` (`rankTemplates`: brief → templates)
+│   ├── templates/             Every email template, one file per category (`transactional.js`, `automation.js`, `communication.js`, `promotional.js`, `campaign.js`, `migration.js`), `define.js` (`tpl`, `open`, `close`) and `index.js` (`PURPOSES`, `TEMPLATES`, `BLANK`, `templateById`, `TRIGGER_PURPOSES`). A template is `{ id, purpose, name, description, tags, subject, preheader, blocks: () => Block[], trigger? }`; `blocks` is a function so each email gets fresh ids
+│   ├── emails.js              Saved state: `useEmailDrafts()` (`store-v3:email-drafts`, ≤ 30, newest first: `upsert`, `remove`, `duplicate`, `get`), `useEmailBrand()` (`store-v3:email-brand`), `DEFAULT_BRAND`
+│   ├── EmailsPage.jsx         /dashboard/emails: brief `Field`, category `Tabs`, "Your emails", template grid
+│   ├── EmailCard.jsx          One library card: `EmailThumb` on `surface-2`, name, detail, trigger line, "Best match" tag, optional ⋯ `Menu`
+│   ├── EmailPreview.jsx       `EmailFrame` (the editor's iframe: document rewritten in place, so scroll survives typing; click a block → `onSelect`) and `EmailThumb` (scaled, lazy, non-interactive)
+│   ├── EmailEditor.jsx        /dashboard/emails/:id: `EmailEditorRoute` (default export; resolves the id, holds `key` while the first edit swaps the address), `EmailEditor` (toolbar, stage, docked `EditorPane`), `ContentTab`, `BlockRow`, `BrandTab`
+│   ├── BlockFields.jsx        The form for each block kind, and the `Rows` list editor (details rows, order lines)
+│   └── exportEmail.js         `downloadHtml`, `copyHtml`, `printEmail` (hidden iframe + the print dialog)
 ├── contacts/
 │   ├── contacts.js            Contacts model: saved contacts (`store-v3:contacts`), live gallery contacts from every gallery's approved lists (`galleryAccessStore(id)`), merged by email in `useContacts()`; `TYPES`, `LIMITS`, validation, CSV template (`downloadTemplate`, `COLUMNS`) and import (`parseCsv`)
 │   └── ContactsPage.jsx       /dashboard/contacts: empty-state `UploadZone`, search + type `Tabs`, table (phones: a list), row `Menu`; `ContactForm` (Add / Edit contact `Dialog`; adding has an optional second step, Add to a gallery), `LinkModal` (Add to gallery from the row ⋯), `GalleryPicker` (the gallery checklist both use) and `ImportModal` (pick → review → import)
@@ -100,6 +110,8 @@ Settings modules (outside this folder, owned by their module):
 | Albums | `src/data/albums.js` (`useAlbums`) | `store-v3:albums` |
 | Aftershoot album → gallery links | `aftershoot/albums.js` (`useAftershootAlbums`, `linkAlbum`): `{ [albumId]: galleryId }`; the albums themselves are sample data, not saved | `store-v3:aftershoot-links` |
 | Contacts | `photographer-dashboard/contacts/contacts.js` (`useContacts`) | `store-v3:contacts` |
+| Saved emails | `photographer-dashboard/emails/emails.js` (`useEmailDrafts`): `{ id, templateId, name, purpose, trigger, subject, preheader, theme, blocks, updatedAt }[]`, ≤ 30 | `store-v3:email-drafts` |
+| Email brand kit | `photographer-dashboard/emails/emails.js` (`useEmailBrand`): `{ name, address, showLogo, accent, fonts, buttonShape }` | `store-v3:email-brand` |
 | Account settings | `photographer-dashboard/account/account.js` (`useAccount`) | `store-v3:account` |
 | Auto-renew | `photographer-dashboard/account/account.js` (`useAutoRenew`) | `store-v3:account-renew` |
 | Store settings | `photographer-dashboard/account/account.js` (`useStoreSettings`) | `store-v3:store-settings` |
@@ -135,6 +147,8 @@ The components in `components/` read dashboard L1 colour tokens, `--ui--{surface
 | `/dashboard/albums/:albumId` | `AlbumDesigner`; an unknown album redirects to the list. The sidebar is hidden from 640px, like inside a gallery. |
 | `/dashboard/galleries/aftershoot` | `AftershootAlbumsPage` (Galleries › Aftershoot albums). Declared before `galleries/:galleryId/:step?`; the sidebar stays (the `inGallery` check skips `ALBUMS_PATH`). `useGalleries().create` never gives a gallery the id `aftershoot`. |
 | `/dashboard/galleries/aftershoot/:albumId` | `AftershootAlbumPage`; an unknown album redirects to the list. |
+| `/dashboard/emails` | `EmailsPage` |
+| `/dashboard/emails/:id` | `EmailEditorRoute`; `:id` is a template id (or `blank`) or a saved email's id; anything else redirects to the list. The sidebar is hidden from 640px, like inside a gallery. The first edit saves the email and `navigate`s (replace, `state.keep`) to its own id without remounting. |
 | `/dashboard/contacts` | `ContactsPage` |
 | `/dashboard/account/:tab?` | `AccountPage`: Profile (no tab), `billing` or `store`; any other tab redirects to `/dashboard/account`. Opened from the account menu on the sidebar's profile row (`AccountMenu` in `PhotographerDashboard.jsx`). |
 | `/dashboard/gallery/:step?` | Old URL: redirects to the sample gallery |
@@ -346,6 +360,14 @@ The photographer's changes are saved in `store-v3:dash-orders` as `{ [orderId]: 
 - **`useAlbums()`** returns `albums` plus `create`, `update`, `patch(id, fn)`, `duplicate`, `remove` and `move(id, name)`. `move` is the only way to change `status`: it re-checks `moveBlocker` and returns null once done or the reason it refused. `patch` (and `update`, built on it) stamps `updated`, always keeps the current `status`, and on a locked album keeps `spreads`, `size` and `cover` as they are (title and comments stay editable). `AlbumDesigner` maps each move to its button label, icon and toast (`MOVE_UI`), takes the header button from `STATUS[status].next`, shows Reopen for edits when `canMove(album, 'reopen')`, and keeps only the Send to lab confirm and the lock toast (`guard()`) itself.
 - **Photos** come from the album's gallery: `WithAlbumPhotos` renders inside `GalleryProvider` and reads `useGalleryLibrary`, so uploads and removals in the gallery show in the tray. A frame whose photo is no longer in the library shows "Photo removed". The sample album is built from the bundled sample photos (`src/gallery/data/photos.js`).
 
+## Email editor: `emails/`
+
+- **One model, one renderer.** A template makes an `EmailDoc` (`createDoc`); `renderEmail(doc, brand, { mode })` turns it into one HTML document (tables, inline styles, resolved hex colours, a 600px card, a hidden padded preheader, `color-scheme` meta). `mode: 'preview'` only adds `data-block` and a hover / selected outline. The editor preview (`EmailFrame`), the library thumbnails (`EmailThumb`) and every export call it, so they can't drift. `core/` imports no React.
+- **Illustrations come from Figma.** The Illustration Library page of the Store-V3 file (node `72:27633`) is the source: each drawing's Light and Dark symbol was exported as SVG, lifted out of the page frame (background rect and layer ids dropped) and saved in `core/art/`. To update one, re-export its two symbols and replace the files. The SVGs, with `core/doc.js`, `core/blocks.js` and the templates, live in the `EmailsPage` / `EmailEditor` lazy chunk (`React.lazy` in `PhotographerDashboard.jsx`), not the main bundle; the shell imports only `emails.js` (stores) for the sidebar count, so keep templates and art out of that file.
+- **Brand is not stored in the email.** The kit is read at render time, so a brand change restyles every email and thumbnail. An email stores only its content and its light / dark choice.
+- **Saving.** `EmailEditor` calls `upsert` on every change; the first one also moves the route from the template id to the new email's id. `EmailEditorRoute` keeps its `key` through that swap (a ref, driven by `location.state.keep`).
+- **Adding a template:** add it to the category file in `templates/`. **A block kind:** a factory and label in `core/blocks.js`, a case in `core/render.js` and a form in `BlockFields.jsx`. **A category:** a file in `templates/`, an entry in `PURPOSES` and `TEMPLATES` in `templates/index.js`.
+
 ## Contacts: `contacts/contacts.js`
 
 - **Saved contacts.** `store-v3:contacts` holds `{ contacts, hidden }`. Each contact is `{ id, type, name, email, phone, company, source, created, linked }`: `type` is `client | guest | vendor` (`TYPES`), `source` is `manual` (New contact), `import` (CSV) or `gallery` (a gallery contact the photographer edited, which saves it). `linked` is the gallery ids the photographer attached the contact to (Add to a gallery); it doesn't touch any gallery's access settings. `hidden` lists lowercased emails of gallery contacts the photographer removed.
@@ -393,6 +415,9 @@ The photographer's changes are saved in `store-v3:dash-orders` as `{ [orderId]: 
 | Account settings and auto-renew in localStorage; dummy plan and transactions built in the browser | An account resource (contact, business, formats, SEO, upload prefs) and a billing provider (subscription, renewals, card, invoices as PDFs) |
 
 ## Known gaps
+
+- **The email editor sends nothing and has no PNG export.** Export is HTML (download or copy) and the browser's print dialog for PDF. Merge tags (`{{client_name}}`, `{{unsubscribe_url}}`…) are placeholders for the email service to fill. Illustrations are inline SVG data URIs (20–120 KB each), which Gmail and Outlook don't draw; a real send needs them as hosted PNGs. Output hasn't been tested in real inboxes.
+- **Saved emails stay in this browser.** There's no account sync, undo / redo, or image and logo upload. 30 emails are kept; the oldest drop silently.
 
 - **Sign-in protects nothing.** It only gates the dashboard's routes in the browser: passwords are stored as typed in `store-v3:dash-users`, and every setting is still readable in localStorage. All accounts share the same dashboard data, and a new account sees the sample photographer's name and galleries.
 - **The gallery tour is remembered per browser.** `store-v3:dash-gallery-tour` keeps the seen accounts by email in localStorage, so the same account on another browser sees it again; production would store it on the photographer's account. Galleries aren't owned by an account (all accounts share the dashboard data), so "first gallery" is the oldest gallery made since the account was created. `FirstPhotos`' **Use sample photos** and the tour both use this rule (`useFirstGallery`). The tour's copy and steps are fixed in `TOUR` (no remote config or analytics on skips).
