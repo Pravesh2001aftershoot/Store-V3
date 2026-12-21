@@ -1,13 +1,13 @@
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { PencilSimple, Plus, Trash } from '@phosphor-icons/react'
-import { Alert, Button, Checkbox, ChoiceCard, ChoiceGroup, Field, IconButton, Label, Section, Select, Stepper, Switch } from '../../components/ui'
+import { Alert, Button, Checkbox, ChoiceCard, ChoiceGroup, CollapsibleCard, Field, Label, Section, Select, Stepper, Switch } from '../../components/ui'
 import EditorPane from '../../gallery/templates/editor/EditorPane'
 import { Segmented, TextField } from '../../gallery/templates/cover/controls'
 import { notify } from '../../gallery/lib/actions'
 import { useGalleries } from '../../data/galleries'
 import {
-  BANNER_LINKS, BANNER_TONES, COUPON_TYPES, GROUPS, LIMITS, TRIGGERS, addDays, bannerTypes, cleanCode, couponLabel, couponWindow, makeCoupon, presetById,
+  BANNER_LINKS, BANNER_TONES, COUPON_TYPES, GROUPS, LIMITS, TRIGGERS, addDays, bannerTypes, cleanCode, MAX_EMAILS, couponLabel, couponWindow, makeCoupon, makeEmail, presetById,
   dateRange, triggerById, triggerText, useCampaigns, whenText,
 } from '../../data/campaigns'
 import { useContacts } from '../contacts/contacts'
@@ -27,6 +27,7 @@ function CouponPick({ c, value, onChange, hint, allowNone = true }) {
       <Label>Coupon</Label>
       <Select
         label="Coupon"
+        className="w-full"
         value={value ?? ''}
         onChange={(v) => onChange(v || null)}
         options={[...(allowNone ? [{ value: '', label: c.coupons.length ? 'No coupon' : 'No coupons yet' }] : []), ...c.coupons.filter((k) => k.code).map((k) => ({ value: k.id, label: `${k.code} · ${couponLabel(k)}` }))]}
@@ -135,7 +136,7 @@ export function AudiencePane({ c, edit, ...shared }) {
             {galleries.map((g) => (
               <li key={g.id}>
                 <Checkbox checked={a.galleryIds.includes(g.id)} onChange={() => toggle(g.id)} className="min-h-10 w-full">
-                  <span className="flex min-w-0 flex-col"><span className="truncate text-14-m text-type-0">{g.title}</span><span className="truncate text-12-r text-type-2">{g.client}</span></span>
+                  <span className="truncate text-14-m text-type-0">{g.title}</span>
                 </Checkbox>
               </li>
             ))}
@@ -160,10 +161,12 @@ export function CouponsPane({ c, edit, ...shared }) {
   const set = (id, patch) => {
     edit((x) => ({ coupons: x.coupons.map((k) => (k.id === id ? { ...k, ...patch } : k)) }))
     // The email carrying this coupon shows its new code and days.
-    const doc = c.channels.email.couponId === id && c.channels.email.emailId ? emails.get(c.channels.email.emailId) : null
-    if (doc) emails.upsert(withCoupon(doc, { ...c.coupons.find((k) => k.id === id), ...patch }))
+    for (const m of c.channels.email.items) {
+      const doc = m.couponId === id && m.emailId ? emails.get(m.emailId) : null
+      if (doc) emails.upsert(withCoupon(doc, { ...c.coupons.find((k) => k.id === id), ...patch }))
+    }
   }
-  const uses = (k) => ['email', 'gallery', 'store'].filter((ch) => c.channels[ch].couponId === k.id).map((ch) => ({ email: 'Email', gallery: 'Gallery banner', store: 'Store banner' }[ch]))
+  const uses = (k) => ['email', 'gallery', 'store'].filter((ch) => (ch === 'email' ? c.channels.email.items.some((m) => m.couponId === k.id) : c.channels[ch].couponId === k.id)).map((ch) => ({ email: 'Email', gallery: 'Gallery banner', store: 'Store banner' }[ch]))
   const add = () => edit((x) => ({ coupons: [...x.coupons, makeCoupon({ code: '' })] }))
   const remove = (k) => { edit((x) => dropCoupon(x, k.id)); notify(`${k.code || 'Coupon'} removed`) }
   return (
@@ -172,11 +175,15 @@ export function CouponsPane({ c, edit, ...shared }) {
       {c.coupons.length === 0 && <p className="mb-4 rounded-xl bg-surface-2 px-4 py-6 text-center text-13-r text-type-2">No coupons. Add one to give a discount, or run the campaign as a message.</p>}
       <div className="space-y-4">
         {c.coupons.map((k) => (
-          <div key={k.id} className="space-y-3 rounded-xl border border-border p-4">
-            <div className="flex items-start gap-2">
-              <Field size="md" label="Code" className="min-w-0 flex-1" value={k.code} placeholder="SPRING20" error={taken(k) ? 'That code is already used' : undefined} onChange={(e) => set(k.id, { code: cleanCode(e.target.value) })} />
-              <IconButton variant="ghost" size="sm" icon={Trash} label={`Remove ${k.code || 'coupon'}`} onClick={() => remove(k)} className="mt-7 shrink-0" />
-            </div>
+          <CollapsibleCard
+            key={k.id}
+            title={k.code || 'New coupon'}
+            aside={k.code ? couponLabel(k) : undefined}
+            defaultOpen={!k.code || c.coupons.length === 1}
+            footer={<Button variant="secondary" size="md" icon={Trash} onClick={() => remove(k)} className="w-full">Remove coupon</Button>}
+          >
+          <div className="space-y-3">
+            <Field size="md" label="Code" value={k.code} placeholder="SPRING20" error={taken(k) ? 'That code is already used' : undefined} onChange={(e) => set(k.id, { code: cleanCode(e.target.value) })} />
             <Segmented label="Gives" options={COUPON_TYPES.map((t) => ({ id: t.id, label: t.label }))} value={k.type} onChange={(type) => set(k.id, { type, value: type === 'shipping' ? 0 : k.value || 10 })} />
             {k.type !== 'shipping' && (
               <Field
@@ -212,6 +219,7 @@ export function CouponsPane({ c, edit, ...shared }) {
             )}
             <p className="text-12-r text-type-3">{uses(k).length ? `Shown in: ${uses(k).join(', ')}` : 'Not shown in any channel yet'}</p>
           </div>
+          </CollapsibleCard>
         ))}
       </div>
       <Button variant="secondary" size="md" icon={Plus} onClick={add} disabled={c.coupons.length >= 5} className="mt-4 max-sm:w-full">{c.coupons.length >= 5 ? 'Up to 5 coupons' : 'Add a coupon'}</Button>
@@ -223,78 +231,110 @@ export function CouponsPane({ c, edit, ...shared }) {
 
 const EMAIL_PURPOSES = ['campaign', 'automation', 'promotional']
 
-export function EmailPane({ c, edit, editChannel, ...shared }) {
+/** One email of the campaign: its template, when it goes out, and whether it carries a coupon or is a plain promo / reminder. */
+function EmailItem({ c, m, index, patch, remove, previewing, onPreview }) {
   const navigate = useNavigate()
   const emails = useEmailDrafts()
-  const { contacts } = useContacts()
-  const ch = c.channels.email
-  const doc = ch.emailId ? emails.get(ch.emailId) : null
-  const coupon = c.coupons.find((k) => k.id === ch.couponId)
+  const doc = m.emailId ? emails.get(m.emailId) : null
+  const coupon = c.coupons.find((k) => k.id === m.couponId)
+  const usable = c.coupons.filter((k) => k.code)
   const options = useMemo(() => TEMPLATES.filter((t) => EMAIL_PURPOSES.includes(t.purpose)).map((t) => ({ value: t.id, label: `${purposeLabel(t.purpose)} · ${t.name}` })), [])
+  const several = c.channels.email.items.length > 1
 
   const pick = (templateId) => {
     if (doc && !window.confirm('Replace this email with the template? Your edits to it are lost.')) return
-    const next = emailFor(templateId, c.name)
+    const next = emailFor(templateId, several ? `${c.name} ${index + 1}` : c.name)
     if (!next) return
-    emails.upsert(coupon ? withCoupon(next, coupon) : next)
+    emails.upsert(withCoupon(next, coupon))
     if (doc) emails.remove(doc.id)
-    editChannel('email', { on: true, emailId: next.id })
+    patch({ emailId: next.id })
+    onPreview()
     notify('Email ready. Edit it in the Email editor')
   }
-  // Each email decides for itself: with a coupon, or a plain message (a reminder, news) with none.
+  // Each email decides for itself: with a coupon attached, or a plain promotional or reminder message with none.
   const setCoupon = (couponId) => {
-    editChannel('email', { couponId })
+    patch({ couponId })
     const k = c.coupons.find((x) => x.id === couponId)
     if (doc) emails.upsert(withCoupon(doc, k))
   }
-  const usable = c.coupons.filter((k) => k.code)
-  const toggleCoupon = (on) => setCoupon(on ? usable[0]?.id ?? null : null)
+  const toggleCoupon = (on) => (on && !usable.length ? notify('Add a coupon in Coupons first') : setCoupon(on ? usable[0].id : null))
+
+  return (
+    <CollapsibleCard
+      title={doc?.name || `Email ${index + 1}`}
+      aside={m.couponId ? coupon?.code : 'No coupon'}
+      defaultOpen={!doc || c.channels.email.items.length === 1}
+      footer={<Button variant="secondary" size="md" icon={Trash} onClick={remove} className="w-full">Remove email</Button>}
+    >
+      <div className="space-y-4">
+        {doc ? (
+          <>
+            <div className="rounded-xl bg-surface-2 px-4 py-3">
+              <p className="truncate text-14-m text-type-0">{doc.name}</p>
+              <p className="mt-0.5 truncate text-12-r text-type-2">{doc.subject || 'No subject yet'}</p>
+            </div>
+            <Button variant="secondary" size="md" icon={PencilSimple} onClick={() => navigate(`/dashboard/emails/${doc.id}`)} className="max-sm:w-full">Edit in Email editor</Button>
+          </>
+        ) : (
+          <p className="text-13-r text-type-2">Choose a template to start the email.</p>
+        )}
+        <div>
+          <Label>{doc ? 'Use another template' : 'Template'}</Label>
+          <Select label="Email template" className="w-full" value="" placeholder="Choose a template" onChange={pick} options={options} />
+        </div>
+        {c.kind === 'campaign' ? (
+          <Field size="md" type="date" label="Send on" min={c.start} max={c.end} value={m.sendOn} hint="Leave it empty to send on the first day." onChange={(e) => patch({ sendOn: e.target.value })} />
+        ) : (
+          <p className="text-13-r text-type-1">{triggerText(c.trigger)}. Edit the timing in Details.</p>
+        )}
+        <ChannelSwitch
+          label="Attach a coupon"
+          hint={m.couponId ? 'The code goes in this email’s code block.' : usable.length ? 'Off: a promotional or reminder email, with no code.' : 'Add a coupon in Coupons first.'}
+          on={!!m.couponId}
+          onChange={toggleCoupon}
+        />
+        {m.couponId && <CouponPick c={c} allowNone={false} value={m.couponId} onChange={setCoupon} hint={coupon && couponWindow(coupon) ? `${couponWindow(coupon)}. The email says so.` : 'Valid for the whole campaign.'} />}
+        {several && doc && !previewing && <Button variant="secondary" size="md" onClick={onPreview} className="max-sm:w-full">Show in preview</Button>}
+      </div>
+    </CollapsibleCard>
+  )
+}
+
+export function EmailPane({ c, edit, editChannel, onPreview, previewId, ...shared }) {
+  const { contacts } = useContacts()
+  const emails = useEmailDrafts()
+  const ch = c.channels.email
+  const patchItem = (id, patch) => edit((x) => ({ channels: { ...x.channels, email: { ...x.channels.email, items: x.channels.email.items.map((m) => (m.id === id ? { ...m, ...patch } : m)) } } }))
+  const add = () => {
+    const m = makeEmail()
+    editChannel('email', { items: [...ch.items, m] })
+    onPreview(m.id)
+  }
+  const remove = (m) => {
+    const doc = m.emailId && emails.get(m.emailId)
+    if (doc && !window.confirm('Remove this email? It is deleted from the Email editor too.')) return
+    if (doc) emails.remove(doc.id)
+    editChannel('email', { items: ch.items.filter((x) => x.id !== m.id) })
+    notify('Email removed')
+  }
   const audienceCount = contacts.filter((k) => k.type !== 'vendor' && (c.audience.kind === 'group' ? c.audience.group === 'all' || k.type === c.audience.group : k.galleries.some((g) => c.audience.galleryIds.includes(g)))).length
 
   return (
     <EditorPane {...shared} tabs={ONE} title="Email" previewLabel="Preview email">
       <Section>
-        <ChannelSwitch label="Send an email" hint="Built from the Email editor’s templates, in your brand." on={ch.on} onChange={(on) => editChannel('email', { on })} />
+        <ChannelSwitch label="Send emails" hint="Built from the Email editor’s templates, in your brand. Send up to 5, each with a coupon or without." on={ch.on} onChange={(on) => editChannel('email', { on })} />
       </Section>
       {ch.on && (
-        <>
-          <Section title="Email">
-            {doc ? (
-              <>
-                <div className="rounded-xl bg-surface-2 px-4 py-3">
-                  <p className="truncate text-14-m text-type-0">{doc.name}</p>
-                  <p className="mt-0.5 truncate text-12-r text-type-2">{doc.subject || 'No subject yet'}</p>
-                </div>
-                <Button variant="secondary" size="md" icon={PencilSimple} onClick={() => navigate(`/dashboard/emails/${doc.id}`)} className="max-sm:w-full">Edit in Email editor</Button>
-              </>
-            ) : (
-              <p className="text-13-r text-type-2">Choose a template to start the email.</p>
-            )}
-            <div>
-              <Label>{doc ? 'Use another template' : 'Template'}</Label>
-              <Select label="Email template" value="" placeholder="Choose a template" onChange={pick} options={options} />
-            </div>
-          </Section>
-          <Section title="When">
-            {c.kind === 'campaign' ? (
-              <Field size="md" type="date" label="Send on" min={c.start} max={c.end} value={ch.sendOn} hint="Leave it empty to send on the first day." onChange={(e) => editChannel('email', { sendOn: e.target.value })} />
-            ) : (
-              <p className="text-13-r text-type-1">{triggerText(c.trigger)}. Edit the timing in Details.</p>
-            )}
-            <p className="text-12-r text-type-3">Goes to {audienceCount === 1 ? '1 contact' : `${audienceCount} contacts`}.</p>
-          </Section>
-          <Section>
-            <ChannelSwitch
-              label="Include a coupon"
-              hint={ch.couponId ? 'The code goes in the email’s code block.' : usable.length ? 'Off: the email goes out as a message, with no code.' : 'Add a coupon in Coupons first.'}
-              on={!!ch.couponId}
-              onChange={(on) => (on && !usable.length ? notify('Add a coupon in Coupons first') : toggleCoupon(on))}
-            />
-            {ch.couponId && (
-              <CouponPick c={c} allowNone={false} value={ch.couponId} onChange={setCoupon} hint={coupon && couponWindow(coupon) ? `${couponWindow(coupon)}. The email says so.` : 'Valid for the whole campaign.'} />
-            )}
-          </Section>
-        </>
+        <Section title={ch.items.length > 1 ? `Emails · ${ch.items.length}` : 'Emails'}>
+          {ch.items.length === 0 && <p className="rounded-xl bg-surface-2 px-4 py-6 text-center text-13-r text-type-2">No emails yet. Add one to send a message, with or without a coupon.</p>}
+          <div className="space-y-3">
+            {ch.items.map((m, i) => (
+              <EmailItem key={m.id} c={c} m={m} index={i} patch={(p) => patchItem(m.id, p)} remove={() => remove(m)} previewing={(previewId ?? ch.items[0]?.id) === m.id} onPreview={() => onPreview(m.id)} />
+            ))}
+          </div>
+          <Button variant="secondary" size="md" icon={Plus} onClick={add} disabled={ch.items.length >= MAX_EMAILS} className="max-sm:w-full">{ch.items.length >= MAX_EMAILS ? `Up to ${MAX_EMAILS} emails` : 'Add an email'}</Button>
+          <p className="text-12-r text-type-3">Each email goes to {audienceCount === 1 ? '1 contact' : `${audienceCount} contacts`}.</p>
+        </Section>
       )}
     </EditorPane>
   )

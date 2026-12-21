@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import { ArrowDown, ArrowLeft, ArrowUp, CaretDown, Copy, DesktopTower, DeviceMobile, DotsThree, DownloadSimple, Eye, EyeSlash, FileHtml, Moon, PencilSimple, Plus, Printer, SidebarSimple, Sun, Trash } from '@phosphor-icons/react'
+import { Reorder, motion, useDragControls } from 'framer-motion'
+import { ArrowDown, ArrowLeft, ArrowUp, CaretDown, Copy, DesktopTower, DeviceMobile, DotsSixVertical, DotsThree, DownloadSimple, Eye, EyeSlash, FileHtml, Moon, PencilSimple, Plus, Printer, SidebarSimple, Sun, Trash } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import { notify } from '../../gallery/lib/actions'
 import EditorPane from '../../gallery/templates/editor/EditorPane'
 import { Segmented } from '../../gallery/templates/cover/controls'
-import { BottomCTA, Button, Field, IconButton, Menu, Section, Swatches, Switch, Tag } from '../../components/ui'
+import { BottomCTA, Button, Field, IconButton, Menu, Section, Swatches, Switch, Tag, Tooltip } from '../../components/ui'
 import { InlineName } from '../components/InlineName'
 import { ease } from '../components/ui'
 import { useDocked, useTopOffset } from '../lib/hooks'
@@ -170,6 +170,8 @@ function EmailEditor({ initial, isNew }) {
 
 function ContentTab({ doc, change, selected, setSelected, setBlocks, patchBlock }) {
   const move = (i, d) => setBlocks((bs) => { const next = bs.slice(); const [b] = next.splice(i, 1); next.splice(i + d, 0, b); return next })
+  // Drag a block by its grip to move it; the preview follows. Move up / down in the ⋯ menu does the same without dragging.
+  const reorder = (ids) => setBlocks((bs) => ids.map((id) => bs.find((b) => b.id === id)))
   const add = (kind) => {
     const b = createBlock(kind)
     setBlocks((bs) => { const at = bs.findIndex((x) => x.id === selected); return at < 0 ? [...bs.slice(0, bs.length && bs[bs.length - 1].kind === 'footer' ? -1 : bs.length), b, ...bs.slice(bs.length && bs[bs.length - 1].kind === 'footer' ? -1 : bs.length)] : [...bs.slice(0, at + 1), b, ...bs.slice(at + 1)] })
@@ -183,7 +185,7 @@ function ContentTab({ doc, change, selected, setSelected, setBlocks, patchBlock 
       </Section>
       <Section title="Blocks" hint="Click a block here or in the preview to edit it.">
         {doc.blocks.length === 0 && <p className="text-13-r text-type-2">No blocks yet. Add one below.</p>}
-        <ul className="space-y-2">
+        <Reorder.Group axis="y" values={doc.blocks.map((b) => b.id)} onReorder={reorder} className="space-y-2">
           {doc.blocks.map((b, i) => (
             <BlockRow
               key={b.id}
@@ -201,7 +203,7 @@ function ContentTab({ doc, change, selected, setSelected, setBlocks, patchBlock 
               ]}
             />
           ))}
-        </ul>
+        </Reorder.Group>
         <Menu title="Add block" label="Add block" variant="outline" size="md" items={BLOCK_KINDS.map((k) => ({ label: BLOCK_LABELS[k], onSelect: () => add(k) }))} className="max-sm:w-full" />
       </Section>
     </div>
@@ -210,11 +212,28 @@ function ContentTab({ doc, change, selected, setSelected, setBlocks, patchBlock 
 
 function BlockRow({ block: b, open, onToggle, set, menu }) {
   const ref = useRef(null)
+  const controls = useDragControls()
   useEffect(() => { if (open) ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }, [open])
   return (
-    <li ref={ref} className={cn('rounded-xl border transition-colors', open ? 'border-edge-0' : 'border-border')}>
+    <Reorder.Item
+      ref={ref}
+      value={b.id}
+      dragListener={false}
+      dragControls={controls}
+      whileDrag={{ scale: 1.01, boxShadow: '0 20px 40px -20px rgba(0,0,0,.35)', zIndex: 10 }}
+      className={cn('relative rounded-xl border bg-surface-1 transition-colors', open ? 'border-edge-0' : 'border-border')}
+    >
       <div className="flex items-center gap-1 pr-1">
-        <button type="button" onClick={onToggle} aria-expanded={open} className={cn('flex min-w-0 flex-1 items-center gap-2 rounded-xl py-2.5 pl-3 text-left', b.hidden && 'opacity-50')}>
+        <button
+          type="button"
+          onPointerDown={(e) => controls.start(e)}
+          aria-label={`Drag ${BLOCK_LABELS[b.kind]} to reorder`}
+          className="ml-1 grid h-9 w-6 shrink-0 cursor-grab touch-none place-items-center rounded-md text-type-3 transition hover:bg-surface-2 hover:text-type-0 active:cursor-grabbing"
+        >
+          <DotsSixVertical size={16} weight="bold" />
+          <Tooltip title="Drag to reorder" />
+        </button>
+        <button type="button" onClick={onToggle} aria-expanded={open} className={cn('flex min-w-0 flex-1 items-center gap-2 rounded-xl py-2.5 pl-1 text-left', b.hidden && 'opacity-50')}>
           <span className="min-w-0 flex-1">
             <span className="block text-13-m text-type-0">{BLOCK_LABELS[b.kind]}{b.hidden && <span className="ml-2 text-12-r text-type-3">Hidden</span>}</span>
             <span className="block truncate text-12-r text-type-2">{summary(b)}</span>
@@ -229,7 +248,7 @@ function BlockRow({ block: b, open, onToggle, set, menu }) {
         />
       </div>
       {open && <div className="border-t border-border px-3 pb-4 pt-3"><BlockFields block={b} set={set} /></div>}
-    </li>
+    </Reorder.Item>
   )
 }
 

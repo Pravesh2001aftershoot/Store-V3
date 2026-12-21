@@ -14,7 +14,9 @@ import { persisted, readJSON } from '../lib/persisted'
 //                           `from` / `to` ('yyyy-mm-dd' or ''): campaign only, the days within start..end the code works on (both included).
 //                           '' = no limit on that side, so both empty = the whole campaign.
 //     channels: {
-//       email:   { on, emailId (a saved email in the Email editor), couponId | null (null = the email carries no coupon), sendOn: 'yyyy-mm-dd' | '' (campaign: the day it goes out; '' = the start day) },
+//       email:   { on, items: [email] }   — up to MAX_EMAILS, each sent on its own day
+//                email = { id, emailId (a saved email in the Email editor), couponId | null, sendOn: 'yyyy-mm-dd' | '' }
+//                couponId null = a plain promotional or reminder email with no coupon; sendOn (campaign): the day it goes out, '' = the start day
 //       gallery: { on, ...banner }   — shown in the client gallery (GALLERY_BANNERS)
 //       store:   { on, ...banner }   — shown in the print store (STORE_BANNERS)
 //     }
@@ -27,6 +29,7 @@ import { persisted, readJSON } from '../lib/persisted'
 
 const KEY = 'store-v3:campaigns'
 export const MAX_CAMPAIGNS = 40
+export const MAX_EMAILS = 5
 export const LIMITS = { name: 60, headline: 60, body: 140, cta: 24, code: 16, discount: 99999 }
 
 export const KINDS = [
@@ -128,6 +131,9 @@ export function couponOff(c, subtotal) {
 /** The code the store has always accepted. */
 const BASE_COUPONS = [{ id: 'base-lexie10', code: 'LEXIE10', type: 'percent', value: 10, minSpend: 0 }]
 
+/** One email of a campaign: no saved email yet, and `couponId` (null = no coupon). */
+export const makeEmail = (patch = {}) => ({ id: uid('m'), emailId: null, couponId: null, sendOn: '', ...patch })
+
 export const makeCoupon = (patch = {}) => ({ id: uid('k'), code: '', type: 'percent', value: 10, minSpend: 0, from: '', to: '', ...patch })
 
 /** Whether a coupon works on `now`: inside its own `from`..`to` days (an empty side is open). The campaign's dates are checked apart. */
@@ -218,7 +224,7 @@ export function createCampaign({ kind = 'campaign', preset, trigger } = {}) {
       coupons,
       emailTemplate: def.email,
       channels: {
-        email: { on: true, emailId: null, couponId: coupons[0]?.id ?? null, sendOn: '' },
+        email: { on: true, items: [makeEmail({ couponId: coupons[0]?.id ?? null })] },
         gallery: banner('strip', { headline: def.headline, body: def.body, cta: def.cta, couponId: coupons[0]?.id ?? null }),
         store: banner('strip', { headline: def.headline, body: def.body, cta: def.cta, couponId: coupons[0]?.id ?? null }),
       },
@@ -235,7 +241,7 @@ export function createCampaign({ kind = 'campaign', preset, trigger } = {}) {
     coupons,
     emailTemplate: p.email,
     channels: {
-      email: { on: !!p.email, emailId: null, couponId: coupons[0]?.id ?? null, sendOn: '' },
+      email: { on: !!p.email, items: p.email ? [makeEmail({ couponId: coupons[0]?.id ?? null })] : [] },
       gallery: banner('strip', { ...copy, on: true }),
       store: banner('strip', { ...copy, on: true }),
     },
@@ -287,7 +293,8 @@ export function problems(c) {
   if (c.audience.kind === 'gallery' && !c.audience.galleryIds.length) add('Pick at least one gallery', 'audience')
   const { email, gallery, store } = c.channels
   if (!email.on && !gallery.on && !store.on) add('Turn on at least one channel', 'gallery')
-  if (email.on && !email.emailId) add('Pick an email', 'email')
+  if (email.on && !email.items.length) add('Add an email', 'email')
+  else if (email.on && email.items.some((m) => !m.emailId)) add('Pick an email', 'email')
   if (gallery.on && !gallery.headline.trim()) add('The gallery banner needs a headline', 'gallery')
   if (store.on && !store.headline.trim()) add('The store banner needs a headline', 'store')
   if (c.coupons.some((k) => !k.code)) add('A coupon needs a code', 'coupons')
@@ -313,6 +320,17 @@ const cleanBanner = (b, channel) => {
     tone: BANNER_TONES.some((t) => t.id === b?.tone) ? b.tone : 'dark',
     after: clampNum(b?.after, 4, 60, 12),
   }
+}
+
+/** An email channel's emails. A campaign saved with one email on the channel itself (`emailId`, `couponId`, `sendOn`) becomes a list of one. */
+const cleanEmails = (e) => {
+  const list = Array.isArray(e?.items) ? e.items : e?.emailId || e?.couponId || e?.sendOn ? [e] : []
+  return list.slice(0, MAX_EMAILS).map((m) => ({
+    id: typeof m?.id === 'string' ? m.id : uid('m'),
+    emailId: typeof m?.emailId === 'string' ? m.emailId : null,
+    couponId: typeof m?.couponId === 'string' ? m.couponId : null,
+    sendOn: validIso(m?.sendOn) ? m.sendOn : '',
+  }))
 }
 
 const cleanCoupon = (k) => ({
@@ -343,12 +361,13 @@ const clean = (c) => {
       : { kind: 'group', group: GROUPS.some((g) => g.id === a?.group) ? a.group : 'all' },
     coupons,
     channels: {
-      email: { on: !!c.channels?.email?.on, emailId: typeof c.channels?.email?.emailId === 'string' ? c.channels.email.emailId : null, couponId: typeof c.channels?.email?.couponId === 'string' ? c.channels.email.couponId : null, sendOn: validIso(c.channels?.email?.sendOn) ? c.channels.email.sendOn : '' },
+      email: { on: !!c.channels?.email?.on, items: cleanEmails(c.channels?.email) },
       gallery: cleanBanner(c.channels?.gallery, 'gallery'),
       store: cleanBanner(c.channels?.store, 'store'),
     },
   }
-  for (const ch of ['email', 'gallery', 'store']) if (!coupons.some((k) => k.id === out.channels[ch].couponId)) out.channels[ch].couponId = null
+  for (const ch of ['gallery', 'store']) if (!coupons.some((k) => k.id === out.channels[ch].couponId)) out.channels[ch].couponId = null
+  out.channels.email.items = out.channels.email.items.map((m) => (coupons.some((k) => k.id === m.couponId) ? m : { ...m, couponId: null }))
   if (kind === 'automation') {
     const def = triggerById(c.trigger?.id) ?? TRIGGERS[0]
     out.trigger = { id: def.id, amount: clampNum(c.trigger?.amount, 0, 90, def.amount), unit: c.trigger?.unit === 'days' ? 'days' : c.trigger?.unit === 'hours' ? 'hours' : def.unit }
@@ -389,7 +408,9 @@ export function useCampaigns() {
         ...JSON.parse(JSON.stringify(src)),
         id: uid(), name: `${src.name} copy`.slice(0, LIMITS.name), status: 'draft', created: Date.now(),
         coupons: src.coupons.map((k) => ({ ...k, id: ids.get(k.id) })),
-        channels: Object.fromEntries(Object.entries(src.channels).map(([ch, v]) => [ch, ch === 'email' ? { ...v, emailId: null, couponId: ids.get(v.couponId) ?? null } : { ...v, couponId: ids.get(v.couponId) ?? null }])),
+        channels: Object.fromEntries(Object.entries(src.channels).map(([ch, v]) => [ch, ch === 'email'
+          ? { ...v, items: v.items.map((m) => ({ ...m, id: uid('m'), emailId: null, couponId: ids.get(m.couponId) ?? null })) }
+          : { ...v, couponId: ids.get(v.couponId) ?? null }])),
       })
       set((l) => [copy, ...l].slice(0, MAX_CAMPAIGNS))
       return copy
