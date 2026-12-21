@@ -413,7 +413,7 @@ Opens from the People button in the nav, or "Change" in the People view. The Fou
 | Steps (faces → scan → match) | Scan, back, scan result | The old step slides out and fades as the new one comes in from the side it's heading; back reverses it. The body scrolls to the top in between | `x ±24`, `opacity`, `0.3s`, `ease`, `AnimatePresence mode="wait"` | framer-motion |
 | Face avatar | Hover | Ring `border → type-3` | Tailwind default | Tailwind |
 | Face avatar | Tap | Toggles the person. Ring becomes `ring-2 type-0`, the count turns `type-0`, and the check badge pops in (and out when unchosen) | Badge `scale 0.4 → 1`, `opacity`, `0.2s`, `ease` | framer-motion + Tailwind |
-| "Show photos with" | Second person chosen / back to one | The control opens below the faces (and folds away) | `height 0 → auto`, `opacity`, `0.3s`, `ease` | framer-motion |
+| "Show photos with" | Second person chosen / back to one | The control above the faces turns on (and back to disabled, thumb on "Any of them", hint "Choose two or more people to show them together."); nothing moves | Tab colour transition | Tailwind |
 | Any of them / All together (`Tabs variant="fill"`) | Tap | The white thumb slides to the chosen option; the hint below and the count on the button update at once | Thumb `layoutId`, `0.35s`, `ease` | framer-motion |
 | Show N photos | Tap | Applies the choice, closes the pane, opens the People view and jumps to the top of the grid. Disabled (40% opacity) with no one chosen or no photos together | `scrollTo({ behavior: 'instant' })` | Browser native |
 | Camera | Scan step opens | Asks for the front camera; the live picture fades in once it starts. Leaving the step, or taking the selfie, turns the camera off | `opacity`, `0.3s` | Tailwind + `getUserMedia` |

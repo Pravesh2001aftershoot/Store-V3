@@ -15,7 +15,7 @@ export default {
   args: { src: cards[2]?.src, label: cards[2]?.label, name: 'Open the sample wedding gallery in a new tab', onClick: fn() },
 }
 
-export const Default = { decorators: [(Story) => <div className="w-[180px]"><Story /></div>] }
+export const Default = { decorators: [(Story) => <div className="w-[135px]"><Story /></div>] }
 
 /** Every sample in the fan, flat. */
 export const All = {

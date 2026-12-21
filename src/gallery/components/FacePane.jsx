@@ -113,6 +113,8 @@ function Pane({ photos, filter, onApply }) {
 }
 
 function PickStep({ ids, onToggle, mode, onMode, countOf, notMe, onScan }) {
+  // Any / All together only means something with two or more people; with fewer it shows, disabled.
+  const combine = ids.length > 1
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3 rounded-xl bg-surface-2 p-4">
@@ -126,6 +128,20 @@ function PickStep({ ids, onToggle, mode, onMode, countOf, notMe, onScan }) {
         <Button size="md" onClick={onScan}>
           Scan
         </Button>
+      </div>
+
+      <div>
+        <p className="mb-2 text-11-sb uppercase text-type-2">Show photos with</p>
+        <Tabs
+          variant="fill"
+          size="sm"
+          role="radiogroup"
+          label="Show photos with"
+          items={MATCH.map(({ id, label }) => ({ id, label, disabled: !combine }))}
+          value={combine ? mode : 'any'}
+          onChange={onMode}
+        />
+        <p className="mt-1.5 text-12-r text-type-3">{combine ? MATCH.find((o) => o.id === mode).hint : 'Choose two or more people to show them together.'}</p>
       </div>
 
       <div>
@@ -173,21 +189,6 @@ function PickStep({ ids, onToggle, mode, onMode, countOf, notMe, onScan }) {
         </div>
       </div>
 
-      <AnimatePresence initial={false}>
-        {ids.length > 1 && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3, ease }}
-            className="overflow-hidden"
-          >
-            <p className="mb-2 text-11-sb uppercase text-type-2">Show photos with</p>
-            <Tabs variant="fill" size="sm" role="radiogroup" label="Show photos with" items={MATCH.map(({ id, label }) => ({ id, label }))} value={mode} onChange={onMode} />
-            <p className="mt-1.5 text-12-r text-type-3">{MATCH.find((o) => o.id === mode).hint}</p>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   )
 }

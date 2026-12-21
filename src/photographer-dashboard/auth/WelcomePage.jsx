@@ -4,44 +4,30 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Plus } from '@phosphor-icons/react'
 import { Button, SplitText } from '../../components/ui'
 import { gallery as brand } from '../../data/gallery'
-import { photos as engagementPhotos } from '../../gallery/data/photos'
 import { SAMPLE_GALLERIES } from '../../data/sampleGalleries'
 import { BottomCTA, SampleCard, ease } from '../components/ui'
 import { usePhone } from '../lib/hooks'
 import { finishWelcome, useSession } from './auth'
+import { Or } from './AuthPage'
 import { useNewGallery } from '../galleries/GalleryForm'
-import { DEFAULT_GALLERY, galleryPath, useGalleries } from '../../data/galleries'
+import { galleryPath } from '../../data/galleries'
 
-// The fan's sample galleries, left to right: the built-in genre samples (src/data/sampleGalleries.js)
-// with Wedding in the middle, and the original sample (Lexie & Taylor, an engagement) when it's still
-// in the photographer's list. Each card opens its gallery in a new tab on the sample tour.
-const ORDER = ['sample-couple', 'sample-family', 'sample-wedding', DEFAULT_GALLERY, 'sample-portraits']
-const ENGAGEMENT = {
-  id: DEFAULT_GALLERY,
-  label: 'Engagement',
-  src: (engagementPhotos.find((p) => p.h > p.w) ?? engagementPhotos[0])?.src,
-}
+// The fan's sample galleries, left to right: the built-in genre samples (src/data/sampleGalleries.js),
+// Family, Wedding in the middle, Portraits. Each card opens its gallery in a new tab on the sample tour.
+const ORDER = ['sample-family', 'sample-wedding', 'sample-portraits']
 const GENRES = Object.fromEntries(SAMPLE_GALLERIES.map((g) => [g.meta.id, { id: g.meta.id, label: g.label, src: g.card.src }]))
 
-/** The fan's cards: `[{ id, label, src }]`. `withEngagement` false leaves the original sample out. */
-export function sampleCards(withEngagement = true) {
-  return ORDER.map((id) => (id === DEFAULT_GALLERY ? (withEngagement ? ENGAGEMENT : null) : GENRES[id])).filter((c) => c?.src)
+/** The fan's cards: `[{ id, label, src }]`. */
+export function sampleCards() {
+  return ORDER.map((id) => GENRES[id]).filter((c) => c?.src)
 }
 
-// Per card, left to right: horizontal offset (% of the row), tilt, drop. Five cards, or four.
+// Per card, left to right: horizontal offset (% of the row), tilt, drop. Three cards.
 const SPOTS = {
-  5: [
-    { left: -30, rotate: -10, y: 28 },
-    { left: -15, rotate: -5, y: 8 },
+  3: [
+    { left: -15, rotate: -6, y: 10 },
     { left: 0, rotate: 0, y: 0 },
-    { left: 15, rotate: 5, y: 8 },
-    { left: 30, rotate: 10, y: 28 },
-  ],
-  4: [
-    { left: -22.5, rotate: -7.5, y: 18 },
-    { left: -7.5, rotate: -2.5, y: 3 },
-    { left: 7.5, rotate: 2.5, y: 3 },
-    { left: 22.5, rotate: 7.5, y: 18 },
+    { left: 15, rotate: 6, y: 10 },
   ],
 }
 // The opening reveal: how long the centred logo holds before it lifts away and the page rises in.
@@ -55,7 +41,6 @@ const openSample = (id) => window.open(`${galleryPath(id)}?tour=sample`, '_blank
 export default function WelcomePage() {
   const session = useSession()
   const newGallery = useNewGallery()
-  const { galleries: list } = useGalleries()
   // Set while Create your first gallery is leaving, so the "already welcomed" redirect below doesn't
   // overtake its navigation.
   const leaving = useRef(false)
@@ -64,7 +49,7 @@ export default function WelcomePage() {
   const leave = (go) => { leaving.current = true; finishWelcome(); go() }
   return (
     <WelcomeScreen
-      samples={sampleCards(list.some((g) => g.id === DEFAULT_GALLERY))}
+      samples={sampleCards()}
       onOpenSample={openSample}
       onCreate={() => leave(() => newGallery({ replace: true }))}
     />
@@ -175,15 +160,15 @@ function SampleFan({ samples, onOpen, reduced, phone }) {
   const mid = (samples.length - 1) / 2
   const name = (c) => `Open the sample ${c.label.toLowerCase()} gallery in a new tab`
   const heading = (
-    <motion.p
-      id="welcome-samples-heading"
+    <motion.div
       initial={{ opacity: 0, y: reduced ? 0 : 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.7, ease, delay: 0.45 }}
-      className="mt-10 text-14-m text-type-2 md:mt-12"
+      className="mt-10 flex w-full max-w-[360px] flex-col items-center md:mt-12"
     >
-      Explore sample galleries
-    </motion.p>
+      <Or className="w-full" />
+      <p id="welcome-samples-heading" className="mt-4 text-14-m text-type-2">Explore sample galleries</p>
+    </motion.div>
   )
   if (phone) {
     return (
@@ -196,7 +181,7 @@ function SampleFan({ samples, onOpen, reduced, phone }) {
               initial={{ opacity: 0, y: reduced ? 0 : 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, ease, delay: 0.5 + i * 0.08 }}
-              className="w-[136px] shrink-0 snap-start"
+              className="w-[102px] shrink-0 snap-start"
             >
               <SampleCard src={c.src} label={c.label} name={name(c)} onClick={() => onOpen?.(c.id)} />
             </motion.div>
@@ -208,7 +193,7 @@ function SampleFan({ samples, onOpen, reduced, phone }) {
   return (
     <>
       {heading}
-      <div role="group" aria-labelledby="welcome-samples-heading" className="relative mt-6 h-[200px] w-full max-w-[720px] md:mt-8 md:h-[300px]">
+      <div role="group" aria-labelledby="welcome-samples-heading" className="relative mt-6 h-[150px] w-full max-w-[720px] md:mt-8 md:h-[225px]">
         {samples.map((c, i) => {
           const s = spots[i]
           const order = Math.abs(i - mid)
@@ -219,7 +204,7 @@ function SampleFan({ samples, onOpen, reduced, phone }) {
               initial={reduced ? { opacity: 0, x: '-50%', rotate: s.rotate, y: s.y } : { opacity: 0, x: '-50%', y: 140, rotate: 0, scale: 0.9 }}
               animate={{ opacity: 1, x: '-50%', y: s.y, rotate: s.rotate, scale: 1 }}
               transition={{ duration: 1, ease, delay: 0.5 + order * 0.08 }}
-              className="absolute top-0 w-[30%] max-w-[180px]"
+              className="absolute top-0 w-[22.5%] max-w-[135px]"
               style={{ left: `calc(50% + ${s.left}%)`, zIndex: up ? 20 : 10 - Math.ceil(order) }}
               onHoverStart={() => setLifted(c.id)}
               onHoverEnd={() => setLifted((l) => (l === c.id ? null : l))}

@@ -133,9 +133,10 @@ function GoogleButton({ children, welcome = false }) {
   )
 }
 
-function Or() {
+/** "or" between two rules, between two ways in (here, and the welcome screen's sample galleries). */
+export function Or({ className = 'my-5' }) {
   return (
-    <div className="my-5 flex items-center gap-3 text-12-r text-type-3" role="separator">
+    <div className={`${className} flex items-center gap-3 text-12-r text-type-3`} role="separator">
       <span className="h-px flex-1 bg-border" />
       or
       <span className="h-px flex-1 bg-border" />

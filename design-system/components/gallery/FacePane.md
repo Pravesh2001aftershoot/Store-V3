@@ -14,7 +14,7 @@
 2. **Pane**: a white column fixed to the right edge.
 3. **Header**: back arrow (scan and match steps), title, subtitle (picker only), close circle.
 4. **Body**: one step at a time:
-   - **Picker**: Find yourself card, "People in this gallery" heading and count, optional "not me" note, the face grid, and the "Show photos with" pill (two or more people).
+   - **Picker**: Find yourself card, the "Show photos with" pill (always shown; disabled until two or more people are chosen), "People in this gallery" heading and count, optional "not me" note, and the face grid.
    - **Scan**: [ScanStep](ScanStep.md).
    - **Match**: selfie and matched face, check badge, title, line, three stacked buttons.
 5. **Footer** (picker only): Clear (when someone is chosen) and the primary "Show N photos" button.
@@ -63,7 +63,7 @@ The steps are the variants.
 
 ### "Show photos with" pill
 
-Only with two or more people chosen. Label `11-SB` uppercase `type-2`, 8px below. The Foundations `Tabs variant="fill" size="sm" role="radiogroup"` (two equal options on the `surface-2` track, the chosen one on the sliding `surface-1` thumb). Hint below, 6px down, `12-R type-3`.
+Between the Find yourself card and "People in this gallery", 24px from each (`space-y-6`). Always shown. Label `11-SB` uppercase `type-2`, 8px below. The Foundations `Tabs variant="fill" size="sm" role="radiogroup"` (two equal options on the `surface-2` track, the chosen one on the sliding `surface-1` thumb). Hint below, 6px down, `12-R type-3`. With fewer than two people chosen both options are `disabled` (text `--ui--text-tab-disabled` / `--ui--text-tab-selected-disabled`, no pointer events), the thumb sits on "Any of them" and the hint reads "Choose two or more people to show them together."; the chosen `mode` is kept and comes back when a second person is picked.
 
 ### Match step
 
@@ -96,8 +96,8 @@ Face cells are about 91px at the 440px pane and about 78px at 390px wide ((pane 
 | Hover | Pointer over | Unchosen face ring `border → type-3`. Pill tab text `type-2 → type-0`. Back arrow fills `surface-2`; close circle `surface-2 → surface-3`. Buttons per Button. |
 | Focus-visible | Keyboard | Face buttons: 2px `ring` (#181818) round the whole cell (`rounded-xl`), no outline. Header back / close (`IconButton`): 2px `ring` with a 2px offset. Pill tabs have no custom ring (browser default outline). |
 | Pressed | `:active` | Buttons scale to 0.98. Faces and tabs have no press state. |
-| Selected / on | Face tapped | 2px `type-0` ring, check badge pops in, count text `type-2 → type-0`. Heading reads "N chosen". Two or more: the "Show photos with" pill opens. |
-| Disabled | Nobody chosen, or no photos with them all together | Footer button 40% opacity, "Choose people" / "No photos together". |
+| Selected / on | Face tapped | 2px `type-0` ring, check badge pops in, count text `type-2 → type-0`. Heading reads "N chosen". Two or more: the "Show photos with" pill turns on. |
+| Disabled | Nobody chosen, or no photos with them all together | Footer button 40% opacity, "Choose people" / "No photos together". Fewer than two chosen: the "Show photos with" pill is disabled. |
 | Not me | "That’s not me" on the match step | Back to the picker with the matched person unchosen and the `surface-2` note above the grid. |
 | Scanning / waiting / blocked camera | Scan step | See [ScanStep](ScanStep.md). |
 | Empty | No key faces | Not handled in the pane: the grid is empty and the match step renders nothing (`SCAN_MATCH` is null). `GalleryPage` hides the People button when there are no faces, so the pane can't open then. |
@@ -130,7 +130,6 @@ All easing is the app curve `[0.22, 1, 0.36, 1]` unless noted.
 | Step body | opacity, x ±24px by direction | 0.3s | app curve, `AnimatePresence mode="wait"` | Scan, back, scan result. Body scrolls to the top after the exit. |
 | Face check badge | scale 0.4 → 1, opacity | 0.2s | app curve | Chosen / unchosen |
 | Face ring, count colour | colour | Tailwind default (150ms) | CSS default | Hover, chosen |
-| "Show photos with" | height 0 → auto, opacity | 0.3s | app curve | Second person chosen, or back to one |
 | Match pill | position (the `Tabs` thumb `layoutId`) | 0.35s | app curve | Tab chosen |
 | Match faces | selfie x 24 → 0, avatar x -24 → 0, opacity | 0.45s | app curve | Match step opens |
 | Match badge | scale 0.4 → 1, opacity | 0.35s after a 0.3s delay | app curve | Match step opens |
@@ -148,7 +147,7 @@ All easing is the app curve `[0.22, 1, 0.36, 1]` unless noted.
 - Titles: "Find people", "Scan your face", "Is this you?". Subtitle: "Show only the photos of the people you choose".
 - Find yourself: "Find yourself", "Take a selfie and we’ll show every photo you’re in.", "Scan".
 - Picker: "People in this gallery", "N chosen" / "Choose one or more", "N photos", "Sorry about that. Tap your face below to see your photos."
-- Match pill: "Show photos with", "Any of them" ("Photos with at least one of these people."), "All together" ("Only photos where they’re all in the same shot.").
+- Match pill: "Show photos with", "Any of them" ("Photos with at least one of these people."), "All together" ("Only photos where they’re all in the same shot."); under two people: "Choose two or more people to show them together."
 - Footer: "Clear"; "Choose people" / "No photos together" / "Show N photos" ("Show 1 photo").
 - Match: "We found you in N photos", "Check it’s you before we filter the gallery.", "Yes, show my photos", "Add other people", "That’s not me".
 
