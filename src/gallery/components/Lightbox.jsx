@@ -6,6 +6,7 @@ import { useDownloadAction } from '../lib/downloads'
 import { LeftBadge, downloadLabel } from './Photo'
 import { usePermissions } from '../lib/visitor'
 import { Button, IconButton } from '../../components/ui'
+import Watermark from '../../components/Watermark'
 
 const SWIPE_DISTANCE = 60 // px dragged before release counts as a swipe
 const SWIPE_VELOCITY = 400 // px/s flick counts as a swipe even if short
@@ -28,6 +29,25 @@ function useCoarsePointer() {
   return coarse
 }
 
+/**
+ * Where the open photo is drawn inside its stage, so the brand kit's watermark can sit on the photo
+ * (not on the black around it). Measured when it loads and when the window changes size.
+ */
+function useShownRect(photo) {
+  const img = useRef(null)
+  const [rect, setRect] = useState(null)
+  const measure = () => {
+    const el = img.current
+    if (el) setRect({ left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth, height: el.offsetHeight })
+  }
+  useEffect(() => {
+    setRect(null)
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [photo?.id])
+  return { img, rect, measure }
+}
+
 /** Full-screen photo viewer. Arrow keys / Esc, and swipe on touch devices. */
 export default function Lightbox({ photos, index, onIndex, onClose, favorites, onFavorite, hidden, onHide, onBuy }) {
   const open = index != null && photos[index]
@@ -36,6 +56,7 @@ export default function Lightbox({ photos, index, onIndex, onClose, favorites, o
   const swipeable = useCoarsePointer()
   const dl = useDownloadAction() // null outside the gallery: download straight away
   const can = usePermissions()
+  const shown = useShownRect(photo)
 
   const go = (delta) => {
     dir.current = delta
@@ -128,6 +149,8 @@ export default function Lightbox({ photos, index, onIndex, onClose, favorites, o
             <AnimatePresence mode="popLayout" initial={false} custom={dir.current}>
               <motion.img
                 key={photo.id}
+                ref={shown.img}
+                onLoad={shown.measure}
                 src={photo.src}
                 alt={photo.name}
                 custom={dir.current}
@@ -145,6 +168,8 @@ export default function Lightbox({ photos, index, onIndex, onClose, favorites, o
                 draggable={false}
               />
             </AnimatePresence>
+            {/* The brand kit's watermark, over the photo itself. */}
+            {shown.rect && <Watermark where="view" style={shown.rect} />}
             <IconButton onClick={() => go(-1)} variant="dark" size="lg" className="absolute left-2 top-1/2 -translate-y-1/2 md:left-6" aria-label="Previous photo">
               <CaretLeft size={24} />
             </IconButton>

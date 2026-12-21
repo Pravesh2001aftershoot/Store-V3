@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, matchPath, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { AddressBook, Aperture, ArrowSquareOut, BookOpen, CaretDown, CreditCard, EnvelopeSimple, SidebarSimple, UserCircleGear, Globe, Images, List, Receipt, SignOut, Storefront, UserCircle, X } from '@phosphor-icons/react'
+import { AddressBook, Aperture, ArrowSquareOut, BookOpen, Palette, CaretDown, CreditCard, EnvelopeSimple, SidebarSimple, UserCircleGear, Globe, Images, List, Receipt, SignOut, Storefront, UserCircle, X } from '@phosphor-icons/react'
 import { gallery as brand } from '../data/gallery'
 import { DEFAULT_GALLERY, useGalleries } from '../data/galleries'
 import { useCatalogs } from '../data/storeConfig'
@@ -25,6 +25,9 @@ import OrdersPage from './store/OrdersPage'
 import OrderScreen from './store/OrderScreen'
 import { useOrders } from './store/orders'
 import WebsiteTab from './website/WebsiteTab'
+import BrandKitsPage from './brand/BrandKitsPage'
+import BrandKitTab from './brand/BrandKitTab'
+import { useBrandKits } from '../data/brandKits'
 import AlbumsPage from './albums/AlbumsPage'
 import AlbumDesigner from './albums/AlbumDesigner'
 import ContactsPage from './contacts/ContactsPage'
@@ -75,7 +78,7 @@ export default function PhotographerDashboard() {
   const { pathname } = useLocation()
   useEffect(() => { setDrawer(false) }, [pathname])
   // Galleries › Aftershoot albums (`/dashboard/galleries/aftershoot/…`) keeps the sidebar: it's a list page, not a gallery.
-  const inGallery = (!!matchPath('/dashboard/galleries/:galleryId/*', pathname) && !pathname.startsWith(ALBUMS_PATH)) || !!matchPath('/dashboard/albums/:albumId', pathname) || !!matchPath('/dashboard/emails/:emailId', pathname) || !!matchPath('/dashboard/store/:catalogId/:kind/:itemId', pathname) || !!matchPath('/dashboard/store/:catalogId/page', pathname)
+  const inGallery = (!!matchPath('/dashboard/galleries/:galleryId/*', pathname) && !pathname.startsWith(ALBUMS_PATH)) || !!matchPath('/dashboard/albums/:albumId', pathname) || !!matchPath('/dashboard/emails/:emailId', pathname) || !!matchPath('/dashboard/brand-kit/:kitId', pathname) || !!matchPath('/dashboard/store/:catalogId/:kind/:itemId', pathname) || !!matchPath('/dashboard/store/:catalogId/page', pathname)
 
 
   return (
@@ -103,6 +106,8 @@ export default function PhotographerDashboard() {
           <Route path="galleries/:galleryId/:step?" element={<GalleryTab />} />
           <Route path="portfolio" element={<PortfolioTab />} />
           <Route path="website" element={<WebsiteTab />} />
+          <Route path="brand-kit" element={<BrandKitsPage />} />
+          <Route path="brand-kit/:kitId" element={<BrandKitTab />} />
           <Route path="store" element={<CatalogsPage />} />
           {/* Static segments rank above :catalogId, and catalog ids are generated (`cat…`), so they never clash. */}
           <Route path="store/orders" element={<OrdersPage />} />
@@ -169,6 +174,7 @@ const SECTIONS = [
   },
   { to: '/dashboard/portfolio', label: 'Portfolio', icon: UserCircle },
   { to: '/dashboard/website', label: 'Website', icon: Globe },
+  { to: '/dashboard/brand-kit', label: 'Brand kit', icon: Palette },
   {
     to: '/dashboard/store',
     label: 'Store',
@@ -203,11 +209,12 @@ function Sidebar({ full, onToggle, onExpand, onClose }) {
   const { catalogs } = useCatalogs()
   const { albums } = useAlbums()
   const { contacts } = useContacts()
+  const { kits } = useBrandKits()
   const { orders } = useOrders()
   const { drafts: emails } = useEmailDrafts()
   const aftershootAlbums = useAftershootAlbums()
   const { profile } = usePortfolio()
-  const counts = { '/dashboard/galleries': galleries.length, [ALBUMS_PATH]: aftershootAlbums.length, '/dashboard/store': catalogs.length, '/dashboard/store/orders': orders.length, '/dashboard/albums': albums.length, '/dashboard/emails': emails.length, '/dashboard/contacts': contacts.length }
+  const counts = { '/dashboard/galleries': galleries.length, [ALBUMS_PATH]: aftershootAlbums.length, '/dashboard/store': catalogs.length, '/dashboard/store/orders': orders.length, '/dashboard/albums': albums.length, '/dashboard/emails': emails.length, '/dashboard/contacts': contacts.length, '/dashboard/brand-kit': kits.length }
   const initials = profile.name.split(' ').map((w) => w[0]).slice(0, 2).join('')
 
   // Capture phase, so it runs before the item's own handler. The toggle is left to its own onClick.

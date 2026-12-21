@@ -157,6 +157,8 @@ function load(key) {
 
 // Shared by every reader in this tab, and kept in sync with other tabs and the dashboard preview.
 const family = forGallery('footer', load)
+/** The saved footer settings per gallery (Brand kits copy a kit's template between these). */
+export const footerStore = family
 
 /**
  * Footer settings, saved to this browser. `defaults` fills in any text that hasn't been edited and

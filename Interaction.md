@@ -209,6 +209,8 @@ The drawer opens from the header cart button on every store screen. It also open
 | Text block (date, name, CTAs) | Page scroll | Fades out as the cover leaves | `opacity 1 → 0` across `scrollYProgress 0 → 0.6` | framer-motion `useTransform` |
 | Text block | Position, alignment or width changes in the editor | Glides to its new place | `layout="position"`, `0.5s`, `ease` | framer-motion |
 | Cover frame | Editor opens / closes, or the phone sheet collapses | Shrinks to the space beside (desktop) or above (phone) the editor, and grows back | `left` / `bottom`, `550ms`, `cubic-bezier(.22,1,.36,1)` | Tailwind |
+| Watermark (Photo tile, Lightbox) | Photo shown | Drawn over the photo when the brand kit's watermark is on and set to show there; it never takes clicks. In the Lightbox it sits on the photo itself (measured when it loads and when the window resizes), not on the black around it | none | n/a |
+| Terms & conditions link (footer small print) | Click | Opens the kit's text in a window (Dialog). ✕, Esc or the backdrop close it. Shown only when the kit has terms on and not empty | Dialog defaults | Radix |
 | Logo ("In text" position) | Page load | Fade up | `y 12 → 0`, `0.9s`, `ease`, delay `0.2s` | framer-motion |
 | Date · photo count | Page load | Fade up | `opacity 0 → 1`, `y 12 → 0`, `0.9s`, `ease`, delay `0.3s` | framer-motion |
 | Client name (H1) | Page load | Fade up | `y 24 → 0`, `1s`, `ease`, delay `0.4s` | framer-motion |

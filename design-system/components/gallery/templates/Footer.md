@@ -13,7 +13,7 @@ The end of a client gallery: studio details, links, socials and small print, in 
 1. **Container**: `<footer>`, an `@container` with a top border (`border-t border-border`), `type-0` text and the background's class.
 2. **Edit footer** button (only with `onEdit`): top right.
 3. **Template body**: one of Simple, Statement, Let's talk, Photo card, Grid or Wordmark. Built from these shared parts:
-   - **Logo**: the studio logo, 24px tall (`h-6`), inverted on Dark.
+   - **Logo**: `BrandLogo` (`where="footer"`, `--logo-h` 24px × the brand kit's footer size): the kit's image or text logo, the light one on Dark. See BrandLogo.
    - **Tagline**.
    - **Column labels** (`Label`): "Gallery", "Contact", "Follow", "Studio", "Get in touch".
    - **Nav links** (`NavLinks`): View gallery (button, calls `onGallery`), Print store (`/store`), Portfolio (`/portfolio`).
@@ -22,7 +22,7 @@ The end of a client gallery: studio details, links, socials and small print, in 
    - **CTA** (Let's talk, Photo card): outline `Button`.
    - **Photo** (Photo card).
    - **Wordmark** (Statement, Wordmark): the studio name as an SVG that fills the width.
-   - **Small print**: credit, Terms of use and Privacy policy links, Back to top.
+   - **Small print**: credit, the brand kit's Terms & conditions (a button that opens the text in a `Dialog`, when the kit has them on), Terms of use and Privacy policy links, Back to top.
 
 ## API
 
@@ -88,7 +88,7 @@ The end of a client gallery: studio details, links, socials and small print, in 
 | `--primary` / `--primary-foreground` | `#fafafa` / `#181818` |
 | `--ring` | `#fafafa` |
 
-On Dark the logo also gets `brightness-0 invert`.
+On Dark `BrandLogo` takes the kit's light logo (or recolours whichever it has to white).
 
 ### Socials
 

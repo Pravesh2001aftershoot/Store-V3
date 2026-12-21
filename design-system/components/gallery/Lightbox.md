@@ -12,7 +12,7 @@ The gallery's full-screen photo viewer (the loupe): one photo on a dark backgrou
 
 1. **Viewer**: a fixed full-screen `type-0` panel with white text.
 2. **Header**: the position ("3 / 120") and the file name on the left; icon buttons on the right: Favourite, Hide, Download (with `LeftBadge`), Share, **Buy print**, Close.
-3. **Stage**: the photo, centred and contained, with **Previous** and **Next** buttons over its left and right edges.
+3. **Stage**: the photo, centred and contained, with **Previous** and **Next** buttons over its left and right edges. The brand kit's `Watermark` (`where="view"`) sits on the photo itself (its measured box, re-measured on load and resize), not on the black around it. See Watermark.
 4. **Film strip**: a row of thumbnails along the bottom.
 
 ## API

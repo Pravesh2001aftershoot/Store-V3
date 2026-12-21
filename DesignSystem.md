@@ -640,6 +640,12 @@ Each client-side component has its own spec. A spec covers anatomy, API, variant
 
 The screens use these atoms instead of writing the patterns by hand: pane close and back buttons, tile, lightbox and selection bar buttons, the heading pencil, collection, genre and editor tabs, QuickBuy category tabs, cover picker chips, SizePrompt price tags, the dock and download counts, DownloadPane and SizePrompt checkboxes and radios, and the grid's loading spinner. Use them for new UI too. Round buttons that aren't one of these patterns (`ProjectCard` and `PackageCard` discs) stay hand-written. The Builder's arrows, ✕ and photo Preview are `IconButton`s.
 
+### Brand kit components (`src/components/BrandLogo.jsx`, `Watermark.jsx`)
+
+- **`BrandLogo`** draws the studio's logo as the gallery's brand kit sets it. `tone` is what it sits on: `on-dark` (over a photo, or a dark footer) takes the kit's light logo or a `static-white` text logo, `on-light` its dark logo or a `type-0` text logo; a kit with only one image gets it recoloured (`brightness-0 invert` / `brightness-0`), and one with none falls back to the studio's logo. The height is `--logo-h` (the template's own: 28px / 32px from `@3xl` on the cover's top bar, 32 / 40px in text, `clamp(18px, 2.4cqw, 30px)` on composed covers, 24px in the footer) × the kit's size (Small 0.75, Medium 1, Large 1.4). A text logo is set at 80% of that height in Sans, Serif or Mono. Spec: `design-system/components/gallery/BrandLogo.md`.
+- **`Watermark`** fills a `relative` photo with the kit's mark (`pointer-events-none`, clipped, a container for `cqw` sizing): text in `static-white` (with a 1px soft shadow) or `static-black`, or an image; nine positions with a 0–15% margin, or tiled (a rotated layer of up to 12 × 12 marks); size 5–80% of the photo's width, opacity 5–100%, rotation and flips. Spec: `design-system/components/gallery/Watermark.md`.
+- The footer's small print gets the kit's **Terms & conditions** as a text button (the same underline-on-hover as the legal links) that opens a `Dialog` with the text.
+
 ### Composite components
 
 | Component | Purpose |

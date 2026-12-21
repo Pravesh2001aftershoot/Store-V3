@@ -1,6 +1,9 @@
+import { useState } from 'react'
+import BrandLogo from '../../../components/BrandLogo'
+import { useBrandKit } from '../../../data/brandKits'
 import { Link } from 'react-router-dom'
 import { ArrowUp, ArrowUpRight, PencilSimple, ArrowRight } from '@phosphor-icons/react'
-import { Button, Eyebrow, IconButton } from '../../../components/ui'
+import { Button, Dialog, Eyebrow, IconButton } from '../../../components/ui'
 import PhotographerLink from '../../../components/PhotographerLink'
 import { cn } from '../../../lib/utils'
 import { useAccount } from '../../../photographer-dashboard/account/account'
@@ -100,7 +103,7 @@ const SMALL = 'text-12-r text-type-3'
 const toTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 
 function Logo({ gallery, dark, className }) {
-  return <img src={gallery.logo} alt={gallery.studio} draggable={false} className={cn('h-6 w-auto', dark && 'brightness-0 invert', className)} />
+  return <BrandLogo gallery={gallery} tone={dark ? 'on-dark' : 'on-light'} where="footer" h="24px" className={className} />
 }
 
 /** Key–value label: the design system's `11-SB` uppercase `type-3`. */
@@ -151,11 +154,25 @@ function Credit({ d, gallery }) {
   )
 }
 
-/** Terms of use and Privacy policy, as small-print links that open in a new tab. Nothing when neither is set. */
+/**
+ * The small print: the brand kit's Terms & conditions (a link that opens the text in a dialog, when the kit
+ * has them switched on), then Terms of use and Privacy policy as links that open in a new tab. Nothing when none is set.
+ */
 function Legal({ d, className }) {
-  if (!d.legal.length) return null
+  const { terms } = useBrandKit()
+  const [open, setOpen] = useState(false)
+  const kitTerms = terms.on && terms.body.trim()
+  if (!d.legal.length && !kitTerms) return null
   return (
     <span className={cn('flex flex-wrap gap-x-4 gap-y-1', className)}>
+      {kitTerms && (
+        <>
+          <button type="button" onClick={() => setOpen(true)} className="underline-offset-2 transition hover:text-type-0 hover:underline">{terms.title.trim() || 'Terms & conditions'}</button>
+          <Dialog open={open} onOpenChange={setOpen} title={terms.title.trim() || 'Terms & conditions'}>
+            <p className="whitespace-pre-line text-14-r-p text-type-1">{terms.body}</p>
+          </Dialog>
+        </>
+      )}
       {d.legal.map((l) => (
         <a key={l.id} href={l.href} target="_blank" rel="noreferrer" className="underline-offset-2 transition hover:text-type-0 hover:underline">{l.label}</a>
       ))}

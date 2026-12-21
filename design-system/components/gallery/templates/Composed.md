@@ -15,7 +15,7 @@ The seven gallery cover layouts that place the photo on a solid backdrop, plus `
 3. **Title**: `<h1>`, light (300) uppercase, line height 0.95.
 4. **Eyebrow** (optional): the date and photo count.
 5. **Subtitle** (optional, off by default on composed templates).
-6. **Logo** (unless `layout.logo` is `hidden`).
+6. **Logo** (unless `layout.logo` is `hidden`): `BrandLogo` on the backdrop's tone (the brand kit's dark logo on a light backdrop, its light logo on Ink) × the kit's cover size.
 7. **CTAs** (`Ctas`): primary and secondary `Button`s in the backdrop's colours. Framed shows a thin line button instead when both are off.
 
 The "Edit cover" and "Print store" actions are drawn by `Cover`, not here.
