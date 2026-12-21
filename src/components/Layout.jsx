@@ -10,7 +10,9 @@ import { useStore } from '../state/store'
 import { cn } from '../lib/utils'
 import CartDrawer from './CartDrawer'
 import PhotographerLink from './PhotographerLink'
+import { CampaignBanner, useCampaignBanners, useDismissed } from './CampaignBanner'
 import { Button, IconButton, useIsPhone } from './ui'
+import { useStayOnPage } from '../lib/embed'
 
 const ease = [0.22, 1, 0.36, 1]
 
@@ -59,6 +61,8 @@ function Header() {
   // The gallery the client came from: its name in the banner, and where "Back to gallery" goes.
   const active = useActiveGallery()
   const back = galleryPath(active.id)
+  const closed = useDismissed()
+  const strip = useCampaignBanners('store', active.id).find((b) => b.banner.type === 'strip' && !closed.is(b))
 
   const links = [
     { to: '/shop', label: 'Shop all' },
@@ -73,10 +77,15 @@ function Header() {
         transition={{ duration: 0.45, ease }}
         className="fixed inset-x-0 top-0 z-40"
       >
-        <div className="truncate bg-static-black px-4 py-2 text-center text-12-r text-static-white-80">
-          <span className="max-sm:hidden">Ordering from <span className="font-medium text-static-white">{active.title}</span> · </span>Use code{' '}
-          <span className="font-mono font-medium text-static-white">LEXIE10</span> for 10% off
-        </div>
+        {/* A campaign's top strip (dashboard → Campaigns) takes this bar's place; the 40px height is what the page's top padding counts on. */}
+        {strip ? (
+          <CampaignBanner item={strip} galleryId={active.id} onDismiss={() => closed.dismiss(strip)} className="h-10 min-h-0 py-0" />
+        ) : (
+          <div className="truncate bg-static-black px-4 py-2 text-center text-12-r text-static-white-80">
+            <span className="max-sm:hidden">Ordering from <span className="font-medium text-static-white">{active.title}</span> · </span>Use code{' '}
+            <span className="font-mono font-medium text-static-white">LEXIE10</span> for 10% off
+          </div>
+        )}
         <div
           className={cn(
             'border-b bg-surface-0 transition-colors duration-500',
@@ -214,6 +223,11 @@ function Footer() {
 
 export default function Layout() {
   const loc = useLocation()
+  useStayOnPage() // in the dashboard's preview, links don't leave the page being edited
+  const active = useActiveGallery()
+  // A campaign's home banner sits at the top of the store home and Shop all.
+  const hero = useCampaignBanners('store', active.id).find((b) => b.banner.type === 'hero')
+  const heroPage = loc.pathname === '/store' || loc.pathname === '/shop'
   const outlet = useOutlet()
   // Store edits (dashboard) change the catalog in place; re-mount the page so it re-reads it.
   const catalog = useCatalogVersion()
@@ -230,6 +244,7 @@ export default function Layout() {
           transition={{ duration: 0.5, ease }}
           className="pt-[104px]"
         >
+          {hero && heroPage && <CampaignBanner item={hero} galleryId={active.id} />}
           <Fragment key={catalog}>{outlet}</Fragment>
         </motion.main>
       </AnimatePresence>

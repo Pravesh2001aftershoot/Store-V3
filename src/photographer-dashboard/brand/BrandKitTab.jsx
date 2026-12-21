@@ -3,9 +3,10 @@ import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ArrowLeft, FileText, Panorama, Rows, Signature, SidebarSimple, SquaresFour, Stamp, TextAa } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
-import { IconButton, Tooltip } from '../../components/ui'
+import { IconButton } from '../../components/ui'
 import { ease } from '../components/ui'
 import PreviewFrame from '../components/PreviewFrame'
+import PartsRail from '../components/PartsRail'
 import { useDocked, usePhone, useTopOffset } from '../lib/hooks'
 import { GalleryProvider, galleryPath } from '../../data/galleries'
 import { kitScope, pushKitTemplate, useBrandKits, watchKitTemplate } from '../../data/brandKits'
@@ -142,7 +143,13 @@ function Workspace({ kit, brand, params, setParams }) {
         >
           <aside className="flex h-full w-[380px] flex-col border-l border-border bg-surface-1 xl:w-[400px]">{editors}</aside>
         </motion.div>
-        <PartsRail kit={kit} part={editing} onPick={setEditing} />
+        <PartsRail
+          label="Brand kit parts"
+          layoutId="brand-part"
+          groups={[BRAND, TEMPLATE].map((g) => g.map((p) => ({ ...p, detail: p.detail(kit) })))}
+          part={editing}
+          onPick={setEditing}
+        />
       </div>
     )
   }
@@ -167,35 +174,5 @@ function Workspace({ kit, brand, params, setParams }) {
       <PreviewFrame src={galleryPath(kitScope(kit.id))} target={target} fit={phone} label="Brand kit preview" className="min-h-0 flex-1" />
       {editors}
     </div>
-  )
-}
-
-/** Docked only: the icon rail on the right edge — the kit's own parts, a divider, then the gallery template's. */
-function PartsRail({ kit, part, onPick }) {
-  const link = (p) => {
-    const on = p.id === part
-    return (
-      <li key={p.id}>
-        <button
-          onClick={() => onPick(p.id)}
-          aria-label={p.title}
-          aria-current={on ? 'true' : undefined}
-          className={cn('group relative grid h-11 w-11 place-items-center rounded-xl transition-colors', on ? 'text-type-0' : 'text-type-2 hover:bg-surface-2 hover:text-type-0')}
-        >
-          {on && <motion.span layoutId="brand-part" className="absolute inset-0 rounded-xl bg-surface-2" transition={{ duration: 0.3, ease }} />}
-          <p.icon size={20} weight={on ? 'fill' : 'regular'} className="relative" />
-          <Tooltip side="left" title={p.title} detail={p.detail(kit)} />
-        </button>
-      </li>
-    )
-  }
-  return (
-    <nav aria-label="Brand kit parts" className="w-16 shrink-0 border-l border-border bg-surface-1">
-      <ul className="flex flex-col items-center gap-2 py-3">
-        {BRAND.map(link)}
-        <li aria-hidden className="block h-px w-8 bg-border" />
-        {TEMPLATE.map(link)}
-      </ul>
-    </nav>
   )
 }

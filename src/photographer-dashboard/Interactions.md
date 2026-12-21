@@ -40,7 +40,7 @@ Breakpoints: **phone** under 640px, **rail** 640–1023px and **full sidebar** f
 | Action | Result |
 |---|---|
 | Open `/dashboard` | Redirects to Galleries (signed in). |
-| Click a section in the sidebar | Goes to it. The highlight slides to it and its icon fills. Galleries, Brand kit, Album designer and Contacts show their counts. |
+| Click a section in the sidebar | Goes to it. The highlight slides to it and its icon fills. Galleries, Brand kit, Album designer, Campaigns and Contacts show their counts. |
 | Click **Store** (full sidebar) | Opens or closes its nested pages, **Catalogs** and **Orders** (each with its count); the caret turns. It opens by itself whenever you're on a Store page. While closed and you're in Store, the Store row carries the highlight. |
 | Storage card (sidebar foot) | Shows "<used> / <total> GB used", the plan name and a ring round its icon that fills with the share used. **Manage storage** opens Account › Billing (`/dashboard/account/billing`). On the rail it's an icon with "N% used"; clicking it opens Billing too, and its tooltip shows the plan and the full figures. |
 | Click any item on the collapsed rail | The sidebar expands to full (and stays expanded, like using the toggle) while the click does its own job: a section or Store page opens, the avatar opens the account menu, the storage item opens Billing. |
@@ -456,6 +456,35 @@ A kit's settings only, edited like a gallery's Design step, with the sidebar hid
 | **Export** | **Download HTML** (`<name>.html`, toast "HTML downloaded"), **Copy HTML** (toast "HTML copied", or "Couldn’t copy. Download it instead"), **Print or save as PDF** (opens the print dialog). |
 | Panel toggle (docked) | Hides or shows the editor column; the preview takes the width. |
 | Not docked | **Edit email** (`BottomCTA`) opens the sheet; **Preview** collapses it to a bar; ✕ or **Done** closes it. |
+
+## Campaigns
+
+### Home (`/dashboard/campaigns`)
+
+| Action | Result |
+|---|---|
+| Campaigns / Automations tab | Switches the list (`?tab=automation`); each tab shows its count. Cards are ordered Live, Scheduled, Paused, Draft, Ended. |
+| **New campaign** / **New automation** (header; a bottom bar on phones, the tab's own on top) | Opens the picker. A campaign starts from Valentine's Day, Mother's Day, Father's Day, Black Friday, Cyber Monday, Holiday gifts, Flash sale, News or scratch (each shows its next dates); an automation from one of five triggers. Picking one makes a **Draft** with its email, toasts "<name> created" and opens the editor. |
+| Click a card | Opens the editor. |
+| Card ⋯ | **Edit**, **Duplicate** (a draft "<name> copy", with its own copy of the email), **Pause** / **Resume** (not on drafts; pausing stops its banners and codes at once) and **Delete** (confirmed; the campaign's email goes too). |
+| No campaigns / automations | A dashed empty state with the New button. |
+
+### Editor (`/dashboard/campaigns/<id>`)
+
+| Action | Result |
+|---|---|
+| Open | Docked (960px and wider): the preview, the Details editor and the parts rail. Narrower: the name, a row of part chips and a full-width preview; a part opens as a bottom sheet (peek to see the preview). The sidebar is hidden. |
+| ← / the name | ← goes back to the list. The name renames on click (Enter or click away saves, Esc cancels). |
+| Part (rail icon or chip) | Opens that editor (`?part=`). Opening Email, Gallery banner or Store banner also switches the preview to that channel. A green dot on a channel's icon means it's on. |
+| Picking a channel part (Email / Gallery banner / Store banner) in the parts rail | Changes what the preview shows. Gallery and Store are the real pages with this campaign's banner on whatever its dates; a channel that's off shows "… is off" with **Turn on**. |
+| Details › dates | Starts and Ends (pickers). Moving Start past End moves End; End before Start shows "Before the start". **One day only** sets End to Start (off: 6 days after). A line under shows "Starts in N days", "Ends today", "Ended N days ago". |
+| Details › trigger (automations) | Trigger select (resets the timing to that trigger's default), a stepper for the amount (0–90) and hours / days. "7 days before the gallery expires" is shown under it. |
+| Audience | **A contact group** (Everyone, Clients, Guests, each with its count) or **Galleries** (tick one or more). Shows how many contacts the email goes to and where banners show. |
+| Coupons › **Add a coupon** | Adds a coupon (up to 5). Code: A–Z and 0–9, upper-cased as you type; "That code is already used" for a repeat. **Gives**: Percent off, Amount off or Free shipping, a value and an optional minimum order. Campaigns also have **Works on**: **Whole campaign** or **Specific dates** (From and To, within the campaign's dates; the To can't be before the From). Moving the campaign's dates pulls the coupon's days back inside. 🗑 removes it and clears it from the channels that showed it. |
+| Email › **Send an email** | On / off. With no email yet: pick a template. With one: its name and subject, **Edit in Email editor** (opens `/dashboard/emails/<id>`), and **Use another template** (confirmed: replaces it). Campaigns: **Send on** (empty = the first day). **Include a coupon** switch (needs a coupon in Coupons, else toasts "Add a coupon in Coupons first"): on picks the first coupon and puts its code in the email (a coupon block is added above the footer if there's none, and its note names the coupon's days); a **Coupon** select then switches which one. Off removes the email's coupon blocks, so a reminder goes out with no code. Changing a coupon's code or days updates the email that carries it. |
+| Gallery banner / Store banner | A **Show in …** switch, then Type (gallery: Top strip, Card in the grid, Welcome pop-up; store: Top strip, Home banner), Colour, the card's "after N photos" (4–60, steps of 4), Headline, Details, Button text, where the button goes and the Coupon. The preview updates as you type. A banner with no headline isn't shown. **Reset words** restores the preset's or trigger's words. |
+| **Start campaign** / **Turn on** | Checks it can run. If something's missing: toasts the first problem ("Pick an email", "The end date has passed"…) and opens the part that fixes it. Otherwise it goes live or is scheduled (toast: "<name> is scheduled for May 3 – 10" / "is live" / "is on"). |
+| **Pause** / **Resume** | Stops or restarts the banners and codes. The tag reads Paused. |
 
 ## Contacts
 

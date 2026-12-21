@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, matchPath, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { AddressBook, Aperture, ArrowSquareOut, BookOpen, Palette, CaretDown, CreditCard, EnvelopeSimple, SidebarSimple, UserCircleGear, Globe, Images, List, Receipt, SignOut, Storefront, UserCircle, X } from '@phosphor-icons/react'
+import { AddressBook, Aperture, Megaphone, ArrowSquareOut, BookOpen, Palette, CaretDown, CreditCard, EnvelopeSimple, SidebarSimple, UserCircleGear, Globe, Images, List, Receipt, SignOut, Storefront, UserCircle, X } from '@phosphor-icons/react'
 import { gallery as brand } from '../data/gallery'
 import { DEFAULT_GALLERY, useGalleries } from '../data/galleries'
 import { useCatalogs } from '../data/storeConfig'
@@ -31,6 +31,8 @@ import { useBrandKits } from '../data/brandKits'
 import AlbumsPage from './albums/AlbumsPage'
 import AlbumDesigner from './albums/AlbumDesigner'
 import ContactsPage from './contacts/ContactsPage'
+import CampaignsPage from './campaigns/CampaignsPage'
+import CampaignEditor from './campaigns/CampaignEditor'
 // The email editor carries its illustration library (SVGs), so it loads on its own when opened.
 const EmailsPage = lazy(() => import('./emails/EmailsPage'))
 const EmailEditor = lazy(() => import('./emails/EmailEditor'))
@@ -43,6 +45,7 @@ import AftershootAlbumsPage from './aftershoot/AftershootAlbumsPage'
 import AftershootAlbumPage from './aftershoot/AftershootAlbumPage'
 import { ALBUMS_PATH, useAftershootAlbums } from './aftershoot/albums'
 import { useContacts } from './contacts/contacts'
+import { useCampaigns } from '../data/campaigns'
 import FeatureTour, { useTourMenuOpen } from './components/FeatureTour'
 
 /**
@@ -59,6 +62,7 @@ const sidebarPref = persisted('store-v3:dash-sidebar', (k) => { const v = readJS
  *   Store     — Catalogs: products, packages and prices (each gallery sells from one); Orders: every
  *               order clients have placed, with its items, delivery, customer and tracking
  *   Album designer — albums laid out spread by spread from a gallery's photos, proofed by the client, sent to the lab
+ *   Campaigns — marketing: campaigns (dates, a discount or a message) and automations (sent when a client leaves a cart, a gallery is about to expire…), each with an email, a gallery banner and a store banner
  *   Contacts  — everyone the photographer works with: added, imported from a CSV, or on a gallery's approved list
  * Every change saves as it's made and shows on the client pages straight away.
  *
@@ -78,7 +82,7 @@ export default function PhotographerDashboard() {
   const { pathname } = useLocation()
   useEffect(() => { setDrawer(false) }, [pathname])
   // Galleries › Aftershoot albums (`/dashboard/galleries/aftershoot/…`) keeps the sidebar: it's a list page, not a gallery.
-  const inGallery = (!!matchPath('/dashboard/galleries/:galleryId/*', pathname) && !pathname.startsWith(ALBUMS_PATH)) || !!matchPath('/dashboard/albums/:albumId', pathname) || !!matchPath('/dashboard/emails/:emailId', pathname) || !!matchPath('/dashboard/brand-kit/:kitId', pathname) || !!matchPath('/dashboard/store/:catalogId/:kind/:itemId', pathname) || !!matchPath('/dashboard/store/:catalogId/page', pathname)
+  const inGallery = (!!matchPath('/dashboard/galleries/:galleryId/*', pathname) && !pathname.startsWith(ALBUMS_PATH)) || !!matchPath('/dashboard/albums/:albumId', pathname) || !!matchPath('/dashboard/emails/:emailId', pathname) || !!matchPath('/dashboard/brand-kit/:kitId', pathname) || !!matchPath('/dashboard/campaigns/:id', pathname) || !!matchPath('/dashboard/store/:catalogId/:kind/:itemId', pathname) || !!matchPath('/dashboard/store/:catalogId/page', pathname)
 
 
   return (
@@ -120,6 +124,8 @@ export default function PhotographerDashboard() {
           <Route path="albums/:albumId" element={<AlbumDesigner />} />
           <Route path="emails" element={<Suspense fallback={null}><EmailsPage /></Suspense>} />
           <Route path="emails/:id" element={<Suspense fallback={null}><EmailEditor /></Suspense>} />
+          <Route path="campaigns" element={<CampaignsPage />} />
+          <Route path="campaigns/:id" element={<CampaignEditor />} />
           <Route path="contacts" element={<ContactsPage />} />
           <Route path="account/:tab?" element={<AccountPage />} />
           {/* Before galleries: the one gallery lived at /dashboard/gallery. */}
@@ -187,6 +193,7 @@ const SECTIONS = [
   },
   { to: '/dashboard/albums', label: 'Album designer', icon: BookOpen },
   { to: '/dashboard/emails', label: 'Email editor', icon: EnvelopeSimple },
+  { to: '/dashboard/campaigns', label: 'Campaigns', icon: Megaphone },
   { to: '/dashboard/contacts', label: 'Contacts', icon: AddressBook },
 ]
 
@@ -210,11 +217,12 @@ function Sidebar({ full, onToggle, onExpand, onClose }) {
   const { albums } = useAlbums()
   const { contacts } = useContacts()
   const { kits } = useBrandKits()
+  const { campaigns } = useCampaigns()
   const { orders } = useOrders()
   const { drafts: emails } = useEmailDrafts()
   const aftershootAlbums = useAftershootAlbums()
   const { profile } = usePortfolio()
-  const counts = { '/dashboard/galleries': galleries.length, [ALBUMS_PATH]: aftershootAlbums.length, '/dashboard/store': catalogs.length, '/dashboard/store/orders': orders.length, '/dashboard/albums': albums.length, '/dashboard/emails': emails.length, '/dashboard/contacts': contacts.length, '/dashboard/brand-kit': kits.length }
+  const counts = { '/dashboard/galleries': galleries.length, [ALBUMS_PATH]: aftershootAlbums.length, '/dashboard/store': catalogs.length, '/dashboard/store/orders': orders.length, '/dashboard/albums': albums.length, '/dashboard/emails': emails.length, '/dashboard/contacts': contacts.length, '/dashboard/brand-kit': kits.length, '/dashboard/campaigns': campaigns.length }
   const initials = profile.name.split(' ').map((w) => w[0]).slice(0, 2).join('')
 
   // Capture phase, so it runs before the item's own handler. The toggle is left to its own onClick.

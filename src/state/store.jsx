@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useReducer, useState } f
 import { lineSubtotal, lineCompareAt, lineItemCount, needsShipping } from '../lib/pricing'
 import { uid } from '../lib/utils'
 import { packageById, productById } from '../data/catalog'
+import { campaignStore, couponOff, findCoupon } from '../data/campaigns'
 
 const StoreCtx = createContext(null)
 const KEY = 'lumen-store-v3'
@@ -65,11 +66,11 @@ export const SHIPPING = [
   { id: 'pickup', label: 'Studio pickup', eta: 'Ready in 7 days', price: 0 },
 ]
 
-export const PROMOS = { LEXIE10: 0.1 }
 
 export function StoreProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, initial, (i) => ({ ...i, ...load() }))
   const [drawer, setDrawer] = useState(false)
+  const [campaigns] = campaignStore.use() // a code works while its campaign is live
 
   useEffect(() => {
     localStorage.setItem(KEY, JSON.stringify(state))
@@ -79,10 +80,10 @@ export function StoreProvider({ children }) {
     const subtotal = state.lines.reduce((s, l) => s + lineSubtotal(l), 0)
     const savings = state.lines.reduce((s, l) => s + (lineCompareAt(l) ? lineCompareAt(l) - lineSubtotal(l) : 0), 0)
     const itemCount = state.lines.reduce((s, l) => s + lineItemCount(l), 0)
-    const promoOff = state.promo ? Math.round(subtotal * PROMOS[state.promo]) : 0
+    const { off: promoOff, freeShip } = couponOff(state.promo ? findCoupon(state.promo, campaigns) : null, subtotal)
     // Digital downloads don't ship: a cart of only files has no shipping step or fee.
     const shipped = needsShipping(state.lines)
-    const ship = shipped ? SHIPPING.find((s) => s.id === state.shipping).price : 0
+    const ship = shipped && !freeShip ? SHIPPING.find((s) => s.id === state.shipping).price : 0
     const tax = Math.round((subtotal - promoOff) * 0.0825 * 100) / 100
     return {
       ...state,
@@ -90,9 +91,9 @@ export function StoreProvider({ children }) {
       drawer,
       setDrawer,
       shipped,
-      totals: { subtotal, savings, itemCount, promoOff, ship, tax, total: subtotal - promoOff + ship + tax },
+      totals: { subtotal, savings, itemCount, promoOff, promoShip: freeShip && shipped, ship, tax, total: subtotal - promoOff + ship + tax },
     }
-  }, [state, drawer])
+  }, [state, drawer, campaigns])
 
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>
 }
