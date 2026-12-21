@@ -44,6 +44,7 @@ function Workspace({ c, camps }) {
   const [params, setParams] = useSearchParams()
   const [panel, setPanel] = useState(true)
   const [peek, setPeek] = useState(false)
+  const [emailPreview, setEmailPreview] = useState(null) // which of the campaign's emails the preview shows (null = the first)
   const phase = phaseOf(c)
 
   const edit = (patch) => camps.update({ ...c, ...(typeof patch === 'function' ? patch(c) : patch) })
@@ -100,7 +101,7 @@ function Workspace({ c, camps }) {
       <DetailsPane {...shared} open={editing === 'details'} c={c} edit={edit} />
       <AudiencePane {...shared} open={editing === 'audience'} c={c} edit={edit} />
       <CouponsPane {...shared} open={editing === 'coupons'} c={c} edit={edit} />
-      <EmailPane {...shared} open={editing === 'email'} c={c} edit={edit} editChannel={editChannel} />
+      <EmailPane {...shared} open={editing === 'email'} c={c} edit={edit} editChannel={editChannel} previewId={emailPreview} onPreview={setEmailPreview} />
       <BannerPane {...shared} open={editing === 'gallery'} c={c} channel="gallery" editChannel={editChannel} />
       <BannerPane {...shared} open={editing === 'store'} c={c} channel="store" editChannel={editChannel} />
     </>
@@ -120,6 +121,7 @@ function Workspace({ c, camps }) {
       c={c}
       channel={channel}
       editChannel={editChannel}
+      emailPreview={emailPreview}
       fit={phone}
       heading={docked ? heading : undefined}
       actions={docked && (
@@ -159,7 +161,7 @@ function Workspace({ c, camps }) {
 }
 
 /** The preview: the real gallery or store page showing this campaign's banner, or the email, or a note that the channel is off. */
-function Stage({ c, channel, editChannel, fit, heading, actions }) {
+function Stage({ c, channel, editChannel, emailPreview, fit, heading, actions }) {
   const { galleries } = useGalleries()
   const emails = useEmailDrafts()
   const { brand } = useEmailBrand()
@@ -179,11 +181,12 @@ function Stage({ c, channel, editChannel, fit, heading, actions }) {
   )
 
   if (channel === 'email') {
-    const doc = ch.emailId ? emails.get(ch.emailId) : null
+    const item = ch.items.find((m) => m.id === emailPreview) ?? ch.items[0]
+    const doc = item?.emailId ? emails.get(item.emailId) : null
     return (
       <PreviewFrame {...common} src="/" href={doc ? `/dashboard/emails/${doc.id}` : '/dashboard/emails'} label="Email preview" widths={{ desktop: 700, tablet: 700, phone: 390 }}>
-        {!ch.on ? note('The email is off', 'No email goes out for this campaign.', () => editChannel('email', { on: true }))
-          : !doc ? note('No email yet', 'Choose a template in the Email part.')
+        {!ch.on ? note('The emails are off', 'No email goes out for this campaign.', () => editChannel('email', { on: true }))
+          : !doc ? note('No email yet', ch.items.length ? 'Choose a template in the Email part.' : 'Add an email in the Email part.')
           : <EmailFrame doc={doc} brand={brand} width="100%" />}
       </PreviewFrame>
     )

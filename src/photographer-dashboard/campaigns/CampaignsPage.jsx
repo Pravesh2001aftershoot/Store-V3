@@ -36,16 +36,21 @@ export default function CampaignsPage() {
 
   const setTab = (t) => setParams(t === 'automation' ? { tab: 'automation' } : {}, { replace: true })
   const del = (c) => {
-    if (!window.confirm(`Delete “${c.name}”? ${c.channels.email.emailId ? 'Its email goes too. ' : ''}This can’t be undone.`)) return
-    if (c.channels.email.emailId) emails.remove(c.channels.email.emailId)
+    if (!window.confirm(`Delete “${c.name}”? ${c.channels.email.items.some((m) => m.emailId) ? (c.channels.email.items.length > 1 ? 'Its emails go too. ' : 'Its email goes too. ') : ''}This can’t be undone.`)) return
+    c.channels.email.items.forEach((m) => m.emailId && emails.remove(m.emailId))
     remove(c.id)
     notify(`${c.name} deleted`)
   }
   const dup = (c) => {
     const copy = duplicate(c.id)
     if (!copy) return
-    const mail = c.channels.email.emailId && emails.duplicate(c.channels.email.emailId)
-    if (mail) update({ ...copy, channels: { ...copy.channels, email: { ...copy.channels.email, emailId: mail.id } } })
+    // Each email gets its own copy in the Email editor.
+    const items = copy.channels.email.items.map((m, i) => {
+      const src = c.channels.email.items[i]?.emailId
+      const mail = src && emails.duplicate(src)
+      return mail ? { ...m, emailId: mail.id } : m
+    })
+    if (items.some((m) => m.emailId)) update({ ...copy, channels: { ...copy.channels, email: { ...copy.channels.email, items } } })
     notify(`${copy.name} created`)
   }
   const toggle = (c) => {

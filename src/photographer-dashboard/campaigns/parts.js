@@ -45,5 +45,7 @@ export function withCoupon(doc, coupon) {
 export const dropCoupon = (c, id) => ({
   ...c,
   coupons: c.coupons.filter((k) => k.id !== id),
-  channels: Object.fromEntries(Object.entries(c.channels).map(([k, v]) => [k, v.couponId === id ? { ...v, couponId: null } : v])),
+  channels: Object.fromEntries(Object.entries(c.channels).map(([k, v]) => [k, k === 'email'
+    ? { ...v, items: v.items.map((m) => (m.couponId === id ? { ...m, couponId: null } : m)) }
+    : v.couponId === id ? { ...v, couponId: null } : v])),
 })

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Copy, EnvelopeSimple, MagnifyingGlass, PencilSimple, Plus, Sparkle, Trash } from '@phosphor-icons/react'
-import { Button, Field, Tabs } from '../../components/ui'
+import { Button, CollapsibleCard, Field, Tabs } from '../../components/ui'
 import { notify } from '../../gallery/lib/actions'
 import { BottomCTA, Empty, PageHeader } from '../components/ui'
 import { usePhone } from '../lib/hooks'
@@ -72,9 +72,8 @@ export default function EmailsPage() {
       </div>
 
       {showDrafts && (
-        <section className="mt-8" aria-label="Your emails">
-          <h2 className="text-16-m text-type-0">Your emails</h2>
-          <ul className="mt-4 grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+        <CollapsibleCard flush className="mt-4" title="Your emails" aside={drafts.length}>
+          <ul className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             {drafts.map((d) => (
               <li key={d.id}>
                 <EmailCard
@@ -94,7 +93,7 @@ export default function EmailsPage() {
               </li>
             ))}
           </ul>
-        </section>
+        </CollapsibleCard>
       )}
 
       <section className="mt-8" aria-label="Templates">

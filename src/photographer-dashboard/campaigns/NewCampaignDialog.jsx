@@ -20,9 +20,10 @@ export default function NewCampaignDialog({ kind, open, onClose }) {
     const c = createCampaign(args)
     // The email comes from a template, saved in the Email editor so the photographer can edit it there.
     const mail0 = c.emailTemplate && emailFor(c.emailTemplate, c.name)
-    const mail = mail0 && withCoupon(mail0, c.coupons.find((k) => k.id === c.channels.email.couponId))
+    const first = c.channels.email.items[0]
+    const mail = mail0 && withCoupon(mail0, c.coupons.find((k) => k.id === first?.couponId))
     if (mail) emails.upsert(mail)
-    const next = { ...c, channels: { ...c.channels, email: { ...c.channels.email, on: !!mail, emailId: mail?.id ?? null } } }
+    const next = { ...c, channels: { ...c.channels, email: { ...c.channels.email, on: !!mail, items: mail ? [{ ...first, emailId: mail.id }] : [] } } }
     upsert(next)
     notify(`${next.name} created`)
     onClose()
