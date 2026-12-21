@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, matchPath, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { AddressBook, Aperture, ArrowSquareOut, BookOpen, CaretDown, CreditCard, SidebarSimple, UserCircleGear, Globe, Images, List, Receipt, SignOut, Storefront, UserCircle, X } from '@phosphor-icons/react'
+import { AddressBook, Aperture, ArrowSquareOut, BookOpen, CaretDown, CreditCard, EnvelopeSimple, SidebarSimple, UserCircleGear, Globe, Images, List, Receipt, SignOut, Storefront, UserCircle, X } from '@phosphor-icons/react'
 import { gallery as brand } from '../data/gallery'
 import { DEFAULT_GALLERY, useGalleries } from '../data/galleries'
 import { useCatalogs } from '../data/storeConfig'
@@ -28,6 +28,10 @@ import WebsiteTab from './website/WebsiteTab'
 import AlbumsPage from './albums/AlbumsPage'
 import AlbumDesigner from './albums/AlbumDesigner'
 import ContactsPage from './contacts/ContactsPage'
+// The email editor carries its illustration library (SVGs), so it loads on its own when opened.
+const EmailsPage = lazy(() => import('./emails/EmailsPage'))
+const EmailEditor = lazy(() => import('./emails/EmailEditor'))
+import { useEmailDrafts } from './emails/emails'
 import AccountPage, { accountPath } from './account/AccountPage'
 import { PLAN } from './account/account'
 import { signOut, useSession } from './auth/auth'
@@ -71,7 +75,7 @@ export default function PhotographerDashboard() {
   const { pathname } = useLocation()
   useEffect(() => { setDrawer(false) }, [pathname])
   // Galleries › Aftershoot albums (`/dashboard/galleries/aftershoot/…`) keeps the sidebar: it's a list page, not a gallery.
-  const inGallery = (!!matchPath('/dashboard/galleries/:galleryId/*', pathname) && !pathname.startsWith(ALBUMS_PATH)) || !!matchPath('/dashboard/albums/:albumId', pathname) || !!matchPath('/dashboard/store/:catalogId/:kind/:itemId', pathname) || !!matchPath('/dashboard/store/:catalogId/page', pathname)
+  const inGallery = (!!matchPath('/dashboard/galleries/:galleryId/*', pathname) && !pathname.startsWith(ALBUMS_PATH)) || !!matchPath('/dashboard/albums/:albumId', pathname) || !!matchPath('/dashboard/emails/:emailId', pathname) || !!matchPath('/dashboard/store/:catalogId/:kind/:itemId', pathname) || !!matchPath('/dashboard/store/:catalogId/page', pathname)
 
 
   return (
@@ -109,6 +113,8 @@ export default function PhotographerDashboard() {
           <Route path="store/:catalogId/page" element={<StorePageScreen />} />
           <Route path="albums" element={<AlbumsPage />} />
           <Route path="albums/:albumId" element={<AlbumDesigner />} />
+          <Route path="emails" element={<Suspense fallback={null}><EmailsPage /></Suspense>} />
+          <Route path="emails/:id" element={<Suspense fallback={null}><EmailEditor /></Suspense>} />
           <Route path="contacts" element={<ContactsPage />} />
           <Route path="account/:tab?" element={<AccountPage />} />
           {/* Before galleries: the one gallery lived at /dashboard/gallery. */}
@@ -174,6 +180,7 @@ const SECTIONS = [
     ],
   },
   { to: '/dashboard/albums', label: 'Album designer', icon: BookOpen },
+  { to: '/dashboard/emails', label: 'Email editor', icon: EnvelopeSimple },
   { to: '/dashboard/contacts', label: 'Contacts', icon: AddressBook },
 ]
 
@@ -197,9 +204,10 @@ function Sidebar({ full, onToggle, onExpand, onClose }) {
   const { albums } = useAlbums()
   const { contacts } = useContacts()
   const { orders } = useOrders()
+  const { drafts: emails } = useEmailDrafts()
   const aftershootAlbums = useAftershootAlbums()
   const { profile } = usePortfolio()
-  const counts = { '/dashboard/galleries': galleries.length, [ALBUMS_PATH]: aftershootAlbums.length, '/dashboard/store': catalogs.length, '/dashboard/store/orders': orders.length, '/dashboard/albums': albums.length, '/dashboard/contacts': contacts.length }
+  const counts = { '/dashboard/galleries': galleries.length, [ALBUMS_PATH]: aftershootAlbums.length, '/dashboard/store': catalogs.length, '/dashboard/store/orders': orders.length, '/dashboard/albums': albums.length, '/dashboard/emails': emails.length, '/dashboard/contacts': contacts.length }
   const initials = profile.name.split(' ').map((w) => w[0]).slice(0, 2).join('')
 
   // Capture phase, so it runs before the item's own handler. The toggle is left to its own onClick.

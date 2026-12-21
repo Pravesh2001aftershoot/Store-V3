@@ -376,6 +376,38 @@ The photographer's one-page website (`/site`), edited like a gallery's Design st
 | Status action hover (desktop) | While the move is blocked, the button's tooltip gives the reason: "Resolve N client comments first" (In review) or "Fill N empty frames first" (Approved). |
 | Phones | The status action (Send for review / Mark approved / Send to lab) is the `BottomCTA`. Frames' ✕ are always visible, and the hint reads "Tap a frame, then a photo". |
 
+## Email editor
+
+### Library
+
+| Action | Result |
+|---|---|
+| Type in "Describe the email…" | Ranks the templates as you type; the best get **Best match**, the rest that match follow, and the rest are hidden. The category tab resets to All and its counts follow the search. ✕ clears. No match: "No template matches that" with **Show all templates**. |
+| Category tab | Filters to that category (Transactional, Automations, Communication, Promotional, Campaigns, Gallery migration). Hover shows what the category is for. |
+| Click a template | Opens it in the editor. Nothing is saved until you change something. |
+| **New blank email** / **Blank email** tile | Opens a blank email (header and footer). On phones **New blank email** is the `BottomCTA`. |
+| Click one of Your emails | Opens it. ⋯ (bottom sheet on phones): **Open**, **Duplicate** (a copy named "… copy", toast "… copy created"), **Delete** (confirm: "Delete “…”? This can’t be undone.", toast "… deleted"). |
+
+### Editor
+
+| Action | Result |
+|---|---|
+| ← | Back to the library. The sidebar is hidden while editing, like inside a gallery. |
+| Click the name | Renames the email in place: Enter or clicking away saves, Esc cancels, an empty name keeps the old one. |
+| Desktop / Phone | Previews the email at 664px or 390px wide (docked only; narrower screens show the email at their own width). |
+| Moon / sun | Switches this email between light and dark. |
+| Edit anything | Saves as you type (the email appears under Your emails after its first edit; the address changes to its own id). Subject and Preheader count their limits (120 / 140). |
+| Click a block in the preview | Selects it (outlined in the accent): the panel goes to Content, opens that block and scrolls to it; on narrower screens the sheet opens. Links in the preview don't navigate. |
+| Block row | Opens or closes its form (one open at a time). ⋯: **Hide from email** / **Show in email**, **Move up**, **Move down**, **Duplicate**, **Delete**. |
+| **Add block** | Menu of the 11 kinds. The new block goes after the open one (before the footer when none is open) and opens. |
+| Rows (Details, Order lines) | **Add row** / **Add line**; ↑ ↓ reorder, ✕ removes. |
+| Brand tab | Studio name, address, logo mark switch, accent `Swatches` (buttons, links, quote bar), Fonts and Button shape. Applies to every email at once, and to the library's thumbnails. |
+| Illustration block | `Select` of the 19 drawings by name, Size (Small 240px, Medium 340px, Large 400px) and Backdrop (None, or Panel: a rounded `surface` behind it). The drawing follows the email's light / dark. |
+| **Reset email** | Confirm "Reset this email to the template? Your changes to its content are lost.", then restores the subject, preheader and blocks (the brand is kept). Toast "Email reset". |
+| **Export** | **Download HTML** (`<name>.html`, toast "HTML downloaded"), **Copy HTML** (toast "HTML copied", or "Couldn’t copy. Download it instead"), **Print or save as PDF** (opens the print dialog). |
+| Panel toggle (docked) | Hides or shows the editor column; the preview takes the width. |
+| Not docked | **Edit email** (`BottomCTA`) opens the sheet; **Preview** collapses it to a bar; ✕ or **Done** closes it. |
+
 ## Contacts
 
 | Action | Result |
