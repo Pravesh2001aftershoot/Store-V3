@@ -8,14 +8,16 @@ import { persisted, readJSON } from '../lib/persisted'
 //     id, kind: 'campaign' | 'automation', name, preset (the preset it started from, or null),
 //     status: 'draft' | 'active' | 'paused',
 //     start, end            campaign only: 'yyyy-mm-dd', the end day included. A one-day campaign has start === end.
-//     trigger               automation only: { id, amount, unit: 'hours' | 'days' } (see TRIGGERS)
+//     trigger               automation only: { id, amount, unit: 'hours' | 'days' } (see TRIGGERS). `id` is the event; `amount` / `unit`
+//                           are derived on save from the longest reminder's delay (what the gallery-expiring banner window uses).
 //     audience              { kind: 'group', group: 'all' | 'client' | 'guest' } | { kind: 'gallery', galleryIds: [id] }
 //     coupons               [{ id, code, type: 'percent' | 'amount' | 'shipping', value, minSpend, from, to }]
 //                           `from` / `to` ('yyyy-mm-dd' or ''): campaign only, the days within start..end the code works on (both included).
 //                           '' = no limit on that side, so both empty = the whole campaign.
 //     channels: {
 //       email:   { on, items: [email] }   — up to MAX_EMAILS, each sent on its own day
-//                email = { id, emailId (a saved email in the Email editor), couponId | null, sendOn: 'yyyy-mm-dd' | '' }
+//                email = { id, emailId (a saved email in the Email editor), couponId | null, sendOn: 'yyyy-mm-dd' | '', delay }
+//                delay (automation only; the email is then a reminder): { amount: 0–90, unit: 'hours' | 'days' }, how long after / before the trigger it goes out
 //                couponId null = a plain promotional or reminder email with no coupon; sendOn (campaign): the day it goes out, '' = the start day
 //       gallery: { on, ...banner }   — shown in the client gallery (GALLERY_BANNERS)
 //       store:   { on, ...banner }   — shown in the print store (STORE_BANNERS)
@@ -69,7 +71,7 @@ export const bannerTypes = (channel) => (channel === 'gallery' ? GALLERY_BANNERS
 // ---- Triggers (automations) ----
 
 export const TRIGGERS = [
-  { id: 'abandoned-cart', label: 'Abandoned cart', hint: 'A client leaves prints in the cart without checking out', when: 'after', of: 'the cart was left', amount: 1, unit: 'hours', email: 'cart-reminder', headline: 'Still thinking it over?', body: 'Your prints are saved in your cart.', cta: 'Back to my cart', coupon: { code: 'COMEBACK10', type: 'percent', value: 10 } },
+  { id: 'abandoned-cart', label: 'Abandoned cart', hint: 'A client leaves prints or digital items in the cart without checking out', when: 'after', of: 'the cart was left', amount: 1, unit: 'hours', email: 'cart-reminder', headline: 'Still thinking it over?', body: 'Your prints are saved in your cart.', cta: 'Back to my cart', coupon: { code: 'COMEBACK10', type: 'percent', value: 10 } },
   { id: 'gallery-expiring', label: 'Gallery expiring', hint: 'A gallery is close to its expiry date', when: 'before', of: 'the gallery expires', amount: 7, unit: 'days', email: 'gallery-expiring', headline: 'Your gallery closes soon', body: 'Download and order your favourites before it’s gone.', cta: 'Order prints', coupon: { code: 'LASTCALL15', type: 'percent', value: 15 } },
   { id: 'gallery-live', label: 'Gallery shared', hint: 'You share a gallery with a client', when: 'after', of: 'the gallery is shared', amount: 0, unit: 'hours', email: 'gallery-live', headline: 'Your photos are ready', body: 'Welcome gift: free shipping on your first print order.', cta: 'See your gallery', coupon: { code: 'WELCOME', type: 'shipping', value: 0 } },
   { id: 'favourites', label: 'Favourites, no order', hint: 'A client hearts photos but hasn’t ordered', when: 'after', of: 'the last favourite', amount: 3, unit: 'days', email: 'print-sale', headline: 'Turn your favourites into prints', body: 'Order the photos you loved, framed and ready to hang.', cta: 'Shop favourites', coupon: { code: 'LOVED10', type: 'percent', value: 10 } },
@@ -83,6 +85,32 @@ export const triggerText = (t) => {
   if (!def) return ''
   if (!t.amount) return `As soon as ${def.of}`
   return `${t.amount} ${t.unit === 'hours' ? (t.amount === 1 ? 'hour' : 'hours') : t.amount === 1 ? 'day' : 'days'} ${def.when} ${def.of}`
+}
+
+const unitWord = (n, unit) => (unit === 'hours' ? (n === 1 ? 'hour' : 'hours') : n === 1 ? 'day' : 'days')
+const hoursOf = (d) => (d.unit === 'days' ? d.amount * 24 : d.amount)
+
+/** A reminder's timing as a short phrase: "Right away", "1 hour", "3 days". */
+export const delayShort = (d) => (d?.amount ? `${d.amount} ${unitWord(d.amount, d.unit)}` : 'Right away')
+
+/** "1 hour after the cart was left" for one reminder (`delay` = { amount, unit }) of a trigger. */
+export const reminderText = (trigger, delay) => triggerText({ id: trigger.id, ...delay })
+
+/** An automation's reminders in the order they go out. */
+export const remindersInOrder = (c) => {
+  const def = triggerById(c.trigger.id)
+  const items = c.channels.email.items.filter((m) => m.delay)
+  return items.sort((a, b) => (def?.when === 'before' ? hoursOf(b.delay) - hoursOf(a.delay) : hoursOf(a.delay) - hoursOf(b.delay)))
+}
+
+/** "1 hour after the cart was left", or for several: "3 reminders: 1 hour, 3 hours after the cart was left". */
+export function remindersText(c) {
+  const def = triggerById(c.trigger.id)
+  const list = c.channels.email.on ? remindersInOrder(c) : []
+  if (!def || !list.length) return triggerText(c.trigger)
+  if (list.length === 1) return reminderText(c.trigger, list[0].delay)
+  const times = list.map((m) => (m.delay.amount ? `${m.delay.amount} ${unitWord(m.delay.amount, m.delay.unit)}` : 'right away'))
+  return `${list.length} reminders: ${times.join(', ')} ${def.when} ${def.of}`
 }
 
 // ---- Audience ----
@@ -132,7 +160,7 @@ export function couponOff(c, subtotal) {
 const BASE_COUPONS = [{ id: 'base-lexie10', code: 'LEXIE10', type: 'percent', value: 10, minSpend: 0 }]
 
 /** One email of a campaign: no saved email yet, and `couponId` (null = no coupon). */
-export const makeEmail = (patch = {}) => ({ id: uid('m'), emailId: null, couponId: null, sendOn: '', ...patch })
+export const makeEmail = (patch = {}) => ({ id: uid('m'), emailId: null, couponId: null, sendOn: '', delay: null, ...patch })
 
 export const makeCoupon = (patch = {}) => ({ id: uid('k'), code: '', type: 'percent', value: 10, minSpend: 0, from: '', to: '', ...patch })
 
@@ -224,7 +252,7 @@ export function createCampaign({ kind = 'campaign', preset, trigger } = {}) {
       coupons,
       emailTemplate: def.email,
       channels: {
-        email: { on: true, items: [makeEmail({ couponId: coupons[0]?.id ?? null })] },
+        email: { on: true, items: [makeEmail({ couponId: coupons[0]?.id ?? null, delay: { amount: def.amount, unit: def.unit } })] },
         gallery: banner('strip', { headline: def.headline, body: def.body, cta: def.cta, couponId: coupons[0]?.id ?? null }),
         store: banner('strip', { headline: def.headline, body: def.body, cta: def.cta, couponId: coupons[0]?.id ?? null }),
       },
@@ -271,7 +299,7 @@ export function phaseOf(c, now = today()) {
 /** "Starts in 12 days", "Ends tomorrow", "Ended 3 days ago", "Runs on {trigger}". */
 export function whenText(c, now = today()) {
   const phase = phaseOf(c, now)
-  if (c.kind === 'automation') return triggerText(c.trigger)
+  if (c.kind === 'automation') return remindersText(c)
   const days = (a, b) => Math.round((fromIso(b) - fromIso(a)) / 86400000)
   const n = (v, w) => `${v} ${w}${v === 1 ? '' : 's'}`
   if (phase === 'scheduled' || (phase === 'draft' && c.start > now)) { const d = days(now, c.start); return d === 1 ? 'Starts tomorrow' : `Starts in ${n(d, 'day')}` }
@@ -323,13 +351,15 @@ const cleanBanner = (b, channel) => {
 }
 
 /** An email channel's emails. A campaign saved with one email on the channel itself (`emailId`, `couponId`, `sendOn`) becomes a list of one. */
-const cleanEmails = (e) => {
+const cleanEmails = (e, fallback) => {
   const list = Array.isArray(e?.items) ? e.items : e?.emailId || e?.couponId || e?.sendOn ? [e] : []
   return list.slice(0, MAX_EMAILS).map((m) => ({
     id: typeof m?.id === 'string' ? m.id : uid('m'),
     emailId: typeof m?.emailId === 'string' ? m.emailId : null,
     couponId: typeof m?.couponId === 'string' ? m.couponId : null,
     sendOn: validIso(m?.sendOn) ? m.sendOn : '',
+    // An automation's email is a reminder with its own delay; older ones take the automation's single timing.
+    delay: fallback ? { amount: clampNum(m?.delay?.amount, 0, 90, fallback.amount), unit: ['hours', 'days'].includes(m?.delay?.unit) ? m.delay.unit : fallback.unit } : null,
   }))
 }
 
@@ -361,7 +391,7 @@ const clean = (c) => {
       : { kind: 'group', group: GROUPS.some((g) => g.id === a?.group) ? a.group : 'all' },
     coupons,
     channels: {
-      email: { on: !!c.channels?.email?.on, items: cleanEmails(c.channels?.email) },
+      email: { on: !!c.channels?.email?.on, items: cleanEmails(c.channels?.email, kind === 'automation' ? { amount: clampNum(c.trigger?.amount, 0, 90, triggerById(c.trigger?.id)?.amount ?? 1), unit: c.trigger?.unit === 'days' ? 'days' : c.trigger?.unit === 'hours' ? 'hours' : triggerById(c.trigger?.id)?.unit ?? 'hours' } : null) },
       gallery: cleanBanner(c.channels?.gallery, 'gallery'),
       store: cleanBanner(c.channels?.store, 'store'),
     },
@@ -370,7 +400,9 @@ const clean = (c) => {
   out.channels.email.items = out.channels.email.items.map((m) => (coupons.some((k) => k.id === m.couponId) ? m : { ...m, couponId: null }))
   if (kind === 'automation') {
     const def = triggerById(c.trigger?.id) ?? TRIGGERS[0]
-    out.trigger = { id: def.id, amount: clampNum(c.trigger?.amount, 0, 90, def.amount), unit: c.trigger?.unit === 'days' ? 'days' : c.trigger?.unit === 'hours' ? 'hours' : def.unit }
+    // The trigger's own timing is the longest reminder's delay (the gallery-expiring banner shows from then on).
+    const longest = out.channels.email.items.reduce((a, m) => (!a || hoursOf(m.delay) > hoursOf(a) ? m.delay : a), null)
+    out.trigger = { id: def.id, amount: longest?.amount ?? def.amount, unit: longest?.unit ?? def.unit }
   } else {
     out.start = validIso(c.start) ? c.start : today()
     out.end = validIso(c.end) ? c.end : out.start

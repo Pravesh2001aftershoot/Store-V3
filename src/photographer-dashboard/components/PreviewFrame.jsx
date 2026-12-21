@@ -48,9 +48,9 @@ const withEmbed = (src) => `${src}${src.includes('?') ? '&' : '?'}embed=1`
  * toolbar (the gallery editor puts its image panel toggle there); `actions` sit after Open.
  * `toolbar={false}` hides the toolbar: the screen shows `PreviewTools` itself and passes `device`
  * and `reloadKey` (bump it to reload) down. `children` replace the iframe with the screen's own content (the campaign
- * editor's email), in a scrolling page at the device's width; `widths` (`{ desktop, tablet, phone }`, px) overrides the device widths.
+ * editor's email), in a scrolling page at the device's width; `widths` (`{ desktop, tablet, phone }`, px) overrides the device widths; `bare` drops the page card (background, ring, shadow) so `children` sit straight on the stage, centred both ways (scrolling once taller than the frame).
  */
-export default function PreviewFrame({ src, href = src, target, data, fit = false, label = 'Live preview', heading, actions, toolbar = true, device: deviceProp, reloadKey = 0, widths, children, className }) {
+export default function PreviewFrame({ src, href = src, target, data, fit = false, label = 'Live preview', heading, actions, toolbar = true, device: deviceProp, reloadKey = 0, widths, bare = false, children, className }) {
   const [ownDevice, setDevice] = useState('desktop')
   const device = deviceProp ?? ownDevice
   const [box, setBox] = useState({ w: 0, h: 0 })
@@ -120,11 +120,13 @@ export default function PreviewFrame({ src, href = src, target, data, fit = fals
       <div ref={stage} className="relative min-h-0 flex-1 overflow-hidden">
         {box.w > 0 && (
           <div
-            className={cn('absolute left-1/2 top-0 origin-top overflow-hidden bg-(--ui--surface-dash-preview-page)', !fit && 'rounded-xl shadow-[0_1px_2px_rgba(0,0,0,.06),0_24px_60px_-30px_rgba(0,0,0,.35)] ring-(length:--stroke) ring-(color:--ui--ring-dash-preview-page)')}
+            className={cn('absolute left-1/2 top-0 origin-top overflow-hidden', !bare && 'bg-(--ui--surface-dash-preview-page)', !fit && !bare && 'rounded-xl shadow-[0_1px_2px_rgba(0,0,0,.06),0_24px_60px_-30px_rgba(0,0,0,.35)] ring-(length:--stroke) ring-(color:--ui--ring-dash-preview-page)')}
             style={{ width, height, transform: `translateX(-50%) translateY(${pad}px) scale(${scale})` }}
           >
             {children ? (
-              <div className="h-full w-full overflow-y-auto">{children}</div>
+              <div className={cn('h-full w-full overflow-y-auto', bare && 'flex flex-col')}>
+                {bare ? <div className="my-auto">{children}</div> : children}
+              </div>
             ) : (
               <iframe
                 key={key}

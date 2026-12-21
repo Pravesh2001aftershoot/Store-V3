@@ -187,7 +187,7 @@ function TopBar({ title, step, goTo, canGo, onClose, noCrop }) {
   )
 }
 
-function SlotPill({ slot, active, onClick, index }) {
+function SlotPill({ slot, active, onClick, index, className }) {
   const [unit] = sizeUnitPref.use()
   const v = validate(slot.product, slot.photos.length, slot.qty)
   const req = requirement(slot.product, slot.qty)
@@ -199,7 +199,8 @@ function SlotPill({ slot, active, onClick, index }) {
         // the second line of the active outline is drawn inside the border: an outer ring gets clipped by the
         // scrolling row (no room above or beside it), which squares off the pill's rounded corners
         active ? 'border-edge-0 bg-surface-1 shadow-[inset_0_0_0_1px_var(--type-0)]' : 'border-border bg-surface-1 hover:border-edge-3',
-        'max-lg:w-auto max-lg:pr-4'
+        'max-lg:w-auto max-lg:pr-4',
+        className
       )}
     >
       <div className="w-12 shrink-0 overflow-hidden rounded-lg">
@@ -695,17 +696,17 @@ function ReviewStep({ state, slots, goCrop, total, compareAt, noCrop }) {
       )}
 
       {pkg && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-static-black p-5 text-static-white">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-2xl bg-static-black p-5 text-static-white max-sm:p-4">
           <div>
             <p className="text-12-sb uppercase text-static-white-60">Package</p>
-            <p className="text-20-m">{pkg.name}</p>
+            <p className="text-20-m max-sm:text-16-sb">{pkg.name}</p>
           </div>
           <div className="text-right">
             {compareAt && <p className="text-13-r text-static-white-60 line-through">{money(compareAt)}</p>}
-            <p className="text-24-m">{money(total)}</p>
+            <p className="text-24-m max-sm:text-20-m">{money(total)}</p>
           </div>
           {compareAt && (
-            <Badge tone="success" className="w-full justify-center border-0 py-1 sm:w-auto">
+            <Badge tone="success" size={phone ? 'md' : 'sm'} className="border-0 py-1">
               <Tag size={12} /> You save {money(compareAt - total)}
             </Badge>
           )}
@@ -781,6 +782,7 @@ export default function Builder() {
   const [params] = useSearchParams()
   const nav = useNavigate()
   const { lines, dispatch, setDrawer } = useStore()
+  const phone = useIsPhone()
   const [unit] = sizeUnitPref.use()
   const [state, setState] = useState(() => initFrom(kind, id, Object.fromEntries(params), lines))
   // Digital files (Digital Download) have nothing to crop: the wizard goes Photos → Review.
@@ -881,7 +883,22 @@ export default function Builder() {
     send({ type: 'goto', step: to, cropIndex: start })
   }
 
-  const next = () => (step === STEP.REVIEW ? addToCart() : goTo(step + 1))
+  // phones, Photos step of a multi-item build: the CTA walks the items one by one, then moves on
+  const slotIndex = Math.min(active, slots.length - 1)
+  const stepItems = phone && multi && step === STEP.PHOTOS
+  const nextSlot = stepItems ? slots[slotIndex + 1] : null
+  const gotoSlot = (i) => {
+    setActive(i)
+    window.scrollTo({ top: 0 })
+  }
+  const next = () => {
+    if (nextSlot) {
+      const r = validate(slot.product, slot.photos.length, slot.qty)
+      if (!r.ok) return setFlash(r.message)
+      return gotoSlot(slotIndex + 1)
+    }
+    return step === STEP.REVIEW ? addToCart() : goTo(step + 1)
+  }
 
   const addToCart = () => {
     // a product build becomes one cart line per variant (switched photos are their own item)
@@ -952,11 +969,21 @@ export default function Builder() {
                 {multi && (
                   <>
                     <p className="mb-3 hidden text-12-sb uppercase text-type-3 lg:block">{pkg ? 'Fill each item' : `${slots.length} items`}</p>
-                    <div className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 pt-3 lg:mx-0 lg:flex-col lg:px-0 lg:pt-0">
-                      {slots.map((s, i) => (
-                        <SlotPill key={s.key} slot={s} index={i} active={s === slot} onClick={() => setActive(i)} />
-                      ))}
-                    </div>
+                    {phone ? (
+                      // phones: one card for the item being filled; the bottom CTA steps to the next item
+                      <div className="pt-3">
+                        <p className="mb-2 text-12-sb uppercase text-type-3">
+                          Item {Math.min(active, slots.length - 1) + 1} of {slots.length}
+                        </p>
+                        <SlotPill slot={slot} index={active} active onClick={() => {}} className="max-lg:w-full cursor-default" />
+                      </div>
+                    ) : (
+                      <div className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 pt-3 lg:mx-0 lg:flex-col lg:px-0 lg:pt-0">
+                        {slots.map((s, i) => (
+                          <SlotPill key={s.key} slot={s} index={i} active={s === slot} onClick={() => setActive(i)} />
+                        ))}
+                      </div>
+                    )}
                   </>
                 )}
                 <div className="mt-3 hidden rounded-xl bg-surface-2 p-3 text-13-r text-type-1 lg:block">{requirementText(slot.product, slot.qty)}</div>
@@ -1037,13 +1064,16 @@ export default function Builder() {
             </p>
             {step === STEP.PHOTOS && !v.ok && slot.photos.length > 0 && <p className="truncate text-12-r text-type-warning">{v.message}</p>}
           </div>
+          {stepItems && slotIndex > 0 && (
+            <Button variant="outline" size="2xl" onClick={() => gotoSlot(slotIndex - 1)} className="max-sm:px-4" icon={ArrowLeft} aria-label="Previous item" />
+          )}
           {step > STEP.PHOTOS && (
             <Button variant="outline" size="2xl" onClick={() => goTo(noCrop ? STEP.PHOTOS : step - 1)} className="max-sm:px-4" icon={ArrowLeft} aria-label="Back">
               <span className="max-sm:hidden">Back</span>
             </Button>
           )}
           <Button size="2xl" onClick={next} disabled={step === STEP.PHOTOS && slots.every((s) => !s.photos.length)} className="max-sm:flex-1" icon={ArrowRight} iconPosition="right">
-            {step === STEP.PHOTOS ? (noCrop ? 'Review' : 'Continue to crop') : step === STEP.CROP ? 'Review' : state.editId ? 'Update cart' : !pkg && slots.length > 1 ? `Add ${slots.length} items to cart` : 'Add to cart'}
+            {nextSlot ? `Next: ${nextSlot.product.name}` : step === STEP.PHOTOS ? (noCrop ? 'Review' : 'Continue to crop') : step === STEP.CROP ? 'Review' : state.editId ? 'Update cart' : !pkg && slots.length > 1 ? `Add ${slots.length} items to cart` : 'Add to cart'}
           </Button>
         </div>
       </div>

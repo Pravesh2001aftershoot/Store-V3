@@ -1,17 +1,17 @@
 # Select
 
-A dropdown that is a native `<select>` on tablet and desktop and opens a bottom sheet of options on phones. One component for both sides: the photographer dashboard's own Select was merged into it.
+A dropdown that opens a popover list of options on tablet and desktop (never the browser's native menu) and opens a bottom sheet of options on phones. One component for both sides: the photographer dashboard's own Select was merged into it.
 
 | | |
 |---|---|
 | Source | `src/components/ui/Select.jsx` (`export function Select`, plus `SELECT_SIZE_NAMES`, `SELECT_CORNER_NAMES`, `SELECT_VARIANT_NAMES`), re-exported from `src/components/ui/index.jsx` |
 | Used in | Client: portfolio `WorkGrid` (Sort by), the gallery heading editor `SectionEditor` (Collection, Font family, Weight). Dashboard: 27 places (catalog and package lines, Web size, analytics and billing filters, carriers, contact type, gallery and set pickers, Account fields) |
-| Built on | Native `<select>`; on phones a `<button>` plus `BottomSheet` (same file); Phosphor `CaretDown` and `Check`; a local `useIsPhone()` media-query hook; `cn()` |
+| Built on | A `<button>` trigger plus `Popover` on tablet and desktop, `BottomSheet` (same file) on phones; Phosphor `CaretDown` and `Check`; a local `useIsPhone()` media-query hook; `cn()` |
 
 ## Anatomy
 
 1. **Wrapper**: a `relative inline-flex` box that holds the trigger and the caret. It takes `className` (layout only: width, margin, flex).
-2. **Trigger**: `w-full` inside the wrapper. A native `<select>` (`appearance-none`) on tablet and desktop; a `<button>` showing the current option's label (or the placeholder) on phones.
+2. **Trigger**: `w-full` inside the wrapper. A `<button>` showing the current option's label (or the placeholder) on every width; it opens the popover list or, on phones, the sheet.
 3. **Caret**: a `CaretDown` (12px at `sm`, 16px otherwise) in `--ui--text-select-caret`, vertically centred, ignoring clicks.
 4. **Option sheet** (phones only): a `BottomSheet` titled with `label`, holding a list of option rows.
 5. **Option row** (phones only): a 48px full-width button with the label on the left and a 20px `Check` on the right when it is the current value.
@@ -60,7 +60,7 @@ The right padding leaves room for the caret. Phone option rows are 48px (`h-12`)
 | Hover | Pointer over the trigger | The border turns `edge-3` (#a1a1aa) (`--ui--border-select-hover`); a `muted` select gains that edge. |
 | Focus | Keyboard focus on the trigger | The border turns `edge-focus` (#181818) (`--ui--border-select-focus`). |
 | Placeholder | `value` matches no option and `placeholder` is set | The placeholder in `type-3`. |
-| Open (tablet / desktop) | Click, or Space / arrow keys on the select | The browser's native option list. |
+| Open (tablet / desktop) | Click, Enter or Space on the trigger | A `Popover` the width of the trigger under it, fading and dropping in (`0.15s`). Rows are 36px+ (`14-R`) in a list at most 288px tall (`max-h-72`) that scrolls; the chosen one has a ✓; focus lands on it. ↑ ↓ move between rows, Enter picks, Esc or an outside click closes. |
 | Open (phone) | Tap the trigger | The bottom sheet slides up with every option; `aria-expanded="true"` on the trigger. |
 | Selected option (phone) | The row whose `value` equals `value` | Text `type-0` and a 20px `Check` on the right. Other rows are `type-1` (#474747) with no check. `aria-selected` on each row. |
 | Option hover / press / focus (phone) | Pointer, press or keyboard on a row | Row background `surface-2`. |
@@ -79,7 +79,7 @@ The right padding leaves room for the caret. Phone option rows are 48px (`h-12`)
 | Width | Behaviour |
 |---|---|
 | Phone (< 768, see Known gaps) | A `<button>` trigger opens a `BottomSheet` of options, per the CLAUDE.md rule that dropdowns open as a bottom sheet on phones. As wide as the caller sets it. |
-| Tablet (768–1023) and desktop (≥ 1024) | Native `<select>` with the browser's own popup. |
+| Tablet (768–1023) and desktop (≥ 1024) | The popover list under the trigger. |
 
 The switch happens live: `useIsPhone()` listens to `matchMedia('(max-width: 767px)')`.
 
@@ -90,11 +90,11 @@ The switch happens live: `useIsPhone()` listens to `matchMedia('(max-width: 767p
 | Option row | background | 150ms | Tailwind default `transition` | Hover (phone) |
 | Sheet | See `BottomSheet` (slide 350ms, app curve; backdrop fade 250ms) | | | Open / close (phone) |
 
-The native select has no motion.
+The popover fades and drops in (`opacity 0 → 1`, `y -4 → 0`, `scale 0.98 → 1`, `0.15s`, `[0.22, 1, 0.36, 1]`).
 
 ## Accessibility
 
-- Tablet / desktop: a native `<select>` with `aria-label={label}`, so it has full keyboard and screen reader support.
+- Tablet / desktop: a button with `aria-label={label}`, `aria-haspopup="listbox"` and `aria-expanded`; the list is a `listbox` of `option`s with `aria-selected`, with ↑ ↓ / Enter / Esc.
 - Phone: the trigger is a `<button>` with `aria-label={label}`, `aria-haspopup="dialog"` and `aria-expanded`.
 - The sheet is a `role="dialog"` labelled by `label`. The list is a `<ul role="listbox">` labelled by `label`; each row is a `<button role="option" aria-selected>`.
 - Phone list keyboard support is Tab between rows and Enter / Space to pick. There are no arrow keys, and focus doesn't move into the sheet when it opens (see `BottomSheet`).
@@ -116,6 +116,5 @@ The native select has no motion.
 ## Known gaps
 
 - The phone switch is at 767px (`max-width: 767px`), not the 640px phone breakpoint in CLAUDE.md and `useBreakpoint()`. Between 640 and 767px it shows a sheet while the rest of the page (and the dashboard) uses its tablet layout. `SizePrompt` has its own `useIsPhone()` at 639px.
-- The native select passes `e.target.value` (always a string) while the sheet passes the option's own value. Number values (Weight: 300, 400, 600) arrive as numbers on phones and strings on desktop; `SectionEditor` wraps them in `Number()`.
 - No `disabled` prop on the whole select. Without a `placeholder`, an unmatched `value` shows blank on phones and the first option on desktop.
 - The phone listbox has no arrow-key support.

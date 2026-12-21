@@ -20,6 +20,7 @@ A small pill that tags a product, package or cart line with a short status or fa
 |---|---|---|---|
 | `tone` | `default` · `dark` · `success` · `muted` | `default` | Colour treatment, see Variants. An unknown value gets no colour classes. |
 | `corner` | `pill` · `rounded` · `sharp` | `pill` | Corner style, the same as `Button`: `rounded-full`, 4px (`rounded-[4px]`) or square (`rounded-none`). |
+| `size` | `sm` · `md` | `sm` | `sm`: 11px type, 18px tall. `md`: 13px type, 14px icon, 12px / 4px padding, 26px tall. `Builder` uses `md` on phones. |
 | `className` | string | | Merged last with `cn()`. Callers use it to position the badge (`absolute left-3 top-3`), stretch it (`w-full justify-center`) or override the type (`text-12-m`). |
 | `icon` | Phosphor component or element | | 12px bold, in the text colour, 4px from the label. The side with the icon takes 8px padding (`pl-2` / `pr-2`). |
 | `iconPosition` | `left` · `right` | `left` | Which side of the label the icon sits. |
@@ -40,14 +41,14 @@ Usage counts are from the client side.
 
 ## Sizes
 
-The badge has one fixed size and no size variants.
+The badge has two sizes, `sm` (default) and `md` (the one used on phones).
 
 | Scale | Prop value | Height | Padding (x / y) | Gap | Type token | Icon | Radius |
 |---|---|---|---|---|---|---|---|
 | XS | (none) | 18px in every tone: each carries the 0.5px stroke (drawn only on `default`), so switching tone never changes the height | 10px / 2px (`px-2.5 py-0.5`) | 4px (`gap-1`) | `text-11-m` (11/12, 500) | 12px bold via `icon` | `rounded-full`; 4px with `corner="rounded"`, 0 with `sharp` |
-| S / M / L | — | — | — | — | — | — | — |
+| M | `md` | 26px | 12px / 4px (`px-3 py-1`) | 4px | `text-13-m` (13/16, 500) | 14px bold via `icon` | same as `sm` |
 
-Two callers resize it through `className`: `PackageDetail` sets `text-12-m` (12/16, 500), so that badge is 20px tall; the `Builder` savings badge sets `py-1`, so it's 20px tall too.
+Two callers resize it through `className`: `PackageDetail` sets `text-12-m` (12/16, 500), so that badge is 20px tall; the `Builder` savings badge sets `py-1` on `sm`, so it's 20px tall too.
 
 ### Tokens (L1)
 
@@ -66,13 +67,13 @@ Two callers resize it through `className`: `PackageDetail` sets `text-12-m` (12/
 
 - Inline by default (`inline-flex`), so it sits in a text row or a flex row of other badges. `Builder` puts four `muted` badges in a wrapping row.
 - On cards and images it is positioned by the caller: `absolute left-3 top-3` (12px in), `right-3 top-3`, `bottom-2 left-2` (8px), or `left-4 top-4` (16px) on the product page image.
-- The `Builder` savings badge goes full width with centred content on phones (`w-full justify-center sm:w-auto`).
+- The `Builder` savings badge sits beside the package price in the banner and is `md` on phones.
 
 ## Responsive behaviour
 
 | Width | Behaviour |
 |---|---|
-| Phone (< 640) | Same size. Only the `Builder` savings badge changes: full width below `sm`. |
+| Phone (< 640) | Same size, except the `Builder` savings badge, which uses `size="md"` (13px type). |
 | Tablet (640–1023) | Same as desktop. |
 | Desktop (≥ 1024) | Auto width. |
 

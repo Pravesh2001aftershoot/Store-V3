@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 import { Check } from '@phosphor-icons/react'
-import { CollapsibleCard } from './ui'
+import { BottomCTA, CollapsibleCard, useIsPhone } from './ui'
 import { SummaryLine, Totals } from './OrderSummary'
 import { money, plural } from '../lib/utils'
 
@@ -19,6 +19,7 @@ export const orderDate = (iso) => new Date(iso).toLocaleDateString('en-US', { mo
  *            shipped, lines, totals, promo }
  */
 export default function OrderConfirmation({ order, note, actions }) {
+  const phone = useIsPhone()
   const offline = order.method === 'offline'
   const details = [
     ['Name', order.name],
@@ -87,8 +88,9 @@ export default function OrderConfirmation({ order, note, actions }) {
         <p className="mt-4 text-center text-12-r text-type-3">Didn’t get the email? Check your spam or junk folder.</p>
       </section>
 
-      {/* Actions: under the details on desktop, after the receipt on phones */}
-      {actions && <div className="flex gap-3 max-sm:flex-col-reverse lg:col-start-1 lg:row-start-2 lg:self-start max-sm:[&>*]:w-full">{actions}</div>}
+      {/* Actions: under the details on tablet and desktop; on phones, the fixed bottom bar */}
+      {actions && !phone && <div className="flex gap-3 lg:col-start-1 lg:row-start-2 lg:self-start">{actions}</div>}
+      {actions && <BottomCTA portal>{actions}</BottomCTA>}
     </div>
   )
 }

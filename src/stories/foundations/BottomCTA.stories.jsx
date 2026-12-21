@@ -4,7 +4,8 @@ import { BottomCTA, Button } from '../../components/ui'
 // Renders nothing from 640px up, so these stories use the phone viewport. Two actions stack full width,
 // primary on top (write them secondary first). Tokens: --ui--surface-bottom-cta (→ surface-1-95),
 // --ui--border-bottom-cta (→ edge-4). While it shows, its height is on <html> as --bottom-cta-h.
-// Used by the dashboard's pages and the client gallery's SampleBanner.
+// `portal` renders the bar into <body> (for pages with animated wrappers). Used by the dashboard's pages,
+// the client gallery's SampleBanner and the store's phone screens (Product, Package, Cart, Checkout, Payment).
 
 const Page = ({ children }) => (
   <div className="min-h-[900px] bg-background p-4">
@@ -35,4 +36,9 @@ export const Two = {
       </BottomCTA>
     </Page>
   ),
+}
+
+export const Portal = {
+  name: 'Portalled to <body> (store pages)',
+  render: () => <Page><BottomCTA portal><Button size="2xl">Add to cart</Button></BottomCTA></Page>,
 }

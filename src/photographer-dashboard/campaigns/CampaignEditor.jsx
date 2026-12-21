@@ -91,7 +91,7 @@ function Workspace({ c, camps }) {
     { id: 'details', title: 'Details', icon: c.kind === 'automation' ? Lightning : CalendarBlank, detail: c.kind === 'automation' ? 'Name and trigger' : dateRange(c.start, c.end) },
     { id: 'audience', title: 'Audience', icon: UsersThree, detail: audienceText(c.audience, galleries) },
     { id: 'coupons', title: 'Coupons', icon: Ticket, detail: c.coupons.length ? c.coupons.map(couponLabel).join(', ') : 'None' },
-    { id: 'email', title: 'Email', icon: EnvelopeSimple, detail: c.channels.email.on ? 'On' : 'Off', dot: c.channels.email.on },
+    { id: 'email', title: c.kind === 'automation' ? 'Reminders' : 'Email', icon: EnvelopeSimple, detail: c.channels.email.on ? (c.kind === 'automation' ? `${c.channels.email.items.length} ${c.channels.email.items.length === 1 ? 'reminder' : 'reminders'}` : 'On') : 'Off', dot: c.channels.email.on },
     { id: 'gallery', title: 'Gallery banner', icon: Images, detail: c.channels.gallery.on ? 'On' : 'Off', dot: c.channels.gallery.on },
     { id: 'store', title: 'Store banner', icon: Storefront, detail: c.channels.store.on ? 'On' : 'Off', dot: c.channels.store.on },
   ]
@@ -184,10 +184,10 @@ function Stage({ c, channel, editChannel, emailPreview, fit, heading, actions })
     const item = ch.items.find((m) => m.id === emailPreview) ?? ch.items[0]
     const doc = item?.emailId ? emails.get(item.emailId) : null
     return (
-      <PreviewFrame {...common} src="/" href={doc ? `/dashboard/emails/${doc.id}` : '/dashboard/emails'} label="Email preview" widths={{ desktop: 700, tablet: 700, phone: 390 }}>
+      <PreviewFrame {...common} src="/" href={doc ? `/dashboard/emails/${doc.id}` : '/dashboard/emails'} label="Email preview" widths={{ desktop: 600, tablet: 600, phone: 390 }} bare={ch.on && !!doc}>
         {!ch.on ? note('The emails are off', 'No email goes out for this campaign.', () => editChannel('email', { on: true }))
           : !doc ? note('No email yet', ch.items.length ? 'Choose a template in the Email part.' : 'Add an email in the Email part.')
-          : <EmailFrame doc={doc} brand={brand} width="100%" />}
+          : <EmailFrame doc={doc} brand={brand} width="100%" bare />}
       </PreviewFrame>
     )
   }

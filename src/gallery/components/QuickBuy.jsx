@@ -236,6 +236,14 @@ function Flow({ photo, start, startVariant, digital, onClose }) {
         </AnimatePresence>
       </DialogBody>
 
+      {/* Added to cart, phones: Checkout and View cart pinned to the bottom of the sheet (primary on top). */}
+      {step === QB.ADDED && phone && (
+        <div className={cn('flex flex-col-reverse gap-2 border-t-(length:--stroke) border-(color:--ui--border-bottom-cta) bg-(--ui--surface-bottom-cta) px-4 pt-3', 'pb-[max(12px,env(safe-area-inset-bottom))] [&>*]:h-12 [&>*]:w-full')}>
+          <Button variant="outline" size="2xl" onClick={() => leave('/cart')}>View cart ({totals.itemCount})</Button>
+          <Button size="2xl" onClick={() => leave('/checkout')} icon={ArrowRight} iconPosition="right" interaction="slide">Checkout</Button>
+        </div>
+      )}
+
       {/* action bar */}
       {(step === QB.OPTIONS || step === QB.CROP) && (
         <div className="flex items-center gap-3 border-t border-border px-5 py-4">
@@ -566,6 +574,7 @@ function CropStep({ photo, product, variant, entry, setEntry }) {
 
 function AddedStep({ product, variant, entry, qty, total, itemCount, onCheckout, onCart, onAnother }) {
   const [unit] = sizeUnitPref.use()
+  const phone = useIsPhone()
   return (
     <div className="flex flex-col items-center pt-2 text-center">
       <div className="relative w-full">
@@ -588,12 +597,16 @@ function AddedStep({ product, variant, entry, qty, total, itemCount, onCheckout,
       {product.digital && <p className="mt-2 max-w-[320px] text-13-r text-type-2">Pay at checkout and it unlocks in this gallery straight away.</p>}
 
       <div className="mt-6 grid w-full gap-2">
-        <Button size="2xl" onClick={onCheckout} icon={ArrowRight} iconPosition="right" interaction="slide">
-          Checkout
-        </Button>
-        <Button variant="outline" size="2xl" onClick={onCart}>
-          View cart ({itemCount})
-        </Button>
+        {!phone && (
+          <>
+            <Button size="2xl" onClick={onCheckout} icon={ArrowRight} iconPosition="right" interaction="slide">
+              Checkout
+            </Button>
+            <Button variant="outline" size="2xl" onClick={onCart}>
+              View cart ({itemCount})
+            </Button>
+          </>
+        )}
         <Button size="xl" variant="ghost" onClick={onAnother}>
           {product.digital ? 'Buy something else with this photo' : 'Make something else with this photo'}
         </Button>

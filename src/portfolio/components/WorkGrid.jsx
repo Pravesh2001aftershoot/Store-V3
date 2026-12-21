@@ -114,7 +114,7 @@ export default function WorkGrid() {
               className="min-w-0 flex-1 lg:w-64 lg:flex-none"
             />
 
-            {/* Native select on tablet/desktop; a bottom sheet of options on phones. */}
+            {/* Popover list on tablet/desktop; a bottom sheet of options on phones. */}
             <Select
               value={sort}
               onChange={(v) => change('sort', v)}

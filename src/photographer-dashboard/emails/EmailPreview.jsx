@@ -5,12 +5,12 @@ import { renderEmail } from './core/render'
 /**
  * The email in an iframe. The document is rewritten in place (`document.open / write / close`, no `srcdoc`
  * reload), so the scroll position survives every keystroke. The frame is as tall as the email, so the stage
- * around it scrolls. Clicking a block calls `onSelect(blockId)`; links don't navigate.
+ * around it scrolls. `bare` drops the canvas around the card (transparent, no padding). Clicking a block calls `onSelect(blockId)`; links don't navigate.
  */
-export function EmailFrame({ doc, brand, selectedId, onSelect, width, className }) {
+export function EmailFrame({ doc, brand, selectedId, onSelect, width, bare = false, className }) {
   const ref = useRef(null)
   const [height, setHeight] = useState(640)
-  const html = useMemo(() => renderEmail(doc, brand, { mode: 'preview', selectedId }), [doc, brand, selectedId])
+  const html = useMemo(() => renderEmail(doc, brand, { mode: 'preview', selectedId, bare }), [doc, brand, selectedId, bare])
   const select = useRef(onSelect)
   select.current = onSelect
 

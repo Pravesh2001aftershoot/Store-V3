@@ -4,7 +4,7 @@ import { ImagesSquare, Tag, Info, ArrowRight } from '@phosphor-icons/react'
 import { packageById, packages, productById } from '../data/catalog'
 import { sizeUnitPref } from '../lib/units'
 import { defaultVariant, packagePrice, packageSavePct, packageValue, requirementText, slotValue, variantLabel } from '../lib/pricing'
-import { Badge, Button, Reveal } from '../components/ui'
+import { Badge, BottomCTA, Button, Reveal, useIsPhone } from '../components/ui'
 import ProductMockup from '../components/ProductMockup'
 import PackageCard from '../components/PackageCard'
 import { money } from '../lib/utils'
@@ -25,6 +25,7 @@ export default function PackageDetail() {
  */
 export function PackageView({ pkg: given, preview = false }) {
   const nav = useNavigate()
+  const phone = useIsPhone()
   const [unit] = sizeUnitPref.use()
   const pkg = preview ? { ...given, slots: given.slots.filter((s) => productById[s.productId]) } : given
   if (preview && !pkg.slots.length) {
@@ -37,6 +38,11 @@ export function PackageView({ pkg: given, preview = false }) {
       </div>
     )
   }
+  const cta = (
+    <Button size="2xl" className="mt-4 h-14 w-full max-sm:mt-0" onClick={() => !preview && nav(`/build/package/${pkg.id}`)} icon={ArrowRight} iconPosition="right" interaction="slide">
+      <ImagesSquare /> Choose photos for this package
+    </Button>
+  )
   const value = packageValue(pkg)
   const price = packagePrice(pkg)
   const pct = packageSavePct(pkg)
@@ -116,9 +122,8 @@ export function PackageView({ pkg: given, preview = false }) {
             <Info size={20} className="mt-0.5 shrink-0 text-type-2" />
             <p>Next you’ll choose photos for each piece, then fine-tune every crop. Albums can hold extra photos for a small fee.</p>
           </div>
-          <Button size="2xl" className="mt-4 h-14 w-full" onClick={() => !preview && nav(`/build/package/${pkg.id}`)} icon={ArrowRight} iconPosition="right" interaction="slide">
-            <ImagesSquare /> Choose photos for this package
-          </Button>
+          {!phone && cta}
+          <BottomCTA portal>{cta}</BottomCTA>
         </div>
       </div>
 

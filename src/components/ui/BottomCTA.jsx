@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { motion } from 'framer-motion'
 import { cn } from '../../lib/utils'
 import { useIsPhone } from './Popover'
@@ -19,9 +20,10 @@ export const BOTTOM_CTA_VAR = '--bottom-cta-h'
  * Phones only (< 640px): a screen's primary action(s) in a bar fixed to the bottom of the screen,
  * within thumb reach. Renders nothing on tablet and desktop. One action fills the bar; two stack
  * (primary on top, see `PHONE_STACK`). A spacer the bar's height stays in the flow so the last row of
- * content can scroll clear of it. Coloured by `--ui--surface-bottom-cta` / `--ui--border-bottom-cta`.
+ * content can scroll clear of it. `portal` renders bar and spacer into `<body>` (for pages whose wrappers animate
+ * a transform, which would trap a fixed bar; the spacer then lands after the page). Coloured by `--ui--surface-bottom-cta` / `--ui--border-bottom-cta`.
  */
-export function BottomCTA({ children, className }) {
+export function BottomCTA({ children, className, portal = false }) {
   const phone = useIsPhone()
   const bar = useRef(null)
   const [h, setH] = useState(72)
@@ -36,7 +38,7 @@ export function BottomCTA({ children, className }) {
     return () => { ro.disconnect(); root.style.removeProperty(BOTTOM_CTA_VAR) }
   }, [phone])
   if (!phone) return null
-  return (
+  const node = (
     <>
       <div aria-hidden style={{ height: h }} />
       <motion.div
@@ -56,4 +58,5 @@ export function BottomCTA({ children, className }) {
       </motion.div>
     </>
   )
+  return portal ? createPortal(node, document.body) : node
 }

@@ -33,7 +33,16 @@ export default {
 }
 
 export const Desktop = {
-  name: 'Tablet and desktop (native select)',
+  name: 'Tablet and desktop (popover list)',
+}
+
+const manyOptions = Array.from({ length: 24 }, (_, i) => ({ value: `opt-${i + 1}`, label: `Option ${i + 1}` }))
+
+/** Long lists: the list is at most 288px tall (60% of the screen in the phone sheet) and scrolls; the chosen row is scrolled into view. */
+export const LongList = {
+  name: 'Long list (scrolls at 288px)',
+  args: { options: manyOptions, value: 'opt-12', label: 'Option', placeholder: 'Choose' },
+  argTypes: { value: { control: 'text' } },
 }
 
 /** Sizes, corners and variants. Client sort controls use the defaults; dashboard forms and rows use `rounded`. */

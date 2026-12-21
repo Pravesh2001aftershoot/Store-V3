@@ -5,7 +5,7 @@ import { Check, Info, ImagesSquare, Package as PackageIcon, ArrowRight, Handbag 
 import { categories, packages, productById, products } from '../data/catalog'
 import { getPhoto } from '../data/gallery'
 import { defaultVariant, sizeOf, unitPrice, packageSavePct, SHOW_PACKAGE_SAVE_BADGE } from '../lib/pricing'
-import { Accordion, AnimatedNumber, Badge, Button, Carousel, PhotoTile } from '../components/ui'
+import { Accordion, AnimatedNumber, Badge, BottomCTA, Button, Carousel, PhotoTile, useIsPhone } from '../components/ui'
 import ProductMockup from '../components/ProductMockup'
 import ProductCard from '../components/ProductCard'
 import OptionGroup from '../components/OptionGroup'
@@ -82,6 +82,7 @@ export function ProductView({ product, preview = false, focus }) {
   const [shot, setShot] = useState(null)
   const nav = useNavigate()
   const { lines, dispatch, setDrawer } = useStore()
+  const phone = useIsPhone()
   const purchases = usePurchases(getActiveGalleryId())
 
   const images = product.images ?? []
@@ -109,6 +110,11 @@ export function ProductView({ product, preview = false, focus }) {
     if (!inCart) dispatch({ type: 'add', line: { kind: 'product', productId: product.id, variant, photos: [] } })
     setDrawer(true)
   }
+  const cta = (
+    <Button size="2xl" className="h-14 w-full" onClick={start} disabled={owned} icon={ArrowRight} iconPosition={owned ? 'none' : 'right'} interaction="slide">
+      {owned ? <><Check /> You own the whole gallery in this file</> : wholeGallery ? <><Handbag /> {inCart ? 'In your cart' : 'Add to cart'}</> : <><ImagesSquare /> Choose photos from gallery</>}
+    </Button>
+  )
   // A file has one fixed "size" (Original resolution): nothing to choose.
   const choices = product.options.filter((o) => !(digital && o.values.length < 2))
 
@@ -199,10 +205,11 @@ export function ProductView({ product, preview = false, focus }) {
 
           <div className="mt-8 space-y-3">
             <HowManyNote product={product} variant={variant} />
-            <Button size="2xl" className="h-14 w-full" onClick={start} disabled={owned} icon={ArrowRight} iconPosition={owned ? 'none' : 'right'} interaction="slide">
-              {owned ? <><Check /> You own the whole gallery in this file</> : wholeGallery ? <><Handbag /> {inCart ? 'In your cart' : 'Add to cart'}</> : <><ImagesSquare /> Choose photos from gallery</>}
-            </Button>
+            {!phone && cta}
           </div>
+
+          {/* Phones: the next step stays in reach at the bottom of the screen. */}
+          <BottomCTA portal>{cta}</BottomCTA>
 
           {inPackages.length > 0 && (
             <div className="mt-8 rounded-2xl border border-border bg-surface-1 p-4">
