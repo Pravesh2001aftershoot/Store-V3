@@ -136,9 +136,16 @@ export const ProductPackages = {
 
 // ── Print flow ───────────────────────────────────────────────────────────────
 
-export const SizeAndFinish = {
-  name: 'Size and finish',
+// The second step bar is named after the product's option groups: Framed print (4 groups) reads "Size & more".
+export const Options = {
+  name: 'Options',
   args: { startProduct: 'framed-print' },
+}
+
+// Desk frame has two groups (Size, Frame), so the step bar reads "Size & frame".
+export const OptionsTwoGroups = {
+  name: 'Options, two option groups',
+  args: { startProduct: 'desk-frame' },
 }
 
 export const Crop = {
@@ -218,7 +225,7 @@ export const PhonePackages = { ...phone, name: 'Phone, packages and full store',
 
 export const PhoneQuickBuyOff = { ...phone, name: 'Phone, quick buy off', args: { quickBuyOff: true }, play: ProductQuickBuyOff.play }
 
-export const PhoneSizeAndFinish = { ...phone, name: 'Phone, size and finish', args: { startProduct: 'framed-print' } }
+export const PhoneOptions = { ...phone, name: 'Phone, options', args: { startProduct: 'framed-print' } }
 
 export const PhoneCrop = { ...phone, name: 'Phone, crop', args: { startProduct: 'framed-print' }, play: Crop.play }
 

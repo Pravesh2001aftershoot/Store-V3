@@ -5,7 +5,7 @@ A 4:3 collage of up to three product mockups that shows what's in a package.
 | | |
 |---|---|
 | Source | `src/components/PackageCard.jsx` (`export function PackageCollage`) |
-| Used in | `PackageCard`, and Quick buy's package rows (`PackageRow` in `src/gallery/components/QuickBuy.jsx`: an 84px square thumbnail, `counts={false}`). 2 uses. (`PackageDetail.jsx` lays out its own mockup grid.) |
+| Used in | `PackageCard` (`counts={SHOW_BADGES}`, `false` for now, so no "× N" badges on the cards), and Quick buy's package rows (`PackageRow` in `src/gallery/components/QuickBuy.jsx`: an 84px square thumbnail, `counts={false}`). 2 uses. (`PackageDetail.jsx` lays out its own mockup grid.) |
 | Built on | `ProductMockup`, `Badge`, `defaultVariant()` from `src/lib/pricing.js`, `productById` from `src/data/catalog.js`, `cn()` |
 
 ## Anatomy

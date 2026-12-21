@@ -177,7 +177,7 @@ export const Actions = {
       >
         <p className="mt-1 text-16-sb text-type-0">$540</p>
       </ChoiceCard>
-      <ChoiceCard control="action" size="lg" icon={Storefront} title="Shop the full print store" description="Albums, photo sets, packages and every size and finish" />
+      <ChoiceCard control="action" size="lg" icon={Storefront} title="Shop the full print store" description="Albums, photo sets, packages and every option" />
     </div>
   ),
 }

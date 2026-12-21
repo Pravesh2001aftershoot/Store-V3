@@ -127,7 +127,7 @@ export const STORE_COPY = {
     faq: { show: true, eyebrow: 'FAQ', title: 'Good to know' },
   },
   faq: [
-    { id: 'f1', q: 'What happens if I select several photos for one product?', a: 'For single-photo products like framed prints, each photo you select becomes its own item in the same size and finish — so choosing 4 photos gives you 4 framed prints. Albums and books hold all selected photos in one item.' },
+    { id: 'f1', q: 'What happens if I select several photos for one product?', a: 'For single-photo products like framed prints, each photo you select becomes its own item with the same options — so choosing 4 photos gives you 4 framed prints. Albums and books hold all selected photos in one item.' },
     { id: 'f2', q: 'Can I adjust how my photos are cropped?', a: 'Yes. After choosing photos you can drag, zoom and rotate the orientation of each one. We also flag photos that may print at a lower resolution.' },
     { id: 'f3', q: 'How do packages work?', a: 'Packages bundle several products at a lower price. You pick the photos for each item in the package, crop them, and the discount is applied automatically in your cart.' },
     { id: 'f4', q: 'When will my order arrive?', a: 'Most prints ship in 5–7 business days. Albums are hand-bound and take 3–4 weeks. Express shipping is available at checkout.' },

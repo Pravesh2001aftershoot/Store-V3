@@ -37,7 +37,7 @@ export function Progress({ value, max = 100, size = 'md', label, animate = true,
 }
 
 /**
- * A row of step bars with labels under them (QuickBuy's Product → Size & finish → Crop → Added to cart).
+ * A row of step bars with labels under them (QuickBuy's Product → Options → Crop → Added to cart).
  * `steps`: labels; `current`: the index of the current step. Every bar up to and including it is filled;
  * the current label is `type-0`, the rest `type-3`. `labels={false}` hides the labels (they also drop on
  * screens under 480px tall, to leave room for the content).

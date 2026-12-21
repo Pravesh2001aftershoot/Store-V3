@@ -1,10 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Package as PackageIcon, ArrowRight } from '@phosphor-icons/react'
 import { categories, packages, products } from '../data/catalog'
-import { fromPrice, packagePrice } from '../lib/pricing'
-import { Eyebrow, SplitText, Select } from '../components/ui'
+import { Eyebrow, SplitText } from '../components/ui'
 import ProductCard from '../components/ProductCard'
 import PackageCard from '../components/PackageCard'
 
@@ -12,23 +11,13 @@ const ease = [0.22, 1, 0.36, 1]
 
 export default function Shop() {
   const { categoryId } = useParams()
-  const [sort, setSort] = useState('featured')
   const cat = categories.find((c) => c.id === categoryId)
 
-  const list = useMemo(() => {
-    const l = products.filter((p) => !cat || p.category === cat.id)
-    if (sort === 'low') return [...l].sort((a, b) => fromPrice(a) - fromPrice(b))
-    if (sort === 'high') return [...l].sort((a, b) => fromPrice(b) - fromPrice(a))
-    return l
-  }, [cat, sort])
+  // Products and packages show in catalogue order; the page has no sort control.
+  const list = useMemo(() => products.filter((p) => !cat || p.category === cat.id), [cat])
 
   // Shop all lists everything the store sells: every category's products, then the packages.
-  const pkgs = useMemo(() => {
-    if (cat) return []
-    if (sort === 'low') return [...packages].sort((a, b) => packagePrice(a) - packagePrice(b))
-    if (sort === 'high') return [...packages].sort((a, b) => packagePrice(b) - packagePrice(a))
-    return packages
-  }, [cat, sort])
+  const pkgs = cat ? [] : packages
 
   return (
     <div className="mx-auto max-w-[1360px] px-4 pt-10 md:px-8 md:pt-14">
@@ -40,17 +29,6 @@ export default function Shop() {
             {cat ? cat.blurb : 'Everything your photographer offers, made from the photos in your gallery.'}
           </p>
         </div>
-        <Select
-          label="Sort by"
-          className="w-full md:w-auto"
-          value={sort}
-          onChange={setSort}
-          options={[
-            { value: 'featured', label: 'Featured' },
-            { value: 'low', label: 'Price: low to high' },
-            { value: 'high', label: 'Price: high to low' },
-          ]}
-        />
       </div>
 
       <motion.div layout className="mt-10 grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">

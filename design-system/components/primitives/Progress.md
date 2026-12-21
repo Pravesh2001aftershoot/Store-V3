@@ -5,7 +5,7 @@ A thin determinate progress bar (`Progress`), and a row of step bars with labels
 | | |
 |---|---|
 | Source | `src/components/ui/Progress.jsx` (`export function Progress`, `export function StepProgress`, `PROGRESS_SIZES`) |
-| Used in | `StepProgress`: QuickBuy header (Product → Size & finish → Crop → Added to cart; files: Product → Details → Added to cart). |
+| Used in | `StepProgress`: QuickBuy header (Product → {the product's options, e.g. "Size & frame"} → Crop → Added to cart; files: Product → Details → Added to cart). |
 | Built on | framer-motion (width animation), `cn()` |
 
 ## Anatomy
@@ -98,7 +98,7 @@ Not interactive: no hover, focus or disabled states.
 
 ## Content
 
-Step labels are 1–3 words: "Product", "Size & finish", "Crop", "Added to cart".
+Step labels are 1–3 words and at most 14 characters, so they fit an 83px column at 390px without truncating: "Product", "Size & frame", "Crop", "Added to cart". Longer labels truncate with an ellipsis.
 
 ## Usage
 

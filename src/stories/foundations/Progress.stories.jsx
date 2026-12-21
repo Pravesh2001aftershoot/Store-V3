@@ -4,7 +4,7 @@ import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Progress.md?raw'
 import { PartTokens, TokenIntro } from './tokenTable'
 
-const STEPS = ['Product', 'Size & finish', 'Crop', 'Added to cart']
+const STEPS = ['Product', 'Options', 'Crop', 'Added to cart']
 
 export default {
   title: 'Foundations/Progress',

@@ -5,7 +5,7 @@ A dropdown that is a native `<select>` on tablet and desktop and opens a bottom 
 | | |
 |---|---|
 | Source | `src/components/ui/Select.jsx` (`export function Select`, plus `SELECT_SIZE_NAMES`, `SELECT_CORNER_NAMES`, `SELECT_VARIANT_NAMES`), re-exported from `src/components/ui/index.jsx` |
-| Used in | Client: `Shop` (Sort by), portfolio `WorkGrid` (Sort by), the gallery heading editor `SectionEditor` (Collection, Font family, Weight). Dashboard: 27 places (catalog and package lines, Web size, analytics and billing filters, carriers, contact type, gallery and set pickers, Account fields) |
+| Used in | Client: portfolio `WorkGrid` (Sort by), the gallery heading editor `SectionEditor` (Collection, Font family, Weight). Dashboard: 27 places (catalog and package lines, Web size, analytics and billing filters, carriers, contact type, gallery and set pickers, Account fields) |
 | Built on | Native `<select>`; on phones a `<button>` plus `BottomSheet` (same file); Phosphor `CaretDown` and `Check`; a local `useIsPhone()` media-query hook; `cn()` |
 
 ## Anatomy
@@ -34,7 +34,7 @@ A dropdown that is a native `<select>` on tablet and desktop and opens a bottom 
 
 | Variant | Background | Text / caret | Border | Use for |
 |---|---|---|---|---|
-| `outline` (default) | `surface-1` (#ffffff) | `type-0` text, `type-2` caret | 0.5px (`--stroke`) `edge-4` (#e4e4e7) | Sort controls (`Shop`, `WorkGrid`), dashboard forms at `lg` |
+| `outline` (default) | `surface-1` (#ffffff) | `type-0` text, `type-2` caret | 0.5px (`--stroke`) `edge-4` (#e4e4e7) | Sort controls (`WorkGrid`), dashboard forms at `lg` |
 | `muted` | `surface-2` (#f6f6f6) | `type-0`, `type-2` caret | transparent | Dropdowns inside editor panes (`SectionEditor`, the store editors' side panel) |
 | `subtle` | `surface-0` (#fafafa) | `type-0`, `type-2` caret | 0.5px (`--stroke`) `edge-4` | Dashboard rows and lists (`sm`, `rounded`) |
 
@@ -70,7 +70,7 @@ The right padding leaves room for the caret. Phone option rows are 48px (`h-12`)
 
 ## Spacing and layout
 
-- The wrapper is `inline-flex` and as wide as its content unless `className` sets a width. Callers set `w-full` in forms and grids, `w-full md:w-auto` for `Shop`'s sort (full width on phones), `shrink-0` in toolbars.
+- The wrapper is `inline-flex` and as wide as its content unless `className` sets a width. Callers set `w-full` in forms and grids, `shrink-0` in toolbars.
 - The caret is absolutely placed and vertically centred (`top-1/2 -translate-y-1/2`).
 - The phone sheet follows `BottomSheet` (`z-[80]`), so a select inside a dialog or an editor pane opens on top of it.
 
@@ -103,7 +103,7 @@ The native select has no motion.
 ## Content
 
 - `label` is a short noun phrase: "Sort by", "Collection", "Font family", "Weight". It is the sheet heading on phones, so write it as a title.
-- Option labels are short and in sentence case. Real sets: "Featured", "Price: low to high", "Price: high to low" (`Shop`); "Newest", "Oldest", "Most photos" (`WorkGrid`); "Sans", "Serif", "Classic", "Mono" and "Light", "Regular", "Bold" (`SectionEditor`); "{collection} · N photos" (Collection).
+- Option labels are short and in sentence case. Real sets: "Newest", "Oldest", "Most photos" (`WorkGrid`); "Sans", "Serif", "Classic", "Mono" and "Light", "Regular", "Bold" (`SectionEditor`); "{collection} · N photos" (Collection).
 
 ## Usage
 

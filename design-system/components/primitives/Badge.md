@@ -33,10 +33,10 @@ Usage counts are from the client side.
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| `default` (4 uses) | `surface-1` (#ffffff) at 90%, `backdrop-blur` (8px) | `type-0` (#181818) | 0.5px (`--stroke`) `border` (#e4e4e7) | none | Labels laid over a photo or mockup: `product.badge` ("Bestseller", "New", "Signature", "Best value"; hidden on product cards for now, still on the product page and Quick buy rows), "× 2", "2 × Canvas" |
-| `dark` (2 uses) | `primary` (#181818) | `primary-foreground` (#fafafa) | 0.5px in its own fill (invisible) | none | The one highlight on a package: "Most loved" |
+| `default` (4 uses) | `surface-1` (#ffffff) at 90%, `backdrop-blur` (8px) | `type-0` (#181818) | 0.5px (`--stroke`) `border` (#e4e4e7) | none | Labels laid over a photo or mockup: `product.badge` ("Bestseller", "New", "Signature", "Best value"; hidden on product cards and Quick buy rows for now, still on the product page), "× 2" (hidden on package cards for now), "2 × Canvas" |
+| `dark` (2 uses) | `primary` (#181818) | `primary-foreground` (#fafafa) | 0.5px in its own fill (invisible) | none | The one highlight on a package: "Most loved" (hidden on package cards for now, still on the package page) |
 | `success` (7 uses) | `success-bg` (#f0fdf4) | `type-success` (#15803d) | 0.5px in its own fill (invisible) | none | Savings and good news: "Save 20%", "You save $40", "Package", "New item" |
-| `muted` (7 uses) | `surface-2` (#f6f6f6) | `type-1` (#474747) | 0.5px in its own fill (invisible) | none | Neutral facts in a row: "Qty 2", "12 photos", "$45 each", "+$10 extra photos", "Set by package", the QuickBuy product badge |
+| `muted` (7 uses) | `surface-2` (#f6f6f6) | `type-1` (#474747) | 0.5px in its own fill (invisible) | none | Neutral facts in a row: "Qty 2", "12 photos", "$45 each", "+$10 extra photos", "Set by package", the QuickBuy product badge (hidden for now) |
 
 ## Sizes
 

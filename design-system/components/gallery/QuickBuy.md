@@ -26,7 +26,7 @@ The "Buy" side panel that turns one gallery photo into a print or a high-res fil
 | Step (`QB`) | Print flow label | File flow label | Body component | Action bar |
 |---|---|---|---|---|
 | `PRODUCT` (0) | Product | Product | `ProductStep` | No |
-| `OPTIONS` (1) | Size & finish | Details | `OptionsStep` (prints), `FileStep` (files) | Yes |
+| `OPTIONS` (1) | Options | Details | `OptionsStep` (prints), `FileStep` (files) | Yes |
 | `CROP` (2) | Crop | (skipped) | `CropStep` | Yes |
 | `ADDED` (3) | Added to cart | Added to cart | `AddedStep` | No |
 
@@ -50,7 +50,7 @@ The panel has one look. The flow changes by product type:
 
 | Variant | Steps | Body | Action button | Use for |
 |---|---|---|---|---|
-| Print (`product.digital` false) | Product → Size & finish → Crop → Added to cart (4 bars) | `OptionsStep`, then `CropStep` | "Continue to crop →", then "Add to cart →" | Framed prints, canvas, metal, fine-art prints |
+| Print (`product.digital` false) | Product → {options label} → Crop → Added to cart (4 bars; see "Options step label" below) | `OptionsStep`, then `CropStep` | "Continue to crop →", then "Add to cart →" | Framed prints, canvas, metal, fine-art prints |
 | File, one photo (`digital`, `mode` not `gallery`) | Product → Details → Added to cart (3 bars) | `FileStep` | "Add to cart →", "View cart →" (in cart) or outline "Close" (owned) | Digital Download |
 | File, whole gallery (`mode === 'gallery'`) | Same as above | `FileStep` with "all photos" wording, no photo in the mockup | Same as above | Whole Gallery Download (reachable only through `startProduct`; see Known gaps) |
 
@@ -101,7 +101,7 @@ The Foundations `Tabs` (`variant="underline"`, `size="sm"`), so its colours are 
 | Hover | Pointer over | `edge-3`, `surface-2` | Moves 2px right, turns `type-0` | No change |
 | Focus-visible | Keyboard | 2px `edge-focus` ring | | |
 | Owned ("Yours", `FileRow` only) | `digital.owns(photo)` | No change | No change | `success` (#15803d): "Yours: download it from the photo" |
-| Badge | `p.badge` set | | | A `Badge tone="muted"` after the name: `surface-2` / `type-1`, `11-M`, 10px / 2px padding, pill |
+| Badge | `p.badge` set | | | Hidden for now (`SHOW_PRODUCT_BADGE = false` in `QuickBuy.jsx`). When shown: a `Badge tone="muted"` after the name: `surface-2` / `type-1`, `11-M`, 10px / 2px padding, pill |
 
 ### Empty state (Product step)
 
@@ -111,7 +111,7 @@ No categories with products: the tabs and list are replaced by `13-R` (13/16, 40
 
 Under the product list, after a 1px `border` divider (28px above, 24px below): the heading "Save with a package" (`13-M type-0`, the same as "What would you like to make?") with a ghost `Button size="sm"` "See all →" at the right (goes to `/packages`). Below, up to 3 live packages ("Most loved" first, then biggest saving) as `PackageRow`s, 8px apart, built like the product rows: `ChoiceCard control="action"` (`md`, `titleSize="lg"`: the name in `16-SB`, the same as the price) with an 84px square `PackageCollage` (`counts={false}`, 2px gaps, `rounded-lg`), the name (its `Badge tone="success"` "Save N%" is hidden for now: `SHOW_PACKAGE_SAVE_BADGE` in `src/lib/pricing.js`), what's in it (each product, with "{qty} × " in front when more than one, joined by " · ", 2 lines) and the price `16-SB type-0` with the full value struck in `13-R type-3`, then the caret. Tapping a row closes the panel and opens that package's page (`/packages/{id}`), where the client builds it with their photos. With no live packages the section is left out.
 
-Last, 24px below: the store card, a `ChoiceCard control="action" size="lg"` (bordered) with the `Storefront` icon, "Shop the full print store" and "Albums, photo sets, packages and every size and finish"; tapping it goes to `/store`. The header's **Full store** button does the same from the top of the step.
+Last, 24px below: the store card, a `ChoiceCard control="action" size="lg"` (bordered) with the `Storefront` icon, "Shop the full print store" and "Albums, photo sets, packages and every option"; tapping it goes to `/store`. The header's **Full store** button does the same from the top of the step.
 
 ### FileStep note (`Alert`, `md`)
 
@@ -188,11 +188,11 @@ Shown only when `product.allowOrientation`. Picking an orientation also resets t
 
 - A Foundations `ChoiceCard` (`control="action"`, default `md` size): `rounded-xl`, 0.5px `edge-4`, `surface-1`, 14px / 12px padding, 12px gap; the mockup is its `media`, the price line its `children`, a 16px › at the end.
 - Mockup: 84×84 (`w-[84px] aspect-square`), `rounded-lg`. `PrintRow` draws the product in its scene; `FileRow` passes `scene={false}` on `surface-2`.
-- Name `14-M` `type-1` (the card's `md` title, `titleTone="soft"`: `--ui--text-choice-title-soft`), then the optional badge, 6px apart.
-- No tagline: the row shows only the name and price (the tagline is on the Size & finish step).
+- Name `14-M` `type-1` (the card's `md` title, `titleTone="soft"`: `--ui--text-choice-title-soft`), then the optional badge, 6px apart (hidden for now, `SHOW_PRODUCT_BADGE`).
+- No tagline: the row shows only the name and price (the tagline is on the Options step).
 - Price: 4px below the name (`mt-1`), `16-SB` `type-0` (an owned file's "Yours: download it from the photo" stays `13-M` `success`).
 - Row height: 108px (84px mockup + 24px padding) for typical content.
-- Package rows (`PackageRow`) use the same card and size, with the name in `16-SB` (`titleSize="lg"`, matching the price) and the success badge, price `16-SB` with the full value struck in `13-R type-3`.
+- Package rows (`PackageRow`) use the same card and size, with the name in `16-SB` (`titleSize="lg"`, matching the price) and the success badge (hidden for now), price `16-SB` with the full value struck in `13-R type-3`.
 
 ### Details step (`FileStep`)
 
@@ -202,7 +202,19 @@ Shown only when `product.allowOrientation`. Picking an orientation also resets t
 - What you get: `mt-5 pt-5 border-t`, `space-y-2`, `13-R` `type-1`, each line led by a bold 12px `Check` with an 8px gap.
 - Note: `Alert` `md`, `mt-5`: `rounded-xl p-3` (12px), `gap-2.5` (10px), `13-R`, icon nudged 2px down to sit on the first line.
 
-### Size & finish step (`OptionsStep`)
+### Options step label (`optionsLabel`)
+
+The second step bar is named after the product's own option groups (`product.options[].label`), so a product the photographer made with any options gets a fitting name. Until a product is picked (and on the Product step) it reads "Options". The first that fits in 14 characters (the step column is 83px at 390px, `text-11-m`) wins:
+
+| Product's groups | Label | Example |
+|---|---|---|
+| none | "Options" | |
+| one | "{First}" | Size |
+| two | "{First} & {second}" (second lowercased) | Desk frame: "Size & frame" |
+| three or more, or two that don't fit | "{First} & more" | Framed print: "Size & more"; acrylic block (Size, Thickness): "Size & more" |
+| still too long | "{First}" | Triptych (Panel size, Frame): "Panel size" |
+
+### Options step (`OptionsStep`)
 
 - Mockup `aspect-[5/4]`, `rounded-xl`.
 - Tagline + unit price row like `FileStep`, with the price in `AnimatedNumber` and " each" after it.
@@ -274,17 +286,17 @@ All eased transitions use the app curve `ease = [0.22, 1, 0.36, 1]`.
 | Where | Copy |
 |---|---|
 | Title | "Buy" (Product step), `{product.name}` (Options, Details, Crop), "Added to cart" |
-| Steps | "Product", "Size & finish", "Crop", "Added to cart"; files: "Product", "Details", "Added to cart" |
+| Steps | "Product", {options label}, "Crop", "Added to cart"; files: "Product", "Details", "Added to cart" |
 | Product step | "Your photo", `{photo.name}`, "What would you like to make?" |
 | Print row price | "From {$min}" |
 | File row price | "From {$min} this photo" (several versions), "{$price} this photo" (one version), "Yours: download it from the photo" (owned) |
 | Empty | "Nothing to make from one photo here yet. Prints, albums and packages are in the full store." |
 | Header | "Full store" (Product step) |
 | Packages | "Save with a package", "See all"; rows: name, products ("{qty} × " when more than one) joined by " · ", price, struck full value |
-| Store card | "Shop the full print store", "Albums, photo sets, packages and every size and finish" |
+| Store card | "Shop the full print store", "Albums, photo sets, packages and every option" |
 | Details price | "{$price} all photos" / "{$price} this photo" |
 | Details note | See FileStep note states |
-| Size & finish | "{$price} each", "Quantity", "Copies of this photo" |
+| Options | "{$price} each", "Quantity", "Copies of this photo" |
 | Crop | "Drag to reposition · scroll or pinch to zoom", `{w} × {h}"`, "Orientation", "Portrait", "Landscape", "Zoom", "{n}%", "Great quality" / "Good quality" / "Low resolution", "Prints at ~{dpi} DPI at this size.", "Zoom out or choose a smaller size for a sharper print.", "Reset", "{photographer} reviews every crop before your order goes to print." |
 | Action bar | "{qty} × {name} · {size}" (prints), "{name} · {size}" (files), total or "Yours"; "Continue to crop" ("Continue" on phones), "Add to cart", "View cart", "Close" |
 | Added step | "In your cart", "{qty} × {name}" (prints) or "{name}" (files), "{size} · {$total}", "Pay at checkout and it unlocks in this gallery straight away." (files), "Checkout", "View cart ({n})", "Make something else with this photo" / "Buy something else with this photo", "Keep browsing the gallery" |
@@ -305,4 +317,4 @@ All eased transitions use the app curve `ease = [0.22, 1, 0.36, 1]`.
 - `FileRow` checks `digital.owns(photo)` with no version, while `FileStep` checks the picked version (`owns(photo, size)`). A photo owned in a smaller version can read "Yours" on the row and not on Details.
 - The whole-gallery branches (`mode === 'gallery'`) are only reachable through `startProduct`; `quickBuyEligible` keeps the Whole Gallery Download out of the list and no caller starts on it today.
 - `digital.ownsAll` is passed in by `GalleryPage` but never read.
-- The Details step price doesn't use `AnimatedNumber`, unlike Size & finish and the action bar total.
+- The Details step price doesn't use `AnimatedNumber`, unlike Options and the action bar total.

@@ -8,7 +8,7 @@ import { StateTokens } from './tokenTable'
 
 const VARIANTS = ['muted', 'ghost', 'clear', 'outline', 'photo', 'glass', 'dark', 'negative', 'negative-secondary', 'negative-outline']
 const NEGATIVE = ['negative', 'negative-secondary', 'negative-outline']
-const SIZES = ['sm', 'md', 'lg']
+const SIZES = ['xs', 'sm', 'md', 'lg']
 
 export default {
   title: 'Foundations/IconButton',
@@ -25,7 +25,7 @@ export default {
   },
 }
 
-/** Swap the icon and pick an interaction (or `none`). The size binds the icon: 16px at S and M, 20px at L. */
+/** Swap the icon and pick an interaction (or `none`). The size binds the icon: 14px at XS, 16px at S and M, 20px at L. */
 
 export const Playground = { render: (args) => <IconButton {...args} icon={args.icon ?? X} /> }
 
@@ -74,13 +74,28 @@ export const Negative = {
 }
 
 export const Sizes = {
-  name: 'Sizes (S · M · L)',
+  name: 'Sizes (XS · S · M · L)',
   render: (args) => (
     <div className="space-y-4">
       {VARIANTS.filter((v) => v !== 'photo' && v !== 'glass' && v !== 'dark').map((v) => (
         <div key={v} className="flex items-center gap-4">
           {SIZES.map((s) => <IconButton key={s} {...args} variant={v} size={s} icon={args.icon ?? ArrowLeft} aria-label="Back" />)}
-          <span className="text-12-r text-type-2">{v} · 32 / 36 / 40px · icon 16 / 16 / 20px</span>
+          <span className="text-12-r text-type-2">{v} · 24 / 32 / 36 / 40px · icon 14 / 16 / 16 / 20px</span>
+        </div>
+      ))}
+    </div>
+  ),
+}
+
+/** XS (24px, 14px icon) is only a corner badge on a small thumbnail: the Builder's selected photos (56px, square corners) carry a `photo` ✕ that removes the photo. It's under the 40px phone tap size, so never use it as a standalone control. */
+export const OnThumbnail = {
+  name: 'On a thumbnail (XS)',
+  render: (args) => (
+    <div className="flex gap-2">
+      {[1011, 1015, 1016].map((id) => (
+        <div key={id} className="relative h-14 w-14 shrink-0">
+          <img src={`https://picsum.photos/id/${id}/112/112`} alt="" className="h-full w-full object-cover" />
+          <IconButton {...args} icon={args.icon ?? X} variant="photo" size="xs" aria-label="Remove photo" className="absolute right-1 top-1" />
         </div>
       ))}
     </div>

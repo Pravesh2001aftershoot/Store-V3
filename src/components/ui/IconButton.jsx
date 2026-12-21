@@ -31,8 +31,10 @@ const VARIANTS = {
   // On a dark surface (lightbox header and arrows, selection bar).
   dark: 'bg-(--ui--surface-icon-dark) text-(--ui--text-icon-dark) hover:bg-(--ui--surface-icon-dark-hover) hover:text-(--ui--text-icon-dark-hover) active:bg-(--ui--surface-icon-dark-active) active:text-(--ui--text-icon-dark-active) focus-visible:bg-(--ui--surface-icon-dark-focus) focus-visible:text-(--ui--text-icon-dark-focus) focus-visible:outline-(--ui--border-icon-dark-focus) disabled:bg-(--ui--surface-icon-dark-disabled) disabled:text-(--ui--text-icon-dark-disabled) aria-disabled:bg-(--ui--surface-icon-dark-disabled) aria-disabled:text-(--ui--text-icon-dark-disabled) aria-expanded:bg-(--ui--surface-icon-dark-active) aria-expanded:text-(--ui--text-icon-dark-active)',
 }
-// Box and bound icon size per size: 32 / 16, 36 / 16, 40 / 20.
+// Box and bound icon size per size: 24 / 14, 32 / 16, 36 / 16, 40 / 20. `xs` is for a corner badge on a small
+// thumbnail (the Builder's selected-photo ✕), never a standalone control: it is under the 40px phone tap size.
 const SIZES = {
+  xs: { box: 'h-6 w-6 [&_svg]:size-3.5', slot: 'size-3.5' },
   sm: { box: 'h-8 w-8 [&_svg]:size-4', slot: 'size-4' },
   md: { box: 'h-9 w-9 [&_svg]:size-4', slot: 'size-4' },
   lg: { box: 'h-10 w-10 [&_svg]:size-5', slot: 'size-5' },

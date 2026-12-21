@@ -166,34 +166,14 @@ function Footer() {
   return (
     <footer className="mt-24 bg-static-black text-static-white">
       <div className="mx-auto max-w-[1360px] px-4 pb-10 pt-16 md:px-8">
-        <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-          <div>
-            <Wordmark inverted className="mb-6" />
-            <p className="max-w-sm text-24-m text-static-white-90">
-              Printed with care for the people in the photographs.
-            </p>
-            <p className="mt-4 text-14-r text-static-white-60">
-              {gallery.studio} · <PhotographerLink className="hover:text-static-white" />
-            </p>
-          </div>
-          {[
-            ['Shop', categories.map((c) => [c.name, `/shop/${c.id}`])],
-            ['Help', [['Shipping', '#'], ['Returns', '#'], ['Print quality', '#']]],
-            ['Studio', [['Gallery', '/'], ['Contact', '#'], ['Instagram', '#']]],
-          ].map(([h, ls]) => (
-            <div key={h}>
-              <p className="mb-4 text-12-sb uppercase text-static-white-40">{h}</p>
-              <ul className="space-y-2.5 max-sm:space-y-0">
-                {ls.map(([t, to]) => (
-                  <li key={t}>
-                    <Link to={to} className="inline-flex items-center text-14-r text-static-white-80 transition hover:text-static-white max-sm:min-h-10">
-                      {t}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+        <div>
+          <Wordmark inverted className="mb-6" />
+          <p className="max-w-sm text-24-m text-static-white-90">
+            Printed with care for the people in the photographs.
+          </p>
+          <p className="mt-4 text-14-r text-static-white-60">
+            {gallery.studio} · <PhotographerLink className="hover:text-static-white" />
+          </p>
         </div>
         {/* The oversized studio name ("aftershoot") is hidden for now: SHOW_FOOTER_WORDMARK. */}
         {SHOW_FOOTER_WORDMARK && <div className="mt-16 overflow-hidden">

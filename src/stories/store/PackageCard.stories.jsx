@@ -12,8 +12,8 @@ export default {
   render: (args) => <div className="max-w-[340px]"><PackageCard {...args} /></div>,
 }
 
-export const Light = { name: 'Light (discounted, Save badge hidden for now)' }
-export const Popular = { name: 'Most loved', args: { pkg: packageById['the-heirloom'] } }
+export const Light = { name: 'Light (discounted, badges hidden for now)' }
+export const Popular = { name: 'Most loved (badge hidden for now)', args: { pkg: packageById['the-heirloom'] } }
 export const NoDiscount = { name: 'No discount', args: { pkg: { ...packageById['the-keepsake'], discount: 0 } } }
 
 export const Dark = {

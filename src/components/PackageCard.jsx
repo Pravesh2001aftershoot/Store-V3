@@ -7,6 +7,9 @@ import { cn, money } from '../lib/utils'
 import ProductMockup from './ProductMockup'
 import { Badge } from './ui'
 
+/** The card's "Most loved" badge and its collage's "× N" badges are hidden for now. Set to true to show them. */
+const SHOW_BADGES = false
+
 /** Up to 3 of the package's products, the first one tall. `counts` (default true) shows "× N" on slots with N > 1. */
 export function PackageCollage({ pkg, counts = true, className }) {
   const slots = pkg.slots.slice(0, 3)
@@ -39,14 +42,14 @@ export default function PackageCard({ pkg, dark = false }) {
     >
       <div className="relative overflow-hidden rounded-xl">
         <div className="transition-transform duration-[900ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.04]">
-          <PackageCollage pkg={pkg} />
+          <PackageCollage pkg={pkg} counts={SHOW_BADGES} />
         </div>
         {SHOW_PACKAGE_SAVE_BADGE && packageSavePct(pkg) > 0 && (
           <Badge tone="success" className="absolute right-3 top-3 border-0">
             Save {packageSavePct(pkg)}%
           </Badge>
         )}
-        {pkg.popular && (
+        {SHOW_BADGES && pkg.popular && (
           <Badge tone="dark" className="absolute left-3 top-3">
             Most loved
           </Badge>

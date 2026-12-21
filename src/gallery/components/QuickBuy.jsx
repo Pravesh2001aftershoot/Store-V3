@@ -32,10 +32,23 @@ import { addOrderToCart } from '../lib/downloads'
 // What the panel lists is the photographer's pick per catalog (Store → catalog → Quick buy): up to 5
 // categories of single-photo products. With the catalog's Quick buy off it lists every single-photo
 // product in every category instead. Either way it's one photo: sets, albums and packages live in the store.
-const STEPS = ['Product', 'Size & finish', 'Crop', 'Added to cart']
+// The second step is named after the product's own option groups (optionsLabel), "Options" until one is picked.
+const STEPS = ['Product', 'Options', 'Crop', 'Added to cart']
 // Files have nothing to size or crop: Product → Details → Added to cart.
 const FILE_STEPS = ['Product', 'Details', null, 'Added to cart']
 const MAX_QTY = 20
+
+// The options step's label from the product's option group names, short enough for a step bar (83px
+// at 390, about 14 characters of text-11-m): two groups → "Size & frame", one → "Size", three or more,
+// or two that don't fit → "Size & more", then the first name alone; no groups → "Options".
+const STEP_LABEL_MAX = 14
+function optionsLabel(product) {
+  const names = (product?.options ?? []).map((o) => o.label).filter(Boolean)
+  if (!names.length) return 'Options'
+  const [first, second] = names
+  const tries = [names.length === 1 && first, names.length === 2 && `${first} & ${second.toLowerCase()}`, `${first} & more`, first]
+  return tries.find((t) => t && t.length <= STEP_LABEL_MAX) ?? first
+}
 const ease = [0.22, 1, 0.36, 1]
 
 /**
@@ -156,7 +169,9 @@ function Flow({ photo, start, startVariant, digital, onClose }) {
   // Per file version: owning the original covers every version; the cart is checked for this one.
   const owned = file && (product.mode === 'gallery' ? digital?.ownsGallery(variant.size) : digital?.owns(photo, variant.size))
   const inCart = file && lines.some((l) => l.productId === product.id && l.variant.size === variant.size && (product.mode === 'gallery' || l.photos.some((e) => e.photoId === photo.id)))
-  const steps = (file ? FILE_STEPS : STEPS).map((label, i) => [i, label]).filter(([, label]) => label)
+  const steps = (file ? FILE_STEPS : STEPS)
+    .map((label, i) => [i, !file && i === QB.OPTIONS && step !== QB.PRODUCT ? optionsLabel(product) : label])
+    .filter(([, label]) => label)
 
   return (
     <>
@@ -309,7 +324,7 @@ function ProductStep({ photo, menu, cat, onCat, digital, onPick, onStore, onPack
         size="lg"
         icon={Storefront}
         title="Shop the full print store"
-        description="Albums, photo sets, packages and every size and finish"
+        description="Albums, photo sets, packages and every option"
         onClick={onStore}
         className="mt-6"
       />
@@ -362,7 +377,10 @@ function PackageRow({ pkg, onOpen }) {
   )
 }
 
-/** A product row: its mockup on this photo, name (+ badge) and price; a tap opens it. */
+/** Product badges (`p.badge`) are hidden on the product rows for now. Set to true to show them. */
+const SHOW_PRODUCT_BADGE = false
+
+/** A product row: its mockup on this photo, name and price; a tap opens it. */
 function ProductRow({ p, mockup, price, onPick }) {
   return (
     <ChoiceCard
@@ -370,7 +388,7 @@ function ProductRow({ p, mockup, price, onPick }) {
       titleTone="soft"
       onClick={() => onPick(p)}
       media={mockup}
-      title={<>{p.name}{p.badge && <Badge tone="muted">{p.badge}</Badge>}</>}
+      title={<>{p.name}{SHOW_PRODUCT_BADGE && p.badge && <Badge tone="muted">{p.badge}</Badge>}</>}
     >
       {price}
     </ChoiceCard>

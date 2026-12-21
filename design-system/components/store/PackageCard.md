@@ -1,6 +1,6 @@
 # PackageCard
 
-The catalogue tile for a package: a collage of its products, savings and badges, what's included, and the price.
+The catalogue tile for a package: a collage of its products, what's included, and the price. Its badges are hidden for now.
 
 | | |
 |---|---|
@@ -14,9 +14,9 @@ The dashboard has an unrelated local `PackageCard` in `src/photographer-dashboar
 
 1. **Card link**: the whole card, to `/packages/{id}`.
 2. **Media**: rounded, clipped box.
-   1. `PackageCollage` (zooms on hover).
+   1. `PackageCollage` (zooms on hover), with `counts={SHOW_BADGES}`: its "× N" badges are hidden for now.
    2. **Save badge** (top right): "Save N%". Hidden for now (`SHOW_PACKAGE_SAVE_BADGE = false` in `src/lib/pricing.js`).
-   3. **Popular badge** (top left): "Most loved".
+   3. **Popular badge** (top left): "Most loved". Hidden for now (`SHOW_BADGES = false` in `PackageCard.jsx`).
 3. **Body**
    1. **Name** and **tagline**.
    2. **Arrow disc** (top right of the body).
@@ -37,7 +37,7 @@ The dashboard has an unrelated local `PackageCard` in `src/photographer-dashboar
 | Light (default, 2 uses) | `surface-1` (#ffffff) | Name and price `type-0` (#181818), tagline `type-2` (#71717a), list `type-1` (#474747), checks and struck value `type-3` (#919191). Arrow disc `type-0` with a white icon. | 1px `border` (#e4e4e7) | none; on hover `0 20px 50px -20px rgba(0,0,0,.18)` | Pages on light surfaces |
 | `dark` (1 use) | `white/[0.06]` | Name and price white, tagline `static-white-60`, list `static-white-80`, checks `static-white-40`, struck value `static-white-35`. Arrow disc white with a `type-0` icon. | none | none | The home page's dark packages band |
 
-Badges: "Save N%" is `Badge tone="success"` (`success-bg` #f0fdf4, `success` #15803d text). "Most loved" is `Badge tone="dark"` (`primary` #181818, `primary-foreground` #fafafa).
+Badges (all hidden for now): "Save N%" is `Badge tone="success"` (`success-bg` #f0fdf4, `success` #15803d text). "Most loved" is `Badge tone="dark"` (`primary` #181818, `primary-foreground` #fafafa).
 
 ## Sizes
 
@@ -57,7 +57,7 @@ The arrow disc is 36px (`h-9 w-9`).
 | Hover (light) | Pointer over the card | — | — | — | Shadow `0 20px 50px -20px rgba(0,0,0,.18)`; collage scales to 1.04; arrow disc rotates 45° |
 | Hover (dark) | Pointer over the card | `white/[0.06]` → `white/[0.1]` | — | — | Collage scales to 1.04; arrow disc rotates 45° |
 | Discounted | `packageSavePct(pkg) > 0` | | | | "Save N%" badge would show (hidden for now, `SHOW_PACKAGE_SAVE_BADGE`); the compare-at price is struck through |
-| Popular | `pkg.popular` | | | | "Most loved" badge shows |
+| Popular | `pkg.popular` | | | | "Most loved" badge would show (hidden for now, `SHOW_BADGES`) |
 | Below value | `packageValue > packagePrice` | | | | Full value shown struck through |
 | Focus-visible | Keyboard | — | — | Browser default outline | Hover effects don't run on focus |
 | Pressed, selected, disabled, loading, error, empty | | | | | Not handled. |
@@ -97,7 +97,7 @@ On Home, `Reveal` also fades each card in with an 80ms stagger.
 
 ## Content
 
-- Badges: "Save N%", "Most loved".
+- Badges (hidden for now): "Save N%", "Most loved", and the collage's "× N". The card shows no badge; the included list still gives each quantity.
 - List items: "{qty} × {product name} · {size}", for example "4 × Fine Art Print · 5 × 7"".
 - Price: `money(packagePrice(pkg))`, with `money(packageValue(pkg))` struck through.
 

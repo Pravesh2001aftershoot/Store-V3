@@ -196,7 +196,9 @@ function SlotPill({ slot, active, onClick, index }) {
       onClick={onClick}
       className={cn(
         'flex w-full shrink-0 items-center gap-3 rounded-xl border p-2 text-left transition',
-        active ? 'border-edge-0 bg-surface-1 shadow-[0_0_0_1px_var(--type-0)]' : 'border-border bg-surface-1 hover:border-edge-3',
+        // the second line of the active outline is drawn inside the border: an outer ring gets clipped by the
+        // scrolling row (no room above or beside it), which squares off the pill's rounded corners
+        active ? 'border-edge-0 bg-surface-1 shadow-[inset_0_0_0_1px_var(--type-0)]' : 'border-border bg-surface-1 hover:border-edge-3',
         'max-lg:w-auto max-lg:pr-4'
       )}
     >
@@ -271,10 +273,10 @@ function Lightbox({ index, setIndex, selected, onToggle }) {
   )
 }
 
-function PhotosStep({ slot, toggle, selectMany, clear }) {
+// `lightbox` / `setLightbox` live in Builder, so the bottom bar's selected thumbs can open the same preview.
+function PhotosStep({ slot, toggle, selectMany, clear, lightbox, setLightbox }) {
   const phone = useIsPhone()
   const [col, setCol] = useState('All')
-  const [lightbox, setLightbox] = useState(null)
   // Face filter: the same "Find people" pane as the gallery (scan your face or pick key faces).
   // Left out when the gallery has no key faces (no local photos / faces.json).
   const [faceFilter, setFaceFilter] = useState({ ids: [], mode: 'any' })
@@ -481,7 +483,7 @@ function VariantPanel({ slot, draft, setDraft, twin, locked, onApply }) {
                   {!canSplit && twin && <p className="text-11-r text-type-2">Combines with your matching {twinLabel} item.</p>}
                 </div>
               ) : (
-                <p className="text-12-r text-type-3">Pick a new size or finish. The crop on the left previews it before you apply.</p>
+                <p className="text-12-r text-type-3">Pick new options. The crop on the left previews it before you apply.</p>
               )}
             </div>
           </motion.div>
@@ -501,6 +503,34 @@ function CropStep({ slots, items, index, setIndex, updatePhoto, removePhoto, loc
   const [draft, setDraft] = useState(null)
   // close the switcher whenever the client moves to another photo
   useEffect(() => setDraft(null), [slot?.key, entry?.photoId])
+  // ← / → move between photos, unless the key belongs to a field or a control that uses arrows itself (zoom slider, orientation tabs)
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+      const t = e.target
+      if (t.closest?.('input, textarea, select, [contenteditable="true"], [role="slider"], [role="tab"], [role="radio"], [role="option"], [role="menu"], [role="listbox"], [role="dialog"]')) return
+      const to = e.key === 'ArrowRight' ? index + 1 : index - 1
+      if (to < 0 || to >= items.length) return
+      e.preventDefault()
+      setIndex(to)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [index, items.length, setIndex])
+  // keep the current filmstrip thumb in view as the photo changes
+  const stripRef = useRef(null)
+  useEffect(() => {
+    // scroll the strip only (never the page), just enough to show the thumb
+    const strip = stripRef.current
+    const el = strip?.querySelector('[aria-current="true"]')
+    if (!el) return
+    const s = strip.getBoundingClientRect()
+    const r = el.getBoundingClientRect()
+    const pad = 12
+    if (r.left < s.left + pad) strip.scrollBy({ left: r.left - s.left - pad, behavior: 'smooth' })
+    else if (r.right > s.right - pad) strip.scrollBy({ left: r.right - s.right + pad, behavior: 'smooth' })
+  }, [index])
   if (!cur) return null
   const v = draft || slot.variant
   const photo = getPhoto(entry.photoId)
@@ -536,7 +566,7 @@ function CropStep({ slots, items, index, setIndex, updatePhoto, removePhoto, loc
         </div>
 
         {/* filmstrip */}
-        <div className="no-scrollbar mt-2 flex gap-2 overflow-x-auto p-1.5">
+        <div ref={stripRef} className="no-scrollbar mt-2 flex gap-2 overflow-x-auto p-1.5">
           {items.map((it, i) => {
             const s = slots[it.si]
             const e = s.photos[it.pi]
@@ -787,6 +817,8 @@ export default function Builder() {
   const updateSlotPhotos = (si, fn) => setSlots((ss) => ss.map((s, i) => (i === si ? { ...s, photos: fn(s.photos) } : s)))
   const newEntry = (p) => ({ photoId: p.id, crop: DEFAULT_CROP, orientation: defaultOrientation(slot.product, p) })
 
+  // Photos step preview (index into the gallery's photos), opened from the grid or the bottom bar's thumbs
+  const [lightbox, setLightbox] = useState(null)
   const toggle = (p) => {
     const has = slot.photos.some((e) => e.photoId === p.id)
     if (has) return updateSlotPhotos(active, (ph) => ph.filter((e) => e.photoId !== p.id))
@@ -940,6 +972,8 @@ export default function Builder() {
                   toggle={toggle}
                   selectMany={selectMany}
                   clear={() => updateSlotPhotos(active, () => [])}
+                  lightbox={lightbox}
+                  setLightbox={setLightbox}
                 />
               </div>
             </div>
@@ -957,24 +991,32 @@ export default function Builder() {
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface-1-90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1600px] items-center gap-3 px-3 py-3 max-sm:flex-wrap md:px-6">
           {step === STEP.PHOTOS && slot.photos.length > 0 && (
-            <div className="no-scrollbar hidden max-w-[40%] items-center gap-1.5 overflow-x-auto md:flex">
+            <div className="no-scrollbar hidden max-w-[40%] items-center gap-2 overflow-x-auto md:flex">
               <AnimatePresence initial={false}>
-                {slot.photos.map((e) => (
-                  <motion.button
-                    key={e.photoId}
-                    layout
-                    initial={{ opacity: 0, scale: 0.6 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.6 }}
-                    onClick={() => toggle(getPhoto(e.photoId))}
-                    className="group relative h-11 w-11 shrink-0 overflow-hidden"
-                  >
-                    <img src={getPhoto(e.photoId).thumb} alt="" className="h-full w-full object-cover" />
-                    <span className="absolute inset-0 grid place-items-center bg-scrim-60 text-static-white opacity-0 transition group-hover:opacity-100">
-                      <X size={16} />
-                    </span>
-                  </motion.button>
-                ))}
+                {slot.photos.map((e, i) => {
+                  const p = getPhoto(e.photoId)
+                  return (
+                    <motion.div
+                      key={e.photoId}
+                      layout
+                      initial={{ opacity: 0, scale: 0.6 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.6 }}
+                      className="relative h-14 w-14 shrink-0"
+                    >
+                      {/* the thumb opens the photo in the preview; the ✕ removes it */}
+                      <button
+                        type="button"
+                        onClick={() => setLightbox(photos.indexOf(p))}
+                        aria-label={`View photo ${i + 1}`}
+                        className="block h-full w-full overflow-hidden outline-none transition hover:opacity-85 focus-visible:ring-2 focus-visible:ring-edge-focus focus-visible:ring-offset-2"
+                      >
+                        <img src={p.thumb} alt="" className="h-full w-full object-cover" />
+                      </button>
+                      <IconButton variant="photo" size="xs" icon={X} label="Remove photo" onClick={() => toggle(p)} className="absolute right-1 top-1" />
+                    </motion.div>
+                  )
+                })}
               </AnimatePresence>
             </div>
           )}

@@ -5,21 +5,21 @@ A round, icon-only button for close, back, edit, more and tile actions.
 | | |
 |---|---|
 | Source | `src/components/ui/IconButton.jsx` (`IconButton`, `ICON_BUTTON_VARIANTS`, `ICON_BUTTON_SIZES`), re-exported from `src/components/ui/index.jsx`. Shares the interaction library in `src/components/ui/interactions.jsx` with `Button`. |
-| Used in | `muted`: close / back in `CartDrawer`, `QuickBuy`, `FacePane`, `DownloadPane`, `SizePrompt`, `EditorPane`, the `Builder` close and the store `Layout` menu button (`lg`). `ghost`: back buttons in those panes, the NavBar account button and, on tablet, its Layout, People and Download (`lg`, with `active` while open), the `Popover` ✕ (`sm`), `CoverEditor` (step back, focal point, remove upload), `FooterEditor` remove profile, `QuickBuy` quantity steppers. `outline`: the collection heading pencil (`SectionHeader`); with `pressed`, the dashboard catalog's Quick buy toggle (`StoreTab`, `sm`). `photo`: tile actions in `Photo`, and Edit cover on a composed `Cover` on phones. `glass`: Edit cover on a photo `Cover` on phones. `outline` `lg` with `as="a"`: the footer's social links (`Footer`). `dark`: the `Lightbox` header buttons and arrows, and the `SelectionBar` cancel. `clear`: the photographer dashboard's toolbars and panels (`sm` 32px with 16px icons, `md` for the `Modal` ✕, `lg` 40px with 20px icons). In the dashboard, row ⋯ menu triggers are `ghost` `sm`, the photo tile's ⋮ is `dark` `sm`, and collection options are `muted` `lg`. |
+| Used in | `muted`: close / back in `CartDrawer`, `QuickBuy`, `FacePane`, `DownloadPane`, `SizePrompt`, `EditorPane`, the `Builder` close and the store `Layout` menu button (`lg`). `ghost`: back buttons in those panes, the NavBar account button and, on tablet, its Layout, People and Download (`lg`, with `active` while open), the `Popover` ✕ (`sm`), `CoverEditor` (step back, focal point, remove upload), `FooterEditor` remove profile, `QuickBuy` quantity steppers. `outline`: the collection heading pencil (`SectionHeader`); with `pressed`, the dashboard catalog's Quick buy toggle (`StoreTab`, `sm`). `photo`: tile actions in `Photo`, the ✕ on each selected-photo thumb in the `Builder` bottom bar (`xs`), and Edit cover on a composed `Cover` on phones. `glass`: Edit cover on a photo `Cover` on phones. `outline` `lg` with `as="a"`: the footer's social links (`Footer`). `dark`: the `Lightbox` header buttons and arrows, and the `SelectionBar` cancel. `clear`: the photographer dashboard's toolbars and panels (`sm` 32px with 16px icons, `md` for the `Modal` ✕, `lg` 40px with 20px icons). In the dashboard, row ⋯ menu triggers are `ghost` `sm`, the photo tile's ⋮ is `dark` `sm`, and collection options are `muted` `lg`. |
 | Built on | `forwardRef`, `cn()`, `IconSlot` |
-| Story | Foundations/IconButton: Playground, Variants, Negative, Sizes, Corners, Disabled, Interactions, Pressed, Active, Tokens. The `icon` control swaps to any Phosphor icon (preferred first, then A–Z) in every story; with `None`, each story shows its own sample icon (X in the Playground). Size and colour stay the button's. |
+| Story | Foundations/IconButton: Playground, Variants, Negative, Sizes, On a thumbnail (XS), Corners, Disabled, Interactions, Pressed, Active, Tokens. The `icon` control swaps to any Phosphor icon (preferred first, then A–Z) in every story; with `None`, each story shows its own sample icon (X in the Playground). Size and colour stay the button's. |
 
 ## Anatomy
 
 1. **Container**: a grid that centres its child, round by default (`corner`).
-2. **Icon**: a Phosphor icon passed as `icon` (swappable) or as `children`. The size binds it (16 / 16 / 20px), so callers don't pass an icon size.
+2. **Icon**: a Phosphor icon passed as `icon` (swappable) or as `children`. The size binds it (14 / 16 / 16 / 20px), so callers don't pass an icon size.
 
 ## API
 
 | Prop | Type | Default | What it does |
 |---|---|---|---|
 | `variant` | `muted` · `ghost` · `clear` · `outline` · `photo` · `glass` · `dark` · `negative` · `negative-secondary` · `negative-outline` | `muted` | Colour treatment. |
-| `size` | `sm` · `md` · `lg` | `md` | 32, 36 or 40px square; binds the icon to 16, 16 or 20px. |
+| `size` | `xs` · `sm` · `md` · `lg` | `md` | 24, 32, 36 or 40px square; binds the icon to 14, 16, 16 or 20px. `xs` is only a corner badge on a small thumbnail. |
 | `corner` | `pill` · `rounded` · `sharp` | `pill` | Round, the spec's 4px radius, or square corners. Match it to the `Button`s beside it. |
 | `icon` | any Phosphor icon: component (`X`) or element (`<Heart weight="fill" />`) | | The icon, swappable. Takes the place of `children`. Size comes from the button size and colour from the variant, whatever the element was given. |
 | `interaction` | `none` · `slide` · `nudge` · `lift` · `pop` · `rotate` · `wiggle` | `none` | The icon's hover and keyboard-focus motion, from the same library as `Button` (see Button.md › Interactions). `none` turns it off. |
@@ -61,7 +61,7 @@ Every variant: pressed (`:active`) keeps the hover colour; keyboard focus draws 
 
 | Scale | Prop value | Size | Icon | Radius |
 |---|---|---|---|---|
-| XS | — | — | — | — |
+| XS | `xs` | 24 × 24px (`h-6 w-6`) | 14px | round (`pill`), 4px (`rounded`) or 0 (`sharp`). Only as a corner badge on a small thumbnail (the Builder's selected-photo ✕, `photo`): it's under the 40px phone tap size |
 | S | `sm` | 32 × 32px (`h-8 w-8`) | 16px | round (`pill`), 4px (`rounded`) or 0 (`sharp`) |
 | M | `md` (default) | 36 × 36px (`h-9 w-9`) | 16px | round (`pill`), 4px (`rounded`) or 0 (`sharp`) |
 | L | `lg` | 40 × 40px (`h-10 w-10`) | 20px | round (`pill`), 4px (`rounded`) or 0 (`sharp`) |

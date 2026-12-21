@@ -5,7 +5,7 @@ A number input with − and + buttons either side, for small counts such as prin
 | | |
 |---|---|
 | Source | `src/components/ui/Stepper.jsx` (`export function Stepper`, `STEPPER_SIZES`, `STEPPER_CORNERS`) |
-| Used in | QuickBuy Size & finish step (Quantity, 1–20). |
+| Used in | QuickBuy Options step (Quantity, 1–20). |
 | Built on | `IconButton` (ghost), Phosphor `Minus` / `Plus`, `cornerClass()` |
 
 ## Anatomy
