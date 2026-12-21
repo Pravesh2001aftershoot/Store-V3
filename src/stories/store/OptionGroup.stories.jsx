@@ -23,10 +23,10 @@ export default {
   decorators: [(Story) => <div className="max-w-[480px]"><Story /></div>],
 }
 
-export const Size = { name: 'Size tiles' }
+export const Size = { name: 'Size' }
 
 export const Swatch = {
-  name: 'Swatches (frame colour)',
+  name: 'Swatch option (frame colour, name only)',
   args: { option: opt('framed-print', 'frame'), value: 'natural-oak' },
 }
 
@@ -36,7 +36,7 @@ export const SwatchWithPrice = {
 }
 
 export const GradientSwatch = {
-  name: 'Swatch with gradient (canvas edge)',
+  name: 'Swatch option (canvas edge)',
   args: { option: opt('canvas', 'edge'), value: 'mirror' },
 }
 
@@ -50,7 +50,7 @@ export const SegmentedSelectedDelta = {
 }
 
 export const Card = {
-  name: 'Cards',
+  name: 'Card option',
   args: { option: opt('framed-print', 'glazing'), value: 'acrylic' },
 }
 
@@ -139,9 +139,9 @@ const manyPapers = {
   values: ['Lustre', 'Matte', 'Glossy', 'Metallic', 'Pearl', 'Cotton rag', 'Baryta', 'Watercolour'].map((label, i) => ({ id: label.toLowerCase().replace(' ', '-'), label, note: i ? 'Archival, 300gsm' : 'Our standard paper', delta: i * 6 })),
 }
 
-/** Long lists fold: 6 size tiles (4 cards) show, then "Show N more". The chosen one stays in view. */
+/** Long lists scroll: the list is at most 288px tall, the chosen row is scrolled into view. */
 export const ManyChoices = {
-  name: 'Many choices (folded)',
+  name: 'Many choices (scrolls)',
   render: () => (
     <div className="space-y-7">
       <Controlled option={manySizes} value="11x14" />

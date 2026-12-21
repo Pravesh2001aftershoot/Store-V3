@@ -4,7 +4,7 @@ import { Handbag, PencilSimple, Copy, Trash, Package as PackageIcon, ShieldCheck
 import { useStore } from '../state/store'
 import { lineCompareAt, lineSubtotal, unitPrice, sizeOf } from '../lib/pricing'
 import { money, plural } from '../lib/utils'
-import { Badge, Button, SplitText, useIsPhone } from '../components/ui'
+import { Badge, BottomCTA, Button, SplitText, useIsPhone } from '../components/ui'
 import { sizeLabel, sizeUnitPref } from '../lib/units'
 import { LineThumb, lineDuplicable, lineEditLabel, lineEditable, lineParts, lineTitle, PartSummary, PhotoStrip, partVariantText } from '../components/CartBits'
 import { PromoField, Totals } from '../components/OrderSummary'
@@ -108,6 +108,7 @@ function CartLine({ line }) {
 export default function Cart() {
   const { lines, totals, shipped } = useStore()
   const nav = useNavigate()
+  const phone = useIsPhone()
   const hasPrints = lines.some((l) => !lineParts(l).every((p) => p.product.digital))
   const hasFiles = lines.some((l) => lineParts(l).every((p) => p.product.digital))
 
@@ -119,16 +120,31 @@ export default function Cart() {
         </div>
         <h1 className="mt-6 text-30-m">Your cart is empty</h1>
         <p className="mt-2 text-type-2">Pick a product, choose your favourite photos and we’ll take care of the rest.</p>
-        <div className="mt-8 flex gap-3 max-sm:w-full max-sm:flex-col">
-          <Button as={Link} to="/shop" size="2xl" className="max-sm:w-full" icon={ArrowRight} iconPosition="right" interaction="slide">
+        <div className="mt-8 flex gap-3 max-sm:hidden">
+          <Button as={Link} to="/shop" size="2xl" icon={ArrowRight} iconPosition="right" interaction="slide">
             Shop products
           </Button>
-          <Button as={Link} to="/packages" size="2xl" variant="outline" className="max-sm:w-full">
+          <Button as={Link} to="/packages" size="2xl" variant="outline">
             See packages
           </Button>
         </div>
+        {/* Phones: both actions in the fixed bottom bar, primary on top. */}
+        <BottomCTA portal>
+          <Button as={Link} to="/packages" size="2xl" variant="outline">
+            See packages
+          </Button>
+          <Button as={Link} to="/shop" size="2xl" icon={ArrowRight} iconPosition="right" interaction="slide">
+            Shop products
+          </Button>
+        </BottomCTA>
       </div>
     )
+
+  const checkoutButton = (
+    <Button size="2xl" className="h-13 w-full" onClick={() => nav('/checkout')} icon={ArrowRight} iconPosition="right" interaction="slide">
+      Checkout
+    </Button>
+  )
 
   return (
     <div className="mx-auto max-w-[1360px] px-4 pt-10 md:px-8 md:pt-14">
@@ -152,9 +168,7 @@ export default function Cart() {
             <p className="text-16-sb">Summary</p>
             <PromoField />
             <Totals showShipping={false} />
-            <Button size="2xl" className="h-13 w-full" onClick={() => nav('/checkout')} icon={ArrowRight} iconPosition="right" interaction="slide">
-              Checkout
-            </Button>
+            {!phone && checkoutButton}
             <div className="space-y-2 border-t border-border pt-4 text-12-r text-type-2">
               {hasPrints && <p className="flex items-center gap-2"><ShieldCheck size={16} /> Every crop reviewed by your photographer</p>}
               {shipped && <p className="flex items-center gap-2"><Truck size={16} /> Tracked & insured shipping</p>}
@@ -163,6 +177,7 @@ export default function Cart() {
           </div>
         </aside>
       </div>
+      <BottomCTA portal>{checkoutButton}</BottomCTA>
     </div>
   )
 }

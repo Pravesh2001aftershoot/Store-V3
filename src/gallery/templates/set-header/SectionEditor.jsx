@@ -108,7 +108,7 @@ export default function SectionEditor({ open, onClose, collection, onCollection,
 
 // ── Templates ───────────────────────────────────────────────────────────────
 
-/** Which collection is being edited. Native select on tablet/desktop, a bottom sheet on phones. */
+/** Which collection is being edited. Popover list on tablet/desktop, a bottom sheet on phones. */
 function CollectionPicker({ collection, onCollection, sections }) {
   return (
     <Select
@@ -169,7 +169,7 @@ function Locked({ on, children }) {
   )
 }
 
-/** Font family + weight side by side. Dropdowns: native select on tablet/desktop, a bottom sheet on phones. */
+/** Font family + weight side by side. Dropdowns: popover list on tablet/desktop, a bottom sheet on phones. */
 function FontRow({ font, weight, onChange }) {
   return (
     <div className="grid grid-cols-2 gap-3">

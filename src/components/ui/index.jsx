@@ -10,13 +10,15 @@ export { INTERACTIONS, INTERACTION_NAMES } from './interactions'
 export { CORNERS, CORNER_NAMES, cornerClass, CornerProvider, useCorner } from './corners'
 
 export const BADGE_ICON_POSITIONS = ['left', 'right']
+export const BADGE_SIZES = ['sm', 'md']
 
 /**
  * Small label over a photo or card ("Sold out", "New"). `corner`: `pill` (default), `rounded` (4px) or `sharp`.
  * `icon` (a Phosphor component, 12px bold, or an element) with `iconPosition` `left` (default) or `right`.
+ * `size`: `sm` (default, 11px type) or `md` (13px type, 14px icon, for phones where `sm` is hard to read).
  * Every tone is the same height: the stroke is there on all of them, in the badge's own fill except on `default`.
  */
-export function Badge({ className, tone = 'default', corner: cornerProp, icon: Icon, iconPosition = 'left', children }) {
+export function Badge({ className, tone = 'default', corner: cornerProp, size = 'sm', icon: Icon, iconPosition = 'left', children }) {
   const corner = useCorner(cornerProp)
   // Every tone carries the same stroke (in its own fill where it isn't drawn), so all tones are the same height.
   const tones = {
@@ -25,10 +27,10 @@ export function Badge({ className, tone = 'default', corner: cornerProp, icon: I
     success: 'bg-(--ui--surface-badge-success) text-(--ui--text-badge-success) border-(color:--ui--surface-badge-success)',
     muted: 'bg-(--ui--surface-badge-muted) text-(--ui--text-badge-muted) border-(color:--ui--surface-badge-muted)',
   }
-  const glyph = Icon && (isValidElement(Icon) ? Icon : <Icon size={12} weight="bold" className="shrink-0" />)
+  const glyph = Icon && (isValidElement(Icon) ? Icon : <Icon size={size === 'md' ? 14 : 12} weight="bold" className="shrink-0" />)
   const right = iconPosition === 'right'
   return (
-    <span className={cn('inline-flex items-center gap-1 border-(length:--stroke) px-2.5 py-0.5 text-11-m', glyph && (right ? 'pr-2' : 'pl-2'), cornerClass(corner), tones[tone] ?? tones.default, className)}>
+    <span className={cn('inline-flex items-center gap-1 border-(length:--stroke)', size === 'md' ? 'px-3 py-1 text-13-m' : 'px-2.5 py-0.5 text-11-m', glyph && (right ? 'pr-2' : 'pl-2'), cornerClass(corner), tones[tone] ?? tones.default, className)}>
       {glyph && !right && glyph}
       {children}
       {glyph && right && glyph}

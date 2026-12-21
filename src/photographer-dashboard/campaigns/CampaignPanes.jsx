@@ -7,8 +7,8 @@ import { Segmented, TextField } from '../../gallery/templates/cover/controls'
 import { notify } from '../../gallery/lib/actions'
 import { useGalleries } from '../../data/galleries'
 import {
-  BANNER_LINKS, BANNER_TONES, COUPON_TYPES, GROUPS, LIMITS, TRIGGERS, addDays, bannerTypes, cleanCode, MAX_EMAILS, couponLabel, couponWindow, makeCoupon, makeEmail, presetById,
-  dateRange, triggerById, triggerText, useCampaigns, whenText,
+  BANNER_LINKS, BANNER_TONES, COUPON_TYPES, GROUPS, LIMITS, addDays, bannerTypes, cleanCode, MAX_EMAILS, couponLabel, couponWindow, makeCoupon, makeEmail, presetById,
+  dateRange, delayShort, reminderText, remindersText, triggerById, useCampaigns, whenText,
 } from '../../data/campaigns'
 import { useContacts } from '../contacts/contacts'
 import { useEmailDrafts } from '../emails/emails'
@@ -81,23 +81,11 @@ export function DetailsPane({ c, edit, ...shared }) {
         </Section>
       ) : (
         <Section title="Runs when" hint={def?.hint}>
-          <div>
-            <Label>Trigger</Label>
-            <Select
-              label="Trigger"
-              value={c.trigger.id}
-              onChange={(id) => { const t = triggerById(id); edit({ trigger: { id, amount: t.amount, unit: t.unit } }) }}
-              options={TRIGGERS.map((t) => ({ value: t.id, label: t.label }))}
-            />
+          <div className="rounded-xl bg-surface-2 px-4 py-3">
+            <p className="text-14-m text-type-0">{def?.label}</p>
+            <p className="mt-0.5 text-12-r text-type-2">{remindersText(c)}</p>
           </div>
-          <div>
-            <Label>Send it</Label>
-            <div className="flex items-center gap-2">
-              <Stepper label="Amount" min={0} max={90} value={c.trigger.amount} onChange={(amount) => edit({ trigger: { ...c.trigger, amount } })} />
-              <Select label="Unit" className="flex-1" value={c.trigger.unit} onChange={(unit) => edit({ trigger: { ...c.trigger, unit } })} options={[{ value: 'hours', label: c.trigger.amount === 1 ? 'hour' : 'hours' }, { value: 'days', label: c.trigger.amount === 1 ? 'day' : 'days' }]} />
-            </div>
-            <p className="mt-1.5 text-12-r text-type-3">{triggerText(c.trigger)}</p>
-          </div>
+          <p className="text-12-r text-type-3">Set what goes out, and when, as reminders in Email.</p>
         </Section>
       )}
     </EditorPane>
@@ -184,7 +172,16 @@ export function CouponsPane({ c, edit, ...shared }) {
           >
           <div className="space-y-3">
             <Field size="md" label="Code" value={k.code} placeholder="SPRING20" error={taken(k) ? 'That code is already used' : undefined} onChange={(e) => set(k.id, { code: cleanCode(e.target.value) })} />
-            <Segmented label="Gives" options={COUPON_TYPES.map((t) => ({ id: t.id, label: t.label }))} value={k.type} onChange={(type) => set(k.id, { type, value: type === 'shipping' ? 0 : k.value || 10 })} />
+            <div>
+              <Label>Gives</Label>
+              <Select
+                label="Gives"
+                className="w-full"
+                options={COUPON_TYPES.map((t) => ({ value: t.id, label: t.label }))}
+                value={k.type}
+                onChange={(type) => set(k.id, { type, value: type === 'shipping' ? 0 : k.value || 10 })}
+              />
+            </div>
             {k.type !== 'shipping' && (
               <Field
                 size="md"
@@ -200,12 +197,16 @@ export function CouponsPane({ c, edit, ...shared }) {
             <Field size="md" label="Minimum order (optional)" numeric inputMode="decimal" prefix="$" placeholder="No minimum" value={k.minSpend ? String(k.minSpend) : ''} onChange={(e) => { const n = parseFloat(e.target.value.replace(/[^\d.]/g, '').slice(0, 6)); set(k.id, { minSpend: Number.isFinite(n) ? n : 0 }) }} />
             {c.kind === 'campaign' && (
               <div className="space-y-3">
-                <Segmented
-                  label="Works on"
-                  options={[{ id: 'all', label: 'Whole campaign' }, { id: 'dates', label: 'Specific dates' }]}
-                  value={k.from || k.to ? 'dates' : 'all'}
-                  onChange={(v) => set(k.id, v === 'all' ? { from: '', to: '' } : { from: c.start, to: c.end })}
-                />
+                <div>
+                  <Label>Works on</Label>
+                  <Select
+                    label="Works on"
+                    className="w-full"
+                    options={[{ value: 'all', label: 'Whole campaign' }, { value: 'dates', label: 'Specific dates' }]}
+                    value={k.from || k.to ? 'dates' : 'all'}
+                    onChange={(v) => set(k.id, v === 'all' ? { from: '', to: '' } : { from: c.start, to: c.end })}
+                  />
+                </div>
                 {(k.from || k.to) && (
                   <>
                     <div className="grid grid-cols-2 gap-3">
@@ -240,6 +241,7 @@ function EmailItem({ c, m, index, patch, remove, previewing, onPreview }) {
   const usable = c.coupons.filter((k) => k.code)
   const options = useMemo(() => TEMPLATES.filter((t) => EMAIL_PURPOSES.includes(t.purpose)).map((t) => ({ value: t.id, label: `${purposeLabel(t.purpose)} · ${t.name}` })), [])
   const several = c.channels.email.items.length > 1
+  const automation = c.kind === 'automation'
 
   const pick = (templateId) => {
     if (doc && !window.confirm('Replace this email with the template? Your edits to it are lost.')) return
@@ -261,10 +263,10 @@ function EmailItem({ c, m, index, patch, remove, previewing, onPreview }) {
 
   return (
     <CollapsibleCard
-      title={doc?.name || `Email ${index + 1}`}
-      aside={m.couponId ? coupon?.code : 'No coupon'}
+      title={automation ? `Reminder ${index + 1}` : doc?.name || `Email ${index + 1}`}
+      aside={automation ? `${delayShort(m.delay)} · ${m.couponId ? coupon?.code : 'No coupon'}` : m.couponId ? coupon?.code : 'No coupon'}
       defaultOpen={!doc || c.channels.email.items.length === 1}
-      footer={<Button variant="secondary" size="md" icon={Trash} onClick={remove} className="w-full">Remove email</Button>}
+      footer={<Button variant="secondary" size="md" icon={Trash} onClick={remove} className="w-full">{automation ? 'Remove reminder' : 'Remove email'}</Button>}
     >
       <div className="space-y-4">
         {doc ? (
@@ -285,11 +287,18 @@ function EmailItem({ c, m, index, patch, remove, previewing, onPreview }) {
         {c.kind === 'campaign' ? (
           <Field size="md" type="date" label="Send on" min={c.start} max={c.end} value={m.sendOn} hint="Leave it empty to send on the first day." onChange={(e) => patch({ sendOn: e.target.value })} />
         ) : (
-          <p className="text-13-r text-type-1">{triggerText(c.trigger)}. Edit the timing in Details.</p>
+          <div>
+            <Label>Send it</Label>
+            <div className="flex items-center gap-2">
+              <Stepper label="Amount" min={0} max={90} value={m.delay.amount} onChange={(amount) => patch({ delay: { ...m.delay, amount } })} />
+              <Select label="Unit" className="flex-1" value={m.delay.unit} onChange={(unit) => patch({ delay: { ...m.delay, unit } })} options={[{ value: 'hours', label: m.delay.amount === 1 ? 'hour' : 'hours' }, { value: 'days', label: m.delay.amount === 1 ? 'day' : 'days' }]} />
+            </div>
+            <p className="mt-1.5 text-12-r text-type-3">{reminderText(c.trigger, m.delay)}</p>
+          </div>
         )}
         <ChannelSwitch
-          label="Attach a coupon"
-          hint={m.couponId ? 'The code goes in this email’s code block.' : usable.length ? 'Off: a promotional or reminder email, with no code.' : 'Add a coupon in Coupons first.'}
+          label={automation ? 'Add a discount' : 'Attach a coupon'}
+          hint={m.couponId ? `The code goes in this ${automation ? 'reminder’s' : 'email’s'} code block.` : usable.length ? `Off: ${automation ? 'a plain reminder' : 'a promotional or reminder email'}, with no code.` : 'Add a coupon in Coupons first.'}
           on={!!m.couponId}
           onChange={toggleCoupon}
         />
@@ -304,36 +313,45 @@ export function EmailPane({ c, edit, editChannel, onPreview, previewId, ...share
   const { contacts } = useContacts()
   const emails = useEmailDrafts()
   const ch = c.channels.email
+  const automation = c.kind === 'automation'
+  const word = automation ? 'reminder' : 'email'
   const patchItem = (id, patch) => edit((x) => ({ channels: { ...x.channels, email: { ...x.channels.email, items: x.channels.email.items.map((m) => (m.id === id ? { ...m, ...patch } : m)) } } }))
   const add = () => {
-    const m = makeEmail()
+    const last = ch.items[ch.items.length - 1]?.delay
+    // A new reminder lands a step after the last one (a day later when that is in days, else 2 hours later).
+    const m = makeEmail(automation ? { delay: last ? { amount: Math.min(90, last.amount + (last.unit === 'days' ? 1 : 2)), unit: last.unit } : { amount: 1, unit: 'hours' } } : {})
     editChannel('email', { items: [...ch.items, m] })
     onPreview(m.id)
   }
   const remove = (m) => {
     const doc = m.emailId && emails.get(m.emailId)
-    if (doc && !window.confirm('Remove this email? It is deleted from the Email editor too.')) return
+    if (doc && !window.confirm(`Remove this ${word}? Its email is deleted from the Email editor too.`)) return
     if (doc) emails.remove(doc.id)
     editChannel('email', { items: ch.items.filter((x) => x.id !== m.id) })
-    notify('Email removed')
+    notify(automation ? 'Reminder removed' : 'Email removed')
   }
   const audienceCount = contacts.filter((k) => k.type !== 'vendor' && (c.audience.kind === 'group' ? c.audience.group === 'all' || k.type === c.audience.group : k.galleries.some((g) => c.audience.galleryIds.includes(g)))).length
 
   return (
-    <EditorPane {...shared} tabs={ONE} title="Email" previewLabel="Preview email">
+    <EditorPane {...shared} tabs={ONE} title={automation ? 'Reminders' : 'Email'} previewLabel="Preview email">
       <Section>
-        <ChannelSwitch label="Send emails" hint="Built from the Email editor’s templates, in your brand. Send up to 5, each with a coupon or without." on={ch.on} onChange={(on) => editChannel('email', { on })} />
+        <ChannelSwitch
+          label={automation ? 'Send reminders' : 'Send emails'}
+          hint={automation ? `Each reminder goes out at its own time after the trigger, with its own email and, if you like, a discount. Up to ${MAX_EMAILS}.` : 'Built from the Email editor’s templates, in your brand. Send up to 5, each with a coupon or without.'}
+          on={ch.on}
+          onChange={(on) => editChannel('email', { on })}
+        />
       </Section>
       {ch.on && (
-        <Section title={ch.items.length > 1 ? `Emails · ${ch.items.length}` : 'Emails'}>
-          {ch.items.length === 0 && <p className="rounded-xl bg-surface-2 px-4 py-6 text-center text-13-r text-type-2">No emails yet. Add one to send a message, with or without a coupon.</p>}
+        <Section title={`${automation ? 'Reminders' : 'Emails'}${ch.items.length > 1 ? ` · ${ch.items.length}` : ''}`}>
+          {ch.items.length === 0 && <p className="rounded-xl bg-surface-2 px-4 py-6 text-center text-13-r text-type-2">{automation ? 'No reminders yet. Add one to send an email when it’s time, with or without a discount.' : 'No emails yet. Add one to send a message, with or without a coupon.'}</p>}
           <div className="space-y-3">
             {ch.items.map((m, i) => (
               <EmailItem key={m.id} c={c} m={m} index={i} patch={(p) => patchItem(m.id, p)} remove={() => remove(m)} previewing={(previewId ?? ch.items[0]?.id) === m.id} onPreview={() => onPreview(m.id)} />
             ))}
           </div>
-          <Button variant="secondary" size="md" icon={Plus} onClick={add} disabled={ch.items.length >= MAX_EMAILS} className="max-sm:w-full">{ch.items.length >= MAX_EMAILS ? `Up to ${MAX_EMAILS} emails` : 'Add an email'}</Button>
-          <p className="text-12-r text-type-3">Each email goes to {audienceCount === 1 ? '1 contact' : `${audienceCount} contacts`}.</p>
+          <Button variant="secondary" size="md" icon={Plus} onClick={add} disabled={ch.items.length >= MAX_EMAILS} className="max-sm:w-full">{ch.items.length >= MAX_EMAILS ? `Up to ${MAX_EMAILS} ${word}s` : `Add ${automation ? 'a reminder' : 'an email'}`}</Button>
+          <p className="text-12-r text-type-3">Each {word} goes to {audienceCount === 1 ? '1 contact' : `${audienceCount} contacts`}.</p>
         </Section>
       )}
     </EditorPane>

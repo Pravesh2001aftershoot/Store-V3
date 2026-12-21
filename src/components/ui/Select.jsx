@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { CaretDown, Check, X } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import { IconButton } from './IconButton'
 import { CORNER_NAMES, cornerClass, useCorner } from './corners'
+import { Popover } from './Popover'
 
 const ease = [0.22, 1, 0.36, 1]
 const PHONE = '(max-width: 767px)'
@@ -102,7 +103,7 @@ export const SELECT_CORNER_NAMES = CORNER_NAMES
 export const SELECT_VARIANT_NAMES = Object.keys(SELECT_VARIANTS)
 
 /**
- * Dropdown: native <select> on tablet/desktop, a bottom sheet of options on phones (< 768).
+ * Dropdown: a popover list of options on tablet/desktop (never the browser's native <select> menu), a bottom sheet on phones (< 768).
  * options: [{ value, label, disabled? }] · label names it (aria-label and the sheet title) ·
  * placeholder shows while `value` matches no option · size sm 36px / md 40px / lg 44px ·
  * corner pill | rounded (4px; 6px at lg) | sharp · variant outline (white) | muted (grey fill, no edge) | subtle (page fill).
@@ -122,44 +123,74 @@ export function Select({ value, onChange, options, label, placeholder, size = 'm
     current || !placeholder ? 'text-(--ui--text-select)' : 'text-(--ui--text-select-placeholder)'
   )
 
+  const outer = useRef(null)
+  const [w, setW] = useState(240)
+  const pick = (v, close) => { onChange(v); close?.() }
+  const rows = (close, h) => (
+    <ul
+      role="listbox"
+      aria-label={label}
+      className={cn('overflow-y-auto', h === 'desktop' ? 'max-h-72' : 'max-h-[60vh]')}
+      onKeyDown={(e) => {
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+        e.preventDefault()
+        const btns = [...e.currentTarget.querySelectorAll('button:not(:disabled)')]
+        const i = btns.indexOf(document.activeElement)
+        btns[(i + (e.key === 'ArrowDown' ? 1 : -1) + btns.length) % btns.length]?.focus()
+      }}
+    >
+      {options.map((o) => {
+        const selected = o.value === value
+        return (
+          <li key={o.value}>
+            <button
+              type="button"
+              role="option"
+              aria-selected={selected}
+              disabled={o.disabled}
+              autoFocus={h === 'desktop' && (selected || (!current && o === options[0]))}
+              onClick={() => pick(o.value, close)}
+              className={cn(
+                'flex w-full items-center justify-between gap-3 rounded-lg bg-(--ui--surface-select-option) px-3 text-left outline-none transition hover:bg-(--ui--surface-select-option-hover) active:bg-(--ui--surface-select-option-active) focus-visible:bg-(--ui--surface-select-option-focus) disabled:pointer-events-none disabled:opacity-40',
+                h === 'desktop' ? 'min-h-9 py-1.5 text-14-r' : 'h-12 text-16-r',
+                selected ? 'text-(--ui--text-select-option-selected)' : 'text-(--ui--text-select-option)'
+              )}
+            >
+              <span className="min-w-0 truncate">{o.label}</span>
+              {selected && <Check size={h === 'desktop' ? 16 : 20} className="shrink-0" />}
+            </button>
+          </li>
+        )
+      })}
+    </ul>
+  )
+
   return (
-    <div className={cn('relative inline-flex items-center', className)}>
+    <div ref={outer} className={cn('relative inline-flex items-center', className)}>
       {isPhone ? (
         <>
           <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open} aria-label={label} className={cn(trigger, 'text-left')}>
             {current?.label ?? placeholder}
           </button>
           <BottomSheet open={open} onClose={() => setOpen(false)} title={label}>
-            <ul role="listbox" aria-label={label}>
-              {options.map((o) => {
-                const selected = o.value === value
-                return (
-                  <li key={o.value}>
-                    <button
-                      type="button"
-                      role="option"
-                      aria-selected={selected}
-                      disabled={o.disabled}
-                      onClick={() => { onChange(o.value); setOpen(false) }}
-                      className={cn(
-                        'flex h-12 w-full items-center justify-between gap-3 rounded-lg bg-(--ui--surface-select-option) px-3 text-left text-16-r outline-none transition hover:bg-(--ui--surface-select-option-hover) active:bg-(--ui--surface-select-option-active) focus-visible:bg-(--ui--surface-select-option-focus) disabled:pointer-events-none disabled:opacity-40',
-                        selected ? 'text-(--ui--text-select-option-selected)' : 'text-(--ui--text-select-option)'
-                      )}
-                    >
-                      <span className="min-w-0 truncate">{o.label}</span>
-                      {selected && <Check size={20} className="shrink-0" />}
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
+            {rows(() => setOpen(false), 'phone')}
           </BottomSheet>
         </>
       ) : (
-        <select value={current ? value : ''} onChange={(e) => onChange(e.target.value)} aria-label={label} className={cn(trigger, 'appearance-none')}>
-          {!current && placeholder && <option value="" disabled>{placeholder}</option>}
-          {options.map((o) => <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>)}
-        </select>
+        // tablet / desktop: the design system's popover list, not the browser's native <select> menu
+        <Popover
+          label={label}
+          width={w}
+          className="w-full"
+          onOpenChange={(o) => o && setW(outer.current?.offsetWidth || 240)}
+          trigger={({ open: isOpen, toggle, id }) => (
+            <button type="button" onClick={toggle} aria-haspopup="listbox" aria-expanded={isOpen} aria-controls={id} aria-label={label} className={cn(trigger, 'text-left')}>
+              {current?.label ?? placeholder}
+            </button>
+          )}
+        >
+          {({ close }) => rows(close, 'desktop')}
+        </Popover>
       )}
       <CaretDown size={s.caret} className={cn('pointer-events-none absolute top-1/2 -translate-y-1/2 text-(--ui--text-select-caret)', s.at)} />
     </div>

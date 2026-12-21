@@ -138,8 +138,8 @@ Each is a `TextField`, then a **font row**, then a **Text size** `Segmented` (Sm
 | Width | Behaviour |
 |---|---|
 | Phone (< 640) | `EditorPane` bottom sheet (`58svh`, collapses to 64px); the stage fills the space above it and follows the collapse. Done and Reset all stack full width, Done on top, in the sheet footer (rules 1 and 2). Dropdowns (picker, Font family, Weight) open as a `BottomSheet` (rule 3). |
-| Tablet (640–1023) | 400px left pane, stage to the right. From 640 to 767 the dropdowns still open as a bottom sheet (`Select` switches at 768); from 768 they're native `<select>`s. |
-| Desktop (≥ 1024) | Same as tablet, native selects. |
+| Tablet (640–1023) | 400px left pane, stage to the right. From 640 to 767 the dropdowns still open as a bottom sheet (`Select` switches at 768); from 768 they're popover lists. |
+| Desktop (≥ 1024) | Same as tablet, popover lists. |
 | Dashboard docked | `inline`: no stage, always open (no ✕ or Done). |
 | Dashboard not docked | Not inline: the editor uses its own breakpoint, so on a tablet it opens as a left pane with its own stage while the other Design editors open as sheets. |
 
@@ -160,7 +160,7 @@ Each is a `TextField`, then a **font row**, then a **Text size** `Segmented` (Sm
 
 - Dialog, title and tabs from `EditorPane`. Non-modal: no focus trap.
 - Template cards (`TemplateCard`) are buttons with `aria-label="{name} template"` and `aria-pressed`, with a 2px `edge-focus` focus ring round the card. Thumbnails are `inert`.
-- Dropdowns are labelled: the native select gets `aria-label` from `title`; the phone trigger has `aria-haspopup="dialog"` and `aria-expanded`, and the sheet is a `listbox` of `option`s with `aria-selected`.
+- Dropdowns are labelled: the trigger gets `aria-label` from `title`; it has `aria-haspopup` and `aria-expanded`, and the popover and the phone sheet are a `listbox` of `option`s with `aria-selected`.
 - Switches have their own labels ("Different layout for each set", "Match the cover’s title", "Show label").
 - ⓘ icons carry their text as `aria-label` and `title`.
 - Locked controls carry `aria-disabled` but stay focusable and keyboard-operable: a keyboard user can still change a locked select or segmented option.

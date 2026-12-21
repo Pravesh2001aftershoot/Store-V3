@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { ArrowRight } from '@phosphor-icons/react'
 import { useStore, SHIPPING } from '../state/store'
 import CheckoutShell from '../components/CheckoutShell'
-import { Button, ChoiceCard, ChoiceGroup, Field, useIsPhone } from '../components/ui'
+import { BottomCTA, Button, ChoiceCard, ChoiceGroup, Field, useIsPhone } from '../components/ui'
 import { money } from '../lib/utils'
 
 const REQUIRED = ['email', 'firstName', 'lastName', 'address', 'city', 'state', 'zip']
@@ -48,13 +48,17 @@ export default function Checkout() {
     if (!Object.keys(errs).length) nav('/payment')
   }
 
-  const phone = useIsPhone()
+  const cta = (
+    <Button type="submit" form="checkout-form" size="2xl" className="h-14 w-full" icon={ArrowRight} iconPosition="right" interaction="slide">
+      Continue to payment
+    </Button>
+  )
   const fillDemo = () =>
     setForm({ ...form, email: 'lexie@example.com', phone: '(555) 201-4410', firstName: 'Lexie', lastName: 'Taylor', address: '24 Orchard Lane', apt: 'Apt 3', city: 'Austin', state: 'TX', zip: '78701' })
 
   return (
     <CheckoutShell step={1}>
-      <form onSubmit={submit} className="space-y-4" noValidate>
+      <form id="checkout-form" onSubmit={submit} className="space-y-4" noValidate>
         <div className="flex items-end justify-between gap-4">
           <h1 className="text-36-sb">Checkout</h1>
           <Button type="button" variant="ghost" size={phone ? 'xl' : 'sm'} onClick={fillDemo} className="-mr-3">
@@ -110,10 +114,9 @@ export default function Checkout() {
         </Section>
         </>}
 
-        <Button type="submit" size="2xl" className="h-14 w-full" icon={ArrowRight} iconPosition="right" interaction="slide">
-          Continue to payment
-        </Button>
+        {!phone && cta}
       </form>
+      <BottomCTA portal>{cta}</BottomCTA>
     </CheckoutShell>
   )
 }

@@ -11,12 +11,13 @@ import { downloadPhotos } from '../gallery/lib/actions'
 import CheckoutShell from '../components/CheckoutShell'
 import OrderConfirmation from '../components/OrderConfirmation'
 import { Section, checkoutErrors } from './Checkout'
-import { Button, ChoiceCard, ChoiceGroup } from '../components/ui'
+import { BottomCTA, Button, ChoiceCard, ChoiceGroup, useIsPhone } from '../components/ui'
 import { money } from '../lib/utils'
 
 export default function Payment() {
   const { lines, checkout, shipping, totals, shipped, promo, dispatch } = useStore()
   const [method, setMethod] = useState('online') // 'online' | 'offline'
+  const phone = useIsPhone()
   const [done, setDone] = useState(null) // { order, photos, all } once the order is placed, either way
 
   if (done) return <DoneStep {...done} />
@@ -73,6 +74,12 @@ export default function Payment() {
     { id: 'offline', label: 'Pay offline', hint: 'Pay your photographer directly, by cash or bank transfer. Your order is placed now.', icon: HandCoins },
   ]
 
+  const payButton = (
+    <Button size="2xl" className="h-14 w-full" onClick={pay} icon={method === 'online' ? Lock : undefined}>
+      {method === 'online' ? `Pay online · ${money(totals.total)}` : `Place order · ${money(totals.total)}`}
+    </Button>
+  )
+
   return (
     <CheckoutShell step={2}>
       <div className="space-y-4">
@@ -108,9 +115,7 @@ export default function Payment() {
           </ChoiceGroup>
         </Section>
 
-        <Button size="2xl" className="h-14 w-full" onClick={pay} icon={method === 'online' ? Lock : undefined}>
-          {method === 'online' ? `Pay online · ${money(totals.total)}` : `Place order · ${money(totals.total)}`}
-        </Button>
+        {!phone && payButton}
         <p className="text-center text-12-r text-type-3">
           {method === 'offline'
             ? 'Your photographer will share how to pay. Your order goes ahead once they mark it paid.'
@@ -119,6 +124,7 @@ export default function Payment() {
               : 'You’ll finish paying on a secure payment page. Your downloads unlock as soon as you pay.'}
         </p>
       </div>
+      <BottomCTA portal>{payButton}</BottomCTA>
     </CheckoutShell>
   )
 }

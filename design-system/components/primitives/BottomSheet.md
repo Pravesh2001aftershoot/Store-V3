@@ -102,7 +102,7 @@ Footer actions inside a sheet stack full width (for example the "New set" form d
 
 ## Usage
 
-- **Do:** use it for every list of options or menu on phones, through `Select` (client) or `Select` / `Menu` (dashboard), instead of a popover or native picker.
+- **Do:** use it for every list of options or menu on phones, through `Select` (client) or `Select` / `Menu` (dashboard), instead of a popover or native picker (tablet and desktop use `Select`'s own popover list).
 - **Do:** always pass `title`, so the sheet has a header, a ✕ and an accessible name.
 - **Do:** keep sheet content short; put the main action at the bottom of the content, full width.
 - **Don't:** render it on tablet or desktop; use a popover or a centred dialog there.

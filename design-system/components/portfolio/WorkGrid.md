@@ -92,7 +92,7 @@ Params are set with `replace: true, preventScrollReset: true`. Batches: 12 cards
 | Width | Behaviour |
 |---|---|
 | Phone (< 640) | Title `36-SB`. Tabs 48px tall, scrolling sideways edge to edge. One card per row below 480px, two from 480px. (With controls on: search fills the row beside sort and the toggle; sort opens a bottom sheet titled "Sort by".) |
-| Tablet (640–1023) | Two cards per row. Title `48-SB` from 768px. Sort is a native `<select>`. |
+| Tablet (640–1023) | Two cards per row. Title `48-SB` from 768px. Sort is a `Select` popover list. |
 | Desktop (≥ 1024) | Tabs and controls share one 56px row. Three cards per row, four from 1536px. |
 
 Phone rules (CLAUDE.md): the sort `Select` opens as a bottom sheet on phones (rule 3). "Clear filters" is full width on phones (rule 1). Tabs and the toggle are exempt.
@@ -113,7 +113,7 @@ List rows don't animate in.
 - `<section id="work">` with an `<h2>`.
 - Genre tabs are buttons in `<nav aria-label="Genres">`, the chosen one with `aria-current`.
 - Search has `aria-label="Search galleries"`; its ✕ is the `Field` clear button, named "Clear".
-- Sort uses `Select` with `title="Sort by"` (the `aria-label` of the native select).
+- Sort uses `Select` with `title="Sort by"` (the trigger's `aria-label`).
 - The view toggle is `Tabs` with `role="radiogroup"` named "View"; each option is a radio named "Grid view" / "List view".
 - Loading and end text are not announced (no live region).
 
@@ -136,4 +136,3 @@ List rows don't animate in.
 
 - `SHOW_CONTROLS = false` hides search, sort and the grid/list toggle; list view and search are reachable only by URL.
 - The no-results title reads "No galleries match “”" when the cause is the genre, not a search.
-- `Interaction.md` says the sort is a native `<select>` at every breakpoint; the code uses `Select`, which is a bottom sheet on phones.

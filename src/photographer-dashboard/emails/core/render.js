@@ -76,7 +76,7 @@ function blockHtml(b, ctx) {
 }
 
 /** The email as one HTML document. `brand` is the shared brand kit; `doc` carries the content and its light / dark choice. */
-export function renderEmail(doc, brand, { mode = 'export', selectedId = null } = {}) {
+export function renderEmail(doc, brand, { mode = 'export', selectedId = null, bare = false } = {}) {
   const dark = doc.theme === 'dark'
   const p = PALETTES[dark ? 'dark' : 'light']
   const ctx = { p, dark, brand, fonts: fontsOf(brand.fonts), accent: accentOf(brand.accent)[dark ? 'dark' : 'light'] }
@@ -93,14 +93,14 @@ export function renderEmail(doc, brand, { mode = 'export', selectedId = null } =
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="${dark ? 'dark' : 'light'}"><meta name="supported-color-schemes" content="${dark ? 'dark' : 'light'}"><title>${esc(doc.subject ?? '')}</title>
 <style>
-body{margin:0;padding:0;background:${p.canvas};-webkit-text-size-adjust:100%;}
+body{margin:0;padding:0;background:${bare ? 'transparent' : p.canvas};-webkit-text-size-adjust:100%;}
 a{color:inherit;}
 @media (max-width:620px){.px{padding-left:24px!important;padding-right:24px!important;}.card{border-radius:0!important;}.wrap{padding:0!important;}}
 ${preview ? `.eb{cursor:pointer;transition:outline-color .15s;outline:2px solid transparent;outline-offset:-2px;}.eb:hover{outline-color:${ctx.accent.fill}55;}.eb.sel{outline-color:${ctx.accent.fill};}` : ''}
 </style></head>
-<body style="margin:0;background:${p.canvas};">
+<body style="margin:0;background:${bare ? 'transparent' : p.canvas};">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:${p.canvas};">${pre}${'&nbsp;&zwnj;'.repeat(pre ? 60 : 0)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${p.canvas}" style="background:${p.canvas};"><tr><td align="center" class="wrap" style="padding:32px 16px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${p.canvas}" style="background:${bare ? 'transparent' : p.canvas};"><tr><td align="center" class="wrap" style="padding:${bare ? 0 : '32px 16px'};">
 <table role="presentation" class="card" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="${p.card}" style="width:100%;max-width:600px;background:${p.card};border-radius:16px;overflow:hidden;">
 ${rows || `<tr><td style="padding:80px 48px;text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:14px;color:${p.muted};">This email has no blocks yet.</td></tr>`}
 </table></td></tr></table></body></html>`
