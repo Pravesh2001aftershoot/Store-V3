@@ -669,8 +669,8 @@ Applies to `/store`, `/shop`, `/product/:id`, `/packages`, `/packages/:id` and `
 | Header | Scroll down past 240px / scroll up | Hides upward, shows again on scroll up. Stays visible while the mobile menu is open | `y 0 ↔ -100%`, `0.45s`, `ease` | framer-motion `useScroll` + `useMotionValueEvent` |
 | Header bar | Scroll past 12px | The bottom border appears. The background is always solid `surface-0` | Border `transparent → border`, `transition-colors duration-500` | Tailwind |
 | Nav underline (desktop) | Route changes | Slides to the active link | `layoutId="nav-underline"`, `0.4s`, `ease` | framer-motion |
-| Nav links, "Back to gallery" | Hover | Colour / background | Tailwind default | Tailwind |
-| Wordmark, "Back to {client} gallery" (phone menu) | Tap | Text links with a 40px tall tap area on phones | n/a | n/a |
+| Nav links, "Back to gallery", footer links | Hover | Colour / background | Tailwind default | Tailwind |
+| Wordmark, footer links (Shop categories, "{client} gallery"), "Back to {client} gallery" (phone menu) | Tap | Text links with a 40px tall tap area on phones (the footer lists drop their 10px gaps there to make room). A footer category opens `/shop/{id}`; "{client} gallery" opens that gallery (`galleryPath(id)`) | n/a | n/a |
 | Cart button count | Item count changes | The Button's `count` badge pops in with the new number (not on page load). The button's name reads "Open cart, N items" | `scale 0.6 → 1`, `0.3s`, `ease` | framer-motion (in `Button`) |
 | Cart button | Hover / press | [Button](#button-srccomponentsuibuttonjsx) `default`: background `→ primary-hover` (#303030), presses to 0.98 | Button | Tailwind |
 | Mobile menu | Open / close | Wipes down from the top | `clipPath inset(0 0 100% 0) → inset(0 0 0% 0)`, `0.6s`, `ease`. Exit reverses it | framer-motion |
