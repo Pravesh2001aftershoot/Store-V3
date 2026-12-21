@@ -1,3 +1,4 @@
+import BrandLogo from '../../../components/BrandLogo'
 import { Fragment, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useTransform } from 'framer-motion'
@@ -71,9 +72,7 @@ export default function Cover({ gallery, photo, slots = [photo], config, inset =
   const maxWidth = WIDTH.find((w) => w.id === L.width)?.px ?? 960
   const ctas = [show.primaryCta && C.primaryCta, show.secondaryCta && C.secondaryCta].filter(Boolean)
 
-  const logo = (className) => (
-    <img src={gallery.logo} alt={gallery.studio} className={cn('w-auto brightness-0 invert', className)} draggable={false} />
-  )
+  const logo = (className) => <BrandLogo gallery={gallery} tone="on-dark" where="cover" className={className} />
 
   // On composed covers the buttons may sit over the backdrop or the photo, so they're solid white (`light`);
   // over a full photo they're see-through (`glass`). On phones Edit cover is icon-only.
@@ -90,7 +89,7 @@ export default function Cover({ gallery, photo, slots = [photo], config, inset =
   )
 
   const slot = (side) => {
-    if (L.logo === `top-${side}`) return logo('h-7 @3xl:h-8')
+    if (L.logo === `top-${side}`) return logo('[--logo-h:28px] @3xl:[--logo-h:32px]')
     return side === actionsSide ? actions : null
   }
 
@@ -152,7 +151,7 @@ export default function Cover({ gallery, photo, slots = [photo], config, inset =
             >
               {L.logo === 'inline' && (
                 <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease, delay: 0.2 }} className="mb-6">
-                  {logo('h-8 @3xl:h-10')}
+                  {logo('[--logo-h:32px] @3xl:[--logo-h:40px]')}
                 </motion.div>
               )}
               {show.eyebrow && C.eyebrow && (

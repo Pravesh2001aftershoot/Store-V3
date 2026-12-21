@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Tag, X } from '@phosphor-icons/react'
-import { useStore, PROMOS } from '../state/store'
+import { useStore } from '../state/store'
+import { couponLabel, findCoupon } from '../data/campaigns'
 import { lineSubtotal } from '../lib/pricing'
 import { money } from '../lib/utils'
 import { LineThumb, lineParts, lineTitle, PartSummary } from './CartBits'
@@ -15,7 +16,7 @@ export function PromoField() {
     return (
       <div className="flex items-center justify-between rounded-lg bg-surface-2 px-3 py-2 text-13-r">
         <span className="flex items-center gap-1.5 font-medium">
-          <Tag size={16} /> {promo} · {PROMOS[promo] * 100}% off
+          <Tag size={16} /> {promo} · {couponLabel(findCoupon(promo)) || 'applied'}
         </span>
         <IconButton variant="ghost" size={phone ? 'lg' : 'sm'} icon={X} label="Remove code" onClick={() => dispatch({ type: 'promo', value: null })} />
       </div>
@@ -23,7 +24,7 @@ export function PromoField() {
   const apply = (e) => {
     e.preventDefault()
     const c = code.trim().toUpperCase()
-    if (PROMOS[c]) {
+    if (findCoupon(c)) {
       dispatch({ type: 'promo', value: c })
       setErr('')
     } else setErr('That code isn’t valid')
@@ -61,7 +62,9 @@ export function Totals({ showShipping = true, order }) {
   return (
     <div className="space-y-2 text-14-r">
       {row('Subtotal', money(totals.subtotal))}
-      {promo && row(`Discount (${promo})`, `−${money(totals.promoOff)}`, '[&>span:last-child]:text-type-success')}
+      {promo && (totals.promoShip && !totals.promoOff
+        ? row(`Code (${promo})`, 'Free shipping', '[&>span:last-child]:text-type-success')
+        : row(`Discount (${promo})`, `−${money(totals.promoOff)}`, '[&>span:last-child]:text-type-success'))}
       {!shipped ? row('Delivery', 'Instant download') : showShipping ? row('Shipping', totals.ship ? money(totals.ship) : 'Free') : row('Shipping', 'Calculated next')}
       {row('Estimated tax', money(totals.tax))}
       <div className="flex items-center justify-between border-t border-border pt-3 text-16-sb">

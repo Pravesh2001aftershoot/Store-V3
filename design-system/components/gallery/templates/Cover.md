@@ -89,7 +89,7 @@ None (0) removes it. Light (25) halves the Medium alphas. Strong (75) multiplies
 | `inline` | Above the eyebrow, 24px gap (`mb-6`) | 32px (`h-8`), 40px (`@3xl:h-10`) |
 | `hidden` | Not drawn | — |
 
-The logo is forced white (`brightness-0 invert`). The actions take the side the logo isn't on: right, or left when the logo is `top-right`.
+The logo is `BrandLogo` on a dark tone: the brand kit's light logo (or whichever image it has, recoloured white, or the white text logo), at the heights below × the kit's cover size (Small 0.75, Medium 1, Large 1.4). The actions take the side the logo isn't on: right, or left when the logo is `top-right`.
 
 ### Actions (top bar)
 

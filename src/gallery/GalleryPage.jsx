@@ -24,6 +24,8 @@ import SampleBanner, { endSampleTour, sampleTourOn, stickyTop } from './componen
 import { seedSampleDesign } from './lib/sampleDesign'
 import { useNewGallery } from '../photographer-dashboard/galleries/GalleryForm'
 import ScreenshotGuard from './components/ScreenshotGuard'
+import { CampaignBanner, useCampaignBanners, useDismissed } from '../components/CampaignBanner'
+import { Dialog } from '../components/ui'
 import { useCoverPhoto } from './templates/cover/photo'
 import FooterSection from './templates/footer/FooterSection'
 import { useGalleryLibrary } from './lib/library'
@@ -167,6 +169,12 @@ function ClientGallery({ data }) {
   // Face scan → "Only photos they're in": everything the visitor browses is their own photos.
   const photos = useMemo(() => (perms.faceOnly ? withFaces(measured, [perms.faceOnly]) : measured), [measured, perms.faceOnly])
   const embedded = isEmbedded() // dashboard preview: editing happens in the dashboard, not here
+  // Campaigns (dashboard → Campaigns): a strip above the cover, a card between the photos, a pop-up when the gallery opens.
+  const banners = useCampaignBanners('gallery', data.meta.id)
+  const closed = useDismissed()
+  const strips = banners.filter((b) => b.banner.type === 'strip' && !closed.is(b))
+  const popup = banners.find((b) => b.banner.type === 'popup' && !closed.is(b))
+  const gridCard = banners.find((b) => b.banner.type === 'card')
   // Opened from a dashboard welcome sample card (`?tour=sample`, kept for the tab).
   const [tour] = useState(() => !embedded && data.meta.sample && sampleTourOn())
   useEffect(() => {
@@ -500,7 +508,13 @@ function ClientGallery({ data }) {
 
   // Dashboard preview: show the part being edited.
   usePreviewTarget((target) => {
-    if (target === 'cover') window.scrollTo({ top: 0, behavior: 'smooth' })
+    if (target === 'cover' || target === 'top') window.scrollTo({ top: 0, behavior: 'smooth' })
+    else if (target === 'promo') {
+      // The campaign card sits after its photos: load them, then scroll to it.
+      setView('all')
+      if (gridCard) setMinCount((n) => Math.max(n, gridCard.banner.after + 1))
+      setTimeout(() => scrollToEl(document.getElementById('campaign-card') ?? gridRef.current, 120), 200)
+    }
     else if (target === 'grid') scrollToEl(gridRef.current)
     else if (target === 'footer') {
       // The grid loads as you scroll, so the footer keeps moving away: load it all, then jump.
@@ -525,6 +539,9 @@ function ClientGallery({ data }) {
           hidden={selecting || (dockShown && !atEnd)}
         />
       )}
+      {strips.map((b) => (
+        <CampaignBanner key={b.campaign.id} item={b} galleryId={data.meta.id} onGallery={() => gridRef.current?.scrollIntoView({ behavior: 'smooth' })} onDismiss={() => closed.dismiss(b)} />
+      ))}
       <CoverSection editable={false} gallery={gallery} cover={cover} photo={coverPhoto} photos={everything} collections={tabs} onEnter={() => gridRef.current?.scrollIntoView({ behavior: 'smooth' })} />
 
       <div ref={gridRef}>
@@ -559,6 +576,7 @@ function ClientGallery({ data }) {
           downloadOpen={!!downloading}
         />
         <GalleryGrid
+          promo={gridCard && { after: gridCard.banner.after, node: <CampaignBanner item={gridCard} galleryId={data.meta.id} onGallery={() => gridRef.current?.scrollIntoView({ behavior: 'smooth' })} /> }}
           photos={visible}
           sections={inBucket ? undefined : sections}
           settings={settings}
@@ -587,6 +605,10 @@ function ClientGallery({ data }) {
       <div ref={footerRef}>
       <FooterSection editable={false} gallery={gallery} coverPhoto={coverPhoto} photos={everything} onGallery={() => gridRef.current?.scrollIntoView({ behavior: 'smooth' })} />
       </div>
+
+      <Dialog open={!!popup} onClose={() => popup && closed.dismiss(popup)} size="sm" label={popup?.banner.headline || 'Offer'} className="bg-transparent shadow-none">
+        {popup && <CampaignBanner item={popup} galleryId={data.meta.id} onGallery={() => { closed.dismiss(popup); gridRef.current?.scrollIntoView({ behavior: 'smooth' }) }} onDismiss={() => closed.dismiss(popup)} />}
+      </Dialog>
 
       <Lightbox
         photos={visible}

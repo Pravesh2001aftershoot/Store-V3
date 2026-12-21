@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Info, Panorama, Rows, SidebarSimple, SquaresFour, TextAa } from '@phosphor-icons/react'
+import { Info, Palette, Panorama, Rows, SidebarSimple, SquaresFour, TextAa } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import { ORIENTATION, SIZE, SPACING } from '../../gallery/lib/settings'
 import { ALL_TEMPLATES as COVER_TEMPLATES } from '../../gallery/templates/cover/config'
@@ -15,6 +15,8 @@ import { ease } from '../components/ui'
 import { IconButton } from '../../components/ui'
 import { useDocked, usePhone } from '../lib/hooks'
 import { galleryPath } from '../../data/galleries'
+import { useBrandKits } from '../../data/brandKits'
+import { KitPanelEditor } from '../brand/KitEditors'
 import GridEditor from './GridEditor'
 import GalleryInfoEditor from './GalleryInfoEditor'
 import FirstPhotos from './FirstPhotos'
@@ -26,8 +28,9 @@ const label = (list, id) => list.find((o) => o.id === id)?.label
  * Step 2 — Design. The gallery's own editors (cover, collection headings, footer) plus the grid,
  * beside a live preview of the client gallery.
  *
- * Gallery info (title, client, date, catalog, Delete) comes first, then the gallery's look.
- * The part being edited is in the URL (`?part=info|cover|grid|headings|footer`), so the step rail can
+ * Gallery info (title, client, date, catalog, brand kit, Delete) comes first, then the gallery's look,
+ * then the Brand kit it uses (logo, watermark, terms; edited in place, see brand/KitEditors.jsx).
+ * The part being edited is in the URL (`?part=info|cover|grid|headings|footer|brand`), so the step rail can
  * switch it. Wide screens: the four parts sit under the Design icon in the step rail, and the
  * picked part's editor docks in a column on the right of the preview (EditorPane `inline`, always
  * open, Cover first). Narrower screens: a full-width preview with the parts as chips above it;
@@ -39,6 +42,7 @@ const label = (list, id) => list.find((o) => o.id === id)?.label
 export default function DesignStep({ ws, title, actions, empty = false }) {
   const docked = useDocked()
   const phone = usePhone()
+  const brand = useBrandKits()
   const [params, setParams] = useSearchParams()
   const picked = PART_IDS.includes(params.get('part')) ? params.get('part') : null
   // Only `part` changes; anything else in the URL stays.
@@ -65,7 +69,7 @@ export default function DesignStep({ ws, title, actions, empty = false }) {
   const { cover, media, headings, footer, grid } = ws
   const parts = designParts(ws)
 
-  const target = { info: 'cover', cover: 'cover', grid: 'grid', headings: heading && `section:${heading}`, footer: 'footer' }[editing] ?? 'cover'
+  const target = { info: 'cover', cover: 'cover', grid: 'grid', headings: heading && `section:${heading}`, footer: 'footer', brand: 'cover' }[editing] ?? 'cover'
   const close = () => setEditing(null)
   // Docked editors can't be closed: the step rail switches between them.
   const shared = { onClose: docked ? undefined : close, phone: !docked, peek, onPeek: setPeek, inline: docked }
@@ -96,6 +100,7 @@ export default function DesignStep({ ws, title, actions, empty = false }) {
         cover={cover.config}
       />
       <FooterEditor {...shared} open={editing === 'footer'} gallery={ws.gallery} footer={footer} photo={ws.footerPhoto} photos={ws.photos} />
+      <KitPanelEditor {...shared} open={editing === 'brand'} kit={ws.kit} onEdit={(area, patch) => brand.edit(ws.kit.id, area, patch)} galleryId={ws.gallery.id} photo={media.photo} />
     </>
   )
 
@@ -160,7 +165,7 @@ export default function DesignStep({ ws, title, actions, empty = false }) {
   )
 }
 
-const PART_IDS = ['info', 'cover', 'grid', 'headings', 'footer']
+const PART_IDS = ['info', 'cover', 'grid', 'headings', 'footer', 'brand']
 
 /**
  * The parts of the Design step — Gallery info, then the four looks — with each one's current setting (`detail`) for tooltips.
@@ -176,5 +181,6 @@ export function designParts(ws) {
     { id: 'grid', title: 'Grid', detail: `${label(ORIENTATION, grid.orientation)} · ${label(SIZE, grid.size)} · ${label(SPACING, grid.spacing)}`, icon: SquaresFour },
     { id: 'headings', title: 'Collection headings', detail: headings.state.perSet ? 'Different layout for each set' : `Template: ${name(HEADING_TEMPLATES, headings.state.layout.template)}${headings.edited ? ' · edited' : ''}`, icon: TextAa },
     { id: 'footer', title: 'Footer', detail: `Template: ${name(FOOTER_TEMPLATES, footer.config.layout.template)}${footer.edited ? ' · edited' : ''}`, icon: Rows },
+    { id: 'brand', title: 'Brand kit', detail: `${ws.kit.name} · logo, watermark, terms`, icon: Palette },
   ]
 }

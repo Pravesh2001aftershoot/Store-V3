@@ -209,6 +209,8 @@ The drawer opens from the header cart button on every store screen. It also open
 | Text block (date, name, CTAs) | Page scroll | Fades out as the cover leaves | `opacity 1 → 0` across `scrollYProgress 0 → 0.6` | framer-motion `useTransform` |
 | Text block | Position, alignment or width changes in the editor | Glides to its new place | `layout="position"`, `0.5s`, `ease` | framer-motion |
 | Cover frame | Editor opens / closes, or the phone sheet collapses | Shrinks to the space beside (desktop) or above (phone) the editor, and grows back | `left` / `bottom`, `550ms`, `cubic-bezier(.22,1,.36,1)` | Tailwind |
+| Watermark (Photo tile, Lightbox) | Photo shown | Drawn over the photo when the brand kit's watermark is on and set to show there; it never takes clicks. In the Lightbox it sits on the photo itself (measured when it loads and when the window resizes), not on the black around it | none | n/a |
+| Terms & conditions link (footer small print) | Click | Opens the kit's text in a window (Dialog). ✕, Esc or the backdrop close it. Shown only when the kit has terms on and not empty | Dialog defaults | Radix |
 | Logo ("In text" position) | Page load | Fade up | `y 12 → 0`, `0.9s`, `ease`, delay `0.2s` | framer-motion |
 | Date · photo count | Page load | Fade up | `opacity 0 → 1`, `y 12 → 0`, `0.9s`, `ease`, delay `0.3s` | framer-motion |
 | Client name (H1) | Page load | Fade up | `y 24 → 0`, `1s`, `ease`, delay `0.4s` | framer-motion |
@@ -534,6 +536,19 @@ Every control's tooltip, on both sides: icon buttons (photo tile actions, lightb
 | CTA (`cta`, ghost `Button`) | Click or tap | Runs `onCta`; the alert itself doesn't change | `Button` ghost states | React |
 | Icon CTA (`iconCta`, ✕ by default) | Click or tap | Runs `onIconCta` (the caller hides the alert to dismiss it). Hover or focus shows its `iconCtaLabel` ("Dismiss") as a `Tooltip` | `IconButton` ghost states | React |
 
+### Campaign banners: [src/components/ui/PromoBanner.jsx](src/components/ui/PromoBanner.jsx), [src/components/CampaignBanner.jsx](src/components/CampaignBanner.jsx)
+
+Made in the dashboard's Campaigns tab. Which ones show: see Architecture › Campaign banners and coupons.
+
+| Element | Trigger | Result |
+|---|---|---|
+| Strip (gallery: above the cover; store: replaces the top bar) | Page opens | Shows in the page flow (the store's is part of the fixed header, 40px). ✕ closes it for the session (`sessionStorage`); it comes back in a new tab. |
+| Card between photos | Scroll | Full width in its own row after the first N photos, where the photographer set it. No ✕. |
+| Welcome pop-up | Gallery opens | A `Dialog` over the cover, once per session. ✕, Esc, the backdrop or the button closes it (and counts as seen). On phones it's a bottom sheet you can drag down. |
+| Home banner (store) | Open `/store` or Shop all | Sits above the page's content. No ✕. |
+| Button | Click or tap | Goes to Shop all, Packages, or back to the gallery (inside the gallery: scrolls to the photos). In the dashboard's preview links stay on the page. |
+| Code chip | Click or tap | Copies the code; the icon becomes a ✓ for 1.5s. The code works at checkout while the campaign is live (the cart's Discount code field: "That code isn't valid" otherwise). |
+
 ### Quick buy panel: [src/gallery/components/QuickBuy.jsx](src/gallery/components/QuickBuy.jsx)
 
 The panel opens from "Buy print" on a tile or in the lightbox, or on Digital Download from "Buy for $15" in Download photo. The title is "Buy". Under "What would you like to make?" a row of underlined category tabs (the catalog's quick-buy categories, or every category with a one-photo product when the catalog's Quick buy is off, in the store's category order, scrolling sideways when they don't fit; left out when there's only one) picks which products list below; tapping a tab swaps the list. Going Back from a product returns to its tab, and opening straight on a product starts on its category. Digital Download (under Digital Downloads, only when the gallery sells High res) reads "$15 this photo", or "Yours: download it from the photo" once owned. With nothing to list it reads "Nothing to make from one photo here yet. Prints, albums and packages are in the full store." On the Product step the header has a **Full store** button (outline, `Storefront` icon) beside ✕ that closes the panel and opens `/store`. Under the products, "Save with a package" lists up to 3 packages as rows like the product rows (most loved first, then biggest saving; each with what's in it and its price. The "Save N%" badge is hidden for now, `SHOW_PACKAGE_SAVE_BADGE`): tapping a row closes the panel and opens that package's page (`/packages/{id}`) to build it in the store; **See all →** opens `/packages`. The row is left out when the store has no packages. Last comes the **Shop the full print store** card, which also closes the panel and opens `/store`. The step bars read Product → {options} → Crop → Added to cart, where {options} names the product's option groups once one is picked: "Size" for one, "Size & frame" for two, "Size & more" for three or more (or when two don't fit), and "Options" before a product is chosen or when it has none. A file skips Options and Crop: its steps are **Product → Details → Added to cart** (the Crop bar is left out). Details shows the mockup (its label follows the file), the **File** cards when there are several versions (tap to switch; price and footer follow), what the file includes and a note: "Nothing to ship or crop. Pay at checkout and the download unlocks in this gallery.", "Already in your cart. Pay at checkout and it unlocks here." (with **View cart**), or "You already own this photo in 3,600px long edge. Download it from the photo." (with **Close**). Owned and in-cart are checked for the version picked. **Add to cart** goes to the Added step with Checkout / View cart / Keep browsing.
@@ -676,6 +691,7 @@ Applies to `/store`, `/shop`, `/product/:id`, `/packages`, `/packages/:id` and `
 | Mobile menu | Open / close | Wipes down from the top | `clipPath inset(0 0 100% 0) → inset(0 0 0% 0)`, `0.6s`, `ease`. Exit reverses it | framer-motion |
 | Mobile menu links | Menu opens | Staggered fade up | `opacity 0 → 1`, `y 24 → 0`, `0.6s`, `ease`, delay `0.15 + i × 0.05s` | framer-motion |
 | Page content (`<main>`) | Route changes | The old page fades out, then the new one fades up | Enter `opacity 0 → 1`, `y 12 → 0`. Exit `opacity → 0`. `0.5s`, `ease`. `mode="wait"`. The window jumps to the top instantly on each path change | framer-motion |
+| Top bar | Page opens | `LEXIE10`'s black bar, or a live campaign's strip ([Campaign banners](#campaign-banners-srccomponentsuipromobannerjsx-srccomponentscampaignbannerjsx)). | h-10 | n/a |
 | Cart drawer | Cart button | See [CartDrawer](#cartdrawer-srccomponentscartdrawerjsx) | n/a | n/a |
 
 ---

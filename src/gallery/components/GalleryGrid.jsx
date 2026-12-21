@@ -17,8 +17,9 @@ export const sectionId = (name) => `collection-${name.toLowerCase().replace(/[^a
  *  size         small 4 · medium 3 · large 2 per row (desktop; fewer on smaller screens)
  *  spacing      airy · thin · none
  * `headings` (from `useSectionConfig`) styles each section's heading; `onEditHeading(title)` adds its pencil.
+ * `promo` (`{ after, node }`) puts a campaign card (`node`) in the grid, full width, after the first `after` photos.
  */
-export default function GalleryGrid({ photos, sections, settings, favorites, onFavorite, hidden, onHide, onOpen, onBuy, selecting = false, selected, onSelect, headings, onEditHeading, resetKey, minCount = 0, emptyMessage = 'No photos here yet' }) {
+export default function GalleryGrid({ photos, sections, settings, favorites, onFavorite, hidden, onHide, onOpen, onBuy, selecting = false, selected, onSelect, headings, onEditHeading, promo, resetKey, minCount = 0, emptyMessage = 'No photos here yet' }) {
   const bp = useBreakpoint()
   const columns = COLUMNS[settings.size][bp]
   const gap = GAP[settings.spacing][bp]
@@ -51,6 +52,47 @@ export default function GalleryGrid({ photos, sections, settings, favorites, onF
     />
   )
 
+  // One run of photos in the chosen arrangement. `start` is the first photo's index in `photos`.
+  const layout = (items, start) => (
+    columns === 1 ? (
+      // One per row (large on mobile): each photo spans the full width, height follows its aspect ratio.
+      <div className="flex flex-col" style={{ gap }}>
+        {items.map((item, index) => tile(start, { item, index }, { width: '100%' }))}
+      </div>
+    ) : settings.orientation === 'vertical' ? (
+      <div className="flex items-start" style={{ gap }}>
+        {masonry(items, columns).map((col, i) => (
+          <div key={i} className="flex min-w-0 flex-1 flex-col" style={{ gap }}>
+            {col.map((cell) => tile(start, cell))}
+          </div>
+        ))}
+      </div>
+    ) : (
+      <div className="flex flex-col" style={{ gap }}>
+        {justifiedRows(items, columns).map((row, r) => (
+          <div key={r} className="flex" style={{ gap }}>
+            {row.cells.map((cell) => tile(start, cell, { flex: `${cell.item.w / cell.item.h} 1 0%` }))}
+            {row.spacers.map((ratio, k) => (
+              <div key={`s${k}`} aria-hidden style={{ flex: `${ratio} 1 0%` }} />
+            ))}
+          </div>
+        ))}
+      </div>
+    )
+  )
+
+  // A block, cut where the campaign card goes (after `promo.after` photos, or after the last one when there are fewer).
+  const cut = promo ? Math.min(promo.after, photos.length) : -1
+  const pieces = (b) => {
+    const k = cut - b.start
+    if (cut < 0 || k <= 0 || k > b.items.length) return [{ start: b.start, items: b.items }]
+    return [
+      { start: b.start, items: b.items.slice(0, k) },
+      { card: true },
+      ...(k < b.items.length ? [{ start: b.start + k, items: b.items.slice(k) }] : []),
+    ]
+  }
+
   return (
     <section aria-label="Photos" style={{ padding: `${margin}px ${margin}px 0` }} className="mx-auto w-full max-w-[1800px]">
       {blocks.map((b, i) => (
@@ -64,31 +106,11 @@ export default function GalleryGrid({ photos, sections, settings, favorites, onF
               onEdit={onEditHeading && (() => onEditHeading(b.title))}
             />
           )}
-          {columns === 1 ? (
-            // One per row (large on mobile): each photo spans the full width, height follows its aspect ratio.
-            <div className="flex flex-col" style={{ gap }}>
-              {b.items.map((item, index) => tile(b.start, { item, index }, { width: '100%' }))}
-            </div>
-          ) : settings.orientation === 'vertical' ? (
-            <div className="flex items-start" style={{ gap }}>
-              {masonry(b.items, columns).map((col, i) => (
-                <div key={i} className="flex min-w-0 flex-1 flex-col" style={{ gap }}>
-                  {col.map((cell) => tile(b.start, cell))}
-                </div>
-              ))}
-            </div>
+          {pieces(b).map((piece) => piece.card ? (
+            <div key="promo" id="campaign-card" style={{ paddingBlock: Math.max(gap, 12) }}>{promo.node}</div>
           ) : (
-            <div className="flex flex-col" style={{ gap }}>
-              {justifiedRows(b.items, columns).map((row, r) => (
-                <div key={r} className="flex" style={{ gap }}>
-                  {row.cells.map((cell) => tile(b.start, cell, { flex: `${cell.item.w / cell.item.h} 1 0%` }))}
-                  {row.spacers.map((ratio, k) => (
-                    <div key={`s${k}`} aria-hidden style={{ flex: `${ratio} 1 0%` }} />
-                  ))}
-                </div>
-              ))}
-            </div>
-          )}
+            <div key={piece.start}>{layout(piece.items, piece.start)}</div>
+          ))}
         </div>
       ))}
 

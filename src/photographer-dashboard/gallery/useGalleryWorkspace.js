@@ -8,6 +8,7 @@ import { useCoverPhoto } from '../../gallery/templates/cover/photo'
 import { useSectionConfig } from '../../gallery/templates/set-header/config'
 import { defaultContent as footerDefaults, defaultSocials, useFooterConfig } from '../../gallery/templates/footer/config'
 import { usePortfolio } from '../../portfolio/data/config'
+import { useBrandKit } from '../../data/brandKits'
 
 /**
  * Everything the gallery editor edits for one gallery (`data` from useGalleryData; render inside its
@@ -18,6 +19,7 @@ import { usePortfolio } from '../../portfolio/data/config'
  *   headings — collection heading settings, following the cover's style
  *   footer   — footer settings, with contact details from the portfolio profile
  *   grid     — the default grid layout clients see
+ *   kit      — the brand kit the gallery uses (logo, watermark, terms; its template is copied into the settings above)
  */
 export function useGalleryWorkspace(data) {
   const { gallery } = data
@@ -51,10 +53,11 @@ export function useGalleryWorkspace(data) {
   const footerPhoto = (footer.config.layout.photoId && photos.find((p) => p.id === footer.config.layout.photoId)) || coverPhoto
 
   const [grid, setGrid, resetGrid] = useGridDefaults()
+  const kit = useBrandKit()
 
   return {
     gallery, meta: data.meta, library, photos, sections, coverPhoto,
     cover, media, headings, footer, footerPhoto,
-    grid, setGrid, resetGrid,
+    grid, setGrid, resetGrid, kit,
   }
 }

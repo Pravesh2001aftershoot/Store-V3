@@ -787,6 +787,22 @@
   --ui--text-alert-warning: var(--type-warning);
   --ui--surface-alert-error: var(--destructive-bg);
   --ui--text-alert-error: var(--type-error);
+  /* PromoBanner (PromoBanner.jsx): campaign banner fill, text, quieter text, and the coupon chip, per tone */
+  --ui--surface-promo-dark: var(--primary);
+  --ui--text-promo-dark: var(--primary-foreground);
+  --ui--text-promo-dark-muted: var(--static-white-80);
+  --ui--surface-promo-dark-code: var(--static-white-10);
+  --ui--border-promo-dark-code: var(--static-white-35);
+  --ui--surface-promo-light: var(--surface-2);
+  --ui--text-promo-light: var(--type-0);
+  --ui--text-promo-light-muted: var(--type-2);
+  --ui--border-promo-light: var(--edge-4);
+  --ui--surface-promo-light-code: var(--surface-1);
+  --ui--border-promo-light-code: var(--edge-3);
+  --ui--surface-promo-accent: var(--info-bg);
+  --ui--text-promo-accent: var(--type-info);
+  --ui--surface-promo-accent-code: var(--surface-1);
+  --ui--border-promo-accent-code: var(--edge-accent);
   /* Accordion: FAQ list */
   --ui--border-accordion: var(--edge-4);
   --ui--text-accordion-question: var(--type-0);

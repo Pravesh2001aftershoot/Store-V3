@@ -64,6 +64,8 @@ const loadDefaults = (key) => {
   }
 }
 const gridDefaults = forGallery('grid', loadDefaults)
+/** The saved default grid per gallery (Brand kits copy a kit's template between these). */
+export const gridStore = gridDefaults
 
 /** The photographer's default grid: `[defaults, set(key, value), reset()]`. */
 export function useGridDefaults() {

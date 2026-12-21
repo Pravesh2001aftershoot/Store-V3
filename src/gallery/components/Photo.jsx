@@ -5,6 +5,7 @@ import { useDownloadAction } from '../lib/downloads'
 import { usePermissions } from '../lib/visitor'
 import { cn } from '../../lib/utils'
 import { IconButton, CountBadge, Tooltip } from '../../components/ui'
+import Watermark from '../../components/Watermark'
 
 /**
  * One gallery tile. Keeps its aspect ratio; the parent decides its width.
@@ -50,6 +51,8 @@ export default function Photo({ photo, favorite, onFavorite, hidden, onHide, onO
           )}
         />
       </button>
+      {/* The brand kit's watermark, if it's set to show on the grid. */}
+      <Watermark where="grid" />
 
       {/* Hover actions. Hidden on touch screens: tapping opens the loupe, which carries the same actions. */}
       {!selecting && (

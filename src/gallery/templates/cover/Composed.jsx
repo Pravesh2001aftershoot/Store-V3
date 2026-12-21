@@ -1,3 +1,4 @@
+import BrandLogo from '../../../components/BrandLogo'
 import { ArrowRight } from '@phosphor-icons/react'
 import { Fragment } from 'react'
 import { Link } from 'react-router-dom'
@@ -59,7 +60,7 @@ export default function Composed({ gallery, slots, config, still, onEnter }) {
   const logo = (h = 'clamp(18px, 2.4cqw, 30px)') =>
     L.logo !== 'hidden' ? (
       <Up still={still} delay={0.05}>
-        <img src={gallery.logo} alt={gallery.studio} draggable={false} className={cn('w-auto opacity-85 brightness-0', surface.dark && 'invert')} style={{ height: h }} />
+        <BrandLogo gallery={gallery} tone={surface.dark ? 'on-dark' : 'on-light'} where="cover" h={h} className="opacity-85" />
       </Up>
     ) : null
   const ctas = (align = 'left', className) => (

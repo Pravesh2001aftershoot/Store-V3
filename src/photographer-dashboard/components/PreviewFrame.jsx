@@ -47,9 +47,10 @@ const withEmbed = (src) => `${src}${src.includes('?') ? '&' : '?'}embed=1`
  * renders at the frame's own width. `heading` replaces the live dot + label on the left of the
  * toolbar (the gallery editor puts its image panel toggle there); `actions` sit after Open.
  * `toolbar={false}` hides the toolbar: the screen shows `PreviewTools` itself and passes `device`
- * and `reloadKey` (bump it to reload) down.
+ * and `reloadKey` (bump it to reload) down. `children` replace the iframe with the screen's own content (the campaign
+ * editor's email), in a scrolling page at the device's width; `widths` (`{ desktop, tablet, phone }`, px) overrides the device widths.
  */
-export default function PreviewFrame({ src, href = src, target, data, fit = false, label = 'Live preview', heading, actions, toolbar = true, device: deviceProp, reloadKey = 0, className }) {
+export default function PreviewFrame({ src, href = src, target, data, fit = false, label = 'Live preview', heading, actions, toolbar = true, device: deviceProp, reloadKey = 0, widths, children, className }) {
   const [ownDevice, setDevice] = useState('desktop')
   const device = deviceProp ?? ownDevice
   const [box, setBox] = useState({ w: 0, h: 0 })
@@ -88,7 +89,7 @@ export default function PreviewFrame({ src, href = src, target, data, fit = fals
   }, [sendData, send])
 
   const pad = fit ? 0 : 24
-  const width = fit ? box.w : DEVICES.find((d) => d.id === device).width
+  const width = fit ? box.w : widths?.[device] ?? DEVICES.find((d) => d.id === device).width
   const scale = width ? Math.min(1, (box.w - pad * 2) / width) : 1
   const height = Math.max(0, (box.h - pad * 2) / scale)
   const url = withEmbed(src)
@@ -122,14 +123,18 @@ export default function PreviewFrame({ src, href = src, target, data, fit = fals
             className={cn('absolute left-1/2 top-0 origin-top overflow-hidden bg-(--ui--surface-dash-preview-page)', !fit && 'rounded-xl shadow-[0_1px_2px_rgba(0,0,0,.06),0_24px_60px_-30px_rgba(0,0,0,.35)] ring-(length:--stroke) ring-(color:--ui--ring-dash-preview-page)')}
             style={{ width, height, transform: `translateX(-50%) translateY(${pad}px) scale(${scale})` }}
           >
-            <iframe
-              key={key}
-              ref={frame}
-              src={url}
-              title={label}
-              onLoad={() => setTimeout(send, 400)} // let the page mount before asking it to scroll
-              className="h-full w-full border-0"
-            />
+            {children ? (
+              <div className="h-full w-full overflow-y-auto">{children}</div>
+            ) : (
+              <iframe
+                key={key}
+                ref={frame}
+                src={url}
+                title={label}
+                onLoad={() => setTimeout(send, 400)} // let the page mount before asking it to scroll
+                className="h-full w-full border-0"
+              />
+            )}
           </div>
         )}
       </div>

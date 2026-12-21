@@ -148,6 +148,9 @@ const same = (a, b) => Object.keys(a).every((k) => (a[k] && typeof a[k] === 'obj
 // Shared by every reader in this tab, and kept in sync with other tabs and the dashboard preview.
 const family = forGallery('sections', load)
 
+/** The saved collection-heading settings per gallery (Brand kits copy a kit's heading style between these). */
+export const sectionStore = family
+
 /**
  * Heading settings, saved to this browser. `cover` is the live cover config, used when the type is
  * set to match it. Returns the resolved `style` (what headings draw with) plus setters.

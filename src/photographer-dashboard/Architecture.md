@@ -9,7 +9,8 @@ src/photographer-dashboard/
 ├── PhotographerDashboard.jsx  Shell: sidebar (full / rail, switched by its collapse toggle, or expanded by any click on the rail (`onClickCapture` in `Sidebar`), and saved in `store-v3:dash-sidebar`; phone drawer; hidden via `matchPath` inside a gallery, an album and a store product / package screen), phone top bar, nested routes, Toaster
 ├── components/
 │   ├── PreviewFrame.jsx       Live preview: client page in an iframe, device widths, scaled to fit; optional toolbar `heading` + `actions`; `toolbar={false}` + controlled `device` / `reloadKey` when a screen puts the exported `PreviewTools` (device switch, reload, Open) in its own header
-│   ├── InlineName.jsx         Click-to-rename title (edits in the shared `Field`, `size="inline"`)
+│   ├── PartsRail.jsx          The docked editors' icon rail (Brand kit, Campaigns): groups of parts, a sliding pill, an "on" dot, tooltip with a detail line
+│   ├── InlineName.jsx│   ├── InlineName.jsx         Click-to-rename title (edits in the shared `Field`, `size="inline"`)
 │   ├── StorageCard.jsx        The plan's storage at the foot of the sidebar: card (progress ring round the icon, used / total, plan, Manage storage) or the rail's icon + "N% used"; reads nothing itself, the sidebar passes `PLAN` from `account/account.js`
 │   ├── AftershootAlbums.jsx   Galleries › Aftershoot albums building blocks: `AftershootAlbumCard`, `AftershootStatusTag`, `AftershootAlbumsEmpty`, `OpenAftershootButton`, `AlbumGalleryCard` (the album page's Create gallery / Open gallery card), `photoCount`
 │   ├── FeatureTour.jsx        The feature tour, mounted once in `PhotographerDashboard`: on `?tour=features` (`FEATURE_TOUR_PARAM` / `FEATURE_TOUR_VALUE`) it strips the parameter and opens `FeatureIntro` (Dialog: `Carousel` of `FEATURES` + Start the tour); `FEATURE_TOUR` (9 steps `{ path?, nav | account | menu, title, body }`; the two `menu` steps are filtered out on phones) runs as one `Coachmark`, navigating to `path` on each step that has one; state is local (`intro`, `at`), nothing persisted. The `menu: 'open'` step holds the sidebar's account menu open through a module-level store (`useTourMenuOpen()`, `useSyncExternalStore`), which `AccountMenu` in `PhotographerDashboard.jsx` passes to `Menu`'s `open` (as `open || undefined`); every other step, Skip, Done and unmounting set it back to false. Targets: `data-tour="nav-<section>"` (sidebar `NavLink`s and `NavGroup` first-child links), `phone-section` (`PhoneBar`), `account-button` (the sidebar's `AccountButton`), the open account menu (`[role="menu"][aria-label="Account"]`), `account-tabs` (wrapper round Account's `Tabs`)
@@ -47,6 +48,11 @@ src/photographer-dashboard/
 ├── portfolio/
 │   ├── PortfolioTab.jsx       /dashboard/portfolio: /portfolio preview + docked editor column + right-hand `PartsRail` (Profile, Intro, Work, Contact); chips + sheet below 960px; `?part=` in the URL
 │   └── PortfolioEditor.jsx    One `EditorPane` per part (`PART_META`: title, tooltip detail, preview target): Profile, Intro, Work, Contact
+├── brand/
+│   ├── BrandKitsPage.jsx      /dashboard/brand-kit: the home. Search + a grid of kit cards (`KitCard`: the kit's logo via `BrandLogo` inside `GalleryProvider id={kitScope(id)}`, Default tag, gallery count, what's on) with a ⋯ `Menu` (Edit brand kit, Rename, Duplicate, Make default, Delete), a dashed New brand kit tile, `BottomCTA` on phones
+│   ├── RenameKitDialog.jsx    The Rename dialog (name, 40 characters)
+│   ├── BrandKitTab.jsx        /dashboard/brand-kit/:kitId: one kit's editor (sidebar hidden, `inGallery` in `PhotographerDashboard.jsx`). The preview toolbar starts with ← back + the kit's name; the docked editor column, the right-hand `PartsRail` (Logo, Watermark, Terms, divider, Cover, Grid, Collection headings, Footer; `PARTS`), chips + sheets below 960px; `?part=` in the URL; an unknown `:kitId` redirects to the home. Renders inside `GalleryProvider id={kitScope(kit.id)}` and reuses `useGalleryWorkspace` for the template editors
+│   └── KitEditors.jsx         `LogoEditor`, `WatermarkEditor`, `TermsEditor` (one `EditorPane` each, built from the exported bodies `LogoBody`, `WatermarkBody`, `TermsBody`), `KitPanelEditor` (Design › Brand kit: Logo / Watermark / Terms / Kit tabs), `SharedNote`, the internal `MarkUpload`
 ├── website/
 │   ├── WebsiteTab.jsx         /dashboard/website: /site preview + docked editor column + right-hand `PartsRail` (Site settings, divider, sections in page order); chips + sheet below 960px; `?part=` in the URL
 │   └── WebsiteEditor.jsx      One `EditorPane` per part (`PART_META`: title, tooltip detail, preview target): Site settings, Hero, About, Portfolio, Pricing, FAQ, Contact
@@ -64,6 +70,13 @@ src/photographer-dashboard/
 │   ├── EmailEditor.jsx        /dashboard/emails/:id: `EmailEditorRoute` (default export; resolves the id, holds `key` while the first edit swaps the address), `EmailEditor` (toolbar, stage, docked `EditorPane`), `ContentTab`, `BlockRow`, `BrandTab`
 │   ├── BlockFields.jsx        The form for each block kind, and the `Rows` list editor (details rows, order lines)
 │   └── exportEmail.js         `downloadHtml`, `copyHtml`, `printEmail` (hidden iframe + the print dialog)
+├── campaigns/                 Campaigns and automations (state and rules are in `src/data/campaigns.js`)
+│   ├── CampaignsPage.jsx      /dashboard/campaigns: summary strip, Campaigns / Automations `Tabs` (`?tab=automation`), `CampaignCard`s, New campaign / automation, ⋯ menu (Edit, Duplicate, Pause / Resume, Delete)
+│   ├── NewCampaignDialog.jsx  The preset / trigger picker (`ChoiceCard`s in a `Dialog`); makes the draft and its email, then opens the editor
+│   ├── CampaignEditor.jsx     /dashboard/campaigns/:id: `CampaignEditorRoute` (default export), `Workspace` (toolbar, parts, docked panel or sheets), `Stage` (the preview per channel)
+│   ├── CampaignPanes.jsx      `DetailsPane`, `AudiencePane`, `CouponsPane`, `EmailPane`, `BannerPane` (gallery / store), each an `EditorPane`
+│   └── parts.js               Preset / trigger / channel icons, `emailFor`, `withCoupon` (puts a coupon in an email, or takes the coupon blocks out when there's none), `dropCoupon`
+├── contacts/
 ├── contacts/
 │   ├── contacts.js            Contacts model: saved contacts (`store-v3:contacts`), live gallery contacts from every gallery's approved lists (`galleryAccessStore(id)`), merged by email in `useContacts()`; `TYPES`, `LIMITS`, validation, CSV template (`downloadTemplate`, `COLUMNS`) and import (`parseCsv`)
 │   └── ContactsPage.jsx       /dashboard/contacts: empty-state `UploadZone`, search + type `Tabs`, table (phones: a list), row `Menu`; `ContactForm` (Add / Edit contact `Dialog`; adding has an optional second step, Add to a gallery), `LinkModal` (Add to gallery from the row ⋯), `GalleryPicker` (the gallery checklist both use) and `ImportModal` (pick → review → import)
@@ -107,8 +120,10 @@ Settings modules (outside this folder, owned by their module):
 | Footer | `src/gallery/templates/footer/config.js` | `galleryKey(id, 'footer')` |
 | Portfolio | `src/portfolio/data/config.js` (`usePortfolio`) | `store-v3:portfolio` |
 | Website | `src/website/data/config.js` (`useWebsite`) | `store-v3:website` |
+| Brand kits | `src/data/brandKits.js` (`useBrandKits`, `useBrandKit`) | `store-v3:brand-kits`, `store-v3:brand-kit-links`, and a kit's template under `store-v3:gallery:kit--<id>:cover | grid | sections | footer` |
 | Albums | `src/data/albums.js` (`useAlbums`) | `store-v3:albums` |
 | Aftershoot album → gallery links | `aftershoot/albums.js` (`useAftershootAlbums`, `linkAlbum`): `{ [albumId]: galleryId }`; the albums themselves are sample data, not saved | `store-v3:aftershoot-links` |
+| Campaigns | `data/campaigns.js` (`useCampaigns`): campaigns and automations (≤ 40), shape in the file's header | `store-v3:campaigns` |
 | Contacts | `photographer-dashboard/contacts/contacts.js` (`useContacts`) | `store-v3:contacts` |
 | Saved emails | `photographer-dashboard/emails/emails.js` (`useEmailDrafts`): `{ id, templateId, name, purpose, trigger, subject, preheader, theme, blocks, updatedAt }[]`, ≤ 30 | `store-v3:email-drafts` |
 | Email brand kit | `photographer-dashboard/emails/emails.js` (`useEmailBrand`): `{ name, address, showLogo, accent, fonts, buttonShape }` | `store-v3:email-brand` |
@@ -136,6 +151,9 @@ The components in `components/` read dashboard L1 colour tokens, `--ui--{surface
 | `/dashboard/galleries` | `GalleriesPage` |
 | `/dashboard/galleries/:galleryId/:step?` | `GalleryTab`; `step` is `photos` (default), `design`, `settings`, `share` or `analytics`. An unknown gallery redirects to the list, an unknown step to Photos. |
 | `/dashboard/portfolio` | `PortfolioTab`; `?part=profile|intro|work|contact` picks the open editor (docked default: Profile) |
+| `/dashboard/brand-kit` | `BrandKitsPage`: every kit as a card |
+| `/dashboard/brand-kit/:kitId` | `BrandKitTab`; `?part=logo|watermark|terms|cover|grid|footer` the open editor (docked default: Logo) |
+| `/g/kit--<id>` | The kit's preview: the sample gallery under the kit's own scope (`kitPreviewMeta` in `useGalleryData`). Not a real gallery: never listed |
 | `/dashboard/website` | `WebsiteTab`; `?part=site|hero|about|portfolio|pricing|faq|contact` picks the open editor (docked default: Hero) |
 | `/dashboard/store` | `CatalogsPage` |
 | `/dashboard/store/orders` | `OrdersPage`; `?status=pending|confirmed|cancelled|failed` picks the tab (none = All). Static segments rank above `:catalogId`, and catalog ids are generated (`cat…`), so they never clash. |
@@ -148,7 +166,9 @@ The components in `components/` read dashboard L1 colour tokens, `--ui--{surface
 | `/dashboard/galleries/aftershoot` | `AftershootAlbumsPage` (Galleries › Aftershoot albums). Declared before `galleries/:galleryId/:step?`; the sidebar stays (the `inGallery` check skips `ALBUMS_PATH`). `useGalleries().create` never gives a gallery the id `aftershoot`. |
 | `/dashboard/galleries/aftershoot/:albumId` | `AftershootAlbumPage`; an unknown album redirects to the list. |
 | `/dashboard/emails` | `EmailsPage` |
-| `/dashboard/emails/:id` | `EmailEditorRoute`; `:id` is a template id (or `blank`) or a saved email's id; anything else redirects to the list. The sidebar is hidden from 640px, like inside a gallery. The first edit saves the email and `navigate`s (replace, `state.keep`) to its own id without remounting. |
+| `/dashboard/campaigns` | `CampaignsPage`; `?tab=automation` opens the Automations tab |
+| `/dashboard/campaigns/:id` | `CampaignEditorRoute`; `?part=details|audience|coupons|email|gallery|store` picks the open editor (docked default: Details). An unknown id redirects to the list. The sidebar is hidden, like inside a gallery. |
+| `/dashboard/emails/:id` || `/dashboard/emails/:id` | `EmailEditorRoute`; `:id` is a template id (or `blank`) or a saved email's id; anything else redirects to the list. The sidebar is hidden from 640px, like inside a gallery. The first edit saves the email and `navigate`s (replace, `state.keep`) to its own id without remounting. |
 | `/dashboard/contacts` | `ContactsPage` |
 | `/dashboard/account/:tab?` | `AccountPage`: Profile (no tab), `billing` or `store`; any other tab redirects to `/dashboard/account`. Opened from the account menu on the sidebar's profile row (`AccountMenu` in `PhotographerDashboard.jsx`). |
 | `/dashboard/gallery/:step?` | Old URL: redirects to the sample gallery |
@@ -178,6 +198,8 @@ Each settings module now builds its hook on `persisted(key, load, save?)` instea
 This was the only change needed to make the existing gallery editors usable from the dashboard. Their hooks (`useCoverConfig`, `useSectionConfig`, `useFooterConfig`, `useCoverPhoto`) keep the same API.
 
 ## Live preview: `PreviewFrame` + `lib/embed.js`
+
+`PreviewFrame` can also show the screen's own content instead of an iframe: `children` render in the same scaled, scrolling page, and `widths` (`{ desktop, tablet, phone }`, px) overrides the device widths (the Campaign editor's email preview uses both).
 
 ```
 Dashboard document                          Preview iframe (/g/<id>?embed=1)
@@ -221,7 +243,7 @@ A layer of edits over the gallery's base photos (`gallery/data/photos.js`), whic
 
 ### Workspace (`useGalleryWorkspace`)
 
-`useGalleryWorkspace(data)` (inside the gallery's provider) calls the same hooks in the same order as `GalleryPage`: library → measured photos → cover config (`coverDefaults(gallery, count)`) → cover photo (`useCoverPhoto(coverPhoto, photos)`) → headings (`useSectionConfig(cover.config)`) → footer (defaults from `usePortfolio().profile`) → grid defaults. `sections` are computed from the library alone; client hiding is per device and doesn't apply here.
+`useGalleryWorkspace(data)` (inside the gallery's provider; also returns `kit`, the gallery's brand kit via `useBrandKit()`) calls the same hooks in the same order as `GalleryPage`: library → measured photos → cover config (`coverDefaults(gallery, count)`) → cover photo (`useCoverPhoto(coverPhoto, photos)`) → headings (`useSectionConfig(cover.config)`) → footer (defaults from `usePortfolio().profile`) → grid defaults. `sections` are computed from the library alone; client hiding is per device and doesn't apply here.
 
 ### Editors in the dashboard
 
@@ -308,6 +330,26 @@ and the emails sent, `useShareHistory()` = `forGallery('share-history', loadHist
 
 `src/website/WebsitePage.jsx` renders the sections in `sections` order, each with its id, and handles the preview target. It reuses `ProjectCard` from the portfolio, and `Accordion`, `Field`, `Reveal`, `SplitText` and `Button` from `components/ui`. The contact form is local state only.
 
+## Brand kit: `data/brandKits.js`
+
+`store-v3:brand-kits` holds `{ kits, defaultId }`; `store-v3:brand-kit-links` holds `{ [galleryId]: kitId }` (a gallery with no entry, or one pointing at a deleted kit, uses the default). `load()` always returns at least one kit (`default`, "Studio brand kit") and fills missing fields from the defaults, so older saves keep working. A kit is:
+
+- `{ id (bk<random>), name (≤ 40), created, logo, watermark, terms }`.
+- `logo`: `{ mode: 'image' | 'text', light, dark (data URLs or null), text: { value (≤ 24), font: 'sans' | 'serif' | 'mono', bold, wide, upper }, coverSize, footerSize ('s' | 'm' | 'l') }`. `LOGO_SIZES` maps the sizes to 0.75 / 1 / 1.4.
+- `watermark`: `{ on, kind: 'text' | 'image', text (≤ 30), image, color: 'white' | 'black', size 5–80, opacity 5–100, rotation −180–180, flipH, flipV, position ('top-left' … 'bottom-right'), margin 0–15, grid, view }`. A new kit starts with `on: false` (`WATERMARK_DEFAULT` has it on, for the editor's Reset).
+- `terms`: `{ on, title (≤ 40), body (≤ 4000) }`.
+- Images come from `readMark(file)`: PNG / SVG / JPEG / WebP up to 5 MB, anything but SVG scaled to 800px on its long edge (PNG stays PNG). A save that fails (storage full) dispatches `store-v3:brand-kit-full`, which `BrandKitTab` toasts.
+
+**The gallery template isn't in the kit object.** The kit's cover style, grid style, heading style and footer are edited with the gallery's own editors, which read and write per-gallery settings keyed by the gallery id in context. So a kit has a scope id (`kitScope(id)` = `kit--<id>`; a double dash can't occur in a gallery id, see `slug`) and `BrandKitTab` renders inside `GalleryProvider id={kitScope(kit.id)}`: its settings live under `galleryKey('kit--<id>', 'cover' | 'grid' | 'footer')`. `coverStore`, `footerStore` and `gridStore` (exported from `cover/config.js`, `footer/config.js`, `lib/settings.js`) are those per-gallery stores.
+
+- `applyKitTemplate(kitId, galleryId)` copies the kit's cover `layout` + `show`, footer `layout` + `show` + `content` + `socials` (the gallery keeps its own card `photoId`), the whole grid and the collection headings' `layout` + `show` + `type` (`sectionStore`) into the gallery. A cover's words (`content`) and the headings' words and per-collection layouts (`content`, `perSet`, `sets`) are never copied.
+- `pushKitTemplate(kitId)` applies it to every gallery on the kit (`galleriesOnKit`); `BrandKitTab` calls it from `watchKitTemplate(kitId, fn)`, a subscription to the four scope stores, so only edits (not opening a kit) push.
+- `saveGalleryToKit(galleryId, kitId)` does the reverse, then pushes. `applyDefaultKit(galleryId)` runs when a gallery is created (`useNewGallery`): if the default kit's template has ever been edited, the new gallery gets it.
+- Switching a gallery's kit (`GalleryInfoEditor`) = `link(galleryId, kitId)` + `applyKitTemplate`.
+- `useBrandKits()` returns `{ kits, defaultId, kitOf(galleryId), update(id, fn), edit(id, area, patch), create, duplicate, remove, setDefault, link }`. `duplicate` also copies the scope's three saved keys; `remove` refuses the last kit, moves the default and drops the links to it and the scope's keys.
+- `useBrandKit()` resolves the current gallery's kit (`kitFor(useGalleryId())`; in a kit's own scope, that kit). The client gallery reads logo, watermark and terms through it: `BrandLogo` (`src/components/BrandLogo.jsx`: `Cover`, `Composed`, every `Footer` template), `Watermark` (`src/components/Watermark.jsx`: `Photo` for the grid, `Lightbox` for the full-size view, measured to sit on the photo) and `Footer`'s `Legal` (terms in a `Dialog`).
+- `useGalleryData(id)` returns the sample gallery's data for a kit scope id, so `/g/kit--<id>` renders the kit's preview with its own library, cover photo and design.
+
 ## Store: catalogs
 
 `data/storeConfig.js` is imported for its side effect in `main.jsx`, before anything reads the catalog. It stores `{ catalogs: [{ id, name, created, fulfilment, blank, products, order, categoryOrder, packages, packageOrder, custom, customProducts, quickBuy, quickBuyOff, copy }] }` under `store-v3:store` (`quickBuyOff: true` makes the Buy panel list every single-photo product instead of `quickBuy`; `useStoreConfig` exposes `quickBuyOff` / `setQuickBuyOff`, and `inQuickBuy` is false for every product while it's on); the single set of edits saved before catalogs existed is migrated into the Main catalog (`id: 'default'`).
@@ -368,6 +410,14 @@ The photographer's changes are saved in `store-v3:dash-orders` as `{ [orderId]: 
 - **Saving.** `EmailEditor` calls `upsert` on every change; the first one also moves the route from the template id to the new email's id. `EmailEditorRoute` keeps its `key` through that swap (a ref, driven by `location.state.keep`).
 - **Adding a template:** add it to the category file in `templates/`. **A block kind:** a factory and label in `core/blocks.js`, a case in `core/render.js` and a form in `BlockFields.jsx`. **A category:** a file in `templates/`, an entry in `PURPOSES` and `TEMPLATES` in `templates/index.js`.
 
+## Campaigns: `campaigns/` and `data/campaigns.js`
+
+- **Data is shared, UI is here.** `data/campaigns.js` holds the model, presets, triggers, status maths and the client-side reads (see the root Architecture › Campaign banners and coupons); this folder is the editor. `useCampaigns()` gives `campaigns`, `get`, `upsert` (to the top), `update` (in place; the editor calls it on every change), `remove` and `duplicate`.
+- **Status.** Stored `status` is `draft | active | paused`; what the tag shows is `phaseOf(c)`: draft, paused, scheduled (before `start`), live, ended (after `end`). Automations are live while active. `problems(c)` lists what stops Start, each with the part that fixes it.
+- **The email is a real saved email.** Creating a campaign makes a draft in the Email editor (`emailFor(templateId, name)` → `useEmailDrafts().upsert`), named "<campaign>: <template>"; `channels.email.emailId` points at it. **Edit in Email editor** opens `/dashboard/emails/<id>`. Picking another template replaces it (the old draft is removed, after a confirm); deleting the campaign deletes it; Duplicate duplicates it. A chosen coupon is written into the email's code blocks (`withCoupon`).
+- **Preview** (`Stage`): Gallery and Store are `PreviewFrame`s on `/g/<id>?campaign=<id>` (the first gallery in the audience, else the sample) and `/shop?campaign=<id>`; edits reach them through `storage` events. Targets: `promo` for a card, `top` otherwise. The email is `PreviewFrame`'s `children` (`EmailFrame`, widths 700 / 700 / 390). A channel that's off shows an `Empty` with **Turn on**.
+- **Adding a preset:** an entry in `PRESETS` (data) and an icon in `parts.js`. **A trigger:** `TRIGGERS` (data), an icon, and a case in `triggerHolds` if client pages can observe it. **A banner type:** `GALLERY_BANNERS` / `STORE_BANNERS`, the shape in `PromoBanner`, and where the page renders it.
+
 ## Contacts: `contacts/contacts.js`
 
 - **Saved contacts.** `store-v3:contacts` holds `{ contacts, hidden }`. Each contact is `{ id, type, name, email, phone, company, source, created, linked }`: `type` is `client | guest | vendor` (`TYPES`), `source` is `manual` (New contact), `import` (CSV) or `gallery` (a gallery contact the photographer edited, which saves it). `linked` is the gallery ids the photographer attached the contact to (Add to a gallery); it doesn't touch any gallery's access settings. `hidden` lists lowercased emails of gallery contacts the photographer removed.
@@ -395,6 +445,7 @@ The photographer's changes are saved in `store-v3:dash-orders` as `{ [orderId]: 
 
 | Prototype | Production |
 |---|---|
+| Brand kits in `store-v3:brand-kits` with logos and watermarks as data URLs; a kit's template copied into each gallery's settings | A brand-kit API: assets in object storage, galleries referencing a kit id (template resolved at read time instead of copied), the watermark composited server-side into downloads |
 | `persisted()` + localStorage per browser | Settings API per photographer (store, portfolio, branding) and per gallery (photos, cover, headings, footer, grid) |
 | Seeded orders + `store-v3:dash-orders` edits | Orders API written by checkout and payment webhooks (Stripe, Square, PayPal; cash marked paid by hand); approve charges the held payment; crops and parcels stored per line; Resend / tracking send real emails |
 | `storage` events to the preview iframe | The preview subscribes to the same draft through the API, or the dashboard posts the draft to the iframe |
@@ -416,6 +467,8 @@ The photographer's changes are saved in `store-v3:dash-orders` as `{ [orderId]: 
 
 ## Known gaps
 
+- **Campaigns send nothing.** The email is built and saved in the Email editor but never delivered, and `sendOn` / trigger timing are only stored. A coupon's `from` / `to` days are checked in the browser too. Coupon codes are checked in the browser (no per-client or per-use limits, no server record of redemptions), and there are no results (opens, orders, revenue) on the cards. The audience's contact count is read live from Contacts, not frozen when the campaign starts. Deleting a gallery leaves its id in a campaign's audience until the audience is edited (the picker shows only galleries that exist).
+- **Brand kit templates are copied, not linked.**- **Brand kit templates are copied, not linked.** Switching kit or editing a kit's cover, grid, headings or footer writes the kit's template into each gallery's own settings (`applyKitTemplate`), so a gallery's own cover / grid / footer edits stand until the kit is edited or re-applied, and a gallery can't tell it is "on" a kit's template. Logo, watermark and terms are live (read through the kit). The watermark isn't stamped into downloads, and kit images live in localStorage (about 5 MB per origin shared with every setting).
 - **The email editor sends nothing and has no PNG export.** Export is HTML (download or copy) and the browser's print dialog for PDF. Merge tags (`{{client_name}}`, `{{unsubscribe_url}}`…) are placeholders for the email service to fill. Illustrations are inline SVG data URIs (20–120 KB each), which Gmail and Outlook don't draw; a real send needs them as hosted PNGs. Output hasn't been tested in real inboxes.
 - **Saved emails stay in this browser.** There's no account sync, undo / redo, or image and logo upload. 30 emails are kept; the oldest drop silently.
 

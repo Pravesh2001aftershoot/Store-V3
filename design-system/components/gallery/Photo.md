@@ -18,6 +18,7 @@ One gallery tile: the photo at its own aspect ratio, hover actions, the select c
 6. **Action row** (bottom right): 32px circles for Favourite, Download (with `LeftBadge`), Share and Buy.
 7. **Select check** (top left): a 24px circle with a tick.
 8. **Favourite badge**: a 16px white filled heart, top left (bottom left while selecting).
+9. **Watermark**: the brand kit's `Watermark` (`where="grid"`) over the image, under the hover actions; nothing unless the kit's watermark is on and shows on the grid. See Watermark.
 
 ## API
 

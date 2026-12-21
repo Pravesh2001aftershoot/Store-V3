@@ -40,7 +40,7 @@ Breakpoints: **phone** under 640px, **rail** 640–1023px and **full sidebar** f
 | Action | Result |
 |---|---|
 | Open `/dashboard` | Redirects to Galleries (signed in). |
-| Click a section in the sidebar | Goes to it. The highlight slides to it and its icon fills. Galleries, Album designer and Contacts show their counts. |
+| Click a section in the sidebar | Goes to it. The highlight slides to it and its icon fills. Galleries, Brand kit, Album designer, Campaigns and Contacts show their counts. |
 | Click **Store** (full sidebar) | Opens or closes its nested pages, **Catalogs** and **Orders** (each with its count); the caret turns. It opens by itself whenever you're on a Store page. While closed and you're in Store, the Store row carries the highlight. |
 | Storage card (sidebar foot) | Shows "<used> / <total> GB used", the plan name and a ring round its icon that fills with the share used. **Manage storage** opens Account › Billing (`/dashboard/account/billing`). On the rail it's an icon with "N% used"; clicking it opens Billing too, and its tooltip shows the plan and the full figures. |
 | Click any item on the collapsed rail | The sidebar expands to full (and stays expanded, like using the toggle) while the click does its own job: a section or Store page opens, the avatar opens the account menu, the storage item opens Billing. |
@@ -184,10 +184,16 @@ Hovering a photo shows its check outline and, in All or Removed, its collection 
 3. Headings open the gallery's own heading editor, which has its own heading-only preview stage.
 
 ### Gallery info
-1. The pane (title "Gallery info") has three sections: **Details** (Gallery title, Client name, Date — same limits, placeholders and hints as the Gallery settings modal), **Print store** (catalog select) and **Delete gallery**.
+1. The pane (title "Gallery info") has four sections: **Details** (Gallery title, Client name, Date — same limits, placeholders and hints as the Gallery settings modal), **Print store** (catalog select), **Brand kit** and **Delete gallery**.
+   - **Brand kit** is a select of every kit (the default is labelled "· Default"). Picking one links this gallery to it, applies the kit's cover, grid, heading and footer style to the gallery and toasts "Now using <kit>". The hint says switching keeps photos and words and that the kit is edited under Design › Brand kit.
 2. Changes save as you type, with no Save button or toast, like the other editors. An empty title shows "Required — the last title is kept" and isn't saved; an empty client name uses the title; an empty date keeps the last date.
 3. **Delete gallery** asks first, then deletes, toasts "<title> deleted" and goes to the Galleries grid. Disabled when it's the last gallery ("You need at least one gallery.").
 4. There's no Reset all. The same fields are also in the Gallery settings modal, opened from the gallery card's menu.
+
+### Brand kit part
+1. The sixth part (**Brand kit**, `Palette`, last in the parts rail and the last chip) opens a pane with tabs **Logo**, **Watermark**, **Terms** and **Kit**. The tooltip shows the kit's name. The preview scrolls to the cover.
+2. Logo, Watermark and Terms are the Brand kit section's own editors (see Brand kit), editing the kit this gallery uses. A note on top reads "You're editing <kit>. N galleries use this kit, and changes show on all of them straight away." Changes save as you type and show in the preview.
+3. **Kit** tab: **Apply the kit's template here** replaces this gallery's cover, grid, heading and footer style with the kit's (toast "Kit template applied to this gallery"); **Save this gallery's style to the kit** makes this gallery's cover, grid and footer the kit's and applies them to every gallery on it (toast "Saved to the kit, and applied to its galleries"); **Open Brand kit** goes to `/dashboard/brand-kit?kit=<id>`. Both buttons keep each gallery's words and photos.
 
 ### Editors
 - **Cover, Collection headings, Footer** behave exactly as in the client gallery: same tabs, templates, limits and Reset all. See the app-wide [Interaction.md](../../Interaction.md).
@@ -335,6 +341,49 @@ The photographer's one-page website (`/site`), edited like a gallery's Design st
 - The contact form checks name, email format and message on **Send**, showing the error under each field; once valid it shows "Thanks, <first name>!" with **Send another**. Nothing is sent.
 - With every section off, the page says "This site has no sections switched on yet."
 
+## Brand kit
+
+### Home (`/dashboard/brand-kit`)
+1. A **Brand kit** page like Galleries: **New brand kit** in the header (phones: the bottom bar), a search ("Search brand kits", by name) with a count, then cards: a dashed **New brand kit** tile first (not on phones, not while searching), then one card per kit showing its logo, a **Default** tag, the name, "N galleries" (or "No galleries yet") and what's on ("Logo · Watermark · Terms · Cover, grid, footer"). No match: "No brand kits match “<q>”" with **Clear search**.
+2. Clicking a card opens its editor.
+
+### Card menu (⋯) and New brand kit
+| Action | Result |
+|---|---|
+| **New brand kit** | Makes a kit named "New brand kit" (a number is added if the name is taken), toasts "<name> created" and opens its editor. |
+| ⋯ › **Edit brand kit** | Opens the editor. |
+| ⋯ › **Rename** | A dialog with the name (40 characters, required); **Save** renames. |
+| ⋯ › **Duplicate** | Makes "<name> copy" with the same logo, watermark, terms and template, and toasts "<name> created". Stays on the home. |
+| ⋯ › **Make default** | The kit becomes the default and toasts "<name> is now the default kit". Disabled on the default kit ("Default kit"). |
+| ⋯ › **Delete** | Asks "Delete “<name>”?" (and, when galleries use it, that they'll switch to the default kit). Then removes it and toasts "<name> deleted". Disabled when it's the only kit ("You need at least one kit"). |
+
+### Editor (`/dashboard/brand-kit/<id>`)
+A kit's settings only, edited like a gallery's Design step, with the sidebar hidden. The preview toolbar starts with **←** and the kit's name, which lead back to the home. An unknown id goes back to the home.
+
+### Docked (960px and wider)
+1. The preview (a sample gallery wearing the kit) fills the middle; its toolbar starts with **←** and the kit's name, then the device switch, Reload, Open and the editor-column toggle. The open editor docks on the right; the parts rail is on the far right: **Logo** (`Signature`), **Watermark** (`Stamp`), **Terms & conditions** (`FileText`), a divider, then the gallery template's **Cover**, **Grid**, **Collection headings** (`TextAa`) and **Footer**. Tooltips (to the left) show each part's name and current setting ("Text logo", "Text · 50%", "Off").
+2. One editor is always open, Logo to start. Picking a part swaps the editor and scrolls the preview: Logo and Cover to the cover, Watermark and Grid to the grid, Collection headings to the first collection's heading, Terms and Footer to the footer. The part (`?part=`) is in the URL; a part replaces the history entry. Docked editors have no ✕ or **Done**; **Reset all** stays in the footer (Logo and Watermark reset to their defaults, Terms to off with an empty text; Cover, Grid, Collection headings and Footer as in the gallery).
+3. Changes save as you type; there's no Save button. Opening another kit from the home loads its preview.
+
+### Kit menu (⋯) and New brand kit
+| Action | Result |
+|---|---|
+| **New brand kit** | Makes a kit named "New brand kit" (a number is added if the name is taken), opens it and toasts "<name> created". |
+| ⋯ › **Rename** | A dialog with the name (40 characters, required); **Save** renames. |
+| ⋯ › **Duplicate** | Makes "<name> copy" with the same logo, watermark, terms and template, opens it and toasts "<name> created". |
+| ⋯ › **Make default** | The kit becomes the default and toasts "<name> is now the default kit". Disabled on the default kit ("Default kit"). |
+| ⋯ › **Delete** | Asks "Delete “<name>”?" (and, when galleries use it, that they'll switch to the default kit). Then removes it, opens the default kit and toasts "<name> deleted". Disabled when it's the only kit ("You need at least one kit"). |
+
+### Editors
+- **Logo.** **Use** switches Images / Text logo (both are kept). Images: two upload rows, **Dark logo** on a white swatch and **Light logo** on a black one, each with **Upload** (**Replace** once set) and a trash button to remove it. A bad file shows "Choose a PNG, SVG, JPEG or WebP image." or "That file is over 5 MB." under the row. Text logo: Name, Font, and Bold, Capitals and Wide spacing switches; an empty name shows "Add a name, or your studio logo is used instead". **Size** has **On the cover** and **In the footer**, each Small / Medium / Large.
+- **Watermark.** **Show watermark** off fades everything below it and stops input. Mark: Text (Text field, Colour) or Image (an upload row on a checkerboard). Appearance: three sliders (Size, Opacity, Rotation) with their values, and two switches (Flip horizontally, Flip vertically). Placement: the 3 × 3 grid on the cover photo, and Distance from the edge. **Show on**: Photo grid, Full-size view. The preview updates as a slider moves.
+- **Terms & conditions.** **Show terms**, Title, Terms (multi-line, counter). With it on and the text empty: "Add your terms, or turn this off". In the gallery the footer's small print gets a link with the title; clicking it opens a window with the text, closed by ✕, Esc or the backdrop.
+- **Cover, Grid, Collection headings, Footer.** Exactly the gallery's editors (see Gallery: Design › Editors). Each change is also applied to every gallery on the kit, so their previews follow.
+- If the browser's storage is full while saving an image: toast "Couldn’t save: this browser’s storage is full. Try a smaller image."
+
+### Not docked
+- A row with ← and the kit's name, then chips for the seven parts above a full-width preview (on phones, rendered at the screen's own width). Tapping a chip opens its editor as a bottom sheet with Preview / Edit, ✕ and **Done**.
+
 ## Album designer
 
 ### Albums list
@@ -407,6 +456,35 @@ The photographer's one-page website (`/site`), edited like a gallery's Design st
 | **Export** | **Download HTML** (`<name>.html`, toast "HTML downloaded"), **Copy HTML** (toast "HTML copied", or "Couldn’t copy. Download it instead"), **Print or save as PDF** (opens the print dialog). |
 | Panel toggle (docked) | Hides or shows the editor column; the preview takes the width. |
 | Not docked | **Edit email** (`BottomCTA`) opens the sheet; **Preview** collapses it to a bar; ✕ or **Done** closes it. |
+
+## Campaigns
+
+### Home (`/dashboard/campaigns`)
+
+| Action | Result |
+|---|---|
+| Campaigns / Automations tab | Switches the list (`?tab=automation`); each tab shows its count. Cards are ordered Live, Scheduled, Paused, Draft, Ended. |
+| **New campaign** / **New automation** (header; a bottom bar on phones, the tab's own on top) | Opens the picker. A campaign starts from Valentine's Day, Mother's Day, Father's Day, Black Friday, Cyber Monday, Holiday gifts, Flash sale, News or scratch (each shows its next dates); an automation from one of five triggers. Picking one makes a **Draft** with its email, toasts "<name> created" and opens the editor. |
+| Click a card | Opens the editor. |
+| Card ⋯ | **Edit**, **Duplicate** (a draft "<name> copy", with its own copy of the email), **Pause** / **Resume** (not on drafts; pausing stops its banners and codes at once) and **Delete** (confirmed; the campaign's email goes too). |
+| No campaigns / automations | A dashed empty state with the New button. |
+
+### Editor (`/dashboard/campaigns/<id>`)
+
+| Action | Result |
+|---|---|
+| Open | Docked (960px and wider): the preview, the Details editor and the parts rail. Narrower: the name, a row of part chips and a full-width preview; a part opens as a bottom sheet (peek to see the preview). The sidebar is hidden. |
+| ← / the name | ← goes back to the list. The name renames on click (Enter or click away saves, Esc cancels). |
+| Part (rail icon or chip) | Opens that editor (`?part=`). Opening Email, Gallery banner or Store banner also switches the preview to that channel. A green dot on a channel's icon means it's on. |
+| Picking a channel part (Email / Gallery banner / Store banner) in the parts rail | Changes what the preview shows. Gallery and Store are the real pages with this campaign's banner on whatever its dates; a channel that's off shows "… is off" with **Turn on**. |
+| Details › dates | Starts and Ends (pickers). Moving Start past End moves End; End before Start shows "Before the start". **One day only** sets End to Start (off: 6 days after). A line under shows "Starts in N days", "Ends today", "Ended N days ago". |
+| Details › trigger (automations) | Trigger select (resets the timing to that trigger's default), a stepper for the amount (0–90) and hours / days. "7 days before the gallery expires" is shown under it. |
+| Audience | **A contact group** (Everyone, Clients, Guests, each with its count) or **Galleries** (tick one or more). Shows how many contacts the email goes to and where banners show. |
+| Coupons › **Add a coupon** | Adds a coupon (up to 5). Code: A–Z and 0–9, upper-cased as you type; "That code is already used" for a repeat. **Gives**: Percent off, Amount off or Free shipping, a value and an optional minimum order. Campaigns also have **Works on**: **Whole campaign** or **Specific dates** (From and To, within the campaign's dates; the To can't be before the From). Moving the campaign's dates pulls the coupon's days back inside. 🗑 removes it and clears it from the channels that showed it. |
+| Email › **Send an email** | On / off. With no email yet: pick a template. With one: its name and subject, **Edit in Email editor** (opens `/dashboard/emails/<id>`), and **Use another template** (confirmed: replaces it). Campaigns: **Send on** (empty = the first day). **Include a coupon** switch (needs a coupon in Coupons, else toasts "Add a coupon in Coupons first"): on picks the first coupon and puts its code in the email (a coupon block is added above the footer if there's none, and its note names the coupon's days); a **Coupon** select then switches which one. Off removes the email's coupon blocks, so a reminder goes out with no code. Changing a coupon's code or days updates the email that carries it. |
+| Gallery banner / Store banner | A **Show in …** switch, then Type (gallery: Top strip, Card in the grid, Welcome pop-up; store: Top strip, Home banner), Colour, the card's "after N photos" (4–60, steps of 4), Headline, Details, Button text, where the button goes and the Coupon. The preview updates as you type. A banner with no headline isn't shown. **Reset words** restores the preset's or trigger's words. |
+| **Start campaign** / **Turn on** | Checks it can run. If something's missing: toasts the first problem ("Pick an email", "The end date has passed"…) and opens the part that fixes it. Otherwise it goes live or is scheduled (toast: "<name> is scheduled for May 3 – 10" / "is live" / "is on"). |
+| **Pause** / **Resume** | Stops or restarts the banners and codes. The tag reads Paused. |
 
 ## Contacts
 

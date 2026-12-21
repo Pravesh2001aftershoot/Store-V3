@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Trash } from '@phosphor-icons/react'
 import { Button, Section, Select } from '../../components/ui'
 import { LIMITS, useGalleries } from '../../data/galleries'
+import { applyKitTemplate, useBrandKits } from '../../data/brandKits'
+import { notify } from '../../gallery/lib/actions'
 import { useCatalogs } from '../../data/storeConfig'
 import { TextField } from '../../gallery/templates/cover/controls'
 import EditorPane from '../../gallery/templates/editor/EditorPane'
@@ -23,6 +25,7 @@ export default function GalleryInfoEditor({ open, onClose, phone, peek, onPeek, 
     date: gallery?.date ?? '',
     catalogId: gallery?.catalogId ?? catalogs[0].id,
   }))
+  const brand = useBrandKits()
   const del = useDeleteGallery(gallery)
   if (!gallery) return null
 
@@ -68,6 +71,22 @@ export default function GalleryInfoEditor({ open, onClose, phone, peek, onPeek, 
       </Section>
       <Section title="Print store" hint="The products, packages and prices this gallery’s clients can order.">
         <Select size="sm" variant="subtle" label="Print store catalog" value={f.catalogId} onChange={(v) => set({ catalogId: v })} options={catalogs.map((c) => ({ value: c.id, label: c.name }))} className="w-full" />
+      </Section>
+      <Section title="Brand kit" hint="The logo, watermark, terms and gallery template (cover, grid, heading and footer style) this gallery uses.">
+        <Select
+          size="sm"
+          variant="subtle"
+          label="Brand kit"
+          value={brand.kitOf(gallery.id).id}
+          onChange={(kitId) => {
+            brand.link(gallery.id, kitId)
+            applyKitTemplate(kitId, gallery.id)
+            notify(`Now using ${brand.kits.find((k) => k.id === kitId)?.name}`)
+          }}
+          options={brand.kits.map((k) => ({ value: k.id, label: k.id === brand.defaultId ? `${k.name} · Default` : k.name }))}
+          className="w-full"
+        />
+        <p className="text-12-r text-type-3">Switching applies the kit’s cover, grid, heading and footer style to this gallery. Your photos and words stay. Edit the kit under Design › Brand kit.</p>
       </Section>
       <Section title="Delete gallery" hint={galleries.length > 1 ? 'Removes its photos, design and client link.' : 'You need at least one gallery.'}>
         <Button type="button" variant="negative-outline" size="md" className="max-sm:h-10 max-sm:w-full" disabled={galleries.length < 2} onClick={del} icon={Trash}>
