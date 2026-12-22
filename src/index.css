@@ -849,6 +849,7 @@
   --ui--text-card-caret: var(--type-2);
   /* Eyebrow */
   --ui--text-eyebrow: var(--type-2);
+  --ui--text-eyebrow-subtle: var(--type-3);
   /* Spinner: default tone (the `current` tone follows the text colour) */
   --ui--border-spinner-track: color-mix(in srgb, var(--edge-3) 30%, transparent);
   --ui--border-spinner-arc: var(--edge-2);

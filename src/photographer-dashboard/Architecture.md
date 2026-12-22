@@ -6,7 +6,7 @@ The dashboard is an admin UI over settings that the client modules already own. 
 
 ```
 src/photographer-dashboard/
-├── PhotographerDashboard.jsx  Shell: sidebar (sections defined in `GROUPS` — `{ label, sections }` for Galleries, Brand & website, Monetization, Marketing, CRM, each rendered by `NavSection` as an accordion with one group open at a time, saved in `store-v3:dash-nav-group`; `SECTIONS` is the flat list the phone bar and `childActive` use —; full / rail, switched by its collapse toggle, or expanded by any click on the rail (`onClickCapture` in `Sidebar`), and saved in `store-v3:dash-sidebar`; phone drawer; hidden via `matchPath` inside a gallery, an album and a store product / package screen), phone top bar, nested routes (plus redirects from the old `/dashboard/contacts/forms[/:formId]` to CRM), Toaster
+├── PhotographerDashboard.jsx  Shell: sidebar (sections defined in `GROUPS` — `{ label, sections }` for Galleries, Brand & website, Monetization, Marketing, CRM, each rendered by `NavSection` as a heading that folds its rows away, each group on its own, the folded ones saved in `store-v3:dash-nav-collapsed`; `SECTIONS` is the flat list the phone bar and `childActive` use —; full / rail, switched by its collapse toggle, or expanded by any click on the rail (`onClickCapture` in `Sidebar`), and saved in `store-v3:dash-sidebar`; phone drawer; hidden via `matchPath` inside a gallery, an album and a store product / package screen), phone top bar, nested routes (plus redirects from the old `/dashboard/contacts/forms[/:formId]` to CRM), Toaster
 ├── components/
 │   ├── PreviewFrame.jsx       Live preview: client page in an iframe, device widths, scaled to fit; optional toolbar `heading` + `actions`; `toolbar={false}` + controlled `device` / `reloadKey` when a screen puts the exported `PreviewTools` (device switch, reload, Open) in its own header
 │   ├── PartsRail.jsx          The docked editors' icon rail (Website, Brand kit, Templates, Campaigns): groups of parts, a sliding pill, an "on" dot (`dot`), a dimmed off state (`muted`), tooltip with a detail line
@@ -152,7 +152,7 @@ Settings modules (outside this folder, owned by their module):
 | Order edits (status, crops, last sent, parcels) | `photographer-dashboard/store/orders.js` (`useOrders`) | `store-v3:dash-orders` |
 | Galleries view (grid / table) | `photographer-dashboard/galleries/GalleriesPage.jsx` (`view`): `'grid'` \| `'table'` | `store-v3:dashboard-galleries-view` |
 | Sidebar collapsed / expanded | `PhotographerDashboard.jsx` (`sidebarPref`): `'full'` \| `'rail'`, or unset (then full from 1024px, rail from 640px) | `store-v3:dash-sidebar` |
-| Sidebar group open | `PhotographerDashboard.jsx` (`openGroup`): one group label (e.g. `"Galleries"`) or `null` = all closed. Set to the group holding the current path on navigation | `store-v3:dash-nav-group` |
+| Sidebar groups folded | `PhotographerDashboard.jsx` (`collapsedGroups`): array of group labels folded away (e.g. `["Marketing"]`); empty = all open. A label is dropped when you navigate to a page in that group | `store-v3:dash-nav-collapsed` |
 | Saved email templates | `photographer-dashboard/gallery/share.js` (`useEmailTemplates`) | `store-v3:email-templates` |
 
 `galleryKey(id, name)` is `store-v3:gallery:<id>:<name>`, except for the sample gallery (`lexie-taylor`), which keeps the keys it had before galleries existed (`store-v3:gallery-<name>`), so earlier edits survive.

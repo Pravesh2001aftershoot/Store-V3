@@ -5,7 +5,7 @@ A short uppercase label that sits above a section title.
 | | |
 |---|---|
 | Source | `src/components/ui/index.jsx` (`export const Eyebrow`) |
-| Used in | 9 places: `Home` (5: category, bestsellers, "How it works", packages and FAQ sections), `Shop` ("N products"), `Packages` ("N curated bundles") the gallery `Footer` ("Get in touch") and the photographer dashboard sidebar's accordion group headers (`as="span"` inside the toggle button) |
+| Used in | 9 places: `Home` (5: category, bestsellers, "How it works", packages and FAQ sections), `Shop` ("N products"), `Packages` ("N curated bundles") the gallery `Footer` ("Get in touch") and the photographer dashboard sidebar's group headings (`as="span"`, `tone="subtle"`, inside the button that folds the group) |
 | Built on | A plain `<p>` (or the element in `as`), classes merged with `cn()` |
 
 ## Anatomy
@@ -19,7 +19,8 @@ A short uppercase label that sits above a section title.
 | Prop | Type | Default | What it does |
 |---|---|---|---|
 | `children` | node | | The label. Text is set uppercase by CSS, so pass it in sentence case. |
-| `as` | string | `'p'` | The element it renders. Pass `'span'` inside a button or inline row (the dashboard sidebar's group headers). |
+| `tone` | `'default'` \| `'subtle'` | `'default'` | Text colour. `subtle` is lighter (`type-3`), for group headings in dense UI such as the dashboard sidebar. |
+| `as` | string | `'p'` | The element it renders. Pass `'span'` inside a button or inline row (the dashboard sidebar's group headings). |
 | `className` | string | | Merged last with `cn()`. Callers add bottom margin (`mb-4`) or change the colour (`text-white/70` on the dark packages band). |
 
 ## Variants
@@ -27,6 +28,7 @@ A short uppercase label that sits above a section title.
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
 | Default | none | `type-2` (#71717a) | none | none | Above a section title on a light surface |
+| Subtle (`tone="subtle"`) | none | `type-3` | none | none | Group headings in the dashboard sidebar, where the rows under them should lead |
 | On dark (caller override) | none | `white/70` via `className` | none | none | Home's packages band (`bg-type-0`). Used once. |
 
 ## Sizes
@@ -40,7 +42,7 @@ One fixed size, no size variants.
 
 ### Tokens (L1)
 
-Colours come from its own L1 tokens in `src/index.css`, each pointing at a semantic token: `--ui--text-eyebrow` (`type-2`). Storybook: Foundations/Eyebrow › Tokens (L1).
+Colours come from its own L1 tokens in `src/index.css`, each pointing at a semantic token: `--ui--text-eyebrow` (`type-2`) and `--ui--text-eyebrow-subtle` (`type-3`, the `subtle` tone). Storybook: Foundations/Eyebrow › Tokens (L1).
 
 ## States
 
@@ -70,7 +72,7 @@ None of its own. On `Home` it sits in a section that may reveal as a whole.
 
 - A `<p>`, so screen readers read it as text before the heading. It is not part of the heading.
 - `uppercase` is visual only; screen readers read the source text, so keep it in sentence case in the code and the data.
-- `type-2` on `surface-0` (#71717a on #fafafa) is fine at 12px semibold. Don't drop it to `type-3`.
+- `type-2` on `surface-0` (#71717a on #fafafa) is fine at 12px semibold. Don't drop it to `type-3` above page content; the `subtle` tone (`type-3`) is only for group headings in navigation, where the label is secondary to the rows it heads.
 
 ## Content
 

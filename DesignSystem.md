@@ -226,6 +226,7 @@ Every base and state colour of the foundation components is a component token (`
 | `Accordion` | default | dividers `--ui--border-accordion`, question `--ui--text-accordion-question`, answer `--ui--text-accordion-answer`, toggle `--ui--surface-accordion-toggle` | |
 | `CollapsibleCard` | default | `--ui--surface-card`, `--ui--border-card`, title `--ui--text-card-title`, aside `--ui--text-card-aside`, caret `--ui--text-card-caret`, focus ring `--ui--border-card-focus` | |
 | `Eyebrow` | default | `--ui--text-eyebrow` | |
+| `Eyebrow` | `tone="subtle"` | `--ui--text-eyebrow-subtle` | |
 | `Spinner` | `default` / `current` | track `--ui--border-spinner-track`, arc `--ui--border-spinner-arc` / `currentColor` | |
 | `BottomCTA` | default | `--ui--surface-bottom-cta` (→ `surface-1-95`, with `backdrop-blur-md`), top hairline `--ui--border-bottom-cta` (→ `edge-4`) | |
 
@@ -404,7 +405,7 @@ The other shared components in `src/components/ui/` (both sides) read their own 
 |---|---|
 | `Accordion` | `border-accordion` → `edge-4`, `text-accordion-question` → `type-0`, `text-accordion-answer` → `type-2`, `surface-accordion-toggle` → `surface-2` |
 | `CollapsibleCard` | `surface-card` → `surface-1`, `border-card` → `edge-4`, `border-card-focus` → `edge-focus`, `text-card-title` → `type-0`, `text-card-aside` → `type-3`, `text-card-caret` → `type-2` |
-| `Eyebrow` | `text-eyebrow` → `type-2` |
+| `Eyebrow` | `text-eyebrow` → `type-2`, `text-eyebrow-subtle` → `type-3` |
 | `Spinner` | `border-spinner-track` → `edge-3` at 30%, `border-spinner-arc` → `edge-2` |
 
 ### Client-side colour map (L1)

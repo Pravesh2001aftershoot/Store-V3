@@ -195,7 +195,7 @@ function PhoneBar({ onMenu }) {
 
 /**
  * The sidebar's sections, in five groups by what they're for. Full sidebar: each group is an
- * accordion: its eyebrow heading folds its rows away (see NavSection); icon rail: a hairline between groups.
+ * eyebrow heading that folds its rows away, each on its own (see NavSection); icon rail: a hairline between groups.
  */
 const GROUPS = [
   {
@@ -258,22 +258,25 @@ const SECTIONS = GROUPS.flatMap((g) => g.sections)
 /** Whether the path is in a section (its own page or any nested one). */
 const pathInSection = (pathname, s) => [s.to, ...(s.children ?? []).map((c) => c.to)].some((to) => pathname.startsWith(to))
 
-/** The one group open in the full sidebar, by label, or null. All closed at first. */
-const openGroup = persisted('store-v3:dash-nav-group', (k) => { const v = readJSON(k); return typeof v === 'string' ? v : null })
+/** The groups folded away in the full sidebar, by label. Empty (all open) at first. */
+const collapsedGroups = persisted('store-v3:dash-nav-collapsed', (k) => { const v = readJSON(k); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [] })
 
 /**
- * One group of the sidebar, as an accordion. Full sidebar: the group's `Eyebrow` is a button with a
- * 12px caret (turns 180° while open) that folds its rows away (height, 0.3s, app curve); every group
- * starts closed and only one is open at a time (opening one closes the other), the choice is remembered,
- * and the group holding the open page opens by itself. A 0.5px hairline between groups (4px above and
- * below it). Icon rail: icons only, no heading, the same hairline between groups.
+ * One group of the sidebar. Full sidebar: the group's `Eyebrow` is a button with a 12px caret
+ * (turns 180° while open) that folds its rows away or shows them again (height, 0.3s, app curve).
+ * Each group folds on its own, so any number can be open; all start open, the folded ones are
+ * remembered, and the group holding the open page opens by itself when you arrive on it. A 0.5px
+ * hairline between groups (4px above and below it). Icon rail: icons only, no heading, the same
+ * hairline between groups, never folded.
  */
 function NavSection({ label, first, full, active, children }) {
-  const [opened, setOpened] = openGroup.use()
-  const open = opened === label
+  const [collapsed, setCollapsed] = collapsedGroups.use()
+  const open = !collapsed.includes(label)
   const id = useId()
-  useEffect(() => { if (active) setOpened(label) }, [active, label, setOpened])
-  const toggle = () => setOpened(open ? null : label)
+  useEffect(() => {
+    if (active) setCollapsed((c) => (c.includes(label) ? c.filter((x) => x !== label) : c))
+  }, [active, label, setCollapsed])
+  const toggle = () => setCollapsed((c) => (open ? [...c, label] : c.filter((x) => x !== label)))
 
   if (!full) {
     return (
@@ -292,7 +295,7 @@ function NavSection({ label, first, full, active, children }) {
         aria-controls={id}
         className="flex h-10 w-full items-center gap-2 rounded-lg px-3 text-left outline-none transition hover:bg-surface-2-60 focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <Eyebrow as="span" className="flex-1">{label}</Eyebrow>
+        <Eyebrow as="span" tone="subtle" className="flex-1">{label}</Eyebrow>
         <CaretDown size={12} weight="bold" className={cn('shrink-0 text-type-3 transition-transform duration-300', open && 'rotate-180')} />
       </button>
       <AnimatePresence initial={false}>

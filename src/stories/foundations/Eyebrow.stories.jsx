@@ -9,7 +9,7 @@ export default {
   component: Eyebrow,
   parameters: specDocs(spec),
   args: { children: 'Get in touch' },
-  argTypes: { children: { control: 'text' }, as: { control: 'select', options: ['p', 'span'] } },
+  argTypes: { children: { control: 'text' }, tone: { control: 'inline-radio', options: ['default', 'subtle'] }, as: { control: 'select', options: ['p', 'span'] } },
 }
 
 export const Playground = {}
@@ -29,12 +29,18 @@ export const WithIcon = {
   render: (args) => <Eyebrow {...args}><Sparkle size={16} /> New this season</Eyebrow>,
 }
 
-/** `as="span"` inside a button: the dashboard sidebar's accordion group header. */
+/** `tone="subtle"`: lighter (`type-3`), for group headings in dense UI. */
+export const Subtle = {
+  name: 'Subtle tone',
+  args: { tone: 'subtle', children: 'Marketing' },
+}
+
+/** `as="span"` inside a button: the dashboard sidebar's group heading, which folds its group away. */
 export const InAButton = {
   name: 'In a button (as span)',
   render: (args) => (
-    <button type="button" className="flex h-8 w-60 items-center gap-2 rounded-lg px-3 text-left hover:bg-surface-2-60">
-      <Eyebrow {...args} as="span" className="flex-1">Brand & website</Eyebrow>
+    <button type="button" className="flex h-10 w-60 items-center gap-2 rounded-lg px-3 text-left hover:bg-surface-2-60">
+      <Eyebrow {...args} as="span" tone="subtle" className="flex-1">Brand & website</Eyebrow>
     </button>
   ),
 }
@@ -44,8 +50,8 @@ export const Tokens = {
   name: 'Tokens (L1)',
   render: () => (
     <div className="space-y-4">
-      <TokenIntro><code>--ui--text-eyebrow</code>.</TokenIntro>
-      <PartTokens groups={[['label', ['text-eyebrow']]]} />
+      <TokenIntro><code>--ui--text-eyebrow</code>, <code>--ui--text-eyebrow-subtle</code>.</TokenIntro>
+      <PartTokens groups={[['label', ['text-eyebrow', 'text-eyebrow-subtle']]]} />
     </div>
   ),
 }

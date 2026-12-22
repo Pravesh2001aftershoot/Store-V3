@@ -40,8 +40,9 @@ export function Badge({ className, tone = 'default', corner: cornerProp, size = 
 }
 
 /** `as` sets the element (default `p`); pass `span` inside a button or a flex row. */
-export const Eyebrow = ({ as: Tag = 'p', children, className }) => (
-  <Tag className={cn('flex items-center gap-2 text-12-sb uppercase text-(--ui--text-eyebrow)', className)}>
+/** `tone`: `default` (`type-2`) or `subtle` (`type-3`, lighter: group headings in dense UI like the dashboard sidebar). */
+export const Eyebrow = ({ as: Tag = 'p', tone = 'default', children, className }) => (
+  <Tag className={cn('flex items-center gap-2 text-12-sb uppercase', tone === 'subtle' ? 'text-(--ui--text-eyebrow-subtle)' : 'text-(--ui--text-eyebrow)', className)}>
     {children}
   </Tag>
 )
