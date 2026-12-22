@@ -1,7 +1,8 @@
 @import 'tailwindcss';
 @config '../tailwind.config.js'; /* typography tokens: src/tokens/typography.js */
 
-/* Colour tokens in two layers: L0 primitives (raw palette) → L1 semantic tokens (what components use). */
+/* Colour tokens in two layers: L0 primitives (raw palette) → L1 semantic tokens (what components use).
+   L1 has a light set (:root) and a dark set ([data-theme='dark'], "L1 · Dark" below), both pointing at L0. */
 :root {
   /* ── L0 · Primitives ──────────────────────────────────────────────────────
      The raw palette. Components never use these directly: they use the L1 tokens
@@ -97,6 +98,11 @@
   --grey-0-95: color-mix(in srgb, var(--grey-0) 95%, transparent);
   --grey-50-90: color-mix(in srgb, var(--grey-50) 90%, transparent);
   --grey-75-60: color-mix(in srgb, var(--grey-75) 60%, transparent);
+  /* Dark-theme frosted bars (L1 · Dark surface-*-90 / -95 / -60) */
+  --grey-950-90: color-mix(in srgb, var(--grey-950) 90%, transparent);
+  --grey-900-90: color-mix(in srgb, var(--grey-900) 90%, transparent);
+  --grey-900-95: color-mix(in srgb, var(--grey-900) 95%, transparent);
+  --grey-850-60: color-mix(in srgb, var(--grey-850) 60%, transparent);
 
   /* ── L1 · Semantic tokens ─────────────────────────────────────────────────
      What components use (as Tailwind classes: bg-surface-1, text-type-2, …).
@@ -177,9 +183,12 @@
 /* Component tokens, edges and aliases. Declared on :root and again on [data-surface-area]: an element with that
    attribute re-points L1 tokens in its inline style (the gallery background's White / Grey / Dark, the footer's Dark,
    see src/gallery/lib/background.js), and these then resolve against its L1 values instead of the page's, so
-   buttons, tabs and chips inside it recolour with it. */
+   buttons, tabs and chips inside it recolour with it.
+   A component that is mapped to the dark theme also lists [data-theme] in its block's selector (Button so far), so its
+   tokens resolve again inside [data-theme='dark'] against the dark L1 values. See "L1 · Dark" below. */
 :root,
-[data-surface-area] {
+[data-surface-area],
+[data-theme] {
   /* Button (L1). --ui--{surface|text|border}-{variant}[-{state}] for the shared Button, both sides.
      Variants by spec name: primary (Button `default`), secondary, tertiary (`outline`), clear (`ghost`),
      negative, light, link. States: default, hover, active (pressed), focus (keyboard), disabled.
@@ -347,7 +356,26 @@
   --ui--border-link-active: transparent;
   --ui--border-link-focus: var(--edge-focus);
   --ui--border-link-disabled: transparent;
+}
 
+/* CountBadge (src/components/ui/atoms.jsx), mapped to the dark theme. Tones: dark (contrasts with the page: primary),
+   inverse (on a primary fill: the primary Button), light (on photos, red and see-through fills: stays white in any theme). */
+:root,
+[data-surface-area],
+[data-theme] {
+  --ui--surface-count-badge-dark: var(--primary);
+  --ui--text-count-badge-dark: var(--type-inverse);
+  --ui--surface-count-badge-inverse: var(--primary-foreground);
+  --ui--text-count-badge-inverse: var(--primary);
+  --ui--surface-count-badge-light: var(--static-white);
+  --ui--text-count-badge-light: var(--static-black);
+}
+
+/* The rest of the component tokens, edges and aliases: not mapped to the dark theme yet. To map one, move its tokens
+   into the block above (or give it its own `:root, [data-surface-area], [data-theme]` block) and add its dark-only
+   choices to the dark mapping after "L1 · Dark". */
+:root,
+[data-surface-area] {
   /* IconButton (L1). --ui--{surface|text|border}-icon-{variant}[-{state}] for the shared IconButton
      (src/components/ui/IconButton.jsx). Variants: muted, ghost, clear, outline, photo, dark, plus `pressed` (a toggle
      that's on, whatever the variant). Same state rules as Button: active = hover, focus = default with
@@ -556,7 +584,7 @@
   --ui--text-chip-count: var(--type-3);
   --ui--text-chip-selected-count: var(--static-white-60);
 
-  /* Static foundation components (L1): Tag, Badge, CountBadge. --ui--{surface|text|border}-{component}-{tone}.
+  /* Static foundation components (L1): Tag, Badge (CountBadge has its own dark-mapped block above). --ui--{surface|text|border}-{component}-{tone}.
      Not interactive, so there are no states; a border token exists only for tones that draw an edge. Every
      token points at an L1 semantic token, the same ones the Button tokens use. */
   /* Tag (src/components/ui/atoms.jsx): tones muted, neutral, dark, success, warn, danger, info */
@@ -585,11 +613,6 @@
   --ui--text-badge-success: var(--type-success);
   --ui--surface-badge-muted: var(--surface-2);
   --ui--text-badge-muted: var(--type-1);
-  /* CountBadge (src/components/ui/atoms.jsx): tones dark, light (light sits on dark buttons, so it stays white) */
-  --ui--surface-count-badge-dark: var(--primary);
-  --ui--text-count-badge-dark: var(--type-inverse);
-  --ui--surface-count-badge-light: var(--static-white);
-  --ui--text-count-badge-light: var(--static-black);
 
   /* Form and list controls (L1): Checkbox, Radio, Field, Select, BottomSheet, Menu. Same rules as Button:
      --ui--{surface|text|border|ring}-{component}[-{part}][-{state}], every token pointing at an L1 semantic token
@@ -956,6 +979,106 @@
   --radius: 0.75rem;
   /* Stroke: the width of every edge in the library components (Field, Select, Button outline, …). Focus outlines and rings stay 2px. */
   --stroke: 0.5px;
+}
+
+/* ── L1 · Dark ──────────────────────────────────────────────────────────────
+   The dark theme: the same L1 names, re-pointed at other L0 primitives, inside any element with data-theme="dark"
+   (client side: gallery, Quick Buy, print store). Only L1 → L0 here. L1 tokens that are aliases of other L1 tokens
+   (border, ring, primary-foreground, …) are declared again so they resolve against the dark values. Tailwind's
+   colours are `@theme inline`, so every token class inside (bg-surface-1, text-type-2, …) turns dark with it.
+   static-*, scrim-* and media-backdrop stay the same in any theme and are not re-pointed.
+   Component tokens only follow when the component is mapped (its block lists [data-theme]); see the dark mapping below. */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --surface-0: var(--grey-950); /* page background */
+  --surface-1: var(--grey-900); /* cards, inputs, popovers, sheets */
+  --surface-2: var(--grey-850); /* hover fills, secondary buttons, chips */
+  --surface-3: var(--grey-800); /* secondary hover */
+  --surface-disabled: var(--grey-0-10); /* disabled fills */
+  --surface-disabled-inverse: var(--grey-0-20); /* disabled light fills (primary is light in dark) */
+  --surface-0-90: var(--grey-950-90);
+  --surface-1-90: var(--grey-900-90);
+  --surface-1-95: var(--grey-900-95);
+  --surface-2-60: var(--grey-850-60);
+
+  /* Type */
+  --type-0: var(--grey-50);
+  --type-1: var(--grey-200);
+  --type-2: var(--grey-400);
+  --type-3: var(--grey-500);
+  --type-success: var(--green-400);
+  --type-error: var(--red-400);
+  --type-warning: var(--amber-400);
+  --type-info: var(--blue-400);
+  --type-inverse: var(--grey-900); /* text on light fills (primary is light in dark) */
+  --type-disabled: var(--grey-0-35);
+  --type-disabled-inverse: var(--grey-950-40);
+
+  /* Brand and states */
+  --primary: var(--grey-50);
+  --primary-foreground: var(--type-inverse);
+  --primary-hover: var(--grey-200);
+  --destructive: var(--red-600); /* kept: white text on red-600 passes AA, on red-500 it doesn't */
+  --destructive-hover: var(--red-500);
+  --destructive-bg: var(--red-950);
+  --destructive-bg-hover: var(--red-900);
+  --success: var(--green-400);
+  --success-bg: var(--green-950);
+  --warning: var(--amber-400);
+  --warning-bg: var(--amber-950);
+  --info: var(--blue-400);
+  --info-bg: var(--blue-950);
+  --on-color: var(--grey-50); /* text on coloured fills stays light (type-inverse turns dark here) */
+  --focus-halo: var(--grey-0-10);
+  --focus-halo-strong: var(--grey-0-20);
+  --control-off: var(--grey-700);
+
+  /* Edge */
+  --edge-0: var(--grey-50);
+  --edge-1: var(--grey-200);
+  --edge-2: var(--grey-400);
+  --edge-3: var(--grey-500);
+  --edge-4: var(--grey-800);
+  --edge-5: var(--grey-850);
+  --edge-disabled: var(--grey-0-10);
+  --edge-focus: var(--grey-50);
+  --edge-error: var(--red-400);
+  --edge-success: var(--green-400);
+  --edge-warning: var(--amber-400);
+  --edge-accent: var(--blue-400);
+
+  /* Aliases (L1 → L1), declared again so they resolve against the dark values */
+  --border: var(--edge-4);
+  --input: var(--edge-4);
+  --ring: var(--edge-focus);
+  --background: var(--surface-0);
+  --foreground: var(--type-0);
+  --card: var(--surface-1);
+  --muted: var(--surface-2);
+  --muted-foreground: var(--type-2);
+}
+
+/* Dark mapping (component → L1). Most of a mapped component's tokens need nothing here: they point at the same L1
+   names, which now hold dark values. Only the places where dark needs a different L1 token are listed.
+   Mapped so far: Button, CountBadge (CountBadge needs no dark-only choices: dark and inverse follow primary, light is static). */
+[data-theme='dark'] {
+  /* Button · primary disabled: the light fill at 20% under dark text reads as broken; use the plain disabled pair */
+  --ui--surface-primary-disabled: var(--surface-disabled);
+  --ui--text-primary-disabled: var(--type-disabled);
+  /* Button · negative: text stays light on red (type-inverse is dark in dark) */
+  --ui--text-negative: var(--on-color);
+  --ui--text-negative-hover: var(--on-color);
+  --ui--text-negative-active: var(--on-color);
+  --ui--text-negative-focus: var(--on-color);
+  --ui--surface-negative-disabled: var(--surface-disabled);
+  --ui--text-negative-disabled: var(--type-disabled);
+  /* Button · light: sits on static-white in any theme, so its text is static-black (type-0 turns light in dark) */
+  --ui--text-light: var(--static-black);
+  --ui--text-light-hover: var(--static-black);
+  --ui--text-light-active: var(--static-black);
+  --ui--text-light-focus: var(--static-black);
 }
 
 @theme inline {

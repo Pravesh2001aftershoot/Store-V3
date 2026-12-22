@@ -97,8 +97,9 @@ const ICON_SLOT = { xs: 'size-3', sm: 'size-4', md: 'size-4', lg: 'size-4', xl: 
 const SPINNER = { xs: 'xs', sm: 'sm', md: 'sm', lg: 'sm', xl: 'sm', '2xl': 'md' }
 // Count badge in the right slot: 16px tall up to XL, 18px at 2XL.
 const COUNT_SIZE = { xs: 'sm', sm: 'sm', md: 'sm', lg: 'sm', xl: 'sm', '2xl': 'md' }
-// Variants with a dark or see-through fill take the light badge; the rest take the dark one.
-const COUNT_TONE = { default: 'light', negative: 'light', glass: 'light' }
+// Primary takes the inverse badge (the colour that reads on `primary`, so it flips with the theme); red and
+// see-through fills take the light one (white in any theme); the rest take the dark one.
+const COUNT_TONE = { default: 'inverse', negative: 'light', glass: 'light' }
 const POP = { duration: 0.3, ease: [0.22, 1, 0.36, 1] }
 
 export const BUTTON_VARIANTS = Object.keys(VARIANTS)

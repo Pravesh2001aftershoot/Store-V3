@@ -18,11 +18,11 @@ This doc describes the tokens, primitives and conventions the UI is built with. 
 - **Use a token, not a value.** Pick type, colour and radius from the tokens. Don't use one-off pixel values or hex colours.
 - **Motion should be quiet.** Use one shared easing curve, reveal content once, and animate prices instead of swapping them abruptly.
 - **Design for touch first.** Tap targets should be at least 32px and usually 40px. Every gallery layout works on mobile.
-- **Light theme only, for now.** There is no dark mode yet. The one exception is the gallery footer's Dark background, which re-maps the colour tokens inside the footer only (see Footer backgrounds below).
+- **Light by default; dark is being mapped one component at a time.** The dark theme is a second set of L1 values (L1 · Dark below) that applies inside any element with `data-theme="dark"`. Only the components listed in its dark mapping (Button so far) follow it; the rest keep their light colours until they're mapped. Nothing in the app sets `data-theme` yet: it's tried out in Storybook (the Theme control). The gallery's and footer's Dark backgrounds still re-map tokens locally (see Footer backgrounds below).
 
 ## Colour
 
-Colours are CSS variables on `:root` in `src/index.css`, in two layers:
+Colours are CSS variables on `:root` in `src/index.css`, in two layers (L1 has a light set on `:root` and a dark set on `[data-theme='dark']`):
 
 - **L0 · Primitives**: the raw palette: 25 greys and 20 colour scales. Not Tailwind classes. Components never use them directly.
 - **L1 · Semantic tokens**: what components use, as Tailwind colours (`bg-surface-1`, `text-type-2`, `border-border`). Each one points at an L0 primitive (`--surface-0: var(--grey-50)`), or at another L1 token where two names mean the same colour (`--primary-foreground: var(--type-inverse)`, `--on-color: var(--type-inverse)`, and the Button text tokens), so changing the palette or adding a theme means re-pointing L1, not touching components.
@@ -47,7 +47,7 @@ Storybook: Foundations/Colours › L1 · Semantic and L0 · Primitives.
 
 **Colour scales** (the shadcn / Tailwind palette, v3 hex): 20 scales × 11 steps (50, 100–900, 950), named `--{scale}-{step}`: `slate`, `gray`, `stone`, `red`, `orange`, `amber`, `yellow`, `lime`, `green`, `emerald`, `teal`, `cyan`, `sky`, `blue`, `indigo`, `violet`, `purple`, `fuchsia`, `pink`, `rose`. Zinc and Neutral aren't separate scales: they're merged into the greys above. Slate, Gray and Stone are tinted greys for special cases; the UI's greys are `grey-*`. Every value is in `src/index.css` and on Storybook's L0 · Primitives page. In use by L1 today: `red-500`, `red-600`, `green-50`, `green-700`, `blue-600`.
 
-**Transparents** (Figma "Transparents"): a base colour at a fixed opacity, named `--{colour}-{step}-{alpha}`, each `color-mix(in srgb, var(--{base}) {alpha}%, transparent)` so it follows its base. `no-fill` (white at 0%); **grey-950** (dark overlays) at 3, 5, 10, 20, 35, 40, 60, 70, 85; **grey-0** (white on dark, frosted white) at 10, 20, 35, 40, 60, 80, 90, 95; `grey-50-90`; `grey-75-60`; `grey-200-5` / `-10` / `-20`; `grey-500-40`; `grey-600-12` / `-40`; `red-500-12` / `-40`; `green-700-12` / `-40`; `blue-600-12` / `-40`; `blue-700-40`; `yellow-600-12` / `-40`; `violet-500-12` / `-40`. Every transparent colour in the UI comes from these through L1 (below); opacity modifiers on colours (`bg-scrim/40`) aren't used. The exceptions: the dashboard's faded meta text (`type-3/40`–`/70`) and error tints (`destructive/5`, `/30`, `/90`), the spinner track (grey-450 at 30%), the cover overlay (its strength is the photographer's setting, mixed from `scrim`), `currentColor` opacity, and shadows.
+**Transparents** (Figma "Transparents"): a base colour at a fixed opacity, named `--{colour}-{step}-{alpha}`, each `color-mix(in srgb, var(--{base}) {alpha}%, transparent)` so it follows its base. `no-fill` (white at 0%); **grey-950** (dark overlays) at 3, 5, 10, 20, 35, 40, 60, 70, 85; **grey-0** (white on dark, frosted white) at 10, 20, 35, 40, 60, 80, 90, 95; `grey-50-90`; `grey-75-60`; `grey-950-90`, `grey-900-90` / `-95`, `grey-850-60` (the dark theme's frosted bars); `grey-200-5` / `-10` / `-20`; `grey-500-40`; `grey-600-12` / `-40`; `red-500-12` / `-40`; `green-700-12` / `-40`; `blue-600-12` / `-40`; `blue-700-40`; `yellow-600-12` / `-40`; `violet-500-12` / `-40`. Every transparent colour in the UI comes from these through L1 (below); opacity modifiers on colours (`bg-scrim/40`) aren't used. The exceptions: the dashboard's faded meta text (`type-3/40`–`/70`) and error tints (`destructive/5`, `/30`, `/90`), the spinner track (grey-450 at 30%), the cover overlay (its strength is the photographer's setting, mixed from `scrim`), `currentColor` opacity, and shadows.
 
 ### L1 · Surfaces
 
@@ -127,6 +127,39 @@ Edges on photos and dark panels keep using `static-white-*` and `scrim-*`. Every
 
 Aliases (shadcn names): `background` = `surface-0`, `foreground` = `type-0`, `card` = `surface-1`, `muted` = `surface-2`, `muted-foreground` = `type-2`.
 
+### L1 · Dark
+
+The dark theme: the same L1 names, re-pointed at other L0 primitives, on `[data-theme='dark']` in `src/index.css` (after the light blocks, so it wins at equal specificity; it also sets `color-scheme: dark`). Only L1 → L0 there. Tailwind's colours are `@theme inline`, so every token class inside the element (`bg-surface-1`, `text-type-2`, `border-border`) turns dark with it. L1 aliases of other L1 tokens (`border`, `input`, `ring`, `primary-foreground`, `background`, `foreground`, `card`, `muted`, `muted-foreground`) are declared again there so they resolve against the dark values. `static-*`, `scrim-*`, `static-white-*` and `media-backdrop` stay the same in any theme and aren't re-pointed.
+
+| Token | Light → L0 | Dark → L0 |
+|---|---|---|
+| `surface-0` / `-1` / `-2` / `-3` | `grey-50` / `grey-0` / `grey-75` / `grey-150` | `grey-950` / `grey-900` / `grey-850` / `grey-800` |
+| `surface-disabled` / `-inverse` | `grey-200-20` / `grey-600-40` | `grey-0-10` / `grey-0-20` |
+| `surface-0-90` / `surface-1-90` / `-95` / `surface-2-60` | `grey-50-90` / `grey-0-90` / `grey-0-95` / `grey-75-60` | `grey-950-90` / `grey-900-90` / `grey-900-95` / `grey-850-60` |
+| `type-0` / `-1` / `-2` / `-3` | `grey-900` / `grey-700` / `grey-550` / `grey-450` | `grey-50` / `grey-200` / `grey-400` / `grey-500` |
+| `type-success` / `-error` / `-warning` / `-info` | `green-700` / `red-600` / `amber-700` / `blue-600` | `green-400` / `red-400` / `amber-400` / `blue-400` |
+| `type-inverse` | `grey-50` | `grey-900` (primary is light in dark) |
+| `type-disabled` / `-inverse` | `grey-500-40` / `grey-0-40` | `grey-0-35` / `grey-950-40` |
+| `primary` / `primary-hover` | `grey-900` / `grey-800` | `grey-50` / `grey-200` |
+| `destructive` / `-hover` | `red-600` / `red-500` | `red-600` / `red-500` (kept: white on red-600 passes AA) |
+| `destructive-bg` / `-bg-hover` | `red-50` / `red-100` | `red-950` / `red-900` |
+| `success` / `warning` / `info` | `green-700` / `amber-700` / `blue-600` | `green-400` / `amber-400` / `blue-400` |
+| `success-bg` / `warning-bg` / `info-bg` | `green-50` / `amber-50` / `blue-50` | `green-950` / `amber-950` / `blue-950` |
+| `on-color` | → `type-inverse` | `grey-50` (stays light on coloured fills) |
+| `focus-halo` / `-strong` | `grey-950-5` / `grey-950-10` | `grey-0-10` / `grey-0-20` |
+| `control-off` | `grey-250` | `grey-700` |
+| `edge-0` / `-1` / `-2` / `-3` / `-4` / `-5` | `grey-900` / `grey-700` / `grey-550` / `grey-450` / `grey-150` / `grey-75` | `grey-50` / `grey-200` / `grey-400` / `grey-500` / `grey-800` / `grey-850` |
+| `edge-disabled` / `edge-focus` | `grey-200-20` / `grey-900` | `grey-0-10` / `grey-50` |
+| `edge-error` / `-success` / `-warning` / `-accent` | `red-600` / `green-700` / `amber-700` / `blue-600` | `red-400` / `green-400` / `amber-400` / `blue-400` |
+
+**Mapping a component to dark.** A component token is a CSS variable too, and a CSS variable resolves where it's declared: tokens declared only on `:root` keep their light values inside a dark element. So a component follows the dark theme only once it's mapped:
+
+1. Its token block's selector lists `[data-theme]` as well (`:root, [data-surface-area], [data-theme]`), so its tokens resolve again inside the theme scope, against the dark L1 values. Most tokens need nothing more: they point at the same L1 names.
+2. Where dark needs a different L1 token, add it to the dark mapping block (`[data-theme='dark']`, after L1 · Dark in `src/index.css`), still component → L1, never L0.
+3. Add the Theme control to its stories (`.storybook/theme.jsx`: `THEME_ARGS`, `THEME_ARG_TYPES`, `withTheme`) and check every variant and state in both.
+
+Mapped so far: **Button** (see Button tokens) and **CountBadge** (its own `:root, [data-surface-area], [data-theme]` block; no dark-only choices: `dark` and `inverse` follow `primary`, `light` is static). Not mapped yet: everything else.
+
 ### Component colour map (L1)
 
 Every base and state colour of the foundation components is a component token (`--ui--*`) that points at an L1 semantic token, never straight at L0. That includes the gap a focus ring leaves (`ring-offset`): each component sets it with its own `--ui--ring-{component}-offset` token (→ `surface-1`) instead of Tailwind's built-in white (Chip, Checkbox, ChoiceCard, Swatches, PhotoTile, TemplateCard); none use raw white, black, hex or Tailwind palette classes (shadows are the one exception: they're elevation, not colour). Storybook: Foundations/Colours › Component colour map shows the same map with live swatches.
@@ -157,7 +190,7 @@ Every base and state colour of the foundation components is a component token (`
 | `Carousel` | dots | `--ui--surface-carousel-dot`, hover `--ui--surface-carousel-dot-hover`, current `--ui--surface-carousel-dot-active`, focus `--ui--border-carousel-dot-focus` | ← / → are `IconButton`s |
 | `Tag` | `muted` · `neutral` · `dark` · `success` · `warn` · `danger` · `info` | `--ui--surface-tag-{tone}` + `--ui--text-tag-{tone}`; neutral ring `--ui--border-tag-neutral` | |
 | `Badge` | `default` · `dark` · `success` · `muted`; `size` `sm` · `md` | `--ui--surface-badge-{tone}` + `--ui--text-badge-{tone}`; default border `--ui--border-badge-default` | |
-| `CountBadge` | `dark` · `light` | `--ui--surface-count-badge-{tone}` + `--ui--text-count-badge-{tone}` | |
+| `CountBadge` | `dark` · `inverse` · `light` | `--ui--surface-count-badge-{tone}` + `--ui--text-count-badge-{tone}` | Mapped to the dark theme |
 | `Checkbox` | off / on / label | `--ui--surface-checkbox` + `--ui--border-checkbox` (hover `--ui--border-checkbox-hover`) / `--ui--surface-checkbox-checked` + `--ui--border-checkbox-checked`, tick `--ui--text-checkbox-checked`; label `--ui--text-checkbox-label` / `-label-checked`, focus ring `--ui--border-checkbox-focus` | box edge: `--ui--border-checkbox-hover` |
 | `Radio` | off / on | `--ui--border-radio` / `--ui--border-radio-checked` + dot `--ui--surface-radio-dot` | |
 | `Switch` | off / on | track `--ui--surface-switch` / `--ui--surface-switch-checked`, knob `--ui--surface-switch-thumb`, focus `--ui--border-switch-focus` | |
@@ -178,7 +211,7 @@ Don't hard-code greys or add one-off shades: use an L1 token, and if none fits, 
 
 ### Button tokens (L1)
 
-The shared `Button` (both sides) has its own L1 tokens, one per variant, role and state: `--ui--{surface|text|border}-{variant}[-{state}]`. Surface tokens point at L1 surface tokens: `surface-1` / `-2` / `-3` (secondary, tertiary, clear), `primary` / `primary-hover`, `destructive` / `destructive-hover`, `destructive-bg` / `destructive-bg-hover` (negative secondary and tertiary), `static-white` / `static-white-90` (light), and `surface-disabled` / `surface-disabled-inverse`; `clear` and `link` are otherwise `transparent`. Border tokens point at the L1 edge tokens: `edge-4` (tertiary), `edge-error` (negative tertiary), `edge-focus` (every `-focus`), `edge-disabled` (tertiary and negative tertiary disabled); the rest are `transparent`. Text tokens point at the L1 type tokens: `type-0` (secondary, tertiary, light, link, and clear on hover), `type-1` (clear's default), `type-inverse` (primary and negative), `type-error` (negative secondary and tertiary), `type-disabled` and `type-disabled-inverse` (every `-disabled` text). They're declared on `:root`, so a scope that re-points `type-*`, `surface-*`, `primary` or `border` (the Dark footer) doesn't change the button. Storybook: Foundations/Button › Tokens (L1).
+The shared `Button` (both sides) has its own L1 tokens, one per variant, role and state: `--ui--{surface|text|border}-{variant}[-{state}]`. Surface tokens point at L1 surface tokens: `surface-1` / `-2` / `-3` (secondary, tertiary, clear), `primary` / `primary-hover`, `destructive` / `destructive-hover`, `destructive-bg` / `destructive-bg-hover` (negative secondary and tertiary), `static-white` / `static-white-90` (light), and `surface-disabled` / `surface-disabled-inverse`; `clear` and `link` are otherwise `transparent`. Border tokens point at the L1 edge tokens: `edge-4` (tertiary), `edge-error` (negative tertiary), `edge-focus` (every `-focus`), `edge-disabled` (tertiary and negative tertiary disabled); the rest are `transparent`. Text tokens point at the L1 type tokens: `type-0` (secondary, tertiary, light, link, and clear on hover), `type-1` (clear's default), `type-inverse` (primary and negative), `type-error` (negative secondary and tertiary), `type-disabled` and `type-disabled-inverse` (every `-disabled` text). They're declared on `:root`, `[data-surface-area]` and `[data-theme]`, so they resolve again inside a gallery area or footer that re-points L1, and inside the dark theme. Storybook: Foundations/Button › Tokens (L1), with the Theme control.
 
 | Token variant (code) | surface: default / hover = active / disabled | text: default / hover | border: default / hover |
 |---|---|---|---|
@@ -194,6 +227,17 @@ The shared `Button` (both sides) has its own L1 tokens, one per variant, role an
 | `link` | transparent | type-0 | transparent |
 
 States: `-active` (pressed) equals `-hover`; `-focus` equals the default, and `--ui--border-{variant}-focus` is the focus outline (`edge-focus`, grey-900) for every variant; `-disabled` uses the shared disabled transparents: text and icons `type-disabled` (`type-disabled-inverse` on dark fills), dark fills `surface-disabled-inverse`, light fills `surface-disabled`, borders `edge-disabled`. 150 tokens in all (10 variants × 3 roles × 5 states). `glass` is also IconButton's `glass` variant, which reads the same tokens.
+
+**Dark mapping.** Button is mapped to the dark theme (L1 · Dark). Every token keeps its L1 target except these, which dark points elsewhere:
+
+| Token | Light → L1 | Dark → L1 | Why |
+|---|---|---|---|
+| `surface-primary-disabled` / `text-primary-disabled` | `surface-disabled-inverse` / `type-disabled-inverse` | `surface-disabled` / `type-disabled` | Primary is a light fill in dark; a faded light fill with dark text reads as broken |
+| `text-negative` (default, hover, active, focus) | `type-inverse` | `on-color` | `type-inverse` is dark in dark; text on red stays light |
+| `surface-negative-disabled` / `text-negative-disabled` | `surface-disabled-inverse` / `type-disabled-inverse` | `surface-disabled` / `type-disabled` | Same disabled pair as the other variants on a dark page |
+| `text-light` (default, hover, active, focus) | `type-0` | `static-black` | The light button sits on `static-white` in any theme; `type-0` is light in dark |
+
+In dark, primary is a light pill (`grey-50`) with dark text, secondary `surface-2` (`grey-850`), tertiary `surface-1` with an `edge-4` (`grey-800`) edge, focus outlines `edge-focus` (`grey-50`). `glass` and `light` are unchanged.
 
 ### IconButton tokens (L1)
 
@@ -295,10 +339,11 @@ These don't take input, so they have no states: `--ui--{surface|text|border}-{co
 | `Badge` `dark` | `primary` | `type-inverse` | |
 | `Badge` `success` | `success-bg` | `type-success` | |
 | `Badge` `muted` | `surface-2` | `type-1` | |
-| `CountBadge` `dark` | `primary` | `type-inverse` | |
-| `CountBadge` `light` (on dark buttons) | `static-white` | `static-black` | |
+| `CountBadge` `dark` (contrasts with the page) | `primary` | `type-inverse` | |
+| `CountBadge` `inverse` (on a `primary` fill: the primary Button) | `primary-foreground` | `primary` | |
+| `CountBadge` `light` (on photos, red and see-through fills) | `static-white` | `static-black` | |
 
-`Badge` `default` and `CountBadge` `light` sit on photos and dark buttons, so they use the `static-*` tokens, which stay the same in any theme. Storybook: Foundations/Tag, Badge and CountBadge › Tokens (L1).
+`Badge` `default` and `CountBadge` `light` sit on photos and coloured or see-through fills, so they use the `static-*` tokens, which stay the same in any theme. `CountBadge` `inverse` is the badge on the primary Button: it's the opposite of `primary`, so in dark (a `grey-50` primary) it turns `grey-900` with `grey-50` text. CountBadge is mapped to the dark theme: inside `data-theme="dark"` `dark` becomes a `grey-50` badge with `grey-900` text and `inverse` a `grey-900` one with `grey-50` text. Storybook: Foundations/Tag, Badge and CountBadge › Tokens (L1).
 
 
 ### Form and list control tokens (L1)
@@ -348,7 +393,7 @@ Every interface colour on the client side (gallery, portfolio, print store, webs
 | Where | Token |
 |---|---|
 | Text, icons, borders and rings on a photo or a dark panel | `static-white`, with opacity for secondary text (`/80`, `/70`, `/60`) and hairlines (`/30`, `/15`, `/10`) |
-| White controls on a photo or dark panel: Lightbox "Buy a print" pill, Builder carousel arrows and counter, thumbnail number badges, the composed cover's buttons, switch knob, carousel dots, CountBadge `light` | bg `static-white` (`/90` hover), text `static-black` |
+| White controls on a photo or dark panel: Lightbox "Buy a print" pill, Builder carousel arrows and counter, thumbnail number badges, the composed cover's buttons, switch knob, carousel dots, CountBadge `light` (on photos, `negative` and `glass` buttons) | bg `static-white` (`/90` hover), text `static-black` |
 | Overlays and darkening on photos: tile hover, cover overlay, photo gradients, Builder selection rings, modal backdrops | `scrim` with opacity (`/15`–`/90`); inline gradients use `color-mix(in srgb, var(--scrim) N%, transparent)` |
 | Large dark panels, dark in any theme: store footer (wordmark, tagline and studio · photographer credit, then two link columns: **Shop**, one link per category to `/shop/{id}`, and **Gallery**, one link "{client} gallery" back to the gallery the client came from; headings `text-12-sb` uppercase `static-white-40`, links `text-14-r` `static-white-80` → `static-white` on hover; one column on phones, `2fr 1fr 1fr` from `md`; its oversized studio name, `static-white-10` at 18vw / 15vw, is hidden for now: `SHOW_FOOTER_WORDMARK` in `src/components/Layout.jsx`) and announcement bar, Lightbox, toasts, home packages band, full-bleed cover, Builder banner and toast | bg `static-black`, text `static-white` (`/N` for secondary) |
 | Dark backdrops behind photos while they load: sign-in photo panel, cover preview and thumbnails, website hero | bg `static-black` |
@@ -373,7 +418,7 @@ Every interface colour on the client side (gallery, portfolio, print store, webs
 | `FacePane` | camera `media-backdrop`, scan sweep `via-static-white-35`, rings `type-0` / `type-3`, match badge `success`, check badge `primary` + `primary-foreground`, backdrop `scrim-35` |
 | `DownloadPane` | pane `surface-1`, rows `surface-2`, allowance bar `primary` on `surface-1`, done circle `success` + `static-white`, PIN error `destructive` border + `type-error`, backdrop `scrim-35` |
 | `SignIn` | photo panel `static-black` with `from-scrim-70` gradient and `static-white` text, form `surface-1`, fields the `Field` tokens (`xl`), role cards the `ChoiceCard` tokens, errors `type-error` |
-| Store `Layout` | header `surface-0` + `border`, announcement bar and footer `static-black` + `static-white` (`/40`–`/90`), cart button `Button` `default` (`primary` → `primary-hover`) with `icon={Handbag}` and `count` (a `CountBadge` `light` in the right slot, capped at 999+); on phones `showText={!phone}` (`useIsPhone`) drops the "Cart" label, leaving the bag and the count with even 16px padding, named "Open cart, N items" |
+| Store `Layout` | header `surface-0` + `border`, announcement bar and footer `static-black` + `static-white` (`/40`–`/90`), cart button `Button` `default` (`primary` → `primary-hover`) with `icon={Handbag}` and `count` (a `CountBadge` `inverse` in the right slot, capped at 999+); on phones `showText={!phone}` (`useIsPhone`) drops the "Cart" label, leaving the bag and the count with even 16px padding, named "Open cart, N items" |
 | `ProductCard` / `PackageCard` | image ring `scrim-10`, quick-add `primary`; package card light `surface-1` + `border`, dark `primary` with `static-white/[0.06]` fills and `static-white` text, badge `static-white` + `static-black` or `primary` + `primary-foreground` (the cards' badges are hidden for now: `SHOW_BADGE` in `ProductCard.jsx`, `SHOW_BADGES` in `PackageCard.jsx`) |
 | `CropEditor` / `CroppedImage` | grid lines and handles `static-white` (`/60`), placeholder `surface-3` |
 | `Builder` | steps: line `border` → `primary`, pill `primary`; item pills (`SlotPill`, several items; on phones only the current item shows, as a full-width card under an "Item N of M" label, and the bottom bar's primary button reads "Next: {item}"): 12px corners, the current one outlined 2px in `edge-0` drawn inside its edge so the scrolling row never clips its corners; photo picker selected frame `primary`, unselected check `scrim-20` + `static-white-80` ring; carousel `static-white` arrows; banner `static-black` + `static-white`; notices use `ToastStack` (top); the Crop step has no print-quality note; bottom bar: summary `14-M`, then the total with the amount in `16-SB` `type-0` (a package's compare-at value struck through in `type-3` before it) and its label ("total", "package price", "From") in `12-R` `type-2`, then any selection warning in `12-R` `type-warning`. The top bar shows no price. Crop step: from `lg` (1024px) the controls panel is a 340px left column and the crop window, carousel and filmstrip fill the right (filmstrip thumbs are 64px tall with square corners, the current one ringed in `edge-0`). Bottom bar on the Photos step (≥768px): selected photos are 56px square-cornered thumbs, 8px apart, each opening the lightbox on click and carrying an always-visible `IconButton` `photo` `xs` (24px) ✕ 4px in from the top-right corner; below `lg` the crop comes first and the controls stack under it |
@@ -647,7 +692,7 @@ Each client-side component has its own spec. A spec covers anatomy, API, variant
 | `Dialog` / `DialogHeader` / `DialogBody` / `DialogFooter` / `DialogClose` (`Dialog.jsx`) | `open`, `onClose` (or `onOpenChange`), `variant`: `center` (default) · `panel`, `size`: `sm` · `md` · `lg`, `side`: `right` · `left` (panel), `title`, `description`, `onBack`, `header`, `footer`, `footerStart`, `label`, `initialFocus`, `touch` | Every modal surface, on Radix Dialog. `touch` (the store's cart drawer and Quick buy): on phones (< 640) the header's ← and ✕ are 40px `IconButton`s instead of 36px. `center`: a card 400 / 520 / 880px, `rounded-2xl`, title `20-M` (`16-SB` at `sm`), over everything (`z-70`); a bottom sheet with a drag handle on phones. `panel`: full height from the side, 440 / 460px inset 8px and `rounded-2xl` from 640px, the full screen on phones (`sm` is the 300px menu drawer), `z-50`, header divider. Three parts: `DialogHeader` (fixed: ←, `icon` in a 40px `surface-2` circle, title and `description` sub-text, an `actions` slot before ✕, `closable`), `DialogBody` (a slot for any content, the only part that scrolls; `padded`) and `DialogFooter` (fixed: `start` and `end` slots for checkboxes, icon buttons and text buttons; `stack` puts `start` on top and stacks the `end` buttons full width on phones; `stack={false}` keeps one row, with the `end` text buttons filling what `start` leaves). Items in `start` keep their full width even when pulled to the edge with a negative margin (`max-w-none`). Compose them as children, or pass `title` / `footer` (text CTAs, right) / `footerStart` (icon CTAs and a checkbox, left) and Dialog builds them. The story's Playground switches each footer part on and off (checkbox off by default). Backdrop `scrim-35` with a 2px blur. Spec: [Dialog.md](design-system/components/primitives/Dialog.md). Story: Foundations/Dialog |
 | `Chip` (`atoms.jsx`) | `selected`, `size`: `sm` (32, `12-M`) · `md` (36, `13-M`), `count`, `corner`: `pill` (default) · `rounded` (4px) · `sharp`, `icon` (14px at `sm`, 16px at `md`), `iconPosition`: `left` (default) · `right` (after the label and count) | Pill picked from a row; `primary` when selected. `count` adds a number after the label (`type-3`; `static-white-60` when selected): the dashboard's filter chips. The side with an icon loses 2px of padding |
 | `Tag` (`atoms.jsx`) | `tone`: `muted` · `neutral` · `dark` · `success` · `warn` · `danger` · `info`, `size`: `sm` (16, default) · `md` (20), `corner`: `pill` (default) · `rounded` (4px) · `sharp` | Price, ownership or status label, `11-SB tabular-nums` ("Free", "$15", "Yours"; order statuses "Pending", "Failed", "Shipped"). The dashboard's rows and tiles use `size="md"` (`muted`: "Hidden", "Draft"; `neutral` on grey rows) |
-| `CountBadge` (`atoms.jsx`) | `count`, `max` (999), `size`: `sm` (16) · `md` (18), `tone`: `dark` · `light`, `corner`: `pill` (default) · `rounded` (4px) · `sharp` | Number on an icon's corner |
+| `CountBadge` (`atoms.jsx`) | `count`, `max` (999), `size`: `sm` (16) · `md` (18), `tone`: `dark` · `inverse` · `light` (`COUNT_BADGE_TONES`), `corner`: `pill` (default) · `rounded` (4px) · `sharp` | Number on an icon's corner |
 | `Checkbox` / `Radio` (`atoms.jsx`) | `checked`; Checkbox `indeterminate` (a dash in the checked colours, `aria-checked="mixed"`; clicking calls `onChange(true)`), `onChange`, `disabled`, `children` (label); Radio `size`: `sm` (16) · `md` (20) | Without `onChange`: the 20px box / ring drawn inside a `role="checkbox"` / `role="radio"` row or card (visual only). With `onChange`: a complete `role="checkbox"` button, the box plus a `14-R` label (`type-1`, `type-0` when ticked); hovering darkens the box edge (`edge-1`), keyboard focus rings the box (dashboard settings and forms) |
 | `Switch` (`atoms.jsx`) | `checked`, `onChange(next)`, `label` (aria-label), `disabled`, `className` (layout) | On/off toggle: 40 × 24px track (`control-off` off, `primary` on), 20px white knob that slides 16px (0.25s, app curve). Keyboard focus: 2px `edge-focus` outline. Disabled fades to 40%. Put the visible label beside it. Spec: [Switch.md](design-system/components/primitives/Switch.md). Story: Foundations/Switch |
 | `Spinner` (`atoms.jsx`) | `size`: `sm` (16) · `md` (20) · `lg` (24), `label` | Ring spinner with `role="status"` |
@@ -774,7 +819,7 @@ The screens use these atoms instead of writing the patterns by hand: pane close 
 ## Backlog
 
 - Get the proposed type tokens (display, `24-M`, paragraph, `16-M`) reviewed and added to Figma.
-- Add a dark theme. With the L0 / L1 split this means a second set of L1 values pointing at other greys. The gallery footer's Dark background already does this locally (`DARK_TOKENS` in `src/gallery/templates/footer/Footer.jsx`) and could seed the global set.
+- Map the rest of the client-side components to the dark theme (L1 · Dark), IconButton, Chip and Tabs first since they sit next to Buttons, then decide where `data-theme="dark"` is set (gallery, Quick Buy, print store) and by whom.
 - Replace `window.confirm` for "Delete set", "Clear all" and "Unhide all" with a designed confirmation dialog.
 - Decide whether the heading typefaces (Fraunces, Cormorant Garamond, Geist Mono) and their sizes should become tokens, or stay a photographer-only branding choice. All four load on every gallery page today.
-- Promote the footer's `DARK_TOKENS` into a global dark theme, and drop the local override.
+- Replace the gallery and footer Dark backgrounds' `DARK_TOKENS` (`src/gallery/lib/background.js`, an inline style that points L1 straight at L0 greys) with `data-theme="dark"`, once the components inside them are mapped.

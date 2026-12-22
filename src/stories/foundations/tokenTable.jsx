@@ -1,14 +1,17 @@
 // Shared "Tokens (L1)" tables for the Foundations stories (Button, IconButton, Chip, Tabs, Tag, Badge,
 // CountBadge, Field, Select, Menu, Checkbox, Radio). Each cell shows a live swatch of the component token (the checker shows transparency), its name,
-// and the semantic token it points at, read from the stylesheet.
+// and the semantic token it points at, read from the stylesheet. Inside data-theme="dark" (the Theme control) it shows
+// the dark mapping where the component has one (src/index.css, the dark mapping after L1 · Dark).
+import { useLayoutEffect, useRef, useState } from 'react'
 
 export const TOKEN_STATES = ['', 'hover', 'active', 'focus', 'disabled']
 
+const DARK_RULE = /\[data-theme=['"]?dark['"]?\]/
 let raw
 /** The value a token is declared with in src/index.css (`var(--surface-2)` → `surface-2`), or null if undeclared. */
-function declared(name) {
+function declared(name, dark) {
   if (!raw) {
-    raw = new Map()
+    raw = { light: new Map(), dark: new Map() }
     for (const sheet of document.styleSheets) {
       let rules
       try { rules = sheet.cssRules } catch { continue }
@@ -16,21 +19,25 @@ function declared(name) {
         for (const r of list) {
           if (r.cssRules) walk(r.cssRules)
           if (!r.style) continue
-          for (const p of r.style) if (p.startsWith('--ui--') && !raw.has(p)) raw.set(p, r.style.getPropertyValue(p).trim())
+          const map = DARK_RULE.test(r.selectorText ?? '') ? raw.dark : raw.light
+          for (const p of r.style) if (p.startsWith('--ui--') && !map.has(p)) map.set(p, r.style.getPropertyValue(p).trim())
         }
       }
       walk(rules)
     }
   }
-  const v = raw.get(name)
+  const v = (dark && raw.dark.get(name)) || raw.light.get(name)
   return v == null ? null : v.replace(/^var\(--(.+)\)$/, '$1')
 }
 
 export function TokenCell({ name }) {
-  const target = declared(name)
+  const ref = useRef(null)
+  const [dark, setDark] = useState(false)
+  useLayoutEffect(() => setDark(!!ref.current?.closest('[data-theme="dark"]')))
+  const target = declared(name, dark)
   if (target == null) return <span className="text-11-r text-type-3">—</span>
   return (
-    <div className="flex items-center gap-1.5">
+    <div ref={ref} className="flex items-center gap-1.5">
       <span className="h-4 w-4 shrink-0 rounded-sm border border-focus-halo-strong bg-[conic-gradient(var(--surface-2)_25%,var(--surface-1)_0_50%,var(--surface-2)_0_75%,var(--surface-1)_0)] bg-[length:8px_8px]">
         <span className="block h-full w-full rounded-sm" style={{ background: `var(${name})` }} />
       </span>

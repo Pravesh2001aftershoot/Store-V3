@@ -239,9 +239,17 @@ const COUNT_SIZES = {
   md: 'h-[18px] min-w-[18px] px-1 text-10-sb',
 }
 
+const COUNT_TONES = {
+  dark: 'bg-(--ui--surface-count-badge-dark) text-(--ui--text-count-badge-dark)',
+  inverse: 'bg-(--ui--surface-count-badge-inverse) text-(--ui--text-count-badge-inverse)',
+  light: 'bg-(--ui--surface-count-badge-light) text-(--ui--text-count-badge-light)',
+}
+export const COUNT_BADGE_TONES = Object.keys(COUNT_TONES)
+
 /**
  * Number pinned to an icon's corner. Caps at `max` ("999+"). Position it with `className` (e.g. `absolute -right-1 -top-1`).
- * `corner`: `pill` (default), `rounded` (4px) or `sharp`.
+ * `corner`: `pill` (default), `rounded` (4px) or `sharp`. `tone`: `dark` (contrasts with the page, follows `primary`),
+ * `inverse` (on a `primary` fill: the primary Button), `light` (on photos, red and see-through fills; white in any theme).
  */
 export function CountBadge({ count, max = 999, size = 'sm', tone = 'dark', corner: cornerProp, className }) {
   const corner = useCorner(cornerProp)
@@ -252,7 +260,7 @@ export function CountBadge({ count, max = 999, size = 'sm', tone = 'dark', corne
         'inline-grid place-items-center leading-none tabular-nums',
         cornerClass(corner),
         COUNT_SIZES[size],
-        tone === 'dark' ? 'bg-(--ui--surface-count-badge-dark) text-(--ui--text-count-badge-dark)' : 'bg-(--ui--surface-count-badge-light) text-(--ui--text-count-badge-light)',
+        COUNT_TONES[tone] ?? COUNT_TONES.dark,
         className
       )}
     >

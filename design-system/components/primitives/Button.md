@@ -28,7 +28,7 @@ The pill-shaped action button used across the store, gallery, portfolio, website
 | `iconPosition` | `none` · `left` · `right` · `both` | `left` when `icon` is passed, otherwise `none` | Turns the icon on, on the left, the right or both sides, or off. Figma's Icon = Text only / Left / Right. At `both`, `icon` is the left one and `iconRight` the right one. |
 | `icon` | any Phosphor icon: a component (`Plus`) or an element (`<Check weight="bold" />`) | `Plus` once a position is on | The icon swap. Size and colour always come from the button: the size binds the box (12 / 16 / 20px) and the icon uses the text colour (`currentColor`), whatever `size` or `color` the element was given. `weight` is kept. |
 | `iconRight` | any Phosphor icon | `ArrowRight` | The right slot's icon at `iconPosition="both"`. Sized and coloured like `icon`. Ignored when `count` is set. |
-| `count` | number | | A `CountBadge` in the right slot, after the label, in place of a right icon. `0` still shows; leave it `undefined` (or `false`) to hide it. Size follows the button (16px tall `xs`–`xl`, 18px at `2xl`); tone follows the variant: `light` on `default`, `negative` and `glass`, `dark` on the rest. The badge is `aria-hidden`, so put the number in the button's name (`aria-label="Cart, 3 items"`). |
+| `count` | number | | A `CountBadge` in the right slot, after the label, in place of a right icon. `0` still shows; leave it `undefined` (or `false`) to hide it. Size follows the button (16px tall `xs`–`xl`, 18px at `2xl`); tone follows the variant: `inverse` on `default` (the opposite of `primary`, so it flips with the theme), `light` on `negative` and `glass`, `dark` on the rest. The badge is `aria-hidden`, so put the number in the button's name (`aria-label="Cart, 3 items"`). |
 | `countMax` | number | `99` | Above it the badge reads "99+". The store's cart button passes `999`. |
 | `showText` | boolean | `true` | `false` hides the label and leaves only the left and right slots: icon + icon (`iconPosition="both"`), icon + count, or one icon. If no slot is on, the left icon comes on (Plus unless `icon` says otherwise). Padding is the `both` padding on each side (see Sizes). A string `children` becomes the `aria-label` unless one is passed; pass `aria-label` yourself when `children` isn't a string. Status icons still swap in. |
 | `interaction` | `none` · `slide` · `nudge` · `lift` · `pop` · `rotate` · `wiggle` | `none` | The icons' hover motion from the interaction library. `none` turns it off. Works on every variant, `link` included. |
@@ -78,12 +78,27 @@ Each variant reads its own L1 tokens in `src/index.css`, named by the spec's var
 | `link` | `link` | same |
 
 - Surface tokens point at L1 surface tokens (for example `--ui--surface-primary: var(--primary)`, `--ui--surface-secondary-hover: var(--surface-3)`): `surface-1` / `-2` / `-3`, `primary` / `primary-hover`, `destructive` / `destructive-hover`, `destructive-bg` / `destructive-bg-hover` (negative secondary; negative tertiary's hover), `static-white` / `static-white-90` for light, and `surface-disabled` / `surface-disabled-inverse` for disabled. No Button token points at an L0 primitive.
-- Text tokens point at the L1 type tokens: `type-0` for secondary, tertiary, light, link and clear's hover/active (`--ui--text-secondary: var(--type-0)`), `type-1` for clear's default and focus, `type-inverse` for primary and negative, `type-error` for negative secondary and negative tertiary, and `type-disabled` / `type-disabled-inverse` for every `-disabled` text. The tokens are declared on `:root`, so re-pointing `type-*` inside a scope (the Dark footer) doesn't change button text.
+- Text tokens point at the L1 type tokens: `type-0` for secondary, tertiary, light, link and clear's hover/active (`--ui--text-secondary: var(--type-0)`), `type-1` for clear's default and focus, `type-inverse` for primary and negative, `type-error` for negative secondary and negative tertiary, and `type-disabled` / `type-disabled-inverse` for every `-disabled` text. The tokens are declared on `:root`, `[data-surface-area]` and `[data-theme]`, so they resolve again inside a scope that re-points `type-*` (a Dark gallery area or footer) and inside the dark theme.
 - Border tokens point at the L1 edge tokens: `edge-4` for tertiary default, hover and active (`--ui--border-tertiary: var(--edge-4)`), `edge-error` for negative tertiary default, hover and active, `edge-focus` for every `-focus`, `edge-disabled` for tertiary and negative tertiary disabled. Other borders are `transparent`.
 - `-active` (pressed) equals `-hover`; `-focus` equals the default, and `--ui--border-{variant}-focus` is the focus outline colour (`edge-focus`, grey-900).
 - `-disabled` uses the disabled tokens: text and icons `type-disabled` (`type-disabled-inverse` on dark fills), dark fills `surface-disabled-inverse`, light fills `surface-disabled`, borders `edge-disabled`.
 - Borders of variants without an edge are `transparent`.
-- Storybook: Foundations/Button › Tokens (L1) shows every token with a live swatch.
+- Storybook: Foundations/Button › Tokens (L1) shows every token with a live swatch; with Theme set to dark it shows the dark targets.
+
+### Dark theme
+
+Button is mapped to the dark theme: inside `data-theme="dark"` its tokens resolve against the dark L1 values (DesignSystem.md › L1 · Dark). These tokens point at a different L1 token in dark (the dark mapping block in `src/index.css`), still never at L0:
+
+| Token | Light → | Dark → |
+|---|---|---|
+| `--ui--surface-primary-disabled` / `--ui--text-primary-disabled` | `surface-disabled-inverse` / `type-disabled-inverse` | `surface-disabled` / `type-disabled` |
+| `--ui--text-negative` (+ `-hover`, `-active`, `-focus`) | `type-inverse` | `on-color` |
+| `--ui--surface-negative-disabled` / `--ui--text-negative-disabled` | `surface-disabled-inverse` / `type-disabled-inverse` | `surface-disabled` / `type-disabled` |
+| `--ui--text-light` (+ `-hover`, `-active`, `-focus`) | `type-0` | `static-black` |
+
+So in dark: primary is a `grey-50` pill with `grey-900` text (hover `grey-200`), secondary `grey-850` (hover `grey-800`), tertiary `grey-900` with a `grey-800` edge, clear's hover `grey-850`, negative stays `red-600` with light text, negative secondary `red-950` with `red-400` text, focus outlines `grey-50`. Disabled buttons use `grey-0-10` fills and `grey-0-35` text. The `count` badge follows too (CountBadge is mapped): on primary it's a `grey-900` badge with `grey-50` text, on secondary, tertiary and clear a `grey-50` one with `grey-900` text, on negative and glass white.
+
+Storybook: every Button story has a **Theme** control (light / dark), and Foundations/Button › Light and dark theme shows every variant, enabled and disabled, side by side.
 
 **Overrides.** A caller that sets a colour through `className` (a `bg-`, text-colour or `border-` colour class, in any state) takes that property over in every state: Button drops its token classes for it (`variantClasses()` in `Button.jsx`). The cover's on-photo outline button and the dashboard's red-text Delete buttons rely on this. Prefer a variant over an override.
 

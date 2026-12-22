@@ -5,6 +5,7 @@ import { ALL_ICONS, ICON_NAMES, PREFERRED_ICONS } from '../../components/ui/icon
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Button.md?raw'
 import { StateTokens } from './tokenTable'
+import { THEME_ARGS, THEME_ARG_TYPES, withTheme } from '../../../.storybook/theme'
 
 // With the icon on (Icon position left / right), every story uses the picked icon there; off, each story
 // shows its own sample icon.
@@ -16,7 +17,8 @@ export default {
   title: 'Foundations/Button',
   component: Button,
   parameters: specDocs(spec),
-  args: { children: 'Add to cart', variant: 'default', size: 'md', corner: 'pill', iconPosition: 'none', icon: 'Plus', iconRight: 'ArrowRight', count: undefined, countMax: 99, interaction: 'none', status: 'none', active: false, showText: true, disabled: false },
+  decorators: [withTheme],
+  args: { ...THEME_ARGS, children: 'Add to cart', variant: 'default', size: 'md', corner: 'pill', iconPosition: 'none', icon: 'Plus', iconRight: 'ArrowRight', count: undefined, countMax: 99, interaction: 'none', status: 'none', active: false, showText: true, disabled: false },
   argTypes: {
     variant: { control: 'inline-radio', options: BUTTON_VARIANTS },
     size: { control: 'inline-radio', options: BUTTON_SIZES },
@@ -32,6 +34,7 @@ export default {
     disabled: { control: 'boolean' },
     children: { control: 'text' },
     as: { control: false },
+    ...THEME_ARG_TYPES,
   },
 }
 
@@ -49,7 +52,7 @@ export const Variants = {
             <Button {...args} variant={v} className="relative">{v}</Button>
           </div>
         ) : (
-          <div key={v} className={v === 'light' ? 'rounded-xl bg-type-0 p-3' : 'p-3'}>
+          <div key={v} className={v === 'light' ? 'rounded-xl bg-static-black p-3' : 'p-3'}>
             <Button {...args} variant={v}>{v}</Button>
           </div>
         )
@@ -270,6 +273,31 @@ export const Tokens = {
           </div>
           <StateTokens prefix={name} />
         </section>
+      ))}
+    </div>
+  ),
+}
+
+/** Every variant in the light and the dark theme, side by side, with a disabled row. The dark panel sets `data-theme="dark"`: the L1 tokens re-point to dark L0 greys and the Button's tokens follow (src/index.css, L1 · Dark). Hover, press and Tab each one. */
+export const Themes = {
+  name: 'Light and dark theme',
+  args: { theme: 'light' },
+  argTypes: { theme: { table: { disable: true } } },
+  render: ({ theme, ...args }) => (
+    <div className="grid gap-4 lg:grid-cols-2">
+      {['light', 'dark'].map((t) => (
+        <div key={t} data-theme={t} className="space-y-3 rounded-xl border border-border bg-surface-0 p-4">
+          <span className="text-12-sb uppercase text-type-2">{t}</span>
+          {[false, true].map((disabled) => (
+            <div key={String(disabled)} className="flex flex-wrap items-center gap-2">
+              {BUTTON_VARIANTS.filter((v) => v !== 'glass').map((v) => (
+                <div key={v} className={v === 'light' ? 'rounded-full bg-static-black p-1' : ''}>
+                  <Button {...args} variant={v} disabled={disabled}>{v}</Button>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
       ))}
     </div>
   ),
