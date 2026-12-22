@@ -15,7 +15,7 @@ The collection heading editor: two tabs (Templates, Text) in the shared `EditorP
 3. **Tabs**: Templates · Text. Opens on Templates.
 4. **Templates tab**: two switch rows (and the collection picker), then one column of 5 template cards.
 5. **Text tab**: an intro hint (with picker and restore button), Position, then Label, Title and Note groups, each a field plus Font family / Weight dropdowns and a Text size control.
-6. **Footer**: "Reset all" (`headings.reset`) and "Done".
+6. **Footer**: "Done" only (no Reset); hidden when docked without `onClose`.
 
 ## API
 
@@ -138,7 +138,7 @@ Each is a `TextField`, then a **font row**, then a **Text size** `Segmented` (Sm
 
 | Width | Behaviour |
 |---|---|
-| Phone (< 640) | `EditorPane` bottom sheet (`58svh`, collapses to 64px); the stage fills the space above it and follows the collapse. Done and Reset all stack full width, Done on top, in the sheet footer (rules 1 and 2). Dropdowns (picker, Font family, Weight) open as a `BottomSheet` (rule 3). |
+| Phone (< 640) | `EditorPane` bottom sheet (`58svh`, collapses to 64px); the stage fills the space above it and follows the collapse. Done spans the full width of the sheet footer (rule 1); there's no Reset. Dropdowns (picker, Font family, Weight) open as a `BottomSheet` (rule 3). |
 | Tablet (640–1023) | 400px left pane, stage to the right. From 640 to 767 the dropdowns still open as a bottom sheet (`Select` switches at 768); from 768 they're popover lists. |
 | Desktop (≥ 1024) | Same as tablet, popover lists. |
 | Dashboard docked | `inline`: no stage, always open (no ✕ or Done). |

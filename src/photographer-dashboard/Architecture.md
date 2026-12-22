@@ -54,7 +54,7 @@ src/photographer-dashboard/
 │   ├── BrandKitsPage.jsx      /dashboard/brand-kit: the home. Search + a grid of kit cards (`KitCard`: the kit's logo via `BrandLogo` inside `GalleryProvider id={kitScope(id)}`, Default tag, gallery count, what's on) with a ⋯ `Menu` (Edit brand kit, Rename, Duplicate, Make default, Delete), a dashed New brand kit tile, `BottomCTA` on phones
 │   ├── RenameKitDialog.jsx    The Rename dialog (name, 40 characters)
 │   ├── BrandKitTab.jsx        /dashboard/brand-kit/:kitId: one kit's editor (sidebar hidden, `inGallery` in `PhotographerDashboard.jsx`). The preview toolbar starts with ← back + the kit's name; the docked editor column, the right-hand `PartsRail` (Logo, Watermark, Terms; `PARTS`), chips + sheets below 960px; `?part=` in the URL; an unknown `:kitId` redirects to the home. Renders inside `GalleryProvider id={kitScope(kit.id)}` and reuses `useGalleryWorkspace` for the template editors
-│   └── KitEditors.jsx         `LogoEditor`, `WatermarkEditor`, `TermsEditor` (one `EditorPane` each, built from the exported bodies `LogoBody`, `WatermarkBody`, `TermsBody`), `KitPanelEditor` (Design › Brand kit: Logo / Watermark / Terms tabs), the internal `MarkUpload`
+│   └── KitEditors.jsx         `LogoEditor`, `WatermarkEditor`, `TermsEditor` (one `EditorPane` each, built from the exported bodies `LogoBody`, `WatermarkBody`, `TermsBody`), the internal `MarkUpload`
 ├── templates/
 │   ├── TemplatesPage.jsx      /dashboard/templates: the home. Search + filter `Chip`s (All, Favourites, Prebuilt, Premium, My templates, with counts) + a grid of `TemplateCard`s (a `TemplateThumb`, a ♥ `IconButton`, a price / Owned `Tag`, kind · tag line, gallery count, a Buy button on unowned premium ones, a ⋯ `Menu` on custom ones: Edit template, Rename, Duplicate, Delete). `NewTemplateDialog` (name + Start from). Empty states for Favourites, My templates and no match. `BottomCTA` on phones
 │   ├── TemplateDetails.jsx    The details `Dialog` for a prebuilt / premium template: preview, description, tags, the four parts, colours, font, ♥, Customise a copy, Buy
@@ -62,7 +62,7 @@ src/photographer-dashboard/
 │   ├── TemplateThumb.jsx      A template drawn as a small page (cover, heading sample, grid; no footer) from its four parts; not interactive, goes inside a `TemplateCard`
 │   └── summary.js             `summarise(data)`: part names, colours and font for the details dialog; `COLUMNS_FOR` (photos per row by grid size) for the thumbnail
 ├── website/
-│   ├── WebsiteTab.jsx         /dashboard/website: every public page in one tab. `PAGES` (home → /site + `WebsiteEditor`, portfolio → /portfolio + `PortfolioEditor`; each with its `PART_META`, rail groups and first part); a Home | Portfolio `Tabs` switch, the page's preview + docked editor column + shared `PartsRail`; chips + sheet below 960px; `?page=` and `?part=` in the URL
+│   ├── WebsiteTab.jsx         /dashboard/website: every public page in one tab. `PAGES` (home → /site + `WebsiteEditor`, portfolio → /portfolio + `PortfolioEditor`; each with its `PART_META`, rail groups and first part); a Website | Portfolio `Tabs` switch (labels; ids stay `home` / `portfolio`), the page's preview + docked editor column + shared `PartsRail`; chips + sheet below 960px; `?page=` and `?part=` in the URL
 │   └── WebsiteEditor.jsx      One `EditorPane` per part (`PART_META`: title, tooltip detail, preview target): Site settings, Hero, About, Portfolio, Pricing, FAQ, Contact
 ├── albums/
 │   ├── AlbumsPage.jsx         /dashboard/albums: album cards (first spread), status `Tabs`, card menu; exports `AlbumForm` (New album modal: gallery, title, size, cover, auto design, spread count)
@@ -87,7 +87,7 @@ src/photographer-dashboard/
 ├── contacts/
 │   ├── contacts.js            Contacts model: saved contacts (`store-v3:contacts`), live gallery contacts from every gallery's approved lists (`galleryAccessStore(id)`), merged by email in `useContacts()`; `upsertContact` (the one way in, one contact per email), `TYPES`, `SOURCES`, `LIMITS`, validation, `filterContacts` + `ADDED_RANGES`, `exportCsv`, CSV template (`downloadTemplate`, `COLUMNS`) and import (`parseCsv`)
 │   ├── paths.js               CRM paths: `LEADS_PATH` (`/dashboard/crm/leads`), `FORMS_PATH` (`/dashboard/crm/forms`), `formPath(id)`, `leadsPath(formId)` (Leads filtered to one form)
-│   ├── LeadFormPicker.jsx     The Form `Select` + Edit form used by the Website tab's Home and Portfolio Contact editors
+│   ├── LeadFormPicker.jsx     The Form `Select` + Edit form used by the Website tab's Website and Portfolio Contact editors
 │   ├── forms.js               Lead forms model (`store-v3:contact-forms`): `FIELD_KINDS`, `useForms()`, `submitForm` (validate → `upsertContact` → save the response), `validate`, `formUrl`, `embedCode`, `websiteForm()` + `WEBSITE_FORM_ID` (the pre-built form the website shows)
 │   ├── FormsPage.jsx          /dashboard/crm/forms (CRM → Lead forms): the forms table (phones: a list), row `Menu`, New form
 │   ├── FormBuilder.jsx        /dashboard/crm/forms/:formId: words, `FormFieldRow` list + Add field `Menu`, live `LeadForm` preview (Edit / Preview `Tabs` below 1024px), Share

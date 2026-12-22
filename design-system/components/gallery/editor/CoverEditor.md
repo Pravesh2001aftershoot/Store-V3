@@ -16,7 +16,7 @@ The gallery cover editor: four tabs (Templates, Layout, Text, Photo) in the shar
 4. **Layout tab**: Photo, Background, Text, Logo, Margins and Overlay sections, showing only what the current cover uses.
 5. **Text tab**: Heading, Buttons and Top bar sections of text fields and switches.
 6. **Photo tab**: a card per cover photo (top-right buttons, always visible: Set focal point (a dialog), and edit: Choose from gallery / Upload new, both in a dialog). No steps.
-7. **Footer**: "Reset all" (resets the cover settings and the cover photos) and "Done".
+7. **Footer**: "Reset all" (resets the cover settings and the cover photos; only when `resettable`, so not in the dashboard) and "Done".
 
 ## API
 
@@ -33,6 +33,7 @@ The gallery cover editor: four tabs (Templates, Layout, Text, Photo) in the shar
 | `photos` | array | `[]` | The gallery's photos for the picker. |
 | `collections` | string[] | `[]` | Collection names for the picker chips. |
 | `inline` | boolean | `false` | Passed to `EditorPane`. |
+| `resettable` | boolean | `true` | Shows "Reset all" in the footer. The dashboard (`DesignStep`, `TemplateEditor`) passes `false`. |
 
 Settings are saved per gallery with `forGallery('cover', …)` (key `store-v3:gallery:{id}:cover`) and `forGallery('cover-photo', …)` (`…:cover-photo`).
 

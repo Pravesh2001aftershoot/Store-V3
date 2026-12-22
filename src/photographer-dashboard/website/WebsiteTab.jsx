@@ -22,7 +22,7 @@ const PORTFOLIO_ICONS = { profile: UserCircle, intro: TextAa, work: Images, cont
  */
 const PAGES = {
   home: {
-    label: 'Home',
+    label: 'Website',
     src: WEBSITE_PATH,
     meta: HOME_META,
     first: 'hero',
@@ -44,8 +44,8 @@ const PAGES = {
 const PAGE_TABS = Object.entries(PAGES).map(([id, p]) => ({ id, label: p.label }))
 
 /**
- * Website: every page of the photographer's public site in one tab: Home (the one-page site at
- * /site) and Portfolio (/portfolio). A Home | Portfolio switch picks the page; then it works like a
+ * Website: every page of the photographer's public site in one tab: Website (the one-page site at
+ * /site) and Portfolio (/portfolio). A Website | Portfolio switch picks the page; then it works like a
  * gallery's Design step: a live preview of that page, the picked part's editor docked on its right,
  * and an icon rail of the page's parts on the far right. Page and part are in the URL (`?page=`,
  * `?part=`), so either can be linked to; the preview scrolls to the part. Narrower than 960px: the

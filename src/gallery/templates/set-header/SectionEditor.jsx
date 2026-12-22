@@ -95,7 +95,6 @@ export default function SectionEditor({ open, onClose, collection, onCollection,
         tabs={TABS}
         tab={tab}
         onTab={setTab}
-        onReset={headings.reset}
         modal={false}
         inline={inline}
       >

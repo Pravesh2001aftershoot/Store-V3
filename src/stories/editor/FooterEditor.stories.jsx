@@ -16,7 +16,7 @@ const ease = [0.22, 1, 0.36, 1]
  * "Edit footer" on the page footer reopens it. Settings are seeded through `useFooterConfig` in this
  * story's own gallery.
  */
-function Demo({ template, surface }) {
+function Demo({ template, surface, resettable }) {
   const [footer, ready] = useSeededFooter({ template, layout: { surface } })
   const [editing, setEditing] = useState(true)
   const [peek, setPeek] = useState(false)
@@ -64,6 +64,7 @@ function Demo({ template, surface }) {
         footer={footer}
         photo={photo}
         photos={photos}
+        resettable={resettable}
       />
     </div>
   )
@@ -74,10 +75,11 @@ export default {
   component: FooterEditor,
   parameters: { ...specDocs(spec), layout: 'fullscreen', docs: { ...specDocs(spec).docs, story: { inline: false, height: '720px' } } },
   decorators: [withStoryGallery],
-  args: { template: 'simple', surface: 'white' },
+  args: { template: 'simple', surface: 'white', resettable: true },
   argTypes: {
     template: select(TEMPLATES, 'Story only: seeds the saved footer with this template'),
     surface: select(SURFACES, 'Story only: seeds the background'),
+    resettable: { control: 'boolean', description: 'Shows "Reset all". The dashboard passes false' },
     open: { control: false }, onClose: { control: false }, phone: { control: false }, peek: { control: false }, onPeek: { control: false },
     gallery: { control: false }, footer: { control: false }, photo: { control: false }, photos: { control: false }, inline: { control: false },
   },
@@ -98,3 +100,4 @@ export const StyleDark = { name: 'Style tab, dark', args: { template: 'statement
 export const Tablet = { name: 'Tablet', args: { template: 'grid' }, globals: { viewport: { value: 'tablet' } } }
 export const Phone = { name: 'Phone (sheet)', globals: { viewport: { value: 'phone' } } }
 export const PhoneSocials = { name: 'Phone, socials tab', globals: { viewport: { value: 'phone' } }, play: openTab('Socials') }
+export const NoReset = { name: 'Dashboard (no Reset all)', args: { resettable: false } }

@@ -5,7 +5,7 @@ Picks which lead form a public page shows. Used in the Website tab's two Contact
 | | |
 |---|---|
 | Source | `src/photographer-dashboard/contacts/LeadFormPicker.jsx` (default export) |
-| Used in | Dashboard: Website → Home → Contact (the `/site` Contact section), Website → Portfolio → Contact (the portfolio's Contact footer) |
+| Used in | Dashboard: Website → Website → Contact (the `/site` Contact section), Website → Portfolio → Contact (the portfolio's Contact footer) |
 | Built on | `Select`, `Button`, react-router `Link`, `useForms()` |
 | Story | Primitives/Lead form picker |
 

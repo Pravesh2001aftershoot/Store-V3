@@ -4,11 +4,10 @@ import { cn } from '../../lib/utils'
 import { Button, IconButton, Label, Section, Slider, Switch } from '../../components/ui'
 import EditorPane from '../../gallery/templates/editor/EditorPane'
 import { PositionGrid, Segmented, TextField } from '../../gallery/templates/cover/controls'
-import { LIMITS, LOGO_FONTS, LOGO_SIZES, MARK_FORMATS, WATERMARK_DEFAULT, readMark } from '../../data/brandKits'
+import { LIMITS, LOGO_FONTS, LOGO_SIZES, MARK_FORMATS, readMark } from '../../data/brandKits'
 
 // The Brand kit's editors, in the gallery editor's shell (EditorPane). Each part has a body (the
-// fields) so the Brand kit tab can dock them one per part (Logo, Watermark, Terms) and a gallery's
-// Design step can show them together as tabs (KitPanelEditor). `kit` is the kit being edited and
+// fields) so the Brand kit tab can dock them one per part (Logo, Watermark, Terms). `kit` is the kit being edited and
 // `onEdit(area, patch)` changes one area of it (`'logo'`, `'watermark'`, `'terms'`); it saves as you go.
 
 const SIZE_OPTIONS = LOGO_SIZES.map(({ id, label }) => ({ id, label }))
@@ -168,7 +167,7 @@ export function TermsBody({ kit, onEdit }) {
 /** Brand kit tab: one pane per part. */
 export function LogoEditor({ kit, onEdit, ...pane }) {
   return (
-    <EditorPane {...pane} modal={false} title="Customize logo" previewLabel="Preview logo" tabs={[{ id: 'logo', label: 'Logo' }]} tab="logo" onTab={() => {}} onReset={() => onEdit('logo', { mode: 'image', light: null, dark: null, text: { value: '', font: 'sans', bold: false, wide: false, upper: false }, coverSize: 'm', footerSize: 'm' })}>
+    <EditorPane {...pane} modal={false} title="Customize logo" previewLabel="Preview logo" tabs={[{ id: 'logo', label: 'Logo' }]} tab="logo" onTab={() => {}}>
       <LogoBody kit={kit} onEdit={onEdit} />
     </EditorPane>
   )
@@ -176,7 +175,7 @@ export function LogoEditor({ kit, onEdit, ...pane }) {
 
 export function WatermarkEditor({ kit, onEdit, photo, ...pane }) {
   return (
-    <EditorPane {...pane} modal={false} title="Customize watermark" previewLabel="Preview watermark" tabs={[{ id: 'watermark', label: 'Watermark' }]} tab="watermark" onTab={() => {}} onReset={() => onEdit('watermark', { ...WATERMARK_DEFAULT, on: false })}>
+    <EditorPane {...pane} modal={false} title="Customize watermark" previewLabel="Preview watermark" tabs={[{ id: 'watermark', label: 'Watermark' }]} tab="watermark" onTab={() => {}}>
       <WatermarkBody kit={kit} onEdit={onEdit} photo={photo} />
     </EditorPane>
   )
@@ -184,31 +183,9 @@ export function WatermarkEditor({ kit, onEdit, photo, ...pane }) {
 
 export function TermsEditor({ kit, onEdit, ...pane }) {
   return (
-    <EditorPane {...pane} modal={false} title="Terms & conditions" previewLabel="Preview footer" tabs={[{ id: 'terms', label: 'Terms' }]} tab="terms" onTab={() => {}} onReset={() => onEdit('terms', { on: false, title: 'Terms & conditions', body: '' })}>
+    <EditorPane {...pane} modal={false} title="Terms & conditions" previewLabel="Preview footer" tabs={[{ id: 'terms', label: 'Terms' }]} tab="terms" onTab={() => {}}>
       <TermsBody kit={kit} onEdit={onEdit} />
     </EditorPane>
   )
 }
 
-/**
- * A gallery's Design step › Brand kit: the kit the gallery uses, edited in place — Logo, Watermark,
- * Terms — as tabs. Same fields as the Brand kit tab.
- */
-export function KitPanelEditor({ kit, onEdit, photo, ...pane }) {
-  const [tab, setTab] = useState('logo')
-  return (
-    <EditorPane
-      {...pane}
-      modal={false}
-      title="Brand kit"
-      previewLabel="Preview gallery"
-      tabs={[{ id: 'logo', label: 'Logo' }, { id: 'watermark', label: 'Watermark' }, { id: 'terms', label: 'Terms' }]}
-      tab={tab}
-      onTab={setTab}
-    >
-      {tab === 'logo' && <LogoBody kit={kit} onEdit={onEdit} />}
-      {tab === 'watermark' && <WatermarkBody kit={kit} onEdit={onEdit} photo={photo} />}
-      {tab === 'terms' && <TermsBody kit={kit} onEdit={onEdit} />}
-    </EditorPane>
-  )
-}

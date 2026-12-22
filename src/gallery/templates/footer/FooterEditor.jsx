@@ -20,7 +20,7 @@ const TABS = [
  * Footer editor. Same shell as the cover editor (left pane / phone sheet). Non-modal, so the
  * preview beside it can scroll: a footer is often taller than the space left for it.
  */
-export default function FooterEditor({ open, onClose, phone, peek, onPeek, gallery, footer, photo, photos, inline = false }) {
+export default function FooterEditor({ open, onClose, phone, peek, onPeek, gallery, footer, photo, photos, inline = false, resettable = true }) {
   const [tab, setTab] = useState('templates')
   return (
     <EditorPane
@@ -34,7 +34,7 @@ export default function FooterEditor({ open, onClose, phone, peek, onPeek, galle
       tabs={TABS}
       tab={tab}
       onTab={setTab}
-      onReset={footer.reset}
+      onReset={resettable ? footer.reset : undefined}
       modal={false}
       inline={inline}
     >

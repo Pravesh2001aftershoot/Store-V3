@@ -183,7 +183,7 @@ Hovering a photo shows its check outline and, in All or Removed, its collection 
    - Grid: the grid.
    - Headings: the collection being edited.
    - Footer: the bottom, after loading the whole grid.
-3. Docked editors have no ✕ or **Done**, and Esc does nothing; **Reset all** stays in the footer. Steps are switched in the left rail, parts in the right rail.
+3. Docked editors have no ✕ or **Done**, and Esc does nothing. No design editor has a Reset, so a docked editor has no footer at all, and a bottom sheet's footer has only **Done**. Steps are switched in the left rail, parts in the right rail.
 4. The open part is in the URL (`?part=grid`), so it can be linked to and survives a reload. Switching parts replaces the history entry, so Back leaves the step instead of walking through parts.
 5. The last button in the preview toolbar ("Hide editor panel" / "Show editor panel", a right-hand sidebar icon, filled while the panel shows) collapses the editor column so the preview takes its width, and expands it again (0.3s, app curve). The parts rail stays. Clicking a different part in the rail shows the panel again with that editor. Hidden isn't remembered: it's shown again when you come back to Design.
 
@@ -196,18 +196,14 @@ Hovering a photo shows its check outline and, in All or Removed, its collection 
 1. The pane (title "Gallery info") has four underline tabs in its header, like the other editors, opening on **Details**: **Details** (Gallery title, Client name, Date — same limits, placeholders and hints as the Gallery settings modal — then **Delete gallery**), **Template**, **Background** (a "Gallery background" section with three-column swatches: Default, White, Page, Grey, Dark; a click saves it, sets the Cover's and Footer's own Background back to **Gallery**, and the preview recolours the cover, nav bar, grid, headings and footer at once) and **Store** (a labelled, full-width **Print store catalog** select and **Brand kit** select).
 1a. The Cover (composed covers) and Footer editors' **Background** swatches start with **Gallery**, the default, which follows the gallery background; any other swatch overrides it for that part only.
    - **Template** is a two-column grid of `TemplateCard`s, one per template the photographer can use (prebuilt, owned premium and custom; favourites first, marked with a white ♥ on the preview). The one the gallery was last set to has the ✓. Clicking one copies its cover, grid, heading and footer style (with its colours and fonts) into the gallery and toasts "Now using <name>"; the gallery's photos, words and social links stay. Premium templates not bought yet aren't listed. **Browse and buy templates** opens the Templates page.
-   - **Brand kit** is a select of every kit (the default is labelled "· Default"). Picking one links this gallery to it and toasts "Now using <kit>". The gallery's look doesn't change; logo, watermark and terms follow the kit, which is edited under Design › Brand kit.
+   - **Brand kit** is a select of every kit (the default is labelled "· Default"). Picking one links this gallery to it and toasts "Now using <kit>". The gallery's look doesn't change; logo, watermark and terms follow the kit, which is edited in the Brand kit section.
 2. Changes save as you type, with no Save button or toast, like the other editors. An empty title shows "Required — the last title is kept" and isn't saved; an empty client name uses the title; an empty date keeps the last date.
 3. **Delete gallery** asks first, then deletes, toasts "<title> deleted" and goes to the Galleries grid. Disabled when it's the last gallery ("You need at least one gallery.").
 4. There's no Reset all. The same fields are also in the Gallery settings modal, opened from the gallery card's menu.
 
-### Brand kit part
-1. The sixth part (**Brand kit**, `Palette`, last in the parts rail and the last chip) opens a pane with tabs **Logo**, **Watermark** and **Terms**. The tooltip shows the kit's name. The preview scrolls to the cover.
-2. Logo, Watermark and Terms are the Brand kit section's own editors (see Brand kit), editing the kit this gallery uses. Changes save as you type and show in the preview.
-
 ### Editors
-- **Cover, Collection headings, Footer** behave exactly as in the client gallery: same tabs, templates, limits and Reset all. See the app-wide [Interaction.md](../../Interaction.md).
-- **Grid:** arrangement cards (Vertical masonry or Horizontal rows), Photo size (Small, Medium, Large), Spacing (Airy, Thin, None), **Corners** ("The shape of each photo.": Edgy, Rounded), **Reveal** ("How photos appear as the gallery loads and as they scroll into view.": a dropdown, a bottom sheet on phones, with None, Basic - Blur, Basic - Color, Pop, Align, Zoom, Parallax, Unveil; picking one replays it on the photos in the preview) and a **Hover effect** switch ("Photos zoom in slightly and darken under the pointer."). Each change shows in the preview straight away. Reset all goes back to Vertical · Medium · Thin, Edgy corners, Reveal None, hover effect on.
+- **Cover, Collection headings, Footer** behave as in the client gallery (same tabs, templates and limits) but without **Reset all**: `DesignStep` and `TemplateEditor` pass `resettable={false}` to `CoverEditor` and `FooterEditor`, and `SectionEditor` has no reset anywhere. See the app-wide [Interaction.md](../../Interaction.md).
+- **Grid:** arrangement cards (Vertical masonry or Horizontal rows), Photo size (Small, Medium, Large), Spacing (Airy, Thin, None), **Corners** ("The shape of each photo.": Edgy, Rounded), **Reveal** ("How photos appear as the gallery loads and as they scroll into view.": a dropdown, a bottom sheet on phones, with None, Basic - Blur, Basic - Color, Pop, Align, Zoom, Parallax, Unveil; picking one replays it on the photos in the preview) and a **Hover effect** switch ("Photos zoom in slightly and darken under the pointer."). Each change shows in the preview straight away. There's no Reset all.
 - In Headings, picking a collection in the Text tab scrolls the preview to that collection.
 
 ### Preview frame
@@ -294,7 +290,7 @@ Hovering a photo shows its check outline and, in All or Removed, its collection 
 
 ## Website › Page switch
 
-The Website tab edits every public page. Its first control is a **Home | Portfolio** switch (Foundations `Tabs` `fill` `sm`, a radio group labelled "Page"): docked it is the whole heading of the preview toolbar (200px), below 960px a full-width row above the part chips. Picking a page swaps the preview (`/site` or `/portfolio`), the parts rail or chips, and the editor, and writes `?page=home|portfolio` to the URL (replacing the history entry) with `?part=` cleared, since both pages have a Contact part. Docked, the page opens on its first part (Home: Hero, Portfolio: Profile); below 960px no editor is open until a chip is tapped. A missing or unknown `?page=` means Home. The old `/dashboard/portfolio` redirects to `?page=portfolio`, and the "change them in Portfolio › Profile / Portfolio › Work" links in the Home editors open that page and part.
+The Website tab edits every public page. Its first control is a **Website | Portfolio** switch (Foundations `Tabs` `fill` `sm`, a radio group labelled "Page"): docked it is the whole heading of the preview toolbar (200px), below 960px a full-width row above the part chips. Picking a page swaps the preview (`/site` or `/portfolio`), the parts rail or chips, and the editor, and writes `?page=home|portfolio` to the URL (replacing the history entry) with `?part=` cleared, since both pages have a Contact part. Docked, the page opens on its first part (Website: Hero, Portfolio: Profile); below 960px no editor is open until a chip is tapped. A missing or unknown `?page=` means Website (`home`). The old `/dashboard/portfolio` redirects to `?page=portfolio`, and the "change them in Portfolio › Profile / Portfolio › Work" links in the Website page's editors open that page and part.
 
 ## Website › Portfolio page
 
@@ -376,7 +372,7 @@ A kit's settings only, edited like a gallery's Design step, with the sidebar hid
 
 ### Docked (960px and wider)
 1. The preview (a sample gallery wearing the kit) fills the middle; its toolbar starts with **←** and the kit's name, then the device switch, Reload, Open and the editor-column toggle. The open editor docks on the right; the parts rail is on the far right: **Logo** (`Signature`), **Watermark** (`Stamp`), **Terms & conditions** (`FileText`). Tooltips (to the left) show each part's name and current setting ("Text logo", "Text · 50%", "Off").
-2. One editor is always open, Logo to start. Picking a part swaps the editor and scrolls the preview: Logo to the cover, Watermark to the grid, Terms to the footer. The part (`?part=`) is in the URL; a part replaces the history entry. Docked editors have no ✕ or **Done**; **Reset all** stays in the footer (Logo and Watermark reset to their defaults, Terms to off with an empty text).
+2. One editor is always open, Logo to start. Picking a part swaps the editor and scrolls the preview: Logo to the cover, Watermark to the grid, Terms to the footer. The part (`?part=`) is in the URL; a part replaces the history entry. Docked editors have no ✕ or **Done**, and there's no Reset, so they have no footer; as a bottom sheet (below 960px) the footer has only **Done**.
 3. Changes save as you type; there's no Save button. Opening another kit from the home loads its preview.
 
 ### Kit menu (⋯) and New brand kit
@@ -424,7 +420,7 @@ A kit's settings only, edited like a gallery's Design step, with the sidebar hid
 
 ### Editor (`/dashboard/templates/<id>`)
 1. Built like the Brand kit editor: the preview (a sample gallery wearing the template) in the middle, its toolbar starting with **←** (back to Templates), the name and a pencil that opens the Rename dialog, then the device switch, Reload, Open and the editor-column toggle. The open editor docks on the right (960px and wider); the parts rail is on the far right: **Cover** (`Panorama`), **Grid**, **Collection headings**, **Footer**. Colour is the cover's and the footer's background; fonts are in Collection headings.
-2. One editor is always open, Cover to start; the preview scrolls to the part (`?part=cover|grid|headings|footer`). The editors are the gallery's (see Gallery: Design › Editors). Changes save as you type. Galleries already on the template don't change until the template is picked for them again.
+2. One editor is always open, Cover to start; the preview scrolls to the part (`?part=cover|grid|headings|footer`). The editors are the gallery's (see Gallery: Design › Editors), with no Reset all. Changes save as you type. Galleries already on the template don't change until the template is picked for them again.
 3. Not docked: ← and the name, then chips for the four parts above a full-width preview; a chip opens its editor as a bottom sheet. An unknown id, or a prebuilt or premium one, goes back to the home.
 
 ## Album designer

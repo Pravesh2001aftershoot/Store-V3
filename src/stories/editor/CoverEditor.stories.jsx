@@ -12,7 +12,7 @@ import spec from '../../../design-system/components/gallery/editor/CoverEditor.m
  * the space beside (tablet / desktop) or above (phone) the editor. Open by default; "Edit cover"
  * reopens it. Settings are seeded through `useCoverConfig` in this story's own gallery.
  */
-function Demo({ template, buttons }) {
+function Demo({ template, buttons, resettable }) {
   const [cover, media, ready] = useSeededCover({
     template,
     show: buttons ? {} : { primaryCta: false, secondaryCta: false },
@@ -47,6 +47,7 @@ function Demo({ template, buttons }) {
         media={media}
         photos={photos}
         collections={collections}
+        resettable={resettable}
       />
     </>
   )
@@ -57,9 +58,10 @@ export default {
   component: CoverEditor,
   parameters: { ...specDocs(spec), layout: 'fullscreen', docs: { ...specDocs(spec).docs, story: { inline: false, height: '720px' } } },
   decorators: [withStoryGallery],
-  args: { template: 'full-bleed', buttons: true },
+  args: { template: 'full-bleed', buttons: true, resettable: true },
   argTypes: {
     template: select(ALL_TEMPLATES, 'Story only: seeds the saved cover with this template'),
+    resettable: { control: 'boolean', description: 'Shows "Reset all". The dashboard passes false' },
     buttons: { control: 'boolean', description: 'Story only: false turns both buttons off (Text tab greys out Arrangement and Size)' },
     open: { control: false }, onClose: { control: false }, phone: { control: false }, peek: { control: false }, onPeek: { control: false },
     gallery: { control: false }, photo: { control: false }, cover: { control: false }, media: { control: false },
@@ -86,3 +88,4 @@ export const Tablet = { name: 'Tablet', globals: { viewport: { value: 'tablet' }
 export const TabletLayout = { name: 'Tablet, layout tab', globals: { viewport: { value: 'tablet' } }, play: openTab('Layout') }
 export const Phone = { name: 'Phone (sheet)', globals: { viewport: { value: 'phone' } } }
 export const PhoneText = { name: 'Phone, text tab', globals: { viewport: { value: 'phone' } }, play: openTab('Text') }
+export const NoReset = { name: 'Dashboard (no Reset all)', args: { resettable: false } }

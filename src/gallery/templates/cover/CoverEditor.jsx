@@ -26,7 +26,7 @@ export { PANE_W, SHEET_H, PEEK_H }
  * and as a bottom sheet on phones that can collapse to a bar to preview the full cover.
  * There's no dimming backdrop: the cover beside/above it is the live preview.
  */
-export default function CoverEditor({ open, onClose, phone, peek, onPeek, gallery, photo, cover, media, photos = [], collections = [], inline = false }) {
+export default function CoverEditor({ open, onClose, phone, peek, onPeek, gallery, photo, cover, media, photos = [], collections = [], inline = false, resettable = true }) {
   const [tab, setTab] = useState('templates')
 
   return (
@@ -41,7 +41,7 @@ export default function CoverEditor({ open, onClose, phone, peek, onPeek, galler
       tabs={TABS}
       tab={tab}
       onTab={setTab}
-      onReset={() => { cover.reset(); media?.reset() }}
+      onReset={resettable ? () => { cover.reset(); media?.reset() } : undefined}
       inline={inline}
     >
       {tab === 'templates' && <TemplatesTab cover={cover} photo={photo} slots={media.slots} gallery={gallery} />}

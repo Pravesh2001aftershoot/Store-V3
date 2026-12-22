@@ -16,7 +16,7 @@ The gallery footer editor: four tabs (Templates, Content, Socials, Style) in the
 4. **Content tab**: Brand, Message, Contact and Links & small print sections.
 5. **Socials tab**: a Show socials switch and style, the profile rows, and "Add a profile" chips.
 6. **Style tab**: background swatches and, for the Photo card template, a photo picker.
-7. **Footer**: "Reset all" (back to the Simple template with default words and socials) and "Done".
+7. **Footer**: "Reset all" (back to the Simple template with default words and socials; only when `resettable`, so not in the dashboard) and "Done".
 
 ## API
 
@@ -31,6 +31,7 @@ The gallery footer editor: four tabs (Templates, Content, Socials, Style) in the
 | `photo` | object | | The card photo, for thumbnails. |
 | `photos` | array | | Gallery photos for the Photo card picker. Required on the Style tab (`photos.slice` is unguarded). |
 | `inline` | boolean | `false` | Passed to `EditorPane`. |
+| `resettable` | boolean | `true` | Shows "Reset all" in the footer. The dashboard (`DesignStep`, `TemplateEditor`) passes `false`. |
 
 Saved per gallery with `forGallery('footer', …)` (key `store-v3:gallery:{id}:footer`).
 

@@ -1,21 +1,20 @@
 # BrandKitEditors
 
-The Brand kit's own editors — Logo, Watermark and Terms & conditions — in the gallery editor's shell (`EditorPane`), plus the panel a gallery's Design step uses to edit its kit in place. (A gallery's look — cover, grid, headings, footer — is a template, not part of the kit.)
+The Brand kit's own editors — Logo, Watermark and Terms & conditions — in the gallery editor's shell (`EditorPane`). (A gallery's look — cover, grid, headings, footer — is a template, not part of the kit.)
 
 | | |
 |---|---|
-| Source | `src/photographer-dashboard/brand/KitEditors.jsx` (`LogoEditor`, `WatermarkEditor`, `TermsEditor`, `KitPanelEditor`; bodies `LogoBody`, `WatermarkBody`, `TermsBody`) |
-| Used in | Dashboard › Brand kit (`BrandKitTab.jsx`, one editor per part, docked); Design step › Brand kit (`KitPanelEditor`, tabs) |
+| Source | `src/photographer-dashboard/brand/KitEditors.jsx` (`LogoEditor`, `WatermarkEditor`, `TermsEditor`; bodies `LogoBody`, `WatermarkBody`, `TermsBody`) |
+| Used in | Dashboard › Brand kit (`BrandKitTab.jsx`, one editor per part, docked) |
 | Built on | `EditorPane`, `Section`, `Segmented`, `TextField`, `PositionGrid`, `Slider`, `Switch`, `Button`, `IconButton`, `Label` |
 
 
 ## Anatomy
 
-1. **Pane**: `EditorPane` (docked `inline`, or the bottom sheet below 960px). Title: Customize logo · Customize watermark · Terms & conditions · Brand kit. Footer: Reset all.
+1. **Pane**: `EditorPane` (docked `inline`, or the bottom sheet below 960px). Title: Customize logo · Customize watermark · Terms & conditions. No Reset: docked, the pane has no footer; as a bottom sheet the footer has only Done.
 2. **Logo**: Use (Images / Text logo); Logo images (two upload rows: Dark logo on a white swatch, Light logo on a black swatch) or Text logo (Name, Font, Bold, Capitals, Wide spacing); Size (On the cover, In the footer: Small / Medium / Large).
 3. **Watermark**: Show watermark; Mark (Text or Image: text, colour or upload); Appearance (Size, Opacity, Rotation sliders; Flip horizontally, Flip vertically); Placement (the 3 × 3 grid; Distance from the edge); Show on (Photo grid, Full-size view). Everything under the switch fades to 50% and stops taking input while it's off.
 4. **Terms**: Show terms; Title (40); Terms (4,000, multi-line). Errors: "Add your terms, or turn this off".
-5. **Brand kit panel** (Design step): tabs Logo · Watermark · Terms.
 
 ## API
 

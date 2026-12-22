@@ -10,7 +10,7 @@ import { Select } from '../../components/ui/Select'
  * still switch their own view from the gallery's Layout menu; that only changes it for them.
  * Same shell as the gallery's other editors.
  */
-export default function GridEditor({ open, onClose, phone, peek, onPeek, inline, grid, setGrid, resetGrid }) {
+export default function GridEditor({ open, onClose, phone, peek, onPeek, inline, grid, setGrid }) {
   return (
     <EditorPane
       open={open}
@@ -25,7 +25,6 @@ export default function GridEditor({ open, onClose, phone, peek, onPeek, inline,
       tabs={[{ id: 'layout', label: 'Layout' }]}
       tab="layout"
       onTab={() => {}}
-      onReset={resetGrid}
     >
       <Section title="Arrangement" hint="How photos flow down the page.">
         <div className="grid grid-cols-2 gap-2">

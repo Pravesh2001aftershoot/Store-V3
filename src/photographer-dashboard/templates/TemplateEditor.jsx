@@ -92,10 +92,10 @@ function Workspace({ template, tpl }) {
 
   const editors = (
     <>
-      <CoverEditor {...shared} open={editing === 'cover'} gallery={ws.gallery} photo={ws.media.photo} cover={ws.cover} media={ws.media} photos={ws.photos} collections={ws.sections.map((s) => s.title)} />
-      <GridEditor {...shared} open={editing === 'grid'} grid={ws.grid} setGrid={ws.setGrid} resetGrid={ws.resetGrid} />
+      <CoverEditor {...shared} open={editing === 'cover'} gallery={ws.gallery} photo={ws.media.photo} cover={ws.cover} media={ws.media} photos={ws.photos} collections={ws.sections.map((s) => s.title)} resettable={false} />
+      <GridEditor {...shared} open={editing === 'grid'} grid={ws.grid} setGrid={ws.setGrid} />
       <SectionEditor open={editing === 'headings'} onClose={shared.onClose} inline={docked} collection={heading} onCollection={setHeading} sections={ws.sections} headings={ws.headings} photos={ws.photos} cover={ws.cover.config} />
-      <FooterEditor {...shared} open={editing === 'footer'} gallery={ws.gallery} footer={ws.footer} photo={ws.footerPhoto} photos={ws.photos} />
+      <FooterEditor {...shared} open={editing === 'footer'} gallery={ws.gallery} footer={ws.footer} photo={ws.footerPhoto} photos={ws.photos} resettable={false} />
     </>
   )
   const rename = <RenameKitDialog title="Rename template" open={renaming} onClose={() => setRenaming(false)} kit={template} onSave={(name) => tpl.rename(template.id, name)} />
