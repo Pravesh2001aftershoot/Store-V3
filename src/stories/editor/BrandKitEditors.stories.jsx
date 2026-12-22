@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { LogoEditor, TermsEditor, WatermarkEditor } from '../../photographer-dashboard/brand/KitEditors'
+import { LogoEditor, SocialsEditor, TermsEditor, WatermarkEditor } from '../../photographer-dashboard/brand/KitEditors'
 import { useBrandKits } from '../../data/brandKits'
 import { useBreakpoint } from '../../gallery/lib/hooks'
 import { coverPhoto, withStoryGallery } from '../templates/fixtures'
@@ -50,4 +50,9 @@ export const TextLogo = {
 export const Watermark = { render: () => <Demo Editor={WatermarkEditor} seed={{ watermark: { on: true, kind: 'text', text: '© Esteban Gill', rotation: -20, opacity: 60 } }} /> }
 export const WatermarkOff = { name: 'Watermark, off', render: () => <Demo Editor={WatermarkEditor} seed={OFF} /> }
 export const Terms = { render: () => <Demo Editor={TermsEditor} seed={{ terms: { on: true, title: 'Terms & conditions', body: 'Photos are for personal use only.' } }} /> }
+export const Socials = {
+  name: 'Social links',
+  render: () => <Demo Editor={SocialsEditor} seed={{ socials: [{ platform: 'instagram', value: '@estebangill' }, { platform: 'tiktok', value: 'estebangill' }, { platform: 'website', value: 'estebangill.com' }] }} />,
+}
+export const SocialsUnset = { name: 'Social links, not set up (profile defaults)', render: () => <Demo Editor={SocialsEditor} seed={{ socials: null }} /> }
 export const Phone = { name: 'Phone (sheet)', globals: { viewport: { value: 'phone' } }, render: () => <Demo Editor={LogoEditor} extra={{ inline: false }} /> }

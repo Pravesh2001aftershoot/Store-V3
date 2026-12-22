@@ -6,7 +6,7 @@ The gallery footer editor: four tabs (Templates, Content, Socials, Style) in the
 |---|---|
 | Source | `src/gallery/templates/footer/FooterEditor.jsx` (`export default FooterEditor`). Options and rules in `footer/config.js` |
 | Used in | `FooterSection` (gallery page, opened by "Edit footer"; it also draws the preview stage and locks page scroll). Dashboard: `DesignStep`, docked `inline` with no `onClose` on wide screens, as a sheet otherwise |
-| Built on | `EditorPane` (`modal={false}`), `FitThumb`, `Footer`; controls `Section`, `Label`, `Segmented`, `Swatches`, `Switch`, `TextField`; the Foundations `Button`, `IconButton`, `Field`, [TemplateCard](../../primitives/TemplateCard.md) and [PhotoTile](../../primitives/PhotoTile.md); Phosphor `Plus`, `Trash` and the platform logos |
+| Built on | `EditorPane` (`modal={false}`), `FitThumb`, `Footer`; controls `Section`, `Label`, `Segmented`, `Swatches`, `Switch`, `TextField`; [SocialProfiles](SocialProfiles.md) (social rows); the Foundations `Button`, `Alert`, [TemplateCard](../../primitives/TemplateCard.md) and [PhotoTile](../../primitives/PhotoTile.md) |
 
 ## Anatomy
 
@@ -14,7 +14,7 @@ The gallery footer editor: four tabs (Templates, Content, Socials, Style) in the
 2. **Tabs**: Templates · Content · Socials · Style. Opens on Templates.
 3. **Templates tab**: one column of 6 template cards at their true height.
 4. **Content tab**: Brand, Message, Contact and Links & small print sections.
-5. **Socials tab**: a Show socials switch and style, the profile rows, and "Add a profile" chips.
+5. **Socials tab**: a Show socials switch and style, then `SocialProfiles` (a note on where the list comes from, the profile rows and "Add a profile" buttons).
 6. **Style tab**: background swatches and, for the Photo card template, a photo picker.
 7. **Footer**: "Reset all" (back to the Simple template with default words and socials; only when `resettable`, so not in the dashboard) and "Done".
 
@@ -27,7 +27,7 @@ The gallery footer editor: four tabs (Templates, Content, Socials, Style) in the
 | `phone` | boolean | | Bottom sheet layout (`useBreakpoint() === 'mobile'` in `FooterSection`). |
 | `peek`, `onPeek` | boolean, function | | Phone sheet collapse, owned by the caller. |
 | `gallery` | object | | For the template thumbnails. |
-| `footer` | `useFooterConfig()` result | | `config` (`layout`, `show`, `content`, `socials`), `setLayout`, `setShow`, `setContent`, `setSocials`, `applyTemplate`, `reset`. |
+| `footer` | `useFooterConfig()` result | | `config` (`layout`, `show`, `content`, `socials`), `setLayout`, `setShow`, `setContent`, `setSocials`, `resetSocials`, `fromKit` (`{ name, own }` when the gallery's brand kit has social links), `applyTemplate`, `reset`. |
 | `photo` | object | | The card photo, for thumbnails. |
 | `photos` | array | | Gallery photos for the Photo card picker. Required on the Style tab (`photos.slice` is unguarded). |
 | `inline` | boolean | `false` | Passed to `EditorPane`. |
@@ -89,20 +89,11 @@ Errors turn the field border and message `destructive` (#dc2626), only while the
 - Toggle "Show socials", hint "{filled} of {total} filled in".
 - **Display as** `Segmented`: Icons · Names. While socials are off it sits in a wrapper at 50% opacity, `pointer-events-none`, `aria-disabled`.
 
-### Your profiles
+### Your profiles and Add a profile
 
-- `Section` "Your profiles", hint "Type a handle or paste a link. Empty ones stay hidden." The whole section drops to 50% while socials are off, but stays clickable.
-- **Empty state:** a dashed `rounded-xl` box, 16px x / 20px y padding, centred `13-R type-2` "No profiles yet. Add one below."
-- **Rows** (`SocialRow`), 10px apart (`space-y-2.5`): a Foundations `Field` (`size="md"`, 40px, `14-R`): the 16px platform logo as its `icon`, `aria-label` the platform name, `maxLength` 120, no autocomplete or spellcheck; a ghost `sm` trash `IconButton` as its `trailing` control (`aria-label` "Remove {platform}").
-  - Link line: the field's `hint`, `12-R` under it, truncated. Shows the resolved link without `https://`, or "{Platform} · hidden until filled in".
-  - Focus: the `Field` focus (`edge-focus` edge and a 4px `focus-halo` ring).
+- A [SocialProfiles](SocialProfiles.md) (rows, empty state, "Add a profile" buttons). Its "Your profiles" section drops to 50% while socials are off, but stays clickable.
 - Placeholders: Instagram "@yourstudio", Facebook "yourstudio", TikTok "@yourstudio", Pinterest "yourstudio", YouTube "@yourstudio", X "@yourstudio", Threads "@yourstudio", LinkedIn "in/yourname", Behance "yourstudio", WhatsApp "+1 305 555 0100", Website "yourstudio.com".
-- Default list: Instagram (from the profile) and Facebook (empty).
-
-### Add a profile
-
-- `Section` "Add a profile", only while some platform isn't in the list.
-- Buttons wrap, 6px apart: `Button variant="secondary" size="md" icon={Plus}` (32px, `surface-2`, `12-M`), then the platform logo and the name. Hover per `Button` secondary. A click adds an empty row at the end and removes the button.
+- **Where the list comes from.** Until the gallery edits its socials, the list is its brand kit's (Brand kit › Social links) and an `Alert size="sm"` above the rows says "From the “{kit}” brand kit. Changes here apply to this gallery only." Once edited, the gallery keeps its own list and the alert says "This gallery has its own links, not the “{kit}” brand kit’s." with a **Use brand kit’s** action that drops the gallery's list and goes back to the kit's. With no list on the kit, there's no alert and the default is Instagram (from the profile) and Facebook (empty).
 
 ## Style tab
 

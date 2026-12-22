@@ -47,7 +47,7 @@ src/
     ├── templates/        Editable page templates, one folder per kind
     │   ├── cover/        Cover templates: Cover, CoverSection, CoverEditor, editor controls, config.js (settings), photo.js (cover photo)
     │   ├── set-header/   Set header templates: SectionHeader (5 templates), SectionEditor, config.js (collection heading settings)
-    │   ├── footer/       Footer templates: Footer (6 templates), FooterSection, FooterEditor, config.js (settings, social platforms)
+    │   ├── footer/       Footer templates: Footer (6 templates), FooterSection, FooterEditor, SocialProfiles (the social rows, also used by Brand kit › Social links), config.js (settings, social platforms; socials fall back to the brand kit's)
     │   └── editor/       EditorPane (the pane / phone sheet shell shared by the three editors), FitThumb
     ├── data/photos.js    Gallery photo source (local images or placeholders)
     ├── data/faces.js     Key faces and the people in each photo, from assets/photos/faces.json
@@ -348,7 +348,7 @@ CSS-only mockups keyed on `product.style`. They render the client's actual photo
     - **Grid:** a rounded grid of hairline cells (`gap-px` over a `border` background): logo and tagline, the three columns, then small print.
     - **Wordmark:** tagline and a "Get in touch" email row, Gallery / Follow / Studio columns, the studio name edge to edge in `type-0`.
     The call-to-action button opens `mailto:` when there's a valid email and falls back to `/portfolio` otherwise.
-  - **Socials** (`config.js`). `PLATFORMS` lists 11 platforms (Instagram, Facebook, TikTok, Pinterest, YouTube, X, Threads, LinkedIn, Behance, WhatsApp, Website), each with a Phosphor icon, a placeholder and a `url(handle)` builder. `socialUrl()` keeps a full `http(s)` URL as is, strips a leading `@` and builds the link otherwise; empty entries are hidden. The starting list is Instagram (prefilled from `profile.instagram`) and Facebook.
+  - **Socials** (`config.js`). `PLATFORMS` lists 11 platforms (Instagram, Facebook, TikTok, Pinterest, YouTube, X, Threads, LinkedIn, Behance, WhatsApp, Website), each with a Phosphor icon, a placeholder and a `url(handle)` builder. `socialUrl()` keeps a full `http(s)` URL as is, strips a leading `@` and builds the link otherwise; empty entries are hidden. A gallery's saved `socials` is `null` until it's edited there; `useFooterConfig` then uses its brand kit's `socials` (`useBrandKit()`, `src/data/brandKits.js`), else the starting list, Instagram (prefilled from `profile.instagram`) and Facebook. It also returns `fromKit` (`{ name, own }`, when the kit has a list) and `resetSocials()` (sets the gallery's `socials` back to `null`). The rows are `SocialProfiles.jsx`, shared with Brand kit › Social links.
   - **Limits.** `LIMITS`: tagline 90, email 60, location 40, button 24, wordmark 16 characters. `isEmail()` is a simple `name@domain.tld` check.
   - **Responsive.** The footer is a CSS container and every template uses container-query variants, so the stage shows the layout clients get at that width. The wordmark is an SVG `<text>` with `textLength`, so it always fills the width exactly.
 - **Actions** (`lib/actions.js`).

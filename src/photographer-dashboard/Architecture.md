@@ -53,8 +53,8 @@ src/photographer-dashboard/
 ├── brand/
 │   ├── BrandKitsPage.jsx      /dashboard/brand-kit: the home. Search + a grid of kit cards (`KitCard`: the kit's logo via `BrandLogo` inside `GalleryProvider id={kitScope(id)}`, Default tag, gallery count, what's on) with a ⋯ `Menu` (Edit brand kit, Rename, Duplicate, Make default, Delete), a dashed New brand kit tile, `BottomCTA` on phones
 │   ├── RenameKitDialog.jsx    The Rename dialog (name, 40 characters)
-│   ├── BrandKitTab.jsx        /dashboard/brand-kit/:kitId: one kit's editor (sidebar hidden, `inGallery` in `PhotographerDashboard.jsx`). The preview toolbar starts with ← back + the kit's name; the docked editor column, the right-hand `PartsRail` (Logo, Watermark, Terms; `PARTS`), chips + sheets below 960px; `?part=` in the URL; an unknown `:kitId` redirects to the home. Renders inside `GalleryProvider id={kitScope(kit.id)}` and reuses `useGalleryWorkspace` for the template editors
-│   └── KitEditors.jsx         `LogoEditor`, `WatermarkEditor`, `TermsEditor` (one `EditorPane` each, built from the exported bodies `LogoBody`, `WatermarkBody`, `TermsBody`), the internal `MarkUpload`
+│   ├── BrandKitTab.jsx        /dashboard/brand-kit/:kitId: one kit's editor (sidebar hidden, `inGallery` in `PhotographerDashboard.jsx`). The preview toolbar starts with ← back + the kit's name; the docked editor column, the right-hand `PartsRail` (Logo, Watermark, Terms, Social links; `PARTS`), `Chip`s + sheets below 960px; `?part=` in the URL; an unknown `:kitId` redirects to the home. Renders inside `GalleryProvider id={kitScope(kit.id)}` and reuses `useGalleryWorkspace` for the template editors
+│   └── KitEditors.jsx         `LogoEditor`, `WatermarkEditor`, `TermsEditor`, `SocialsEditor` (one `EditorPane` each, built from the exported bodies `LogoBody`, `WatermarkBody`, `TermsBody`, `SocialsBody`; Social links uses the shared `SocialProfiles` from `gallery/templates/footer/`), the internal `MarkUpload`
 ├── templates/
 │   ├── TemplatesPage.jsx      /dashboard/templates: the home. Search + filter `Chip`s (All, Favourites, Prebuilt, Premium, My templates, with counts) + a grid of `TemplateCard`s (a `TemplateThumb`, a ♥ `IconButton`, a price / Owned `Tag`, kind · tag line, gallery count, a Buy button on unowned premium ones, a ⋯ `Menu` on custom ones: Edit template, Rename, Duplicate, Delete). `NewTemplateDialog` (name + Start from). Empty states for Favourites, My templates and no match. `BottomCTA` on phones
 │   ├── TemplateDetails.jsx    The details `Dialog` for a prebuilt / premium template: preview, description, tags, the four parts, colours, font, ♥, Customise a copy, Buy
@@ -172,7 +172,7 @@ The components in `components/` read dashboard L1 colour tokens, `--ui--{surface
 | `/dashboard/galleries/:galleryId/:step?` | `GalleryTab`; `step` is `photos` (default), `design`, `settings`, `share` or `analytics`. An unknown gallery redirects to the list, an unknown step to Photos. |
 | `/dashboard/portfolio` | Redirects to `/dashboard/website?page=portfolio` |
 | `/dashboard/brand-kit` | `BrandKitsPage`: every kit as a card |
-| `/dashboard/brand-kit/:kitId` | `BrandKitTab`; `?part=logo|watermark|terms` the open editor (docked default: Logo) |
+| `/dashboard/brand-kit/:kitId` | `BrandKitTab`; `?part=logo|watermark|terms|socials` the open editor (docked default: Logo) |
 | `/dashboard/templates` | `TemplatesPage`: every template as a card |
 | `/dashboard/templates/:templateId` | `TemplateEditor` (custom templates only); `?part=cover|grid|headings|footer` the open editor (docked default: Cover) |
 | `/g/kit--<id>`, `/g/tpl--<id>` | A brand kit's or a custom template's preview: the sample gallery under its own scope (`kitPreviewMeta` in `useGalleryData`, for `isKitScope` / `isTemplateScope` ids). Not a real gallery: never listed |
@@ -361,16 +361,17 @@ and the emails sent, `useShareHistory()` = `forGallery('share-history', loadHist
 
 `store-v3:brand-kits` holds `{ kits, defaultId }`; `store-v3:brand-kit-links` holds `{ [galleryId]: kitId }` (a gallery with no entry, or one pointing at a deleted kit, uses the default). `load()` always returns at least one kit (`default`, "Studio brand kit") and fills missing fields from the defaults, so older saves keep working. A kit is:
 
-- `{ id (bk<random>), name (≤ 40), created, logo, watermark, terms }`.
+- `{ id (bk<random>), name (≤ 40), created, logo, watermark, terms, socials }`.
 - `logo`: `{ mode: 'image' | 'text', light, dark (data URLs or null), text: { value (≤ 24), font: 'sans' | 'serif' | 'mono', bold, wide, upper }, coverSize, footerSize ('s' | 'm' | 'l') }`. `LOGO_SIZES` maps the sizes to 0.75 / 1 / 1.4.
 - `watermark`: `{ on, kind: 'text' | 'image', text (≤ 30), image, color: 'white' | 'black', size 5–80, opacity 5–100, rotation −180–180, flipH, flipV, position ('top-left' … 'bottom-right'), margin 0–15, grid, view }`. A new kit starts with `on: false` (`WATERMARK_DEFAULT` has it on, for the editor's Reset).
 - `terms`: `{ on, title (≤ 40), body (≤ 4000) }`.
+- `socials`: `[{ platform, value }]` (the footer's shape, `PLATFORMS` in `gallery/templates/footer/config.js`), or `null` until the kit's Social links are first edited (the editor then shows `defaultSocials(profile)`). `edit(id, 'socials', list)` replaces the whole list (`edit` replaces an area outright when the patch is an array or `null`).
 - Images come from `readMark(file)`: PNG / SVG / JPEG / WebP up to 5 MB, anything but SVG scaled to 800px on its long edge (PNG stays PNG). A save that fails (storage full) dispatches `store-v3:brand-kit-full`, which `BrandKitTab` toasts.
 
 **A kit holds no gallery look.** Cover, grid, heading and footer style live in gallery templates (below). A kit still has a scope id (`kitScope(id)` = `kit--<id>`; a double dash can't occur in a gallery id, see `slug`) so `BrandKitTab` can render inside `GalleryProvider id={kitScope(kit.id)}` and preview the sample gallery wearing it. Kits saved before this change may still carry a `templates` array; `merge()` drops it, so those saved templates are not carried over.
 
 - `useBrandKits()` returns `{ kits, defaultId, kitOf(galleryId), update(id, fn), edit(id, area, patch), create, duplicate, remove, setDefault, link }`. `remove` refuses the last kit, moves the default and drops the links to it.
-- `useBrandKit()` resolves the current gallery's kit (`kitFor(useGalleryId())`; in a kit's own scope, that kit). The client gallery reads logo, watermark and terms through it: `BrandLogo` (`src/components/BrandLogo.jsx`: `Cover`, `Composed`, every `Footer` template), `Watermark` (`src/components/Watermark.jsx`: `Photo` for the grid, `Lightbox` for the full-size view, measured to sit on the photo) and `Footer`'s `Legal` (terms in a `Dialog`).
+- `useBrandKit()` resolves the current gallery's kit (`kitFor(useGalleryId())`; in a kit's own scope, that kit). The client gallery reads logo, watermark, terms and socials through it: `BrandLogo` (`src/components/BrandLogo.jsx`: `Cover`, `Composed`, every `Footer` template), `Watermark` (`src/components/Watermark.jsx`: `Photo` for the grid, `Lightbox` for the full-size view, measured to sit on the photo) `Footer`'s `Legal` (terms in a `Dialog`) and `useFooterConfig` (socials: the gallery's own `footer.socials` when not `null`, else `kit.socials`, else `defaultSocials(profile)`; it also returns `fromKit` `{ name, own }` and `resetSocials()`, which sets the gallery's `socials` back to `null`).
 - `useGalleryData(id)` returns the sample gallery's data for a kit or template scope id, so `/g/kit--<id>` and `/g/tpl--<id>` render a preview with their own library, cover photo and design.
 
 ## Gallery templates: `data/galleryTemplates.js`

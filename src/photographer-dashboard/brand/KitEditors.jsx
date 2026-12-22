@@ -1,14 +1,18 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Trash, UploadSimple } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
-import { Button, IconButton, Label, Section, Slider, Switch } from '../../components/ui'
+import { Alert, Button, IconButton, Label, Section, Slider, Switch } from '../../components/ui'
 import EditorPane from '../../gallery/templates/editor/EditorPane'
 import { PositionGrid, Segmented, TextField } from '../../gallery/templates/cover/controls'
 import { LIMITS, LOGO_FONTS, LOGO_SIZES, MARK_FORMATS, readMark } from '../../data/brandKits'
+import SocialProfiles from '../../gallery/templates/footer/SocialProfiles'
+import { defaultSocials } from '../../gallery/templates/footer/config'
+import { usePortfolio } from '../../portfolio/data/config'
 
 // The Brand kit's editors, in the gallery editor's shell (EditorPane). Each part has a body (the
-// fields) so the Brand kit tab can dock them one per part (Logo, Watermark, Terms). `kit` is the kit being edited and
-// `onEdit(area, patch)` changes one area of it (`'logo'`, `'watermark'`, `'terms'`); it saves as you go.
+// fields) so the Brand kit tab can dock them one per part (Logo, Watermark, Terms, Social links). `kit` is the kit being
+// edited and `onEdit(area, patch)` changes one area of it (`'logo'`, `'watermark'`, `'terms'`, or `'socials'` with the
+// whole list); it saves as you go.
 
 const SIZE_OPTIONS = LOGO_SIZES.map(({ id, label }) => ({ id, label }))
 
@@ -162,6 +166,24 @@ export function TermsBody({ kit, onEdit }) {
   )
 }
 
+// ── Social links ────────────────────────────────────────────────────────────
+
+/** The kit's social profiles. Until the kit has its own list it shows the profile's defaults (Instagram, Facebook). */
+export function SocialsBody({ kit, onEdit }) {
+  const { profile } = usePortfolio()
+  const fallback = useMemo(() => defaultSocials(profile), [profile])
+  return (
+    <div>
+      <SocialProfiles
+        socials={kit.socials ?? fallback}
+        onChange={(list) => onEdit('socials', list)}
+        title="Social links"
+        before={<Alert size="sm">Galleries using this kit show these in their footer. A gallery can still change its own.</Alert>}
+      />
+    </div>
+  )
+}
+
 // ── Panes ───────────────────────────────────────────────────────────────────
 
 /** Brand kit tab: one pane per part. */
@@ -189,3 +211,11 @@ export function TermsEditor({ kit, onEdit, ...pane }) {
   )
 }
 
+
+export function SocialsEditor({ kit, onEdit, ...pane }) {
+  return (
+    <EditorPane {...pane} modal={false} title="Social links" previewLabel="Preview footer" tabs={[{ id: 'socials', label: 'Social links' }]} tab="socials" onTab={() => {}}>
+      <SocialsBody kit={kit} onEdit={onEdit} />
+    </EditorPane>
+  )
+}

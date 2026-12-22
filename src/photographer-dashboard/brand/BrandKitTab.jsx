@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ArrowLeft, FileText, Signature, SidebarSimple, Stamp } from '@phosphor-icons/react'
-import { cn } from '../../lib/utils'
-import { IconButton } from '../../components/ui'
+import { ArrowLeft, FileText, ShareNetwork, Signature, SidebarSimple, Stamp } from '@phosphor-icons/react'
+import { Chip, IconButton } from '../../components/ui'
 import { ease } from '../components/ui'
 import PreviewFrame from '../components/PreviewFrame'
 import PartsRail from '../components/PartsRail'
@@ -13,22 +12,29 @@ import { kitScope, useBrandKits } from '../../data/brandKits'
 import { useGalleryData } from '../../gallery/lib/useGalleryData'
 import { useGalleryWorkspace } from '../gallery/useGalleryWorkspace'
 import { notify } from '../../gallery/lib/actions'
-import { LogoEditor, TermsEditor, WatermarkEditor } from './KitEditors'
+import { LogoEditor, SocialsEditor, TermsEditor, WatermarkEditor } from './KitEditors'
 
 /**
- * The parts of a brand kit: Logo, Watermark and Terms & conditions. `target` is the part of the client gallery the
+ * The parts of a brand kit: Logo, Watermark, Terms & conditions and Social links. `target` is the part of the client gallery the
  * preview scrolls to.
  */
+function socialsDetail(k) {
+  if (!k.socials) return 'From your profile'
+  const n = k.socials.filter((s) => s.value.trim()).length
+  return n ? `${n} filled in` : 'None yet'
+}
+
 export const PARTS = [
   { id: 'logo', title: 'Logo', icon: Signature, target: 'cover', detail: (k) => (k.logo.mode === 'text' ? 'Text logo' : [k.logo.dark && 'dark', k.logo.light && 'light'].filter(Boolean).join(' + ') || 'Studio logo') },
   { id: 'watermark', title: 'Watermark', icon: Stamp, target: 'grid', detail: (k) => (k.watermark.on ? `${k.watermark.kind === 'image' ? 'Image' : 'Text'} · ${k.watermark.opacity}%` : 'Off') },
   { id: 'terms', title: 'Terms & conditions', icon: FileText, target: 'footer', detail: (k) => (k.terms.on ? 'Shown in the footer' : 'Off') },
+  { id: 'socials', title: 'Social links', icon: ShareNetwork, target: 'footer', detail: socialsDetail },
 ]
 const PART_IDS = PARTS.map((p) => p.id)
 
 /**
  * Brand kit editor (`/dashboard/brand-kit/:kitId`) — one kit's settings: Logo (light and dark images, or a
- * text logo, and its size), Watermark and Terms & conditions. Built like the gallery's Design step: a live preview of a sample gallery wearing the kit, the
+ * text logo, and its size), Watermark, Terms & conditions and Social links (the footer's socials in galleries on the kit). Built like the gallery's Design step: a live preview of a sample gallery wearing the kit, the
  * picked part's editor docked on its right and an icon rail of parts at the far right (`?part=`). The
  * sidebar is hidden; the preview toolbar starts with ← back to the Brand kit home and the kit's name.
  * Making, renaming, duplicating, defaulting and deleting kits is on the home (`BrandKitsPage`).
@@ -89,6 +95,7 @@ function Workspace({ kit, brand, params, setParams }) {
       <LogoEditor {...shared} open={editing === 'logo'} kit={kit} onEdit={onEdit} />
       <WatermarkEditor {...shared} open={editing === 'watermark'} kit={kit} onEdit={onEdit} photo={ws.media.photo} />
       <TermsEditor {...shared} open={editing === 'terms'} kit={kit} onEdit={onEdit} />
+      <SocialsEditor {...shared} open={editing === 'socials'} kit={kit} onEdit={onEdit} />
     </>
   )
 
@@ -137,14 +144,9 @@ function Workspace({ kit, brand, params, setParams }) {
       </div>
       <div className="no-scrollbar flex shrink-0 gap-2 overflow-x-auto border-b border-border bg-surface-1 px-4 py-3">
         {PARTS.map((p) => (
-          <button
-            key={p.id}
-            onClick={() => setEditing(p.id)}
-            className={cn('flex h-9 shrink-0 items-center gap-2 rounded-full pl-1.5 pr-3.5 text-13-m transition', editing === p.id ? 'bg-primary text-primary-foreground' : 'bg-surface-2 text-type-1 hover:text-type-0')}
-          >
-            <span className="grid h-6 w-6 place-items-center rounded-full bg-surface-1 text-type-0"><p.icon size={16} /></span>
+          <Chip key={p.id} icon={p.icon} selected={editing === p.id} onClick={() => setEditing(p.id)}>
             {p.title}
-          </button>
+          </Chip>
         ))}
       </div>
       <PreviewFrame src={galleryPath(kitScope(kit.id))} target={target} fit={phone} label="Brand kit preview" className="min-h-0 flex-1" />

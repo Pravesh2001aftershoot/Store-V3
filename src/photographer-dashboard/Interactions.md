@@ -371,8 +371,8 @@ The photographer's one-page website (`/site`), edited like a gallery's Design st
 A kit's settings only, edited like a gallery's Design step, with the sidebar hidden. The preview toolbar starts with **←** and the kit's name, which lead back to the home. An unknown id goes back to the home.
 
 ### Docked (960px and wider)
-1. The preview (a sample gallery wearing the kit) fills the middle; its toolbar starts with **←** and the kit's name, then the device switch, Reload, Open and the editor-column toggle. The open editor docks on the right; the parts rail is on the far right: **Logo** (`Signature`), **Watermark** (`Stamp`), **Terms & conditions** (`FileText`). Tooltips (to the left) show each part's name and current setting ("Text logo", "Text · 50%", "Off").
-2. One editor is always open, Logo to start. Picking a part swaps the editor and scrolls the preview: Logo to the cover, Watermark to the grid, Terms to the footer. The part (`?part=`) is in the URL; a part replaces the history entry. Docked editors have no ✕ or **Done**, and there's no Reset, so they have no footer; as a bottom sheet (below 960px) the footer has only **Done**.
+1. The preview (a sample gallery wearing the kit) fills the middle; its toolbar starts with **←** and the kit's name, then the device switch, Reload, Open and the editor-column toggle. The open editor docks on the right; the parts rail is on the far right: **Logo** (`Signature`), **Watermark** (`Stamp`), **Terms & conditions** (`FileText`), **Social links** (`ShareNetwork`). Tooltips (to the left) show each part's name and current setting ("Text logo", "Text · 50%", "Off", "From your profile", "2 filled in", "None yet").
+2. One editor is always open, Logo to start. Picking a part swaps the editor and scrolls the preview: Logo to the cover, Watermark to the grid, Terms and Social links to the footer. The part (`?part=`) is in the URL; a part replaces the history entry. Docked editors have no ✕ or **Done**, and there's no Reset, so they have no footer; as a bottom sheet (below 960px) the footer has only **Done**.
 3. Changes save as you type; there's no Save button. Opening another kit from the home loads its preview.
 
 ### Kit menu (⋯) and New brand kit
@@ -380,7 +380,7 @@ A kit's settings only, edited like a gallery's Design step, with the sidebar hid
 |---|---|
 | **New brand kit** | Makes a kit named "New brand kit" (a number is added if the name is taken), opens it and toasts "<name> created". |
 | ⋯ › **Rename** | A dialog with the name (40 characters, required); **Save** renames. |
-| ⋯ › **Duplicate** | Makes "<name> copy" with the same logo, watermark and terms, opens it and toasts "<name> created". |
+| ⋯ › **Duplicate** | Makes "<name> copy" with the same logo, watermark, terms and social links, opens it and toasts "<name> created". |
 | ⋯ › **Make default** | The kit becomes the default and toasts "<name> is now the default kit". Disabled on the default kit ("Default kit"). |
 | ⋯ › **Delete** | Asks "Delete “<name>”?" (and, when galleries use it, that they'll switch to the default kit). Then removes it, opens the default kit and toasts "<name> deleted". Disabled when it's the only kit ("You need at least one kit"). |
 
@@ -388,10 +388,11 @@ A kit's settings only, edited like a gallery's Design step, with the sidebar hid
 - **Logo.** **Use** switches Images / Text logo (both are kept). Images: two upload rows, **Dark logo** on a white swatch and **Light logo** on a black one, each with **Upload** (**Replace** once set) and a trash button to remove it. A bad file shows "Choose a PNG, SVG, JPEG or WebP image." or "That file is over 5 MB." under the row. Text logo: Name, Font, and Bold, Capitals and Wide spacing switches; an empty name shows "Add a name, or your studio logo is used instead". **Size** has **On the cover** and **In the footer**, each Small / Medium / Large.
 - **Watermark.** **Show watermark** off fades everything below it and stops input. Mark: Text (Text field, Colour) or Image (an upload row on a checkerboard). Appearance: three sliders (Size, Opacity, Rotation) with their values, and two switches (Flip horizontally, Flip vertically). Placement: the 3 × 3 grid on the cover photo, and Distance from the edge. **Show on**: Photo grid, Full-size view. The preview updates as a slider moves.
 - **Terms & conditions.** **Show terms**, Title, Terms (multi-line, counter). With it on and the text empty: "Add your terms, or turn this off". In the gallery the footer's small print gets a link with the title; clicking it opens a window with the text, closed by ✕, Esc or the backdrop.
+- **Social links.** A note at the top: "Galleries using this kit show these in their footer. A gallery can still change its own." Then one row per profile (the platform's logo, a handle or link, the link it makes under it or "<Platform> · hidden until filled in", and a trash button that removes the row), then **Add a profile** buttons for the platforms not listed (a click adds an empty row and removes the button). Until the kit is edited it shows the profile's Instagram and an empty Facebook; with every row removed: "No profiles yet. Add one below." Each keystroke saves and the preview's footer updates; every gallery on the kit that hasn't edited its own socials updates too.
 - If the browser's storage is full while saving an image: toast "Couldn’t save: this browser’s storage is full. Try a smaller image."
 
 ### Not docked
-- A row with ← and the kit's name, then chips for the three parts above a full-width preview (on phones, rendered at the screen's own width). Tapping a chip opens its editor as a bottom sheet with Preview / Edit, ✕ and **Done**.
+- A row with ← and the kit's name, then chips for the four parts above a full-width preview (on phones, rendered at the screen's own width). Tapping a chip opens its editor as a bottom sheet with Preview / Edit, ✕ and **Done**.
 
 ## Templates
 

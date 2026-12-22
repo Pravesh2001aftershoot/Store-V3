@@ -8,15 +8,17 @@ import { DEFAULT_CATALOG, getGalleries, useGalleryId } from './galleries'
 //   store-v3:brand-kits        { kits: [kit], defaultId }
 //   store-v3:brand-kit-links   { [galleryId]: kitId } — a gallery with no entry uses the default kit
 //
-//   kit = { id, name, created, logo, watermark, terms }
+//   kit = { id, name, created, logo, watermark, terms, socials }
 //   logo      { mode: 'image' | 'text', light, dark (data URLs, or null), text: { value, font, bold, wide, upper },
 //               coverSize, footerSize ('s' | 'm' | 'l') }
 //   watermark { on, kind: 'text' | 'image', text, image, color: 'white' | 'black', size (% of the photo's width),
 //               opacity (%), rotation (°), flipH, flipV, position (3 × 3, as the cover's text grid), margin (%),
 //               grid, view (where it shows) }
 //   terms     { on, title, body }
+//   socials   [{ platform, value }] (as the footer's, see `gallery/templates/footer/config.js`), or null = not set up yet
+//             (shown as the profile's defaults). A gallery's footer uses its kit's list until the gallery edits its own.
 //
-// A kit holds only these three. A gallery's look (cover, grid, collection headings, footer, colour and fonts) is a
+// A kit holds only these four. A gallery's look (cover, grid, collection headings, footer, colour and fonts) is a
 // *gallery template*, see `galleryTemplates.js`.
 
 export const DEFAULT_KIT = 'default'
@@ -69,7 +71,11 @@ const makeKit = (id, name) => ({
   logo: LOGO_DEFAULT,
   watermark: { ...WATERMARK_DEFAULT, on: false },
   terms: TERMS_DEFAULT,
+  socials: null,
 })
+
+/** A saved socials list, or null when there isn't a usable one. */
+const readSocials = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x.platform === 'string' && typeof x.value === 'string') : null)
 
 const merge = (k) => ({
   id: k.id,
@@ -78,6 +84,7 @@ const merge = (k) => ({
   logo: { ...LOGO_DEFAULT, ...k.logo, text: { ...LOGO_DEFAULT.text, ...k.logo?.text } },
   watermark: { ...WATERMARK_DEFAULT, ...k.watermark },
   terms: { ...TERMS_DEFAULT, ...k.terms },
+  socials: readSocials(k.socials),
 })
 
 const load = (key) => {
@@ -148,8 +155,8 @@ export function useBrandKits() {
   const [map, setMap] = links.use()
 
   const update = useCallback((id, fn) => setState((s) => ({ ...s, kits: s.kits.map((k) => (k.id === id ? fn(k) : k)) })), [setState])
-  /** Changes one area of a kit: `edit(id, 'watermark', { opacity: 40 })`. */
-  const edit = useCallback((id, area, patch) => update(id, (k) => ({ ...k, [area]: { ...k[area], ...patch } })), [update])
+  /** Changes one area of a kit: `edit(id, 'watermark', { opacity: 40 })`. A list (`socials`) is replaced whole. */
+  const edit = useCallback((id, area, patch) => update(id, (k) => ({ ...k, [area]: Array.isArray(patch) || patch === null ? patch : { ...k[area], ...patch } })), [update])
 
   const uniqueName = (base) => {
     const names = new Set(store.get().kits.map((k) => k.name))

@@ -1,13 +1,13 @@
 import { useState } from 'react'
-import { Plus, Trash } from '@phosphor-icons/react'
 import { cn } from '../../../lib/utils'
 import EditorPane from '../editor/EditorPane'
 import FitThumb from '../editor/FitThumb'
 import { Segmented, TextField } from '../cover/controls'
-import { LEGAL, LIMITS, PLATFORMS, SOCIAL_STYLE, SURFACES, TEMPLATES, isEmail, isUrl, platform, socialUrl, supports } from './config'
+import { LEGAL, LIMITS, SOCIAL_STYLE, SURFACES, TEMPLATES, isEmail, isUrl, socialUrl, supports } from './config'
+import SocialProfiles from './SocialProfiles'
 import Footer from './Footer'
 import { FOLLOW_OPTION } from '../../lib/background'
-import { Button, Field, IconButton, Label, PhotoTile, Section, Swatches, Switch, TemplateCard } from '../../../components/ui'
+import { Alert, Button, Label, PhotoTile, Section, Swatches, Switch, TemplateCard } from '../../../components/ui'
 
 const TABS = [
   { id: 'templates', label: 'Templates' },
@@ -131,11 +131,7 @@ function ContentTab({ footer }) {
 
 function SocialsTab({ footer }) {
   const { socials, show, layout: L } = footer.config
-  const used = new Set(socials.map((s) => s.platform))
-  const free = PLATFORMS.filter((p) => !used.has(p.id))
-  const set = (i, value) => footer.setSocials((list) => list.map((s, j) => (j === i ? { ...s, value } : s)))
-  const remove = (i) => footer.setSocials((list) => list.filter((_, j) => j !== i))
-  const add = (id) => footer.setSocials((list) => [...list, { platform: id, value: '' }])
+  const kit = footer.fromKit
   const shown = socials.filter((s) => socialUrl(s)).length
 
   return (
@@ -147,49 +143,17 @@ function SocialsTab({ footer }) {
         </div>
       </Section>
 
-      <Section title="Your profiles" hint="Type a handle or paste a link. Empty ones stay hidden." className={cn(!show.socials && 'opacity-50')}>
-        {socials.length === 0 && <p className="rounded-xl border border-dashed border-border px-4 py-5 text-center text-13-r text-type-2">No profiles yet. Add one below.</p>}
-        <div className="space-y-2.5">
-          {socials.map((s, i) => (
-            <SocialRow key={s.platform} entry={s} onChange={(v) => set(i, v)} onRemove={() => remove(i)} />
-          ))}
-        </div>
-      </Section>
-
-      {free.length > 0 && (
-        <Section title="Add a profile">
-          <div className="flex flex-wrap gap-1.5">
-            {free.map((p) => (
-              <Button key={p.id} variant="secondary" size="md" icon={Plus} onClick={() => add(p.id)}>
-                <p.icon />{p.label}
-              </Button>
-            ))}
-          </div>
-        </Section>
-      )}
+      <SocialProfiles
+        socials={socials}
+        onChange={(list) => footer.setSocials(() => list)}
+        className={cn(!show.socials && 'opacity-50')}
+        before={kit && (kit.own ? (
+          <Alert size="sm" cta="Use brand kit’s" onCta={footer.resetSocials}>This gallery has its own links, not the “{kit.name}” brand kit’s.</Alert>
+        ) : (
+          <Alert size="sm">From the “{kit.name}” brand kit. Changes here apply to this gallery only.</Alert>
+        ))}
+      />
     </div>
-  )
-}
-
-function SocialRow({ entry, onChange, onRemove }) {
-  const p = platform(entry.platform)
-  const url = socialUrl(entry)
-  const id = `social-${entry.platform}`
-  return (
-    <Field
-      id={id}
-      size="md"
-      icon={p.icon}
-      aria-label={p.label}
-      value={entry.value}
-      maxLength={120}
-      onChange={(e) => onChange(e.target.value)}
-      placeholder={p.placeholder}
-      autoComplete="off"
-      spellCheck={false}
-      trailing={<IconButton onClick={onRemove} variant="ghost" size="sm" icon={Trash} label={`Remove ${p.label}`} />}
-      hint={<span className="block truncate">{url ? url.replace(/^https?:\/\//, '') : `${p.label} · hidden until filled in`}</span>}
-    />
   )
 }
 

@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react'
 import { forGallery, useGalleryId } from '../../../data/galleries'
+import { useBrandKit } from '../../../data/brandKits'
 import {
   BehanceLogo, FacebookLogo, Globe, InstagramLogo, LinkedinLogo, PinterestLogo, ThreadsLogo, TiktokLogo, WhatsappLogo, XLogo, YoutubeLogo,
 } from '@phosphor-icons/react'
@@ -10,7 +11,8 @@ import {
 //   show    — which optional pieces are visible
 //   content — the words, plus `terms` / `privacy`: web addresses for the small-print legal links (empty = not
 //             shown). Only edited fields are stored; the rest fall back to the gallery's own data.
-//   socials — ordered list of { platform, value }. `value` is a handle or a full URL.
+//   socials — ordered list of { platform, value }. `value` is a handle or a full URL. null = not edited in this
+//             gallery: the gallery's brand kit's list is used (Brand kit › Social links), else the profile's defaults.
 //
 // Templates are preset `layout` + `show` combinations. Choosing one never touches `content` or `socials`.
 
@@ -162,15 +164,21 @@ export const footerStore = family
 
 /**
  * Footer settings, saved to this browser. `defaults` fills in any text that hasn't been edited and
- * `socialDefaults` is the starting list of socials. Returns the resolved config plus setters.
+ * `socialDefaults` is the starting list of socials when the gallery's brand kit has none. Returns the resolved
+ * config plus setters. Socials: the gallery's own list once edited, else its brand kit's (`fromKit` says which
+ * kit filled them in), else `socialDefaults`; `resetSocials` drops the gallery's own list to go back to the kit's.
  */
 export function useFooterConfig(defaults, socialDefaults) {
   const [state, setState] = family(useGalleryId()).use()
+  const kit = useBrandKit()
+  const kitSocials = kit?.socials ?? null
+  const baseSocials = kitSocials ?? socialDefaults
 
   const setLayout = useCallback((patch) => setState((s) => ({ ...s, layout: { ...s.layout, ...patch } })), [])
   const setShow = useCallback((patch) => setState((s) => ({ ...s, show: { ...s.show, ...patch } })), [])
   const setContent = useCallback((patch) => setState((s) => ({ ...s, content: { ...s.content, ...patch } })), [])
-  const setSocials = useCallback((fn) => setState((s) => ({ ...s, socials: fn(s.socials ?? socialDefaults) })), [socialDefaults])
+  const setSocials = useCallback((fn) => setState((s) => ({ ...s, socials: fn(s.socials ?? baseSocials) })), [baseSocials])
+  const resetSocials = useCallback(() => setState((s) => ({ ...s, socials: null })), [])
   // Keep the chosen photo when switching templates; everything else comes from the template.
   const applyTemplate = useCallback((id) => {
     const tpl = TEMPLATES.find((x) => x.id === id)
@@ -179,11 +187,13 @@ export function useFooterConfig(defaults, socialDefaults) {
   const reset = useCallback(() => setState(DEFAULT), [])
 
   const config = useMemo(
-    () => ({ layout: state.layout, show: state.show, content: { ...defaults, ...state.content }, socials: state.socials ?? socialDefaults }),
-    [state, defaults, socialDefaults]
+    () => ({ layout: state.layout, show: state.show, content: { ...defaults, ...state.content }, socials: state.socials ?? baseSocials }),
+    [state, defaults, baseSocials]
   )
+  const ownSocials = state.socials != null
+  const fromKit = kitSocials ? { name: kit.name, own: ownSocials } : null
   const { photoId, ...layout } = state.layout
   const edited = !pristine({ ...state, layout })
 
-  return { config, edited, setLayout, setShow, setContent, setSocials, applyTemplate, reset }
+  return { config, edited, setLayout, setShow, setContent, setSocials, resetSocials, fromKit, applyTemplate, reset }
 }
