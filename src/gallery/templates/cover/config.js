@@ -103,7 +103,11 @@ const nearest = (options, v) =>
 //                logoPlacement (top bar / in text + top-bar alignment), marginX, marginY, overlay,
 //                shape (photo shape), photoSize, flip (flip sides), surface (background; `gallery` follows the gallery's global background)
 //   Text tab:    eyebrow (label), subtitle, buttons (primary + secondary, arrangement, size), storeLink
-//   Photo tab:   every cover (1 photo, or 3 for triptych)
+//   Photo tab:   every cover (1 photo; 2 for Porthole and Title card; 3 for Triptych, Masthead, Feature, Column, Spread and Journal;
+//                4 for Collage and Binder; 5 for Contact sheet, Lookbook and Atelier; 6 for Index)
+//
+// `type` (optional): the title's typeface when it isn't the composed default (Geist, light, uppercase). Matched by
+// the collection headings' "Match cover" (set-header/config.js coverStyle). `font` is an id from set-header FONTS.
 
 /** Settings every cover has. */
 const COMMON = ['titleSize', 'logo', 'marginX', 'marginY', 'eyebrow', 'subtitle', 'buttons', 'storeLink']
@@ -120,7 +124,24 @@ export const COMPOSITIONS = {
   triptych: { name: 'Triptych', photos: 3, settings: [...COMPOSED, 'shape'] },
   corner: { name: 'Corner print', photos: 1, settings: [...COMPOSED, 'shape', 'flip'] },
   stacked: { name: 'Stacked', photos: 1, settings: [...COMPOSED, 'shape'] },
+  collage: { name: 'Collage', photos: 4, settings: COMPOSED },
+  filmstrip: { name: 'Contact sheet', photos: 5, settings: [...COMPOSED, 'flip'] },
+  masthead: { name: 'Masthead', photos: 3, settings: COMPOSED },
+  feature: { name: 'Feature', photos: 3, settings: [...COMPOSED, 'flip'] },
+  porthole: { name: 'Porthole', photos: 2, settings: [...COMPOSED, 'flip'] },
+  column: { name: 'Column', photos: 3, settings: [...COMPOSED, 'shape'] },
+  spread: { name: 'Spread', photos: 3, settings: [...COMPOSED, 'flip'] },
+  lookbook: { name: 'Lookbook', photos: 5, settings: [...COMPOSED, 'flip'] },
+  index: { name: 'Index', photos: 6, settings: COMPOSED, type: { font: 'sans', weight: 600, case: 'uppercase' } },
+  binder: { name: 'Binder', photos: 4, settings: [...COMPOSED, 'shape'], type: { font: 'mono', weight: 400, case: 'uppercase' } },
+  titlecard: { name: 'Title card', photos: 2, settings: COMPOSED, type: { font: 'garamond', weight: 400, case: 'uppercase' } },
+  margin: { name: 'Margin', photos: 1, settings: [...COMPOSED, 'shape', 'flip'], type: { font: 'garamond', weight: 400, case: 'uppercase' } },
+  journal: { name: 'Journal', photos: 3, settings: [...COMPOSED, 'flip'], type: { font: 'garamond', weight: 300, case: 'uppercase' } },
+  atelier: { name: 'Atelier', photos: 5, settings: COMPOSED, type: { font: 'garamond', weight: 300, case: 'none' } },
 }
+
+/** The most photos any cover shows (Index). `useCoverPhoto` keeps this many slots. */
+export const MAX_PHOTOS = Math.max(...Object.values(COMPOSITIONS).map((c) => c.photos))
 
 export const isComposed = (layout) => layout.composition !== 'overlay'
 export const photoCount = (layout) => COMPOSITIONS[layout.composition]?.photos ?? 1
@@ -192,6 +213,20 @@ export const COMPOSED_TEMPLATES = [
   { id: 'triptych', name: 'Triptych', description: 'Three photos in a row', layout: composed({ composition: 'triptych', shape: 'square', marginX: 96 }), show: composedShow },
   { id: 'corner-print', name: 'Corner print', description: 'Small print, oversized title', layout: composed({ composition: 'corner', titleSize: 'l' }), show: composedShow },
   { id: 'stacked', name: 'Stacked', description: 'Title over a centered print', layout: composed({ composition: 'stacked', titleSize: 's' }), show: composedShow },
+  { id: 'collage', name: 'Collage', description: 'Scattered prints, title card on top', layout: composed({ composition: 'collage', surface: 'linen' }), show: composedShow },
+  { id: 'contact-sheet', name: 'Contact sheet', description: 'Bold title over a numbered strip', layout: composed({ composition: 'filmstrip', surface: 'white' }), show: composedShow },
+  { id: 'masthead', name: 'Masthead', description: 'Title across the top, photo and two details', layout: composed({ composition: 'masthead', titleSize: 'l', surface: 'white' }), show: composedShow },
+  { id: 'feature', name: 'Feature', description: 'One large photo, two details', layout: composed({ composition: 'feature' }), show: composedShow },
+  { id: 'porthole', name: 'Porthole', description: 'Round photo over a print, oversized title', layout: composed({ composition: 'porthole', surface: 'ink' }), show: composedShow },
+  { id: 'column', name: 'Column', description: 'Three stacked photos, title either side', layout: composed({ composition: 'column', shape: 'landscape', surface: 'white' }), show: composedShow },
+  { id: 'spread', name: 'Spread', description: 'Two photos, a tall one, then the title', layout: composed({ composition: 'spread', surface: 'white' }), show: composedShow },
+  { id: 'lookbook', name: 'Lookbook', description: 'Half photo, four more and the title', layout: composed({ composition: 'lookbook', surface: 'white' }), show: composedShow },
+  { id: 'index', name: 'Index', description: 'Six numbered photos over a huge title', layout: composed({ composition: 'index', surface: 'white' }), show: composedShow },
+  { id: 'binder', name: 'Binder', description: 'Four prints ringed together, quiet type', layout: composed({ composition: 'binder', shape: 'portrait' }), show: composedShow },
+  { id: 'title-card', name: 'Title card', description: 'Two photos, title on a card between them', layout: composed({ composition: 'titlecard', surface: 'linen' }), show: composedShow },
+  { id: 'margin', name: 'Margin', description: 'Ruled frame, one print, title beside it', layout: composed({ composition: 'margin', shape: 'portrait', surface: 'white' }), show: composedShow },
+  { id: 'journal', name: 'Journal', description: 'Serif title, three captioned photos', layout: composed({ composition: 'journal', surface: 'linen' }), show: composedShow },
+  { id: 'atelier', name: 'Atelier', description: 'Italic title over an edge-to-edge row', layout: composed({ composition: 'atelier' }), show: composedShow },
 ]
 
 export const ALL_TEMPLATES = [...TEMPLATES, ...COMPOSED_TEMPLATES]

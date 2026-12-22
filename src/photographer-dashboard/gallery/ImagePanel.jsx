@@ -303,7 +303,7 @@ function Panel({ ws, onClose }) {
                       ))}
                     </div>
                   ) : (
-                    <p className="px-4 pb-3 text-13-r text-type-3">No images yet. Use + to add some.</p>
+                    <p className="px-4 pb-3 text-center text-13-r text-type-3">No images yet. Use + to add some.</p>
                   )
                 )}
               </section>

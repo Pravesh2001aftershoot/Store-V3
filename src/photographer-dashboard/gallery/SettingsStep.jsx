@@ -480,7 +480,7 @@ function Options({ id, d, aud, editCur, pinError, sizesError, sets }) {
     )
   }
   if (id === 'sets') {
-    if (!sets.length) return <p className="text-13-r text-type-3">No sets yet. Add them in Photos.</p>
+    if (!sets.length) return <p className="text-center text-13-r text-type-3">No sets yet. Add them in Photos.</p>
     return (
       <div className="space-y-3">
         {sets.map((t) => {
@@ -546,7 +546,7 @@ function SignInChoice({ d, role, onMode, onAdd, onRemove }) {
               ))}
             </ul>
           )}
-          {people.length === 0 && <p className="mb-3 text-13-r text-type-3">No one added yet. Until you add someone, nobody can open this link as a {roleLabel(role).toLowerCase()}.</p>}
+          {people.length === 0 && <p className="mb-3 text-center text-13-r text-type-3">No one added yet. Until you add someone, nobody can open this link as a {roleLabel(role).toLowerCase()}.</p>}
           <Button variant="outline" size="md" onClick={onAdd} className="max-sm:w-full" icon={Plus}>Add {roleLabel(role).toLowerCase()}</Button>
         </div>
       </Collapse>

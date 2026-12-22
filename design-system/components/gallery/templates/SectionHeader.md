@@ -90,8 +90,14 @@ The title is always `type-0` (#181818) and uses no type token.
 | Cover | Title type | Alignment |
 |---|---|---|
 | Full bleed | Sans 600, as typed | The cover's `align` |
-| Composed: Framed, Stacked, Triptych, Banner | Sans 300, uppercase | Center |
-| Composed: Split, Side title, Corner print | Sans 300, uppercase | Left, or right when flipped |
+| Composed: Framed, Stacked, Triptych, Banner, Collage, Masthead, Column, Lookbook | Sans 300, uppercase | Center |
+| Composed: Split, Side title, Corner print, Contact sheet, Feature, Porthole, Spread | Sans 300, uppercase | Left, or right when flipped |
+| Title card | Classic 400, uppercase | Center |
+| Atelier | Classic 300, as typed | Center |
+| Index | Sans 600, uppercase | Left |
+| Binder | Mono 400, uppercase | Left |
+| Margin | Classic 400, uppercase | Left, or right when flipped |
+| Journal | Classic 300, uppercase | Left, or right when flipped |
 
 The cover's `titleSize` becomes the heading's size. Label and note type are never taken from the cover.
 

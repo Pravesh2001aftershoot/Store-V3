@@ -467,7 +467,7 @@ function CommentsPanel({ album, spread, at, onJump, api }) {
       )}
       <p className="text-11-sb uppercase text-type-2">Spread {at + 1}</p>
       {here.length === 0 ? (
-        <p className="mt-2 text-13-r text-type-3">No comments on this spread.</p>
+        <p className="mt-2 text-center text-13-r text-type-3">No comments on this spread.</p>
       ) : (
         <ul className="mt-3 space-y-2">
           {here.map((c) => (

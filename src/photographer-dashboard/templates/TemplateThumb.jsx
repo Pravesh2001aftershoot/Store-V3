@@ -1,6 +1,6 @@
 import { cn } from '../../lib/utils'
 import { photos } from '../../data/gallery'
-import { SURFACES as COVER_SURFACES } from '../../gallery/templates/cover/config'
+import { COMPOSITIONS, SURFACES as COVER_SURFACES } from '../../gallery/templates/cover/config'
 import { font } from '../../gallery/templates/set-header/config'
 import { COLUMNS_FOR } from './summary'
 
@@ -21,10 +21,12 @@ function Cover({ cover }) {
   }
   const s = COVER_SURFACES.find((x) => x.id === surface) ?? COVER_SURFACES[0]
   const sideBySide = composition === 'split' || composition === 'strip'
+  // Multi-photo covers (Triptych, Collage, Contact sheet, Masthead, Feature, Porthole, Column) draw a row of up to four photos.
+  const many = COMPOSITIONS[composition]?.photos ?? 1
   return (
     <div className={cn('flex h-full gap-2 p-2', sideBySide ? (flip ? 'flex-row-reverse' : 'flex-row') : 'flex-col items-center justify-center')} style={{ background: s.bg, color: s.ink }}>
-      {composition === 'triptych' ? (
-        <div className="flex min-h-0 flex-1 gap-1">{[1, 2, 3].map((i) => <div key={i} className="aspect-square h-full"><Photo i={i} /></div>)}</div>
+      {many > 1 ? (
+        <div className="flex min-h-0 w-full flex-1 justify-center gap-1">{Array.from({ length: Math.min(many, 4) }, (_, i) => <div key={i} className="aspect-square h-full min-w-0"><Photo i={i + 1} /></div>)}</div>
       ) : (
         <div className={cn('min-h-0 overflow-hidden', sideBySide ? 'order-2 w-1/2 self-stretch' : composition === 'banner' ? 'w-full flex-1' : composition === 'corner' ? 'aspect-[2/3] h-1/2 self-end' : 'aspect-[2/3] h-3/4')}><Photo i={1} /></div>
       )}

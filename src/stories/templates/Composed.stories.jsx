@@ -48,9 +48,9 @@ export default {
     template: select(COMPOSED_TEMPLATES, 'Composed template (`COMPOSED_TEMPLATES`)'),
     still: { control: 'boolean', description: 'Thumbnail mode: no motion, buttons as spans (editor template cards)' },
     surface: opt(select(SURFACES, 'Background')),
-    shape: opt(select(SHAPES, 'Photo shape (Framed, Triptych, Corner print, Stacked)')),
+    shape: opt(select(SHAPES, 'Photo shape (Framed, Triptych, Corner print, Stacked, Column, Binder, Margin)')),
     photoSize: opt(select(PHOTO_SIZE, 'Photo size')),
-    flip: { control: 'boolean', description: 'Flip sides (Banner, Split, Side title, Corner print)', table: { category: 'Layout' } },
+    flip: { control: 'boolean', description: 'Flip sides (Banner, Split, Side title, Corner print, Contact sheet, Feature, Porthole, Spread, Lookbook, Margin, Journal)', table: { category: 'Layout' } },
     titleSize: opt(select(TITLE_SIZE, 'Title size')),
     logo: opt(select(LOGO, 'Logo')),
     ctaLayout: opt(select(CTA_LAYOUT, 'Button arrangement')),
@@ -74,6 +74,20 @@ export const SideTitle = { name: 'Side title', args: { template: 'strip' } }
 export const Triptych = { args: { template: 'triptych' } }
 export const CornerPrint = { name: 'Corner print', args: { template: 'corner-print' } }
 export const Stacked = { args: { template: 'stacked' } }
+export const Collage = { args: { template: 'collage' } }
+export const ContactSheet = { name: 'Contact sheet', args: { template: 'contact-sheet' } }
+export const Masthead = { args: { template: 'masthead' } }
+export const Feature = { args: { template: 'feature' } }
+export const Porthole = { args: { template: 'porthole' } }
+export const Column = { args: { template: 'column' } }
+export const Spread = { args: { template: 'spread' } }
+export const Lookbook = { args: { template: 'lookbook' } }
+export const Index = { args: { template: 'index' } }
+export const Binder = { args: { template: 'binder' } }
+export const TitleCard = { name: 'Title card', args: { template: 'title-card' } }
+export const Margin = { args: { template: 'margin' } }
+export const Journal = { args: { template: 'journal' } }
+export const Atelier = { args: { template: 'atelier' } }
 
 // ── Backgrounds ──
 export const Linen = { name: 'Linen background', args: { template: 'framed', surface: 'linen' } }
@@ -95,6 +109,13 @@ export const BannerFlipped = { name: 'Banner flipped', args: { flip: true } }
 export const SplitFlipped = { name: 'Split flipped', args: { template: 'split', flip: true } }
 export const SideTitleFlipped = { name: 'Side title flipped', args: { template: 'strip', flip: true } }
 export const CornerFlipped = { name: 'Corner print flipped', args: { template: 'corner-print', flip: true } }
+export const ContactSheetFlipped = { name: 'Contact sheet flipped', args: { template: 'contact-sheet', flip: true } }
+export const FeatureFlipped = { name: 'Feature flipped', args: { template: 'feature', flip: true } }
+export const SpreadFlipped = { name: 'Spread flipped', args: { template: 'spread', flip: true } }
+export const LookbookFlipped = { name: 'Lookbook flipped', args: { template: 'lookbook', flip: true } }
+export const PortholeFlipped = { name: 'Porthole flipped', args: { template: 'porthole', flip: true } }
+export const MarginFlipped = { name: 'Margin flipped', args: { template: 'margin', flip: true } }
+export const JournalFlipped = { name: 'Journal flipped', args: { template: 'journal', flip: true } }
 
 // ── Text and buttons ──
 export const WithSubtitle = { name: 'With subtitle', args: { show_subtitle: true } }
@@ -111,4 +132,23 @@ export const PhoneBanner = { name: 'Phone, banner', ...phone, args: { template: 
 export const PhoneSideTitle = { name: 'Phone, side title', ...phone, args: { template: 'strip' } }
 export const PhoneCorner = { name: 'Phone, corner print', ...phone, args: { template: 'corner-print' } }
 export const PhoneTriptych = { name: 'Phone, triptych', ...phone, args: { template: 'triptych' } }
+export const PhoneCollage = { name: 'Phone, collage', ...phone, args: { template: 'collage' } }
+export const PhoneContactSheet = { name: 'Phone, contact sheet (3 frames)', ...phone, args: { template: 'contact-sheet' } }
+export const PhoneMasthead = { name: 'Phone, masthead', ...phone, args: { template: 'masthead' } }
+export const PhoneFeature = { name: 'Phone, feature', ...phone, args: { template: 'feature' } }
+export const PhonePorthole = { name: 'Phone, porthole', ...phone, args: { template: 'porthole' } }
+export const PhoneColumn = { name: 'Phone, column', ...phone, args: { template: 'column' } }
+export const PhoneSpread = { name: 'Phone, spread', ...phone, args: { template: 'spread' } }
+export const PhoneLookbook = { name: 'Phone, lookbook', ...phone, args: { template: 'lookbook' } }
+export const PhoneIndex = { name: 'Phone, index (two rows of three)', ...phone, args: { template: 'index' } }
+export const PhoneBinder = { name: 'Phone, binder (two by two)', ...phone, args: { template: 'binder' } }
+export const PhoneTitleCard = { name: 'Phone, title card', ...phone, args: { template: 'title-card' } }
+export const PhoneMargin = { name: 'Phone, margin', ...phone, args: { template: 'margin' } }
+export const PhoneJournal = { name: 'Phone, journal', ...phone, args: { template: 'journal' } }
+export const PhoneAtelier = { name: 'Phone, atelier (3 photos)', ...phone, args: { template: 'atelier' } }
+export const TabletJournal = { name: 'Tablet, journal', ...tablet, args: { template: 'journal' } }
+export const TabletTitleCard = { name: 'Tablet, title card', ...tablet, args: { template: 'title-card' } }
+export const TabletSpread = { name: 'Tablet, spread', ...tablet, args: { template: 'spread' } }
+export const TabletLookbook = { name: 'Tablet, lookbook', ...tablet, args: { template: 'lookbook' } }
+export const TabletFeature = { name: 'Tablet, feature', ...tablet, args: { template: 'feature' } }
 export const TabletSplit = { name: 'Tablet, split', ...tablet, args: { template: 'split' } }

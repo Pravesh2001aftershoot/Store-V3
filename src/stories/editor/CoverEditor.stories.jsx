@@ -79,6 +79,7 @@ export const Text = { name: 'Text tab', play: openTab('Text') }
 export const TextNoButtons = { name: 'Text tab, buttons off', args: { buttons: false }, play: openTab('Text') }
 export const Photo = { name: 'Photo tab', play: openTab('Photo') }
 export const PhotoTriptych = { name: 'Photo tab, triptych (3 spots)', args: { template: 'triptych' }, play: openTab('Photo') }
+export const PhotoContactSheet = { name: 'Photo tab, contact sheet (5 spots)', args: { template: 'contact-sheet' }, play: openTab('Photo') }
 
 // ── Composed cover ──
 export const TemplatesComposed = { name: 'Templates tab, split selected', args: { template: 'split' } }
