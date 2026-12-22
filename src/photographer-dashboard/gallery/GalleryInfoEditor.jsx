@@ -15,15 +15,15 @@ import TemplateThumb from '../templates/TemplateThumb'
 
 /**
  * Design part "Gallery info": the same fields as the Gallery settings modal (title, client, date,
- * print store catalog, Delete), in the gallery's editor shell. Saves as you type, like the other
- * editors, in four underline tabs (Details, Template, Background, Store). An empty title isn't saved (the field shows an error); an empty client falls back to the
- * title and an empty date keeps the last one.
+ * print store catalog, brand kit, Delete), in the gallery's editor shell. Saves as you type, like the
+ * other editors, in three underline tabs (Details, with the catalog and brand kit selects under the
+ * date, Template, Background). An empty title isn't saved (the field shows an error); an empty
+ * client falls back to the title and an empty date keeps the last one.
  */
 const TABS = [
   { id: 'details', label: 'Details' },
   { id: 'template', label: 'Template' },
   { id: 'background', label: 'Background' },
-  { id: 'store', label: 'Store' },
 ]
 
 export default function GalleryInfoEditor({ open, onClose, phone, peek, onPeek, inline, id }) {
@@ -89,6 +89,25 @@ export default function GalleryInfoEditor({ open, onClose, phone, peek, onPeek, 
             />
             <TextField label="Client name" value={f.client} onChange={(v) => set({ client: v })} limit={LIMITS.client} placeholder={f.title.trim() || 'Sam & Alex'} hint="Empty uses the title" />
             <TextField label="Date" value={f.date} onChange={(v) => set({ date: v })} limit={LIMITS.date} placeholder={new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })} hint="As you’d like it written" />
+            <div>
+              <Label>Print store catalog</Label>
+              <Select size="sm" variant="subtle" label="Print store catalog" value={f.catalogId} onChange={(v) => set({ catalogId: v })} options={catalogs.map((c) => ({ value: c.id, label: c.name }))} className="w-full" />
+            </div>
+            <div>
+              <Label>Brand kit</Label>
+              <Select
+                size="sm"
+                variant="subtle"
+                label="Brand kit"
+                value={kit.id}
+                onChange={(kitId) => {
+                  brand.link(gallery.id, kitId)
+                  notify(`Now using ${brand.kits.find((k) => k.id === kitId)?.name}`)
+                }}
+                options={brand.kits.map((k) => ({ value: k.id, label: k.id === brand.defaultId ? `${k.name} · Default` : k.name }))}
+                className="w-full"
+              />
+            </div>
           </div>
           <Section title="Delete gallery" hint={galleries.length > 1 ? 'Removes its photos, design and client link.' : 'You need at least one gallery.'}>
             <Button type="button" variant="negative-outline" size="md" className="max-sm:h-10 max-sm:w-full" disabled={galleries.length < 2} onClick={del} icon={Trash}>
@@ -124,30 +143,6 @@ export default function GalleryInfoEditor({ open, onClose, phone, peek, onPeek, 
           {/* px-1 keeps the chosen swatch's outline (2px + 2px gap) inside the scroller, which clips sideways */}
           <Swatches label="Gallery background" options={BACKGROUNDS} value={background} onChange={setBackground} columns={3} className="px-1" />
         </Section>
-      )}
-
-      {tab === 'store' && (
-        <div className="space-y-4">
-          <div>
-            <Label>Print store catalog</Label>
-            <Select size="sm" variant="subtle" label="Print store catalog" value={f.catalogId} onChange={(v) => set({ catalogId: v })} options={catalogs.map((c) => ({ value: c.id, label: c.name }))} className="w-full" />
-          </div>
-          <div>
-            <Label>Brand kit</Label>
-            <Select
-              size="sm"
-              variant="subtle"
-              label="Brand kit"
-              value={kit.id}
-              onChange={(kitId) => {
-                brand.link(gallery.id, kitId)
-                notify(`Now using ${brand.kits.find((k) => k.id === kitId)?.name}`)
-              }}
-              options={brand.kits.map((k) => ({ value: k.id, label: k.id === brand.defaultId ? `${k.name} · Default` : k.name }))}
-              className="w-full"
-            />
-          </div>
-        </div>
       )}
     </EditorPane>
   )
