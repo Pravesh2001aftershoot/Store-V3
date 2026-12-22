@@ -88,6 +88,14 @@ export const SideTitle = { name: 'Side title', args: { template: 'strip' } }
 export const Triptych = { args: { template: 'triptych' } }
 export const CornerPrint = { name: 'Corner print', args: { template: 'corner-print' } }
 export const Stacked = { args: { template: 'stacked' } }
+export const Collage = { args: { template: 'collage' } }
+export const ContactSheet = { name: 'Contact sheet', args: { template: 'contact-sheet' } }
+export const Masthead = { args: { template: 'masthead' } }
+export const Feature = { args: { template: 'feature' } }
+export const Porthole = { args: { template: 'porthole' } }
+export const Column = { args: { template: 'column' } }
+export const Spread = { args: { template: 'spread' } }
+export const Lookbook = { args: { template: 'lookbook' } }
 
 // ── Text position (full bleed, 3 × 3) ──
 export const TopLeft = { name: 'Text top left', args: { position: 'top-left' } }

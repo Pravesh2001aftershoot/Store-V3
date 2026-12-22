@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react'
 import { forGallery, useGalleryId } from '../../../data/galleries'
+import { MAX_PHOTOS } from './config'
 
 // The cover photo: the gallery's default, any gallery photo, or an image uploaded from this computer.
 //
@@ -59,13 +60,13 @@ export const CENTER = { x: 50, y: 50 }
  * Returns the cover photos plus setters.
  * `fallback` is the gallery's default cover; `library` is every photo in the gallery.
  *
- * `slots` holds every photo a cover can show: slot 0 is the main cover photo, slots 1–2 are only
+ * `slots` holds every photo a cover can show (MAX_PHOTOS): slot 0 is the main cover photo, the rest are only
  * used by multi-photo layouts and default to the gallery photos that follow the main one.
  * Each photo carries its `focus` ({ x, y } in %), the point kept in view when it's cropped.
  * Focal points are saved per photo, so they survive switching photos back and forth.
  */
 export function useCoverPhoto(fallback, library) {
-  const [state, setState] = family(useGalleryId()).use() // { id?, extra?: [id, id], upload?: { src, w, h, name }, focus?: { [id]: { x, y } } }
+  const [state, setState] = family(useGalleryId()).use() // { id?, extra?: [id, …] (slots 1+), upload?: { src, w, h, name }, focus?: { [id]: { x, y } } }
 
   const upload = useMemo(
     () => (state.upload ? { id: UPLOAD_ID, name: state.upload.name, src: state.upload.src, thumb: state.upload.src, w: state.upload.w, h: state.upload.h } : null),
@@ -85,7 +86,7 @@ export function useCoverPhoto(fallback, library) {
       return main
     }
     const list = [main]
-    for (let k = 0; k < 2; k++) {
+    for (let k = 0; k < MAX_PHOTOS - 1; k++) {
       const p = find(state.extra?.[k]) ?? next()
       used.add(p.id)
       list.push(p)

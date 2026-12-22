@@ -3,7 +3,7 @@ import { forGallery, useGalleryId } from '../../../data/galleries'
 import '@fontsource-variable/fraunces'
 import '@fontsource-variable/cormorant-garamond'
 import '@fontsource-variable/geist-mono'
-import { isComposed } from '../cover/config'
+import { COMPOSITIONS, isComposed } from '../cover/config'
 
 // Collection heading settings: how the heading above each collection in the grid looks.
 //
@@ -106,19 +106,19 @@ const loadType = (t = {}) => ({
 const DEFAULT = { layout: TEMPLATES[0].layout, show: TEMPLATES[0].show, type: DEFAULT_TYPE, content: {}, perSet: false, sets: {} }
 
 // Composed covers centre their title on these; the rest sit it to one side (mirrored by `flip`).
-const CENTRED_COVERS = ['frame', 'stacked', 'triptych', 'banner']
+const CENTRED_COVERS = ['frame', 'stacked', 'triptych', 'banner', 'collage', 'masthead', 'column', 'lookbook', 'titlecard', 'atelier']
 
 /**
- * The cover's title style, as heading type + position. The cover is always set in Geist:
- * full-bleed covers use a bold title placed by the cover's own alignment; composed covers a light,
- * uppercase one.
+ * The cover's title style, as heading type + position. Full-bleed covers use a bold Geist title placed by
+ * the cover's own alignment; composed covers a light, uppercase Geist one, unless the composition sets its
+ * own `type` (Index, Binder, Title card, Margin, Journal, Atelier: see COMPOSITIONS in cover/config.js).
  */
 export function coverStyle(cover) {
   const L = cover?.layout
   if (!L) return { type: { font: 'sans', weight: 600, case: 'none' }, align: 'left', size: 'm' }
   if (!isComposed(L)) return { type: { font: 'sans', weight: 600, case: 'none' }, align: L.align ?? 'left', size: L.titleSize ?? 'm' }
   const align = CENTRED_COVERS.includes(L.composition) ? 'center' : L.flip ? 'right' : 'left'
-  return { type: { font: 'sans', weight: 300, case: 'uppercase' }, align, size: L.titleSize ?? 'm' }
+  return { type: COMPOSITIONS[L.composition]?.type ?? { font: 'sans', weight: 300, case: 'uppercase' }, align, size: L.titleSize ?? 'm' }
 }
 
 function load(key) {

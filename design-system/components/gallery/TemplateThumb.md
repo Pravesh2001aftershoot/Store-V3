@@ -11,7 +11,7 @@ A gallery template drawn as a small page — cover, a collection heading and the
 ## Anatomy
 
 1. **Page**: a 3:4 `rounded-[10px]` box on `surface-1`.
-2. **Cover** (34% of the height): full bleed is a photo with a `scrim-60` fade and the title in `static-white`; composed covers (banner, split, side title, framed, corner print, stacked, triptych) sit on their backdrop colour with a photo and the title, flipped when the template flips.
+2. **Cover** (34% of the height): full bleed is a photo with a `scrim-60` fade and the title in `static-white`; composed covers sit on their backdrop colour with the title, flipped when the template flips: one photo for banner, split, side title, framed, corner print and stacked; a row of up to four square photos for the multi-photo covers (`COMPOSITIONS[kind].photos > 1`: triptych, collage, contact sheet, masthead, feature, porthole, column, spread, lookbook).
 3. **Heading sample**: "Ceremony" in `11-SB type-0`, in the template's heading font, weight and case, centred when its heading template is.
 4. **Grid**: two rows of photos filling the rest of the page, 8px in from the sides and bottom; 4, 3 or 2 columns for small, medium and large; gap 0 / 2 / 5px for none / thin / airy; 3px corners when rounded.
 

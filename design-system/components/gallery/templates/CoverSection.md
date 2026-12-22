@@ -22,7 +22,7 @@ CoverSection draws nothing of its own.
 | `gallery` | object | | Passed to `Cover` and `CoverEditor`. |
 | `cover` | object | | The result of `useCoverConfig()`, kept in `GalleryPage` so collection headings can match the cover. |
 | `photo` | photo | | The gallery's default cover photo; `useCoverPhoto` falls back to it. |
-| `photos` | photo[] | | Every gallery photo, for the Photo tab and for slots 1–2. |
+| `photos` | photo[] | | Every gallery photo, for the Photo tab and for slots 1–4 (multi-photo covers). |
 | `collections` | array | | Collection tabs, for the Photo tab's chips. |
 | `onEnter` | function | | Passed to `Cover` (primary CTA). |
 | `editable` | boolean | `true` | `false` hides "Edit cover". `GalleryPage` passes `!embedded`, so the dashboard preview can't open it. |

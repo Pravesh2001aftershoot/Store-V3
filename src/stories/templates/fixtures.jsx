@@ -4,6 +4,7 @@ import { photos as galleryPhotos } from '../../data/gallery'
 import { coverPhoto as sampleCover } from '../../gallery/data/photos'
 import { defaultContent as coverDefaults, useCoverConfig } from '../../gallery/templates/cover/config'
 import { useCoverPhoto, CENTER } from '../../gallery/templates/cover/photo'
+import { MAX_PHOTOS } from '../../gallery/templates/cover/config'
 import { defaultContent as footerDefaults, defaultSocials, useFooterConfig } from '../../gallery/templates/footer/config'
 import { useSectionConfig } from '../../gallery/templates/set-header/config'
 import { usePortfolio } from '../../portfolio/data/config'
@@ -32,7 +33,7 @@ export const sections = (() => {
 })()
 
 /** Slots for composed covers when no hook is involved: the cover photo, then the next two photos. */
-export const slots = [coverPhoto, ...photos.filter((p) => p.id !== coverPhoto.id).slice(0, 2)].map((p) => ({ ...p, focus: CENTER }))
+export const slots = [coverPhoto, ...photos.filter((p) => p.id !== coverPhoto.id).slice(0, MAX_PHOTOS - 1)].map((p) => ({ ...p, focus: CENTER }))
 
 /** The cover's own words (unedited), as GalleryPage builds them. */
 export const coverText = coverDefaults(gallery, photos.length)

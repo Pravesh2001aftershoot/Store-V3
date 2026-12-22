@@ -47,7 +47,20 @@ The editor has no visual variants. What it shows depends on the cover kind (`lay
 | Banner, Split, Side title | 1 | Photo (size or "Photo width" for Split, Flip sides), Background, Text (title size), Logo (Show / Hide), Margins |
 | Framed, Stacked | 1 | Photo (shape, size), Background, Text, Logo, Margins |
 | Corner print | 1 | Photo (shape, size, Flip sides), Background, Text, Logo, Margins |
-| Triptych | 3 | Photo (shape, size), Background, Text, Logo, Margins |
+| Triptych, Column | 3 | Photo (shape, size), Background, Text, Logo, Margins |
+| Masthead | 3 | Photo (size), Background, Text, Logo, Margins |
+| Feature | 3 | Photo (size, Flip sides: "Large photo on the left"), Background, Text, Logo, Margins |
+| Collage | 4 | Photo (size), Background, Text, Logo, Margins |
+| Contact sheet | 5 | Photo (size, Flip sides: "Title and buttons on the right"), Background, Text, Logo, Margins |
+| Porthole | 2 | Photo (size, Flip sides: "Title bottom right, print on the left"), Background, Text, Logo, Margins |
+| Spread | 3 | Photo (size, Flip sides: "Text column on the left"), Background, Text, Logo, Margins |
+| Lookbook | 5 | Photo (size, Flip sides: "Photo on the right"), Background, Text, Logo, Margins |
+| Index | 6 | Photo (size), Background, Text, Logo, Margins |
+| Binder | 4 | Photo (shape, size), Background, Text, Logo, Margins |
+| Title card | 2 | Photo (size: the first photo's share), Background, Text, Logo, Margins |
+| Margin | 1 | Photo (shape, size, Flip sides: "Title left of the photo, rail on the right"), Background, Text, Logo, Margins |
+| Journal | 3 | Photo (size, Flip sides: "Photos on the left, title on the right"), Background, Text, Logo, Margins |
+| Atelier | 5 | Photo (size), Background, Text, Logo, Margins |
 
 Every cover shows the whole Text tab (Label, Title, Subtitle, Buttons, Top bar).
 
@@ -61,7 +74,7 @@ Fixed size (the `EditorPane`: 400px pane, `58svh` sheet).
 
 ## Templates tab
 
-- **Grid:** `grid grid-cols-2 gap-3` (12px). Order: Full bleed, then the composed templates Banner, Split, Framed, Side title, Triptych, Corner print, Stacked. No intro line.
+- **Grid:** `grid grid-cols-2 gap-3` (12px). Order: Full bleed, then the composed templates Banner, Split, Framed, Side title, Triptych, Corner print, Stacked, Collage, Contact sheet, Masthead, Feature, Porthole, Column, Spread, Lookbook, Index, Binder, Title card, Margin, Journal, Atelier. No intro line.
 - **Card:** a Foundations `TemplateCard` (`name`, `selected`): a button laid over the card (`aria-label="{name} template"`, `aria-pressed`), a `rounded-xl` frame with 2px padding and a ring, and the name `13-M type-0` 8px under it. No description.
 - **Thumbnail (`ScaledThumb`):** a 4:3 box, `rounded-[10px]`, `inert`. The cover is drawn at 1200 × 900px and scaled to the card (starts at `0.14`, then `ResizeObserver`). Full bleed draws a still: `type-0` backdrop, the photo at its focal point, a `rgba(0,0,0,.35) → .1 (45%) → .65` gradient, the logo (36px, inverted to white), a "Print store" outline pill, then eyebrow, title (84px), subtitle (22px) and two CTA pills, using the current words. Composed thumbs render `Composed` with `still` on `surface-2`.
 
@@ -81,7 +94,7 @@ Sections in order, each a `Section` (only when the cover uses at least one of it
 
 | Section | Hint | Controls |
 |---|---|---|
-| Photo | "{Layout name} layout. Switch layouts under Templates." | **Shape** `Segmented`: Auto · Portrait · Square · Landscape. Auto's hint is "Follows the photo’s own orientation", or "Follows the photo — this one is landscape / portrait / square" when the photo's size is known (±5% counts as square). **Size** (or **Photo width** for Split): Small · Medium · Large. **Flip sides** row: `Label` + `12-R type-2` hint (pulled up 6px) + `Switch`. Hints: Banner "Title on the right, logo on the left", Split "Photo on the left, title on the right", Side title "Title panel on the right", Corner print "Photo top left, title bottom right". |
+| Photo | "{Layout name} layout. Switch layouts under Templates." | **Shape** `Segmented`: Auto · Portrait · Square · Landscape. Auto's hint is "Follows the photo’s own orientation", or "Follows the photo — this one is landscape / portrait / square" when the photo's size is known (±5% counts as square). **Size** (or **Photo width** for Split): Small · Medium · Large. **Flip sides** row: `Label` + `12-R type-2` hint (pulled up 6px) + `Switch`. Hints: Banner "Title on the right, logo on the left", Split "Photo on the left, title on the right", Side title "Title panel on the right", Corner print "Photo top left, title bottom right", Contact sheet "Title and buttons on the right", Feature "Large photo on the left", Porthole "Title bottom right, print on the left", Spread "Text column on the left", Lookbook "Photo on the right". |
 | Background | | `Swatches` "Background": Paper `#ebebea`, Linen `#eee7dc`, White `#fbfbfa`, Ink `#141414`. |
 | Text | "Tap where the title block should sit." (Full bleed only) | `PositionGrid` (Full bleed only), **Title size** Small · Medium · Large, **Text width** Narrow · Medium · Wide (Full bleed only). |
 | Logo (Full bleed) | | **Show logo** `Switch` row; while shown, **Placement** Top bar · In text, and, in the top bar, **Alignment** Left · Center · Right. The last top-bar alignment and the last visible value are remembered, so hiding or switching placement and back restores them. |
@@ -112,7 +125,7 @@ Unedited fields fall back to the gallery's words (`defaultContent`): "{date} · 
 One screen for every template, no steps. Cards for the photos the layout uses (`PhotoTab`), with two dialogs for the rest: choosing a photo and the focal point. Dialogs are the Foundations `Dialog` (`center`, `md`; a bottom sheet on phones).
 
 - **One photo** (Full bleed, Banner, Split, …): a single card, full width, 3:2, `rounded-xl` on `surface-2`, the photo cropped at its focal point.
-- **Several photos** (Triptych, 3): a 2-column grid, 12px gap, one square card per photo the layout uses (a 2×2 grid with the last cell empty for 3 photos), each with a 20px white number badge (`11-SB`, top-left 8px). No spare placeholders: the count follows `photoCount(layout)`.
+- **Several photos** (Porthole, Title card 2; Triptych, Masthead, Feature, Column, Spread, Journal 3; Collage, Binder 4; Contact sheet, Lookbook, Atelier 5; Index 6): a 2-column grid, 12px gap, one square card per photo the layout uses (the last cell is empty for an odd count), each with a 20px white number badge (`11-SB`, top-left 8px). No spare placeholders: the count follows `photoCount(layout)`.
 - **Edit button:** top right (8px in), a `photo` `IconButton` (32px, 16px `PencilSimple`, `aria-label` "Edit {spot}"). Always visible, sitting right of the focal-point button. It opens a `Menu` (popover, bottom sheet on phones): **Choose from gallery** (`Images`) and **Upload new** (`UploadSimple`). Each opens the choose-photo dialog on that source.
 - **Set focal point:** a `photo` `sm` `IconButton` (`Crosshair`) in the card's top-right corner, left of the edit button, always visible. Opens the focal-point dialog.
 - Spot names: "Cover photo" (one photo), else "Main photo", "Photo 2", "Photo 3".
@@ -197,7 +210,7 @@ One screen for every template, no steps. Cards for the photos the layout uses (`
 ## Content
 
 - Title "Customize cover". Preview label "Preview cover". Tabs "Templates", "Layout", "Text", "Photo".
-- Template names: "Full bleed", "Banner", "Split", "Framed", "Side title", "Triptych", "Corner print", "Stacked".
+- Template names: "Full bleed", "Banner", "Split", "Framed", "Side title", "Triptych", "Corner print", "Stacked", "Collage", "Contact sheet", "Masthead", "Feature", "Porthole", "Column", "Spread", "Lookbook", "Index", "Binder", "Title card", "Margin", "Journal", "Atelier".
 - Photo copy: "Edit {spot}", "Choose from gallery", "Upload new", "Set focal point", "Change photo", "From gallery", "Upload", "{n} photos · tap one to use it", "Show more ({n})", "Upload from computer", "Upload a different image", "Preparing image…", "or drop an image here", "In this spot", "In spot {n} · tap to use here", "Uploaded · tap to use", "Focal point", "Center", "{x}% across · {y}% down", "Done".
 - All section titles, hints and field hints are listed in the tab tables above.
 

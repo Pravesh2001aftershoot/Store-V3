@@ -27,7 +27,7 @@ For any `layout.composition` other than `overlay`, parts 3–8 are replaced by `
 |---|---|---|---|
 | `gallery` | object | | Uses `logo`, `studio` (logo alt), `client` (title fallback) and `photographer` (linked in the subtitle). |
 | `photo` | `{ src, focus?, w?, h? }` | | The main photo for the full-bleed cover. `focus` is `{ x, y }` in %. |
-| `slots` | photo[] | `[photo]` | Photos for composed covers (slot 0 main, 1–2 for Triptych). |
+| `slots` | photo[] | `[photo]` | Photos for composed covers (slot 0 main; up to 5 slots, see `COMPOSITIONS[kind].photos`). |
 | `config` | `{ layout, show, content }` | | From `useCoverConfig()`. See Variants. |
 | `inset` | `{ left, bottom }` | `{ left: 0, bottom: 0 }` | Shrinks the frame for the live preview beside or above the editor. |
 | `editing` | boolean | | Hides "Edit cover" while the editor is open. |
@@ -38,7 +38,7 @@ For any `layout.composition` other than `overlay`, parts 3–8 are replaced by `
 
 | Key | Values | Default |
 |---|---|---|
-| `composition` | `overlay` (this file) · `banner` · `split` · `frame` · `strip` · `triptych` · `corner` · `stacked` | `overlay` |
+| `composition` | `overlay` (this file) · `banner` · `split` · `frame` · `strip` · `triptych` · `corner` · `stacked` · `collage` · `filmstrip` · `masthead` · `feature` · `porthole` · `column` · `spread` · `lookbook` · `index` · `binder` · `titlecard` · `margin` · `journal` · `atelier` | `overlay` |
 | `position` | 3×3: `top-left` … `bottom-right` | `bottom-center` |
 | `align` | `left` · `center` · `right`. Set to the position's column when the position changes. | `center` |
 | `logo` | `top-left` · `top-center` · `top-right` · `inline` · `hidden` | `top-left` |
@@ -56,7 +56,7 @@ Saved per gallery under `galleryKey(id, 'cover')` (`store-v3:gallery-cover` for 
 
 ## Variants
 
-The cover has one full-bleed template ("Full bleed") and seven composed templates. The composed ones are documented in `Composed.md`.
+The cover has one full-bleed template ("Full bleed") and fifteen composed templates. The composed ones are documented in `Composed.md`.
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|

@@ -137,6 +137,13 @@ const FLIP_HINT = {
   split: 'Photo on the left, title on the right',
   strip: 'Title panel on the right',
   corner: 'Photo top left, title bottom right',
+  filmstrip: 'Title and buttons on the right',
+  feature: 'Large photo on the left',
+  porthole: 'Title bottom right, print on the left',
+  spread: 'Text column on the left',
+  lookbook: 'Photo on the right',
+  margin: 'Title left of the photo, rail on the right',
+  journal: 'Photos on the left, title on the right',
 }
 const LOGO_TOGGLE = [{ id: 'top-left', label: 'Show' }, { id: 'hidden', label: 'Hide' }]
 const orientation = (p) => (!p?.w || !p?.h ? null : p.w > p.h * 1.05 ? 'landscape' : p.h > p.w * 1.05 ? 'portrait' : 'square')

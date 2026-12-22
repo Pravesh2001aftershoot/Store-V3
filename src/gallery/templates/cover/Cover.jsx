@@ -35,8 +35,8 @@ function overlay(strength, vertical) {
   return `linear-gradient(${dir}, ${far}, ${a(0.1)} 45%, ${near})`
 }
 
-/** Split, side title and corner print have a photo side; the buttons go there. */
-const composedActionsSide = (L) => (L.flip && ['split', 'strip', 'corner'].includes(L.composition) ? 'left' : 'right')
+/** Flipping these moves the photo (or, for Contact sheet and Porthole, the logo; for Journal, the title) across; the buttons follow to the other side. */
+const composedActionsSide = (L) => (L.flip && ['split', 'strip', 'corner', 'feature', 'filmstrip', 'porthole', 'spread', 'journal'].includes(L.composition) ? 'left' : 'right')
 
 /** Renders the subtitle, turning the photographer's name (if it's in there) into the portfolio link. */
 function Subtitle({ text, photographer }) {

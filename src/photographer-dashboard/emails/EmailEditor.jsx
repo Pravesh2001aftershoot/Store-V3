@@ -184,7 +184,7 @@ function ContentTab({ doc, change, selected, setSelected, setBlocks, patchBlock 
         <Field size="md" label="Preheader" value={doc.preheader} onChange={(e) => change({ preheader: e.target.value })} limit={140} placeholder="The line after the subject" hint="Shown beside the subject in most inboxes." />
       </Section>
       <Section title="Blocks" hint="Click a block here or in the preview to edit it.">
-        {doc.blocks.length === 0 && <p className="text-13-r text-type-2">No blocks yet. Add one below.</p>}
+        {doc.blocks.length === 0 && <p className="text-center text-13-r text-type-2">No blocks yet. Add one below.</p>}
         <Reorder.Group axis="y" values={doc.blocks.map((b) => b.id)} onReorder={reorder} className="space-y-2">
           {doc.blocks.map((b, i) => (
             <BlockRow
