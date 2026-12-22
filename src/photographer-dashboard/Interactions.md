@@ -192,16 +192,15 @@ Hovering a photo shows its check outline and, in All or Removed, its collection 
 
 ### Brand kit part
 1. The sixth part (**Brand kit**, `Palette`, last in the parts rail and the last chip) opens a pane with tabs **Logo**, **Watermark**, **Terms** and **Kit**. The tooltip shows the kit's name. The preview scrolls to the cover.
-2. Logo, Watermark and Terms are the Brand kit section's own editors (see Brand kit), editing the kit this gallery uses. A note on top reads "You're editing <kit>. N galleries use this kit, and changes show on all of them straight away." Changes save as you type and show in the preview.
+2. Logo, Watermark and Terms are the Brand kit section's own editors (see Brand kit), editing the kit this gallery uses. Changes save as you type and show in the preview.
 3. **Kit** tab: **Apply the kit's template here** replaces this gallery's cover, grid, heading and footer style with the kit's (toast "Kit template applied to this gallery"); **Save this gallery's style to the kit** makes this gallery's cover, grid and footer the kit's and applies them to every gallery on it (toast "Saved to the kit, and applied to its galleries"); **Open Brand kit** goes to `/dashboard/brand-kit?kit=<id>`. Both buttons keep each gallery's words and photos.
 
 ### Editors
 - **Cover, Collection headings, Footer** behave exactly as in the client gallery: same tabs, templates, limits and Reset all. See the app-wide [Interaction.md](../../Interaction.md).
-- **Grid:** arrangement cards (Vertical masonry or Horizontal rows), Photo size (Small, Medium, Large), Spacing (Airy, Thin, None), **Corners** ("The shape of each photo.": Edgy, Rounded) and a **Hover effect** switch ("Photos zoom in slightly and darken under the pointer."). Each change shows in the preview straight away. Reset all goes back to Vertical · Medium · Thin, Edgy corners, hover effect on. A note explains that clients can still change their own view.
-- In Headings, picking a collection in the Text tab scrolls the preview to that collection.
+- **Grid:** arrangement cards (Vertical masonry or Horizontal rows), Photo size (Small, Medium, Large), Spacing (Airy, Thin, None), **Corners** ("The shape of each photo.": Edgy, Rounded) and a **Hover effect** switch ("Photos zoom in slightly and darken under the pointer."). Each change shows in the preview straight away. Reset all goes back to Vertical · Medium · Thin, Edgy corners, hover effect on.- In Headings, picking a collection in the Text tab scrolls the preview to that collection.
 
 ### Preview frame
-- **Device switch:** Desktop (1280), Tablet (820) or Phone (390), scaled to fit. The page's own responsive layout applies.
+- **Device switch:** Desktop (1280), Tablet (820) or Phone (390), scaled to fit. The page's own responsive layout applies. Tablet and phone are at most 1180px and 844px tall, so a full-screen cover keeps a real device's height instead of stretching with the frame.
 - **Reload** reloads the iframe. **Open** opens the page in a new tab.
 - The preview is a real page: it scrolls, and its links and buttons work. Its own edit buttons are hidden.
 
@@ -677,4 +676,4 @@ Everything here saves straight away (no Save button) and survives a reload.
 | ← / → | Album designer | Previous / next spread (not while typing). |
 | Delete / Backspace | Album designer | Empties the picked frame. |
 | Enter / Space | Album frame | Picks it. |
-| Arrow keys | Cover focal point (Photo tab) | Moves the point; Shift moves it further (as in the gallery). |
+| Arrow keys | Cover focal point (Photo tab, Focal point dialog) | Moves the point; Shift moves it further (as in the gallery). |

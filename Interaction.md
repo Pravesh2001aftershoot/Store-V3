@@ -236,7 +236,8 @@ Opens from the dashboard's Design step only; the client gallery has no "Edit cov
 | Switch | Toggle | Knob slides, track `control-off → type-0` | `x 0 → 16`, `0.25s`, `ease` | framer-motion + Tailwind |
 | Text field (`TextField` → `Field` with `limit`) | Focus / typing / switch | Border `→ edge-focus`, `ring-4 focus-halo`. The `n/limit` counter turns amber from 90% and red at the limit; typing stops at the limit. Turning the field's switch off fades it to 60% and disables the input (the Title shows "Required — the client’s name is shown instead") | Tailwind default | Tailwind |
 | Swatches (Style tab background) | Hover / pick / ← → ↑ ↓ | See [ChoiceCard and Swatches](#choicecard-and-swatches-srccomponentsuichoicecardjsx) | Tailwind default | Tailwind |
-| Upload box (Photo tab) | Hover / drag over | Border `→ type-3` and `surface-2` fill on hover; `type-0` border while a file is dragged over | Tailwind default | Tailwind |
+| Photo card (Photo tab) | Hover / focus | A `Crosshair` "Set focal point" button and the `PencilSimple` edit button are always shown top right. Crosshair opens the Focal point dialog; pencil opens a menu: Choose from gallery, Upload new (a sheet on phones), each opening the Change photo dialog | `150ms` | Tailwind |
+| Upload box (Change photo dialog) | Hover / drag over | Border `→ type-3` and `surface-2` fill on hover; `type-0` border while a file is dragged over | Tailwind default | Tailwind |
 | Upload box | File being read | The upload icon becomes a spinner | `animate-spin` | Tailwind keyframes |
 | Collection chips (Photo tab) | Chosen | Fill `surface-2 → type-0`, text `→ white`. No sliding pill | Tailwind default | Tailwind |
 | Photo thumbnail (`PhotoTile`, Photo tab) | Hover / chosen | Hover `opacity 85%`; chosen gets `ring-2 ring-edge-0 ring-offset-2` and a check badge. Thumbnails load lazily | Tailwind default | Tailwind |

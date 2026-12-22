@@ -38,7 +38,7 @@ The component works out `phone` itself (`useBreakpoint() === 'mobile'`, < 640) a
 | Variant | What changes |
 |---|---|
 | Shared layout ("Different layout for each set" off, default) | One template, position and details for every heading. No collection picker; the editor edits the heading whose pencil opened it. Text tab hint: "Each section header has its own words. Layout and style are shared by all of them." Label hint ends "on every collection". |
-| Per set (on) | A collection picker shows in both tabs. Template, position, size, spacing and the label switch change only this collection. Type and Match cover still change every heading. Text tab hint: "Each section header has its own words and layout. Type is shared by all of them." Label hint ends "on {collection}". |
+| Per set (on) | A collection picker shows in both tabs. Template, position, size, spacing and the label and note switches change only this collection. Type and Match cover still change every heading. Text tab hint: "Each section header has its own words and layout. Type is shared by all of them." Label hint ends "on {collection}". |
 | Match the cover's title (on, default) | Text alignment and the title's Font family, Weight and Text size are locked at 45%. Template thumbnails use the cover's title size and alignment. |
 
 Controls also follow the template (`SUPPORTS`): **Text alignment** only for Classic and Numbered; **Title side** only for Split; the Note hint changes for Split.
@@ -106,7 +106,7 @@ Each is a `TextField`, then a **font row**, then a **Text size** `Segmented` (Sm
 |---|---|---|---|---|---|---|
 | Label | 32 | "{n} photos" | "Small text with the title · shown on every collection" / "· shown on {collection}", or "Hidden on every collection" / "Hidden on {collection}" when off | "Show label" | "Size of the label" | No |
 | Title | 40 | The collection name | "The collection’s heading", or "Empty — “{collection}” is shown" | none | "Size of the title" (or the cover message) | Font family, Weight, Text size |
-| Note (multiline) | 160 | "Add a few words about this collection" | "Sits beside the title" (Split) or "Optional — a line or two under the title" | none | "Size of the note" | No |
+| Note (multiline) | 160 | "Add a few words about this collection" | "Sits beside the title" (Split) or "Optional — a line or two under the title"; "Hidden on every collection" / "Hidden on {collection}" when off | "Show note" | "Size of the note" | No |
 
 **Font row** (`FontRow`): two columns, 12px gap. Each has a `Label` ("Font family", "Weight") and a `Select` with the same 40px `surface-2` pill trigger as the picker. Font family: Sans, Serif, Classic, Mono. Weight: Light, Regular, Bold. The bottom sheet is titled "Font family" / "Weight".
 
@@ -119,7 +119,8 @@ Each is a `TextField`, then a **font row**, then a **Text size** `Segmented` (Sm
 | Default | Open | Templates tab; sheet expanded on phones. |
 | Per set on | Switch | Picker appears in both tabs; hints change. |
 | Match cover on | Switch (default on) | Alignment and title type at 45%, no clicks, `aria-disabled`. Thumbnails follow the cover's size and alignment. |
-| Label off | Label switch | Label field at 60%, hint "Hidden …". |
+| Label off | Label switch | Label field at 60%, hint "Hidden …"; its Font family, Weight and Text size controls are hidden. |
+| Note off | Note switch | Note field at 60%, hint "Hidden …"; its Font family, Weight and Text size controls are hidden; the heading shows no note. |
 | Title empty | Blank title | Hint "Empty — “{collection}” is shown" (no error styling). |
 | Counter near / at limit | 90% / 100% | Counter `type-warning` / `type-error`. |
 | Template selected | `layout.template === id` | 2px `type-0` ring and dark check badge. |
@@ -161,7 +162,7 @@ Each is a `TextField`, then a **font row**, then a **Text size** `Segmented` (Sm
 - Dialog, title and tabs from `EditorPane`. Non-modal: no focus trap.
 - Template cards (`TemplateCard`) are buttons with `aria-label="{name} template"` and `aria-pressed`, with a 2px `edge-focus` focus ring round the card. Thumbnails are `inert`.
 - Dropdowns are labelled: the trigger gets `aria-label` from `title`; it has `aria-haspopup` and `aria-expanded`, and the popover and the phone sheet are a `listbox` of `option`s with `aria-selected`.
-- Switches have their own labels ("Different layout for each set", "Match the cover’s title", "Show label").
+- Switches have their own labels ("Different layout for each set", "Match the cover’s title", "Show label", "Show note").
 - ⓘ icons carry their text as `aria-label` and `title`.
 - Locked controls carry `aria-disabled` but stay focusable and keyboard-operable: a keyboard user can still change a locked select or segmented option.
 - The stage is decorative (`alt=""` photos) and not announced.

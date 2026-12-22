@@ -60,9 +60,6 @@ export default function GridEditor({ open, onClose, phone, peek, onPeek, inline,
           <Switch checked={grid.hover} onChange={(on) => setGrid('hover', on)} label="Hover effect" />
         </div>
       </Section>
-      <p className="mt-4 rounded-xl bg-surface-2 px-4 py-3 text-12-r-p text-type-2">
-        This is the layout clients start with. They can still change their own view from the gallery’s Layout menu — that only changes it for them.
-      </p>
     </EditorPane>
   )
 }

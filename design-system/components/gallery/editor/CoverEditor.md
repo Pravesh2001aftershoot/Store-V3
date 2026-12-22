@@ -6,7 +6,7 @@ The gallery cover editor: four tabs (Templates, Layout, Text, Photo) in the shar
 |---|---|
 | Source | `src/gallery/templates/cover/CoverEditor.jsx` (`export default CoverEditor`, re-exports `PANE_W`, `SHEET_H`, `PEEK_H`). Options and rules in `cover/config.js`; photo state in `cover/photo.js` |
 | Used in | `CoverSection` (gallery page, opened by "Edit cover"). Dashboard: `DesignStep` (`photographer-dashboard/gallery/DesignStep.jsx`), docked `inline` with no `onClose` on wide screens, as a sheet otherwise |
-| Built on | `EditorPane`; controls `Section`, `Label`, `Segmented`, `PositionGrid`, `Switch`, `TextField`, `FocalPoint`, `Swatches`; the Foundations `Button`, `IconButton`, `Chip`, [TemplateCard](../../primitives/TemplateCard.md), [PhotoTile](../../primitives/PhotoTile.md) and `ChoiceCard` (`control="action"`); `Composed`; framer-motion; Phosphor `ArrowCounterClockwise`, `CaretLeft`, `CaretRight`, `Check`, `CircleNotch`, `Crosshair`, `Trash`, `UploadSimple` |
+| Built on | `EditorPane`; controls `Section`, `Label`, `Segmented`, `PositionGrid`, `Switch`, `TextField`, `FocalPoint`, `Swatches`; the Foundations `Button`, `IconButton`, `Chip`, `Dialog`, `Menu`, [TemplateCard](../../primitives/TemplateCard.md) and [PhotoTile](../../primitives/PhotoTile.md); `Composed`; Phosphor `ArrowCounterClockwise`, `Check`, `CircleNotch`, `Crosshair`, `Images`, `PencilSimple`, `Trash`, `UploadSimple` |
 
 ## Anatomy
 
@@ -15,7 +15,7 @@ The gallery cover editor: four tabs (Templates, Layout, Text, Photo) in the shar
 3. **Templates tab**: a 2-column grid of 8 template cards.
 4. **Layout tab**: Photo, Background, Text, Logo, Margins and Overlay sections, showing only what the current cover uses.
 5. **Text tab**: Heading, Buttons and Top bar sections of text fields and switches.
-6. **Photo tab**: a 3-step flow: On the cover → Choose photo → Focal point.
+6. **Photo tab**: a card per cover photo (top-right buttons, always visible: Set focal point (a dialog), and edit: Choose from gallery / Upload new, both in a dialog). No steps.
 7. **Footer**: "Reset all" (resets the cover settings and the cover photos) and "Done".
 
 ## API
@@ -108,50 +108,39 @@ Unedited fields fall back to the gallery's words (`defaultContent`): "{date} · 
 
 ## Photo tab
 
-Three steps, the same for every template. Each step change scrolls the pane body to the top and slides the content (`x 10 → 0`, exit `→ -10`, opacity, 0.18s, app curve, `mode="wait"`).
+One screen for every template, no steps. Cards for the photos the layout uses (`PhotoTab`), with two dialogs for the rest: choosing a photo and the focal point. Dialogs are the Foundations `Dialog` (`center`, `md`; a bottom sheet on phones).
 
-### Step header (steps 2 and 3)
-
-- A 32px round back button (`h-8 w-8`, `-ml-2`), `type-1` (#474747), hover `surface-2` / `type-0`, 16px `CaretLeft`. `aria-label` "Back to on the cover" / "Back to choose photo".
-- Eyebrow `11-SB` uppercase `type-2`: "Step 2 of 3 · {spot}". Title `16-SB` `type-0`: "Choose photo" / "Focal point".
-- Progress: three 4px bars (`h-1`, `gap-1`), `type-0` up to the current step, `border` after. `aria-hidden`.
-- The block has a bottom hairline, 16px bottom padding (`pb-4`) and 4px margin (`mb-1`).
-
-### Step 1: On the cover (`PhotoOverview`)
-
-- `Section` "Cover photo" (one photo) or "Photos in this layout · 3". Hints: "Tap to replace it. Landscape works best." (Full bleed), "Tap to replace it." (composed, one photo), "Tap a photo to replace it. Each spot keeps its own focal point." (Triptych).
-- One row per spot, 8px apart (`space-y-2`): a card and, beside it (4px gap), the focal point button.
-  - Card: a Foundations `ChoiceCard` (`control="action" size="sm"`, `aria-label` "Change cover photo" / "Change main photo" / "Change photo 2"): 0.5px `edge-4` border, hover `edge-3` and `surface-2`; as `media` a 96 × 64px thumbnail (`h-16 w-24 rounded-lg surface-2`, cropped at the focal point) with a 20px white number badge (`11-SB`, top-left 4px) when there are several spots; the spot name `13-M type-0`; the source `12-R type-2` (truncated): "Gallery · {name}", "Uploaded · {name}" or "From this gallery"; a 16px › on the right.
-  - Focal point button: a ghost `IconButton` (36px, 16px `Crosshair`), tooltip "Focal point", `aria-label` "Set focal point for {spot}". Jumps to step 3.
+- **One photo** (Full bleed, Banner, Split, …): a single card, full width, 3:2, `rounded-xl` on `surface-2`, the photo cropped at its focal point.
+- **Several photos** (Triptych, 3): a 2-column grid, 12px gap, one square card per photo the layout uses (a 2×2 grid with the last cell empty for 3 photos), each with a 20px white number badge (`11-SB`, top-left 8px). No spare placeholders: the count follows `photoCount(layout)`.
+- **Edit button:** top right (8px in), a `photo` `IconButton` (32px, 16px `PencilSimple`, `aria-label` "Edit {spot}"). Always visible, sitting right of the focal-point button. It opens a `Menu` (popover, bottom sheet on phones): **Choose from gallery** (`Images`) and **Upload new** (`UploadSimple`). Each opens the choose-photo dialog on that source.
+- **Set focal point:** a `photo` `sm` `IconButton` (`Crosshair`) in the card's top-right corner, left of the edit button, always visible. Opens the focal-point dialog.
 - Spot names: "Cover photo" (one photo), else "Main photo", "Photo 2", "Photo 3".
 
-### Step 2: Choose photo (`PhotoSource`)
+### Choose-photo dialog (`ChoosePhoto`)
 
-- An unlabelled `Segmented` (16px above, `pt-4`): From gallery · Upload. Opens on Upload when the spot holds the upload.
-- **From gallery** (`Section` "From this gallery", hint "{n} photos · tap one to use it", no bottom border):
-  - **Collection chips:** "All" plus each collection, a sideways-scrolling row that bleeds to the pane edges (`-mx-5 px-5`, hidden scrollbar, 4px bottom padding), 6px apart. `Chip size="sm"`: 32px (`h-8`), `rounded-full`, 12px x padding, `12-M`. Default `surface-2` / `type-1`, hover text `type-0`; chosen `primary` with `primary-foreground` text. `aria-pressed`. Switching resets the page size.
-  - **Grid:** 3 columns, 6px gap (`gap-1.5`) of Foundations `PhotoTile`s: square, `rounded-lg`, `surface-2`, lazy-loaded. Hover 85% opacity. Chosen: `ring-2 ring-edge-0 ring-offset-2` and a 20px white check badge 6px from the top right. A photo used in another spot (Triptych) shows its `badge`: a 20px `scrim-60` circle with that spot's number (`11-SB` white). `aria-label` "Use {name}", `aria-pressed`.
-  - **Show more:** `Button` `secondary` `sm` full width, "Show more ({remaining})", adds 36 more.
-  - Picking a photo moves on to step 3.
-- **Upload** (`Section` "Upload", hint "Use a photo that isn’t in this gallery. Landscape works best." on Full bleed, without the last sentence on composed covers):
-  - **Drop zone:** a full-width `<button>`, `rounded-xl`, dashed 1px border, 32px top and bottom padding (`py-8`), 16px sides, 6px gap. Icon 22px `type-2` (`UploadSimple`). Text `13-M type-0`: "Upload from computer", or "Upload a different image" once there's an upload; under it `12-R type-3` "or drop an image here". Opens a hidden `accept="image/*"` input.
-  - **Error:** `12-R` `destructive` under the box: "That file isn’t an image. Try a JPG, PNG or WebP." or "We couldn’t read that image. Try another file."
-  - **Uploaded row:** an 80 × 56px `PhotoTile` (`className="h-14 w-20"`, `aria-label` "Use uploaded photo", `aria-pressed`): 85% opacity on hover, or `ring-2 edge-0` with a 2px offset and the ✓ badge when it's in this spot. Then the file name `13-M` (truncated) over a `12-R type-2` status: "In this spot", "In spot {n} · tap to use here" or "Uploaded · tap to use". Then a 32px round trash button (`type-2`, hover `surface-2` / `type-0`, 16px `Trash`, `aria-label` "Remove uploaded photo").
+- Title "Change photo", description the spot name. Body: an unlabelled `Segmented` From gallery · Upload (opens on the source picked in the menu), then the source below it. Choosing a photo, or finishing an upload, closes the dialog. Closing it any other way (✕, Esc, backdrop) changes nothing.
+- **From gallery:** `12-R type-2` "{n} photos · tap one to use it", then the collection chips and the grid.
+  - **Collection chips:** "All" plus each collection, a sideways-scrolling row that bleeds to the dialog edges (`-mx-5 px-5`, hidden scrollbar), 6px apart. `Chip size="sm"`, `aria-pressed`. Switching resets the page size.
+  - **Grid:** 3 columns, 6px gap of Foundations `PhotoTile`s: square, `rounded-lg`, lazy-loaded. Chosen: `ring-2 ring-edge-0 ring-offset-2` and a check badge. A photo used in another spot (Triptych) shows its `badge` (that spot's number). `aria-label` "Use {name}", `aria-pressed`.
+  - **Show more:** `Button` `secondary` `md` full width, "Show more ({remaining})", adds 36 more.
+- **Upload:** `12-R type-2` "Use a photo that isn’t in this gallery. Landscape works best." (without the last sentence on composed covers).
+  - **Drop zone:** a full-width `<button>`, `rounded-xl`, dashed 1px border, `py-8`. `UploadSimple` 24px `type-2`; `13-M type-0` "Upload from computer" (or "Upload a different image" once there's an upload); `12-R type-3` "or drop an image here". Opens a hidden `accept="image/*"` input.
+  - **Error:** `12-R` `type-error`: "That file isn’t an image. Try a JPG, PNG or WebP." or "We couldn’t read that image. Try another file."
+  - **Uploaded row:** an 80 × 56px `PhotoTile` ("Use uploaded photo"), the file name `13-M` over a status `12-R type-2` ("In this spot", "In spot {n} · tap to use here" or "Uploaded · tap to use"), and a ghost `sm` trash `IconButton` ("Remove uploaded photo").
   - Uploads are shrunk to a 2400px long edge and stored as JPEG (quality 0.85). If that's too big for `localStorage` it works until reload.
 
 | Drop zone state | Border | Fill | Icon / text |
 |---|---|---|---|
-| Default | `border` (#e4e4e7) dashed | none | `UploadSimple` |
-| Hover | `type-3` | `surface-2` | |
-| Drag over | `type-0` | `surface-2` | |
-| Reading file (`busy`) | unchanged | | Spinning `CircleNotch` (`animate-spin`), "Preparing image…". The button is `disabled` (no opacity change). |
-| Error | unchanged | | Message below in `destructive` |
+| Default | `border` dashed | none | `UploadSimple` |
+| Hover | `edge-3` | `surface-2` | |
+| Drag over | `edge-0` | `surface-2` | |
+| Reading file (`busy`) | unchanged | | Spinning `CircleNotch`, "Preparing image…". The button is `disabled`. |
+| Error | unchanged | | Message below in `type-error` |
 
-### Step 3: Focal point (`PhotoFocus`)
+### Focal-point dialog (`FocalDialog`)
 
-- `Section` "Selected photo" (16px top): a 56 × 40px thumbnail (`h-10 w-14 rounded-md`), the source in `13-R type-1` (truncated), and a ghost `md` "Change" button (back to step 2).
-- `Section` "Focal point", hint "Tap or drag to the part that should stay in view when the photo is cropped.": the `FocalPoint` control, then a row with the readout `12-R type-2 tabular-nums` "{x}% across · {y}% down" and a ghost `md` "Center" button (16px `ArrowCounterClockwise`), disabled (40%) while the point is at 50 / 50.
-- Actions row (`flex gap-2`, 4px top): with another spot after this one, `secondary` `md` "Next: {Photo 2} ›" and `ghost` `md` "✓ Back to photos", each `flex-1`; on the last spot, one `secondary` `md` "✓ Done" (back to step 1).
+- Title "Focal point", description "{spot} · {source}" ("Gallery · {name}", "Uploaded · {name}" or "From this gallery"). Body: `12-R type-2` "Tap or drag to the part that should stay in view when the photo is cropped.", the `FocalPoint` control and the readout `12-R type-2 tabular-nums` "{x}% across · {y}% down". Changes apply to the cover live behind the dialog.
+- Footer: ghost `md` "Center" (`ArrowCounterClockwise`, left; disabled while the point is at 50 / 50) and primary `md` "Done" (`Check`, closes). On phones they stack full width, Done on top.
 
 ## States
 
@@ -166,21 +155,21 @@ Three steps, the same for every template. Each step change scrolls the pane body
 | Required empty | Title blank | Title field border and message `destructive`. |
 | Photo chosen | Thumbnail or upload picked | Ring, check badge; the cover replays its entrance zoom. |
 | Drag over / uploading / upload error | Photo › Upload | See the drop zone table. |
-| Spot removed | Template change drops the spot being edited | The Photo tab falls back to step 1. |
+| Spot removed | Template change drops the spot being edited | Its card goes; an open focal-point dialog for it closes. |
 | Focal centred | Point at 50 / 50 | "Center" disabled. |
-| Hover, focus | | See each control's spec. Chips (`Chip`) and the step back, focal point and remove-upload buttons (`IconButton` `ghost`) show a 2px `ring` with a 2px offset. |
+| Hover, focus | | See each control's spec. Chips (`Chip`) and the edit and remove-upload buttons (`IconButton` `ghost`) show a 2px `ring` with a 2px offset. |
 
 ## Spacing and layout
 
 - Tab body padding, section spacing and dividers come from `EditorPane` and `Section` (20px sides, 20px between sections, 12px between controls).
-- Template grid 12px gap; step-1 rows 8px apart; picker grid 6px gap; chips 6px apart.
+- Template grid 12px gap; photo cards 12px apart (8px to their focal point button); picker grid 6px gap; chips 6px apart.
 - Toggle rows: `flex items-center justify-between gap-3`, the hint pulled up 6px under the `Label`.
 
 ## Responsive behaviour
 
 | Width | Behaviour |
 |---|---|
-| Phone (< 640) | `EditorPane` bottom sheet (`58svh`, collapses to 64px). The cover frame shrinks to the space above the sheet (`CoverSection` sets `bottom` to `SHEET_H` or `PEEK_H`). Template grid stays 2 columns (cards about 169px wide in a 390px screen). Done and Reset all stack full width, Done on top, in the sheet footer (rule 1 and 2). The step-3 action pair stays side by side (`flex-1` each), not stacked, which doesn't follow rule 1. No dropdowns here (rule 3 not needed). |
+| Phone (< 640) | `EditorPane` bottom sheet (`58svh`, collapses to 64px). The cover frame shrinks to the space above the sheet (`CoverSection` sets `bottom` to `SHEET_H` or `PEEK_H`). Template grid stays 2 columns (cards about 169px wide in a 390px screen). Done and Reset all stack full width, Done on top, in the sheet footer (rule 1 and 2). The edit button's `Menu` and both dialogs open as bottom sheets (rule 3); the dialog footer buttons stack full width. |
 | Tablet (640–1023) | 400px left pane; the cover frame shrinks to the space to its right (`left: PANE_W + 16` = 416px). |
 | Desktop (≥ 1024) | Same as tablet. |
 | Dashboard docked | `inline` in the right column, always open (no ✕ or Done). |
@@ -190,8 +179,7 @@ Three steps, the same for every template. Each step change scrolls the pane body
 | What moves | Property | Duration | Easing | Trigger |
 |---|---|---|---|---|
 | Pane / sheet, tabs, tab body | see `EditorPane` | 0.55s / 0.4s / 0.2s | `[0.22, 1, 0.36, 1]` | Open, tab change |
-| Photo step content | `opacity`, `x 10 → 0` (exit `→ -10`) | 0.18s | `[0.22, 1, 0.36, 1]`, `mode="wait"` | Step or spot change |
-| Step progress bars | background colour | 150ms | CSS default (`transition-colors`) | Step change |
+| Dialogs | see `Dialog` | | | Open, close |
 | Segmented pill, Switch knob | see those specs | 0.35s / 0.25s | app curve | Value change |
 | Cards, chips, thumbnails, drop zone | ring, colour, opacity | 150ms | CSS default (`transition`) | Hover, selection |
 | Upload icon | rotation | continuous | `animate-spin` | Reading a file |
@@ -202,16 +190,14 @@ Three steps, the same for every template. Each step change scrolls the pane body
 - Template cards (`TemplateCard`) and photo thumbnails (`PhotoTile`) are buttons with `aria-pressed`. Template cards are named "{name} template" (the thumbnail is `inert`).
 - Collection chips use `aria-pressed`. Thumbnails are "Use {name}"; the uploaded one is "Use uploaded photo".
 - The drop zone is a real `<button>`, so the file picker opens from the keyboard as well as by drag and drop.
-- Icon buttons have `aria-label`s: "Back to …", "Set focal point for …", "Remove uploaded photo".
-- The step progress bars are `aria-hidden`; the eyebrow says "Step N of 3".
+- The edit button is "Edit {spot}" (`aria-haspopup="menu"`); the card photo has the spot name as its alt text. The remove-upload button is "Remove uploaded photo". Dialogs trap focus and close on Esc (Radix).
 - The disabled button controls wrapper uses `aria-disabled` and `pointer-events-none`, which doesn't stop keyboard focus or keyboard changes.
 
 ## Content
 
 - Title "Customize cover". Preview label "Preview cover". Tabs "Templates", "Layout", "Text", "Photo".
 - Template names: "Full bleed", "Banner", "Split", "Framed", "Side title", "Triptych", "Corner print", "Stacked".
-- Steps: "On the cover", "Choose photo", "Focal point"; eyebrow "Step 2 of 3 · Cover photo".
-- Photo copy: "Change photo", "From gallery", "Upload", "From this gallery", "{n} photos · tap one to use it", "Show more ({n})", "Upload from computer", "Upload a different image", "Preparing image…", "or drop an image here", "In this spot", "In spot {n} · tap to use here", "Uploaded · tap to use", "Selected photo", "Change", "Center", "{x}% across · {y}% down", "Next: {spot}", "Back to photos", "Done".
+- Photo copy: "Edit {spot}", "Choose from gallery", "Upload new", "Set focal point", "Change photo", "From gallery", "Upload", "{n} photos · tap one to use it", "Show more ({n})", "Upload from computer", "Upload a different image", "Preparing image…", "or drop an image here", "In this spot", "In spot {n} · tap to use here", "Uploaded · tap to use", "Focal point", "Center", "{x}% across · {y}% down", "Done".
 - All section titles, hints and field hints are listed in the tab tables above.
 
 ## Usage
@@ -225,8 +211,8 @@ Three steps, the same for every template. Each step change scrolls the pane body
 - Hard-coded values: cover backgrounds `#ebebea`, `#eee7dc`, `#fbfbfa`, `#141414`; thumbnail type sizes `text-[16px]`, `text-[84px]`, `text-[22px]`, `text-[20px]` (drawn at 1200px, then scaled); the gradient `rgba(0,0,0,.35/.1/.65)`; `rounded-[10px]` thumbnails.
 - `ScaledThumb` duplicates `FitThumb` with a different render width (1200 vs 1280) and a fixed 4:3 frame.
 - Template cards are selected only while the layout matches exactly; after any tweak no card shows as current (the footer editor keeps its card selected).
-- The step-3 "Done" duplicates the pane's "Done" label but only returns to step 1.
-- Step-3 actions sit side by side on phones instead of stacking full width (CLAUDE.md rule 1).
+- The focal-point dialog's "Done" shares its label with the pane's "Done" but only closes the dialog.
+- The `ChoosePhoto` drop zone and chips are hand-built (no Foundations dropzone yet).
 - The `disabled` drop zone has no visual disabled state while busy.
 - The collection chips switch instantly while other selections slide (Interaction.md gap 11).
 - The `aria-disabled` wrapper on the button controls doesn't block keyboard use.

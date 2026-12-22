@@ -8,8 +8,8 @@ import { IconButton } from '../../components/ui'
 /** Device widths the preview renders at. The page is then scaled to fit, so breakpoints are true. */
 const DEVICES = [
   { id: 'desktop', label: 'Desktop', icon: DesktopTower, width: 1280 },
-  { id: 'tablet', label: 'Tablet', icon: DeviceTablet, width: 820 },
-  { id: 'phone', label: 'Phone', icon: DeviceMobile, width: 390 },
+  { id: 'tablet', label: 'Tablet', icon: DeviceTablet, width: 820, maxHeight: 1180 },
+  { id: 'phone', label: 'Phone', icon: DeviceMobile, width: 390, maxHeight: 844 },
 ]
 
 /**
@@ -91,7 +91,10 @@ export default function PreviewFrame({ src, href = src, target, data, fit = fals
   const pad = fit ? 0 : 24
   const width = fit ? box.w : widths?.[device] ?? DEVICES.find((d) => d.id === device).width
   const scale = width ? Math.min(1, (box.w - pad * 2) / width) : 1
-  const height = Math.max(0, (box.h - pad * 2) / scale)
+  // A tablet or phone is only so tall: the page inside (the cover is 100svh) keeps a real device's height instead of stretching to the frame.
+  const maxHeight = fit || children ? undefined : DEVICES.find((d) => d.id === device)?.maxHeight
+  const height = Math.min(Math.max(0, (box.h - pad * 2) / scale), maxHeight ?? Infinity)
+  const top = Math.max(pad, (box.h - height * scale) / 2) // a capped (tablet / phone) card sits in the middle of the stage
   const url = withEmbed(src)
 
   return (
@@ -121,7 +124,7 @@ export default function PreviewFrame({ src, href = src, target, data, fit = fals
         {box.w > 0 && (
           <div
             className={cn('absolute left-1/2 top-0 origin-top overflow-hidden', !bare && 'bg-(--ui--surface-dash-preview-page)', !fit && !bare && 'rounded-xl shadow-[0_1px_2px_rgba(0,0,0,.06),0_24px_60px_-30px_rgba(0,0,0,.35)] ring-(length:--stroke) ring-(color:--ui--ring-dash-preview-page)')}
-            style={{ width, height, transform: `translateX(-50%) translateY(${pad}px) scale(${scale})` }}
+            style={{ width, height, transform: `translateX(-50%) translateY(${top}px) scale(${scale})` }}
           >
             {children ? (
               <div className={cn('h-full w-full overflow-y-auto', bare && 'flex flex-col')}>

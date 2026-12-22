@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowCounterClockwise, CaretLeft, CaretRight, Check, CircleNotch, Crosshair, Trash, UploadSimple } from '@phosphor-icons/react'
-import { Button, Chip, ChoiceCard, IconButton, Label, PhotoTile, Section, Swatches, Switch, TemplateCard } from '../../../components/ui'
+import { ArrowCounterClockwise, Check, CircleNotch, Crosshair, Images, PencilSimple, Trash, UploadSimple } from '@phosphor-icons/react'
+import { Button, Chip, Dialog, IconButton, Label, Menu, PhotoTile, Section, Swatches, Switch, TemplateCard } from '../../../components/ui'
 import { cn } from '../../../lib/utils'
 import {
   COMPOSED_TEMPLATES, COMPOSITIONS, CTA_LAYOUT, CTA_SIZE, LIMITS, LOGO_ALIGN, LOGO_PLACEMENT, MARGIN_X, MARGIN_Y, OVERLAY, PHOTO_SIZE,
@@ -12,7 +11,6 @@ import { CENTER, UPLOAD_ID, readImage } from './photo'
 import Composed from './Composed'
 import EditorPane, { PANE_W, PEEK_H, SHEET_H } from '../editor/EditorPane'
 
-const ease = [0.22, 1, 0.36, 1]
 const TABS = [
   { id: 'templates', label: 'Templates' },
   { id: 'layout', label: 'Layout' },
@@ -282,130 +280,74 @@ function TextTab({ cover }) {
 
 // ── Photo ───────────────────────────────────────────────────────────────────
 //
-// Three steps, the same for every template:
-//   1. On the cover — the photo(s) the current layout uses (1 for full-bleed, up to 3 for composed).
-//   2. Choose photo — pick from this gallery or upload one, for the spot tapped in step 1.
-//   3. Focal point — what stays in view when that photo is cropped.
+// One screen for every template: a card per photo the layout uses (1 for full-bleed, up to 3 for composed,
+// in a 2-column grid). Hover a card for the edit button: "Choose from gallery" / "Upload new" open the
+// choose-photo dialog. the crosshair button (top right of each card) opens the focal-point dialog.
 
 const PAGE = 36
-const STEPS = ['On the cover', 'Choose photo', 'Focal point']
 const spotName = (i, count) => (count === 1 ? 'Cover photo' : i === 0 ? 'Main photo' : `Photo ${i + 1}`)
 const sourceOf = (p) => (p.id === UPLOAD_ID ? `Uploaded · ${p.name ?? 'image'}` : p.name ? `Gallery · ${p.name}` : 'From this gallery')
 
 function PhotoTab({ cover, media, photos, collections }) {
   const count = photoCount(cover.config.layout)
-  const [view, setView] = useState({ step: 0, slot: 0 })
-  // A template switch can drop the spot being edited; fall back to the overview.
-  const valid = view.slot < count
-  const step = valid ? view.step : 0
-  const slot = valid ? view.slot : 0
-  const go = (next, s = slot) => setView({ step: next, slot: s })
-  const photo = media.slots[slot]
-  const name = spotName(slot, count)
-
-  // Each step starts at the top of the pane.
-  const root = useRef(null)
-  useLayoutEffect(() => {
-    root.current?.closest('.overflow-y-auto')?.scrollTo({ top: 0 })
-  }, [step, slot])
+  const composed = isComposed(cover.config.layout)
+  const [choosing, setChoosing] = useState(null) // { slot, source }
+  const [focusing, setFocusing] = useState(null) // slot
+  const spots = media.slots.slice(0, count)
+  const many = count > 1
 
   return (
-    <div ref={root}>
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={`${step}-${slot}`}
-          initial={{ opacity: 0, x: 10 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -10 }}
-          transition={{ duration: 0.18, ease }}
-        >
-          {step > 0 && <StepHeader step={step} title={name} onBack={() => go(step - 1)} />}
-          {step === 0 && <PhotoOverview count={count} slots={media.slots} composed={isComposed(cover.config.layout)} onChange={(i) => go(1, i)} onFocus={(i) => go(2, i)} />}
-          {step === 1 && <PhotoSource media={media} slot={slot} count={count} photos={photos} collections={collections} composed={isComposed(cover.config.layout)} onChosen={() => go(2)} />}
-          {step === 2 && (
-            <PhotoFocus
-              media={media}
-              photo={photo}
-              onChange={() => go(1)}
-              onDone={() => go(0)}
-              next={slot < count - 1 ? { label: spotName(slot + 1, count), go: () => go(2, slot + 1) } : null}
-            />
-          )}
-        </motion.div>
-      </AnimatePresence>
-    </div>
-  )
-}
-
-function StepHeader({ step, title, onBack }) {
-  return (
-    <div className="mb-1 flex items-start gap-2 border-b border-border pb-4">
-      <IconButton
-        onClick={onBack}
-        variant="ghost"
-        size="sm"
-        className="-ml-2 text-type-1"
-        aria-label={`Back to ${STEPS[step - 1].toLowerCase()}`}
-      >
-        <CaretLeft size={16} />
-      </IconButton>
-      <div className="min-w-0 flex-1 pt-0.5">
-        <p className="text-11-sb uppercase text-type-2">Step {step + 1} of {STEPS.length} · {title}</p>
-        <p className="text-16-sb text-type-0">{STEPS[step]}</p>
-        <div className="mt-2.5 grid grid-cols-3 gap-1" aria-hidden>
-          {STEPS.map((s, i) => <span key={s} className={cn('h-1 rounded-full transition-colors', i <= step ? 'bg-primary' : 'bg-border')} />)}
-        </div>
-      </div>
-    </div>
-  )
-}
-
-/** Step 1: the photos the current template shows. Tap one to replace it, or jump straight to its focal point. */
-function PhotoOverview({ count, slots, composed, onChange, onFocus }) {
-  return (
-    <Section
-      title={count > 1 ? `Photos in this layout · ${count}` : 'Cover photo'}
-      hint={count > 1 ? 'Tap a photo to replace it. Each spot keeps its own focal point.' : composed ? 'Tap to replace it.' : 'Tap to replace it. Landscape works best.'}
-    >
-      <div className="space-y-2">
-        {slots.slice(0, count).map((p, i) => (
-          <div key={i} className="flex items-center gap-1">
-            <ChoiceCard
-              control="action"
-              size="sm"
-              onClick={() => onChange(i)}
-              aria-label={`Change ${spotName(i, count).toLowerCase()}`}
-              media={
-                <span className="relative block h-16 w-24 shrink-0 overflow-hidden rounded-lg bg-surface-2">
-                  <img src={p.thumb ?? p.src} alt="" draggable={false} className="h-full w-full object-cover" style={{ objectPosition: `${p.focus.x}% ${p.focus.y}%` }} />
-                  {count > 1 && <span className="absolute left-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-static-white text-11-sb text-static-black shadow">{i + 1}</span>}
-                </span>
-              }
-              title={spotName(i, count)}
-              description={<span className="block truncate">{sourceOf(p)}</span>}
-              className="min-w-0 flex-1"
-            />
-            <IconButton
-              onClick={() => onFocus(i)}
-              variant="ghost"
-              icon={Crosshair}
-              label={`Set focal point for ${spotName(i, count).toLowerCase()}`}
-              title="Focal point"
-            />
+    <div className="space-y-3 pt-1">
+      <div className={cn('grid gap-3', many ? 'grid-cols-2' : 'grid-cols-1')}>
+        {spots.map((p, i) => (
+          <div key={i} className="min-w-0 space-y-2">
+            <div className="group relative overflow-hidden rounded-xl bg-surface-2" style={{ aspectRatio: many ? '1 / 1' : '3 / 2' }}>
+              <img src={p.thumb ?? p.src} alt={spotName(i, count)} draggable={false} className="h-full w-full object-cover" style={{ objectPosition: `${p.focus.x}% ${p.focus.y}%` }} />
+              {many && <span className="absolute left-2 top-2 grid h-5 w-5 place-items-center rounded-full bg-static-white text-11-sb text-static-black shadow">{i + 1}</span>}
+              <div className="absolute right-2 top-2 flex items-center gap-1.5">
+                <IconButton variant="photo" size="sm" icon={Crosshair} label="Set focal point" onClick={() => setFocusing(i)} />
+                <Menu
+                  title={`Edit ${spotName(i, count).toLowerCase()}`}
+                  align="end"
+                  items={[
+                    { id: 'gallery', label: 'Choose from gallery', icon: Images, onSelect: () => setChoosing({ slot: i, source: 'gallery' }) },
+                    { id: 'upload', label: 'Upload new', icon: UploadSimple, onSelect: () => setChoosing({ slot: i, source: 'upload' }) },
+                  ]}
+                  trigger={({ toggle, open }) => (
+                    <IconButton variant="photo" size="sm" icon={PencilSimple} label={`Edit ${spotName(i, count).toLowerCase()}`} aria-haspopup="menu" aria-expanded={open} onClick={toggle} />
+                  )}
+                />
+              </div>
+            </div>
           </div>
         ))}
       </div>
-    </Section>
+
+      <ChoosePhoto
+        key={choosing ? `${choosing.slot}-${choosing.source}` : 'closed'}
+        open={!!choosing}
+        onClose={() => setChoosing(null)}
+        media={media}
+        slot={choosing?.slot ?? 0}
+        source={choosing?.source ?? 'gallery'}
+        count={count}
+        title={spotName(choosing?.slot ?? 0, count)}
+        photos={photos}
+        collections={collections}
+        composed={composed}
+      />
+      <FocalDialog open={focusing != null && focusing < count} onClose={() => setFocusing(null)} media={media} photo={media.slots[focusing ?? 0]} title={spotName(focusing ?? 0, count)} />
+    </div>
   )
 }
 
 const SOURCES = [{ id: 'gallery', label: 'From gallery' }, { id: 'upload', label: 'Upload' }]
 
-/** Step 2: pick from this gallery, or upload an image. Choosing moves on to the focal point. */
-function PhotoSource({ media, slot, count, photos, collections, composed, onChosen }) {
+/** The choose-photo dialog: pick from this gallery or upload an image. Choosing closes it. */
+function ChoosePhoto({ open, onClose, media, slot, source: initial, count, title, photos, collections, composed }) {
   const photo = media.slots[slot]
   const { upload } = media
-  const [source, setSource] = useState(photo.id === UPLOAD_ID ? 'upload' : 'gallery')
+  const [source, setSource] = useState(initial)
   const [filter, setFilter] = useState('All')
   const [limit, setLimit] = useState(PAGE)
   const [busy, setBusy] = useState(false)
@@ -417,7 +359,7 @@ function PhotoSource({ media, slot, count, photos, collections, composed, onChos
   const list = filter === 'All' ? photos : photos.filter((p) => p.collection === filter)
   const shown = list.slice(0, limit)
 
-  const pick = (id) => { media.choose(id, slot); onChosen() }
+  const pick = (id) => { media.choose(id, slot); onClose() }
 
   const takeFile = async (file) => {
     if (!file) return
@@ -427,7 +369,7 @@ function PhotoSource({ media, slot, count, photos, collections, composed, onChos
     try {
       const img = await readImage(file)
       media.setUpload({ ...img, name: file.name }, slot)
-      onChosen()
+      onClose()
     } catch {
       setError('We couldn’t read that image. Try another file.')
     } finally {
@@ -436,140 +378,108 @@ function PhotoSource({ media, slot, count, photos, collections, composed, onChos
   }
 
   return (
-    <div>
-      <div className="pt-4">
+    <Dialog open={open} onClose={onClose} size="md" title="Change photo" description={title} initialFocus={false}>
+      <div className="space-y-4">
         <Segmented options={SOURCES} value={source} onChange={setSource} />
-      </div>
 
-      {source === 'gallery' && (
-        <Section title="From this gallery" hint={`${list.length} photos · tap one to use it`} className="border-b-0">
-          <div className="-mx-5 flex gap-1.5 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
-            {['All', ...collections].map((c) => (
-              <Chip
-                key={c}
-                onClick={() => { setFilter(c); setLimit(PAGE) }}
-                size="sm"
-                selected={filter === c}
-              >
-                {c}
-              </Chip>
-            ))}
-          </div>
-          <div className="grid grid-cols-3 gap-1.5">
-            {shown.map((p) => {
-              const active = photo.id === p.id
-              const elsewhere = count > 1 && !active ? usedIn(p.id) : -1
-              return (
-                <PhotoTile
-                  key={p.id}
-                  src={p.thumb ?? p.src}
-                  label={`Use ${p.name}`}
-                  selected={active}
-                  badge={elsewhere >= 0 ? elsewhere + 1 : undefined}
-                  onClick={() => pick(p.id)}
-                />
-              )
-            })}
-          </div>
-          {list.length > shown.length && (
-            <Button variant="secondary" size="md" className="w-full" onClick={() => setLimit((l) => l + PAGE)}>
-              Show more ({list.length - shown.length})
-            </Button>
-          )}
-        </Section>
-      )}
-
-      {source === 'upload' && (
-        <Section title="Upload" hint={composed ? 'Use a photo that isn’t in this gallery.' : 'Use a photo that isn’t in this gallery. Landscape works best.'} className="border-b-0">
-          <input
-            ref={input}
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={(e) => { takeFile(e.target.files?.[0]); e.target.value = '' }}
-          />
-          <button
-            onClick={() => input.current?.click()}
-            onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
-            onDragLeave={() => setDragging(false)}
-            onDrop={(e) => { e.preventDefault(); setDragging(false); takeFile(e.dataTransfer.files?.[0]) }}
-            disabled={busy}
-            className={cn(
-              'flex w-full flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed px-4 py-8 text-center transition',
-              dragging ? 'border-edge-0 bg-surface-2' : 'border-border hover:border-edge-3 hover:bg-surface-2'
-            )}
-          >
-            {busy ? <CircleNotch size={24} className="animate-spin text-type-2" /> : <UploadSimple size={24} className="text-type-2" />}
-            <span className="text-13-m text-type-0">{busy ? 'Preparing image…' : upload ? 'Upload a different image' : 'Upload from computer'}</span>
-            <span className="text-12-r text-type-3">or drop an image here</span>
-          </button>
-          {error && <p className="text-12-r text-type-error">{error}</p>}
-
-          {upload && (
-            <div className="flex items-center gap-3">
-              <PhotoTile
-                src={upload.thumb}
-                label="Use uploaded photo"
-                selected={photo.id === UPLOAD_ID}
-                onClick={() => pick(UPLOAD_ID)}
-                className="h-14 w-20 shrink-0"
-              />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-13-m text-type-0">{upload.name}</p>
-                <p className="text-12-r text-type-2">
-                  {photo.id === UPLOAD_ID ? 'In this spot' : usedIn(UPLOAD_ID) >= 0 ? `In spot ${usedIn(UPLOAD_ID) + 1} · tap to use here` : 'Uploaded · tap to use'}
-                </p>
-              </div>
-              <IconButton
-                onClick={media.removeUpload}
-                variant="ghost"
-                size="sm"
-                aria-label="Remove uploaded photo"
-              >
-                <Trash size={16} />
-              </IconButton>
+        {source === 'gallery' && (
+          <div className="space-y-3">
+            <p className="text-12-r text-type-2">{list.length} photos · tap one to use it</p>
+            <div className="-mx-5 flex gap-1.5 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
+              {['All', ...collections].map((c) => (
+                <Chip key={c} onClick={() => { setFilter(c); setLimit(PAGE) }} size="sm" selected={filter === c}>{c}</Chip>
+              ))}
             </div>
-          )}
-        </Section>
-      )}
-    </div>
+            <div className="grid grid-cols-3 gap-1.5">
+              {shown.map((p) => {
+                const active = photo.id === p.id
+                const elsewhere = count > 1 && !active ? usedIn(p.id) : -1
+                return (
+                  <PhotoTile
+                    key={p.id}
+                    src={p.thumb ?? p.src}
+                    label={`Use ${p.name}`}
+                    selected={active}
+                    badge={elsewhere >= 0 ? elsewhere + 1 : undefined}
+                    onClick={() => pick(p.id)}
+                  />
+                )
+              })}
+            </div>
+            {list.length > shown.length && (
+              <Button variant="secondary" size="md" className="w-full" onClick={() => setLimit((l) => l + PAGE)}>
+                Show more ({list.length - shown.length})
+              </Button>
+            )}
+          </div>
+        )}
+
+        {source === 'upload' && (
+          <div className="space-y-3">
+            <p className="text-12-r text-type-2">{composed ? 'Use a photo that isn’t in this gallery.' : 'Use a photo that isn’t in this gallery. Landscape works best.'}</p>
+            <input
+              ref={input}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => { takeFile(e.target.files?.[0]); e.target.value = '' }}
+            />
+            <button
+              type="button"
+              onClick={() => input.current?.click()}
+              onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(e) => { e.preventDefault(); setDragging(false); takeFile(e.dataTransfer.files?.[0]) }}
+              disabled={busy}
+              className={cn(
+                'flex w-full flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed px-4 py-8 text-center transition',
+                dragging ? 'border-edge-0 bg-surface-2' : 'border-border hover:border-edge-3 hover:bg-surface-2'
+              )}
+            >
+              {busy ? <CircleNotch size={24} className="animate-spin text-type-2" /> : <UploadSimple size={24} className="text-type-2" />}
+              <span className="text-13-m text-type-0">{busy ? 'Preparing image…' : upload ? 'Upload a different image' : 'Upload from computer'}</span>
+              <span className="text-12-r text-type-3">or drop an image here</span>
+            </button>
+            {error && <p className="text-12-r text-type-error">{error}</p>}
+
+            {upload && (
+              <div className="flex items-center gap-3">
+                <PhotoTile src={upload.thumb} label="Use uploaded photo" selected={photo.id === UPLOAD_ID} onClick={() => pick(UPLOAD_ID)} className="h-14 w-20 shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-13-m text-type-0">{upload.name}</p>
+                  <p className="text-12-r text-type-2">
+                    {photo.id === UPLOAD_ID ? 'In this spot' : usedIn(UPLOAD_ID) >= 0 ? `In spot ${usedIn(UPLOAD_ID) + 1} · tap to use here` : 'Uploaded · tap to use'}
+                  </p>
+                </div>
+                <IconButton onClick={media.removeUpload} variant="ghost" size="sm" aria-label="Remove uploaded photo"><Trash size={16} /></IconButton>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </Dialog>
   )
 }
 
-/** Step 3: the focal point for the chosen photo. Changes apply to the cover live. */
-function PhotoFocus({ media, photo, onChange, onDone, next }) {
+/** The focal-point dialog for one photo. Changes apply to the cover live. */
+function FocalDialog({ open, onClose, media, photo, title }) {
   const focus = photo.focus ?? CENTER
   const centered = focus.x === CENTER.x && focus.y === CENTER.y
   return (
-    <div>
-      <Section title="Selected photo" className="pt-4">
-        <div className="flex items-center gap-3">
-          <img src={photo.thumb ?? photo.src} alt="" draggable={false} className="h-10 w-14 shrink-0 rounded-md object-cover" />
-          <p className="min-w-0 flex-1 truncate text-13-r text-type-1">{sourceOf(photo)}</p>
-          <Button variant="ghost" size="md" className="-mr-2" onClick={onChange}>Change</Button>
-        </div>
-      </Section>
-
-      <Section title="Focal point" hint="Tap or drag to the part that should stay in view when the photo is cropped.">
+    <Dialog
+      open={open}
+      onClose={onClose}
+      size="md"
+      title="Focal point"
+      description={`${title} · ${sourceOf(photo)}`}
+      footerStart={<Button variant="ghost" size="md" disabled={centered} onClick={() => media.setFocus(photo.id, CENTER)} icon={ArrowCounterClockwise}>Center</Button>}
+      footer={<Button variant="primary" size="md" onClick={onClose} icon={<Check weight="bold" />}>Done</Button>}
+    >
+      <div className="space-y-3">
+        <p className="text-12-r text-type-2">Tap or drag to the part that should stay in view when the photo is cropped.</p>
         <FocalPoint photo={photo} value={focus} onChange={(point) => media.setFocus(photo.id, point)} />
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-12-r tabular-nums text-type-2">{focus.x}% across · {focus.y}% down</p>
-          <Button variant="ghost" size="md" className="-mr-2" disabled={centered} onClick={() => media.setFocus(photo.id, CENTER)} icon={ArrowCounterClockwise}>
-            Center
-          </Button>
-        </div>
-      </Section>
-
-      <div className="flex gap-2 pt-1">
-        {next && (
-          <Button variant="secondary" size="xl" className="flex-1" onClick={next.go}>
-            Next: {next.label} <CaretRight size={16} />
-          </Button>
-        )}
-        <Button variant={next ? 'ghost' : 'secondary'} size="xl" className="flex-1" onClick={onDone} icon={<Check weight="bold" />}>
-          {next ? 'Back to photos' : 'Done'}
-        </Button>
+        <p className="text-12-r tabular-nums text-type-2">{focus.x}% across · {focus.y}% down</p>
       </div>
-    </div>
+    </Dialog>
   )
 }

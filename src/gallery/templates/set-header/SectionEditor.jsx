@@ -264,8 +264,12 @@ function TextTab({ headings, scoped, picker, count }) {
           enabled={show.eyebrow}
           onToggle={(on) => scoped.setShow({ eyebrow: on })}
         />
-        <FontRow font={E.font} weight={E.weight} onChange={(p) => headings.setPieceType('eyebrow', p)} />
-        <Segmented label="Text size" info="Size of the label" options={SIZES} value={E.size} onChange={(size) => headings.setPieceType('eyebrow', { size })} />
+        {show.eyebrow && (
+          <>
+            <FontRow font={E.font} weight={E.weight} onChange={(p) => headings.setPieceType('eyebrow', p)} />
+            <Segmented label="Text size" info="Size of the label" options={SIZES} value={E.size} onChange={(size) => headings.setPieceType('eyebrow', { size })} />
+          </>
+        )}
       </Section>
 
       <Section>
@@ -286,15 +290,21 @@ function TextTab({ headings, scoped, picker, count }) {
       <Section>
         <TextField
           label="Note"
-          hint={L.template === 'split' ? 'Sits beside the title' : 'Optional — a line or two under the title'}
+          hint={show.description === false ? `Hidden ${where}` : L.template === 'split' ? 'Sits beside the title' : 'Optional — a line or two under the title'}
           value={C.description}
           onChange={set('description')}
           limit={LIMITS.description}
           placeholder="Add a few words about this collection"
           multiline
+          enabled={show.description !== false}
+          onToggle={(on) => scoped.setShow({ description: on })}
         />
-        <FontRow font={N.font} weight={N.weight} onChange={(p) => headings.setPieceType('note', p)} />
-        <Segmented label="Text size" info="Size of the note" options={SIZES} value={N.size} onChange={(size) => headings.setPieceType('note', { size })} />
+        {show.description !== false && (
+          <>
+            <FontRow font={N.font} weight={N.weight} onChange={(p) => headings.setPieceType('note', p)} />
+            <Segmented label="Text size" info="Size of the note" options={SIZES} value={N.size} onChange={(size) => headings.setPieceType('note', { size })} />
+          </>
+        )}
       </Section>
     </div>
   )

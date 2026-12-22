@@ -16,7 +16,7 @@ The kit's gallery template (Cover, Grid, Collection headings, Footer) has no edi
 2. **Logo**: Use (Images / Text logo); Logo images (two upload rows: Dark logo on a white swatch, Light logo on a black swatch) or Text logo (Name, Font, Bold, Capitals, Wide spacing); Size (On the cover, In the footer: Small / Medium / Large).
 3. **Watermark**: Show watermark; Mark (Text or Image: text, colour or upload); Appearance (Size, Opacity, Rotation sliders; Flip horizontally, Flip vertically); Placement (the 3 × 3 grid; Distance from the edge); Show on (Photo grid, Full-size view). Everything under the switch fades to 50% and stops taking input while it's off.
 4. **Terms**: Show terms; Title (40); Terms (4,000, multi-line). Errors: "Add your terms, or turn this off".
-5. **Brand kit panel** (Design step): tabs Logo · Watermark · Terms · Kit. The first three show a note "You're editing *kit*. N galleries use this kit…". Kit: Apply the kit's template here, Save this gallery's style to the kit, Open Brand kit.
+5. **Brand kit panel** (Design step): tabs Logo · Watermark · Terms · Kit. Kit: Apply the kit's template here, Save this gallery's style to the kit, Open Brand kit.
 
 ## API
 

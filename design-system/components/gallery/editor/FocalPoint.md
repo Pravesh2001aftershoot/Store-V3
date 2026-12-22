@@ -5,7 +5,7 @@ The whole photo with a draggable marker: the marked point is what stays in view 
 | | |
 |---|---|
 | Source | `src/gallery/templates/cover/controls.jsx` (`export function FocalPoint`) |
-| Used in | `CoverEditor` › Photo › step 3 "Focal point" (`PhotoFocus`). Not used by the dashboard except through `CoverEditor`. |
+| Used in | `CoverEditor` › Photo › "Set focal point" dialog (`FocalDialog`). Not used by the dashboard except through `CoverEditor`. |
 | Built on | Pointer events with pointer capture, a `div` with `role="slider"` |
 
 ## Anatomy

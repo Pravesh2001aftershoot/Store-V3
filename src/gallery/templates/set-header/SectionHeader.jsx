@@ -57,8 +57,10 @@ function Description({ children, className }) {
 }
 const Rule = ({ className }) => <span aria-hidden className={cn('h-px bg-border', className)} />
 
-export default function SectionHeader({ id, style, words, index = 0, onEdit, className }) {
+export default function SectionHeader({ id, style, words: allWords, index = 0, onEdit, className }) {
   const { layout: L, show, type } = style
+  // The note is optional: hidden when its toggle is off.
+  const words = show.description === false ? { ...allWords, description: '' } : allWords
   const Template = TEMPLATES[L.template] ?? Classic
   const title = (extra) => (
     <h2 className={cn('max-w-full break-words text-type-0', extra)} style={titleStyle(type, L.size)}>

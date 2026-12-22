@@ -5,9 +5,8 @@ import { cn } from '../../lib/utils'
 import { Button, IconButton, Label, Section, Slider, Switch } from '../../components/ui'
 import EditorPane from '../../gallery/templates/editor/EditorPane'
 import { PositionGrid, Segmented, TextField } from '../../gallery/templates/cover/controls'
-import { LIMITS, LOGO_FONTS, LOGO_SIZES, MARK_FORMATS, WATERMARK_DEFAULT, applyKitTemplate, galleriesOnKit, readMark, saveGalleryToKit } from '../../data/brandKits'
+import { LIMITS, LOGO_FONTS, LOGO_SIZES, MARK_FORMATS, WATERMARK_DEFAULT, applyKitTemplate, readMark, saveGalleryToKit } from '../../data/brandKits'
 import { notify } from '../../gallery/lib/actions'
-import { useGalleries } from '../../data/galleries'
 
 // The Brand kit's editors, in the gallery editor's shell (EditorPane). Each part has a body (the
 // fields) so the Brand kit tab can dock them one per part (Logo, Watermark, Terms) and a gallery's
@@ -65,15 +64,6 @@ function Toggle({ label, hint, checked, onChange }) {
       </div>
       <Switch checked={checked} onChange={onChange} label={label} />
     </div>
-  )
-}
-
-/** A kit is shared: what's edited changes every gallery on it. */
-export function SharedNote({ kit, count }) {
-  return (
-    <p className="mb-4 rounded-xl bg-surface-2 px-4 py-3 text-12-r-p text-type-2">
-      You’re editing <span className="text-type-0">{kit.name}</span>. {count === 1 ? 'One gallery uses' : `${count} galleries use`} this kit, and changes show on {count === 1 ? 'it' : 'all of them'} straight away.
-    </p>
   )
 }
 
@@ -209,8 +199,6 @@ export function TermsEditor({ kit, onEdit, ...pane }) {
  */
 export function KitPanelEditor({ kit, onEdit, galleryId, photo, ...pane }) {
   const [tab, setTab] = useState('logo')
-  const { galleries } = useGalleries()
-  const count = galleriesOnKit(kit.id, galleries).length
   return (
     <EditorPane
       {...pane}
@@ -221,7 +209,6 @@ export function KitPanelEditor({ kit, onEdit, galleryId, photo, ...pane }) {
       tab={tab}
       onTab={setTab}
     >
-      {tab !== 'kit' && <SharedNote kit={kit} count={count} />}
       {tab === 'logo' && <LogoBody kit={kit} onEdit={onEdit} />}
       {tab === 'watermark' && <WatermarkBody kit={kit} onEdit={onEdit} photo={photo} />}
       {tab === 'terms' && <TermsBody kit={kit} onEdit={onEdit} />}

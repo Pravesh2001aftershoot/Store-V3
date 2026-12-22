@@ -11,7 +11,7 @@ import { isComposed } from '../cover/config'
 //   type    — the title's typeface: font, weight, letter case. `matchCover` follows the cover instead.
 //             `type.eyebrow` and `type.note` are the label's and the note's own { font, weight, size };
 //             the cover never decides those.
-//   show    — optional pieces (photo count; fine rules, which always come from the template: see bindRules)
+//   show    — optional pieces (photo count; the note; fine rules, which always come from the template: see bindRules)
 //   content — the words, per collection: { [collection]: { eyebrow?, title?, description? } }.
 //             Only edited fields are stored; the rest fall back to the collection's own name and count.
 //   perSet  — false: one layout (layout + show) for every heading. true: each collection can have its own.
@@ -66,7 +66,7 @@ const t = (id, name, description, layout, show = {}) => ({
   name,
   description,
   layout: { template: id, align: 'left', size: 'm', spacing: 'regular', flip: false, ...layout },
-  show: { eyebrow: true, divider: false, ...show },
+  show: { eyebrow: true, description: true, divider: false, ...show },
 })
 
 // Each template is a different structure (see SectionHeader.jsx).
