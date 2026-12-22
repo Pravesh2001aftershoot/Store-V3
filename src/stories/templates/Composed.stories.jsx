@@ -107,6 +107,8 @@ export const Still = { name: 'Thumbnail (still)', args: { template: 'triptych', 
 
 // ── Phone and tablet ──
 export const PhoneSplit = { name: 'Phone, split', ...phone, args: { template: 'split' } }
+export const PhoneBanner = { name: 'Phone, banner', ...phone, args: { template: 'banner' } }
 export const PhoneSideTitle = { name: 'Phone, side title', ...phone, args: { template: 'strip' } }
 export const PhoneCorner = { name: 'Phone, corner print', ...phone, args: { template: 'corner-print' } }
+export const PhoneTriptych = { name: 'Phone, triptych', ...phone, args: { template: 'triptych' } }
 export const TabletSplit = { name: 'Tablet, split', ...tablet, args: { template: 'split' } }

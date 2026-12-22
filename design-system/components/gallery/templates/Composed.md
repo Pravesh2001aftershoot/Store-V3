@@ -68,11 +68,11 @@ Common settings on every cover: title size, logo, margins, eyebrow, subtitle, bu
 
 | Composition | Layout | Photo size Small / Medium / Large | Title base (cqw at M) | Flip |
 |---|---|---|---|---|
-| `banner` | Column: full-width photo on top, then a row with the text block (title, eyebrow, subtitle, CTAs) and the logo. Gap `clamp(14px, 2.4cqw, 32px)`. | Photo height 56 / 70 / 80% | 3.6 | Text right-aligned on the right, logo on the left |
+| `banner` | Column: full-width photo on top, then a row with the text block (title, eyebrow, subtitle, CTAs) and the logo. Gap `clamp(14px, 2.4cqw, 32px)`. Below a 576px cover (`@xl`) the CTAs leave the text block and sit under the row at the full cover width, pinned to the bottom margin (`mt-auto`) when space is left under the text. | Photo height 56 / 70 / 80% | 3.6 | Text right-aligned on the right, logo on the left |
 | `split` | Column below a 768px cover (photo on top, `order-first`); row from `@3xl`: text panel then photo. Text panel: logo and eyebrow (right-aligned) at the top, title, subtitle and CTAs at the bottom (`justify-between`). | Photo share 40 / 50 / 62% (height in column, width in row) | 6.6 | Photo on the left (`@3xl:flex-row-reverse`) |
 | `frame` | Logo centred at the top; photo centred; title, eyebrow and subtitle centred on top of the photo in white with `mix-blend-difference`; CTAs centred at the bottom. | Photo height 50 / 64 / 76 cqh, at most `min(84cqw, 100cqw - 2 × --mx)` wide | 4.6, tracking `0.32em` | — |
 | `strip` | Column-reverse below 768px (panel under the photo); row from `@3xl`: panel then photo. Panel centred: logo at top, then title, eyebrow, subtitle, CTAs. From `@3xl` the title runs vertically (`writing-mode: vertical-rl`, rotated 180°, reads bottom to top). | Panel width 38 / 30 / 22% (smaller photo = wider panel) | 6.0 | Photo on the left |
-| `triptych` | Centred column: header row (title, eyebrow, subtitle left; logo right), a 3-column photo grid (gap `clamp(4px, 1cqw, 14px)`), then CTAs left. | Row width 0.70 / 0.84 / 0.96 × (`100cqw - 2 × --mx`), capped so three photos of the shape fit under the title | 3.6 | — |
+| `triptych` | Centred column: header row (title, eyebrow, subtitle left; logo right), a 3-column photo grid (gap `clamp(4px, 1cqw, 14px)`), then CTAs left. Below a 576px cover (`@xl`) the photos stack in one column (10px gap, centred), each as wide as the column but no wider than lets all three fit in the height under the title. | Row width 0.70 / 0.84 / 0.96 × (`100cqw - 2 × --mx`), capped so three photos of the shape fit under the title | 3.6 | — |
 | `corner` | Photo in the top corner with the eyebrow under it; logo in the opposite top corner; title, subtitle and CTAs in the opposite bottom corner. | Photo height 40 / 55 / 68 cqh, at most `max(46cqw, min(72cqw, 300px))` wide | 7.4 | Photo top-left, text bottom-right |
 | `stacked` (also the `default` case) | Centred column: title and eyebrow (side by side from `@xl` with a 1px divider, stacked below), subtitle, photo, CTAs, logo at the bottom. Gap `clamp(12px, 3cqh, 28px)`. | Photo height 46 / 58 / 68 cqh, at most 80cqw wide | 2.4, weight 400, tracking `0.26em` | — |
 
@@ -172,7 +172,7 @@ Everything is sized against the cover itself (`cqw`, `cqh`, `@` variants on the 
 
 | Width | Behaviour |
 |---|---|
-| Phone (< 640) | Split and Side title stack (below a 768px cover). Stacked puts the eyebrow under the title (below 576px). Below a 576px cover the CTA row is full width with each button `flex-1`: side by side in `row`, a full-width one-column grid in `stack` (primary on top). Titles hit their `clamp()` floor. |
+| Phone (< 640) | Banner's CTAs span the full cover width, under the text and logo row, and stay at the bottom when space is left. Triptych stacks its three photos vertically, scaled to fit the height. Split and Side title stack (below a 768px cover). Stacked puts the eyebrow under the title (below 576px). Below a 576px cover the CTA row is full width with each button `flex-1`: side by side in `row`, a full-width one-column grid in `stack` (primary on top). Titles hit their `clamp()` floor. |
 | Tablet (640–1023) | Split and Side title go side by side from a 768px cover. Stacked's title and eyebrow share a row from 576px. |
 | Desktop (≥ 1024) | Sizes grow with the cover up to their 1280px caps. |
 

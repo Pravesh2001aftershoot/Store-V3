@@ -76,14 +76,18 @@ export default function Composed({ gallery, slots, config, still, onEnter }) {
       body = (
         <div className="flex h-full flex-col" style={{ padding: PAD, gap: 'clamp(14px, 2.4cqw, 32px)' }}>
           {pic(p0, 'w-full shrink-0', { height: `${h}%` })}
-          <div className={cn('flex min-h-0 flex-1 items-start justify-between gap-6', L.flip && 'flex-row-reverse')}>
-            <div className={cn('flex min-w-0 flex-col gap-[clamp(6px,1cqw,14px)]', align === 'right' ? 'items-end text-right' : 'items-start')}>
-              {title(3.6)}
-              {eyebrow()}
-              {subtitle()}
-              {ctas(align, 'mt-2')}
+          <div className="flex min-h-0 flex-1 flex-col gap-[inherit]">
+            <div className={cn('flex items-start justify-between gap-6', L.flip && 'flex-row-reverse')}>
+              <div className={cn('flex min-w-0 flex-col gap-[clamp(6px,1cqw,14px)]', align === 'right' ? 'items-end text-right' : 'items-start')}>
+                {title(3.6)}
+                {eyebrow()}
+                {subtitle()}
+                <div className="@max-xl:hidden">{ctas(align, 'mt-2')}</div>
+              </div>
+              <div className="shrink-0 pt-2">{logo('clamp(16px, 2cqw, 26px)')}</div>
             </div>
-            <div className="shrink-0 pt-2">{logo('clamp(16px, 2cqw, 26px)')}</div>
+            {/* On a phone-width cover the buttons leave the text column and span the whole cover width, pinned to the bottom margin when there is space left under the text. */}
+            <div className="mt-auto @xl:hidden">{ctas(align)}</div>
           </div>
         </div>
       )
@@ -166,9 +170,11 @@ export default function Composed({ gallery, slots, config, still, onEnter }) {
       const head = `${(3.6 * k * 1.1).toFixed(2)}cqw`
       // As wide as asked, unless three photos of this shape would then be too tall to fit under the title.
       const rowW = `min(calc((100cqw - 2 * var(--mx)) * ${w}), calc((100cqh - 2 * var(--my) - 6rem - ${head}) * ${(3 * r).toFixed(3)}))`
+      // Below 576px the photos stack: the column is full width and each photo is sized so all three fit in the height left under the title.
+      const stackW = `min(100%, calc((100cqh - 2 * var(--my) - 6rem - ${head} - 20px) / 3 * ${r.toFixed(3)}))`
       body = (
         <div className="flex h-full flex-col items-center justify-center" style={{ padding: PAD }}>
-          <div className="flex max-w-full flex-col gap-[clamp(14px,2.4cqw,32px)]" style={{ width: rowW }}>
+          <div className="flex w-full max-w-full flex-col gap-[clamp(14px,2.4cqw,32px)] @xl:w-(--row)" style={{ '--row': rowW }}>
             <div className="flex items-start justify-between gap-4">
               <div className="flex min-w-0 flex-col items-start gap-[clamp(6px,1cqw,12px)]">
                 {title(3.6)}
@@ -177,8 +183,8 @@ export default function Composed({ gallery, slots, config, still, onEnter }) {
               </div>
               <div className="shrink-0 pt-1">{logo('clamp(16px, 2cqw, 26px)')}</div>
             </div>
-            <div className="grid grid-cols-3 gap-[clamp(4px,1cqw,14px)]">
-              {slots.slice(0, 3).map((p, i) => <Fragment key={i}>{pic(p, '', { aspectRatio: r }, i * 0.08)}</Fragment>)}
+            <div className="grid grid-cols-1 justify-items-center gap-[10px] @xl:grid-cols-3 @xl:gap-[clamp(4px,1cqw,14px)]" style={{ '--pw': stackW }}>
+              {slots.slice(0, 3).map((p, i) => <Fragment key={i}>{pic(p, 'w-(--pw) @xl:w-full', { aspectRatio: r }, i * 0.08)}</Fragment>)}
             </div>
             {ctas('left')}
           </div>
