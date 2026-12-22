@@ -1,8 +1,9 @@
-import { CORNERS, ORIENTATION, SIZE, SPACING } from '../../gallery/lib/settings'
+import { CORNERS, ORIENTATION, REVEAL, SIZE, SPACING } from '../../gallery/lib/settings'
 import { Segmented } from '../../gallery/templates/cover/controls'
 import EditorPane from '../../gallery/templates/editor/EditorPane'
 import { cn } from '../../lib/utils'
 import { Section, Switch } from '../../components/ui'
+import { Select } from '../../components/ui/Select'
 
 /**
  * The gallery grid's default layout — what clients see when they open the gallery. Clients can
@@ -50,6 +51,16 @@ export default function GridEditor({ open, onClose, phone, peek, onPeek, inline,
       </Section>
       <Section title="Corners" hint="The shape of each photo.">
         <Segmented options={CORNERS} value={grid.corners} onChange={(v) => setGrid('corners', v)} />
+      </Section>
+      <Section title="Reveal" hint="How photos appear as the gallery loads and as they scroll into view.">
+        <Select
+          label="Reveal"
+          value={grid.reveal ?? 'none'}
+          onChange={(v) => setGrid('reveal', v)}
+          options={REVEAL.map((o) => ({ value: o.id, label: o.label }))}
+          variant="muted"
+          className="w-full"
+        />
       </Section>
       <Section>
         <div className="flex items-center justify-between gap-3">

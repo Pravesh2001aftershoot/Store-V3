@@ -1,11 +1,17 @@
-import { cloneElement, isValidElement } from 'react'
+import { cloneElement, isValidElement, useRef } from 'react'
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { cn } from '../../lib/utils'
 
-// Icon interaction library, shared by Button and IconButton.
+// Interaction library: icon interactions (hover motion, shared by Button and IconButton) and, below,
+// reveals (entrance motion, used by Reveal and the gallery grid). Storybook: Foundations/Interactions.
+//
+// Icon interactions.
 // Each interaction is the motion an icon makes when its button is hovered or keyboard-focused.
 // The button carries `group`; the icon reacts with `group-hover:` / `group-focus-visible:`.
 // Disabled buttons have no pointer events, so they never play. Reduced motion turns them all off.
 // Spec: design-system/components/primitives/Button.md › Interactions
+
+export const APP_EASE = [0.22, 1, 0.36, 1]
 
 const EASE = 'transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none motion-reduce:translate-none motion-reduce:scale-none motion-reduce:rotate-none motion-reduce:animate-none'
 
@@ -64,4 +70,75 @@ export function IconSlot({ icon, interaction = 'none', side = 'left', slot }) {
   const it = INTERACTIONS[interaction] ?? INTERACTIONS.none
   const motion = it.both ?? (side === 'left' ? it.left : side === 'right' ? it.right : it.left)
   return renderIcon(icon, cn(slot, motion && EASE, motion))
+}
+
+// ─── Reveals ────────────────────────────────────────────────────────────────────────────────────
+// Entrance motion for content as it scrolls into view: the second half of the interaction library.
+// `Reveal` (ui/index.jsx) plays `box` on its wrapper; a `RevealMedia` inside it plays `media` on the
+// picture alone (it inherits the wrapper's `hidden` → `show`), so a photo can zoom inside its frame.
+// `stagger` is the delay, in seconds, between neighbours in a row (a grid passes each tile its place).
+// Every reveal plays once per mount, on the app curve, and not at all under reduced motion.
+// Spec: design-system/components/primitives/Reveal.md › Effects
+
+const blurOut = 'blur(16px)'
+/**
+ * - `none`: no entrance; the content is simply there.
+ * - `fade`: fades in and rises `y` px (28 by default). The website and portfolio sections.
+ * - `blur` (Basic - Blur): fades in out of a 16px blur.
+ * - `color` (Basic - Color): starts faded and black-and-white, and gains its colour.
+ * - `pop`: grows from 85% to full size as it fades in.
+ * - `align`: rises 64px, each tile in a row a beat after the last, so the row settles into line.
+ * - `zoom`: the frame fades in while the picture inside settles from 130% to 100%.
+ * - `parallax`: fades in, then the picture drifts inside its frame as the page scrolls.
+ * - `unveil`: the frame wipes open from the bottom while the picture settles from 120%.
+ */
+export const REVEALS = {
+  none: { label: 'None' },
+  fade: { label: 'Fade up', duration: 0.9, stagger: 0.06, box: { hidden: { opacity: 0, y: 28 }, show: { opacity: 1, y: 0 } } },
+  blur: { label: 'Basic - Blur', duration: 0.9, stagger: 0.06, box: { hidden: { opacity: 0, filter: blurOut }, show: { opacity: 1, filter: 'blur(0px)' } } },
+  color: { label: 'Basic - Color', duration: 1.4, stagger: 0.06, box: { hidden: { opacity: 0.3, filter: 'grayscale(1)' }, show: { opacity: 1, filter: 'grayscale(0)' } } },
+  pop: { label: 'Pop', duration: 0.7, stagger: 0.06, box: { hidden: { opacity: 0, scale: 0.85 }, show: { opacity: 1, scale: 1 } } },
+  align: { label: 'Align', duration: 1, stagger: 0.12, box: { hidden: { opacity: 0, y: 64 }, show: { opacity: 1, y: 0 } } },
+  zoom: {
+    label: 'Zoom', duration: 1.2, stagger: 0.06,
+    box: { hidden: { opacity: 0 }, show: { opacity: 1 } },
+    media: { hidden: { scale: 1.3 }, show: { scale: 1 } },
+  },
+  parallax: { label: 'Parallax', duration: 0.9, stagger: 0.06, scroll: true, box: { hidden: { opacity: 0 }, show: { opacity: 1 } } },
+  unveil: {
+    label: 'Unveil', duration: 1.1, stagger: 0.08,
+    box: { hidden: { clipPath: 'inset(100% 0% 0% 0%)' }, show: { clipPath: 'inset(0% 0% 0% 0%)' } },
+    media: { hidden: { scale: 1.2 }, show: { scale: 1 } },
+  },
+}
+
+export const REVEAL_NAMES = Object.keys(REVEALS)
+
+/**
+ * The picture layer of a reveal: put it round the image, inside the `Reveal` (whose element clips it with
+ * `overflow-hidden`). It plays the effect's `media` part (`zoom`, `unveil`) and, for `parallax`, moves the
+ * picture 8% up and down inside the frame as the page scrolls (scaled to 116% so the edges never show).
+ * With any other effect, or under reduced motion, it is a plain wrapper.
+ */
+export function RevealMedia({ effect = 'none', className, children }) {
+  const reduce = useReducedMotion()
+  const fx = REVEALS[effect] ?? REVEALS.none
+  if (reduce || (!fx.media && !fx.scroll)) return <div className={className}>{children}</div>
+  if (fx.scroll) return <Parallax className={className}>{children}</Parallax>
+  return (
+    <motion.div className={className} variants={fx.media} transition={{ duration: fx.duration, ease: APP_EASE }}>
+      {children}
+    </motion.div>
+  )
+}
+
+function Parallax({ className, children }) {
+  const ref = useRef(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const y = useTransform(scrollYProgress, [0, 1], ['-8%', '8%'])
+  return (
+    <div ref={ref} className={className}>
+      <motion.div className="h-full w-full" style={{ y, scale: 1.16 }}>{children}</motion.div>
+    </div>
+  )
 }

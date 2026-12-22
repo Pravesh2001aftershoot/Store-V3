@@ -433,6 +433,7 @@ Opens from the People button in the nav, or "Change" in the People view. The Fou
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
 | Tile image | Finishes loading | Fade in | `opacity 0 → 1`, `500ms`, `ease-out` | Tailwind |
+| Tile (and its image) | First time it scrolls into view, as the grid loads and as each new batch scrolls in (only with a grid Reveal other than None, the default) | The chosen reveal: Basic - Blur (out of a 16px blur), Basic - Color (greyscale and faded → full colour), Pop (scale 0.85 → 1), Align (rises 64px, tiles in a row stepping in 120ms apart), Zoom (image 130% → 100% inside the tile), Parallax (fades in, then the image drifts inside the tile as the page scrolls), Unveil (wipes open from the bottom while the image settles from 120%). Tiles in a row start one stagger apart (60–120ms). Plays once per tile; changing the Reveal in the dashboard replays it in the preview. Nothing plays under reduced motion | `REVEALS` in `src/components/ui/interactions.jsx`, 700–1400ms, app curve, viewport trigger 10% above the bottom | framer-motion |
 | Tile image | Hover (only with the grid's Hover effect on, the default) | Slight zoom | `scale 1 → 1.02`, `500ms`, `ease-out` | Tailwind |
 | Bottom gradient | Hover (only with Hover effect on; hidden on touch screens) | Fades in | `opacity 0 → 1`, `duration-300` | Tailwind |
 | Tile | Grid Corners set to Rounded | 12px corners (`rounded-lg`) on every tile; Edgy (default) is square | n/a | n/a |

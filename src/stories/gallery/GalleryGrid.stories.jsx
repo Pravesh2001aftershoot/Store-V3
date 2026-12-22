@@ -2,7 +2,7 @@ import { useState } from 'react'
 import GalleryGrid from '../../gallery/components/GalleryGrid'
 import Toaster from '../../gallery/components/Toaster'
 import { notify } from '../../gallery/lib/actions'
-import { CORNERS, ORIENTATION, SIZE, SPACING } from '../../gallery/lib/settings'
+import { CORNERS, ORIENTATION, REVEAL, SIZE, SPACING } from '../../gallery/lib/settings'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/gallery/GalleryGrid.md?raw'
 import { idsOf, pagePhotos, photos, sectionsOf, useHeadings, withGallery } from './fixtures'
@@ -15,9 +15,9 @@ const toggle = (set, id) => {
 
 /**
  * The grid with the state GalleryPage keeps for it: favourites, hidden photos and the selection.
- * Story args `size`, `spacing`, `orientation`, `corners` and `hover` make up its `settings`.
+ * Story args `size`, `spacing`, `orientation`, `corners`, `hover` and `reveal` make up its `settings`.
  */
-function Grid({ size, spacing, orientation, corners, hover, list = pagePhotos, sectioned = false, selecting: startSelecting = false, preselected = 0, favourited = 2, emptyMessage }) {
+function Grid({ size, spacing, orientation, corners, hover, reveal, list = pagePhotos, sectioned = false, selecting: startSelecting = false, preselected = 0, favourited = 2, emptyMessage }) {
   const headings = useHeadings(list.length)
   const { ordered, sections } = sectionsOf(list)
   const shown = sectioned ? ordered : list
@@ -30,7 +30,7 @@ function Grid({ size, spacing, orientation, corners, hover, list = pagePhotos, s
       <GalleryGrid
         photos={shown.filter((p) => !hidden.has(p.id))}
         sections={sectioned ? sections : undefined}
-        settings={{ size, spacing, orientation, corners, hover }}
+        settings={{ size, spacing, orientation, corners, hover, reveal }}
         favorites={favorites}
         onFavorite={(id) => setFavorites((s) => toggle(s, id))}
         hidden={hidden}
@@ -56,13 +56,14 @@ export default {
   component: GalleryGrid,
   decorators: [withGallery],
   parameters: { ...specDocs(spec), layout: 'fullscreen' },
-  args: { size: 'medium', spacing: 'thin', orientation: 'vertical', corners: 'edgy', hover: true },
+  args: { size: 'medium', spacing: 'thin', orientation: 'vertical', corners: 'edgy', hover: true, reveal: 'none' },
   argTypes: {
     size: { control: 'inline-radio', options: SIZE.map((o) => o.id), description: 'Story only: settings.size' },
     spacing: { control: 'inline-radio', options: SPACING.map((o) => o.id), description: 'Story only: settings.spacing' },
     orientation: { control: 'inline-radio', options: ORIENTATION.map((o) => o.id), description: 'Story only: settings.orientation' },
     corners: { control: 'inline-radio', options: CORNERS.map((o) => o.id), description: 'Story only: settings.corners' },
     hover: { control: 'boolean', description: 'Story only: settings.hover' },
+    reveal: { control: 'select', options: REVEAL.map((o) => o.id), description: 'Story only: settings.reveal (how photos arrive as they scroll into view; changing it replays)' },
     photos: { control: false }, sections: { control: false }, settings: { control: false }, favorites: { control: false }, hidden: { control: false },
     selected: { control: false }, headings: { control: false }, onFavorite: { control: false }, onHide: { control: false }, onOpen: { control: false },
     onBuy: { control: false }, onSelect: { control: false }, onEditHeading: { control: false }, resetKey: { control: false }, minCount: { control: false },
@@ -86,6 +87,15 @@ export const Horizontal = { name: 'Horizontal (justified rows)', args: { orienta
 export const Rounded = { name: 'Rounded corners', args: { corners: 'rounded', spacing: 'airy' } }
 
 export const HoverOff = { name: 'Hover effect off', args: { hover: false } }
+
+/** `reveal`: how photos arrive as the grid loads and as they scroll in. Pick another in the controls to replay it; every preset: Foundations/Interactions. */
+export const RevealBlur = { name: 'Reveal: Basic - Blur', args: { reveal: 'blur' } }
+
+export const RevealAlign = { name: 'Reveal: Align', args: { reveal: 'align' } }
+
+export const RevealUnveil = { name: 'Reveal: Unveil', args: { reveal: 'unveil', spacing: 'airy' } }
+
+export const RevealParallax = { name: 'Reveal: Parallax', args: { reveal: 'parallax', size: 'large' } }
 
 export const WithSections = {
   name: 'Collections as sections',

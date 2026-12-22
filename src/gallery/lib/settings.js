@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { readJSON } from '../../lib/persisted'
 import { forGallery, useGalleryId } from '../../data/galleries'
+import { REVEALS } from '../../components/ui/interactions'
 
 // Grid options. Names match the Live Canvas gallery editor (spacing / thumbSize / orientation).
 export const SPACING = [
@@ -27,8 +28,15 @@ export const CORNERS = [
   { id: 'rounded', label: 'Rounded' },
 ]
 
+/**
+ * How photos arrive as the grid loads and as they scroll into view: the interaction library's reveals
+ * (`REVEALS` in `components/ui/interactions.jsx`), in the order the Grid editor lists them. `fade` is left
+ * out: it's the website's section entrance, not a photo one.
+ */
+export const REVEAL = ['none', 'blur', 'color', 'pop', 'align', 'zoom', 'parallax', 'unveil'].map((id) => ({ id, label: REVEALS[id].label }))
+
 // `hover`: whether a photo zooms slightly and darkens at the bottom under the pointer (its action buttons show either way).
-export const DEFAULTS = { spacing: 'thin', orientation: 'vertical', size: 'medium', hover: true, corners: 'edgy' }
+export const DEFAULTS = { spacing: 'thin', orientation: 'vertical', size: 'medium', hover: true, corners: 'edgy', reveal: 'none' }
 
 /** Items per row/column, by breakpoint. Desktop matches the spec; smaller screens step down. */
 export const COLUMNS = {
@@ -61,6 +69,7 @@ const loadDefaults = (key) => {
     size: valid(SIZE, saved.size, DEFAULTS.size),
     hover: typeof saved.hover === 'boolean' ? saved.hover : DEFAULTS.hover,
     corners: valid(CORNERS, saved.corners, DEFAULTS.corners),
+    reveal: valid(REVEAL, saved.reveal, DEFAULTS.reveal),
   }
 }
 const gridDefaults = forGallery('grid', loadDefaults)
@@ -78,7 +87,7 @@ export function useGridDefaults() {
 /**
  * Grid settings the client sees: the photographer's defaults, overridden by the URL
  * (?spacing=airy&orientation=horizontal&size=large), so a layout can still be shared by link.
- * `hover` and `corners` are the photographer's look, so they always come from the defaults.
+ * `hover`, `corners` and `reveal` are the photographer's look, so they always come from the defaults.
  */
 export function useGridSettings() {
   const [params, setParams] = useSearchParams()
@@ -90,6 +99,7 @@ export function useGridSettings() {
     size: valid(SIZE, params.get('size'), base.size),
     hover: base.hover,
     corners: base.corners,
+    reveal: base.reveal,
   }
   const set = useCallback(
     (key, value) =>

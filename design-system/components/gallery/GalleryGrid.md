@@ -22,7 +22,7 @@ The gallery's photo grid: masonry columns or justified rows, split into titled c
 |---|---|---|---|
 | `photos` | `{ id, w, h, thumb, name, … }[]` | | One flat list. Indexes passed back are into this list. |
 | `sections` | `{ title, start, end }[]` | | Splits `photos` into titled blocks. Leave it out for one untitled block (buckets). |
-| `settings` | `{ orientation, size, spacing, hover, corners }` | | Grid look. See Variants. |
+| `settings` | `{ orientation, size, spacing, hover, corners, reveal }` | | Grid look. See Variants. |
 | `favorites` / `hidden` | `Set` of ids | | Passed to each tile. |
 | `onFavorite` / `onHide` | `(id) => void` | | Tile actions. |
 | `onOpen` | `(index) => void` | | Opens the lightbox. |
@@ -64,14 +64,15 @@ The grid has no colours of its own. Tiles sit on `surface-2` (#f6f6f6) until the
 | `thin` (default) | 4 / 4 / 4px | 4 / 16 / 16px |
 | `none` | 0 | 0 |
 
-### Corners and hover
+### Corners, hover and reveal
 
 | Setting | Values | Effect |
 |---|---|---|
 | `corners` | `edgy` (default), `rounded` | Square tiles, or `rounded-lg` (12px) tiles that clip the image. |
 | `hover` | `true` (default), `false` | Tile image zooms to 1.02 and a `scrim-35 → transparent` bottom gradient fades in on hover. Off, neither happens. See `Photo`. |
+| `reveal` | `none` (default), `blur`, `color`, `pop`, `align`, `zoom`, `parallax`, `unveil` (`REVEAL`; labels None, Basic - Blur, Basic - Color, Pop, Align, Zoom, Parallax, Unveil) | How each tile arrives as the grid loads and as it scrolls into view, from the interaction library's `REVEALS` (Interactions.md › Reveals). Tiles in a row step in one `stagger` apart: the grid passes each `Photo` its column (masonry) or its place in the row (justified rows) as `order`. |
 
-`corners` and `hover` always come from the photographer's defaults; the client can't change them.
+`corners`, `hover` and `reveal` always come from the photographer's defaults; the client can't change them.
 
 ## Sizes
 
@@ -122,7 +123,8 @@ The tiers come from `useBreakpoint()` in JavaScript, not CSS breakpoints. The gr
 | What moves | Property | Duration | Easing / spring | Trigger |
 |---|---|---|---|---|
 | Spinner | rotate | 1s, infinite | linear (`animate-spin`) | Loading next batch |
-| Layout change | none | instant | — | Orientation, size or spacing changes; tiles remount, but already-loaded images don't fade in again (`Photo`'s `seen` cache). |
+| Layout change | none | instant | — | Orientation, size or spacing changes; tiles remount, but already-loaded images don't fade in again (`Photo`'s `seen` cache). With a `reveal` set, the remounted tiles in view play it again. |
+| Tiles | per `reveal` (Interactions.md › Reveals) | 700–1400ms, `order × stagger` delay | app curve `[0.22, 1, 0.36, 1]` | Each tile's first time in view (10% above the bottom edge). New batches play as they scroll in. Changing `reveal` remounts the tiles (the run's key includes it), so the editor preview replays it. Off under reduced motion. |
 
 Tile motion is in `Photo`.
 

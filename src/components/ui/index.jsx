@@ -1,12 +1,13 @@
 import { isValidElement, useId, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { CaretDown, Plus, Minus } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import { cornerClass, useCorner } from './corners'
 
 export { Button, buttonVariants, BUTTON_VARIANTS, BUTTON_SIZES, BUTTON_CORNERS, ICON_POSITIONS } from './Button'
 export { IconButton, ICON_BUTTON_VARIANTS, ICON_BUTTON_SIZES, ICON_BUTTON_CORNERS } from './IconButton'
-export { INTERACTIONS, INTERACTION_NAMES } from './interactions'
+import { REVEALS } from './interactions'
+export { INTERACTIONS, INTERACTION_NAMES, REVEALS, REVEAL_NAMES, RevealMedia, APP_EASE } from './interactions'
 export { CORNERS, CORNER_NAMES, cornerClass, CornerProvider, useCorner } from './corners'
 
 export const BADGE_ICON_POSITIONS = ['left', 'right']
@@ -46,14 +47,25 @@ export const Eyebrow = ({ children, className }) => (
 
 const ease = [0.22, 1, 0.36, 1]
 
-export function Reveal({ children, delay = 0, y = 28, className, as = 'div', ...rest }) {
+/**
+ * Plays an entrance from the interaction library's `REVEALS` once, the first time it scrolls into view.
+ * `effect`: `fade` (default: fades in and rises `y` px), `blur`, `color`, `pop`, `align`, `zoom`, `parallax`,
+ * `unveil` or `none`. Wrap a picture inside it in `RevealMedia` for the effects that move the picture
+ * (`zoom`, `unveil`, `parallax`); the wrapper should clip (`overflow-hidden`). Off under reduced motion.
+ */
+export function Reveal({ children, effect = 'fade', delay = 0, y = 28, className, as = 'div', ...rest }) {
   const C = motion[as]
+  const reduce = useReducedMotion()
+  const fx = REVEALS[effect] ?? REVEALS.fade
+  if (reduce || !fx.box) return <C className={className} {...rest}>{children}</C>
+  const variants = effect === 'fade' ? { hidden: { ...fx.box.hidden, y }, show: fx.box.show } : fx.box
   return (
     <C
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial="hidden"
+      whileInView="show"
+      variants={variants}
       viewport={{ once: true, margin: '0px 0px -10% 0px' }}
-      transition={{ duration: 0.9, ease, delay }}
+      transition={{ duration: fx.duration, ease, delay }}
       className={className}
       {...rest}
     >

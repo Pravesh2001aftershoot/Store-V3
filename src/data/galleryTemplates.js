@@ -51,7 +51,7 @@ const headingsOf = (template, font, { weight = 600, case: letters = 'none', ...l
   show: { eyebrow: true, description: true, divider: template === 'centered' },
   type: { matchCover: false, font, weight, case: letters, eyebrow: { font, weight: 600, size: 's' }, note: { font, weight: 400, size: 'm' } },
 })
-const grid = (spacing, orientation, size, corners = 'edgy') => ({ spacing, orientation, size, hover: true, corners })
+const grid = (spacing, orientation, size, corners = 'edgy', reveal = 'none') => ({ spacing, orientation, size, hover: true, corners, reveal })
 
 const make = (id, name, description, tags, data, premium) => ({ id, name, description, tags, data, kind: premium ? 'premium' : 'prebuilt', ...(premium && { price: premium }) })
 

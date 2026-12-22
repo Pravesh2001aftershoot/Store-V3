@@ -10,9 +10,9 @@ One gallery tile: the photo at its own aspect ratio, hover actions, the select c
 
 ## Anatomy
 
-1. **Tile**: a `<figure>` at the photo's aspect ratio, `surface-2` behind the image, clipped (`overflow-hidden`).
+1. **Tile**: a `<figure>` (rendered by `Reveal` with `as="figure"`, so it plays the grid's reveal) at the photo's aspect ratio, `surface-2` behind the image, clipped (`overflow-hidden`).
 2. **Open button**: a full-tile `<button>` holding the image. Opens the lightbox, or toggles selection while selecting.
-3. **Image**: `object-cover`, fades in once loaded.
+3. **Image**: `object-cover`, fades in once loaded. Wrapped in `RevealMedia`, which zooms or drifts it inside the tile for the `zoom`, `unveil` and `parallax` reveals.
 4. **Bottom gradient** (hover effect on): `scrim-35 → transparent` from the bottom.
 5. **Hide button** (top right): a 32px circle with an eye-slash (or an eye in the Hidden view).
 6. **Action row** (bottom right): 32px circles for Favourite, Download (with `LeftBadge`), Share and Buy.
@@ -36,6 +36,8 @@ One gallery tile: the photo at its own aspect ratio, hover actions, the select c
 | `onSelect` | `(event) => void` | | Tile click while selecting, the check, and long press. Leave it out to drop the check and long press. |
 | `hoverEffect` | boolean | `true` | Zoom and gradient on hover (the grid's Hover effect setting). |
 | `rounded` | boolean | `false` | 12px corners (the grid's Corners setting). |
+| `reveal` | key of `REVEALS` | `'none'` | How the tile arrives as it scrolls into view (the grid's Reveal setting). See Interactions.md › Reveals. |
+| `order` | number | `0` | The tile's place in its row; delays the reveal by `order × stagger`. |
 | `style` | object | | Merged after the aspect ratio. The grid passes `width` or `flex`. |
 | `className` | string | | Merged onto the figure with `cn()`. |
 
@@ -109,6 +111,7 @@ The tile's layout doesn't change with width; only the input type matters. Its bu
 |---|---|---|---|---|
 | Image | `opacity 0 → 1` | 500ms | `ease-out` | Image loads |
 | Image | `scale 1 → 1.02` | 500ms | `ease-out` | Tile hover (`hoverEffect`, not selecting) |
+| Tile and image | per `reveal` (Interactions.md › Reveals) | 700–1400ms after `order × stagger` | app curve | First time in view; none with `reveal` `none` or under reduced motion |
 | Image | `scale → 0.9`, `border-radius 0 → 4px` | 500ms | `ease-out` | Selected / deselected |
 | Bottom gradient | `opacity 0 → 1` | 300ms | Tailwind default curve | Tile hover |
 | Action row | `opacity 0 → 1` | 300ms | Tailwind default curve | Tile hover / focus inside |

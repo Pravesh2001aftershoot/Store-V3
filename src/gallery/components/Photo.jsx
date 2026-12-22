@@ -4,7 +4,7 @@ import { downloadPhoto, sharePhoto } from '../lib/actions'
 import { useDownloadAction } from '../lib/downloads'
 import { usePermissions } from '../lib/visitor'
 import { cn } from '../../lib/utils'
-import { IconButton, CountBadge, Tooltip } from '../../components/ui'
+import { IconButton, CountBadge, Tooltip, Reveal, RevealMedia, REVEALS } from '../../components/ui'
 import Watermark from '../../components/Watermark'
 
 /**
@@ -14,18 +14,23 @@ import Watermark from '../../components/Watermark'
  * On touch screens a long press selects the photo, which is how multi-select starts there.
  * `hoverEffect` (the grid's Hover effect setting) zooms the photo slightly and darkens its bottom under the
  * pointer; the action buttons show on hover either way. `rounded` gives the tile 12px corners (`rounded-lg`; square otherwise).
+ * `reveal` (the grid's Reveal setting, a `REVEALS` name) is how the tile arrives as it scrolls into view; `order`, its
+ * place in its row, delays it by that many of the effect's `stagger` steps.
  */
 // Images that have already loaded once. Changing the grid's orientation or size moves every tile to a
 // new column or row, which remounts it; without this each one would blank and fade in again.
 const seen = new Set()
 
-export default function Photo({ photo, favorite, onFavorite, hidden, onHide, onOpen, onBuy, selecting, selected, onSelect, hoverEffect = true, rounded = false, style, className }) {
+export default function Photo({ photo, favorite, onFavorite, hidden, onHide, onOpen, onBuy, selecting, selected, onSelect, hoverEffect = true, rounded = false, reveal = 'none', order = 0, style, className }) {
   const [loaded, setLoaded] = useState(() => seen.has(photo.thumb))
   const press = useLongPress(onSelect)
   const dl = useDownloadAction() // null outside the gallery: download straight away
   const can = usePermissions() // what the photographer lets this visitor do (Settings step)
   return (
-    <figure
+    <Reveal
+      as="figure"
+      effect={reveal}
+      delay={order * (REVEALS[reveal]?.stagger ?? 0)}
       style={{ aspectRatio: `${photo.w} / ${photo.h}`, ...style }}
       className={cn('group relative overflow-hidden bg-surface-2', rounded && 'rounded-lg', className)}
     >
@@ -36,6 +41,7 @@ export default function Photo({ photo, favorite, onFavorite, hidden, onHide, onO
         aria-label={selecting ? `Select ${photo.name}` : `Open ${photo.name}`}
         aria-pressed={selecting ? !!selected : undefined}
       >
+        <RevealMedia effect={reveal} className="h-full w-full">
         <img
           src={photo.thumb}
           alt={photo.name}
@@ -50,6 +56,7 @@ export default function Photo({ photo, favorite, onFavorite, hidden, onHide, onO
             loaded ? 'opacity-100' : 'opacity-0'
           )}
         />
+        </RevealMedia>
       </button>
       {/* The brand kit's watermark, if it's set to show on the grid. */}
       <Watermark where="grid" />
@@ -153,7 +160,7 @@ export default function Photo({ photo, favorite, onFavorite, hidden, onHide, onO
           )}
         />
       )}
-    </figure>
+    </Reveal>
   )
 }
 

@@ -16,6 +16,7 @@ export const sectionId = (name) => `collection-${name.toLowerCase().replace(/[^a
  *  orientation  vertical → masonry columns · horizontal → justified rows
  *  size         small 4 · medium 3 · large 2 per row (desktop; fewer on smaller screens)
  *  spacing      airy · thin · none
+ *  reveal       how photos arrive as they scroll into view (`REVEAL`); changing it remounts the tiles so it replays
  * `headings` (from `useSectionConfig`) styles each section's heading; `onEditHeading(title)` adds its pencil.
  * `promo` (`{ after, node }`) puts a campaign card (`node`) in the grid, full width, after the first `after` photos.
  */
@@ -33,7 +34,8 @@ export default function GalleryGrid({ photos, sections, settings, favorites, onF
       .filter((b) => b.items.length > 0)
   }, [photos, sections, count])
 
-  const tile = (offset, { item, index }, style) => (
+  // `order` is the tile's place in its row (its column, in masonry), so a reveal can step along the row.
+  const tile = (offset, { item, index }, style, order = 0) => (
     <Photo
       key={item.id}
       photo={item}
@@ -49,6 +51,8 @@ export default function GalleryGrid({ photos, sections, settings, favorites, onF
       onSelect={onSelect ? (e) => onSelect(offset + index, e) : undefined}
       hoverEffect={settings.hover !== false}
       rounded={settings.corners === 'rounded'}
+      reveal={settings.reveal}
+      order={order}
     />
   )
 
@@ -63,7 +67,7 @@ export default function GalleryGrid({ photos, sections, settings, favorites, onF
       <div className="flex items-start" style={{ gap }}>
         {masonry(items, columns).map((col, i) => (
           <div key={i} className="flex min-w-0 flex-1 flex-col" style={{ gap }}>
-            {col.map((cell) => tile(start, cell))}
+            {col.map((cell) => tile(start, cell, undefined, i))}
           </div>
         ))}
       </div>
@@ -71,7 +75,7 @@ export default function GalleryGrid({ photos, sections, settings, favorites, onF
       <div className="flex flex-col" style={{ gap }}>
         {justifiedRows(items, columns).map((row, r) => (
           <div key={r} className="flex" style={{ gap }}>
-            {row.cells.map((cell) => tile(start, cell, { flex: `${cell.item.w / cell.item.h} 1 0%` }))}
+            {row.cells.map((cell, k) => tile(start, cell, { flex: `${cell.item.w / cell.item.h} 1 0%` }, k))}
             {row.spacers.map((ratio, k) => (
               <div key={`s${k}`} aria-hidden style={{ flex: `${ratio} 1 0%` }} />
             ))}
@@ -109,7 +113,7 @@ export default function GalleryGrid({ photos, sections, settings, favorites, onF
           {pieces(b).map((piece) => piece.card ? (
             <div key="promo" id="campaign-card" style={{ paddingBlock: Math.max(gap, 12) }}>{promo.node}</div>
           ) : (
-            <div key={piece.start}>{layout(piece.items, piece.start)}</div>
+            <div key={`${piece.start}-${settings.reveal ?? 'none'}`}>{layout(piece.items, piece.start)}</div>
           ))}
         </div>
       ))}
