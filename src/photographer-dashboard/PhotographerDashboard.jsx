@@ -1,7 +1,7 @@
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useId, useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, matchPath, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { AddressBook, Aperture, ClipboardText, Megaphone, ArrowSquareOut, BookOpen, Palette, Layout, CaretDown, CreditCard, EnvelopeSimple, SidebarSimple, UserCircleGear, Globe, Images, List, Receipt, SignOut, Storefront, UserCircle, X } from '@phosphor-icons/react'
+import { AddressBook, Aperture, ClipboardText, Funnel, Megaphone, ArrowSquareOut, BookOpen, Palette, Layout, CaretDown, CreditCard, EnvelopeSimple, SidebarSimple, UserCircleGear, Globe, Images, List, Receipt, SignOut, Storefront, UserCircle, X } from '@phosphor-icons/react'
 import { gallery as brand } from '../data/gallery'
 import { DEFAULT_GALLERY, useGalleries } from '../data/galleries'
 import { useCatalogs } from '../data/storeConfig'
@@ -10,7 +10,7 @@ import { cn } from '../lib/utils'
 import { persisted, readJSON } from '../lib/persisted'
 import Toaster from '../gallery/components/Toaster'
 import { usePortfolio } from '../portfolio/data/config'
-import { Dialog, IconButton, Menu, Tooltip } from '../components/ui'
+import { Dialog, Eyebrow, IconButton, Menu, Tooltip } from '../components/ui'
 import { ease } from './components/ui'
 import { AccountButton, Avatar } from '../components/ui'
 import { PHONE_BAR_H, usePhone, useWideNav } from './lib/hooks'
@@ -50,6 +50,7 @@ import AftershootAlbumPage from './aftershoot/AftershootAlbumPage'
 import { ALBUMS_PATH, useAftershootAlbums } from './aftershoot/albums'
 import { useContacts } from './contacts/contacts'
 import { useForms } from './contacts/forms'
+import { FORMS_PATH, LEADS_PATH } from './contacts/paths'
 import { useCampaigns } from '../data/campaigns'
 import FeatureTour, { useTourMenuOpen } from './components/FeatureTour'
 
@@ -68,9 +69,10 @@ const sidebarPref = persisted('store-v3:dash-sidebar', (k) => { const v = readJS
  *               teaser, pricing, FAQ, contact) and Portfolio (/portfolio: profile, intro, which work is shown, contact)
  *   Store     — Catalogs: products, packages and prices (each gallery sells from one); Orders: every
  *               order clients have placed, with its items, delivery, customer and tracking
- *   Album designer — albums laid out spread by spread from a gallery's photos, proofed by the client, sent to the lab
+ *   Album designer (Monetization) — albums laid out spread by spread from a gallery's photos, proofed by the client, sent to the lab
  *   Campaigns — marketing: campaigns (dates, a discount or a message) and automations (sent when a client leaves a cart, a gallery is about to expire…), each with an email, a gallery banner and a store banner
- *   Contacts  — everyone the photographer works with (added, imported from a CSV, on a gallery's approved list, or a lead from a form), one contact per email; Forms: lead forms to share or embed
+ *   Contacts  — (Marketing) clients, guests and vendors (added, imported from a CSV, or on a gallery's approved list), one contact per email
+ *   CRM       — Leads: the people who sent a lead form (or were added as leads), until marked as clients; Lead forms: forms to share or embed
  * Every change saves as it's made and shows on the client pages straight away.
  *
  * Layout: a sidebar on the left (full from 1024px, an icon rail from 640px); on phones a top bar
@@ -137,8 +139,13 @@ export default function PhotographerDashboard() {
           <Route path="campaigns" element={<CampaignsPage />} />
           <Route path="campaigns/:id" element={<CampaignEditor />} />
           <Route path="contacts" element={<ContactsPage />} />
-          <Route path="contacts/forms" element={<FormsPage />} />
-          <Route path="contacts/forms/:formId" element={<FormBuilder />} />
+          <Route path="crm" element={<Navigate to={LEADS_PATH} replace />} />
+          <Route path="crm/leads" element={<ContactsPage key="leads" leads />} />
+          <Route path="crm/forms" element={<FormsPage />} />
+          <Route path="crm/forms/:formId" element={<FormBuilder />} />
+          {/* Lead forms lived under Contacts before CRM; old links land on them. */}
+          <Route path="contacts/forms" element={<Navigate to={FORMS_PATH} replace />} />
+          <Route path="contacts/forms/:formId" element={<LegacyForm />} />
           <Route path="account/:tab?" element={<AccountPage />} />
           {/* Before galleries: the one gallery lived at /dashboard/gallery. */}
           <Route path="gallery/:step?" element={<LegacyGallery />} />
@@ -163,6 +170,12 @@ function LegacyGallery() {
   return <Navigate to={`/dashboard/galleries/${DEFAULT_GALLERY}${step ? `/${step}` : ''}`} replace />
 }
 
+/** `/dashboard/contacts/forms/:formId`, from before lead forms moved to CRM. */
+function LegacyForm() {
+  const { formId } = useParams()
+  return <Navigate to={`${FORMS_PATH}/${formId}`} replace />
+}
+
 /** Phones: logo, the section's name and the menu. */
 function PhoneBar({ onMenu }) {
   const { pathname } = useLocation()
@@ -180,42 +193,118 @@ function PhoneBar({ onMenu }) {
   )
 }
 
-const SECTIONS = [
+/**
+ * The sidebar's sections, in five groups by what they're for. Full sidebar: each group is an
+ * accordion: its eyebrow heading folds its rows away (see NavSection); icon rail: a hairline between groups.
+ */
+const GROUPS = [
   {
-    to: '/dashboard/galleries',
     label: 'Galleries',
-    icon: Images,
-    children: [
-      { to: '/dashboard/galleries', label: 'All galleries', icon: Images },
-      { to: ALBUMS_PATH, label: 'Aftershoot albums', icon: Aperture },
+    sections: [
+      {
+        to: '/dashboard/galleries',
+        label: 'Galleries',
+        icon: Images,
+        children: [
+          { to: '/dashboard/galleries', label: 'All galleries', icon: Images },
+          { to: ALBUMS_PATH, label: 'Aftershoot albums', icon: Aperture },
+        ],
+      },
+      { to: '/dashboard/templates', label: 'Templates', icon: Layout },
     ],
   },
-  { to: '/dashboard/website', label: 'Website', icon: Globe },
-  { to: '/dashboard/brand-kit', label: 'Brand kit', icon: Palette },
-  { to: '/dashboard/templates', label: 'Templates', icon: Layout },
   {
-    to: '/dashboard/store',
-    label: 'Store',
-    icon: Storefront,
-    // Nested pages. The first is the section's own page; on the icon rail it's the section's icon.
-    children: [
-      { to: '/dashboard/store', label: 'Catalogs', icon: Storefront },
-      { to: '/dashboard/store/orders', label: 'Orders', icon: Receipt },
+    label: 'Brand & website',
+    sections: [
+      { to: '/dashboard/website', label: 'Website', icon: Globe },
+      { to: '/dashboard/brand-kit', label: 'Brand kit', icon: Palette },
     ],
   },
-  { to: '/dashboard/albums', label: 'Album designer', icon: BookOpen },
-  { to: '/dashboard/emails', label: 'Email editor', icon: EnvelopeSimple },
-  { to: '/dashboard/campaigns', label: 'Campaigns', icon: Megaphone },
   {
-    to: '/dashboard/contacts',
-    label: 'Contacts',
-    icon: AddressBook,
-    children: [
-      { to: '/dashboard/contacts', label: 'All contacts', icon: AddressBook },
-      { to: '/dashboard/contacts/forms', label: 'Forms', icon: ClipboardText },
+    label: 'Monetization',
+    sections: [
+      {
+        to: '/dashboard/store',
+        label: 'Store',
+        icon: Storefront,
+        // Nested pages. The first is the section's own page; on the icon rail it's the section's icon.
+        children: [
+          { to: '/dashboard/store', label: 'Catalogs', icon: Storefront },
+          { to: '/dashboard/store/orders', label: 'Orders', icon: Receipt },
+        ],
+      },
+      { to: '/dashboard/albums', label: 'Album designer', icon: BookOpen },
+    ],
+  },
+  {
+    label: 'Marketing',
+    sections: [
+      { to: '/dashboard/campaigns', label: 'Campaigns', icon: Megaphone },
+      { to: '/dashboard/emails', label: 'Email editor', icon: EnvelopeSimple },
+      { to: '/dashboard/contacts', label: 'Contacts', icon: AddressBook },
+    ],
+  },
+  {
+    label: 'CRM',
+    sections: [
+      { to: LEADS_PATH, label: 'Leads', icon: Funnel },
+      { to: FORMS_PATH, label: 'Lead forms', icon: ClipboardText },
     ],
   },
 ]
+
+const SECTIONS = GROUPS.flatMap((g) => g.sections)
+
+/** Whether the path is in a section (its own page or any nested one). */
+const pathInSection = (pathname, s) => [s.to, ...(s.children ?? []).map((c) => c.to)].some((to) => pathname.startsWith(to))
+
+/** The one group open in the full sidebar, by label, or null. All closed at first. */
+const openGroup = persisted('store-v3:dash-nav-group', (k) => { const v = readJSON(k); return typeof v === 'string' ? v : null })
+
+/**
+ * One group of the sidebar, as an accordion. Full sidebar: the group's `Eyebrow` is a button with a
+ * 12px caret (turns 180° while open) that folds its rows away (height, 0.3s, app curve); every group
+ * starts closed and only one is open at a time (opening one closes the other), the choice is remembered,
+ * and the group holding the open page opens by itself. A 0.5px hairline between groups (4px above and
+ * below it). Icon rail: icons only, no heading, the same hairline between groups.
+ */
+function NavSection({ label, first, full, active, children }) {
+  const [opened, setOpened] = openGroup.use()
+  const open = opened === label
+  const id = useId()
+  useEffect(() => { if (active) setOpened(label) }, [active, label, setOpened])
+  const toggle = () => setOpened(open ? null : label)
+
+  if (!full) {
+    return (
+      <div role="group" aria-label={label} className={cn(!first && 'mt-3 border-t-(length:--stroke) border-edge-5 pt-3')}>
+        <div className="space-y-0.5">{children}</div>
+      </div>
+    )
+  }
+
+  return (
+    <div role="group" aria-label={label} className={cn(!first && 'mt-1 border-t-(length:--stroke) border-edge-5 pt-1')}>
+      <button
+        type="button"
+        onClick={toggle}
+        aria-expanded={open}
+        aria-controls={id}
+        className="flex h-10 w-full items-center gap-2 rounded-lg px-3 text-left outline-none transition hover:bg-surface-2-60 focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <Eyebrow as="span" className="flex-1">{label}</Eyebrow>
+        <CaretDown size={12} weight="bold" className={cn('shrink-0 text-type-3 transition-transform duration-300', open && 'rotate-180')} />
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div id={id} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease }} className="overflow-hidden">
+            <div className="space-y-0.5 pt-1 pb-1">{children}</div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
 
 /** Whether a nested page is the open one: the deepest `to` that the path starts with wins. */
 const childActive = (c, pathname) => {
@@ -225,13 +314,15 @@ const childActive = (c, pathname) => {
 }
 
 /**
- * Top to bottom: the profile row (opens the account menu) over a divider, the six sections (with
- * counts; Galleries and Store open to their nested pages), and at the foot the storage card and the collapse / expand toggle. `onToggle` switches between
+ * Top to bottom: the profile row (opens the account menu) over a divider, the sections in five
+ * groups (Galleries, Brand & website, Monetization, Marketing, CRM; each folds away under its heading; with counts; Galleries and Store
+ * open to their nested pages; the list scrolls if it outgrows the height), and at the foot the storage card and the collapse / expand toggle. `onToggle` switches between
  * full and the icon rail; the phone drawer passes `onClose` instead (✕ in the top row, no toggle).
  * On the rail, clicking any link or button in it also calls `onExpand`, so the sidebar opens out
  * while the click still does its own job (navigates, opens the account menu).
  */
 function Sidebar({ full, onToggle, onExpand, onClose }) {
+  const { pathname } = useLocation()
   const { galleries } = useGalleries()
   const { catalogs } = useCatalogs()
   const { albums } = useAlbums()
@@ -244,7 +335,7 @@ function Sidebar({ full, onToggle, onExpand, onClose }) {
   const { drafts: emails } = useEmailDrafts()
   const aftershootAlbums = useAftershootAlbums()
   const { profile } = usePortfolio()
-  const counts = { '/dashboard/galleries': galleries.length, [ALBUMS_PATH]: aftershootAlbums.length, '/dashboard/store': catalogs.length, '/dashboard/store/orders': orders.length, '/dashboard/albums': albums.length, '/dashboard/emails': emails.length, '/dashboard/contacts': contacts.length, '/dashboard/contacts/forms': forms.length, '/dashboard/brand-kit': kits.length, '/dashboard/templates': templates.length, '/dashboard/campaigns': campaigns.length }
+  const counts = { '/dashboard/galleries': galleries.length, [ALBUMS_PATH]: aftershootAlbums.length, '/dashboard/store': catalogs.length, '/dashboard/store/orders': orders.length, '/dashboard/albums': albums.length, '/dashboard/emails': emails.length, '/dashboard/contacts': contacts.filter((c) => c.type !== 'lead').length, [LEADS_PATH]: contacts.filter((c) => c.type === 'lead').length, [FORMS_PATH]: forms.length, '/dashboard/brand-kit': kits.length, '/dashboard/templates': templates.length, '/dashboard/campaigns': campaigns.length }
   const initials = profile.name.split(' ').map((w) => w[0]).slice(0, 2).join('')
 
   // Capture phase, so it runs before the item's own handler. The toggle is left to its own onClick.
@@ -267,31 +358,34 @@ function Sidebar({ full, onToggle, onExpand, onClose }) {
           </IconButton>
         )}
       </div>
-      <div className={cn('mb-3 h-px shrink-0 bg-border', full ? 'mx-3' : 'mx-2')} />
 
-      <nav aria-label="Dashboard" className="space-y-0.5 px-3">
-        {SECTIONS.map((s) => s.children ? <NavGroup key={s.to} s={s} full={full} counts={counts} /> : (
-          <NavLink
-            key={s.to}
-            to={s.to}
-            data-tour={`nav-${s.to.replace('/dashboard/', '')}`}
-            aria-label={full ? undefined : s.label}
-            className={({ isActive }) => cn(
-              'group relative flex h-10 items-center gap-3 rounded-lg text-13-m transition',
-              full ? 'px-3' : 'justify-center',
-              isActive ? 'text-type-0' : 'text-type-2 hover:bg-surface-2-60 hover:text-type-0'
-            )}
-          >
-            {({ isActive }) => (
-              <>
-                {isActive && <motion.span layoutId={`dash-nav-${full}`} className="absolute inset-0 rounded-lg bg-surface-2" transition={{ duration: 0.3, ease }} />}
-                <s.icon size={20} weight={isActive ? 'fill' : 'regular'} className="relative shrink-0" />
-                {full && <span className="relative flex-1">{s.label}</span>}
-                {full && counts[s.to] != null && <span className="relative text-12-r tabular-nums text-type-3">{counts[s.to]}</span>}
-                {!full && <Tooltip side="right" title={s.label} detail={counts[s.to] != null ? String(counts[s.to]) : undefined} />}
-              </>
-            )}
-          </NavLink>
+      <nav aria-label="Dashboard" className="min-h-0 flex-1 overflow-y-auto px-3 pb-2">
+        {GROUPS.map((g, gi) => (
+          <NavSection key={g.label} label={g.label} first={gi === 0} full={full} active={g.sections.some((s) => pathInSection(pathname, s))}>
+            {g.sections.map((s) => s.children ? <NavGroup key={s.to} s={s} full={full} counts={counts} /> : (
+              <NavLink
+                key={s.to}
+                to={s.to}
+                data-tour={`nav-${s.to.replace('/dashboard/', '')}`}
+                aria-label={full ? undefined : s.label}
+                className={({ isActive }) => cn(
+                  'group relative flex h-10 items-center gap-3 rounded-lg text-13-m transition',
+                  full ? 'px-3' : 'justify-center',
+                  isActive ? 'text-type-0' : 'text-type-2 hover:bg-surface-2-60 hover:text-type-0'
+                )}
+              >
+                {({ isActive }) => (
+                  <>
+                    {isActive && <motion.span layoutId={`dash-nav-${full}`} className="absolute inset-0 rounded-lg bg-surface-2" transition={{ duration: 0.3, ease }} />}
+                    <s.icon size={20} weight={isActive ? 'fill' : 'regular'} className="relative shrink-0" />
+                    {full && <span className="relative flex-1">{s.label}</span>}
+                    {full && counts[s.to] != null && <span className="relative text-12-r tabular-nums text-type-3">{counts[s.to]}</span>}
+                    {!full && <Tooltip side="right" title={s.label} detail={counts[s.to] != null ? String(counts[s.to]) : undefined} />}
+                  </>
+                )}
+              </NavLink>
+            ))}
+          </NavSection>
         ))}
       </nav>
 

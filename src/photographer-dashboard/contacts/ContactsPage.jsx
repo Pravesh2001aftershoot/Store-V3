@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   AddressBook, ArrowsClockwise, CheckCircle, ClipboardText, FolderPlus, DotsThree, DownloadSimple, EnvelopeSimple, FileCsv, Images, MagnifyingGlass,
   PencilSimple, Plus, Trash, UploadSimple, UserCheck, WarningCircle,
@@ -18,20 +18,27 @@ import {
   parseCsv, phoneOk, typeLabel, typeTone, useContacts,
 } from './contacts'
 import { useForms } from './forms'
+import { FORMS_PATH, LEADS_PATH } from './paths'
 
-const FILTERS = ['all', ...TYPES.map((t) => t.id)]
-/** The list's filters, kept in the URL (`?type=lead&added=30&gallery=<id>&source=form:<id>`) so a link can open a view. */
+/** Contacts' type tabs. Leads aren't one: they have their own page, CRM → Leads. */
+const FILTERS = ['all', ...TYPES.filter((t) => t.id !== 'lead').map((t) => t.id)]
+/** The list's filters, kept in the URL (`?type=client&added=30&gallery=<id>&source=form:<id>`) so a link can open a view. */
 const DEFAULTS = { type: 'all', added: 'any', gallery: 'any', source: 'any' }
 const fieldsOf = (c) => ({ type: c.type, name: c.name, email: c.email, phone: c.phone, company: c.company })
 
 /**
- * Contacts: everyone the photographer works with, one contact per email: added by hand, imported
- * from a CSV (made from the template), on a gallery's approved list, or a lead from a form. Search by
- * name, email or company; type tabs (All, Clients, Guests, Vendors, Leads); filter by when they were
- * added, gallery and source (or one form); export what's shown as a CSV. Each row's menu has Edit,
- * Add to gallery, Email, Mark as client (leads) and Delete.
+ * Two pages share this list, split by contact type:
+ * - Contacts (Marketing → Contacts, `/dashboard/contacts`): clients, guests and vendors, one contact
+ *   per email: added by hand, imported from a CSV (made from the template) or on a gallery's approved
+ *   list. Type tabs (All, Clients, Guests, Vendors).
+ * - Leads (`leads`; CRM → Leads, `/dashboard/crm/leads`): the contacts whose type is Lead, mostly
+ *   people who sent a lead form. No type tabs, no Type column, no import; New lead adds one by hand.
+ *   Mark as client turns a lead into a client, which moves it to Contacts.
+ * Both: search by name, email or company; filter by when they were added, gallery and source (or one
+ * form); export what's shown as a CSV. Each row's menu has Edit, Mark as client (leads), Add to
+ * gallery, Email and Delete.
  */
-export default function ContactsPage() {
+export default function ContactsPage({ leads = false }) {
   const { contacts, remove, update } = useContacts()
   const { forms, respondents, responsesOf, forget, formName } = useForms()
   const { galleries } = useGalleries()
@@ -43,6 +50,8 @@ export default function ContactsPage() {
   const [importing, setImporting] = useState(null) // null | { file: File | null }
   const [linking, setLinking] = useState(null) // null | contact (Add to gallery)
 
+  // Old links to the Leads tab (`/dashboard/contacts?type=lead…`) land on CRM → Leads, filters kept.
+  const legacyLeads = !leads && params.get('type') === 'lead'
   const f = Object.fromEntries(Object.entries(DEFAULTS).map(([k, d]) => [k, params.get(k) || d]))
   if (!FILTERS.includes(f.type)) f.type = 'all'
   const setF = (patch) => setParams((p) => {
@@ -50,11 +59,14 @@ export default function ContactsPage() {
     for (const [k, v] of Object.entries(patch)) { if (v === DEFAULTS[k]) n.delete(k); else n.set(k, v) }
     return n
   }, { replace: true })
+  if (leads) f.type = 'all'
   const narrowed = f.added !== 'any' || f.gallery !== 'any' || f.source !== 'any'
   const clearAll = () => { setQ(''); setF(DEFAULTS) }
 
+  // This page's people: leads, or everyone else.
+  const pool = useMemo(() => contacts.filter((c) => (c.type === 'lead') === leads), [contacts, leads])
   // Tab counts follow the other filters; the list follows all of them.
-  const base = useMemo(() => filterContacts(contacts, { ...f, type: 'all', q }, respondents), [contacts, f.added, f.gallery, f.source, q, respondents]) // eslint-disable-line react-hooks/exhaustive-deps
+  const base = useMemo(() => filterContacts(pool, { ...f, type: 'all', q }, respondents), [pool, f.added, f.gallery, f.source, q, respondents]) // eslint-disable-line react-hooks/exhaustive-deps
   const shown = useMemo(() => (f.type === 'all' ? base : base.filter((c) => c.type === f.type)), [base, f.type])
   const galleryTitle = (id) => galleries.find((g) => g.id === id)?.title ?? ''
   const formId = f.source.startsWith('form:') ? f.source.slice(5) : null
@@ -70,7 +82,7 @@ export default function ContactsPage() {
     if (!where.length && answers) forget(c.email)
     notify(`${c.name} removed`)
   }
-  const convert = (c) => { update(c, { ...fieldsOf(c), type: 'client' }); notify(`${c.name} is now a client`) }
+  const convert = (c) => { update(c, { ...fieldsOf(c), type: 'client' }); notify(`${c.name} is now a client, in Contacts`) }
 
   // Export what's shown. Filtered to one form: a column per field of that form, with each person's latest answer.
   const exportShown = () => {
@@ -79,9 +91,9 @@ export default function ContactsPage() {
       label: x.label,
       value: (c) => responsesOf(c.email).find((r) => r.formId === formId)?.answers.find((a) => a.id === x.id)?.value ?? '',
     })) : []
-    const tab = f.type === 'all' ? 'contacts' : TYPES.find((t) => t.id === f.type).plural.toLowerCase()
+    const tab = leads ? 'leads' : f.type === 'all' ? 'contacts' : TYPES.find((t) => t.id === f.type).plural.toLowerCase()
     exportCsv(shown, { galleryTitle, extra, filename: `${tab}${live ? `-${live.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}` : ''}.csv` })
-    notify(`${plural(shown.length, 'contact')} exported`)
+    notify(`${plural(shown.length, noun)} exported`)
   }
 
   /** The quiet line under a name: where they came from and when. */
@@ -98,29 +110,42 @@ export default function ContactsPage() {
     ...(formId && !forms.some((x) => x.id === formId) ? [{ value: f.source, label: `Form: ${formName(formId)}` }] : []),
   ]
 
-  const newContact = <Button size={phone ? '2xl' : 'xl'} onClick={() => setForm('new')} icon={Plus}>New contact</Button>
-  const importBtn = <Button variant="secondary" size={phone ? '2xl' : 'xl'} onClick={() => setImporting({ file: null })} icon={UploadSimple}>Import contacts</Button>
-  const leadsEmpty = f.type === 'lead' && !q && !narrowed
+  const noun = leads ? 'lead' : 'contact'
+  const newContact = <Button size={phone ? '2xl' : 'xl'} onClick={() => setForm('new')} icon={Plus}>{leads ? 'New lead' : 'New contact'}</Button>
+  const importBtn = !leads && <Button variant="secondary" size={phone ? '2xl' : 'xl'} onClick={() => setImporting({ file: null })} icon={UploadSimple}>Import contacts</Button>
+  const formsBtn = <Button variant="outline" size="md" onClick={() => navigate(FORMS_PATH)}>{forms.length ? 'Go to lead forms' : 'Make a lead form'}</Button>
+
+  if (legacyLeads) {
+    const rest = new URLSearchParams(params)
+    rest.delete('type')
+    return <Navigate to={`${LEADS_PATH}${rest.size ? `?${rest}` : ''}`} replace />
+  }
 
   return (
     <div className="mx-auto flex min-h-[calc(100svh-56px)] max-w-[1400px] flex-col px-4 pb-6 pt-6 sm:min-h-svh sm:pb-24 md:px-8 md:pt-10">
       <PageHeader
-        title="Contacts"
-        actions={!phone && contacts.length > 0 && <>{importBtn}{newContact}</>}
+        title={leads ? 'Leads' : 'Contacts'}
+        actions={!phone && (leads || pool.length > 0) && <>{importBtn}{newContact}</>}
       />
 
-      {contacts.length === 0 ? (
+      {leads && pool.length === 0 ? (
+        <div className="mt-8">
+          <Empty icon={ClipboardText} title="No leads yet" action={formsBtn}>
+            Share a lead form’s link or embed it on your website. Everyone new who sends it shows up here.
+          </Empty>
+        </div>
+      ) : pool.length === 0 ? (
         <div className="mt-8 flex flex-1 flex-col">
           <UploadZone onFile={(file) => setImporting({ file })} className="flex-1" big />
           <p className="mt-4 text-center text-13-r text-type-2">
-            Clients you add to a gallery’s approved list, and leads from your <Link to="/dashboard/contacts/forms" className="text-13-m text-type-0 underline-offset-4 hover:underline">forms</Link>, show up here too.
+            Clients you add to a gallery’s approved list show up here too. Leads from your forms are in <Link to={LEADS_PATH} className="text-13-m text-type-0 underline-offset-4 hover:underline">CRM → Leads</Link>.
             {!phone && <> <Button variant="link" size="sm" onClick={() => setForm('new')}>Add a contact</Button></>}
           </p>
         </div>
       ) : (
         <>
           <div className="mt-8 flex flex-col gap-3 lg:flex-row lg:items-center">
-            <Field size="md" corner="pill" icon={MagnifyingGlass} type="search" value={q} onChange={(e) => setQ(e.target.value)} onClear={() => setQ('')} placeholder="Search by name, email or company" aria-label="Search contacts" className="w-full lg:max-w-[320px]" />
+            <Field size="md" corner="pill" icon={MagnifyingGlass} type="search" value={q} onChange={(e) => setQ(e.target.value)} onClear={() => setQ('')} placeholder="Search by name, email or company" aria-label={leads ? 'Search leads' : 'Search contacts'} className="w-full lg:max-w-[320px]" />
             <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
               <Select size="md" corner="pill" label="Added" value={f.added} onChange={(v) => setF({ added: v })} options={ADDED_RANGES.map((r) => ({ value: r.id, label: r.id === 'any' ? 'Added any time' : r.label }))} className="sm:w-[160px]" />
               <Select size="md" corner="pill" label="Gallery" value={f.gallery} onChange={(v) => setF({ gallery: v })} options={[{ value: 'any', label: 'All galleries' }, { value: 'none', label: 'Not in a gallery' }, ...galleries.map((g) => ({ value: g.id, label: g.title }))]} className="sm:w-[168px]" />
@@ -128,11 +153,11 @@ export default function ContactsPage() {
               {(narrowed || q) && <Button variant="ghost" size="md" onClick={clearAll} className="max-sm:col-span-2">Clear filters</Button>}
             </div>
             <div className="flex shrink-0 items-center gap-3 lg:ml-auto">
-              <p className="text-13-r tabular-nums text-type-3 max-lg:hidden">{plural(shown.length, 'contact')}</p>
+              <p className="text-13-r tabular-nums text-type-3 max-lg:hidden">{plural(shown.length, noun)}</p>
               <Button variant="outline" size="md" icon={DownloadSimple} disabled={!shown.length} onClick={exportShown} className="max-sm:w-full">Export CSV</Button>
             </div>
           </div>
-          <div className="-mx-4 mt-3 px-4 md:mx-0 md:px-0">
+          {!leads && <div className="-mx-4 mt-3 px-4 md:mx-0 md:px-0">
             <Tabs
               label="Contact type"
               items={FILTERS.map((t) => ({ id: t, label: t === 'all' ? 'All' : TYPES.find((x) => x.id === t).plural, count: t === 'all' ? base.length : base.filter((c) => c.type === t).length }))}
@@ -140,27 +165,17 @@ export default function ContactsPage() {
               onChange={(type) => setF({ type })}
               className="-mb-px"
             />
-          </div>
+          </div>}
 
           {shown.length === 0 ? (
             <div className="mt-6">
-              {leadsEmpty ? (
-                <Empty
-                  icon={ClipboardText}
-                  title="No leads yet"
-                  action={<Button variant="outline" size="md" onClick={() => navigate('/dashboard/contacts/forms')}>{forms.length ? 'Go to forms' : 'Make a form'}</Button>}
-                >
-                  Share a form’s link or embed it on your website. Everyone new who sends it shows up here.
-                </Empty>
-              ) : (
-                <Empty
-                  icon={AddressBook}
-                  title={q ? `No contacts match “${q}”` : narrowed ? 'No contacts match these filters' : `No ${TYPES.find((t) => t.id === f.type)?.plural.toLowerCase()} yet`}
-                  action={<Button variant="outline" size="md" onClick={clearAll}>{q || narrowed ? 'Clear filters' : 'Show all contacts'}</Button>}
-                >
-                  {q ? 'Search looks at the name, email and company.' : narrowed ? 'Try a wider date range, another gallery or any source.' : 'Add one, or set the contact type in your import file.'}
-                </Empty>
-              )}
+              <Empty
+                icon={leads ? ClipboardText : AddressBook}
+                title={q ? `No ${noun}s match “${q}”` : narrowed ? `No ${noun}s match these filters` : `No ${TYPES.find((t) => t.id === f.type)?.plural.toLowerCase()} yet`}
+                action={<Button variant="outline" size="md" onClick={clearAll}>{q || narrowed ? 'Clear filters' : 'Show all contacts'}</Button>}
+              >
+                {q ? 'Search looks at the name, email and company.' : narrowed ? 'Try a wider date range, another gallery or any source.' : 'Add one, or set the contact type in your import file.'}
+              </Empty>
             </div>
           ) : phone ? (
             <ul className="mt-5 divide-y divide-border rounded-2xl border border-border bg-surface-1">
@@ -170,7 +185,7 @@ export default function ContactsPage() {
                   <button type="button" onClick={() => setForm(c)} className="min-w-0 flex-1 text-left">
                     <span className="flex items-center gap-2">
                       <span className="truncate text-14-m text-type-0">{c.name}</span>
-                      <Tag tone={typeTone(c.type)}>{typeLabel(c.type)}</Tag>
+                      {!leads && <Tag tone={typeTone(c.type)}>{typeLabel(c.type)}</Tag>}
                     </span>
                     <span className="block truncate text-12-r text-type-2">{c.email}</span>
                     <span className="block truncate text-12-r text-type-3">{[c.company, origin(c)].filter(Boolean).join(' · ')}</span>
@@ -186,7 +201,7 @@ export default function ContactsPage() {
                 <thead>
                   <tr className="border-b border-border text-11-sb uppercase text-type-3">
                     <th className="w-[30%] px-4 py-3 font-[inherit] xl:w-[22%]">Name</th>
-                    <th className="w-[104px] px-4 py-3 font-[inherit]">Type</th>
+                    {!leads && <th className="w-[104px] px-4 py-3 font-[inherit]">Type</th>}
                     <th className="px-4 py-3 font-[inherit] xl:w-[22%]">Email</th>
                     <th className="hidden px-4 py-3 font-[inherit] lg:table-cell xl:w-[14%]">Phone no.</th>
                     <th className="hidden px-4 py-3 font-[inherit] xl:table-cell">Business</th>
@@ -206,7 +221,7 @@ export default function ContactsPage() {
                           </span>
                         </button>
                       </td>
-                      <td className="px-4 py-3"><Tag tone={typeTone(c.type)} size="md">{typeLabel(c.type)}</Tag></td>
+                      {!leads && <td className="px-4 py-3"><Tag tone={typeTone(c.type)} size="md">{typeLabel(c.type)}</Tag></td>}
                       <td className="truncate px-4 py-3 text-14-r text-type-1" title={c.email}>{c.email}</td>
                       <td className="hidden truncate px-4 py-3 text-14-r tabular-nums text-type-1 lg:table-cell">{c.phone || <Dash />}</td>
                       <td className="hidden truncate px-4 py-3 text-14-r text-type-1 xl:table-cell">{c.company || <Dash />}</td>
@@ -223,12 +238,12 @@ export default function ContactsPage() {
 
       {!form && !importing && !linking && (
         <BottomCTA>
-          {contacts.length > 0 && importBtn}
+          {pool.length > 0 && importBtn}
           {newContact}
         </BottomCTA>
       )}
 
-      <ContactForm open={!!form} onOpenChange={(o) => !o && setForm(null)} contact={form === 'new' ? null : form} galleryTitle={galleryTitle} />
+      <ContactForm open={!!form} onOpenChange={(o) => !o && setForm(null)} contact={form === 'new' ? null : form} newType={leads ? 'lead' : 'client'} galleryTitle={galleryTitle} />
       <LinkModal open={!!linking} contact={linking} onOpenChange={(o) => !o && setLinking(null)} />
       <ImportModal open={!!importing} file={importing?.file ?? null} onOpenChange={(o) => !o && setImporting(null)} />
     </div>
@@ -284,7 +299,7 @@ const BLANK = { type: 'client', name: '', email: '', phone: '', company: '' }
  * Adding has an optional second step, Add to a gallery: pick galleries, or Skip. Closing the dialog
  * on that step counts as Skip (the contact is already saved). No galleries: the step is left out.
  */
-function ContactForm({ open, onOpenChange, contact, galleryTitle }) {
+function ContactForm({ open, onOpenChange, contact, newType = 'client', galleryTitle }) {
   const { add, update, link, emailTaken } = useContacts()
   const { responsesOf } = useForms()
   const { galleries } = useGalleries()
@@ -294,7 +309,7 @@ function ContactForm({ open, onOpenChange, contact, galleryTitle }) {
   const [picked, setPicked] = useState([])
   useEffect(() => {
     if (!open) return
-    setF(contact ? { type: contact.type, name: contact.name, email: contact.email, phone: contact.phone, company: contact.company } : BLANK)
+    setF(contact ? { type: contact.type, name: contact.name, email: contact.email, phone: contact.phone, company: contact.company } : { ...BLANK, type: newType })
     setTried(false)
     setAdded(null)
     setPicked([])

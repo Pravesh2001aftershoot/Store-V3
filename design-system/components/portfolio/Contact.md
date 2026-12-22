@@ -15,7 +15,7 @@ The gallery footer has its own private `Contact` helper in `Footer.jsx`; it is u
 1. **Footer**: `<footer id="contact">`, `surface-1` with a top border.
 2. **With a form** (`contact.form` on and its form exists; the default):
    1. **Left** (5 of 12 columns from `lg`): eyebrow "Contact", the `<h2>` heading, the details (Email first, a `mailto:` row, then Availability, Based in, Social), then "Browse galleries" (`outline`).
-   2. **Right** (7 columns): the picked `LeadForm` in a `rounded-2xl border surface-0` card (20px padding, 32px from `md`). Sending it makes the visitor a lead in Contacts; the form's thank-you replaces it.
+   2. **Right** (7 columns): the picked `LeadForm` in a `rounded-2xl border surface-0` card (20px padding, 32px from `md`). Sending it makes the visitor a lead in CRM → Leads; the form's thank-you replaces it.
 3. **Without a form** (off, or its form deleted):
    1. **CTA block** (left, 8 columns): eyebrow, heading, then the email (primary, `slide` arrow, `mailto:`) and "Browse galleries" (`outline`).
    2. **Details** (right, 4 columns): up to three key–value rows over hairlines: Availability, Based in, Social (with an Instagram icon).
@@ -105,7 +105,7 @@ Phone rules (CLAUDE.md): the buttons follow rule 1 (full width, stacked, primary
 - Heading: `contactHeading`, default "Have a day worth remembering? Let’s talk." (limit 80).
 - Buttons: "{email}" (without a form), "Browse galleries".
 - Keys: "Email" (with a form), "Availability", "Based in", "Social".
-- The form's own words (button, thank-you) come from the form in Contacts → Forms.
+- The form's own words (button, thank-you) come from the form in CRM → Lead forms.
 - Bottom: "© 2026 {name}", "Back to top".
 
 ## Usage

@@ -586,7 +586,7 @@ function ContactEditor({ w }) {
         {!showsForm && <Text label="Button" value={s.button} onChange={(v) => w.setContact({ button: v })} limit={LIMITS.button} placeholder={w.fallbacks.contactButton} hint="Opens an email to you" />}
       </Section>
       <Section title="Enquiry form">
-        <Toggle label="Show a form" hint={s.form ? 'Everyone who sends it lands in Contacts as a lead' : `Off: a button that emails ${p.email}`} checked={s.form} onChange={(v) => w.setContact({ form: v })} />
+        <Toggle label="Show a form" hint={s.form ? 'Everyone who sends it lands in CRM → Leads' : `Off: a button that emails ${p.email}`} checked={s.form} onChange={(v) => w.setContact({ form: v })} />
         {s.form && <LeadFormPicker value={s.formId} onChange={(id) => w.setContact({ formId: id })} />}
       </Section>
       <Section title="Details beside it">

@@ -6,7 +6,7 @@ import { specDocs } from '../../../.storybook/specDocs'
 import { HIDE_THEME } from '../../../.storybook/theme'
 
 // Picks the lead form a public page shows (Website → Contact, Portfolio → Contact). Reads the forms
-// saved in this browser (`store-v3:contact-forms`), so the list is whatever Contacts → Forms holds.
+// saved in this browser (`store-v3:contact-forms`), so the list is whatever CRM → Lead forms holds.
 // Tokens: L1 (type-2, type-warning) and the Select and Button tokens.
 
 function Picker({ value: start }) {

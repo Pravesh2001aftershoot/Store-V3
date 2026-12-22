@@ -13,9 +13,9 @@ Picks which lead form a public page shows. Used in the Website tab's two Contact
 
 Rendered inside an editor `Section`, under its "Show a form" switch, only while that is on. Its pieces are siblings, so the `Section` spaces them (12px).
 
-1. **Form**: a `Select` (`lg`, full width, label "Form") of every form in Contacts → Forms, newest first, by name. A bottom sheet on phones.
-2. **Note**: `12-R type-2` "Its fields, button and thank-you message are set in Forms."
-3. **Edit form**: an outline `md` `Button`, full width, 16px `PencilSimple`; opens `/dashboard/contacts/forms/<id>`.
+1. **Form**: a `Select` (`lg`, full width, label "Form") of every form in CRM → Lead forms, newest first, by name. A bottom sheet on phones.
+2. **Note**: `12-R type-2` "Its fields, button and thank-you message are set in Lead forms."
+3. **Edit form**: an outline `md` `Button`, full width, 16px `PencilSimple`; opens `/dashboard/crm/forms/<id>`.
 
 ## API
 
@@ -30,7 +30,7 @@ Rendered inside an editor `Section`, under its "Show a form" switch, only while 
 |---|---|---|
 | Picked | `value` names a form | Select shows its name; note; Edit form. |
 | Deleted | `value` names no form | Select reads "Choose a form…"; the note becomes `12-R type-warning` "That form was deleted. Visitors see an email button until you choose another."; no Edit form. |
-| No forms | Contacts → Forms is empty | Only `12-R type-warning` "You have no forms. Visitors see an email button until you make one." and an outline `md` **Go to Forms** (16px `Plus`, full width). |
+| No forms | CRM → Lead forms is empty | Only `12-R type-warning` "You have no forms. Visitors see an email button until you make one." and an outline `md` **Go to lead forms** (16px `Plus`, full width). |
 
 ## Tokens
 

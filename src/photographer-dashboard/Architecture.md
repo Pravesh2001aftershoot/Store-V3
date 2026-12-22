@@ -6,7 +6,7 @@ The dashboard is an admin UI over settings that the client modules already own. 
 
 ```
 src/photographer-dashboard/
-├── PhotographerDashboard.jsx  Shell: sidebar (full / rail, switched by its collapse toggle, or expanded by any click on the rail (`onClickCapture` in `Sidebar`), and saved in `store-v3:dash-sidebar`; phone drawer; hidden via `matchPath` inside a gallery, an album and a store product / package screen), phone top bar, nested routes, Toaster
+├── PhotographerDashboard.jsx  Shell: sidebar (sections defined in `GROUPS` — `{ label, sections }` for Galleries, Brand & website, Monetization, Marketing, CRM, each rendered by `NavSection` as an accordion with one group open at a time, saved in `store-v3:dash-nav-group`; `SECTIONS` is the flat list the phone bar and `childActive` use —; full / rail, switched by its collapse toggle, or expanded by any click on the rail (`onClickCapture` in `Sidebar`), and saved in `store-v3:dash-sidebar`; phone drawer; hidden via `matchPath` inside a gallery, an album and a store product / package screen), phone top bar, nested routes (plus redirects from the old `/dashboard/contacts/forms[/:formId]` to CRM), Toaster
 ├── components/
 │   ├── PreviewFrame.jsx       Live preview: client page in an iframe, device widths, scaled to fit; optional toolbar `heading` + `actions`; `toolbar={false}` + controlled `device` / `reloadKey` when a screen puts the exported `PreviewTools` (device switch, reload, Open) in its own header
 │   ├── PartsRail.jsx          The docked editors' icon rail (Website, Brand kit, Templates, Campaigns): groups of parts, a sliding pill, an "on" dot (`dot`), a dimmed off state (`muted`), tooltip with a detail line
@@ -86,10 +86,11 @@ src/photographer-dashboard/
 │   └── parts.js               Preset / trigger / channel icons, `emailFor`, `withCoupon` (puts a coupon in an email, or takes the coupon blocks out when there's none), `dropCoupon`
 ├── contacts/
 │   ├── contacts.js            Contacts model: saved contacts (`store-v3:contacts`), live gallery contacts from every gallery's approved lists (`galleryAccessStore(id)`), merged by email in `useContacts()`; `upsertContact` (the one way in, one contact per email), `TYPES`, `SOURCES`, `LIMITS`, validation, `filterContacts` + `ADDED_RANGES`, `exportCsv`, CSV template (`downloadTemplate`, `COLUMNS`) and import (`parseCsv`)
+│   ├── paths.js               CRM paths: `LEADS_PATH` (`/dashboard/crm/leads`), `FORMS_PATH` (`/dashboard/crm/forms`), `formPath(id)`, `leadsPath(formId)` (Leads filtered to one form)
 │   ├── LeadFormPicker.jsx     The Form `Select` + Edit form used by the Website tab's Home and Portfolio Contact editors
 │   ├── forms.js               Lead forms model (`store-v3:contact-forms`): `FIELD_KINDS`, `useForms()`, `submitForm` (validate → `upsertContact` → save the response), `validate`, `formUrl`, `embedCode`, `websiteForm()` + `WEBSITE_FORM_ID` (the pre-built form the website shows)
-│   ├── FormsPage.jsx          /dashboard/contacts/forms: the forms table (phones: a list), row `Menu`, New form; `leadsPath(formId)`
-│   ├── FormBuilder.jsx        /dashboard/contacts/forms/:formId: words, `FormFieldRow` list + Add field `Menu`, live `LeadForm` preview (Edit / Preview `Tabs` below 1024px), Share
+│   ├── FormsPage.jsx          /dashboard/crm/forms (CRM → Lead forms): the forms table (phones: a list), row `Menu`, New form
+│   ├── FormBuilder.jsx        /dashboard/crm/forms/:formId: words, `FormFieldRow` list + Add field `Menu`, live `LeadForm` preview (Edit / Preview `Tabs` below 1024px), Share
 │   ├── FormFieldRow.jsx       One builder field: show `Switch`, ⋯ (move, remove), folding settings
 │   ├── LeadForm.jsx           The form as visitors see it (public page, embed, builder preview)
 │   ├── ShareFormDialog.jsx    Share `Dialog`: the form link and the embed code together, each with a copy button
@@ -151,6 +152,7 @@ Settings modules (outside this folder, owned by their module):
 | Order edits (status, crops, last sent, parcels) | `photographer-dashboard/store/orders.js` (`useOrders`) | `store-v3:dash-orders` |
 | Galleries view (grid / table) | `photographer-dashboard/galleries/GalleriesPage.jsx` (`view`): `'grid'` \| `'table'` | `store-v3:dashboard-galleries-view` |
 | Sidebar collapsed / expanded | `PhotographerDashboard.jsx` (`sidebarPref`): `'full'` \| `'rail'`, or unset (then full from 1024px, rail from 640px) | `store-v3:dash-sidebar` |
+| Sidebar group open | `PhotographerDashboard.jsx` (`openGroup`): one group label (e.g. `"Galleries"`) or `null` = all closed. Set to the group holding the current path on navigation | `store-v3:dash-nav-group` |
 | Saved email templates | `photographer-dashboard/gallery/share.js` (`useEmailTemplates`) | `store-v3:email-templates` |
 
 `galleryKey(id, name)` is `store-v3:gallery:<id>:<name>`, except for the sample gallery (`lexie-taylor`), which keeps the keys it had before galleries existed (`store-v3:gallery-<name>`), so earlier edits survive.
@@ -189,9 +191,11 @@ The components in `components/` read dashboard L1 colour tokens, `--ui--{surface
 | `/dashboard/campaigns` | `CampaignsPage`; `?tab=automation` opens the Automations tab |
 | `/dashboard/campaigns/:id` | `CampaignEditorRoute`; `?part=details|audience|coupons|email|gallery|store` picks the open editor (docked default: Details). An unknown id redirects to the list. The sidebar is hidden, like inside a gallery. |
 | `/dashboard/emails/:id` || `/dashboard/emails/:id` | `EmailEditorRoute`; `:id` is a template id (or `blank`) or a saved email's id; anything else redirects to the list. The sidebar is hidden from 640px, like inside a gallery. The first edit saves the email and `navigate`s (replace, `state.keep`) to its own id without remounting. |
-| `/dashboard/contacts` | `ContactsPage`; `?type=` (`client|guest|vendor|lead`), `?added=` (`today|7|30|90|year`), `?gallery=` (`none` or an id), `?source=` (`manual|import|gallery|form` or `form:<id>`) |
-| `/dashboard/contacts/forms` | `FormsPage` |
-| `/dashboard/contacts/forms/:formId` | `FormBuilder` (unknown id → Forms) |
+| `/dashboard/contacts` | `ContactsPage` (Marketing → Contacts: every type but Lead); `?type=` (`client|guest|vendor`), `?added=` (`today|7|30|90|year`), `?gallery=` (`none` or an id), `?source=` (`manual|import|gallery|form` or `form:<id>`). The old `?type=lead` redirects to `/dashboard/crm/leads`, keeping the other filters. |
+| `/dashboard/crm` | Redirects to `/dashboard/crm/leads` |
+| `/dashboard/crm/leads` | `ContactsPage leads` (CRM → Leads: contacts whose type is Lead); `?added=`, `?gallery=`, `?source=` as on Contacts |
+| `/dashboard/crm/forms` | `FormsPage` (CRM → Lead forms). The old `/dashboard/contacts/forms` redirects here. |
+| `/dashboard/crm/forms/:formId` | `FormBuilder` (unknown id → Lead forms). The old `/dashboard/contacts/forms/:formId` redirects here (`LegacyForm`). |
 | `/dashboard/account/:tab?` | `AccountPage`: Profile (no tab), `billing` or `store`; any other tab redirects to `/dashboard/account`. Opened from the account menu on the sidebar's profile row (`AccountMenu` in `PhotographerDashboard.jsx`). |
 | `/dashboard/gallery/:step?` | Old URL: redirects to the sample gallery |
 
@@ -530,7 +534,7 @@ The photographer's changes are saved in `store-v3:dash-orders` as `{ [orderId]: 
 - **Role picker isn't skipped yet.** The Revamp PRD skips "pick a role" on a single link when every role is approved (the email decides) or every role is Password only (the password decides). The client gallery still asks for the role first.
 - **Gallery settings are enforced only in the browser.** The client gallery reads the saved settings (`src/gallery/lib/visitor.js`, `downloads.js`): a sign-in screen (role, email or approved list, password, face scan, expiry) and every action (favorites, hide + bulk hide on the Client role, filter by face, face scan → only their photos, sharing, set visibility, screenshot protection, downloads). Passwords and approved emails are in `localStorage`, so this is a prototype of the rules, not security. A gallery that was never saved, and the dashboard preview (`?embed=1`), stay open with no sign-in. Comments and video sharing / downloads have nothing to act on in the client gallery yet.
 - **Leaving Settings with unsaved changes** through the rail or sidebar drops the draft without asking (only closing or reloading the tab warns).
-- **Nobody is told about website enquiries.** The `/site` form saves a response and a lead in Contacts; no email or notification goes to the photographer.
+- **Nobody is told about website enquiries.** The `/site` form saves a response and a lead in CRM → Leads; no email or notification goes to the photographer.
 - **Website photos come only from the portfolio.** There's no upload for the hero or About photo, and no focal point.
 - **Website pricing packages don't link to store packages or catalogs.**
 - **Album proofing is simulated.** There's no client proof page: **Send for review** adds two sample client comments, and the photographer marks the album approved. **Send to lab** only changes the status.

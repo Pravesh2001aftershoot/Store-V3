@@ -394,7 +394,7 @@ function ContactTab({ p }) {
         )}
       </Section>
       <Section title="Enquiry form">
-        <Toggle label="Show a form" hint={c.form ? 'Everyone who sends it lands in Contacts as a lead' : `Off: a button that emails ${p.profile.email}`} checked={c.form} onChange={(v) => p.setContact({ form: v })} />
+        <Toggle label="Show a form" hint={c.form ? 'Everyone who sends it lands in CRM → Leads' : `Off: a button that emails ${p.profile.email}`} checked={c.form} onChange={(v) => p.setContact({ form: v })} />
         {c.form && <LeadFormPicker value={c.formId} onChange={(id) => p.setContact({ formId: id })} />}
       </Section>
       <Section title="Details beside it">

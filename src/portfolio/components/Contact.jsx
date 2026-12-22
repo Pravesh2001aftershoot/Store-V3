@@ -9,7 +9,7 @@ import { getForm, submitForm, subscribeForms } from '../../photographer-dashboar
 /**
  * Closing call to action + footer. With a lead form on (picked in the dashboard: Website → Portfolio →
  * Contact; the pre-built Website enquiry form by default) the heading, details and Browse galleries sit
- * on the left and the form on the right; sending it makes the visitor a lead in Contacts
+ * on the left and the form on the right; sending it makes the visitor a lead in CRM → Leads
  * (`submitForm`). Form off, or its form deleted: the email button.
  */
 export default function Contact({ workHref = '#work' }) {

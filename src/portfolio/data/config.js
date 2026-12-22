@@ -10,7 +10,7 @@ import { WEBSITE_FORM_ID } from '../../photographer-dashboard/contacts/forms'
 //   intro   — the hero's greeting, buttons and facts strip
 //   work    — section title, gallery titles, hidden galleries/genres, genre labels and order
 //   contact — the closing section's heading and rows, its lead form (form on/off, formId: one of the
-//             dashboard's Contacts → Forms, the pre-built Website enquiry form by default; off or
+//             dashboard's CRM → Lead forms, the pre-built Website enquiry form by default; off or
 //             deleted: the email button), and the header's Enquire button
 //
 // Like the gallery's settings, saved to this browser and shared with the dashboard's preview.

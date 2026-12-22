@@ -5,7 +5,7 @@ One field in the lead form builder, with its settings folded under it.
 | | |
 |---|---|
 | Source | `src/photographer-dashboard/contacts/FormFieldRow.jsx` (default export) |
-| Used in | Dashboard: form builder (`/dashboard/contacts/forms/:formId`), Fields list |
+| Used in | Dashboard: form builder (`/dashboard/crm/forms/:formId`), Fields list |
 | Built on | `Switch`, `Tag`, `IconButton`, `Menu`, `Field`, `Checkbox`, `Tooltip` |
 | Story | Primitives/Form field row |
 

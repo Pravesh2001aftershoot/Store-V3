@@ -40,7 +40,7 @@ export default function ShareFormDialog({ open, onOpenChange, form: current }) {
           onFocus={(e) => e.target.select()}
           trailing={<IconButton variant="ghost" size="sm" icon={Copy} label="Copy link" onClick={() => copy(url, 'Link copied')} />}
         />
-        <p className="text-12-r text-type-2">Put it in your Instagram bio, email signature or a reply. Everyone who sends the form shows up in Contacts as a lead.</p>
+        <p className="text-12-r text-type-2">Put it in your Instagram bio, email signature or a reply. Everyone who sends the form shows up in CRM → Leads.</p>
       </div>
       <div className="mt-5 space-y-2 border-t border-border pt-5">
         <Field

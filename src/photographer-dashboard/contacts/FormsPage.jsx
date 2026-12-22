@@ -13,11 +13,11 @@ import { formUrl, useForms, visibleFields } from './forms'
 import ShareFormDialog from './ShareFormDialog'
 
 /** Where a form's leads are listed: Contacts on the Leads tab, filtered to people who answered it. */
-export const leadsPath = (formId) => `/dashboard/contacts?type=lead&source=form:${formId}`
+import { formPath, leadsPath } from './paths'
 
 /**
- * Forms (`/dashboard/contacts/forms`): the photographer's lead forms. Each row: name, how many fields
- * show, responses (a link to those leads in Contacts), the last response, and ⋯ (Edit, Share, Open
+ * Lead forms (CRM → Lead forms, `/dashboard/crm/forms`): the photographer's lead forms. Each row: name, how many fields
+ * show, responses (a link to those leads in CRM → Leads), the last response, and ⋯ (Edit, Share, Open
  * form, View leads, Duplicate, Delete). The forms the website's Contact section and the portfolio's
  * Contact footer show are tagged "On website" / "On portfolio". New form makes an enquiry form and opens the builder. Every account starts with the
  * pre-built Website enquiry form.
@@ -36,11 +36,11 @@ export default function FormsPage() {
     </>
   )
 
-  const make = () => { const f = create(); navigate(`/dashboard/contacts/forms/${f.id}`) }
+  const make = () => { const f = create(); navigate(formPath(f.id)) }
   const del = (f) => {
     const where = [f.id === onSite && 'website’s Contact section', f.id === onPortfolio && 'portfolio’s Contact footer'].filter(Boolean)
     const site = where.length ? ` Your ${where.join(' and your ')} ${where.length > 1 ? 'show' : 'shows'} it: visitors will see an email button instead until you choose another form.` : ''
-    if (!window.confirm(`Delete ${f.name}? Its link and embeds stop working. The leads it brought in stay in Contacts.${site}`)) return
+    if (!window.confirm(`Delete ${f.name}? Its link and embeds stop working. The leads it brought in stay in Leads.${site}`)) return
     remove(f.id)
     notify(`${f.name} deleted`)
   }
@@ -51,7 +51,7 @@ export default function FormsPage() {
       title={`${f.name} options`}
       trigger={({ toggle, open }) => <IconButton variant="ghost" size="sm" icon={DotsThree} label={`${f.name} options`} aria-expanded={open} onClick={toggle} />}
       items={[
-        { label: 'Edit', icon: PencilSimple, onSelect: () => navigate(`/dashboard/contacts/forms/${f.id}`) },
+        { label: 'Edit', icon: PencilSimple, onSelect: () => navigate(formPath(f.id)) },
         { label: 'Share', icon: ShareNetwork, onSelect: () => setSharing(f) },
         { label: 'Open form', icon: ArrowSquareOut, onSelect: () => window.open(formUrl(f.id), '_blank', 'noreferrer') },
         { label: 'View leads', icon: UsersThree, onSelect: () => navigate(leadsPath(f.id)) },
@@ -67,8 +67,8 @@ export default function FormsPage() {
 
   return (
     <div className="mx-auto flex min-h-[calc(100svh-56px)] max-w-[1400px] flex-col px-4 pb-6 pt-6 sm:min-h-svh sm:pb-24 md:px-8 md:pt-10">
-      <PageHeader title="Forms" actions={!phone && forms.length > 0 && newForm} />
-      <p className="mt-2 max-w-[640px] text-14-r text-type-2">Build an enquiry form, share its link or embed it on another site. Website enquiry is the form your website and portfolio show to start with. Everyone who sends it lands in Contacts as a lead, and someone already in Contacts is never added twice.</p>
+      <PageHeader title="Lead forms" actions={!phone && forms.length > 0 && newForm} />
+      <p className="mt-2 max-w-[640px] text-14-r text-type-2">Build an enquiry form, share its link or embed it on another site. Website enquiry is the form your website and portfolio show to start with. Everyone who sends it lands in Leads, and someone already in your contacts or leads is never added twice.</p>
 
       {forms.length === 0 ? (
         <div className="mt-8">
@@ -80,7 +80,7 @@ export default function FormsPage() {
         <ul className="mt-6 divide-y divide-border rounded-2xl border border-border bg-surface-1">
           {forms.map((f) => (
             <li key={f.id} className="flex items-center gap-3 py-3 pl-4 pr-2">
-              <Link to={`/dashboard/contacts/forms/${f.id}`} className="min-w-0 flex-1">
+              <Link to={formPath(f.id)} className="min-w-0 flex-1">
                 <p className="flex items-center gap-2"><span className="truncate text-14-m text-type-0">{f.name}</span>{siteTag(f)}</p>
                 <p className="truncate text-12-r text-type-2">{plural(visibleFields(f).length, 'field')} · {f.responses ? plural(f.responses, 'response') : 'No responses yet'}</p>
                 {f.lastAt && <p className="truncate text-12-r text-type-3">Last response {fmtDate(f.lastAt)}</p>}
@@ -105,7 +105,7 @@ export default function FormsPage() {
               {forms.map((f) => (
                 <tr key={f.id} className="transition hover:bg-surface-2-60">
                   <td className="px-4 py-3">
-                    <Link to={`/dashboard/contacts/forms/${f.id}`} className="block min-w-0">
+                    <Link to={formPath(f.id)} className="block min-w-0">
                       <span className="flex items-center gap-2"><span className="truncate text-14-m text-type-0">{f.name}</span>{siteTag(f)}</span>
                       <span className="block truncate text-12-r text-type-3">Made {fmtDate(f.created)}</span>
                     </Link>

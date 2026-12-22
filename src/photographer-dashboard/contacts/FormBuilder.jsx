@@ -12,12 +12,12 @@ import { ADDABLE, CUSTOM, FIELD_KINDS, FORM_LIMITS, formUrl, newField, useForms 
 import FormFieldRow, { FIELD_ICONS } from './FormFieldRow'
 import LeadForm from './LeadForm'
 import ShareFormDialog from './ShareFormDialog'
-import { leadsPath } from './FormsPage'
+import { FORMS_PATH, leadsPath } from './paths'
 import { useWebsiteFormId } from '../../website/data/config'
 import { usePortfolioFormId } from '../../portfolio/data/config'
 
 /**
- * The form builder (`/dashboard/contacts/forms/:formId`). Left: the form's words (heading, intro,
+ * The form builder (`/dashboard/crm/forms/:formId`). Left: the form's words (heading, intro,
  * button, thank-you) and its fields: open one to change its label, placeholder, options or Required;
  * the switch hides it from the form without losing it; ⋯ moves or removes it; Add field adds one.
  * Right: a live preview of the form as visitors see it. Below 1024px, Edit / Preview tabs switch
@@ -35,7 +35,7 @@ export default function FormBuilder() {
   const onSite = useWebsiteFormId() === formId
   const onPortfolio = usePortfolioFormId() === formId
   const form = forms.find((f) => f.id === formId)
-  if (!form) return <Navigate to="/dashboard/contacts/forms" replace />
+  if (!form) return <Navigate to={FORMS_PATH} replace />
 
   const set = (patch) => update(form.id, patch)
   const setField = (id, patch) => update(form.id, (f) => ({ fields: f.fields.map((x) => (x.id === id ? { ...x, ...patch } : x)) }))
@@ -122,8 +122,8 @@ export default function FormBuilder() {
 
   return (
     <div className="mx-auto max-w-[1400px] px-4 pb-28 pt-6 sm:pb-24 md:px-8 md:pt-10">
-      <Link to="/dashboard/contacts/forms" className="inline-flex items-center gap-1.5 text-13-m text-type-2 transition hover:text-type-0">
-        <ArrowLeft size={16} /> Forms
+      <Link to={FORMS_PATH} className="inline-flex items-center gap-1.5 text-13-m text-type-2 transition hover:text-type-0">
+        <ArrowLeft size={16} /> Lead forms
       </Link>
       <PageHeader
         className="mt-3"

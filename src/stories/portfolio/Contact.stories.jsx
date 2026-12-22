@@ -11,7 +11,7 @@ export default {
 }
 
 // With a lead form on (the default) the footer shows the form picked in Website → Portfolio → Contact,
-// read from this browser's Contacts → Forms. Turn the form off there for the email-button layout.
+// read from this browser's CRM → Lead forms. Turn the form off there for the email-button layout.
 
 export const Default = { name: 'Portfolio page (Browse galleries scrolls to #work)' }
 

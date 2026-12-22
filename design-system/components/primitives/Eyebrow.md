@@ -5,8 +5,8 @@ A short uppercase label that sits above a section title.
 | | |
 |---|---|
 | Source | `src/components/ui/index.jsx` (`export const Eyebrow`) |
-| Used in | 8 places: `Home` (5: category, bestsellers, "How it works", packages and FAQ sections), `Shop` ("N products"), `Packages` ("N curated bundles") and the gallery `Footer` ("Get in touch") |
-| Built on | A plain `<p>`, classes merged with `cn()` |
+| Used in | 9 places: `Home` (5: category, bestsellers, "How it works", packages and FAQ sections), `Shop` ("N products"), `Packages` ("N curated bundles") the gallery `Footer` ("Get in touch") and the photographer dashboard sidebar's accordion group headers (`as="span"` inside the toggle button) |
+| Built on | A plain `<p>` (or the element in `as`), classes merged with `cn()` |
 
 ## Anatomy
 
@@ -19,9 +19,8 @@ A short uppercase label that sits above a section title.
 | Prop | Type | Default | What it does |
 |---|---|---|---|
 | `children` | node | | The label. Text is set uppercase by CSS, so pass it in sentence case. |
+| `as` | string | `'p'` | The element it renders. Pass `'span'` inside a button or inline row (the dashboard sidebar's group headers). |
 | `className` | string | | Merged last with `cn()`. Callers add bottom margin (`mb-4`) or change the colour (`text-white/70` on the dark packages band). |
-
-No `as` prop: it always renders a `<p>`.
 
 ## Variants
 
@@ -90,4 +89,3 @@ None of its own. On `Home` it sits in a section that may reveal as a whole.
 - `DesignSystem.md` says the Eyebrow has "a leading dot". The code has no dot; only the `flex items-center gap-2` layout is ready for one.
 - The website (`WebsitePage.jsx`) writes its own eyebrows (`<p className="text-12-sb uppercase text-type-3">`, 4 places) in `type-3`, not `type-2`.
 - `SectionHeader.jsx` defines its own local `Eyebrow` (no flex, no gap, with an inline font from the heading settings) with the same name.
-- No `as` prop, so it can't be a `<span>` inside a flex row or a `<dt>`.

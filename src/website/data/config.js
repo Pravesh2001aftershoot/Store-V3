@@ -10,7 +10,7 @@ import { WEBSITE_FORM_ID } from '../../photographer-dashboard/contacts/forms'
 //               first and Contact always last.
 //   hidden    — section ids that are switched off
 //   hero, about, portfolio, pricing, faq, contact — each section's content. contact.form shows a lead
-//               form, contact.formId picks which one (one of the dashboard's Contacts → Forms; the
+//               form, contact.formId picks which one (one of the dashboard's CRM → Lead forms; the
 //               pre-built Website enquiry form by default). Off, or the form deleted: an email button.
 //
 // Text left empty falls back to the default (shown as the field's placeholder). Photos are stored as

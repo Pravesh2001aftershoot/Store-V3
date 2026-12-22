@@ -9,7 +9,7 @@ export default {
   component: Eyebrow,
   parameters: specDocs(spec),
   args: { children: 'Get in touch' },
-  argTypes: { children: { control: 'text' } },
+  argTypes: { children: { control: 'text' }, as: { control: 'select', options: ['p', 'span'] } },
 }
 
 export const Playground = {}
@@ -27,6 +27,16 @@ export const AboveATitle = {
 export const WithIcon = {
   name: 'With icon',
   render: (args) => <Eyebrow {...args}><Sparkle size={16} /> New this season</Eyebrow>,
+}
+
+/** `as="span"` inside a button: the dashboard sidebar's accordion group header. */
+export const InAButton = {
+  name: 'In a button (as span)',
+  render: (args) => (
+    <button type="button" className="flex h-8 w-60 items-center gap-2 rounded-lg px-3 text-left hover:bg-surface-2-60">
+      <Eyebrow {...args} as="span" className="flex-1">Brand & website</Eyebrow>
+    </button>
+  ),
 }
 
 /** The L1 Eyebrow tokens. Each points at a semantic token (no states of its own). */
