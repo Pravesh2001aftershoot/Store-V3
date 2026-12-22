@@ -31,7 +31,7 @@ export const DarkSurface = {
   name: 'Dark surface',
   args: { className: 'hover:text-static-white' },
   render: (args) => (
-    <div className="inline-block rounded-2xl bg-type-0 p-6">
+    <div className="inline-block rounded-2xl bg-static-black p-6">
       <p className="text-14-r text-static-white-80">
         Prints made for you by <PhotographerLink {...args} />
       </p>

@@ -3,6 +3,7 @@ import '@fontsource-variable/geist'
 import '../src/index.css'
 import '../src/data/storeConfig' // same catalog setup as src/main.jsx
 import { StoreProvider } from '../src/state/store'
+import { THEME_ARG_TYPES, withTheme } from './theme'
 
 /** The breakpoints every screen is checked at (CLAUDE.md): phone 390, tablet 820, desktop 1440. */
 const viewports = {
@@ -14,6 +15,8 @@ const viewports = {
 /** @type { import('@storybook/react-vite').Preview } */
 export default {
   decorators: [
+    // The Theme control (light / dark): see ./theme.jsx. Listed first, so it wraps the story inside the providers.
+    withTheme,
     // Components that link or read the cart get the same providers as the app.
     (Story) => (
       <MemoryRouter>
@@ -23,15 +26,18 @@ export default {
       </MemoryRouter>
     ),
   ],
+  args: { theme: 'light' },
+  argTypes: THEME_ARG_TYPES,
   parameters: {
     layout: 'padded',
     controls: { expanded: true, sort: 'requiredFirst' },
     backgrounds: {
       options: {
-        'surface-0': { name: 'surface-0 (page)', value: '#fafafa' },
-        'surface-1': { name: 'surface-1 (card)', value: '#ffffff' },
-        'surface-2': { name: 'surface-2 (muted)', value: '#f6f6f6' },
-        'type-0': { name: 'type-0 (dark)', value: '#181818' },
+        // Token values, so the canvas follows the Theme control.
+        'surface-0': { name: 'surface-0 (page)', value: 'var(--surface-0)' },
+        'surface-1': { name: 'surface-1 (card)', value: 'var(--surface-1)' },
+        'surface-2': { name: 'surface-2 (muted)', value: 'var(--surface-2)' },
+        'static-black': { name: 'static-black (dark panel)', value: 'var(--static-black)' },
       },
     },
     viewport: { options: viewports },

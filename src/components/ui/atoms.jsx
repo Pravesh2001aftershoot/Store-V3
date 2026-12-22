@@ -292,7 +292,7 @@ export function Switch({ checked, onChange, label, disabled, className }) {
       )}
     >
       <motion.span
-        className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-(--ui--surface-switch-thumb) shadow-[0_1px_2px_rgba(0,0,0,.2)]"
+        className={cn('absolute left-0.5 top-0.5 h-5 w-5 rounded-full shadow-[0_1px_2px_rgba(0,0,0,.2)] transition-colors', checked ? 'bg-(--ui--surface-switch-thumb-checked)' : 'bg-(--ui--surface-switch-thumb)')}
         initial={false}
         animate={{ x: checked ? 16 : 0 }}
         transition={{ duration: 0.25, ease }}

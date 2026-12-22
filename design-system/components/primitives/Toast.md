@@ -46,6 +46,10 @@ One size: 36px tall (8px vertical padding), 16px left padding, 16px right (8px w
 
 `--ui--surface-toast` (`static-black`), `--ui--text-toast` (`static-white`), `--ui--surface-toast-action-hover` (`static-white-10`). Storybook: Foundations/Toast › Tokens (L1).
 
+### Dark theme
+
+Mapped to the dark theme: inside `data-theme="dark"` its tokens resolve against the dark L1 values (DesignSystem.md › L1 · Dark). Dark-only choice: `--ui--surface-toast` → `surface-3` (`grey-800`), so the pill lifts off the near-black page; text stays `static-white`. Storybook: every story has the **Theme** control.
+
 ## States
 
 | State | Trigger | What changes |

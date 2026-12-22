@@ -5,6 +5,7 @@ import { useBreakpoint } from '../../gallery/lib/hooks'
 import { coverPhoto, withStoryGallery } from '../templates/fixtures'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/gallery/editor/BrandKitEditors.md?raw'
+import { HIDE_THEME } from '../../../.storybook/theme'
 
 /**
  * One of the Brand kit's editors docked beside a blank stage, the way the Brand kit tab docks them. It edits the
@@ -38,7 +39,7 @@ export default {
   component: LogoEditor,
   parameters: { ...specDocs(spec), layout: 'fullscreen', docs: { ...specDocs(spec).docs, story: { inline: false, height: '720px' } } },
   decorators: [withStoryGallery],
-  argTypes: { open: { control: false }, kit: { control: false }, onEdit: { control: false }, photo: { control: false } },
+  argTypes: { ...HIDE_THEME, open: { control: false }, kit: { control: false }, onEdit: { control: false }, photo: { control: false } },
 }
 
 export const Logo = { render: () => <Demo Editor={LogoEditor} seed={{ logo: { mode: 'image', light: null, dark: null, coverSize: 'm', footerSize: 'm' } }} /> }

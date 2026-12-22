@@ -4,19 +4,17 @@ import { CORNER_NAMES } from '../../components/ui/corners'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/CountBadge.md?raw'
 import { ToneTokens } from './tokenTable'
-import { THEME_ARGS, THEME_ARG_TYPES, withTheme } from '../../../.storybook/theme'
+import { HIDE_THEME } from '../../../.storybook/theme'
 
 export default {
   title: 'Foundations/CountBadge',
   component: CountBadge,
   parameters: specDocs(spec),
-  decorators: [withTheme],
-  args: { ...THEME_ARGS, count: 4, size: 'sm', tone: 'dark', corner: 'pill', max: 999 },
+  args: { count: 4, size: 'sm', tone: 'dark', corner: 'pill', max: 999 },
   argTypes: {
     size: { control: 'inline-radio', options: ['sm', 'md'] },
     tone: { control: 'inline-radio', options: COUNT_BADGE_TONES, description: '`dark`: contrasts with the page (follows `primary`). `inverse`: on a `primary` fill (the primary Button). `light`: on photos, red and see-through fills, white in any theme.' },
     corner: { control: 'inline-radio', options: CORNER_NAMES },
-    ...THEME_ARG_TYPES,
   },
 }
 
@@ -66,7 +64,7 @@ export const OnAnIcon = {
 /** Each tone where it's used, in the light and the dark theme: `dark` on the page and on secondary / outline / ghost buttons, `inverse` on the primary button, `light` on negative and glass buttons and over a photo. */
 export const Themes = {
   name: 'Light and dark theme',
-  argTypes: { theme: { table: { disable: true } } },
+  argTypes: HIDE_THEME,
   render: () => (
     <div className="grid gap-4 lg:grid-cols-2">
       {['light', 'dark'].map((t) => (

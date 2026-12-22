@@ -3,8 +3,10 @@ import { Palette, Trash } from '@phosphor-icons/react'
 import { BarButton, SelectionBar } from '../../photographer-dashboard/components/SelectionBar'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/DashboardSelectionBar.md?raw'
+import { HIDE_THEME } from '../../../.storybook/theme'
 
 export default {
+  argTypes: HIDE_THEME, // dashboard component: no dark theme
   title: 'Primitives/Selection bar (dashboard)',
   component: SelectionBar,
   parameters: { ...specDocs(spec), layout: 'fullscreen' },

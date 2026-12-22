@@ -63,6 +63,10 @@ Colours come from the caller:
 | Focus ring gap | `--ui--ring-swatch-offset` → `surface-1` |
 | Name | `--ui--text-swatch` → `type-2`; chosen `--ui--text-swatch-selected` → `type-0` |
 
+### Dark theme
+
+Mapped to the dark theme: inside `data-theme="dark"` its tokens resolve against the dark L1 values (DesignSystem.md › L1 · Dark). The swatch fills are the option's own colours. Dark-only choice: the inner edge `--ui--border-swatch` / `-hover` → `static-white-20` / `static-white-35`, since black tints vanish on a dark page. The editor's background swatches (White / Page / Grey / Dark) are painted from L1 surfaces, so they flip inside a dark scope (DesignSystem.md › Backlog). Storybook: every story has the **Theme** control.
+
 ## States
 
 | State | Trigger | Fill | Name | Other |

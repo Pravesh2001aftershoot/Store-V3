@@ -18,7 +18,7 @@ This doc describes the tokens, primitives and conventions the UI is built with. 
 - **Use a token, not a value.** Pick type, colour and radius from the tokens. Don't use one-off pixel values or hex colours.
 - **Motion should be quiet.** Use one shared easing curve, reveal content once, and animate prices instead of swapping them abruptly.
 - **Design for touch first.** Tap targets should be at least 32px and usually 40px. Every gallery layout works on mobile.
-- **Light by default; dark is being mapped one component at a time.** The dark theme is a second set of L1 values (L1 · Dark below) that applies inside any element with `data-theme="dark"`. Only the components listed in its dark mapping (Button so far) follow it; the rest keep their light colours until they're mapped. Nothing in the app sets `data-theme` yet: it's tried out in Storybook (the Theme control). The gallery's and footer's Dark backgrounds still re-map tokens locally (see Footer backgrounds below).
+- **Light by default, with a dark theme for the client side.** The dark theme is a second set of L1 values (L1 · Dark below) that applies inside any element with `data-theme="dark"`. Every client-side foundation component in `src/components/ui/` is mapped to it, and the gallery, Quick Buy, store and portfolio components follow through their L1 classes. The photographer dashboard's own components (`-dash-` tokens) aren't mapped. Nothing in the app sets `data-theme` yet: it's tried out in Storybook (the Theme control). The gallery's and footer's Dark backgrounds still re-map tokens locally (see Footer backgrounds below).
 
 ## Colour
 
@@ -76,6 +76,7 @@ Storybook: Foundations/Colours › L1 · Semantic and L0 · Primitives.
 | `type-inverse` | `grey-50` | `#fafafa` | Text and icons on dark and coloured fills: the primary and negative buttons (`primary-foreground`, `on-color`). Not the same as `static-white` (`grey-0`), which stays pure white on photos |
 | `type-disabled` | `grey-500-40` | grey-500 at 40% | Disabled text and icons on light fills |
 | `type-disabled-inverse` | `grey-0-40` | white at 40% | Disabled text and icons on dark or coloured fills |
+| `type-inverse-muted` | `grey-0-60` | white at 60% | Quieter text on a `primary` fill: the selected Chip's count, the Tooltip's detail line |
 
 Status colours split by role: `type-success` / `type-error` / `type-warning` / `type-info` are for **text and icons**; `success` / `destructive` / `warning` / `info` are **accents, fills and borders** (and `destructive` is also the favourite heart, which isn't an error); the `-bg` tokens are the pale fills behind status text.
 
@@ -139,6 +140,7 @@ The dark theme: the same L1 names, re-pointed at other L0 primitives, on `[data-
 | `type-0` / `-1` / `-2` / `-3` | `grey-900` / `grey-700` / `grey-550` / `grey-450` | `grey-50` / `grey-200` / `grey-400` / `grey-500` |
 | `type-success` / `-error` / `-warning` / `-info` | `green-700` / `red-600` / `amber-700` / `blue-600` | `green-400` / `red-400` / `amber-400` / `blue-400` |
 | `type-inverse` | `grey-50` | `grey-900` (primary is light in dark) |
+| `type-inverse-muted` | `grey-0-60` | `grey-950-60` |
 | `type-disabled` / `-inverse` | `grey-500-40` / `grey-0-40` | `grey-0-35` / `grey-950-40` |
 | `primary` / `primary-hover` | `grey-900` / `grey-800` | `grey-50` / `grey-200` |
 | `destructive` / `-hover` | `red-600` / `red-500` | `red-600` / `red-500` (kept: white on red-600 passes AA) |
@@ -156,9 +158,30 @@ The dark theme: the same L1 names, re-pointed at other L0 primitives, on `[data-
 
 1. Its token block's selector lists `[data-theme]` as well (`:root, [data-surface-area], [data-theme]`), so its tokens resolve again inside the theme scope, against the dark L1 values. Most tokens need nothing more: they point at the same L1 names.
 2. Where dark needs a different L1 token, add it to the dark mapping block (`[data-theme='dark']`, after L1 · Dark in `src/index.css`), still component → L1, never L0.
-3. Add the Theme control to its stories (`.storybook/theme.jsx`: `THEME_ARGS`, `THEME_ARG_TYPES`, `withTheme`) and check every variant and state in both.
+3. Check every variant and state with Storybook's **Theme** control. Every story has it (`.storybook/preview.jsx` and `.storybook/theme.jsx`); dashboard stories hide it with `HIDE_THEME`.
 
-Mapped so far: **Button** (see Button tokens) and **CountBadge** (its own `:root, [data-surface-area], [data-theme]` block; no dark-only choices: `dark` and `inverse` follow `primary`, `light` is static). Not mapped yet: everything else.
+**Mapped:** every client-side foundation component in `src/components/ui/`: Button and CountBadge in their own blocks, the rest (IconButton, Chip, Tag, Badge, Checkbox, Switch, Radio, Field, Select, BottomSheet, Menu, Tabs, Slider, Progress, Stepper, ChoiceCard, Swatches, Section, Label, Avatar, Toast, Dialog, Tooltip, Coachmark, Carousel, Alert, PromoBanner, Accordion, CollapsibleCard, Eyebrow, Spinner, BottomCTA, AccountButton, PhotoTile, TemplateCard) in one shared block. The client-side composites (gallery, Quick Buy, store, portfolio, the editor controls) have no tokens of their own: they're built from these and from L1 classes, so they follow without a mapping. **Not mapped:** the photographer dashboard's `-dash-` tokens (the dashboard has no dark theme). The L1 edges and aliases stay in the dashboard's block; the dark ones are declared in L1 · Dark.
+
+**The dark mapping.** Where dark needs a different L1 token than light (component → L1 only):
+
+| Component | Token | Light → | Dark → | Why |
+|---|---|---|---|---|
+| Button | `surface-` / `text-primary-disabled`, `surface-` / `text-negative-disabled` | `surface-disabled-inverse` / `type-disabled-inverse` | `surface-disabled` / `type-disabled` | Primary is a light fill in dark; a faded light fill with dark text reads as broken |
+| Button | `text-negative` (+ hover, active, focus) | `type-inverse` | `on-color` | Text on red stays light |
+| Button | `text-light` (+ hover, active, focus) | `type-0` | `static-black` | Sits on `static-white` in any theme |
+| IconButton | `text-icon-photo` (+ hover, active, focus) | `type-0` | `static-black` | Sits on `static-white` in any theme |
+| IconButton | `text-icon-dark-disabled` | `type-disabled-inverse` | `static-white-35` | On dark panels in any theme; `type-disabled-inverse` turns dark |
+| IconButton | `text-icon-negative` (+ hover, active, focus) | `type-inverse` | `on-color` | Text on red stays light |
+| IconButton | `surface-` / `text-icon-negative-disabled`, `-icon-pressed-disabled` | `surface-disabled-inverse` / `type-disabled-inverse` | `surface-disabled` / `type-disabled` | As Button |
+| Chip | `surface-` / `text-chip-selected-disabled` | `surface-disabled-inverse` / `type-disabled-inverse` | `surface-disabled` / `type-disabled` | As Button |
+| Badge | `border-badge-default` | `edge-4` | `scrim-10` | A static white badge on photos; `edge-4` turns dark grey |
+| Switch | `surface-switch-thumb-checked` | `static-white` | `primary-foreground` | The on track is light (`primary`), so the knob turns dark |
+| Tabs | `surface-tab-fill-thumb` | `surface-1` | `surface-3` | The thumb sits above the track; `surface-1` is darker than `surface-2` in dark |
+| Swatches | `border-swatch` / `-hover` | `scrim-10` / `scrim-20` | `static-white-20` / `static-white-35` | Black tints vanish on a dark page |
+| Toast | `surface-toast` | `static-black` | `surface-3` | Lifts the pill off the near-black page |
+| PromoBanner | `surface-promo-dark` / `text-promo-dark` | `primary` / `primary-foreground` | `surface-3` / `type-0` | Stays a dark banner (`primary` turns light), raised off the page |
+
+Everything else needs no dark-only choice: it points at L1 names that now hold dark values. `primary` fills (selected chip, pressed icon button, checked checkbox, dark tag and avatar, tooltip, template card ✓) turn light with dark text. `static-*` parts (the light button, photo icon button, Badge default, CountBadge light, PhotoTile ✓, Toast text) and `scrim-*` overlays stay as they are.
 
 ### Component colour map (L1)
 
@@ -193,7 +216,7 @@ Every base and state colour of the foundation components is a component token (`
 | `CountBadge` | `dark` · `inverse` · `light` | `--ui--surface-count-badge-{tone}` + `--ui--text-count-badge-{tone}` | Mapped to the dark theme |
 | `Checkbox` | off / on / label | `--ui--surface-checkbox` + `--ui--border-checkbox` (hover `--ui--border-checkbox-hover`) / `--ui--surface-checkbox-checked` + `--ui--border-checkbox-checked`, tick `--ui--text-checkbox-checked`; label `--ui--text-checkbox-label` / `-label-checked`, focus ring `--ui--border-checkbox-focus` | box edge: `--ui--border-checkbox-hover` |
 | `Radio` | off / on | `--ui--border-radio` / `--ui--border-radio-checked` + dot `--ui--surface-radio-dot` | |
-| `Switch` | off / on | track `--ui--surface-switch` / `--ui--surface-switch-checked`, knob `--ui--surface-switch-thumb`, focus `--ui--border-switch-focus` | |
+| `Switch` | off / on | track `--ui--surface-switch` / `--ui--surface-switch-checked`, knob `--ui--surface-switch-thumb` (`-checked` while on), focus `--ui--border-switch-focus` | |
 | `Field` | outline / muted / subtle | `--ui--surface-field` (`-muted`, `-subtle`), `--ui--border-field` (`-muted`), icon `--ui--text-field-icon`, text `--ui--text-field`, placeholder `--ui--text-field-placeholder`, label `--ui--text-field-label`, hint `--ui--text-field-hint` | |
 | | focus / error / disabled | `--ui--border-field-focus` + ring `--ui--ring-field-focus` / `--ui--border-field-error` + message `--ui--text-field-error` / `--ui--surface-field-disabled` + `--ui--text-field-disabled` | |
 | | `limit` counter | `--ui--text-field-hint`; from 90% `--ui--text-field-count-near`; at the limit `--ui--text-field-error` | |
@@ -267,7 +290,7 @@ The shared `Chip` (both sides) has its own L1 tokens: `--ui--{surface|text|borde
 | `chip` | `surface-2` (grey-75) / `surface-2` / `surface-disabled` | `type-1` (grey-700) / `type-0` (grey-900) / `type-disabled` | transparent |
 | `chip-selected` | `primary` (grey-900) / `primary` / `surface-disabled-inverse` | `type-inverse` (grey-50) / `type-inverse` / `type-disabled-inverse` | transparent |
 
-`-focus` equals the default, with `--ui--border-*-focus` → `edge-focus` as the focus ring. The count after the label: `--ui--text-chip-count` → `type-3`, `--ui--text-chip-selected-count` → `static-white-60`. Storybook: Foundations/Chip › Tokens (L1).
+`-focus` equals the default, with `--ui--border-*-focus` → `edge-focus` as the focus ring. The count after the label: `--ui--text-chip-count` → `type-3`, `--ui--text-chip-selected-count` → `type-inverse-muted` (white at 60%; dark at 60% in the dark theme). Storybook: Foundations/Chip › Tokens (L1).
 
 ### Tabs tokens (L1)
 
@@ -280,7 +303,7 @@ The shared `Tab` / `Tabs` paint only text and the underline, so they have text t
 | `text-tab-count` | `type-3` (grey-450) | | | |
 | `surface-tab-indicator` (2px underline) | `edge-0` (grey-900) | | | |
 
-The `fill` variant reads the same text tokens and adds three parts: `--ui--surface-tab-fill-track` → `surface-2` (the grey track), `--ui--surface-tab-fill-thumb` → `surface-1` (the white thumb behind the chosen tab), `--ui--border-tab-fill-focus` → `edge-focus` (a 2px inset focus ring in place of the underline). Storybook: Foundations/Tabs › Tokens (L1).
+The `fill` variant reads the same text tokens and adds three parts: `--ui--surface-tab-fill-track` → `surface-2` (the grey track), `--ui--surface-tab-fill-thumb` → `surface-1` (the white thumb behind the chosen tab; `surface-3` in the dark theme), `--ui--border-tab-fill-focus` → `edge-focus` (a 2px inset focus ring in place of the underline). Storybook: Foundations/Tabs › Tokens (L1).
 
 ### Slider, Progress, Stepper and Alert tokens (L1)
 
@@ -298,14 +321,14 @@ Storybook: Foundations/Slider, Progress, Stepper and Alert › Tokens (L1).
 | Component | Tokens (`--ui--` omitted) → semantic token |
 |---|---|
 | `ChoiceCard` | `surface-choice` → `surface-1`, `surface-choice-hover` / `-selected` → `surface-2`, `border-choice` → `edge-4`, `border-choice-hover` → `edge-3`, `border-choice-selected` → `edge-0`, `border-choice-focus` → `edge-focus`, `text-choice-title` → `type-0`, `text-choice-title-plain` → `type-1`, `text-choice-title-soft` → `type-1`, `text-choice-description` → `type-2`, `text-choice-aside` → `type-0`, `surface-choice-thumb` → `surface-3` (the thumbnail's fill while it loads) |
-| `Swatches` | `border-swatch` → `scrim-10`, `border-swatch-hover` → `scrim-20`, `border-swatch-selected` → `edge-0`, `border-swatch-focus` → `edge-focus`, `text-swatch` → `type-2`, `text-swatch-selected` → `type-0` |
+| `Swatches` | `border-swatch` → `scrim-10`, `border-swatch-hover` → `scrim-20` (dark theme: `static-white-20` / `-35`), `border-swatch-selected` → `edge-0`, `border-swatch-focus` → `edge-focus`, `text-swatch` → `type-2`, `text-swatch-selected` → `type-0` |
 | `AccountButton` | `surface-account-button` → transparent, `surface-account-button-hover` → `surface-2-60`, `surface-account-button-active` (open or current) → `surface-2`, `text-account-button` → `type-0`, `text-account-button-caret` → `type-3`, `border-account-button-focus` → `edge-focus` |
 | `TemplateCard` | `border-template-card` → `border`, `-hover` → `edge-3`, `-selected` → `edge-0`, `-focus` → `edge-focus`, `ring-template-card-offset` → `surface-1`; ✓ badge `surface-template-card-check` → `primary`, `text-template-card-check` → `primary-foreground`, `border-template-card-check` → `surface-1`; name `text-template-card-name` → `type-0` |
 | `PhotoTile` | `surface-photo-tile` → `surface-2`, `-hover` → `surface-3`, `text-photo-tile` → `type-1`, `border-photo-tile-selected` → `edge-0`, `border-photo-tile-focus` → `edge-focus`, `ring-photo-tile-offset` → `surface-1`; ✓ badge `surface-photo-tile-check` → `static-white`, `text-photo-tile-check` → `static-black`; number badge `surface-photo-tile-badge` → `scrim-60`, `text-photo-tile-badge` → `static-white` |
 | `Section` / `Label` | `text-section-title` → `type-2`, `text-section-hint` → `type-3`, `border-section` → `edge-4`, `text-label` → `type-0`, `text-label-info` / `text-label-aside` → `type-2` |
 | `Avatar` | `surface-avatar` → `surface-2`, `text-avatar` → `type-1`, `surface-avatar-dark` → `primary`, `text-avatar-dark` → `type-inverse`, `border-avatar-ring` → `surface-1` |
-| `Toast` | `surface-toast` → `static-black`, `text-toast` → `static-white`, `surface-toast-action-hover` → `static-white-10` |
-| `Tooltip` | `surface-tooltip` → `primary`, `text-tooltip-title` → `type-inverse`, `text-tooltip-detail` → `static-white-60` |
+| `Toast` | `surface-toast` → `static-black` (dark theme: `surface-3`), `text-toast` → `static-white`, `surface-toast-action-hover` → `static-white-10` |
+| `Tooltip` | `surface-tooltip` → `primary`, `text-tooltip-title` → `type-inverse`, `text-tooltip-detail` → `type-inverse-muted` |
 | `Coachmark` | `surface-coachmark-scrim` → `scrim-40`, `border-coachmark-spotlight` → `surface-1`, `surface-coachmark` → `surface-1`, `border-coachmark` → `edge-4`, `text-coachmark-count` → `type-3`, `text-coachmark-title` → `type-0`, `text-coachmark-body` → `type-2` |
 | `Carousel` | `surface-carousel-dot` → `surface-3`, `surface-carousel-dot-hover` → `edge-3`, `surface-carousel-dot-active` → `primary`, `border-carousel-dot-focus` → `edge-focus` |
 | `Dialog` | `surface-dialog` → `surface-1`, `surface-dialog-backdrop` → `scrim-35`, `surface-dialog-handle` → `surface-3`, `border-dialog-header` → `edge-4`, `text-dialog-title` → `type-0`, `text-dialog-description` → `type-2`, `surface-dialog-icon` → `surface-2`, `text-dialog-icon` → `type-0` |
@@ -316,7 +339,7 @@ Storybook: Foundations/ChoiceCard, Swatches, Section, Label, Avatar, Toast, Tool
 
 | Tone | Tokens → semantic token |
 |---|---|
-| `dark` | `surface-promo-dark` → `primary`, `text-promo-dark` → `primary-foreground`, `text-promo-dark-muted` → `static-white-80`, `surface-promo-dark-code` → `static-white-10`, `border-promo-dark-code` → `static-white-35` |
+| `dark` | `surface-promo-dark` → `primary`, `text-promo-dark` → `primary-foreground` (dark theme: `surface-3` / `type-0`), `text-promo-dark-muted` → `static-white-80`, `surface-promo-dark-code` → `static-white-10`, `border-promo-dark-code` → `static-white-35` |
 | `light` | `surface-promo-light` → `surface-2`, `text-promo-light` → `type-0`, `text-promo-light-muted` → `type-2`, `border-promo-light` → `edge-4`, `surface-promo-light-code` → `surface-1`, `border-promo-light-code` → `edge-3` |
 | `accent` | `surface-promo-accent` → `info-bg`, `text-promo-accent` → `type-info`, `surface-promo-accent-code` → `surface-1`, `border-promo-accent-code` → `edge-accent` |
 
@@ -356,7 +379,7 @@ These don't take input, so they have no states: `--ui--{surface|text|border}-{co
 | | checked | `surface-checkbox-checked` → `primary`, `border-checkbox-checked` → `edge-0`, `text-checkbox-checked` (tick) → `type-inverse` |
 | | label (with `onChange`) | `text-checkbox-label` → `type-1`, `text-checkbox-label-checked` → `type-0` |
 | `Radio` | ring | `border-radio` → `edge-3`, `border-radio-checked` → `edge-0` |
-| `Switch` | track, knob, focus | `surface-switch` → `control-off`, `surface-switch-checked` → `primary`, `surface-switch-thumb` → `static-white`, `border-switch-focus` → `edge-focus` |
+| `Switch` | track, knob, focus | `surface-switch` → `control-off`, `surface-switch-checked` → `primary`, `surface-switch-thumb` → `static-white`, `surface-switch-thumb-checked` → `static-white` (the knob while on; `primary-foreground` in the dark theme), `border-switch-focus` → `edge-focus` |
 | | dot | `surface-radio-dot` → `primary` |
 | `Field` | input | `surface-field` → `surface-1`, `surface-field-muted` → `surface-2`, `surface-field-subtle` → `surface-0`, `border-field` → `edge-4`, `border-field-muted` → transparent, `text-field-icon` → `type-3`, `text-field` → `type-0`, `text-field-placeholder` → `type-3` |
 | | focus | `border-field-focus` → `edge-focus`, `ring-field-focus` (4px halo) → `focus-halo` |
@@ -819,7 +842,8 @@ The screens use these atoms instead of writing the patterns by hand: pane close 
 ## Backlog
 
 - Get the proposed type tokens (display, `24-M`, paragraph, `16-M`) reviewed and added to Figma.
-- Map the rest of the client-side components to the dark theme (L1 · Dark), IconButton, Chip and Tabs first since they sit next to Buttons, then decide where `data-theme="dark"` is set (gallery, Quick Buy, print store) and by whom.
+- Decide where `data-theme="dark"` is set in the app (gallery, Quick Buy, print store) and by whom (the photographer's design settings, the client's system setting, or both).
+- Dark theme review: the store wordmark reads dim on a dark page, and the editor's background swatches (footer White / Page / Grey / Dark, gallery background) are painted from L1 surfaces, so they flip inside `data-theme="dark"`. Both are photographer-facing or brand assets, untouched for now.
 - Replace `window.confirm` for "Delete set", "Clear all" and "Unhide all" with a designed confirmation dialog.
 - Decide whether the heading typefaces (Fraunces, Cormorant Garamond, Geist Mono) and their sizes should become tokens, or stay a photographer-only branding choice. All four load on every gallery page today.
 - Replace the gallery and footer Dark backgrounds' `DARK_TOKENS` (`src/gallery/lib/background.js`, an inline style that points L1 straight at L0 greys) with `data-theme="dark"`, once the components inside them are mapped.

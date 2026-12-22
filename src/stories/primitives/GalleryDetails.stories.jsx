@@ -1,10 +1,12 @@
 import GalleryDetails, { StatusTag } from '../../photographer-dashboard/galleries/GalleryDetails'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/GalleryDetails.md?raw'
+import { HIDE_THEME } from '../../../.storybook/theme'
 
 const meta = { catalog: 'Main catalog', kit: 'Studio brand kit', genre: 'Wedding', created: 'Nov 3, 2026', published: true }
 
 export default {
+  argTypes: HIDE_THEME, // dashboard component: no dark theme
   title: 'Primitives/Gallery details',
   component: GalleryDetails,
   parameters: specDocs(spec),

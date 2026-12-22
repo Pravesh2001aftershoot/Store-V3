@@ -74,6 +74,10 @@ Icons are 16px at every size, 6px from the label.
 
 `--ui--text-{tab|tab-selected}[-{hover|active|focus|disabled}]` in `src/index.css` for the label, plus two parts: `--ui--text-tab-count` (`type-3`) and `--ui--surface-tab-indicator` (the 2px underline, `edge-0`). 12 tokens, each pointing at a semantic token. The fill variant adds `--ui--surface-tab-fill-track` (`surface-2`), `--ui--surface-tab-fill-thumb` (`surface-1`) and `--ui--border-tab-fill-focus` (`edge-focus`). Unselected: `type-2`, `type-0` on hover, pressed and focus, `type-disabled` when disabled. Selected: `type-0` in every state, `type-disabled` when disabled. Focus also underlines the label. Storybook: Foundations/Tabs › Tokens (L1).
 
+### Dark theme
+
+Mapped to the dark theme: inside `data-theme="dark"` its tokens resolve against the dark L1 values (DesignSystem.md › L1 · Dark). Labels follow the type tokens. Dark-only choice: the fill variant's thumb (`--ui--surface-tab-fill-thumb`) → `surface-3` (`grey-800`), because `surface-1` is darker than the `surface-2` track in dark. Storybook: every story has the **Theme** control.
+
 ## States
 
 | State | Trigger | Text | Underline variant | Fill variant |

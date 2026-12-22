@@ -15,7 +15,7 @@ export const Default = {}
 export const Inverted = {
   name: 'Inverted (dark surface)',
   args: { inverted: true },
-  decorators: [(Story) => <div className="inline-block rounded-2xl bg-type-0 p-6"><Story /></div>],
+  decorators: [(Story) => <div className="inline-block rounded-2xl bg-static-black p-6"><Story /></div>],
 }
 
 export const OnHeaders = {
@@ -24,7 +24,7 @@ export const OnHeaders = {
     <div className="space-y-3">
       <div className="flex h-16 items-center rounded-xl bg-surface-0 px-4 ring-1 ring-border"><Wordmark {...args} /></div>
       <div className="flex h-16 items-center rounded-xl bg-surface-1 px-4 ring-1 ring-border"><Wordmark {...args} /></div>
-      <div className="flex h-16 items-center rounded-xl bg-type-0 px-4"><Wordmark {...args} inverted /></div>
+      <div className="flex h-16 items-center rounded-xl bg-static-black px-4"><Wordmark {...args} inverted /></div>
     </div>
   ),
 }

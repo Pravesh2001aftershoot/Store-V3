@@ -33,7 +33,11 @@ An on/off toggle: a 40 × 24px track with a knob that slides right when on.
 
 ### Tokens (L1)
 
-`--ui--surface-switch` (track off) → `control-off`, `--ui--surface-switch-checked` (track on) → `primary`, `--ui--surface-switch-thumb` (knob) → `static-white`, `--ui--border-switch-focus` (keyboard outline) → `edge-focus`, in `src/index.css`. Storybook: Foundations/Switch › Tokens (L1).
+`--ui--surface-switch` (track off) → `control-off`, `--ui--surface-switch-checked` (track on) → `primary`, `--ui--surface-switch-thumb-checked` (knob while on) → `static-white`, `--ui--surface-switch-thumb` (knob) → `static-white`, `--ui--border-switch-focus` (keyboard outline) → `edge-focus`, in `src/index.css`. Storybook: Foundations/Switch › Tokens (L1).
+
+### Dark theme
+
+Mapped to the dark theme: inside `data-theme="dark"` its tokens resolve against the dark L1 values (DesignSystem.md › L1 · Dark). The knob while on reads its own token, `--ui--surface-switch-thumb-checked` (→ `static-white`, so light is unchanged). In dark the on track is `primary` (`grey-50`), so the dark mapping points the on knob at `primary-foreground` (`grey-900`); off, the track is `control-off` (`grey-700`) with a white knob. Storybook: every story has the **Theme** control.
 
 ## Sizes
 

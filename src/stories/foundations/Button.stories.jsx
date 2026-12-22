@@ -5,7 +5,7 @@ import { ALL_ICONS, ICON_NAMES, PREFERRED_ICONS } from '../../components/ui/icon
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Button.md?raw'
 import { StateTokens } from './tokenTable'
-import { THEME_ARGS, THEME_ARG_TYPES, withTheme } from '../../../.storybook/theme'
+import { HIDE_THEME } from '../../../.storybook/theme'
 
 // With the icon on (Icon position left / right), every story uses the picked icon there; off, each story
 // shows its own sample icon.
@@ -17,8 +17,7 @@ export default {
   title: 'Foundations/Button',
   component: Button,
   parameters: specDocs(spec),
-  decorators: [withTheme],
-  args: { ...THEME_ARGS, children: 'Add to cart', variant: 'default', size: 'md', corner: 'pill', iconPosition: 'none', icon: 'Plus', iconRight: 'ArrowRight', count: undefined, countMax: 99, interaction: 'none', status: 'none', active: false, showText: true, disabled: false },
+  args: { children: 'Add to cart', variant: 'default', size: 'md', corner: 'pill', iconPosition: 'none', icon: 'Plus', iconRight: 'ArrowRight', count: undefined, countMax: 99, interaction: 'none', status: 'none', active: false, showText: true, disabled: false },
   argTypes: {
     variant: { control: 'inline-radio', options: BUTTON_VARIANTS },
     size: { control: 'inline-radio', options: BUTTON_SIZES },
@@ -34,7 +33,6 @@ export default {
     disabled: { control: 'boolean' },
     children: { control: 'text' },
     as: { control: false },
-    ...THEME_ARG_TYPES,
   },
 }
 
@@ -282,7 +280,7 @@ export const Tokens = {
 export const Themes = {
   name: 'Light and dark theme',
   args: { theme: 'light' },
-  argTypes: { theme: { table: { disable: true } } },
+  argTypes: HIDE_THEME,
   render: ({ theme, ...args }) => (
     <div className="grid gap-4 lg:grid-cols-2">
       {['light', 'dark'].map((t) => (

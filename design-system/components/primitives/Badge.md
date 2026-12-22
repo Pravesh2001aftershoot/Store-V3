@@ -54,6 +54,10 @@ Two callers resize it through `className`: `PackageDetail` sets `text-12-m` (12/
 
 `--ui--{surface|text|border}-badge-{tone}` in `src/index.css`, each pointing at a semantic token. No states; only `default` has a border. `default` (on photos, so it stays white in any theme): `static-white-90` / `static-black` / `edge-4`, plus `backdrop-blur`. `dark`: `primary` / `type-inverse`. `success`: `success-bg` / `type-success`. `muted`: `surface-2` / `type-1`. Storybook: Foundations/Badge › Tokens (L1).
 
+### Dark theme
+
+Mapped to the dark theme: inside `data-theme="dark"` its tokens resolve against the dark L1 values (DesignSystem.md › L1 · Dark). `dark` turns into a light badge with dark text, `success` and `muted` follow their L1 tokens, `default` stays white (`static-*`). Dark-only choice: `border-badge-default` → `scrim-10` (a static tint), since `edge-4` turns dark grey. Storybook: every story has the **Theme** control.
+
 ## States
 
 | State | Trigger | What changes |

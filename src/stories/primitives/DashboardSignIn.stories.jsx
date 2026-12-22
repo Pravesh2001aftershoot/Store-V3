@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import { AuthScreen } from '../../photographer-dashboard/auth/AuthPage'
+import { HIDE_THEME } from '../../../.storybook/theme'
 
 // The photographer dashboard's pretend sign-in (photographer-dashboard/auth): sign in, create an account and
 // reset the password. Built from Field (xl), Button (2xl; outline for Google, link for the switches) and Alert.
@@ -10,7 +11,7 @@ export default {
   component: AuthScreen,
   parameters: { layout: 'fullscreen' },
   args: { mode: 'sign-in' },
-  argTypes: { mode: { control: 'inline-radio', options: ['sign-in', 'sign-up', 'forgot'] } },
+  argTypes: { ...HIDE_THEME, mode: { control: 'inline-radio', options: ['sign-in', 'sign-up', 'forgot'] } },
   render: ({ mode }) => (
     <Routes>
       <Route path="/sign-in" element={<AuthScreen mode="sign-in" />} />

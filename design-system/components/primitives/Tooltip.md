@@ -38,7 +38,7 @@ On components:
 | Variant | Background | Text | Use for |
 |---|---|---|---|
 | Title | `primary` | `type-inverse`, `12-SB` | An icon button's name ("Download", "Expand sidebar") |
-| Title + detail | Same | Detail `static-white-60`, `12-R` | Rails: "Galleries" / "3"; "Cover" / "Template: Full bleed" |
+| Title + detail | Same | Detail `type-inverse-muted` (white at 60%), `12-R` | Rails: "Galleries" / "3"; "Cover" / "Template: Full bleed" |
 
 ## Sizes
 
@@ -46,7 +46,11 @@ One size. Titles wrap at 240px.
 
 ### Tokens (L1)
 
-`--ui--surface-tooltip` (`primary`), `--ui--text-tooltip-title` (`type-inverse`), `--ui--text-tooltip-detail` (`static-white-60`). Storybook: Foundations/Tooltip › Tokens (L1).
+`--ui--surface-tooltip` (`primary`), `--ui--text-tooltip-title` (`type-inverse`), `--ui--text-tooltip-detail` (`type-inverse-muted`). Storybook: Foundations/Tooltip › Tokens (L1).
+
+### Dark theme
+
+Mapped to the dark theme: inside `data-theme="dark"` its tokens resolve against the dark L1 values (DesignSystem.md › L1 · Dark). The tooltip turns light (`primary`, `grey-50`) with dark text (`type-inverse`); the detail line reads `type-inverse-muted`, dark at 60%. No dark-only choices. Storybook: every story has the **Theme** control.
 
 ## States
 

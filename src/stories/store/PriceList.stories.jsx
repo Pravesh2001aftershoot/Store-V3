@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { PriceList } from '../../photographer-dashboard/store/VariantPrices'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/store/VariantPrices.md?raw'
+import { HIDE_THEME } from '../../../.storybook/theme'
 
 /** A list of prices: a digital product's Price section (sizes, or add-ons with `+$`). */
 function Controlled({ items: start, prefix }) {
@@ -31,7 +32,7 @@ export default {
   component: PriceList,
   parameters: specDocs(spec),
   args: { items: sizes },
-  argTypes: { items: { control: false }, prefix: { control: 'inline-radio', options: [undefined, '+$'] } },
+  argTypes: { ...HIDE_THEME, items: { control: false }, prefix: { control: 'inline-radio', options: [undefined, '+$'] } },
   render: (args) => <Controlled key={String(args.prefix)} {...args} />,
   decorators: [(Story) => <div className="max-w-[400px] rounded-2xl border border-border bg-surface-1 p-5"><Story /></div>],
 }

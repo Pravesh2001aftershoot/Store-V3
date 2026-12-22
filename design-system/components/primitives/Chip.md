@@ -21,7 +21,7 @@ A pill you pick from a row of options: categories and filters.
 | `selected` | boolean | `false` | The chosen chip. Sets `aria-pressed`. |
 | `size` | `sm` · `md` | `md` | Height, padding and type token. |
 | `corner` | `pill` · `rounded` · `sharp` | `pill` | Corner style, the same as `Button`: `rounded-full`, 4px (`rounded-[4px]`) or square (`rounded-none`). |
-| `count` | number | | A number after the label (filter totals): `type-3`, `static-white-60` when selected. |
+| `count` | number | | A number after the label (filter totals): `type-3`, `type-inverse-muted` (white at 60%) when selected. |
 | `icon` | Phosphor component or element | | An icon in the chip: 14px at `sm`, 16px at `md`, in the text colour. The side with the icon loses 2px of padding (`sm` 10px, `md` 12px). |
 | `iconPosition` | `left` · `right` | `left` | `left`: before the label. `right`: after the label and `count` (a ✕ on an active filter). |
 | `...props` | | | `onClick`, `disabled`. Renders `type="button"`. |
@@ -36,6 +36,10 @@ A pill you pick from a row of options: categories and filters.
 ### Tokens (L1)
 
 `--ui--{surface|text|border}-{chip|chip-selected}[-{hover|active|focus|disabled}]` in `src/index.css`: 30 tokens, each pointing at a semantic token (the same ones the Button tokens use). `chip`: `surface-2` fill in every state (`surface-disabled` when disabled), text `type-1`, `type-0` on hover and pressed, `type-disabled` when disabled. `chip-selected`: `primary` fill (`surface-disabled-inverse` when disabled), text `type-inverse` (`type-disabled-inverse`). Borders are transparent; `-focus` adds the `edge-focus` ring. The count: `--ui--text-chip-count` → `type-3`, `--ui--text-chip-selected-count` → `static-white-60`. Storybook: Foundations/Chip › Tokens (L1).
+
+### Dark theme
+
+Mapped to the dark theme: inside `data-theme="dark"` its tokens resolve against the dark L1 values (DesignSystem.md › L1 · Dark). In dark, `chip` is `surface-2` (`grey-850`) with `type-1` text and `chip-selected` a light `primary` pill (`grey-50`) with dark text; the selected count reads `type-inverse-muted` (dark at 60%). Dark-only choice: selected disabled uses `surface-disabled` / `type-disabled`. Storybook: every story has the **Theme** control.
 
 ## Sizes
 

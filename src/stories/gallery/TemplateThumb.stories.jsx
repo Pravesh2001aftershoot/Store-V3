@@ -3,6 +3,7 @@ import { PREBUILT } from '../../data/galleryTemplates'
 import { TemplateCard } from '../../components/ui'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/gallery/TemplateThumb.md?raw'
+import { HIDE_THEME } from '../../../.storybook/theme'
 
 const byId = Object.fromEntries(PREBUILT.map((t) => [t.id, t]))
 
@@ -10,7 +11,7 @@ export default {
   title: 'Gallery/TemplateThumb',
   component: TemplateThumb,
   parameters: specDocs(spec),
-  argTypes: { data: { control: false } },
+  argTypes: { ...HIDE_THEME, data: { control: false } },
   args: { data: byId['classic-studio'].data },
   decorators: [(Story) => <div className="max-w-[240px]"><Story /></div>],
 }

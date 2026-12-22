@@ -4,6 +4,7 @@ import { allVariants } from '../../lib/pricing'
 import { productById } from './fixtures'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/store/VariantPrices.md?raw'
+import { HIDE_THEME } from '../../../.storybook/theme'
 
 /** The dashboard's Pricing tab: the price of every combination of a printed product's choices. */
 function Controlled({ productId, prices: start }) {
@@ -27,7 +28,7 @@ export default {
   component: VariantPrices,
   parameters: specDocs(spec),
   args: { productId: 'framed-print', prices: someSet },
-  argTypes: { productId: { control: 'select', options: ['framed-print', 'fine-art-print', 'canvas', 'metal'] }, prices: { control: false } },
+  argTypes: { ...HIDE_THEME, productId: { control: 'select', options: ['framed-print', 'fine-art-print', 'canvas', 'metal'] }, prices: { control: false } },
   render: (args) => <Controlled key={args.productId} {...args} />,
   decorators: [(Story) => <div className="max-w-[400px] rounded-2xl border border-border bg-surface-1 px-5"><Story /></div>],
 }

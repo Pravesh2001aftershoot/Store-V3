@@ -4,6 +4,7 @@ import { createDoc } from '../../photographer-dashboard/emails/core/doc'
 import { ACCENTS } from '../../photographer-dashboard/emails/core/tokens'
 import spec from '../../../design-system/components/primitives/EmailCard.md?raw'
 import { specDocs } from '../../../.storybook/specDocs'
+import { HIDE_THEME } from '../../../.storybook/theme'
 
 // A library card for an email: a live thumbnail on a surface-2 panel, the name, a detail line and, for
 // automations, campaigns and migrations, when it sends. Tokens: surface-2 (panel), surface-1 (frame), type-0 / 2 / 3.
@@ -11,6 +12,7 @@ import { specDocs } from '../../../.storybook/specDocs'
 const doc = createDoc('gallery-expiring')
 
 export default {
+  argTypes: HIDE_THEME, // dashboard component: no dark theme
   title: 'Primitives/Email card',
   component: EmailCard,
   parameters: specDocs(spec),

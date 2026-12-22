@@ -57,6 +57,10 @@ Every variant: pressed (`:active`) keeps the hover colour; keyboard focus draws 
 
 **Overrides.** A caller that sets a colour through `className` takes that property over in every state (`withoutOverridden()` in `src/components/ui/colourOverride.js`, shared with Button): the order screen keeps its ⋯ grey while the menu is open, and a few pane headers set the icon colour.
 
+### Dark theme
+
+Mapped to the dark theme: inside `data-theme="dark"` its tokens resolve against the dark L1 values (DesignSystem.md › L1 · Dark). In dark, `muted` is `surface-2` (`grey-850`), `ghost` / `clear` hover `surface-2`, `outline` `surface-1` with an `edge-4` (`grey-800`) edge, `pressed` a light `primary` (`grey-50`) with dark icons. Dark-only choices (component → L1): `photo` icons `static-black` (it sits on `static-white` in any theme); `dark` disabled icons `static-white-35`; `negative` icons `on-color`; `negative` and `pressed` disabled `surface-disabled` / `type-disabled`. Storybook: every story has the **Theme** control.
+
 ## Sizes
 
 | Scale | Prop value | Size | Icon | Radius |

@@ -18,7 +18,7 @@ export const NoDiscount = { name: 'No discount', args: { pkg: { ...packageById['
 
 export const Dark = {
   args: { dark: true },
-  render: (args) => <div className="max-w-[372px] rounded-2xl bg-type-0 p-4"><PackageCard {...args} /></div>,
+  render: (args) => <div className="max-w-[372px] rounded-2xl bg-static-black p-4"><PackageCard {...args} /></div>,
 }
 
 export const Grid = {
@@ -35,7 +35,7 @@ export const DarkGrid = {
   name: 'Dark packages band',
   args: { dark: true },
   render: Grid.render,
-  decorators: [(Story) => <div className="max-w-[1360px] rounded-2xl bg-type-0 p-6"><Story /></div>],
+  decorators: [(Story) => <div className="max-w-[1360px] rounded-2xl bg-static-black p-6"><Story /></div>],
 }
 
 export const Phone = {

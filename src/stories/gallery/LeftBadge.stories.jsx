@@ -17,7 +17,7 @@ const TileButton = ({ left }) => (
 
 /** The lightbox's download button (white icon on `type-0`), as in Lightbox. */
 const LightboxButton = ({ left }) => (
-  <div className="flex h-[200px] w-[160px] items-start justify-end bg-type-0 p-3">
+  <div className="flex h-[200px] w-[160px] items-start justify-end bg-static-black p-3">
     <span className="relative grid h-10 w-10 place-items-center rounded-full text-static-white-80">
       <DownloadSimple size={20} />
       <LeftBadge left={left} dark />

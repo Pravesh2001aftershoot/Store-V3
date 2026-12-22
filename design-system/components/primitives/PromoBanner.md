@@ -54,6 +54,10 @@ The chip and CTA take the `Button` / focus ring states; the chip has a keyboard 
 
 `--ui--surface-promo-{tone}`, `--ui--text-promo-{tone}`, `--ui--text-promo-{tone}-muted` (dark, light), `--ui--surface-promo-{tone}-code`, `--ui--border-promo-{tone}-code`, `--ui--border-promo-light`. All point at L1 tokens (see `DesignSystem.md`, Component colour map).
 
+### Dark theme
+
+Mapped to the dark theme: inside `data-theme="dark"` its tokens resolve against the dark L1 values (DesignSystem.md › L1 · Dark). `light` and `accent` follow their L1 tokens. Dark-only choice: `dark` stays a dark banner, raised off the page: `--ui--surface-promo-dark` → `surface-3`, `--ui--text-promo-dark` → `type-0` (`primary` turns light in dark); its muted text and coupon chip keep their `static-white-*` tokens. Storybook: every story has the **Theme** control.
+
 ## Accessibility
 
 The chip is a button named "Copy code BF30, 30% off". The ✕ is "Dismiss". On the client pages the strip and pop-up stay closed for the session once dismissed.

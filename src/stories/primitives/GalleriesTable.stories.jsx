@@ -5,8 +5,10 @@ import GalleriesTable from '../../photographer-dashboard/galleries/GalleriesTabl
 import { getGalleries } from '../../data/galleries'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/GalleriesTable.md?raw'
+import { HIDE_THEME } from '../../../.storybook/theme'
 
 export default {
+  argTypes: HIDE_THEME, // dashboard component: no dark theme
   title: 'Primitives/Galleries table',
   component: GalleriesTable,
   parameters: specDocs(spec),

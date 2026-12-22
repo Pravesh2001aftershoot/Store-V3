@@ -1,6 +1,7 @@
 import { fn } from 'storybook/test'
 import { SampleCard } from '../../photographer-dashboard/components/ui'
 import { sampleCards } from '../../photographer-dashboard/auth/WelcomePage'
+import { HIDE_THEME } from '../../../.storybook/theme'
 
 // A sample gallery to open, from the dashboard welcome's fan: the photo at 4:5 in a 4px `surface-1` frame,
 // the genre in a neutral Tag at the bottom left. Hover grows the photo 4% and deepens the shadow.
@@ -10,6 +11,7 @@ import { sampleCards } from '../../photographer-dashboard/auth/WelcomePage'
 const cards = sampleCards()
 
 export default {
+  argTypes: HIDE_THEME, // dashboard component: no dark theme
   title: 'Primitives/Sample card',
   component: SampleCard,
   args: { src: cards[2]?.src, label: cards[2]?.label, name: 'Open the sample wedding gallery in a new tab', onClick: fn() },

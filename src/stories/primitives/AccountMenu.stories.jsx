@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CreditCard, SignOut, Storefront, UserCircleGear } from '@phosphor-icons/react'
 import { AccountButton, Avatar, Button, Coachmark, Menu } from '../../components/ui'
+import { HIDE_THEME } from '../../../.storybook/theme'
 
 // The shared `Menu` with a custom `trigger` and a `header`: the account menu on the sidebar's profile row. A popover
 // (264px wide) on tablet and desktop, a bottom sheet titled "Account" on phones.
@@ -25,7 +26,7 @@ export default {
   title: 'Primitives/Dashboard menu',
   component: Menu,
   args: { title: 'Account', side: 'top', align: 'start' },
-  argTypes: { side: { control: 'inline-radio', options: ['bottom', 'top'] }, align: { control: 'inline-radio', options: ['start', 'end'] } },
+  argTypes: { ...HIDE_THEME, side: { control: 'inline-radio', options: ['bottom', 'top'] }, align: { control: 'inline-radio', options: ['start', 'end'] } },
   render: (args) => (
     <div className={args.side === 'top' ? 'flex min-h-[360px] w-[248px] items-end p-3' : 'min-h-[360px] w-[248px] p-3'}>
       <Menu

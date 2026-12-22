@@ -2,6 +2,7 @@ import { Plus, SquaresFour } from '@phosphor-icons/react'
 import { Button } from '../../components/ui'
 import { AftershootAlbumCard, AftershootAlbumsEmpty, AftershootStatusTag, AlbumGalleryCard } from '../../photographer-dashboard/components/AftershootAlbums'
 import { ALBUMS } from '../../photographer-dashboard/aftershoot/albums'
+import { HIDE_THEME } from '../../../.storybook/theme'
 
 // Galleries › Aftershoot albums on the photographer dashboard: the albums a photographer culls and edits in the Aftershoot
 // app. The list shows each as a card; an album's page has the card that creates a gallery from it.
@@ -10,6 +11,7 @@ const albums = ALBUMS.map((a, i) => ({ ...a, galleryId: i === 0 ? 'lexie-taylor'
 const gallery = { id: 'lexie-taylor', title: 'Lexie & Taylor — Engagement' }
 
 export default {
+  argTypes: HIDE_THEME, // dashboard component: no dark theme
   title: 'Primitives/Aftershoot albums',
   component: AftershootAlbumCard,
 }

@@ -48,7 +48,7 @@ export const Variants = {
           <IconButton {...args} icon={args.icon ?? PencilSimple} variant="glass" aria-label="Edit cover" />
         </div>
       </div>
-      <div className="flex gap-1 rounded-full bg-type-0 p-1">
+      <div className="flex gap-1 rounded-full bg-static-black p-1">
         <IconButton {...args} icon={args.icon ?? Heart} variant="dark" size="lg" aria-label="Favourite" />
         <IconButton {...args} icon={args.icon ?? X} variant="dark" size="lg" aria-label="Close" />
       </div>
