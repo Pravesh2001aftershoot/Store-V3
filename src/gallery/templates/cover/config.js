@@ -101,7 +101,7 @@ const nearest = (options, v) =>
 //
 //   Layout tab:  position (text position grid), width (text width), titleSize, logo (show/hide),
 //                logoPlacement (top bar / in text + top-bar alignment), marginX, marginY, overlay,
-//                shape (photo shape), photoSize, flip (flip sides), surface (background)
+//                shape (photo shape), photoSize, flip (flip sides), surface (background; `gallery` follows the gallery's global background)
 //   Text tab:    eyebrow (label), subtitle, buttons (primary + secondary, arrangement, size), storeLink
 //   Photo tab:   every cover (1 photo, or 3 for triptych)
 
@@ -159,7 +159,7 @@ const base = {
     shape: 'auto',
     photoSize: 'm',
     flip: false,
-    surface: 'paper',
+    surface: 'gallery',
     position: 'bottom-center',
     align: 'center',
     logo: 'top-left',

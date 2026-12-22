@@ -25,8 +25,8 @@ export function summarise({ cover, grid, sections, footer }) {
       { id: 'footer', title: 'Footer', value: named(FOOTERS, footer.layout.template) },
     ],
     colours: [
-      ...(overlay ? [] : [{ label: `Cover · ${surface?.label}`, bg: surface?.bg }]),
-      { label: `Footer · ${foot?.label}`, bg: foot?.bg },
+      ...(overlay ? [] : [{ label: `Cover · ${surface?.label ?? 'Gallery background'}`, bg: surface?.bg ?? 'var(--surface-0)' }]),
+      { label: `Footer · ${foot?.label ?? 'Gallery background'}`, bg: foot?.bg ?? 'var(--surface-1)' },
     ],
     font: font(sections.type.font).label,
   }

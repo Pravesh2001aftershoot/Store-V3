@@ -5,7 +5,7 @@ A list of questions or headings that each open to show more text, one at a time.
 | | |
 |---|---|
 | Source | `src/components/ui/index.jsx` (`export function Accordion`) |
-| Used in | 3 places: `Home` (store FAQ section), `Product` (Details, Delivery, Licence, Shipping & production, Care) and `WebsitePage` (FAQ section) |
+| Used in | 4 places: the dashboard's Gallery info editor (Details, Template, Print store and brand; `topRule={false}`) and `Home` (store FAQ section), `Product` (Details, Delivery, Licence, Shipping & production, Care) and `WebsitePage` (FAQ section) |
 | Built on | framer-motion (`AnimatePresence`, `motion.div`, `motion.span`), Phosphor `Plus` / `Minus`, `useState`, `cn()` |
 
 ## Anatomy
@@ -23,6 +23,7 @@ A list of questions or headings that each open to show more text, one at a time.
 | `items` | `[{ id?, q, a }]` | | One entry per row. `q` is the header (node), `a` the panel content (node). `id` is the React key; without it `q` is used. |
 | `defaultOpen` | number | `-1` | Index of the item open on first render. `-1` starts all closed. All 3 callers pass `0`. |
 | `expanded` | boolean | `false` | Opens every item and ignores the open/closed state. The dashboard's live preview sets it on `Product` (`expanded={focus === 'details'}`) while the photographer edits that text. |
+| `topRule` | boolean | `true` | `false` drops the hairline above the first item (the bottom and between-item lines stay), for a list that opens straight under a pane's tabs. The dashboard's Gallery info editor sets it. |
 | `className` | string | | Merged with `cn()` on the list. `Product` adds `mt-8`. |
 
 ## Variants

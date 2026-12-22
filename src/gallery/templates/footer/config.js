@@ -6,7 +6,7 @@ import {
 
 // Footer settings: what the photographer can change about the gallery footer.
 //
-//   layout  — template (the structure), background, how socials look, the photo on the card template
+//   layout  — template (the structure), background (`gallery` follows the gallery's global background), how socials look, the photo on the card template
 //   show    — which optional pieces are visible
 //   content — the words, plus `terms` / `privacy`: web addresses for the small-print legal links (empty = not
 //             shown). Only edited fields are stored; the rest fall back to the gallery's own data.
@@ -82,7 +82,7 @@ const t = (id, name, description, layout, show = {}) => ({
   id,
   name,
   description,
-  layout: { template: id, surface: 'white', socialStyle: 'icons', ...layout },
+  layout: { template: id, surface: 'gallery', socialStyle: 'icons', ...layout },
   show: { ...SHOW, ...show },
 })
 
@@ -143,7 +143,7 @@ function load(key) {
     const saved = JSON.parse(localStorage.getItem(key))
     if (!saved) return DEFAULT
     const layout = { ...DEFAULT.layout, ...saved.layout }
-    layout.surface = LEGACY_SURFACE[layout.surface] ?? (SURFACES.some((x) => x.id === layout.surface) ? layout.surface : 'white')
+    layout.surface = LEGACY_SURFACE[layout.surface] ?? (layout.surface === 'gallery' || SURFACES.some((x) => x.id === layout.surface) ? layout.surface : 'gallery')
     return {
       layout,
       show: { ...DEFAULT.show, ...saved.show },

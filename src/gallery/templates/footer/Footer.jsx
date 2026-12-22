@@ -7,6 +7,7 @@ import { Button, Dialog, Eyebrow, IconButton } from '../../../components/ui'
 import PhotographerLink from '../../../components/PhotographerLink'
 import { cn } from '../../../lib/utils'
 import { useAccount } from '../../../photographer-dashboard/account/account'
+import { DARK_TOKENS, footerSurfaceId, useGalleryBackground } from '../../lib/background'
 import { LEGAL, SURFACES, isEmail, linkUrl, platform, socialUrl } from './config'
 
 // Gallery footer, laid out from `config` (see ./config.js). Six templates, each its own structure,
@@ -17,35 +18,10 @@ import { LEGAL, SURFACES, isEmail, linkUrl, platform, socialUrl } from './config
 
 const YEAR = 2026
 
-/**
- * The Dark background re-maps the L1 colour tokens inside the footer to other L0 greys, so templates
- * never branch on it.
- */
-const DARK_TOKENS = {
-  '--surface-0': 'var(--grey-900)',
-  '--surface-1': 'var(--grey-900)',
-  '--surface-2': 'var(--grey-800)',
-  '--type-0': 'var(--grey-50)',
-  '--type-1': 'var(--grey-150)',
-  '--type-2': 'var(--grey-450)',
-  '--type-3': 'var(--grey-550)',
-  '--border': 'var(--grey-800)',
-  '--input': 'var(--grey-700)',
-  '--primary': 'var(--grey-50)',
-  '--primary-foreground': 'var(--grey-900)',
-  '--ring': 'var(--grey-50)',
-  '--edge-0': 'var(--grey-50)',
-  '--edge-1': 'var(--grey-150)',
-  '--edge-2': 'var(--grey-450)',
-  '--edge-3': 'var(--grey-550)',
-  '--edge-4': 'var(--grey-800)',
-  '--edge-focus': 'var(--grey-50)',
-}
-
 /** Everything the templates draw, resolved once: empty or invalid pieces come back null. */
-function resolve(gallery, config, photo, poweredBy) {
+function resolve(gallery, config, photo, poweredBy, bg) {
   const { layout: L, show, content: C, socials } = config
-  const surface = SURFACES.find((s) => s.id === L.surface) ?? SURFACES[0]
+  const surface = SURFACES.find((s) => s.id === footerSurfaceId(L.surface, bg)) ?? SURFACES[0]
   const text = (key) => (show[key] && C[key]?.trim()) || null
   const email = show.email && isEmail(C.email ?? '') ? C.email.trim() : null
   return {
@@ -71,11 +47,13 @@ function resolve(gallery, config, photo, poweredBy) {
 
 export default function Footer({ gallery, config, photo, onGallery, onEdit, className }) {
   const [account] = useAccount()
-  const d = resolve(gallery, config, photo, account.poweredBy)
+  const [bg] = useGalleryBackground()
+  const d = resolve(gallery, config, photo, account.poweredBy, bg)
   const Template = TEMPLATES[d.L.template] ?? Simple
   return (
     <footer
       className={cn('@container relative border-t border-border text-type-0', d.surface.className, className)}
+      data-surface-area={d.dark ? '' : undefined}
       style={d.dark ? DARK_TOKENS : undefined}
     >
       {onEdit && (

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useGridSettings } from './lib/settings'
+import { areaStyle, useGalleryBackground } from './lib/background'
 import { useBreakpoint, useMeasuredPhotos } from './lib/hooks'
 import CoverSection from './templates/cover/CoverSection'
 import { defaultContent as coverDefaults, useCoverConfig } from './templates/cover/config'
@@ -189,6 +190,7 @@ function ClientGallery({ data }) {
   // Cover settings live here (not in CoverSection) so collection headings can match the cover's style.
   const coverText = useMemo(() => coverDefaults(gallery, photos.length), [gallery, photos.length])
   const cover = useCoverConfig(coverText)
+  const [background] = useGalleryBackground()
   const headings = useSectionConfig(cover.config)
 
   // All photos in collection (tab order) — the cover and footer use the full set, hidden or not.
@@ -544,7 +546,7 @@ function ClientGallery({ data }) {
       ))}
       <CoverSection editable={false} gallery={gallery} cover={cover} photo={coverPhoto} photos={everything} collections={tabs} onEnter={() => gridRef.current?.scrollIntoView({ behavior: 'smooth' })} />
 
-      <div ref={gridRef}>
+      <div ref={gridRef} data-surface-area className="bg-surface-0 text-type-0" style={areaStyle(background)}>
         <NavBar
           navRef={navRef}
           onDockChange={setDockShown}

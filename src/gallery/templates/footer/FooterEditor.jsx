@@ -6,6 +6,7 @@ import FitThumb from '../editor/FitThumb'
 import { Segmented, TextField } from '../cover/controls'
 import { LEGAL, LIMITS, PLATFORMS, SOCIAL_STYLE, SURFACES, TEMPLATES, isEmail, isUrl, platform, socialUrl, supports } from './config'
 import Footer from './Footer'
+import { FOLLOW_OPTION } from '../../lib/background'
 import { Button, Field, IconButton, Label, PhotoTile, Section, Swatches, Switch, TemplateCard } from '../../../components/ui'
 
 const TABS = [
@@ -202,7 +203,7 @@ function StyleTab({ footer, photos }) {
   return (
     <div>
       <Section title="Background">
-        <Swatches label="Background" options={SURFACES} value={L.surface} onChange={(surface) => footer.setLayout({ surface })} />
+        <Swatches label="Background" options={[FOLLOW_OPTION, ...SURFACES]} columns={5} value={L.surface} onChange={(surface) => footer.setLayout({ surface })} />
       </Section>
 
       {L.template === 'card' && (

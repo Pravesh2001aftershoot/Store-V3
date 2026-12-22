@@ -6,6 +6,7 @@ import { motion } from 'framer-motion'
 import { Button } from '../../../components/ui'
 import PhotographerLink from '../../../components/PhotographerLink'
 import { cn } from '../../../lib/utils'
+import { coverSurface, useGalleryBackground } from '../../lib/background'
 import { CTA_BUTTON_SIZE, SURFACES, shapeRatio } from './config'
 import { CENTER } from './photo'
 
@@ -35,7 +36,8 @@ const PAD = 'var(--my) var(--mx)'
 
 export default function Composed({ gallery, slots, config, still, onEnter }) {
   const { layout: L, show, content: C } = config
-  const surface = SURFACES.find((s) => s.id === L.surface) ?? SURFACES[0]
+  const [bg] = useGalleryBackground()
+  const surface = coverSurface(L.surface, bg, SURFACES)
   const k = TK[L.titleSize] ?? 1
   const [p0] = slots
   const r = shapeRatio(L.shape, p0)
@@ -245,7 +247,7 @@ export default function Composed({ gallery, slots, config, still, onEnter }) {
     return (
       <div
         className="absolute inset-0 overflow-hidden"
-        style={{ containerType: 'size', background: surface.bg, color: surface.ink, '--mx': fluid(L.marginX), '--my': fluid(L.marginY) }}
+        style={{ ...surface.style, containerType: 'size', background: surface.bg, color: surface.ink, '--mx': fluid(L.marginX), '--my': fluid(L.marginY) }}
       >
         {children}
       </div>

@@ -235,6 +235,7 @@ Opens from the dashboard's Design step only; the client gallery has no "Edit cov
 | Position grid cell | Hover / selected | Fill `→ static-white-10` on hover; selected gets `static-white-20`, a white ring and longer bars | Tailwind default | Tailwind |
 | Switch | Toggle | Knob slides, track `control-off → type-0` | `x 0 → 16`, `0.25s`, `ease` | framer-motion + Tailwind |
 | Text field (`TextField` → `Field` with `limit`) | Focus / typing / switch | Border `→ edge-focus`, `ring-4 focus-halo`. The `n/limit` counter turns amber from 90% and red at the limit; typing stops at the limit. Turning the field's switch off fades it to 60% and disables the input (the Title shows "Required — the client’s name is shown instead") | Tailwind default | Tailwind |
+| Swatches (Style tab background) | Pick | Five in a row: **Gallery** first (the default: follows the photographer's gallery background, so the cover matches the nav bar and grid), then Paper, Linen, White, Ink, each of which overrides it for the cover only. The preview recolours at once | Instant | n/a |
 | Swatches (Style tab background) | Hover / pick / ← → ↑ ↓ | See [ChoiceCard and Swatches](#choicecard-and-swatches-srccomponentsuichoicecardjsx) | Tailwind default | Tailwind |
 | Photo card (Photo tab) | Hover / focus | A `Crosshair` "Set focal point" button and the `PencilSimple` edit button are always shown top right. Crosshair opens the Focal point dialog; pencil opens a menu: Choose from gallery, Upload new (a sheet on phones), each opening the Change photo dialog | `150ms` | Tailwind |
 | Upload box (Change photo dialog) | Hover / drag over | Border `→ type-3` and `surface-2` fill on hover; `type-0` border while a file is dragged over | Tailwind default | Tailwind |
@@ -261,6 +262,7 @@ Opens from the dashboard's Design step only; the client gallery footer has no "E
 | Social profile row | Focus | Border `→ type-0`, `ring-4 focus-halo`. The resolved link shows under the input | Tailwind default | Tailwind |
 | "Add a profile" button | Hover | Secondary `Button` hover fill | Tailwind default | Tailwind |
 | "Add a profile" button / trash button | Click | The row appears or disappears instantly; the button moves between the list and the "Add a profile" row | n/a | n/a |
+| Background swatches (Style) | Pick | Five in a row: **Gallery** first (the default: follows the gallery background; White when that is Default), then White, Page, Grey, Dark, which override it for the footer only | Instant | n/a |
 | Background swatches (Style) | Chosen | Same as the cover editor swatches | Tailwind default | Tailwind |
 | Card photo thumbnails (`PhotoTile`, Style, Photo card only) | Hover / chosen | Same as the cover photo picker, ✓ badge included | Tailwind default | Tailwind |
 | Footer links and back to top | Hover | Text `type-1` / `type-3` → `type-0` | Tailwind default | Tailwind |
@@ -328,6 +330,8 @@ Shown in front of the gallery when its Settings were saved and a step is left (s
 | Photo | Right-click / long press | No context menu ("Save image") | n/a | Browser native |
 
 ### Nav bar: [src/gallery/components/NavBar.jsx](src/gallery/components/NavBar.jsx)
+
+The nav bar, the grid and the collection headings sit on the gallery background the photographer picked in the dashboard (Default/Page `surface-0`, White, Grey or Dark, with light text on Dark). A change made in the dashboard shows in an open gallery tab and the dashboard preview without a reload.
 
 Buttons for actions the photographer turned off (Favourites, Hidden, People, Download) are left out, here and in the phone dock.
 

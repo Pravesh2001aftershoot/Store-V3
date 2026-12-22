@@ -9,6 +9,7 @@ import {
 import { FocalPoint, PositionGrid, Segmented, TextField } from './controls'
 import { CENTER, UPLOAD_ID, readImage } from './photo'
 import Composed from './Composed'
+import { FOLLOW_OPTION } from '../../lib/background'
 import EditorPane, { PANE_W, PEEK_H, SHEET_H } from '../editor/EditorPane'
 
 const TABS = [
@@ -170,7 +171,7 @@ function LayoutTab({ cover, photo }) {
 
       {can('surface') && (
         <Section title="Background">
-          <Swatches label="Background" options={SURFACES} value={L.surface} onChange={(surface) => set({ surface })} />
+          <Swatches label="Background" options={[FOLLOW_OPTION, ...SURFACES]} columns={5} value={L.surface} onChange={(surface) => set({ surface })} />
         </Section>
       )}
 

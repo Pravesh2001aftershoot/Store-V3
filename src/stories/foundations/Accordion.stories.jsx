@@ -13,13 +13,14 @@ export default {
   title: 'Foundations/Accordion',
   component: Accordion,
   parameters: specDocs(spec),
-  args: { items, defaultOpen: -1, expanded: false },
-  argTypes: { defaultOpen: { control: { type: 'number', min: -1, max: 2 } }, expanded: { control: 'boolean' } },
+  args: { items, defaultOpen: -1, expanded: false, topRule: true },
+  argTypes: { defaultOpen: { control: { type: 'number', min: -1, max: 2 } }, expanded: { control: 'boolean' }, topRule: { control: 'boolean' } },
   decorators: [(Story) => <div className="max-w-[640px]"><Story /></div>],
 }
 
 export const Closed = {}
 export const FirstOpen = { name: 'First open', args: { defaultOpen: 0 } }
+export const NoTopRule = { name: 'No top rule', args: { defaultOpen: 0, topRule: false } }
 export const Expanded = { name: 'Expanded (all open)', args: { expanded: true } }
 
 /** The L1 Accordion tokens. Each points at a semantic token (no states of its own). */

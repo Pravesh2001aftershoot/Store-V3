@@ -106,12 +106,15 @@ export function AnimatedNumber({ value, format = (n) => n }) {
   )
 }
 
-/** `expanded` opens every item (the dashboard preview uses it while you edit their text). */
-export function Accordion({ items, className, defaultOpen = -1, expanded = false }) {
+/**
+ * `expanded` opens every item (the dashboard preview uses it while you edit their text). `topRule={false}` drops the
+ * hairline above the first item, for a list that opens straight under a pane's tabs (the dashboard's Gallery info).
+ */
+export function Accordion({ items, className, defaultOpen = -1, expanded = false, topRule = true }) {
   const [state, setOpen] = useState(defaultOpen)
   const open = (i) => expanded || state === i
   return (
-    <div className={cn('divide-y-(length:--stroke) divide-(color:--ui--border-accordion) border-y-(length:--stroke) border-(color:--ui--border-accordion)', className)}>
+    <div className={cn('divide-y-(length:--stroke) divide-(color:--ui--border-accordion) border-b-(length:--stroke) border-(color:--ui--border-accordion)', topRule && 'border-t-(length:--stroke)', className)}>
       {items.map((it, i) => (
         <div key={it.id ?? it.q}>
           <button

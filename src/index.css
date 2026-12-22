@@ -172,7 +172,14 @@
 
   /* Controls */
   --control-off: var(--grey-250); /* switch track, off */
+}
 
+/* Component tokens, edges and aliases. Declared on :root and again on [data-surface-area]: an element with that
+   attribute re-points L1 tokens in its inline style (the gallery background's White / Grey / Dark, the footer's Dark,
+   see src/gallery/lib/background.js), and these then resolve against its L1 values instead of the page's, so
+   buttons, tabs and chips inside it recolour with it. */
+:root,
+[data-surface-area] {
   /* Button (L1). --ui--{surface|text|border}-{variant}[-{state}] for the shared Button, both sides.
      Variants by spec name: primary (Button `default`), secondary, tertiary (`outline`), clear (`ghost`),
      negative, light, link. States: default, hover, active (pressed), focus (keyboard), disabled.
