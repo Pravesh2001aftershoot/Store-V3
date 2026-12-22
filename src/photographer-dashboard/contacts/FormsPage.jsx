@@ -8,6 +8,7 @@ import { BottomCTA, Empty, PageHeader } from '../components/ui'
 import { usePhone } from '../lib/hooks'
 import { fmtDate } from '../store/orders'
 import { useWebsiteFormId } from '../../website/data/config'
+import { usePortfolioFormId } from '../../portfolio/data/config'
 import { formUrl, useForms, visibleFields } from './forms'
 import ShareFormDialog from './ShareFormDialog'
 
@@ -17,8 +18,8 @@ export const leadsPath = (formId) => `/dashboard/contacts?type=lead&source=form:
 /**
  * Forms (`/dashboard/contacts/forms`): the photographer's lead forms. Each row: name, how many fields
  * show, responses (a link to those leads in Contacts), the last response, and ⋯ (Edit, Share, Open
- * form, View leads, Duplicate, Delete). The form the website's Contact section shows is tagged
- * "On website". New form makes an enquiry form and opens the builder. Every account starts with the
+ * form, View leads, Duplicate, Delete). The forms the website's Contact section and the portfolio's
+ * Contact footer show are tagged "On website" / "On portfolio". New form makes an enquiry form and opens the builder. Every account starts with the
  * pre-built Website enquiry form.
  */
 export default function FormsPage() {
@@ -27,11 +28,18 @@ export default function FormsPage() {
   const phone = usePhone()
   const [sharing, setSharing] = useState(null)
   const onSite = useWebsiteFormId()
-  const siteTag = (f) => f.id === onSite && <Tag tone="success">On website</Tag>
+  const onPortfolio = usePortfolioFormId()
+  const siteTag = (f) => (
+    <>
+      {f.id === onSite && <Tag tone="success">On website</Tag>}
+      {f.id === onPortfolio && <Tag tone="success">On portfolio</Tag>}
+    </>
+  )
 
   const make = () => { const f = create(); navigate(`/dashboard/contacts/forms/${f.id}`) }
   const del = (f) => {
-    const site = f.id === onSite ? ' Your website’s Contact section shows it: visitors will see an email button instead until you choose another form.' : ''
+    const where = [f.id === onSite && 'website’s Contact section', f.id === onPortfolio && 'portfolio’s Contact footer'].filter(Boolean)
+    const site = where.length ? ` Your ${where.join(' and your ')} ${where.length > 1 ? 'show' : 'shows'} it: visitors will see an email button instead until you choose another form.` : ''
     if (!window.confirm(`Delete ${f.name}? Its link and embeds stop working. The leads it brought in stay in Contacts.${site}`)) return
     remove(f.id)
     notify(`${f.name} deleted`)
@@ -60,7 +68,7 @@ export default function FormsPage() {
   return (
     <div className="mx-auto flex min-h-[calc(100svh-56px)] max-w-[1400px] flex-col px-4 pb-6 pt-6 sm:min-h-svh sm:pb-24 md:px-8 md:pt-10">
       <PageHeader title="Forms" actions={!phone && forms.length > 0 && newForm} />
-      <p className="mt-2 max-w-[640px] text-14-r text-type-2">Build an enquiry form, share its link or embed it on another site. Website enquiry is the form your website’s Contact section shows. Everyone who sends it lands in Contacts as a lead, and someone already in Contacts is never added twice.</p>
+      <p className="mt-2 max-w-[640px] text-14-r text-type-2">Build an enquiry form, share its link or embed it on another site. Website enquiry is the form your website and portfolio show to start with. Everyone who sends it lands in Contacts as a lead, and someone already in Contacts is never added twice.</p>
 
       {forms.length === 0 ? (
         <div className="mt-8">

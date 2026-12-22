@@ -5,7 +5,7 @@ A lead form as a visitor fills it in: heading, intro, the visible fields, the su
 | | |
 |---|---|
 | Source | `src/photographer-dashboard/contacts/LeadForm.jsx` (default export); model `contacts/forms.js` |
-| Used in | Public form page `/f/:formId` (and its `?embed=1` iframe), the website's Contact section (`/site#contact`, the form picked in Website → Contact), the form builder's live preview (Dashboard → Contacts → Forms) |
+| Used in | Public form page `/f/:formId` (and its `?embed=1` iframe), the website's Contact section (`/site#contact`) and the portfolio's Contact footer (`/portfolio#contact`, gallery pages), each showing the form picked with `LeadFormPicker`, the form builder's live preview (Dashboard → Contacts → Forms) |
 | Built on | `Field`, `Select`, `Button` |
 | Story | Primitives/Lead form |
 

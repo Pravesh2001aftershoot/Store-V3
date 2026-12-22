@@ -190,7 +190,7 @@ Full-screen, three steps: **Photos → Crop → Review**. A sticky top bar shows
 | F10 | Hovering a card with a mouse scrubs through a few of the gallery's photos, so a shoot can be previewed without opening it | ✅ (not available on touch) |
 | F11 | Gallery page: title, category (links to that genre in the portfolio), location, date and photo count, then all photos in a masonry grid | ✅ |
 | F12 | Gallery page ends with up to four more galleries of the same genre, nearest in date first, plus "View all" | ✅ |
-| F13 | Contact footer on both pages: headline, email, "Browse galleries", availability, location and Instagram | ✅ (email opens `mailto:`; no form) |
+| F13 | Contact footer on both pages: headline, a lead form built in the dashboard's Contacts → Forms (the pre-built Website enquiry form by default; a sent form makes the visitor a lead in Contacts) or, with the form off, the email button; "Browse galleries", availability, location and Instagram (and an Email row beside a form) | ✅ (saved in this browser; the photographer isn't emailed) |
 | F14 | Photos are rebuilt from the photographer's export folder with one command (`npm run portfolio:photos`) | ✅ |
 
 **Portfolio content in the prototype:** about 500 photos across 4 genres (Weddings, Couples, Families, Portraits), split into mock galleries with placeholder client names, places and dates. Profile copy and the contact email are placeholders.

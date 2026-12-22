@@ -14,14 +14,15 @@ import LeadForm from './LeadForm'
 import ShareFormDialog from './ShareFormDialog'
 import { leadsPath } from './FormsPage'
 import { useWebsiteFormId } from '../../website/data/config'
+import { usePortfolioFormId } from '../../portfolio/data/config'
 
 /**
  * The form builder (`/dashboard/contacts/forms/:formId`). Left: the form's words (heading, intro,
  * button, thank-you) and its fields: open one to change its label, placeholder, options or Required;
  * the switch hides it from the form without losing it; ⋯ moves or removes it; Add field adds one.
  * Right: a live preview of the form as visitors see it. Below 1024px, Edit / Preview tabs switch
- * between them. Changes save as they're made. The form the website shows says so under the name,
- * with a link to the Website tab's Contact editor.
+ * between them. Changes save as they're made. A form the website or portfolio shows says so under
+ * the name, with a link to that page's Contact editor in the Website tab.
  */
 export default function FormBuilder() {
   const { formId } = useParams()
@@ -32,6 +33,7 @@ export default function FormBuilder() {
   const [view, setView] = useState('edit')
   const [sharing, setSharing] = useState(false)
   const onSite = useWebsiteFormId() === formId
+  const onPortfolio = usePortfolioFormId() === formId
   const form = forms.find((f) => f.id === formId)
   if (!form) return <Navigate to="/dashboard/contacts/forms" replace />
 
@@ -76,7 +78,7 @@ export default function FormBuilder() {
       <section>
         <h2 className="text-16-m text-type-0">Words</h2>
         <div className="mt-3 space-y-4">
-          <Field label="Heading" value={form.heading} limit={FORM_LIMITS.heading} onChange={(e) => set({ heading: e.target.value })} placeholder="Let’s talk about your day" hint={onSite ? 'Optional here: your website shows its Contact heading beside the form.' : undefined} />
+          <Field label="Heading" value={form.heading} limit={FORM_LIMITS.heading} onChange={(e) => set({ heading: e.target.value })} placeholder="Let’s talk about your day" hint={onSite || onPortfolio ? `Optional here: your ${onSite ? 'website' : 'portfolio'} shows its Contact heading beside the form.` : undefined} />
           <Field label="Intro (optional)" multiline rows={3} value={form.intro} limit={FORM_LIMITS.intro} onChange={(e) => set({ intro: e.target.value })} />
           <Field label="Button" value={form.submitLabel} limit={FORM_LIMITS.submitLabel} onChange={(e) => set({ submitLabel: e.target.value })} placeholder="Send" />
           <Field label="Thank-you message" multiline rows={2} value={form.success} limit={FORM_LIMITS.success} onChange={(e) => set({ success: e.target.value })} hint="Shown after someone sends the form." />
@@ -133,6 +135,7 @@ export default function FormBuilder() {
           ? <><Link to={leadsPath(form.id)} className="text-13-m text-type-0 underline-offset-4 hover:underline">{plural(form.responses, 'response')}</Link> · last {fmtDate(form.lastAt)}</>
           : 'No responses yet'}
         {onSite && <> · On your <Link to="/dashboard/website?part=contact" className="text-13-m text-type-0 underline-offset-4 hover:underline">website’s Contact section</Link></>}
+        {onPortfolio && <> · On your <Link to="/dashboard/website?page=portfolio&part=contact" className="text-13-m text-type-0 underline-offset-4 hover:underline">portfolio’s Contact footer</Link></>}
         {' '}· Saved as you go
       </p>
 

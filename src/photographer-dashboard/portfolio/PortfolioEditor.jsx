@@ -8,6 +8,8 @@ import { isEmail } from '../../gallery/templates/footer/config'
 import { FACTS, LIMITS, allWorkPhotos, usePortfolio } from '../../portfolio/data/config'
 import { formatDate } from '../../portfolio/data/portfolio'
 import { Button, Field, Section, Switch, Tabs, Tag, Tooltip } from '../../components/ui'
+import { useForms } from '../contacts/forms'
+import LeadFormPicker from '../contacts/LeadFormPicker'
 
 /**
  * The portfolio's parts, as the parts rail and the chips list them. `detail` is the rail tooltip's
@@ -17,14 +19,14 @@ export const PART_META = {
   profile: { title: 'Profile', detail: 'Portrait, about you, contact details', target: 'top' },
   intro: { title: 'Intro', detail: 'Greeting and facts strip', target: 'top' },
   work: { title: 'Work', detail: 'Categories and galleries', target: 'work' },
-  contact: { title: 'Contact', detail: 'Closing section and header', target: 'contact' },
+  contact: { title: 'Contact', detail: 'Lead form, closing section and header', target: 'contact' },
 }
 
 const subtitles = {
   profile: (p) => p.profile.name,
   intro: () => 'Greeting and facts strip',
   work: (p) => `${p.galleries.length} galleries shown · ${p.genres.length} categories`,
-  contact: () => 'Closing section and header',
+  contact: (p) => (p.contact.form ? 'Shows a lead form' : 'Email button and header'),
 }
 
 /**
@@ -371,6 +373,8 @@ function WorkTab({ p }) {
 
 function ContactTab({ p }) {
   const c = p.contact
+  const { forms } = useForms()
+  const showsForm = c.form && forms.some((f) => f.id === c.formId)
   return (
     <div>
       <Section title="Closing section">
@@ -383,9 +387,15 @@ function ContactTab({ p }) {
           placeholder="Have a day worth remembering? Let’s talk."
           hint="Leave empty to use the default"
         />
-        <p className="rounded-xl bg-surface-2 px-3 py-2.5 text-12-r-p text-type-2">
-          The main button emails <span className="text-type-0">{p.profile.email}</span> — change it under Profile.
-        </p>
+        {!showsForm && (
+          <p className="rounded-xl bg-surface-2 px-3 py-2.5 text-12-r-p text-type-2">
+            The main button emails <span className="text-type-0">{p.profile.email}</span> — change it under Profile.
+          </p>
+        )}
+      </Section>
+      <Section title="Enquiry form">
+        <Toggle label="Show a form" hint={c.form ? 'Everyone who sends it lands in Contacts as a lead' : `Off: a button that emails ${p.profile.email}`} checked={c.form} onChange={(v) => p.setContact({ form: v })} />
+        {c.form && <LeadFormPicker value={c.formId} onChange={(id) => p.setContact({ formId: id })} />}
       </Section>
       <Section title="Details beside it">
         <Toggle label="Availability" hint={p.profile.availability} checked={c.availability} onChange={(v) => p.setContact({ availability: v })} />

@@ -643,8 +643,10 @@ Shared by both portfolio pages.
 |---|---|---|---|---|
 | Heading and buttons | In view | [Reveal](#reveal-srccomponentsuiindexjsx), no delay | n/a | framer-motion |
 | Details (availability, location, social) | In view | [Reveal](#reveal-srccomponentsuiindexjsx), delay `0.1s` | n/a | framer-motion |
-| Email button | Hover / press | [Button](#button-srccomponentsuibuttonjsx) with the `slide` arrow. Opens `mailto:` | n/a | Tailwind |
+| Email button | Hover / press | Only without a form. [Button](#button-srccomponentsuibuttonjsx) with the `slide` arrow. Opens `mailto:` | n/a | Tailwind |
 | "Browse galleries" | Click | On `/portfolio`: smooth-scrolls to `#work`. On a gallery page: navigates to `/portfolio#work` and lands there instantly | n/a | Browser native / router |
+| Contact form | Submit | Only with the form on (the default). The lead form picked in the dashboard ([`LeadForm`](src/photographer-dashboard/contacts/LeadForm.jsx)): errors under each field on send, updating as they're fixed; valid, it saves the response and makes the visitor a lead in Contacts (`submitForm`), then shows the form's thank-you with **Send another**. Form off or deleted: the email button instead | n/a | React state + `store-v3:contact-forms` |
+| Email row | Click | Only beside a form. Opens `mailto:` | n/a | Browser native |
 | "Back to top" | Click / hover | Smooth-scrolls to the top. Text `type-3 → type-0` on hover | `scrollTo({ top: 0, behavior: 'smooth' })` | Browser native + Tailwind |
 
 ## Website (`/site`): [src/website/WebsitePage.jsx](src/website/WebsitePage.jsx)

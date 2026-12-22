@@ -318,7 +318,7 @@ The editor has four parts (Profile, Intro, Work, Contact), picked like the galle
   - Section title.
   - Categories: rename inline, ↑/↓ to reorder, and a switch to hide one along with all its galleries.
   - Galleries: search (✕ clears it and goes back to the first 20), genre tabs (All + each genre), 20 at a time with Show more. Tap a title to rename it (Enter or clicking away saves, Esc cancels). The switch hides the gallery, greying its thumbnail and adding a "Hidden" tag.
-- **Contact:** Heading (empty means the default), switches for Availability, Location and Instagram, and the header's Enquire button.
+- **Contact:** Heading (empty means the default); the note "The main button emails <email> — change it under Profile." only while no form shows; ENQUIRY FORM: **Show a form** (hint "Everyone who sends it lands in Contacts as a lead"; off: "Off: a button that emails <email>"), and while on, the same `LeadFormPicker` as the portfolio's Contact editor: a **Form** `Select` (a bottom sheet on phones) of every form in Contacts → Forms, the line "Its fields, button and thank-you message are set in Forms." and an outline **Edit form** that opens that form's builder. A deleted form shows "That form was deleted. Visitors see an email button until you choose another." (the Select reads "Choose a form…"); with no forms at all, "You have no forms. Visitors see an email button until you make one." and **Go to Forms**. Then switches for Availability, Location and Instagram, and the header's Enquire button. The subtitle reads "Shows a lead form" or "Email button and header".
 - **Reset all** asks first, then restores every portfolio default.
 
 ## Website › Home page
@@ -566,9 +566,9 @@ A kit's settings only, edited like a gallery's Design step, with the sidebar hid
 | Click a form, or ⋯ → **Edit** | Opens the builder. |
 | Responses link, or ⋯ → **View leads** | Opens Contacts on Leads, filtered to everyone who answered that form. |
 | ⋯ → **Share** / **Open form** / **Duplicate** | Share dialog; the public form in a new tab; a copy named "<name> copy" (toast "<name> copy made"). |
-| Open **Forms** the first time | Website enquiry is already there, tagged **On website** (the tag follows whichever form the website shows, and goes when Contact or its form is off). |
-| ⋯ → **Delete** | Asks "Delete <name>? Its link and embeds stop working. The leads it brought in stay in Contacts." and, for the form the website shows, adds "Your website’s Contact section shows it: visitors will see an email button instead until you choose another form." Toast "<name> deleted". Its responses stay on the contacts. |
-| Builder: "website’s Contact section" link | Only on the form the website shows. Opens Website → Home with the Contact editor open (`?part=contact`). |
+| Open **Forms** the first time | Website enquiry is already there, tagged **On website** and **On portfolio** (each tag follows whichever form that page shows, and goes when its form is off or, for the website, Contact is hidden). |
+| ⋯ → **Delete** | Asks "Delete <name>? Its link and embeds stop working. The leads it brought in stay in Contacts." and, for a form in use, adds "Your website’s Contact section shows it: …", "Your portfolio’s Contact footer shows it: …" or "Your website’s Contact section and your portfolio’s Contact footer show it: visitors will see an email button instead until you choose another form." Toast "<name> deleted". Its responses stay on the contacts. |
+| Builder: "website’s Contact section" / "portfolio’s Contact footer" links | Only on a form that page shows. Open the Website tab on that page with its Contact editor open (`?part=contact`, `?page=portfolio&part=contact`). |
 | Builder: title | Click to rename in place (Enter or click away saves, Esc cancels). |
 | Builder: Heading, Intro, Button, Thank-you message | Save as you type (with character counters); the preview follows. |
 | Builder: click a field | Opens its settings under it (another click closes): Label (empty goes back to the default on blur), Placeholder, Options (dropdowns, one per line; "Add at least one option" when empty), Required. |

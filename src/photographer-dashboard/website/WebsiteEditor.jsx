@@ -1,16 +1,17 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowDown, ArrowUp, CaretDown, PencilSimple, Plus, Star, Trash, X } from '@phosphor-icons/react'
+import { ArrowDown, ArrowUp, CaretDown, Plus, Star, Trash, X } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import { notify } from '../../gallery/lib/actions'
 import EditorPane from '../../gallery/templates/editor/EditorPane'
 import { Segmented, TextField } from '../../gallery/templates/cover/controls'
 import { LIMITS, PORTFOLIO_COUNTS, SECTIONS, formatPrice, landscapePhotos, newId, portraitPhotos } from '../../website/data/config'
 import { formatDate } from '../../portfolio/data/portfolio'
-import { Button, Checkbox, Field, Section, Select, Switch, Tag, Tooltip } from '../../components/ui'
+import { Button, Checkbox, Field, Section, Switch, Tag, Tooltip } from '../../components/ui'
 import { PriceInput, ease } from '../components/ui'
 import { useForms } from '../contacts/forms'
+import LeadFormPicker from '../contacts/LeadFormPicker'
 
 /** The website's parts, as the parts rail and the chips list them. `target` is where the preview scrolls. */
 export const PART_META = {
@@ -576,8 +577,7 @@ function ContactEditor({ w }) {
   const s = w.state.contact
   const p = w.profile
   const { forms } = useForms()
-  const picked = forms.find((f) => f.id === s.formId)
-  const showsForm = s.form && picked
+  const showsForm = s.form && forms.some((f) => f.id === s.formId)
   return (
     <div>
       <Section title="Text">
@@ -587,30 +587,7 @@ function ContactEditor({ w }) {
       </Section>
       <Section title="Enquiry form">
         <Toggle label="Show a form" hint={s.form ? 'Everyone who sends it lands in Contacts as a lead' : `Off: a button that emails ${p.email}`} checked={s.form} onChange={(v) => w.setContact({ form: v })} />
-        {s.form && (
-          forms.length ? (
-            <>
-              <Select
-                size="lg"
-                label="Form"
-                value={picked ? picked.id : ''}
-                placeholder="Choose a form…"
-                onChange={(id) => w.setContact({ formId: id })}
-                options={forms.map((f) => ({ value: f.id, label: f.name }))}
-                className="w-full"
-              />
-              {picked
-                ? <p className="text-12-r text-type-2">Its fields, button and thank-you message are set in Forms.</p>
-                : <p className="text-12-r text-type-warning">That form was deleted. Visitors see an email button until you choose another.</p>}
-              {picked && <Button as={Link} to={`/dashboard/contacts/forms/${picked.id}`} variant="outline" size="md" icon={PencilSimple} className="w-full">Edit form</Button>}
-            </>
-          ) : (
-            <>
-              <p className="text-12-r text-type-warning">You have no forms. Visitors see an email button until you make one.</p>
-              <Button as={Link} to="/dashboard/contacts/forms" variant="outline" size="md" icon={Plus} className="w-full">Go to Forms</Button>
-            </>
-          )
-        )}
+        {s.form && <LeadFormPicker value={s.formId} onChange={(id) => w.setContact({ formId: id })} />}
       </Section>
       <Section title="Details beside it">
         <Toggle label="Email" hint={p.email} checked={s.email} onChange={(v) => w.setContact({ email: v })} />

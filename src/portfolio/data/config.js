@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react'
 import { persisted, readJSON } from '../../lib/persisted'
 import { profile as baseProfile, galleries as baseGalleries, genres as baseGenres } from './portfolio'
+import { WEBSITE_FORM_ID } from '../../photographer-dashboard/contacts/forms'
 
 // Portfolio settings: what the photographer changes about their portfolio page in the dashboard.
 //
@@ -8,7 +9,9 @@ import { profile as baseProfile, galleries as baseGalleries, genres as baseGenre
 //   photo   — the portrait: null (default), { id } (a portfolio photo) or { src, w, h } (an upload)
 //   intro   — the hero's greeting, buttons and facts strip
 //   work    — section title, gallery titles, hidden galleries/genres, genre labels and order
-//   contact — the closing section's heading and rows, and the header's Enquire button
+//   contact — the closing section's heading and rows, its lead form (form on/off, formId: one of the
+//             dashboard's Contacts → Forms, the pre-built Website enquiry form by default; off or
+//             deleted: the email button), and the header's Enquire button
 //
 // Like the gallery's settings, saved to this browser and shared with the dashboard's preview.
 
@@ -31,7 +34,7 @@ const DEFAULT = {
   photo: null,
   intro: { greeting: null, buttons: true, facts: true, factList: { availability: true, focus: true, location: true, experience: true } },
   work: { title: null, titles: {}, hidden: [], hiddenGenres: [], genreLabels: {}, genreOrder: null },
-  contact: { heading: null, availability: true, location: true, social: true, enquire: true },
+  contact: { heading: null, form: true, formId: WEBSITE_FORM_ID, availability: true, location: true, social: true, enquire: true },
 }
 
 const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {})
@@ -53,7 +56,7 @@ function load() {
       genreLabels: obj(s.work?.genreLabels),
       genreOrder: Array.isArray(s.work?.genreOrder) ? s.work.genreOrder : null,
     },
-    contact: { ...DEFAULT.contact, ...obj(s.contact) },
+    contact: (({ formId, ...c }) => ({ ...c, form: c.form !== false, formId: typeof formId === 'string' && formId ? formId : WEBSITE_FORM_ID }))({ ...DEFAULT.contact, ...obj(s.contact) }),
   }
 }
 
@@ -142,4 +145,13 @@ export function usePortfolio() {
     toggleGenre: (id) => toggleIn('hiddenGenres', id),
     reset,
   }
+}
+
+/**
+ * The id of the lead form the portfolio's Contact footer shows, or null when its form is off. For the
+ * dashboard's Forms list and builder, which tag the forms that are in use.
+ */
+export function usePortfolioFormId() {
+  const [s] = store.use()
+  return s.contact.form ? s.contact.formId : null
 }
