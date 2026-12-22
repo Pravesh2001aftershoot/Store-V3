@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ArrowUpRight, Check, CheckCircle, EnvelopeSimple, InstagramLogo, MapPin, ArrowRight } from '@phosphor-icons/react'
-import { Accordion, Button, Field, Reveal, SplitText } from '../components/ui'
+import { ArrowUpRight, Check, EnvelopeSimple, InstagramLogo, MapPin, ArrowRight } from '@phosphor-icons/react'
+import { Accordion, Button, Reveal, SplitText } from '../components/ui'
 import { cn } from '../lib/utils'
 import { scrollToEl, usePreviewTarget } from '../lib/embed'
 import { ProjectCard } from '../portfolio/components/ProjectCard'
 import { formatPrice, useWebsite } from './data/config'
+import LeadForm from '../photographer-dashboard/contacts/LeadForm'
+import { getForm, submitForm, subscribeForms } from '../photographer-dashboard/contacts/forms'
 
 const ease = [0.22, 1, 0.36, 1]
 const NAV = { about: 'About', portfolio: 'Work', pricing: 'Pricing', faq: 'FAQ', contact: 'Contact' }
@@ -263,20 +265,15 @@ function Faq({ w }) {
 
 // ── Contact ─────────────────────────────────────────────────────────────────
 
+/**
+ * Contact: heading, intro and details on the left; the lead form picked in the dashboard (Contacts →
+ * Forms; the pre-built Website enquiry form by default) on the right. Sending it makes the visitor a
+ * lead in Contacts (`submitForm`). Form off, or its form deleted: an email button instead.
+ */
 function Contact({ w }) {
   const { contact, profile } = w
-  const [sent, setSent] = useState(false)
-  const [form, setForm] = useState({ name: '', email: '', date: '', message: '' })
-  const [tried, setTried] = useState(false)
-  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
-  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)
-  const errors = { name: !form.name.trim() && 'Please add your name', email: !emailOk && 'Please add a valid email', message: !form.message.trim() && 'Tell me a little about your plans' }
-  const submit = (e) => {
-    e.preventDefault()
-    setTried(true)
-    if (Object.values(errors).some(Boolean)) return
-    setSent(true)
-  }
+  const leadForm = useSyncExternalStore(subscribeForms, () => getForm(contact.formId), () => getForm(contact.formId))
+  const showForm = contact.form && leadForm
   const rows = [
     contact.email && { k: 'Email', v: profile.email, href: `mailto:${profile.email}`, icon: EnvelopeSimple },
     contact.location && { k: 'Location', v: profile.location, icon: MapPin },
@@ -304,44 +301,17 @@ function Contact({ w }) {
               })}
             </Reveal>
           )}
-          {!contact.form && (
+          {!showForm && (
             <Reveal delay={0.2} className="mt-8">
               <Button as="a" href={`mailto:${profile.email}`} size="2xl" icon={ArrowRight} iconPosition="right" interaction="slide" className="max-sm:w-full">{contact.button}</Button>
             </Reveal>
           )}
         </div>
 
-        {contact.form && (
+        {showForm && (
           <Reveal delay={0.1} className="lg:col-span-7">
             <div className="rounded-2xl border border-border bg-surface-1 p-5 md:p-8">
-              {sent ? (
-                <div className="flex flex-col items-center py-12 text-center">
-                  <CheckCircle size={24} weight="fill" className="text-type-success" />
-                  <p className="mt-4 text-20-m text-type-0">Thanks, {form.name.split(' ')[0]}!</p>
-                  <p className="mt-1 max-w-[360px] text-14-r-p text-type-2">Your message is on its way. I’ll reply to {form.email} within two working days.</p>
-                  <Button size="xl" variant="ghost" className="mt-6" onClick={() => { setSent(false); setTried(false); setForm({ name: '', email: '', date: '', message: '' }) }}>Send another</Button>
-                </div>
-              ) : (
-                <form onSubmit={submit} noValidate className="space-y-4">
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <Field label="Name" value={form.name} onChange={set('name')} autoComplete="name" error={tried && errors.name} />
-                    <Field label="Email" type="email" value={form.email} onChange={set('email')} autoComplete="email" error={tried && errors.email} />
-                  </div>
-                  {contact.date && <Field label="Event date (optional)" type="date" value={form.date} onChange={set('date')} />}
-                  <label className="block">
-                    <span className="mb-1.5 block text-13-m text-type-1">Message</span>
-                    <textarea
-                      value={form.message}
-                      onChange={set('message')}
-                      rows={5}
-                      className={cn('w-full resize-none rounded-lg border border-input bg-surface-1 px-3.5 py-3 text-14-r text-type-0 outline-none transition placeholder:text-type-3 focus:border-edge-0 focus:ring-4 focus:ring-focus-halo', tried && errors.message && 'border-destructive')}
-                      placeholder="Where, when, and what you have in mind"
-                    />
-                    {tried && errors.message && <span className="mt-1 block text-12-r text-type-error">{errors.message}</span>}
-                  </label>
-                  <Button type="submit" size="2xl" icon={ArrowRight} iconPosition="right" interaction="slide" className="w-full sm:w-auto">{contact.button}</Button>
-                </form>
-              )}
+              <LeadForm key={leadForm.id} form={leadForm} onSubmit={(values) => submitForm(leadForm.id, values)} />
             </div>
           </Reveal>
         )}

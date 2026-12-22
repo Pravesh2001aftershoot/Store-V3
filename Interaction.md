@@ -661,7 +661,7 @@ Shared by both portfolio pages.
 | Portfolio card | Hover / click | [`ProjectCard`](#projectcard-and-projectrow-srcportfoliocomponentsprojectcardjsx) scrub; opens `/portfolio/<slug>` | n/a | framer-motion / router |
 | "View full portfolio" | Click | Navigates to `/portfolio` | n/a | router |
 | FAQ | Click a question | [Accordion](#accordion-srccomponentsuiindexjsx); the first starts open | n/a | framer-motion |
-| Contact form | Submit | Validates name, email format and message; errors show under each field (`Field` `error`, `destructive` border). Valid: the form is replaced by "Thanks, <first name>!" and **Send another** resets it. Nothing is sent | n/a | React state |
+| Contact form | Submit | The lead form picked in the dashboard ([`LeadForm`](src/photographer-dashboard/contacts/LeadForm.jsx)). Checks its visible fields (required ones, email format); errors show under each field and update as they're fixed. Valid: saves the response and makes the visitor a lead in Contacts (`submitForm`), then the form's thank-you message replaces it, with **Send another**. Form off or deleted: an email button (`mailto:`) instead | n/a | React state + `store-v3:contact-forms` |
 | Dashboard preview | Message from the Website tab | Smooth-scrolls to `top` or the section id (64px offset) | `usePreviewTarget` + `scrollToEl` | Browser native |
 
 ## Portfolio gallery (`/portfolio/:slug`): [src/portfolio/ProjectPage.jsx](src/portfolio/ProjectPage.jsx)

@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react'
 import { persisted, readJSON } from '../../lib/persisted'
 import { allWorkPhotos, usePortfolio } from '../../portfolio/data/config'
+import { WEBSITE_FORM_ID } from '../../photographer-dashboard/contacts/forms'
 
 // Website settings: the photographer's static site at /site, built in the dashboard's Website tab.
 //
@@ -8,7 +9,9 @@ import { allWorkPhotos, usePortfolio } from '../../portfolio/data/config'
 //   order     — the order of the movable sections (About, Portfolio, Pricing, FAQ). Hero is always
 //               first and Contact always last.
 //   hidden    — section ids that are switched off
-//   hero, about, portfolio, pricing, faq, contact — each section's content
+//   hero, about, portfolio, pricing, faq, contact — each section's content. contact.form shows a lead
+//               form, contact.formId picks which one (one of the dashboard's Contacts → Forms; the
+//               pre-built Website enquiry form by default). Off, or the form deleted: an email button.
 //
 // Text left empty falls back to the default (shown as the field's placeholder). Photos are stored as
 // { id } of a portfolio photo; null uses the default. Saved to this browser and shared with the
@@ -68,7 +71,7 @@ export const DEFAULT = {
       { id: 'faq-4', q: 'Can we order prints and albums?', a: 'Everything is available straight from your online gallery — prints, wall art and albums, shipped to your door.' },
     ],
   },
-  contact: { heading: '', body: '', form: true, date: true, email: true, location: true, social: true, button: '' },
+  contact: { heading: '', body: '', form: true, formId: WEBSITE_FORM_ID, email: true, location: true, social: true, button: '' },
 }
 
 /** What empty fields show (and the editor's placeholders). Some read the portfolio profile. */
@@ -119,7 +122,7 @@ function load() {
       })),
     },
     faq: { ...faq, items: arr(faq.items).filter((f) => f && f.id).map((f) => ({ id: f.id, q: str(f.q), a: str(f.a) })) },
-    contact: { ...DEFAULT.contact, ...obj(s.contact) },
+    contact: (({ date, ...c }) => ({ ...c, formId: str(c.formId) || WEBSITE_FORM_ID }))({ ...DEFAULT.contact, ...obj(s.contact) }), // eslint-disable-line no-unused-vars
   }
 }
 
@@ -218,6 +221,15 @@ export function useWebsite() {
     ...setters, toggleSection, moveSection, resetSection, reset,
     isHidden: (id) => state.hidden.includes(id),
   }
+}
+
+/**
+ * The id of the lead form the website shows, or null when it shows none (Contact hidden or its form
+ * switched off). For the dashboard's Forms list, without loading the whole website.
+ */
+export function useWebsiteFormId() {
+  const [s] = store.use()
+  return !s.hidden.includes('contact') && s.contact.form ? s.contact.formId : null
 }
 
 /** Formats a package price: "$2,400". */

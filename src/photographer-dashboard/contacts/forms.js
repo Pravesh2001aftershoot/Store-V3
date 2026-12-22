@@ -8,7 +8,10 @@ import { EMAIL_RE, cleanPhone, emailKey, phoneOk, upsertContact } from './contac
 //
 // Stored under `store-v3:contact-forms`:
 //   { forms: [{ id, name, heading, intro, submitLabel, success, fields: [Field], created, updated }],
-//     responses: [{ id, formId, formName, email, name, answers: [{ id, kind, label, value }], at }] }
+//     responses: [{ id, formId, formName, email, name, answers: [{ id, kind, label, value }], at }],
+//     seeded: true }
+// `seeded`: the pre-built Website enquiry form (`WEBSITE_FORM_ID`) has been added. It's added once,
+// on first load, so deleting it sticks.
 // Field: { id, kind, label, placeholder, required, hidden, options? }.
 // A response points at its contact by `email` (the contact's key), never by id: the contact can be
 // edited, saved from a gallery or deleted and the response still finds the right person.
@@ -115,12 +118,13 @@ const cleanResponse = (r) => ({
 
 const load = (k) => {
   const saved = readJSON(k, {})
+  const forms = Array.isArray(saved?.forms) ? saved.forms.filter((f) => f?.id).map(cleanForm) : []
   return {
-    forms: Array.isArray(saved?.forms) ? saved.forms.filter((f) => f?.id).map(cleanForm) : [],
+    forms: saved?.seeded || forms.some((f) => f.id === WEBSITE_FORM_ID) ? forms : [...forms, websiteForm()],
     responses: Array.isArray(saved?.responses) ? saved.responses.filter((r) => r?.id && r.formId && r.email).map(cleanResponse) : [],
+    seeded: true,
   }
 }
-const store = persisted(KEY, load)
 
 /** The starting point for New form: an enquiry form with the details most photographers ask for. */
 export function blankForm(name = 'Enquiry form') {
@@ -137,6 +141,32 @@ export function blankForm(name = 'Enquiry form') {
     ],
   })
 }
+
+/**
+ * The form every account starts with: the website's Contact section shows it (`contact.formId` in
+ * `src/website/data/config.js`). No heading or intro, since the section has its own beside it. It's a
+ * normal form: edit, share, duplicate or delete it like any other.
+ */
+export const WEBSITE_FORM_ID = 'form-website'
+export function websiteForm() {
+  const created = Date.UTC(2026, 0, 1)
+  return cleanForm({
+    id: WEBSITE_FORM_ID,
+    name: 'Website enquiry',
+    heading: '',
+    intro: '',
+    submitLabel: 'Send enquiry',
+    success: 'Thanks! Your message is on its way. I’ll reply within two working days.',
+    fields: [
+      newField('name'), newField('email'), newField('date'),
+      { ...newField('message'), placeholder: 'Where, when, and what you have in mind', required: true },
+    ],
+    created,
+    updated: created,
+  })
+}
+
+const store = persisted(KEY, load)
 
 // ---- Values and validation (shared by the public form and the builder's preview) ----
 

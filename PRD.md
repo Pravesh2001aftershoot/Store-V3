@@ -207,7 +207,7 @@ A one-page website the photographer builds in the dashboard's Website tab (see [
 | S4 | Portfolio: heading, intro, 3 or 6 gallery cards (picked, or the newest), and a button to the full portfolio (`/portfolio`) | ✅ |
 | S5 | Pricing: up to 4 packages with price, unit, description and inclusions; one can be highlighted as "Most popular"; each enquires via Contact; a small-print note | ✅ |
 | S6 | FAQ: accordion of up to 12 questions, first one open | ✅ |
-| S7 | Contact: enquiry form (name, email, optional event date, message) with inline validation and a thank-you state, or an email button; email, location and Instagram rows | ✅ (the form sends nothing in the prototype) |
+| S7 | Contact: a lead form built in the dashboard's Contacts → Forms (the pre-built Website enquiry form by default: name, email, optional event date, message) with inline validation and its thank-you, or an email button; email, location and Instagram rows. A sent form makes the visitor a lead in Contacts | ✅ (saved in this browser; the photographer isn't emailed) |
 | S8 | Sections can be reordered (About to FAQ) and hidden; every edit shows live in the dashboard preview | ✅ |
 
 ### 5.9 Campaign banners and coupons (client side)

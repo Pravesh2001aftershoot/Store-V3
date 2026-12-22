@@ -1,15 +1,16 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowDown, ArrowUp, CaretDown, Plus, Star, Trash, X } from '@phosphor-icons/react'
+import { ArrowDown, ArrowUp, CaretDown, PencilSimple, Plus, Star, Trash, X } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import { notify } from '../../gallery/lib/actions'
 import EditorPane from '../../gallery/templates/editor/EditorPane'
 import { Segmented, TextField } from '../../gallery/templates/cover/controls'
 import { LIMITS, PORTFOLIO_COUNTS, SECTIONS, formatPrice, landscapePhotos, newId, portraitPhotos } from '../../website/data/config'
 import { formatDate } from '../../portfolio/data/portfolio'
-import { Button, Checkbox, Field, Section, Switch, Tag, Tooltip } from '../../components/ui'
+import { Button, Checkbox, Field, Section, Select, Switch, Tag, Tooltip } from '../../components/ui'
 import { PriceInput, ease } from '../components/ui'
+import { useForms } from '../contacts/forms'
 
 /** The website's parts, as the parts rail and the chips list them. `target` is where the preview scrolls. */
 export const PART_META = {
@@ -19,7 +20,7 @@ export const PART_META = {
   portfolio: { title: 'Portfolio', detail: 'A few galleries, then the full portfolio', target: 'portfolio' },
   pricing: { title: 'Pricing', detail: 'Packages and prices', target: 'pricing' },
   faq: { title: 'FAQ', detail: 'Questions clients ask', target: 'faq' },
-  contact: { title: 'Contact', detail: 'Enquiry form and details', target: 'contact' },
+  contact: { title: 'Contact', detail: 'Lead form and details', target: 'contact' },
 }
 
 /**
@@ -69,7 +70,7 @@ const subtitles = {
   portfolio: (w) => `${w.portfolio.galleries.length} galleries · links to your portfolio`,
   pricing: (w) => `${w.pricing.packages.length} ${w.pricing.packages.length === 1 ? 'package' : 'packages'}`,
   faq: (w) => `${w.faq.items.length} ${w.faq.items.length === 1 ? 'question' : 'questions'}`,
-  contact: (w) => (w.state.contact.form ? 'Enquiry form on' : 'Email button only'),
+  contact: (w) => (w.state.contact.form ? 'Shows a lead form' : 'Email button only'),
 }
 
 // ── Shared bits ─────────────────────────────────────────────────────────────
@@ -574,16 +575,42 @@ function FaqEditor({ w }) {
 function ContactEditor({ w }) {
   const s = w.state.contact
   const p = w.profile
+  const { forms } = useForms()
+  const picked = forms.find((f) => f.id === s.formId)
+  const showsForm = s.form && picked
   return (
     <div>
       <Section title="Text">
         <Text label="Heading" value={s.heading} onChange={(v) => w.setContact({ heading: v })} limit={LIMITS.heading} placeholder={w.fallbacks.contactHeading} multiline />
         <Text label="Intro" value={s.body} onChange={(v) => w.setContact({ body: v })} limit={LIMITS.intro} placeholder={w.fallbacks.contactBody} multiline />
-        <Text label="Button" value={s.button} onChange={(v) => w.setContact({ button: v })} limit={LIMITS.button} placeholder={w.fallbacks.contactButton} hint={s.form ? 'Sends the form' : 'Opens an email to you'} />
+        {!showsForm && <Text label="Button" value={s.button} onChange={(v) => w.setContact({ button: v })} limit={LIMITS.button} placeholder={w.fallbacks.contactButton} hint="Opens an email to you" />}
       </Section>
-      <Section title="Enquiry form" hint={`Enquiries go to ${p.email}.`}>
-        <Toggle label="Show the form" hint="Name, email and message. Off: an email button instead" checked={s.form} onChange={(v) => w.setContact({ form: v })} />
-        <Toggle label="Ask for the event date" hint="Optional for visitors" checked={s.date} disabled={!s.form} onChange={(v) => w.setContact({ date: v })} />
+      <Section title="Enquiry form">
+        <Toggle label="Show a form" hint={s.form ? 'Everyone who sends it lands in Contacts as a lead' : `Off: a button that emails ${p.email}`} checked={s.form} onChange={(v) => w.setContact({ form: v })} />
+        {s.form && (
+          forms.length ? (
+            <>
+              <Select
+                size="lg"
+                label="Form"
+                value={picked ? picked.id : ''}
+                placeholder="Choose a form…"
+                onChange={(id) => w.setContact({ formId: id })}
+                options={forms.map((f) => ({ value: f.id, label: f.name }))}
+                className="w-full"
+              />
+              {picked
+                ? <p className="text-12-r text-type-2">Its fields, button and thank-you message are set in Forms.</p>
+                : <p className="text-12-r text-type-warning">That form was deleted. Visitors see an email button until you choose another.</p>}
+              {picked && <Button as={Link} to={`/dashboard/contacts/forms/${picked.id}`} variant="outline" size="md" icon={PencilSimple} className="w-full">Edit form</Button>}
+            </>
+          ) : (
+            <>
+              <p className="text-12-r text-type-warning">You have no forms. Visitors see an email button until you make one.</p>
+              <Button as={Link} to="/dashboard/contacts/forms" variant="outline" size="md" icon={Plus} className="w-full">Go to Forms</Button>
+            </>
+          )
+        )}
       </Section>
       <Section title="Details beside it">
         <Toggle label="Email" hint={p.email} checked={s.email} onChange={(v) => w.setContact({ email: v })} />

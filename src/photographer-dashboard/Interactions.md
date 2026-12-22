@@ -343,7 +343,7 @@ The photographer's one-page website (`/site`), edited like a gallery's Design st
 - **Portfolio:** Heading, Intro, Button; **3 galleries / 6 galleries** (going down trims the picks). Featured: tick galleries in the order you want them (the order number shows as a dark tag); when the limit is reached the rest dim, and ticking one toasts "Up to N galleries — untick one first". **Clear picks** goes back to the newest. 12 at a time with Show more.
 - **Pricing:** Heading, Intro, Currency. Packages are collapsed cards (name, ★ if most popular, "$3,800 per wedding · 5 inclusions"); tap to open. Inside: Name, Price (a `$` field; empty on blur means 0), Per, Description, What’s included (edit in place, ✕ to remove, an emptied line is removed on blur, Add field + Enter or **Add**, 8 max), Most popular switch (turning it on turns it off on the others). **Add package** (up to 4) adds "Package N" and opens it. Trash removes at once and toasts "“Name” removed" with **Undo**.
 - **FAQ:** Heading; questions as collapsed cards. An incomplete one says "Not shown — add an answer" in amber. **Add question** (up to 12) adds a blank one and opens it; trash toasts "Question removed" with **Undo**.
-- **Contact:** Heading, Intro, Button (hint changes with the form); **Show the form** (off: an email button instead); **Ask for the event date** (dimmed while the form is off); Email, Location and Instagram switches with the profile values as hints.
+- **Contact:** Heading and Intro; **Button** only while no form shows (hint "Opens an email to you"). ENQUIRY FORM: **Show a form** (hint "Everyone who sends it lands in Contacts as a lead"; off: "Off: a button that emails <email>"); on, a **Form** `Select` (a bottom sheet on phones) of every form in Contacts → Forms, the line "Its fields, button and thank-you message are set in Forms." and an outline **Edit form** that opens that form's builder. A deleted form shows "That form was deleted. Visitors see an email button until you choose another." (the Select reads "Choose a form…"); with no forms at all, "You have no forms. Visitors see an email button until you make one." and **Go to Forms**. Then Email, Location and Instagram switches with the profile values as hints.
 - **Reset section** / **Reset website** ask first, then toast "<Section> reset" / "Website reset".
 
 ### The website (`/site`)
@@ -351,7 +351,7 @@ The photographer's one-page website (`/site`), edited like a gallery's Design st
 - The Hero button and every package's **Enquire about <name>** go to Contact.
 - Portfolio cards open the gallery's portfolio page (hover scrubs through photos, as on the portfolio). The button opens `/portfolio`; below 768px it's full width under the cards.
 - FAQ is the shared `Accordion`, first answer open.
-- The contact form checks name, email format and message on **Send**, showing the error under each field; once valid it shows "Thanks, <first name>!" with **Send another**. Nothing is sent.
+- The Contact section's form is the picked lead form (`LeadForm`), and behaves like the public form: errors under each field on send, then the form's thank-you with **Send another**; the visitor becomes a lead in Contacts (or is matched to an existing contact) and the response is listed on them.
 - With every section off, the page says "This site has no sections switched on yet."
 
 ## Brand kit
@@ -566,7 +566,9 @@ A kit's settings only, edited like a gallery's Design step, with the sidebar hid
 | Click a form, or ⋯ → **Edit** | Opens the builder. |
 | Responses link, or ⋯ → **View leads** | Opens Contacts on Leads, filtered to everyone who answered that form. |
 | ⋯ → **Share** / **Open form** / **Duplicate** | Share dialog; the public form in a new tab; a copy named "<name> copy" (toast "<name> copy made"). |
-| ⋯ → **Delete** | Asks "Delete <name>? Its link and embeds stop working. The leads it brought in stay in Contacts." Toast "<name> deleted". Its responses stay on the contacts. |
+| Open **Forms** the first time | Website enquiry is already there, tagged **On website** (the tag follows whichever form the website shows, and goes when Contact or its form is off). |
+| ⋯ → **Delete** | Asks "Delete <name>? Its link and embeds stop working. The leads it brought in stay in Contacts." and, for the form the website shows, adds "Your website’s Contact section shows it: visitors will see an email button instead until you choose another form." Toast "<name> deleted". Its responses stay on the contacts. |
+| Builder: "website’s Contact section" link | Only on the form the website shows. Opens Website → Home with the Contact editor open (`?part=contact`). |
 | Builder: title | Click to rename in place (Enter or click away saves, Esc cancels). |
 | Builder: Heading, Intro, Button, Thank-you message | Save as you type (with character counters); the preview follows. |
 | Builder: click a field | Opens its settings under it (another click closes): Label (empty goes back to the default on blur), Placeholder, Options (dropdowns, one per line; "Add at least one option" when empty), Required. |

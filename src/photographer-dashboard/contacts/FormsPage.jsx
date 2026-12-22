@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowSquareOut, ClipboardText, Copy, DotsThree, PencilSimple, Plus, ShareNetwork, Trash, UsersThree } from '@phosphor-icons/react'
-import { Button, IconButton, Menu } from '../../components/ui'
+import { Button, IconButton, Menu, Tag } from '../../components/ui'
 import { plural } from '../../lib/utils'
 import { notify } from '../../gallery/lib/actions'
 import { BottomCTA, Empty, PageHeader } from '../components/ui'
 import { usePhone } from '../lib/hooks'
 import { fmtDate } from '../store/orders'
+import { useWebsiteFormId } from '../../website/data/config'
 import { formUrl, useForms, visibleFields } from './forms'
 import ShareFormDialog from './ShareFormDialog'
 
@@ -16,17 +17,22 @@ export const leadsPath = (formId) => `/dashboard/contacts?type=lead&source=form:
 /**
  * Forms (`/dashboard/contacts/forms`): the photographer's lead forms. Each row: name, how many fields
  * show, responses (a link to those leads in Contacts), the last response, and ⋯ (Edit, Share, Open
- * form, View leads, Duplicate, Delete). New form makes an enquiry form and opens the builder.
+ * form, View leads, Duplicate, Delete). The form the website's Contact section shows is tagged
+ * "On website". New form makes an enquiry form and opens the builder. Every account starts with the
+ * pre-built Website enquiry form.
  */
 export default function FormsPage() {
   const { forms, create, duplicate, remove } = useForms()
   const navigate = useNavigate()
   const phone = usePhone()
   const [sharing, setSharing] = useState(null)
+  const onSite = useWebsiteFormId()
+  const siteTag = (f) => f.id === onSite && <Tag tone="success">On website</Tag>
 
   const make = () => { const f = create(); navigate(`/dashboard/contacts/forms/${f.id}`) }
   const del = (f) => {
-    if (!window.confirm(`Delete ${f.name}? Its link and embeds stop working. The leads it brought in stay in Contacts.`)) return
+    const site = f.id === onSite ? ' Your website’s Contact section shows it: visitors will see an email button instead until you choose another form.' : ''
+    if (!window.confirm(`Delete ${f.name}? Its link and embeds stop working. The leads it brought in stay in Contacts.${site}`)) return
     remove(f.id)
     notify(`${f.name} deleted`)
   }
@@ -54,7 +60,7 @@ export default function FormsPage() {
   return (
     <div className="mx-auto flex min-h-[calc(100svh-56px)] max-w-[1400px] flex-col px-4 pb-6 pt-6 sm:min-h-svh sm:pb-24 md:px-8 md:pt-10">
       <PageHeader title="Forms" actions={!phone && forms.length > 0 && newForm} />
-      <p className="mt-2 max-w-[640px] text-14-r text-type-2">Build an enquiry form, share its link or embed it on your website. Everyone who sends it lands in Contacts as a lead, and someone already in Contacts is never added twice.</p>
+      <p className="mt-2 max-w-[640px] text-14-r text-type-2">Build an enquiry form, share its link or embed it on another site. Website enquiry is the form your website’s Contact section shows. Everyone who sends it lands in Contacts as a lead, and someone already in Contacts is never added twice.</p>
 
       {forms.length === 0 ? (
         <div className="mt-8">
@@ -67,7 +73,7 @@ export default function FormsPage() {
           {forms.map((f) => (
             <li key={f.id} className="flex items-center gap-3 py-3 pl-4 pr-2">
               <Link to={`/dashboard/contacts/forms/${f.id}`} className="min-w-0 flex-1">
-                <p className="truncate text-14-m text-type-0">{f.name}</p>
+                <p className="flex items-center gap-2"><span className="truncate text-14-m text-type-0">{f.name}</span>{siteTag(f)}</p>
                 <p className="truncate text-12-r text-type-2">{plural(visibleFields(f).length, 'field')} · {f.responses ? plural(f.responses, 'response') : 'No responses yet'}</p>
                 {f.lastAt && <p className="truncate text-12-r text-type-3">Last response {fmtDate(f.lastAt)}</p>}
               </Link>
@@ -92,7 +98,7 @@ export default function FormsPage() {
                 <tr key={f.id} className="transition hover:bg-surface-2-60">
                   <td className="px-4 py-3">
                     <Link to={`/dashboard/contacts/forms/${f.id}`} className="block min-w-0">
-                      <span className="block truncate text-14-m text-type-0">{f.name}</span>
+                      <span className="flex items-center gap-2"><span className="truncate text-14-m text-type-0">{f.name}</span>{siteTag(f)}</span>
                       <span className="block truncate text-12-r text-type-3">Made {fmtDate(f.created)}</span>
                     </Link>
                   </td>
