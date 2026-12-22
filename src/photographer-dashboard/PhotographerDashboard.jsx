@@ -16,7 +16,6 @@ import { AccountButton, Avatar } from '../components/ui'
 import { PHONE_BAR_H, usePhone, useWideNav } from './lib/hooks'
 import GalleriesPage from './galleries/GalleriesPage'
 import GalleryTab from './gallery/GalleryTab'
-import PortfolioTab from './portfolio/PortfolioTab'
 import CatalogsPage from './store/CatalogsPage'
 import StoreTab from './store/StoreTab'
 import ItemScreen from './store/ItemScreen'
@@ -63,10 +62,10 @@ const sidebarPref = persisted('store-v3:dash-sidebar', (k) => { const v = readJS
 /**
  * Photographer dashboard — where the photographer sets up what clients see:
  *   Galleries — one per client: photos, then the cover, grid, collection headings and footer
- *   Portfolio — profile, intro, which work is shown, contact
  *   Brand kit — logo, watermark and terms & conditions, shared by galleries
  *   Templates — whole gallery looks (cover, grid, headings, footer, colour, fonts): prebuilt, premium and your own; picked per gallery in Gallery info
- *   Website   — a static site (/site): hero, about, portfolio teaser, pricing, FAQ, contact
+ *   Website   — every public page in one tab: Home (the static site at /site: hero, about, portfolio
+ *               teaser, pricing, FAQ, contact) and Portfolio (/portfolio: profile, intro, which work is shown, contact)
  *   Store     — Catalogs: products, packages and prices (each gallery sells from one); Orders: every
  *               order clients have placed, with its items, delivery, customer and tracking
  *   Album designer — albums laid out spread by spread from a gallery's photos, proofed by the client, sent to the lab
@@ -116,7 +115,8 @@ export default function PhotographerDashboard() {
           <Route path="galleries/aftershoot" element={<AftershootAlbumsPage />} />
           <Route path="galleries/aftershoot/:albumId" element={<AftershootAlbumPage />} />
           <Route path="galleries/:galleryId/:step?" element={<GalleryTab />} />
-          <Route path="portfolio" element={<PortfolioTab />} />
+          {/* Portfolio is a page of the Website tab now; old links land on it. */}
+          <Route path="portfolio" element={<Navigate to="/dashboard/website?page=portfolio" replace />} />
           <Route path="website" element={<WebsiteTab />} />
           <Route path="brand-kit" element={<BrandKitsPage />} />
           <Route path="brand-kit/:kitId" element={<BrandKitTab />} />
@@ -190,7 +190,6 @@ const SECTIONS = [
       { to: ALBUMS_PATH, label: 'Aftershoot albums', icon: Aperture },
     ],
   },
-  { to: '/dashboard/portfolio', label: 'Portfolio', icon: UserCircle },
   { to: '/dashboard/website', label: 'Website', icon: Globe },
   { to: '/dashboard/brand-kit', label: 'Brand kit', icon: Palette },
   { to: '/dashboard/templates', label: 'Templates', icon: Layout },

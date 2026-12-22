@@ -239,7 +239,7 @@ function SiteEditor({ w, onPart }) {
 
       <p className="mt-4 rounded-xl bg-surface-2 px-4 py-3 text-12-r-p text-type-2">
         Your name, email, location and Instagram come from your profile — change them in{' '}
-        <Link to="/dashboard/portfolio" className="text-type-0 underline underline-offset-2">Portfolio</Link>.
+        <Link to="/dashboard/website?page=portfolio&part=profile" className="text-type-0 underline underline-offset-2">Portfolio › Profile</Link>.
       </p>
     </div>
   )
@@ -400,7 +400,7 @@ function PortfolioEditor({ w }) {
         )}
         <p className="rounded-xl bg-surface-2 px-3 py-2.5 text-12-r-p text-type-2">
           Only galleries shown on your portfolio are listed. Hide or rename them in{' '}
-          <Link to="/dashboard/portfolio" className="text-type-0 underline underline-offset-2">Portfolio</Link>.
+          <Link to="/dashboard/website?page=portfolio&part=work" className="text-type-0 underline underline-offset-2">Portfolio › Work</Link>.
         </p>
       </Section>
     </div>

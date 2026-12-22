@@ -9,7 +9,7 @@ src/photographer-dashboard/
 ├── PhotographerDashboard.jsx  Shell: sidebar (full / rail, switched by its collapse toggle, or expanded by any click on the rail (`onClickCapture` in `Sidebar`), and saved in `store-v3:dash-sidebar`; phone drawer; hidden via `matchPath` inside a gallery, an album and a store product / package screen), phone top bar, nested routes, Toaster
 ├── components/
 │   ├── PreviewFrame.jsx       Live preview: client page in an iframe, device widths, scaled to fit; optional toolbar `heading` + `actions`; `toolbar={false}` + controlled `device` / `reloadKey` when a screen puts the exported `PreviewTools` (device switch, reload, Open) in its own header
-│   ├── PartsRail.jsx          The docked editors' icon rail (Brand kit, Campaigns): groups of parts, a sliding pill, an "on" dot, tooltip with a detail line
+│   ├── PartsRail.jsx          The docked editors' icon rail (Website, Brand kit, Templates, Campaigns): groups of parts, a sliding pill, an "on" dot (`dot`), a dimmed off state (`muted`), tooltip with a detail line
 │   ├── InlineName.jsx│   ├── InlineName.jsx         Click-to-rename title (edits in the shared `Field`, `size="inline"`)
 │   ├── StorageCard.jsx        The plan's storage at the foot of the sidebar: card (progress ring round the icon, used / total, plan, Manage storage) or the rail's icon + "N% used"; reads nothing itself, the sidebar passes `PLAN` from `account/account.js`
 │   ├── AftershootAlbums.jsx   Galleries › Aftershoot albums building blocks: `AftershootAlbumCard`, `AftershootStatusTag`, `AftershootAlbumsEmpty`, `OpenAftershootButton`, `AlbumGalleryCard` (the album page's Create gallery / Open gallery card), `photoCount`
@@ -49,8 +49,7 @@ src/photographer-dashboard/
 │   ├── AnalyticsStep.jsx      Totals, download split, people list, person dialog, CSV export
 │   └── analytics.js           Sample analytics for a gallery (buildAnalytics), toCSV, ago, shortDate
 ├── portfolio/
-│   ├── PortfolioTab.jsx       /dashboard/portfolio: /portfolio preview + docked editor column + right-hand `PartsRail` (Profile, Intro, Work, Contact); chips + sheet below 960px; `?part=` in the URL
-│   └── PortfolioEditor.jsx    One `EditorPane` per part (`PART_META`: title, tooltip detail, preview target): Profile, Intro, Work, Contact
+│   └── PortfolioEditor.jsx    One `EditorPane` per part (`PART_META`: title, tooltip detail, preview target): Profile, Intro, Work, Contact. Rendered by `website/WebsiteTab.jsx` as the Portfolio page
 ├── brand/
 │   ├── BrandKitsPage.jsx      /dashboard/brand-kit: the home. Search + a grid of kit cards (`KitCard`: the kit's logo via `BrandLogo` inside `GalleryProvider id={kitScope(id)}`, Default tag, gallery count, what's on) with a ⋯ `Menu` (Edit brand kit, Rename, Duplicate, Make default, Delete), a dashed New brand kit tile, `BottomCTA` on phones
 │   ├── RenameKitDialog.jsx    The Rename dialog (name, 40 characters)
@@ -63,7 +62,7 @@ src/photographer-dashboard/
 │   ├── TemplateThumb.jsx      A template drawn as a small page (cover, heading sample, grid; no footer) from its four parts; not interactive, goes inside a `TemplateCard`
 │   └── summary.js             `summarise(data)`: part names, colours and font for the details dialog; `COLUMNS_FOR` (photos per row by grid size) for the thumbnail
 ├── website/
-│   ├── WebsiteTab.jsx         /dashboard/website: /site preview + docked editor column + right-hand `PartsRail` (Site settings, divider, sections in page order); chips + sheet below 960px; `?part=` in the URL
+│   ├── WebsiteTab.jsx         /dashboard/website: every public page in one tab. `PAGES` (home → /site + `WebsiteEditor`, portfolio → /portfolio + `PortfolioEditor`; each with its `PART_META`, rail groups and first part); a Home | Portfolio `Tabs` switch, the page's preview + docked editor column + shared `PartsRail`; chips + sheet below 960px; `?page=` and `?part=` in the URL
 │   └── WebsiteEditor.jsx      One `EditorPane` per part (`PART_META`: title, tooltip detail, preview target): Site settings, Hero, About, Portfolio, Pricing, FAQ, Contact
 ├── albums/
 │   ├── AlbumsPage.jsx         /dashboard/albums: album cards (first spread), status `Tabs`, card menu; exports `AlbumForm` (New album modal: gallery, title, size, cover, auto design, spread count)
@@ -168,13 +167,13 @@ The components in `components/` read dashboard L1 colour tokens, `--ui--{surface
 | `/dashboard` | Redirects to `/dashboard/galleries` |
 | `/dashboard/galleries` | `GalleriesPage` |
 | `/dashboard/galleries/:galleryId/:step?` | `GalleryTab`; `step` is `photos` (default), `design`, `settings`, `share` or `analytics`. An unknown gallery redirects to the list, an unknown step to Photos. |
-| `/dashboard/portfolio` | `PortfolioTab`; `?part=profile|intro|work|contact` picks the open editor (docked default: Profile) |
+| `/dashboard/portfolio` | Redirects to `/dashboard/website?page=portfolio` |
 | `/dashboard/brand-kit` | `BrandKitsPage`: every kit as a card |
 | `/dashboard/brand-kit/:kitId` | `BrandKitTab`; `?part=logo|watermark|terms` the open editor (docked default: Logo) |
 | `/dashboard/templates` | `TemplatesPage`: every template as a card |
 | `/dashboard/templates/:templateId` | `TemplateEditor` (custom templates only); `?part=cover|grid|headings|footer` the open editor (docked default: Cover) |
 | `/g/kit--<id>`, `/g/tpl--<id>` | A brand kit's or a custom template's preview: the sample gallery under its own scope (`kitPreviewMeta` in `useGalleryData`, for `isKitScope` / `isTemplateScope` ids). Not a real gallery: never listed |
-| `/dashboard/website` | `WebsiteTab`; `?part=site|hero|about|portfolio|pricing|faq|contact` picks the open editor (docked default: Hero) |
+| `/dashboard/website` | `WebsiteTab`; `?page=home|portfolio` picks the page (missing or unknown: home), `?part=` its open editor: home `site|hero|about|portfolio|pricing|faq|contact` (docked default: Hero), portfolio `profile|intro|work|contact` (docked default: Profile). Changing page clears `part` |
 | `/dashboard/store` | `CatalogsPage` |
 | `/dashboard/store/orders` | `OrdersPage`; `?status=pending|confirmed|cancelled|failed` picks the tab (none = All). Static segments rank above `:catalogId`, and catalog ids are generated (`cat…`), so they never clash. |
 | `/dashboard/store/orders/:orderId` | `OrderScreen`; an unknown order shows "Order not found". The sidebar stays. The list's query is passed in `location.state.from` so ← Orders returns to the same tab. |
@@ -336,11 +335,11 @@ and the emails sent, `useShareHistory()` = `forGallery('share-history', loadHist
 
 `useGridSettings()` (client) now starts from `useGridDefaults()`, the photographer's choice, and the URL only carries values that differ from it. The Layout menu and shared links behave as before.
 
-## Portfolio tab
+## Website tab › Portfolio page
 
 `usePortfolio()` (`portfolio/data/config.js`) returns the resolved profile (stored fields over the mock `profile`; empty text falls back), the visible `galleries` and `genres` (title and label overrides, hidden ones removed, genres in the photographer's order), `allGalleries` and `allGenres` for the editor, section settings and setters. `Hero`, `Contact`, `PortfolioHeader`, `WorkGrid`, `ProjectPage` and the gallery's `FooterSection` read from it instead of importing `profile` or `galleries` directly. The portrait is `{ id }` (a portfolio photo) or `{ src }` (an upload at 1200px, as a data URL in localStorage).
 
-## Website tab
+## Website tab › Home page
 
 `useWebsite()` (`src/website/data/config.js`) stores `{ site, order, hidden, hero, about, portfolio, pricing, faq, contact }` under `store-v3:website`:
 

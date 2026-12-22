@@ -1,26 +1,56 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { CurrencyDollar, EnvelopeSimple, GearSix, Images, Panorama, Question, SidebarSimple, UserCircle } from '@phosphor-icons/react'
-import { cn } from '../../lib/utils'
+import { CurrencyDollar, EnvelopeSimple, GearSix, Images, Panorama, Question, SidebarSimple, TextAa, UserCircle } from '@phosphor-icons/react'
 import { useWebsite } from '../../website/data/config'
 import PreviewFrame from '../components/PreviewFrame'
+import PartsRail from '../components/PartsRail'
 import { ease } from '../components/ui'
-import { IconButton, Tooltip } from '../../components/ui'
+import { Chip, IconButton, Tabs } from '../../components/ui'
 import { useDocked, usePhone, useTopOffset } from '../lib/hooks'
-import WebsiteEditor, { PART_META } from './WebsiteEditor'
+import WebsiteEditor, { PART_META as HOME_META } from './WebsiteEditor'
+import PortfolioEditor, { PART_META as PORTFOLIO_META } from '../portfolio/PortfolioEditor'
 
-const ICONS = { site: GearSix, hero: Panorama, about: UserCircle, portfolio: Images, pricing: CurrencyDollar, faq: Question, contact: EnvelopeSimple }
-const PART_IDS = Object.keys(PART_META)
 export const WEBSITE_PATH = '/site'
 
+const HOME_ICONS = { site: GearSix, hero: Panorama, about: UserCircle, portfolio: Images, pricing: CurrencyDollar, faq: Question, contact: EnvelopeSimple }
+const PORTFOLIO_ICONS = { profile: UserCircle, intro: TextAa, work: Images, contact: EnvelopeSimple }
+
 /**
- * Website — the photographer's static site (/site), built the way a gallery is designed: a live
- * preview, the picked part's editor docked on its right, and an icon rail of parts on the far right
- * (Site settings, a divider, then Hero, About, Portfolio, Pricing, FAQ, Contact). The part is in the
- * URL (`?part=`), so it can be linked to; the preview scrolls to it. Narrower than 960px: a
- * full-width preview with the parts as chips above it; picking one opens its editor as a bottom
- * sheet. Docked, the toolbar's last button hides or shows the editor column.
+ * The pages the tab edits. Each has its client URL, its parts (as rail groups, a divider between
+ * groups), the part open by default when docked, and its editor.
+ */
+const PAGES = {
+  home: {
+    label: 'Home',
+    src: WEBSITE_PATH,
+    meta: HOME_META,
+    first: 'hero',
+    groups: (w) => [['site'], ['hero', ...w.state.order, 'contact']].map((ids) => ids.map((id) => {
+      const hidden = w.isHidden(id)
+      return { id, title: HOME_META[id].title, icon: HOME_ICONS[id], detail: hidden ? 'Hidden from your website' : HOME_META[id].detail, muted: hidden }
+    })),
+    editor: (props, w, onPart) => <WebsiteEditor {...props} w={w} onPart={onPart} />,
+  },
+  portfolio: {
+    label: 'Portfolio',
+    src: '/portfolio',
+    meta: PORTFOLIO_META,
+    first: 'profile',
+    groups: () => [Object.keys(PORTFOLIO_META).map((id) => ({ id, title: PORTFOLIO_META[id].title, icon: PORTFOLIO_ICONS[id], detail: PORTFOLIO_META[id].detail }))],
+    editor: (props) => <PortfolioEditor {...props} />,
+  },
+}
+const PAGE_TABS = Object.entries(PAGES).map(([id, p]) => ({ id, label: p.label }))
+
+/**
+ * Website: every page of the photographer's public site in one tab: Home (the one-page site at
+ * /site) and Portfolio (/portfolio). A Home | Portfolio switch picks the page; then it works like a
+ * gallery's Design step: a live preview of that page, the picked part's editor docked on its right,
+ * and an icon rail of the page's parts on the far right. Page and part are in the URL (`?page=`,
+ * `?part=`), so either can be linked to; the preview scrolls to the part. Narrower than 960px: the
+ * switch, then the parts as chips, then a full-width preview; picking a part opens its editor as a
+ * bottom sheet. Docked, the toolbar's last button hides or shows the editor column.
  */
 export default function WebsiteTab() {
   const w = useWebsite()
@@ -28,49 +58,57 @@ export default function WebsiteTab() {
   const phone = usePhone()
   const top = useTopOffset()
   const [params, setParams] = useSearchParams()
-  const picked = PART_IDS.includes(params.get('part')) ? params.get('part') : null
+  const pageId = PAGES[params.get('page')] ? params.get('page') : 'home'
+  const page = PAGES[pageId]
+  const picked = page.meta[params.get('part')] ? params.get('part') : null
   const setEditing = (id) => setParams((prev) => {
     const next = new URLSearchParams(prev)
     if (id) next.set('part', id); else next.delete('part')
     return next
   }, { replace: true })
-  // Docked, one editor is always open (Hero to start); as a sheet, none until a part is picked.
-  const editing = docked ? picked ?? 'hero' : picked
+  // Switching page closes the open part: part ids belong to a page (both have a Contact).
+  const setPage = (id) => setParams((prev) => {
+    const next = new URLSearchParams(prev)
+    next.set('page', id)
+    next.delete('part')
+    return next
+  }, { replace: true })
+  // Docked, one editor is always open (the page's first part to start); as a sheet, none until a part is picked.
+  const editing = docked ? picked ?? page.first : picked
   const [peek, setPeek] = useState(false)
-  useEffect(() => { setPeek(false) }, [editing])
+  useEffect(() => { setPeek(false) }, [editing, pageId])
   const [panel, setPanel] = useState(true)
-  useEffect(() => { setPanel(true) }, [picked])
+  useEffect(() => { setPanel(true) }, [picked, pageId])
 
-  const target = PART_META[editing]?.target ?? 'top'
-  const heading = (
-    <>
-      <p className="truncate text-12-r text-type-3">Website · {window.location.host}{WEBSITE_PATH}</p>
-      <p className="truncate text-14-m text-type-0">
-        {w.site.title} <span className="text-type-3">· {w.sections.length} sections</span>
-      </p>
-    </>
-  )
-  const editor = editing && (
-    <WebsiteEditor
-      part={editing}
-      w={w}
-      onPart={setEditing}
-      open
-      inline={docked}
-      onClose={docked ? undefined : () => setEditing(null)}
-      phone={!docked}
-      peek={peek}
-      onPeek={setPeek}
-    />
+  const groups = page.groups(w)
+  const parts = groups.flat()
+  const target = page.meta[editing]?.target ?? 'top'
+  const switcher = <Tabs variant="fill" size="sm" role="radiogroup" label="Page" items={PAGE_TABS} value={pageId} onChange={setPage} className="w-full sm:w-[200px] sm:shrink-0" />
+  // Docked, the toolbar's heading is just the page switch.
+  const heading = <div className="flex min-w-0 items-center">{switcher}</div>
+  const editor = editing && page.editor(
+    {
+      part: editing,
+      open: true,
+      inline: docked,
+      // Docked editors can't be closed: the parts rail switches between them.
+      onClose: docked ? undefined : () => setEditing(null),
+      phone: !docked,
+      peek,
+      onPeek: setPeek,
+    },
+    w,
+    setEditing
   )
 
   if (docked) {
     return (
       <div className="flex" style={{ height: `calc(100svh - ${top}px)` }}>
         <PreviewFrame
-          src={WEBSITE_PATH}
+          key={pageId}
+          src={page.src}
           target={target}
-          label="Website"
+          label={page.label}
           heading={heading}
           actions={
             <IconButton variant="clear" size="sm" label={panel ? 'Hide editor panel' : 'Show editor panel'} aria-pressed={panel} onClick={() => setPanel((v) => !v)}>
@@ -89,73 +127,19 @@ export default function WebsiteTab() {
         >
           <aside className="flex h-full w-[380px] flex-col border-l border-border bg-surface-1 xl:w-[400px]">{editor}</aside>
         </motion.div>
-        <PartsRail part={editing} w={w} onPick={setEditing} />
+        <PartsRail label={`${page.label} parts`} layoutId="website-part" groups={groups} part={editing} onPick={setEditing} />
       </div>
     )
   }
 
   return (
     <div className="flex flex-col" style={{ height: `calc(100svh - ${top}px)` }}>
+      <div className="shrink-0 border-b border-border bg-surface-1 px-4 pt-3">{switcher}</div>
       <div className="no-scrollbar flex shrink-0 gap-2 overflow-x-auto border-b border-border bg-surface-1 px-4 py-3">
-        {PART_IDS.map((id) => {
-          const Icon = ICONS[id]
-          return (
-            <button
-              key={id}
-              onClick={() => setEditing(id)}
-              className={cn(
-                'flex h-9 shrink-0 items-center gap-2 rounded-full pl-1.5 pr-3.5 text-13-m transition',
-                editing === id ? 'bg-primary text-primary-foreground' : 'bg-surface-2 text-type-1 hover:text-type-0',
-                w.isHidden(id) && editing !== id && 'opacity-60'
-              )}
-            >
-              <span className="grid h-6 w-6 place-items-center rounded-full bg-surface-1 text-type-0"><Icon size={16} /></span>
-              {PART_META[id].title}
-            </button>
-          )
-        })}
+        {parts.map((p) => <Chip key={p.id} size="md" icon={p.icon} selected={editing === p.id} title={p.muted ? p.detail : undefined} onClick={() => setEditing(p.id)}>{p.title}</Chip>)}
       </div>
-      <PreviewFrame src={WEBSITE_PATH} target={target} fit={phone} label="Website" heading={heading} className="min-h-0 flex-1" />
+      <PreviewFrame key={pageId} src={page.src} target={target} fit={phone} label={page.label} className="min-h-0 flex-1" />
       {editor}
     </div>
-  )
-}
-
-/**
- * Docked only: the icon rail on the right edge, like the gallery's Design parts. Site settings,
- * a divider, then the six sections in page order. A hidden section's icon is dimmed and its
- * tooltip says so.
- */
-function PartsRail({ part, w, onPick }) {
-  const ids = ['site', 'hero', ...w.state.order, 'contact']
-  return (
-    <nav aria-label="Website parts" className="w-16 shrink-0 border-l border-border bg-surface-1">
-      <ul className="flex flex-col items-center gap-2 py-3">
-        {ids.map((id) => {
-          const on = id === part
-          const Icon = ICONS[id]
-          const hidden = w.isHidden(id)
-          return (
-            <li key={id} className="flex flex-col items-center gap-2">
-              <button
-                onClick={() => onPick(id)}
-                aria-label={PART_META[id].title}
-                aria-current={on ? 'true' : undefined}
-                className={cn(
-                  'group relative grid h-11 w-11 place-items-center rounded-xl transition-colors',
-                  on ? 'text-type-0' : 'text-type-2 hover:bg-surface-2 hover:text-type-0'
-                )}
-              >
-                {on && <motion.span layoutId="website-part" className="absolute inset-0 rounded-xl bg-surface-2" transition={{ duration: 0.3, ease }} />}
-                <Icon size={20} weight={on ? 'fill' : 'regular'} className={cn('relative', hidden && !on && 'opacity-40')} />
-                {hidden && <span aria-hidden className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-warning" />}
-                <Tooltip side="left" title={PART_META[id].title} detail={hidden ? 'Hidden from your website' : PART_META[id].detail} />
-              </button>
-              {id === 'site' && <span aria-hidden className="block h-px w-8 bg-border" />}
-            </li>
-          )
-        })}
-      </ul>
-    </nav>
   )
 }

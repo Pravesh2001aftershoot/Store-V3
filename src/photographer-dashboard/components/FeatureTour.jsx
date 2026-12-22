@@ -7,7 +7,7 @@ import { photos } from '../../data/gallery'
 
 // The dashboard's feature tour, opened by `?tour=features` on any dashboard URL (the sample banner's
 // "Explore other features" used to link here; it was replaced by "Use this as a template"). First an intro modal: feature cards in a carousel on the left, and on the right a call-out
-// to take the guided tour. Start the tour walks Portfolio, Website, Store › Catalogs and Album designer, then
+// to take the guided tour. Start the tour walks Website (home page and portfolio), Store › Catalogs and Album designer, then
 // the way into Account (the avatar, then its menu, opened by the tour) and the three Account tabs, one
 // `Coachmark` each. The modal and every step can be skipped. Nothing is saved:
 // it runs again whenever the link is followed.
@@ -33,8 +33,7 @@ const FEATURES = [
  * The `menu` steps are left out on phones, where the account button is inside the menu drawer.
  */
 export const FEATURE_TOUR = [
-  { path: '/dashboard/portfolio', nav: 'portfolio', title: 'Your portfolio', body: 'Pick a layout, add projects and your bio. It’s the public page clients find you on.' },
-  { path: '/dashboard/website', nav: 'website', title: 'Your website', body: 'Build a one-page site for your studio and link it to your portfolio and store.' },
+  { path: '/dashboard/website', nav: 'website', title: 'Your website', body: 'Your home page and portfolio in one place. Switch between pages at the top and edit each part from the rail.' },
   { path: '/dashboard/store', nav: 'store', title: 'Store › Catalogs', body: 'A catalog holds your products, packages and prices. Each gallery uses one, so clients can order prints right from it.' },
   { path: '/dashboard/albums', nav: 'albums', title: 'Album designer', body: 'Design albums spread by spread with photos from your galleries.' },
   { menu: 'button', title: 'Your account', body: 'Your profile, store and billing settings are in the menu under your name.' },

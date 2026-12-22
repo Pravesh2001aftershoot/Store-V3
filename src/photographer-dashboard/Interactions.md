@@ -27,7 +27,7 @@ Breakpoints: **phone** under 640px, **rail** 640–1023px and **full sidebar** f
 | Sample card (welcome) | Hover or keyboard focus brings the card to the front and lifts it 12px (0.4s, app curve; no lift with reduced motion), deepens its shadow and grows the photo 4%. Click or Enter opens that sample gallery as the client sees it in a new tab (`/g/<id>?tour=sample`, with the sample banner naming the genre and no client sign-in screen; see the root Interaction.md › Sample gallery banner). The welcome screen stays, so other samples can be opened too. Phones: the cards sit flat in a sideways-scrolling row (102px cards, snapping to each card); a tap opens the sample the same way. |
 | **Create your first gallery** (welcome) | Leaves the welcome screen for good and does what **New gallery** does: makes "Untitled gallery" and opens its Design step on the upload screen (**Browse folder** / **Browse files**). The first photos in start the guided tour: Design's looks, then Settings, then Share (publish, then Links, Email, QR code). A sample's **Use this as a template** leads into the same flow, and also leaves the welcome screen for good. |
 | Dashboard opened with `?tour=features` (no button links here at the moment; see PRD Open questions) | The parameter is removed from the URL and the feature tour's intro modal opens over the page (a bottom sheet on phones). The carousel turns every 5s, pauses while hovered or focused, and turns with its dots, ← / →, the arrow keys or a swipe. |
-| **Start the tour** (intro) | Closes the modal and opens Portfolio with step 1 of 9 (7 on phones). Each **Next** opens the next page first: Website, Store › Catalogs, Album designer, then the way into Account, then Account › Profile, Store and Billing. From 640px the step points at the section's item in the sidebar (Store at Catalogs); on phones at the section's name in the top bar; the Account steps point at the open tab. From 640px two steps come between Album designer and Account, on the same page: **Your account** points at the account button at the top of the sidebar (name and caret, or just the avatar on the icon rail), and its Next opens the account menu as if it had been clicked; **Account settings** points at the open menu (Profile settings, Store, Billing, Sign out), and its Next closes the menu and opens Account › Profile. Phones skip those two (the account button is inside the menu drawer). |
+| **Start the tour** (intro) | Closes the modal and opens Website with step 1 of 8 (6 on phones). Each **Next** opens the next page first: Store › Catalogs, Album designer, then the way into Account, then Account › Profile, Store and Billing. From 640px the step points at the section's item in the sidebar (Store at Catalogs); on phones at the section's name in the top bar; the Account steps point at the open tab. From 640px two steps come between Album designer and Account, on the same page: **Your account** points at the account button at the top of the sidebar (name and caret, or just the avatar on the icon rail), and its Next opens the account menu as if it had been clicked; **Account settings** points at the open menu (Profile settings, Store, Billing, Sign out), and its Next closes the menu and opens Account › Profile. Phones skip those two (the account button is inside the menu drawer). |
 | **Back** / **Skip tour** / ✕ / **Esc** (feature tour) | Back opens the previous step's page (from Account › Profile, Back reopens the account menu on the Account page). Skip tour (✕ on phones, Esc) closes the tour, and the account menu if the tour opened it, and stays on the page. |
 | **Done** (last step) | Closes the tour, opens the Galleries list and toasts "That’s the tour. Create a gallery when you’re ready". |
 | **Explore on my own** / ✕ / Esc / backdrop (intro) | Closes the modal; you stay on Galleries. |
@@ -291,7 +291,11 @@ Hovering a photo shows its check outline and, in All or Removed, its collection 
 - **Person dialog** (centred card; bottom sheet on phones): the email as title, then name, visits, first visit, last active and amount spent. Underlined tabs switch between Downloads, Favourites, Shares, Comments and Orders, each with its count; it opens on the first kind that has activity, and the underline slides to the tab tapped. The tab row scrolls sideways when it doesn't fit (phones). An empty kind shows "No downloads" / "No favourites" / "No shares" / "No comments" / "No orders". **Copy email** toasts "Email copied" (or "Couldn’t copy the email"); **Email** opens a mail draft. ✕, Esc or the overlay closes it.
 - A gallery with no photos shows "No activity yet" with **Add photos**, which opens the Photos step.
 
-## Portfolio
+## Website › Page switch
+
+The Website tab edits every public page. Its first control is a **Home | Portfolio** switch (Foundations `Tabs` `fill` `sm`, a radio group labelled "Page"): docked it is the whole heading of the preview toolbar (200px), below 960px a full-width row above the part chips. Picking a page swaps the preview (`/site` or `/portfolio`), the parts rail or chips, and the editor, and writes `?page=home|portfolio` to the URL (replacing the history entry) with `?part=` cleared, since both pages have a Contact part. Docked, the page opens on its first part (Home: Hero, Portfolio: Profile); below 960px no editor is open until a chip is tapped. A missing or unknown `?page=` means Home. The old `/dashboard/portfolio` redirects to `?page=portfolio`, and the "change them in Portfolio › Profile / Portfolio › Work" links in the Home editors open that page and part.
+
+## Website › Portfolio page
 
 The editor has four parts (Profile, Intro, Work, Contact), picked like the gallery's Design parts rather than with tabs. The open part is `?part=` in the URL (Profile when docked and none is given). Picking a part moves the preview: Profile and Intro → the top of the page, Work → Selected work, Contact → the closing section. The editor is titled "Customize profile" / "Customize intro" / "Customize work" / "Customize contact".
 
@@ -317,7 +321,7 @@ The editor has four parts (Profile, Intro, Work, Contact), picked like the galle
 - **Contact:** Heading (empty means the default), switches for Availability, Location and Instagram, and the header's Enquire button.
 - **Reset all** asks first, then restores every portfolio default.
 
-## Website
+## Website › Home page
 
 The photographer's one-page website (`/site`), edited like a gallery's Design step.
 
@@ -328,7 +332,7 @@ The photographer's one-page website (`/site`), edited like a gallery's Design st
 4. The toolbar's last button hides or shows the editor column; picking a part shows it again.
 
 ### Not docked
-- Chips for the seven parts above a full-width preview (hidden sections dimmed). Tapping one opens its editor as a bottom sheet with Preview / Edit, ✕ and **Done**; on phones Done stacks over Reset, both full width.
+- Chips for the seven parts above a full-width preview (a hidden section's chip shows "Hidden from your website" as its tooltip). Tapping one opens its editor as a bottom sheet with Preview / Edit, ✕ and **Done**; on phones Done stacks over Reset, both full width.
 
 ### Editors
 - Every section starts with **Show on website**. Off: the section leaves the page and the header links, the box turns amber ("Hidden — your edits are kept"), and the edits stay.
