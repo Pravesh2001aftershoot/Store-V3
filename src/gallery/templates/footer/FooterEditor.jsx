@@ -73,8 +73,8 @@ function Toggle({ label, hint, checked, onChange }) {
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="min-w-0">
-        <Label>{label}</Label>
-        {hint && <p className="-mt-1.5 text-12-r text-type-2">{hint}</p>}
+        <Label className="mb-0">{label}</Label>
+        {hint && <p className="mt-0.5 text-12-r text-type-2">{hint}</p>}
       </div>
       <Switch checked={checked} onChange={onChange} label={label} />
     </div>

@@ -63,7 +63,7 @@ Clicking a card applies its `layout` and `show`; words, socials and the card pho
 
 ## Content tab
 
-`Toggle` rows (local component): a `Label` and optional `12-R type-2` hint (pulled up 6px) on the left, a `Switch` on the right, `gap-3`.
+`Toggle` rows (local component): a `Label` (no bottom margin) and optional `12-R type-2` hint (2px below it) on the left, a `Switch` on the right, `gap-3`. The text block is vertically centred on the switch.
 
 | Section | Hint | Control | Limit | Field hint / copy |
 |---|---|---|---|---|
