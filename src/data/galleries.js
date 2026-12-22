@@ -10,7 +10,9 @@ import { sampleGalleryById } from './sampleGalleries'
 // the original sample, and keeps the storage keys it had before galleries existed, so nothing
 // saved earlier is lost.
 //
-//   { id, title, client, date, collections, catalogId, sample, template, created, status, publishedAt }
+//   { id, title, client, date, collections, catalogId, genre, sample, template, created, status, publishedAt }
+//   genre — one of GENRES (a `value`), or '' when not set. Shown on the Galleries page; a gallery made from a
+//     genre sample (`template`) starts on that sample's genre. See `genreOf`.
 //   sample — starts with the bundled sample photos (the original sample gallery; new galleries start
 //     empty and take uploads only)
 //   template — the sample gallery whose design it was started from (the sample banner's Use this as a
@@ -22,6 +24,25 @@ import { sampleGalleryById } from './sampleGalleries'
 
 export const DEFAULT_GALLERY = 'lexie-taylor'
 export const DEFAULT_CATALOG = 'default'
+/** The genres a gallery can be tagged with (Gallery settings › Genre). `''` means not set. */
+export const GENRES = [
+  { value: 'wedding', label: 'Wedding' },
+  { value: 'couple', label: 'Couple' },
+  { value: 'family', label: 'Family' },
+  { value: 'portraits', label: 'Portraits' },
+  { value: 'events', label: 'Events' },
+  { value: 'newborn', label: 'Newborn & maternity' },
+  { value: 'commercial', label: 'Commercial' },
+  { value: 'other', label: 'Other' },
+]
+/** A gallery's genre label: its own, else the genre sample it was started from, else the original sample (a wedding), else ''. */
+export const genreOf = (g) => {
+  const own = GENRES.find((x) => x.value === g.genre)
+  if (own) return own.label
+  const from = sampleGalleryById[g.template]?.meta.genre
+  if (from) return GENRES.find((x) => x.value === from)?.label ?? ''
+  return g.id === DEFAULT_GALLERY ? 'Wedding' : ''
+}
 export const LIMITS = { title: 60, client: 40, date: 30, collection: 32 }
 
 const KEY = 'store-v3:galleries'
@@ -46,6 +67,7 @@ const load = (key) => {
     ...g,
     collections: Array.isArray(g.collections) && g.collections.length ? g.collections : ['Highlights'],
     catalogId: g.catalogId || DEFAULT_CATALOG,
+    genre: typeof g.genre === 'string' ? g.genre : '',
     status: g.status === 'published' ? 'published' : 'draft',
     publishedAt: typeof g.publishedAt === 'number' ? g.publishedAt : null,
   }))
@@ -93,6 +115,7 @@ export function useGalleries() {
       date: fields.date?.trim().slice(0, LIMITS.date) || new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
       collections: fields.collections?.length ? fields.collections : ['Highlights'],
       catalogId: fields.catalogId || DEFAULT_CATALOG,
+      genre: fields.genre || '',
       sample: !!fields.sample,
       template: fields.template ?? null,
       created: Date.now(),

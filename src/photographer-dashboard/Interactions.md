@@ -57,9 +57,16 @@ Breakpoints: **phone** under 640px, **rail** 640–1023px and **full sidebar** f
 
 | Action | Result |
 |---|---|
-| Type in the search | Filters cards by title, client or date as you type. The New gallery card hides while searching; ✕ clears. No match shows an empty state with Clear search. |
+| View toggle (Grid / Table) beside the search | Switches between cover cards and the table. The choice is remembered. A selection carries over. |
+| Hover a card (or focus into it) | Darkens the cover and shows its checkbox (top left) and ⓘ (top right) on it; on touch screens they're always shown. The ⋯ menu is always there, at the right of the name. |
+| Click or tap a card's ⓘ | Opens the gallery's details in a popover (a bottom sheet on phones): Price catalog, Brand kit, Files, Genre, Created on, Status. Click outside, ✕ or Esc closes it. |
+| Click a table row | Opens it in height to show Price catalog, Brand kit, Genre and Status, with **Open gallery**; clicking it again, or another row, closes it. Row ⋯ is the card's menu. |
+| Tick a card or row checkbox | Selects it. The header checkbox in the table selects every gallery shown (a dash when only some are). Once something is selected, clicking a cover selects instead of opening. A bar appears at the bottom: ✕ (clears), "N selected", **Select all N**, **Apply brand kit** and **Delete**; on phones the New gallery bar is hidden meanwhile. Searching drops selected galleries that no longer match. |
+| **Apply brand kit** (selection bar) | Opens a menu (a bottom sheet on phones) of the brand kits, the default marked. Picking one sets it on every selected gallery, toasts "<kit> applied to N galleries" and clears the selection. |
+| **Delete** (selection bar) | Asks "Delete N galleries? Their photos, designs and links are removed for good.", then removes them and toasts "N galleries deleted". Selecting every gallery toasts "You need at least one gallery" instead. |
+| Type in the search | Filters cards or rows by title, client or date as you type. The New gallery card hides while searching; ✕ clears. No match shows an empty state with Clear search. |
 | Click a card's photo or title | Opens the gallery editor at Photos. |
-| Card ⋯ | Edit gallery, Settings, View as client (new tab, `/g/<id>`), **Publish** (a draft; toasts "Gallery published. You can share it now" the first time, "Gallery published" after) or **Move to draft** (published; toasts "Moved to draft. Your links and QR codes stay the same"), Delete. The card's tag follows: Draft or green Published. Delete asks first, then removes it and toasts. It's disabled for the last gallery. |
+| Card ⋯ | Edit gallery, Settings, View as client (new tab, `/g/<id>`), **Publish** (a draft; toasts "Gallery published. You can share it now" the first time, "Gallery published" after) or **Move to draft** (published; toasts "Moved to draft. Your links and QR codes stay the same"), Delete. The gallery's status in its details follows: Draft or green Published. Delete asks first, then removes it and toasts. It's disabled for the last gallery. |
 | **New gallery** | No dialog: makes an empty draft gallery at once ("Untitled gallery", or "Untitled gallery 2", 3, … when the title is taken; this month's date; the first catalog) and opens its Design step, which asks for photos first (see Gallery: Design › First photos). On phones the button is the full-width bar fixed to the bottom of the screen (`BottomCTA`); the header button and the dashed New gallery card are hidden. The card menu's **Settings** dialog (title, client, date, catalog, Delete) stacks its footer full width on phones, Save on top and Cancel below. |
 
 ### Aftershoot albums
@@ -79,7 +86,7 @@ Galleries › Aftershoot albums in the sidebar (on the rail: the `Aperture` icon
 ### Inside a gallery
 - Photos, Settings, Share and Analytics have no gallery header bar; each step starts with its own content. Back and the steps are in the rail on the left edge.
 - On **Design** the preview's toolbar shows **Galleries › <client>** (the first part links back) over the title and photo count on the left, then the device switch, Reload, Open, the **publish control** and, from 960px, the panel toggle. Never published: a small dark **Publish** button that publishes straight away (toast "Gallery published. You can share it now") and turns into the status pill. After that, the pill (green dot **Published** or grey dot **Draft**, ▾) opens a menu (a bottom sheet on phones) with **Move to draft** or **Publish**, with the same toasts as the card menu. **Open** opens the client gallery in a new tab.
-- A gallery's title, client, date, catalog and Delete are edited in Design's **Gallery info** part. The **Gallery settings** modal (same fields, Save toasts "Gallery updated") opens from the gallery card's menu on the Galleries grid.
+- A gallery's title, client, date, catalog, genre and Delete are edited in Design's **Gallery info** part. The **Gallery settings** modal (same fields plus **Genre**, Save toasts "Gallery updated") opens from the gallery card's menu on the Galleries grid.
 - An unknown gallery id in the URL goes back to the list.
 
 ## Gallery: step rail

@@ -9,6 +9,7 @@ import { cn, plural } from '../../lib/utils'
 import { notify } from '../../gallery/lib/actions'
 import { NAME_LIMIT } from '../../gallery/lib/library'
 import { BottomCTA, Empty, FileDropOverlay, PageHeader, ease, useFileDrop } from '../components/ui'
+import { SelectionBar, BarButton } from '../components/SelectionBar'
 import { usePhone, useTopOffset } from '../lib/hooks'
 
 const MIME = 'application/x-store-v3-photos' // photo ids being dragged inside the dashboard
@@ -427,8 +428,7 @@ export default function PhotosStep({ ws }) {
 
       {selectedList.length === 0 && <BottomCTA>{headerActions}</BottomCTA>}
 
-      <SelectionBar
-        phone={phone}
+      <PhotoSelectionBar
         count={selectedList.length}
         total={visible.length}
         removedView={active === REMOVED}
@@ -574,62 +574,28 @@ function SearchField({ inputRef, value, onChange }) {
   )
 }
 
-/** Floating bar while photos are selected: count, select all, and the bulk actions. */
-function SelectionBar({ phone, count, total, removedView, collections, current, uploadedOnly, onAll, onClear, onMove, onCover, onRemove, onRestore, onDelete }) {
+/** The Photos selection bar: the shared `SelectionBar` with this step's actions. */
+function PhotoSelectionBar({ count, total, removedView, collections, current, uploadedOnly, onAll, onClear, onMove, onCover, onRemove, onRestore, onDelete }) {
   return (
-    <AnimatePresence>
-      {count > 0 && (
-        <motion.div
-          initial={{ y: 24, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 24, opacity: 0 }}
-          transition={{ duration: 0.3, ease }}
-          className="fixed inset-x-3 z-50 mx-auto flex max-w-[720px] items-center gap-1 rounded-full bg-type-0 p-1.5 pl-2 text-static-white shadow-[0_20px_50px_-15px_rgba(0,0,0,.5)]"
-          style={{ bottom: 20 }}
-        >
-          <button onClick={onClear} aria-label="Clear selection" className="grid h-9 w-9 shrink-0 place-items-center rounded-full transition hover:bg-static-white-10">
-            <X size={16} />
-          </button>
-          <p className="min-w-0 truncate pl-1 text-13-m tabular-nums">{count} selected</p>
-          {count < total && (
-            <button onClick={onAll} className="hidden h-9 shrink-0 rounded-full px-3 text-13-r text-static-white-80 transition hover:bg-static-white-10 hover:text-static-white sm:block">
-              Select all {total}
-            </button>
-          )}
-          <span className="flex-1" />
-          {removedView ? (
-            <>
-              <BarButton icon={ArrowUUpLeft} label="Restore" onClick={onRestore} />
-              {uploadedOnly && <BarButton icon={Trash} label="Delete" onClick={onDelete} danger />}
-            </>
-          ) : (
-            <>
-              <Menu
-                title="Move to collection"
-                align="end"
-                side="top"
-                trigger={({ toggle }) => <BarButton icon={FolderSimple} label="Move to" onClick={toggle} />}
-                items={collections.map((c) => ({ label: c, icon: FolderSimple, onSelect: () => onMove(c), disabled: c === current }))}
-              />
-              {onCover && <BarButton icon={Star} label="Make cover" onClick={onCover} />}
-              <BarButton icon={EyeSlash} label="Remove" onClick={onRemove} />
-            </>
-          )}
-        </motion.div>
+    <SelectionBar count={count} total={total} onAll={onAll} onClear={onClear}>
+      {removedView ? (
+        <>
+          <BarButton icon={ArrowUUpLeft} label="Restore" onClick={onRestore} />
+          {uploadedOnly && <BarButton icon={Trash} label="Delete" onClick={onDelete} danger />}
+        </>
+      ) : (
+        <>
+          <Menu
+            title="Move to collection"
+            align="end"
+            side="top"
+            trigger={({ toggle }) => <BarButton icon={FolderSimple} label="Move to" onClick={toggle} />}
+            items={collections.map((c) => ({ label: c, icon: FolderSimple, onSelect: () => onMove(c), disabled: c === current }))}
+          />
+          {onCover && <BarButton icon={Star} label="Make cover" onClick={onCover} />}
+          <BarButton icon={EyeSlash} label="Remove" onClick={onRemove} />
+        </>
       )}
-    </AnimatePresence>
-  )
-}
-
-function BarButton({ icon: Icon, label, danger, ...props }) {
-  return (
-    <button
-      {...props}
-      className={cn('flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-13-m transition hover:bg-static-white-10 max-sm:px-2.5', danger && 'text-type-error-on-dark')}
-    >
-      <Icon size={16} />
-      <span className="max-sm:sr-only">{label}</span>
-      <Tooltip title={label} />
-    </button>
+    </SelectionBar>
   )
 }

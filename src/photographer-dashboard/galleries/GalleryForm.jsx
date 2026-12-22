@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Trash } from '@phosphor-icons/react'
 import { Button, Select, Dialog } from '../../components/ui'
-import { galleryKey, LIMITS, useGalleries } from '../../data/galleries'
+import { galleryKey, genreOf, GENRES, LIMITS, useGalleries } from '../../data/galleries'
 import { useCatalogs } from '../../data/storeConfig'
 import { purgeUploads } from '../../gallery/lib/library'
 import { notify } from '../../gallery/lib/actions'
@@ -51,6 +51,7 @@ export default function GalleryForm({ open, onOpenChange, gallery }) {
       client: gallery?.client ?? '',
       date: gallery?.date ?? '',
       catalogId: gallery?.catalogId ?? catalogs[0].id,
+      genre: gallery?.genre || GENRES.find((x) => x.label === genreOf(gallery ?? {}))?.value || '',
     })
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -64,7 +65,7 @@ export default function GalleryForm({ open, onOpenChange, gallery }) {
   const submit = (e) => {
     e?.preventDefault()
     if (!valid) return
-    update(gallery.id, { title: f.title.trim(), client: f.client.trim() || f.title.trim(), date: f.date.trim() || gallery.date, catalogId: f.catalogId })
+    update(gallery.id, { title: f.title.trim(), client: f.client.trim() || f.title.trim(), date: f.date.trim() || gallery.date, catalogId: f.catalogId, genre: f.genre })
     notify('Gallery updated')
     onOpenChange(false)
   }
@@ -92,6 +93,11 @@ export default function GalleryForm({ open, onOpenChange, gallery }) {
           <p className="mb-1.5 text-13-m text-type-0">Print store catalog</p>
           <Select size="sm" variant="subtle" label="Print store catalog" value={f.catalogId} onChange={(v) => set({ catalogId: v })} options={catalogs.map((c) => ({ value: c.id, label: c.name }))} className="w-full" />
           <p className="mt-1.5 text-12-r text-type-3">The products, packages and prices this gallery’s clients can order.</p>
+        </div>
+        <div>
+          <p className="mb-1.5 text-13-m text-type-0">Genre</p>
+          <Select size="sm" variant="subtle" label="Genre" value={f.genre} onChange={(v) => set({ genre: v })} options={[{ value: '', label: 'Not set' }, ...GENRES]} className="w-full" />
+          <p className="mt-1.5 text-12-r text-type-3">Shown in the Galleries list.</p>
         </div>
         <div className="border-t border-border pt-4">
           <p className="text-13-m text-type-0">Delete gallery</p>
