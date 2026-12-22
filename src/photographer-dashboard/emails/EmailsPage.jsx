@@ -61,7 +61,7 @@ export default function EmailsPage() {
         className="mt-6 w-full lg:max-w-[520px]"
       />
 
-      <div className="-mx-4 mt-6 border-b border-border px-4 md:mx-0 md:px-0">
+      <div className="-mx-4 mt-6 px-4 md:mx-0 md:px-0">
         <Tabs
           label="Email category"
           items={[{ id: 'all', label: 'All' }, ...PURPOSES].map((p) => ({ id: p.id, label: p.label, count: count(p.id), hint: p.hint }))}

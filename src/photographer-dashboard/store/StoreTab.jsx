@@ -179,7 +179,7 @@ function CatalogEditor({ catalogId }) {
         transition={{ duration: 0.3, ease }}
       >
       {view === 'products' && (
-        <div className="-mx-4 mt-3 flex items-center gap-3 border-b border-border px-4 sm:mx-0 sm:px-0">
+        <div className="-mx-4 mt-3 flex items-center gap-3 px-4 sm:mx-0 sm:px-0">
           <Tabs
             label="Categories"
             items={[

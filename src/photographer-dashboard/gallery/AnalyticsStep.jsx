@@ -168,7 +168,7 @@ const Num = ({ n, className }) => <span className={cn('tabular-nums', n ? 'text-
 function PeopleList({ people, onOpen }) {
   return (
     <div className="mt-4 overflow-hidden rounded-2xl border border-border bg-surface-1">
-      <div className={cn(GRID, 'hidden border-b border-border px-4 py-2.5 text-11-sb uppercase text-type-3')}>
+      <div className={cn(GRID, 'hidden px-4 py-2.5 text-11-sb uppercase text-type-3')}>
         <span>Person</span>
         {COLUMNS.map((c) => <span key={c.key} className="text-right">{c.label}</span>)}
         <span className="text-right">Spent</span>
@@ -255,8 +255,8 @@ function PersonSheet({ person, photoById, onClose }) {
     >
       {p && (
         <>
-          <div className="-mx-5 border-b border-border px-5">
-            <Tabs size="sm" label="Activity" items={TABS.map((t) => ({ id: t.id, label: t.label, count: t.n(p) }))} value={tab} onChange={setTab} className="-mb-px" />
+          <div className="-mx-5 px-5">
+            <Tabs size="sm" label="Activity" items={TABS.map((t) => ({ id: t.id, label: t.label, count: t.n(p) }))} value={tab} onChange={setTab} />
           </div>
           <div className="mt-4 pb-2" role="tabpanel">
             {tab === 'downloads' && <Downloads person={p} photoById={photoById} />}
@@ -351,7 +351,7 @@ function Orders({ items, photoById }) {
     <ul className="space-y-3">
       {items.map((o) => (
         <li key={o.id} className="rounded-xl border border-border">
-          <div className="flex items-center gap-2 border-b border-border px-3 py-2.5">
+          <div className="flex items-center gap-2 px-3 py-2.5">
             <ShoppingBag size={16} className="text-type-2" />
             <span className="text-13-m text-type-0">Order {o.id}</span>
             <span className="text-12-r text-type-3">{shortDate(o.at)}</span>

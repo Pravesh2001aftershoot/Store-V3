@@ -14,7 +14,7 @@ The shell shared by every gallery editor: a left pane on tablet and desktop, a c
 2. **Overlay** (modal only): a transparent full-screen `Dialog.Overlay` that blocks clicks on the page without hiding it.
 3. **Grab handle** (phone sheet only): a 40×4px `border` (#e4e4e7) bar in a full-width button.
 4. **Header row**: the title (`Dialog.Title`), then the Preview / Edit button (a secondary `Button`, phone sheet only), then the ✕ close circle (when `onClose` is set).
-5. **Tab bar** (only with 2+ tabs): underlined text tabs sitting on the header's bottom border, with a sliding 2px underline.
+5. **Tab bar** (only with 2+ tabs): underlined text tabs with a sliding 2px underline and no line under the row.
 6. **Body**: the scrolling area that holds `children`, keyed on the tab so it crossfades.
 7. **Footer** (when there's `onReset` or `onClose`): "Reset all" (ghost) on the left, "Done" (primary) on the right.
 
@@ -73,10 +73,10 @@ Inner parts:
 
 | State | Trigger | Background | Text / icon | Border / ring | Other (opacity, scale, cursor) |
 |---|---|---|---|---|---|
-| Default | Open | `surface-1` | Title `type-0` | Header `border-b border` (#e4e4e7), footer `border-t` | |
+| Default | Open | `surface-1` | Title `type-0` | Header `border-b border` (#e4e4e7) only when there are fewer than 2 tabs (none under the tab bar), footer `border-t` | |
 | Hover (pill, ✕) | Pointer over | `surface-2` (#f6f6f6) → `surface-3` (#e4e4e7) | | | `transition` (CSS default 150ms) |
 | Hover (tab) | Pointer over | | `type-2` (#71717a) → `type-0` | | |
-| Selected tab | `tab === t.id` | | `type-0` | 2px `type-0` underline at the bottom (`h-0.5`), sitting on the header border (`-mb-px`) | `aria-selected="true"` |
+| Selected tab | `tab === t.id` | | `type-0` | 2px `type-0` underline at the bottom (`h-0.5`) | `aria-selected="true"` |
 | Focus-visible | Keyboard | | | Browser default outline on the pills. The ✕ (`IconButton`) shows a 2px `ring` with a 2px offset; the tabs (`Tabs size="sm"`) turn `type-0` and underline their text. Buttons in the footer use the `Button` ring (2px `ring` #181818, 2px offset). | |
 | Pressed | `:active` | | | | Reset and Done scale to 0.98 (from `Button`) |
 | Collapsed / peek (phone) | `peek` true | | Pill reads "Edit" with `CaretUp` | Header loses its bottom border | Height 64px. Tab bar hidden. Body `invisible`. Footer not rendered. |
@@ -96,7 +96,7 @@ Inner parts:
 - **Overlay:** `fixed inset-0 z-50`, transparent, only when `modal`.
 - **Inline:** `flex h-full min-h-0 flex-col`. The parent sets the width.
 - **Header:** `shrink-0 px-5`. Desktop row has 16px top padding (`pt-4`); phone row 2px (`pt-0.5`) under the grab handle. Row gap 8px (`gap-2`). Grab handle button: 10px top, 4px bottom (`pt-2.5 pb-1`).
-- **Tab bar:** 8px below the title row (`mt-2`), tabs 24px apart (`gap-6`), left-aligned, `-mb-px` so the underline sits on the header border.
+- **Tab bar:** 8px below the title row (`mt-2`), tabs 24px apart (`gap-6`), left-aligned, no line under the row.
 - **Body:** `min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-5`; the inner wrapper has 16px top and 24px bottom padding (`pt-4 pb-6`).
 - **Footer:** `border-t px-5`, 12px top padding (`pt-3`), bottom padding `calc(12px + env(safe-area-inset-bottom))`, 8px gap (`gap-2`). Reset pulls 8px left (`-ml-2`) on tablet/desktop so its label lines up with the body text. A `flex-1` spacer pushes Done right.
 

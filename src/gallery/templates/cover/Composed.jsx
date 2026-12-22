@@ -152,7 +152,7 @@ export default function Composed({ gallery, slots, config, still, onEnter }) {
         <div className={cn('flex h-full flex-col-reverse @3xl:flex-row', L.flip && '@3xl:flex-row-reverse')} style={{ '--panel': `${panel}%` }}>
           <div className="flex shrink-0 flex-col items-center justify-between gap-5 text-center @3xl:h-full @3xl:w-[var(--panel)]" style={{ padding: PAD }}>
             {logo() ?? <span />}
-            <div className="flex min-h-0 flex-col items-center gap-[clamp(10px,2cqh,22px)]">
+            <div className="flex min-h-0 flex-col items-center gap-[clamp(10px,2cqh,22px)] @max-xl:w-full">
               {title(6, '@3xl:max-h-full @3xl:text-start @3xl:rotate-180 @3xl:[inline-size:fit-content] @3xl:[writing-mode:vertical-rl]')}
               {eyebrow()}
               {subtitle()}

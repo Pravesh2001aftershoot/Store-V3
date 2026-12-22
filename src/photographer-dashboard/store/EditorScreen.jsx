@@ -160,8 +160,8 @@ export default function EditorScreen({ title, panelTitle, tabs, tab, onTab, onRe
 
   const tabBar = tabs.length > 1 && (
     // Docked, the row draws its own hairline; stacked, it sits on the sticky bar's bottom border.
-    <div className={cn('shrink-0', docked ? 'border-b border-border px-5' : 'mx-auto max-w-[680px] px-4 sm:px-6')}>
-      <Tabs size="sm" label={panelTitle ?? title} items={tabs.map((t) => ({ id: t.id, label: t.label }))} value={tab} onChange={onTab} className="-mb-px" />
+    <div className={cn('shrink-0', docked ? 'px-5' : 'mx-auto max-w-[680px] px-4 sm:px-6')}>
+      <Tabs size="sm" label={panelTitle ?? title} items={tabs.map((t) => ({ id: t.id, label: t.label }))} value={tab} onChange={onTab} />
     </div>
   )
 

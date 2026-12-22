@@ -82,7 +82,7 @@ export default function CampaignsPage() {
         <Stat label="Coupons" value={coupons} hint="Live or scheduled" />
       </div>
 
-      <div className="-mx-4 mt-8 border-b border-border px-4 md:mx-0 md:px-0">
+      <div className="-mx-4 mt-8 px-4 md:mx-0 md:px-0">
         <Tabs
           label="Campaigns or automations"
           items={[{ id: 'campaign', label: 'Campaigns', count: of('campaign').length }, { id: 'automation', label: 'Automations', count: of('automation').length }]}

@@ -74,7 +74,7 @@ export default function ContactsPage() {
             <Field size="md" corner="pill" icon={MagnifyingGlass} type="search" value={q} onChange={(e) => setQ(e.target.value)} onClear={() => setQ('')} placeholder="Search by name, email or company" aria-label="Search contacts" className="w-full lg:max-w-[360px]" />
             <p className="shrink-0 text-13-r tabular-nums text-type-3 max-lg:hidden lg:ml-auto">{plural(shown.length, 'contact')}</p>
           </div>
-          <div className="-mx-4 mt-3 border-b border-border px-4 md:mx-0 md:px-0">
+          <div className="-mx-4 mt-3 px-4 md:mx-0 md:px-0">
             <Tabs
               label="Contact type"
               items={FILTERS.map((f) => ({ id: f, label: f === 'all' ? 'All' : TYPES.find((t) => t.id === f).plural, count: f === 'all' ? contacts.length : contacts.filter((c) => c.type === f).length }))}

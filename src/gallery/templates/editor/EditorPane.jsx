@@ -119,7 +119,7 @@ export default function EditorPane({
 
 function Header({ phone, peek, onPeek, title, previewLabel, tabs, tab, onTab, closable }) {
   return (
-    <div className={cn('shrink-0 px-5', !(phone && peek) && 'border-b border-border', !(phone && peek) && tabs.length <= 1 && 'pb-3')}>
+    <div className={cn('shrink-0 px-5', !(phone && peek) && tabs.length <= 1 && 'border-b border-border pb-3')}>
       {phone && (
         <button onClick={() => onPeek(!peek)} className="flex w-full justify-center pb-1 pt-2.5" aria-label={peek ? 'Show settings' : previewLabel}>
           <span className="h-1 w-10 rounded-full bg-border" />
@@ -141,8 +141,8 @@ function Header({ phone, peek, onPeek, title, previewLabel, tabs, tab, onTab, cl
         )}
       </div>
       {!(phone && peek) && tabs.length > 1 && (
-        // Underlined tabs sitting on the header's bottom border, like the gallery's collection nav.
-        <Tabs items={tabs} value={tab} onChange={onTab} size="sm" label={title} className="-mb-px mt-2" />
+        // Underlined tabs with no line under the row, like the gallery's collection nav.
+        <Tabs items={tabs} value={tab} onChange={onTab} size="sm" label={title} className="mt-2" />
       )}
     </div>
   )

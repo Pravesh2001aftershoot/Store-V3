@@ -172,7 +172,7 @@ Everything is sized against the cover itself (`cqw`, `cqh`, `@` variants on the 
 
 | Width | Behaviour |
 |---|---|
-| Phone (< 640) | Banner's CTAs span the full cover width, under the text and logo row, and stay at the bottom when space is left. Triptych stacks its three photos vertically, scaled to fit the height. Split and Side title stack (below a 768px cover). Stacked puts the eyebrow under the title (below 576px). Below a 576px cover the CTA row is full width with each button `flex-1`: side by side in `row`, a full-width one-column grid in `stack` (primary on top). Titles hit their `clamp()` floor. |
+| Phone (< 640) | Side title's text block spans the panel width so its CTAs fill it. Banner's CTAs span the full cover width, under the text and logo row, and stay at the bottom when space is left. Triptych stacks its three photos vertically, scaled to fit the height. Split and Side title stack (below a 768px cover). Stacked puts the eyebrow under the title (below 576px). Below a 576px cover the CTA row is full width with each button `flex-1`: side by side in `row`, a full-width one-column grid in `stack` (primary on top). Titles hit their `clamp()` floor. |
 | Tablet (640–1023) | Split and Side title go side by side from a 768px cover. Stacked's title and eyebrow share a row from 576px. |
 | Desktop (≥ 1024) | Sizes grow with the cover up to their 1280px caps. |
 

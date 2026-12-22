@@ -23,7 +23,7 @@ export default function AftershootAlbumsPage() {
       <p className="mt-1.5 text-13-r text-type-2">Albums you cull and edit in Aftershoot. Open one to create a gallery from it.</p>
 
       {albums.length > 0 && (
-        <div className="-mx-4 mt-6 border-b border-border px-4 md:mx-0 md:px-0">
+        <div className="-mx-4 mt-6 px-4 md:mx-0 md:px-0">
           <Tabs
             label="Album status"
             items={FILTERS.map((f) => ({ id: f, label: f === 'all' ? 'All' : ALBUM_STATUS[f].label, count: f === 'all' ? albums.length : albums.filter((a) => a.status === f).length }))}

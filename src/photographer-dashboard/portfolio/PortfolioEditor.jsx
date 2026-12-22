@@ -317,7 +317,7 @@ function WorkTab({ p }) {
 
       <Section title="Galleries" hint="Hide a gallery to take it off your portfolio. Tap a title to rename it.">
         <Field size="md" corner="pill" icon={MagnifyingGlass} type="search" value={q} onChange={(e) => { setQ(e.target.value); setShown(20) }} onClear={() => { setQ(''); setShown(20) }} placeholder="Search galleries" aria-label="Search galleries" />
-        <div className="-mx-5 border-b border-border px-5">
+        <div className="-mx-5 px-5">
           <Tabs
             size="sm"
             label="Genres"
