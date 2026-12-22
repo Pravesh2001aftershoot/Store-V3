@@ -116,6 +116,17 @@ export const Interactions = {
   ),
 }
 
+/** The `link` variant underlines on hover by default; `underline="always"` keeps the line at rest, for a name in a table or list that opens something. */
+export const LinkUnderline = {
+  name: 'Link underline',
+  render: (args) => (
+    <div className="flex flex-wrap items-center gap-6">
+      <Button {...args} variant="link">Hover (default)</Button>
+      <Button {...args} variant="link" underline="always">Always</Button>
+    </div>
+  ),
+}
+
 export const States = {
   render: (args) => (
     <div className="space-y-4">

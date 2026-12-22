@@ -35,7 +35,7 @@ const VARIANTS = {
   // Glass: see-through white with a blur, for a button over a photo (photo cover pills)
   glass: 'border-(length:--stroke) border-(--ui--border-glass) backdrop-blur-md bg-(--ui--surface-glass) text-(--ui--text-glass) hover:bg-(--ui--surface-glass-hover) hover:text-(--ui--text-glass-hover) hover:border-(--ui--border-glass-hover) active:bg-(--ui--surface-glass-active) active:text-(--ui--text-glass-active) focus-visible:bg-(--ui--surface-glass-focus) focus-visible:text-(--ui--text-glass-focus) focus-visible:outline-(--ui--border-glass-focus) disabled:bg-(--ui--surface-glass-disabled) disabled:text-(--ui--text-glass-disabled) aria-disabled:bg-(--ui--surface-glass-disabled) aria-disabled:text-(--ui--text-glass-disabled) disabled:border-(--ui--border-glass-disabled)',
   // Text / hyperlink
-  link: 'bg-(--ui--surface-link) text-(--ui--text-link) hover:bg-(--ui--surface-link-hover) hover:text-(--ui--text-link-hover) active:bg-(--ui--surface-link-active) active:text-(--ui--text-link-active) focus-visible:bg-(--ui--surface-link-focus) focus-visible:text-(--ui--text-link-focus) focus-visible:outline-(--ui--border-link-focus) disabled:bg-(--ui--surface-link-disabled) disabled:text-(--ui--text-link-disabled) aria-disabled:bg-(--ui--surface-link-disabled) aria-disabled:text-(--ui--text-link-disabled) underline-offset-4 hover:underline',
+  link: 'bg-(--ui--surface-link) text-(--ui--text-link) hover:bg-(--ui--surface-link-hover) hover:text-(--ui--text-link-hover) active:bg-(--ui--surface-link-active) active:text-(--ui--text-link-active) focus-visible:bg-(--ui--surface-link-focus) focus-visible:text-(--ui--text-link-focus) focus-visible:outline-(--ui--border-link-focus) disabled:bg-(--ui--surface-link-disabled) disabled:text-(--ui--text-link-disabled) aria-disabled:bg-(--ui--surface-link-disabled) aria-disabled:text-(--ui--text-link-disabled) underline-offset-4',
 }
 
 const buttonVariants = cva(
@@ -121,10 +121,11 @@ export const ICON_POSITIONS = ['none', 'left', 'right', 'both']
  * pressed look (a ghost fills `surface-2`): a toolbar toggle that's on, or a trigger whose popover is open. It
  * sets no ARIA: pass `aria-pressed` or `aria-expanded` yourself. `showText={false}` turns the label off, leaving only
  * the left and right slots (icon + icon, icon + count, or one icon; the left icon comes on if no slot is) with even
- * padding; a string `children` becomes the `aria-label`.
+ * padding; a string `children` becomes the `aria-label`. `underline` (`link` only): `hover` (default) or `always`, for a
+ * link that must read as one at rest, such as a name in a table.
  */
 export const Button = forwardRef(function Button(
-  { className, variant = 'default', size = 'md', corner: cornerProp, iconPosition, icon, iconRight, count, countMax = 99, interaction = 'none', status, title, active = false, showText = true, children, as: Comp = 'button', disabled, ...props },
+  { className, variant = 'default', size = 'md', corner: cornerProp, iconPosition, icon, iconRight, count, countMax = 99, interaction = 'none', status, title, active = false, showText = true, underline = 'hover', children, as: Comp = 'button', disabled, ...props },
   ref
 ) {
   const corner = useCorner(cornerProp)
@@ -149,6 +150,8 @@ export const Button = forwardRef(function Button(
   const left = statusRight ? null : statusIcon ?? (onLeft ? icon ?? Plus : null)
   const right = statusRight ? statusIcon : onRight && !hasCount ? (position === 'both' ? iconRight ?? ArrowRight : icon ?? Plus) : null
   const filledRight = !!right || hasCount
+  // `link` only: underlined on hover (default) or always.
+  const line = variant === 'link' ? (underline === 'always' ? 'underline' : 'hover:underline') : null
   const pad = variant === 'link' ? 'h-auto px-0' : !textOn || (left && filledRight) ? PADDING[s].both : left ? PADDING[s].left : filledRight ? PADDING[s].right : PADDING[s].text
   const isNative = Comp === 'button'
 
@@ -158,7 +161,7 @@ export const Button = forwardRef(function Button(
   return (
     <Comp
       ref={ref}
-      className={cn(buttonVariants({ size: s, corner }), variantClasses(variant, className), active && withoutOverridden(ACTIVE[variant] ?? ACTIVE.default, className), pad, className)}
+      className={cn(buttonVariants({ size: s, corner }), variantClasses(variant, className), line, active && withoutOverridden(ACTIVE[variant] ?? ACTIVE.default, className), pad, className)}
       // Loading keeps the variant's look (no disabled styling) but takes no clicks or key presses.
       {...(isNative ? { disabled } : { 'aria-disabled': disabled || undefined })}
       {...(!textOn && typeof children === 'string' && !props['aria-label'] ? { 'aria-label': children } : {})}

@@ -34,6 +34,7 @@ The pill-shaped action button used across the store, gallery, portfolio, website
 | `interaction` | `none` · `slide` · `nudge` · `lift` · `pop` · `rotate` · `wiggle` | `none` | The icons' hover motion from the interaction library. `none` turns it off. Works on every variant, `link` included. |
 | `status` | `loading` · `done` | | `loading`: a spinner replaces the icon, `aria-busy`, clicks and key presses do nothing, the variant keeps its colours. `done`: a check replaces the icon. The caller changes the label ("Connecting…", "Downloaded"). |
 | `active` | boolean | `false` | Holds the variant's pressed look (`--ui--{surface|text}-{variant}-active`; a `ghost` fills `surface-2` with `type-0` text) while true: a toolbar toggle that's on, or a trigger whose `Popover` is open (the gallery `NavBar`'s Layout, People, Hidden, Favourites and Download). Sets no ARIA: pass `aria-pressed` or `aria-expanded`. Storybook: Foundations/Button › Active. |
+| `underline` | `hover` · `always` | `hover` | `link` only. `hover` underlines on hover; `always` keeps the underline at rest, for a link that has to read as one without hovering: the gallery names in the dashboard's Galleries table. Ignored by other variants. Storybook: Foundations/Button › Link underline. |
 | `as` | element or component | `'button'` | `as={Link}` or `as="a"` renders a link with the same styling. Links get `aria-disabled` instead of `disabled`. |
 | `disabled` | boolean | | Disabled colours per variant, no pointer events. |
 | `className` | string | | Merged last with `cn()`. Layout only (`w-full`, `max-sm:w-full`, `flex-1`, margins). |
@@ -56,7 +57,7 @@ Spec names in brackets. Every colour comes from the L1 button tokens (below); th
 | `negative-outline` (Negative tertiary) | white fill (`surface-1`), 0.5px (`--stroke`) #dc2626 border (`edge-error`), #dc2626 text | #fef2f2 (`destructive-bg`) | A destructive action that isn't the confirm: Delete gallery (Gallery info pane, Gallery settings), Delete spread (album designer), Remove on a Cart page line |
 | `light` (ours) | white fill, #181818 text | `grey-0-90` (white at 90%) | Buttons on a photo or a dark surface; the composed cover's Edit cover and Print store |
 | `glass` (ours) | white at 10% with `backdrop-blur-md`, 0.5px (`--stroke`) white-at-35% border, white text | white at 20% | Buttons over a full photo, where a solid pill would cover too much of it: the photo cover's Edit cover and Print store |
-| `link` (Text / hyperlink) | no fill, no height or padding, #181818 text | underline, 4px offset | Inline actions: Select all, Clear selection, Learn more |
+| `link` (Text / hyperlink) | no fill, no height or padding, #181818 text (underlined at rest with `underline="always"`) | underline, 4px offset | Inline actions: Select all, Clear selection, Learn more |
 
 Every variant: pressed keeps the hover colour and scales to 0.98; keyboard focus draws a 2px outline in the variant's focus border token (#181818); disabled uses the shared disabled transparents: text and icons `type-disabled` (`type-disabled-inverse` on dark fills), dark fills `surface-disabled-inverse`, light fills `surface-disabled`, borders `edge-disabled`, with no pointer events.
 
