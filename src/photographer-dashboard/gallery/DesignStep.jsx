@@ -28,7 +28,7 @@ const label = (list, id) => list.find((o) => o.id === id)?.label
  * Step 2 — Design. The gallery's own editors (cover, collection headings, footer) plus the grid,
  * beside a live preview of the client gallery.
  *
- * Gallery info (title, client, date, catalog, brand kit, Delete) comes first, then the gallery's look,
+ * Gallery info (title, client, date, catalog, template, brand kit, Delete) comes first, then the gallery's look,
  * then the Brand kit it uses (logo, watermark, terms; edited in place, see brand/KitEditors.jsx).
  * The part being edited is in the URL (`?part=info|cover|grid|headings|footer|brand`), so the step rail can
  * switch it. Wide screens: the four parts sit under the Design icon in the step rail, and the
@@ -100,7 +100,7 @@ export default function DesignStep({ ws, title, actions, empty = false }) {
         cover={cover.config}
       />
       <FooterEditor {...shared} open={editing === 'footer'} gallery={ws.gallery} footer={footer} photo={ws.footerPhoto} photos={ws.photos} />
-      <KitPanelEditor {...shared} open={editing === 'brand'} kit={ws.kit} onEdit={(area, patch) => brand.edit(ws.kit.id, area, patch)} galleryId={ws.gallery.id} photo={media.photo} />
+      <KitPanelEditor {...shared} open={editing === 'brand'} kit={ws.kit} onEdit={(area, patch) => brand.edit(ws.kit.id, area, patch)} photo={media.photo} />
     </>
   )
 
@@ -173,7 +173,7 @@ const PART_IDS = ['info', 'cover', 'grid', 'headings', 'footer', 'brand']
 export function designParts(ws) {
   const { cover, media, headings, footer, grid } = ws
   return [
-    { id: 'info', title: 'Gallery info', detail: 'Title, client, date, catalog', icon: Info },
+    { id: 'info', title: 'Gallery info', detail: 'Title, client, date, catalog, template', icon: Info },
     {
       id: 'cover', title: 'Cover', detail: `Template: ${name(COVER_TEMPLATES, cover.template)}`, icon: Panorama,
       thumb: <img src={media.photo.thumb ?? media.photo.src} alt="" className="h-full w-full object-cover" style={{ objectPosition: `${media.photo.focus.x}% ${media.photo.focus.y}%` }} />,

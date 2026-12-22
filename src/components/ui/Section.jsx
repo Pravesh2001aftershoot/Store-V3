@@ -16,7 +16,6 @@ export function Section({ title, hint, children, className }) {
       {(title || hint) && (
         <div>
           {title && <p className="text-11-sb uppercase text-(--ui--text-section-title)">{title}</p>}
-          {hint && <p className={cn('text-12-r text-(--ui--text-section-hint)', title && 'mt-0.5')}>{hint}</p>}
         </div>
       )}
       {children}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ArrowLeft, FileText, Panorama, Rows, Signature, SidebarSimple, SquaresFour, Stamp, TextAa } from '@phosphor-icons/react'
+import { ArrowLeft, FileText, Signature, SidebarSimple, Stamp } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import { IconButton } from '../../components/ui'
 import { ease } from '../components/ui'
@@ -9,38 +9,26 @@ import PreviewFrame from '../components/PreviewFrame'
 import PartsRail from '../components/PartsRail'
 import { useDocked, usePhone, useTopOffset } from '../lib/hooks'
 import { GalleryProvider, galleryPath } from '../../data/galleries'
-import { kitScope, pushKitTemplate, useBrandKits, watchKitTemplate } from '../../data/brandKits'
+import { kitScope, useBrandKits } from '../../data/brandKits'
 import { useGalleryData } from '../../gallery/lib/useGalleryData'
 import { useGalleryWorkspace } from '../gallery/useGalleryWorkspace'
-import CoverEditor from '../../gallery/templates/cover/CoverEditor'
-import FooterEditor from '../../gallery/templates/footer/FooterEditor'
-import SectionEditor from '../../gallery/templates/set-header/SectionEditor'
-import GridEditor from '../gallery/GridEditor'
 import { notify } from '../../gallery/lib/actions'
 import { LogoEditor, TermsEditor, WatermarkEditor } from './KitEditors'
 
 /**
- * The parts of a brand kit. Logo, Watermark and Terms are the kit's own; Cover, Grid, Collection headings and Footer are the
- * gallery template — the same editors a gallery's Design step has, saved to the kit. `target` is the
- * part of the client gallery the preview scrolls to.
+ * The parts of a brand kit: Logo, Watermark and Terms & conditions. `target` is the part of the client gallery the
+ * preview scrolls to.
  */
 export const PARTS = [
   { id: 'logo', title: 'Logo', icon: Signature, target: 'cover', detail: (k) => (k.logo.mode === 'text' ? 'Text logo' : [k.logo.dark && 'dark', k.logo.light && 'light'].filter(Boolean).join(' + ') || 'Studio logo') },
   { id: 'watermark', title: 'Watermark', icon: Stamp, target: 'grid', detail: (k) => (k.watermark.on ? `${k.watermark.kind === 'image' ? 'Image' : 'Text'} · ${k.watermark.opacity}%` : 'Off') },
   { id: 'terms', title: 'Terms & conditions', icon: FileText, target: 'footer', detail: (k) => (k.terms.on ? 'Shown in the footer' : 'Off') },
-  { id: 'cover', title: 'Cover', icon: Panorama, target: 'cover', detail: () => 'Style, layout, text' },
-  { id: 'grid', title: 'Grid', icon: SquaresFour, target: 'grid', detail: () => 'Arrangement, size, spacing' },
-  { id: 'headings', title: 'Collection headings', icon: TextAa, target: 'section', detail: () => 'Template, type, details' },
-  { id: 'footer', title: 'Footer', icon: Rows, target: 'footer', detail: () => 'Template, content, socials' },
 ]
 const PART_IDS = PARTS.map((p) => p.id)
-const BRAND = PARTS.slice(0, 3)
-const TEMPLATE = PARTS.slice(3)
 
 /**
  * Brand kit editor (`/dashboard/brand-kit/:kitId`) — one kit's settings: Logo (light and dark images, or a
- * text logo, and its size), Watermark, Terms & conditions and a gallery template (cover style, grid style,
- * footer). Built like the gallery's Design step: a live preview of a sample gallery wearing the kit, the
+ * text logo, and its size), Watermark and Terms & conditions. Built like the gallery's Design step: a live preview of a sample gallery wearing the kit, the
  * picked part's editor docked on its right and an icon rail of parts at the far right (`?part=`). The
  * sidebar is hidden; the preview toolbar starts with ← back to the Brand kit home and the kit's name.
  * Making, renaming, duplicating, defaulting and deleting kits is on the home (`BrandKitsPage`).
@@ -66,9 +54,6 @@ function Workspace({ kit, brand, params, setParams }) {
   const data = useGalleryData(kitScope(kit.id))
   const ws = useGalleryWorkspace(data)
   const onEdit = (area, patch) => brand.edit(kit.id, area, patch)
-
-  // Editing the kit's cover, grid, headings or footer reaches every gallery on the kit.
-  useEffect(() => watchKitTemplate(kit.id, () => pushKitTemplate(kit.id)), [kit.id])
   // Storage full while saving a logo or watermark image.
   useEffect(() => {
     const full = () => notify('Couldn’t save: this browser’s storage is full. Try a smaller image.')
@@ -86,15 +71,10 @@ function Workspace({ kit, brand, params, setParams }) {
   const editing = docked ? picked ?? 'logo' : picked
   const [peek, setPeek] = useState(false)
   useEffect(() => { setPeek(false) }, [editing])
-  const [heading, setHeading] = useState(ws.sections[0]?.title)
-  useEffect(() => {
-    if (!ws.sections.some((s) => s.title === heading)) setHeading(ws.sections[0]?.title)
-  }, [ws.sections, heading])
   const [panel, setPanel] = useState(true)
   useEffect(() => { setPanel(true) }, [picked])
 
-  const part = PARTS.find((p) => p.id === editing)?.target ?? 'cover'
-  const target = part === 'section' ? (heading ? `section:${heading}` : 'grid') : part
+  const target = PARTS.find((p) => p.id === editing)?.target ?? 'cover'
   const shared = { onClose: docked ? undefined : () => setEditing(null), phone: !docked, peek, onPeek: setPeek, inline: docked }
 
   const back = (
@@ -109,10 +89,6 @@ function Workspace({ kit, brand, params, setParams }) {
       <LogoEditor {...shared} open={editing === 'logo'} kit={kit} onEdit={onEdit} />
       <WatermarkEditor {...shared} open={editing === 'watermark'} kit={kit} onEdit={onEdit} photo={ws.media.photo} />
       <TermsEditor {...shared} open={editing === 'terms'} kit={kit} onEdit={onEdit} />
-      <CoverEditor {...shared} open={editing === 'cover'} gallery={ws.gallery} photo={ws.media.photo} cover={ws.cover} media={ws.media} photos={ws.photos} collections={ws.sections.map((s) => s.title)} />
-      <GridEditor {...shared} open={editing === 'grid'} grid={ws.grid} setGrid={ws.setGrid} resetGrid={ws.resetGrid} />
-      <SectionEditor open={editing === 'headings'} onClose={shared.onClose} inline={docked} collection={heading} onCollection={setHeading} sections={ws.sections} headings={ws.headings} photos={ws.photos} cover={ws.cover.config} />
-      <FooterEditor {...shared} open={editing === 'footer'} gallery={ws.gallery} footer={ws.footer} photo={ws.footerPhoto} photos={ws.photos} />
     </>
   )
 
@@ -146,7 +122,7 @@ function Workspace({ kit, brand, params, setParams }) {
         <PartsRail
           label="Brand kit parts"
           layoutId="brand-part"
-          groups={[BRAND, TEMPLATE].map((g) => g.map((p) => ({ ...p, detail: p.detail(kit) })))}
+          groups={[PARTS.map((p) => ({ ...p, detail: p.detail(kit) }))]}
           part={editing}
           onPick={setEditing}
         />

@@ -1,13 +1,16 @@
 import { useState } from 'react'
-import { Trash } from '@phosphor-icons/react'
-import { Button, Section, Select } from '../../components/ui'
+import { useNavigate } from 'react-router-dom'
+import { Heart, Layout, Trash } from '@phosphor-icons/react'
+import { Button, Section, Select, TemplateCard } from '../../components/ui'
 import { LIMITS, useGalleries } from '../../data/galleries'
-import { applyKitTemplate, useBrandKits } from '../../data/brandKits'
+import { useBrandKits } from '../../data/brandKits'
+import { applyTemplate, dataOf, useGalleryTemplate, useGalleryTemplates } from '../../data/galleryTemplates'
 import { notify } from '../../gallery/lib/actions'
 import { useCatalogs } from '../../data/storeConfig'
 import { TextField } from '../../gallery/templates/cover/controls'
 import EditorPane from '../../gallery/templates/editor/EditorPane'
 import { useDeleteGallery } from '../galleries/GalleryForm'
+import TemplateThumb from '../templates/TemplateThumb'
 
 /**
  * Design part "Gallery info": the same fields as the Gallery settings modal (title, client, date,
@@ -26,8 +29,14 @@ export default function GalleryInfoEditor({ open, onClose, phone, peek, onPeek, 
     catalogId: gallery?.catalogId ?? catalogs[0].id,
   }))
   const brand = useBrandKits()
+  const tpl = useGalleryTemplates()
+  const current = useGalleryTemplate(id)
+  const navigate = useNavigate()
   const del = useDeleteGallery(gallery)
   if (!gallery) return null
+  const kit = brand.kitOf(gallery.id)
+  // Favourites first, then the rest of what the photographer can use.
+  const choices = [...tpl.usable.filter((t) => tpl.favourite.includes(t.id)), ...tpl.usable.filter((t) => !tpl.favourite.includes(t.id))]
 
   const set = (patch) => {
     const next = { ...f, ...patch }
@@ -72,21 +81,36 @@ export default function GalleryInfoEditor({ open, onClose, phone, peek, onPeek, 
       <Section title="Print store" hint="The products, packages and prices this gallery’s clients can order.">
         <Select size="sm" variant="subtle" label="Print store catalog" value={f.catalogId} onChange={(v) => set({ catalogId: v })} options={catalogs.map((c) => ({ value: c.id, label: c.name }))} className="w-full" />
       </Section>
-      <Section title="Brand kit">
+      <Section title="Template" hint="A whole look: cover, grid, collection headings, footer, colour and fonts. Your photos and words stay.">
+        <div className="grid grid-cols-2 gap-3">
+          {choices.map((t) => (
+            <div key={t.id} className="relative">
+              <TemplateCard
+                name={t.name}
+                selected={current?.id === t.id}
+                onClick={() => { applyTemplate(t, gallery.id); notify(`Now using ${t.name}`) }}
+              >
+                <TemplateThumb data={dataOf(t)} />
+              </TemplateCard>
+              {tpl.favourite.includes(t.id) && <Heart size={14} weight="fill" aria-label="Favourite" className="pointer-events-none absolute left-3 top-3 z-2 text-static-white drop-shadow" />}
+            </div>
+          ))}
+        </div>
+        <Button variant="secondary" size="md" icon={Layout} className="w-full" onClick={() => navigate('/dashboard/templates')}>Browse and buy templates</Button>
+      </Section>
+      <Section title="Brand kit" hint="Logo, watermark and terms & conditions.">
         <Select
           size="sm"
           variant="subtle"
           label="Brand kit"
-          value={brand.kitOf(gallery.id).id}
+          value={kit.id}
           onChange={(kitId) => {
             brand.link(gallery.id, kitId)
-            applyKitTemplate(kitId, gallery.id)
             notify(`Now using ${brand.kits.find((k) => k.id === kitId)?.name}`)
           }}
           options={brand.kits.map((k) => ({ value: k.id, label: k.id === brand.defaultId ? `${k.name} · Default` : k.name }))}
           className="w-full"
         />
-        <p className="text-12-r text-type-3">Switching applies the kit’s cover, grid, heading and footer style to this gallery.</p>
       </Section>
       <Section title="Delete gallery" hint={galleries.length > 1 ? 'Removes its photos, design and client link.' : 'You need at least one gallery.'}>
         <Button type="button" variant="negative-outline" size="md" className="max-sm:h-10 max-sm:w-full" disabled={galleries.length < 2} onClick={del} icon={Trash}>

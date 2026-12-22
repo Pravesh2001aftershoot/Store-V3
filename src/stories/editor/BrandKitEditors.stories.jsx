@@ -25,7 +25,7 @@ function Demo({ Editor, seed, extra }) {
     <div className="flex min-h-screen bg-surface-2">
       <div className="flex-1" />
       <aside className="h-screen w-[400px] border-l border-border bg-surface-1">
-        <Editor open inline kit={kit} onEdit={(area, patch) => brand.edit(kit.id, area, patch)} phone={phone} peek={peek} onPeek={setPeek} photo={coverPhoto} galleryId="lexie-taylor" {...extra} />
+        <Editor open inline kit={kit} onEdit={(area, patch) => brand.edit(kit.id, area, patch)} phone={phone} peek={peek} onPeek={setPeek} photo={coverPhoto} {...extra} />
       </aside>
     </div>
   )

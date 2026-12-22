@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, matchPath, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { AddressBook, Aperture, Megaphone, ArrowSquareOut, BookOpen, Palette, CaretDown, CreditCard, EnvelopeSimple, SidebarSimple, UserCircleGear, Globe, Images, List, Receipt, SignOut, Storefront, UserCircle, X } from '@phosphor-icons/react'
+import { AddressBook, Aperture, Megaphone, ArrowSquareOut, BookOpen, Palette, Layout, CaretDown, CreditCard, EnvelopeSimple, SidebarSimple, UserCircleGear, Globe, Images, List, Receipt, SignOut, Storefront, UserCircle, X } from '@phosphor-icons/react'
 import { gallery as brand } from '../data/gallery'
 import { DEFAULT_GALLERY, useGalleries } from '../data/galleries'
 import { useCatalogs } from '../data/storeConfig'
@@ -28,6 +28,9 @@ import WebsiteTab from './website/WebsiteTab'
 import BrandKitsPage from './brand/BrandKitsPage'
 import BrandKitTab from './brand/BrandKitTab'
 import { useBrandKits } from '../data/brandKits'
+import TemplatesPage from './templates/TemplatesPage'
+import TemplateEditor from './templates/TemplateEditor'
+import { useGalleryTemplates } from '../data/galleryTemplates'
 import AlbumsPage from './albums/AlbumsPage'
 import AlbumDesigner from './albums/AlbumDesigner'
 import ContactsPage from './contacts/ContactsPage'
@@ -58,6 +61,8 @@ const sidebarPref = persisted('store-v3:dash-sidebar', (k) => { const v = readJS
  * Photographer dashboard — where the photographer sets up what clients see:
  *   Galleries — one per client: photos, then the cover, grid, collection headings and footer
  *   Portfolio — profile, intro, which work is shown, contact
+ *   Brand kit — logo, watermark and terms & conditions, shared by galleries
+ *   Templates — whole gallery looks (cover, grid, headings, footer, colour, fonts): prebuilt, premium and your own; picked per gallery in Gallery info
  *   Website   — a static site (/site): hero, about, portfolio teaser, pricing, FAQ, contact
  *   Store     — Catalogs: products, packages and prices (each gallery sells from one); Orders: every
  *               order clients have placed, with its items, delivery, customer and tracking
@@ -82,7 +87,7 @@ export default function PhotographerDashboard() {
   const { pathname } = useLocation()
   useEffect(() => { setDrawer(false) }, [pathname])
   // Galleries › Aftershoot albums (`/dashboard/galleries/aftershoot/…`) keeps the sidebar: it's a list page, not a gallery.
-  const inGallery = (!!matchPath('/dashboard/galleries/:galleryId/*', pathname) && !pathname.startsWith(ALBUMS_PATH)) || !!matchPath('/dashboard/albums/:albumId', pathname) || !!matchPath('/dashboard/emails/:emailId', pathname) || !!matchPath('/dashboard/brand-kit/:kitId', pathname) || !!matchPath('/dashboard/campaigns/:id', pathname) || !!matchPath('/dashboard/store/:catalogId/:kind/:itemId', pathname) || !!matchPath('/dashboard/store/:catalogId/page', pathname)
+  const inGallery = (!!matchPath('/dashboard/galleries/:galleryId/*', pathname) && !pathname.startsWith(ALBUMS_PATH)) || !!matchPath('/dashboard/albums/:albumId', pathname) || !!matchPath('/dashboard/emails/:emailId', pathname) || !!matchPath('/dashboard/brand-kit/:kitId', pathname) || !!matchPath('/dashboard/templates/:templateId', pathname) || !!matchPath('/dashboard/campaigns/:id', pathname) || !!matchPath('/dashboard/store/:catalogId/:kind/:itemId', pathname) || !!matchPath('/dashboard/store/:catalogId/page', pathname)
 
 
   return (
@@ -112,6 +117,8 @@ export default function PhotographerDashboard() {
           <Route path="website" element={<WebsiteTab />} />
           <Route path="brand-kit" element={<BrandKitsPage />} />
           <Route path="brand-kit/:kitId" element={<BrandKitTab />} />
+          <Route path="templates" element={<TemplatesPage />} />
+          <Route path="templates/:templateId" element={<TemplateEditor />} />
           <Route path="store" element={<CatalogsPage />} />
           {/* Static segments rank above :catalogId, and catalog ids are generated (`cat…`), so they never clash. */}
           <Route path="store/orders" element={<OrdersPage />} />
@@ -181,6 +188,7 @@ const SECTIONS = [
   { to: '/dashboard/portfolio', label: 'Portfolio', icon: UserCircle },
   { to: '/dashboard/website', label: 'Website', icon: Globe },
   { to: '/dashboard/brand-kit', label: 'Brand kit', icon: Palette },
+  { to: '/dashboard/templates', label: 'Templates', icon: Layout },
   {
     to: '/dashboard/store',
     label: 'Store',
@@ -217,12 +225,13 @@ function Sidebar({ full, onToggle, onExpand, onClose }) {
   const { albums } = useAlbums()
   const { contacts } = useContacts()
   const { kits } = useBrandKits()
+  const { usable: templates } = useGalleryTemplates()
   const { campaigns } = useCampaigns()
   const { orders } = useOrders()
   const { drafts: emails } = useEmailDrafts()
   const aftershootAlbums = useAftershootAlbums()
   const { profile } = usePortfolio()
-  const counts = { '/dashboard/galleries': galleries.length, [ALBUMS_PATH]: aftershootAlbums.length, '/dashboard/store': catalogs.length, '/dashboard/store/orders': orders.length, '/dashboard/albums': albums.length, '/dashboard/emails': emails.length, '/dashboard/contacts': contacts.length, '/dashboard/brand-kit': kits.length, '/dashboard/campaigns': campaigns.length }
+  const counts = { '/dashboard/galleries': galleries.length, [ALBUMS_PATH]: aftershootAlbums.length, '/dashboard/store': catalogs.length, '/dashboard/store/orders': orders.length, '/dashboard/albums': albums.length, '/dashboard/emails': emails.length, '/dashboard/contacts': contacts.length, '/dashboard/brand-kit': kits.length, '/dashboard/templates': templates.length, '/dashboard/campaigns': campaigns.length }
   const initials = profile.name.split(' ').map((w) => w[0]).slice(0, 2).join('')
 
   // Capture phase, so it runs before the item's own handler. The toggle is left to its own onClick.

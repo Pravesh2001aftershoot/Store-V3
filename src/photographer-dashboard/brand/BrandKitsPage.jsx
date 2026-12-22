@@ -122,7 +122,7 @@ function KitCard({ kit, isDefault, count, canDelete, onEdit, onRename, onDuplica
         <Link to={to} className="min-w-0 flex-1">
           <p className="truncate text-14-m text-type-0">{kit.name}</p>
           <p className="mt-0.5 truncate text-12-r text-type-2">{count === 0 ? 'No galleries yet' : plural(count, 'gallery', 'galleries')}</p>
-          <p className="mt-1 truncate text-12-r text-type-3">{['Logo', ...marks, 'Cover, grid, footer'].join(' · ')}</p>
+          <p className="mt-1 truncate text-12-r text-type-3">{['Logo', ...marks].join(' · ')}</p>
         </Link>
         <Menu
           align="end"

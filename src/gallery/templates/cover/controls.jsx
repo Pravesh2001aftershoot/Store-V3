@@ -5,11 +5,10 @@ import { Field, Label, Switch, Tabs } from '../../../components/ui'
 
 /**
  * A labelled single choice for editor settings: `Tabs variant="fill" size="sm"` as a radiogroup, with a `Label`
- * (and its ⓘ) above and the chosen option's `hint` under it. `options`: [{ id, label, icon?, hint? }]; an option
- * with an `icon` shows only the icon (its label names it).
+ * (and its ⓘ) above. `options`: [{ id, label, icon?, hint? }]; an option with an `icon` shows only the icon (its
+ * label names it). An option's `hint` is its hover tooltip only.
  */
 export function Segmented({ label, info, options, value, onChange }) {
-  const current = options.find((o) => o.id === value)
   return (
     <div>
       {label && <Label info={info}>{label}</Label>}
@@ -22,7 +21,6 @@ export function Segmented({ label, info, options, value, onChange }) {
         value={value}
         onChange={onChange}
       />
-      {current?.hint && <p className="mt-1.5 text-12-r text-type-3">{current.hint}</p>}
     </div>
   )
 }

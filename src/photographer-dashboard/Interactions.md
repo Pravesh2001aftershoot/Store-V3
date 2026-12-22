@@ -40,7 +40,7 @@ Breakpoints: **phone** under 640px, **rail** 640–1023px and **full sidebar** f
 | Action | Result |
 |---|---|
 | Open `/dashboard` | Redirects to Galleries (signed in). |
-| Click a section in the sidebar | Goes to it. The highlight slides to it and its icon fills. Galleries, Brand kit, Album designer, Campaigns and Contacts show their counts. |
+| Click a section in the sidebar | Goes to it. The highlight slides to it and its icon fills. Galleries, Brand kit, Templates, Album designer, Campaigns and Contacts show their counts. |
 | Click **Store** (full sidebar) | Opens or closes its nested pages, **Catalogs** and **Orders** (each with its count); the caret turns. It opens by itself whenever you're on a Store page. While closed and you're in Store, the Store row carries the highlight. |
 | Storage card (sidebar foot) | Shows "<used> / <total> GB used", the plan name and a ring round its icon that fills with the share used. **Manage storage** opens Account › Billing (`/dashboard/account/billing`). On the rail it's an icon with "N% used"; clicking it opens Billing too, and its tooltip shows the plan and the full figures. |
 | Click any item on the collapsed rail | The sidebar expands to full (and stays expanded, like using the toggle) while the click does its own job: a section or Store page opens, the avatar opens the account menu, the storage item opens Billing. |
@@ -184,16 +184,16 @@ Hovering a photo shows its check outline and, in All or Removed, its collection 
 3. Headings open the gallery's own heading editor, which has its own heading-only preview stage.
 
 ### Gallery info
-1. The pane (title "Gallery info") has four sections: **Details** (Gallery title, Client name, Date — same limits, placeholders and hints as the Gallery settings modal), **Print store** (catalog select), **Brand kit** and **Delete gallery**.
-   - **Brand kit** is a select of every kit (the default is labelled "· Default"). Picking one links this gallery to it, applies the kit's cover, grid, heading and footer style to the gallery and toasts "Now using <kit>". The hint says switching keeps photos and words and that the kit is edited under Design › Brand kit.
+1. The pane (title "Gallery info") has five sections: **Details** (Gallery title, Client name, Date — same limits, placeholders and hints as the Gallery settings modal), **Print store** (catalog select), **Template**, **Brand kit** and **Delete gallery**.
+   - **Template** is a two-column grid of `TemplateCard`s, one per template the photographer can use (prebuilt, owned premium and custom; favourites first, marked with a white ♥ on the preview). The one the gallery was last set to has the ✓. Clicking one copies its cover, grid, heading and footer style (with its colours and fonts) into the gallery and toasts "Now using <name>"; the gallery's photos, words and social links stay. Premium templates not bought yet aren't listed. **Browse and buy templates** opens the Templates page.
+   - **Brand kit** is a select of every kit (the default is labelled "· Default"). Picking one links this gallery to it and toasts "Now using <kit>". The gallery's look doesn't change; logo, watermark and terms follow the kit, which is edited under Design › Brand kit.
 2. Changes save as you type, with no Save button or toast, like the other editors. An empty title shows "Required — the last title is kept" and isn't saved; an empty client name uses the title; an empty date keeps the last date.
 3. **Delete gallery** asks first, then deletes, toasts "<title> deleted" and goes to the Galleries grid. Disabled when it's the last gallery ("You need at least one gallery.").
 4. There's no Reset all. The same fields are also in the Gallery settings modal, opened from the gallery card's menu.
 
 ### Brand kit part
-1. The sixth part (**Brand kit**, `Palette`, last in the parts rail and the last chip) opens a pane with tabs **Logo**, **Watermark**, **Terms** and **Kit**. The tooltip shows the kit's name. The preview scrolls to the cover.
+1. The sixth part (**Brand kit**, `Palette`, last in the parts rail and the last chip) opens a pane with tabs **Logo**, **Watermark** and **Terms**. The tooltip shows the kit's name. The preview scrolls to the cover.
 2. Logo, Watermark and Terms are the Brand kit section's own editors (see Brand kit), editing the kit this gallery uses. Changes save as you type and show in the preview.
-3. **Kit** tab: **Apply the kit's template here** replaces this gallery's cover, grid, heading and footer style with the kit's (toast "Kit template applied to this gallery"); **Save this gallery's style to the kit** makes this gallery's cover, grid and footer the kit's and applies them to every gallery on it (toast "Saved to the kit, and applied to its galleries"); **Open Brand kit** goes to `/dashboard/brand-kit?kit=<id>`. Both buttons keep each gallery's words and photos.
 
 ### Editors
 - **Cover, Collection headings, Footer** behave exactly as in the client gallery: same tabs, templates, limits and Reset all. See the app-wide [Interaction.md](../../Interaction.md).
@@ -343,7 +343,7 @@ The photographer's one-page website (`/site`), edited like a gallery's Design st
 ## Brand kit
 
 ### Home (`/dashboard/brand-kit`)
-1. A **Brand kit** page like Galleries: **New brand kit** in the header (phones: the bottom bar), a search ("Search brand kits", by name) with a count, then cards: a dashed **New brand kit** tile first (not on phones, not while searching), then one card per kit showing its logo, a **Default** tag, the name, "N galleries" (or "No galleries yet") and what's on ("Logo · Watermark · Terms · Cover, grid, footer"). No match: "No brand kits match “<q>”" with **Clear search**.
+1. A **Brand kit** page like Galleries: **New brand kit** in the header (phones: the bottom bar), a search ("Search brand kits", by name) with a count, then cards: a dashed **New brand kit** tile first (not on phones, not while searching), then one card per kit showing its logo, a **Default** tag, the name, "N galleries" (or "No galleries yet") and what's on ("Logo", plus "Watermark" and "Terms" when they're on). No match: "No brand kits match “<q>”" with **Clear search**.
 2. Clicking a card opens its editor.
 
 ### Card menu (⋯) and New brand kit
@@ -352,7 +352,7 @@ The photographer's one-page website (`/site`), edited like a gallery's Design st
 | **New brand kit** | Makes a kit named "New brand kit" (a number is added if the name is taken), toasts "<name> created" and opens its editor. |
 | ⋯ › **Edit brand kit** | Opens the editor. |
 | ⋯ › **Rename** | A dialog with the name (40 characters, required); **Save** renames. |
-| ⋯ › **Duplicate** | Makes "<name> copy" with the same logo, watermark, terms and template, and toasts "<name> created". Stays on the home. |
+| ⋯ › **Duplicate** | Makes "<name> copy" with the same logo, watermark and terms, and toasts "<name> created". Stays on the home. |
 | ⋯ › **Make default** | The kit becomes the default and toasts "<name> is now the default kit". Disabled on the default kit ("Default kit"). |
 | ⋯ › **Delete** | Asks "Delete “<name>”?" (and, when galleries use it, that they'll switch to the default kit). Then removes it and toasts "<name> deleted". Disabled when it's the only kit ("You need at least one kit"). |
 
@@ -360,8 +360,8 @@ The photographer's one-page website (`/site`), edited like a gallery's Design st
 A kit's settings only, edited like a gallery's Design step, with the sidebar hidden. The preview toolbar starts with **←** and the kit's name, which lead back to the home. An unknown id goes back to the home.
 
 ### Docked (960px and wider)
-1. The preview (a sample gallery wearing the kit) fills the middle; its toolbar starts with **←** and the kit's name, then the device switch, Reload, Open and the editor-column toggle. The open editor docks on the right; the parts rail is on the far right: **Logo** (`Signature`), **Watermark** (`Stamp`), **Terms & conditions** (`FileText`), a divider, then the gallery template's **Cover**, **Grid**, **Collection headings** (`TextAa`) and **Footer**. Tooltips (to the left) show each part's name and current setting ("Text logo", "Text · 50%", "Off").
-2. One editor is always open, Logo to start. Picking a part swaps the editor and scrolls the preview: Logo and Cover to the cover, Watermark and Grid to the grid, Collection headings to the first collection's heading, Terms and Footer to the footer. The part (`?part=`) is in the URL; a part replaces the history entry. Docked editors have no ✕ or **Done**; **Reset all** stays in the footer (Logo and Watermark reset to their defaults, Terms to off with an empty text; Cover, Grid, Collection headings and Footer as in the gallery).
+1. The preview (a sample gallery wearing the kit) fills the middle; its toolbar starts with **←** and the kit's name, then the device switch, Reload, Open and the editor-column toggle. The open editor docks on the right; the parts rail is on the far right: **Logo** (`Signature`), **Watermark** (`Stamp`), **Terms & conditions** (`FileText`). Tooltips (to the left) show each part's name and current setting ("Text logo", "Text · 50%", "Off").
+2. One editor is always open, Logo to start. Picking a part swaps the editor and scrolls the preview: Logo to the cover, Watermark to the grid, Terms to the footer. The part (`?part=`) is in the URL; a part replaces the history entry. Docked editors have no ✕ or **Done**; **Reset all** stays in the footer (Logo and Watermark reset to their defaults, Terms to off with an empty text).
 3. Changes save as you type; there's no Save button. Opening another kit from the home loads its preview.
 
 ### Kit menu (⋯) and New brand kit
@@ -369,7 +369,7 @@ A kit's settings only, edited like a gallery's Design step, with the sidebar hid
 |---|---|
 | **New brand kit** | Makes a kit named "New brand kit" (a number is added if the name is taken), opens it and toasts "<name> created". |
 | ⋯ › **Rename** | A dialog with the name (40 characters, required); **Save** renames. |
-| ⋯ › **Duplicate** | Makes "<name> copy" with the same logo, watermark, terms and template, opens it and toasts "<name> created". |
+| ⋯ › **Duplicate** | Makes "<name> copy" with the same logo, watermark and terms, opens it and toasts "<name> created". |
 | ⋯ › **Make default** | The kit becomes the default and toasts "<name> is now the default kit". Disabled on the default kit ("Default kit"). |
 | ⋯ › **Delete** | Asks "Delete “<name>”?" (and, when galleries use it, that they'll switch to the default kit). Then removes it, opens the default kit and toasts "<name> deleted". Disabled when it's the only kit ("You need at least one kit"). |
 
@@ -377,11 +377,40 @@ A kit's settings only, edited like a gallery's Design step, with the sidebar hid
 - **Logo.** **Use** switches Images / Text logo (both are kept). Images: two upload rows, **Dark logo** on a white swatch and **Light logo** on a black one, each with **Upload** (**Replace** once set) and a trash button to remove it. A bad file shows "Choose a PNG, SVG, JPEG or WebP image." or "That file is over 5 MB." under the row. Text logo: Name, Font, and Bold, Capitals and Wide spacing switches; an empty name shows "Add a name, or your studio logo is used instead". **Size** has **On the cover** and **In the footer**, each Small / Medium / Large.
 - **Watermark.** **Show watermark** off fades everything below it and stops input. Mark: Text (Text field, Colour) or Image (an upload row on a checkerboard). Appearance: three sliders (Size, Opacity, Rotation) with their values, and two switches (Flip horizontally, Flip vertically). Placement: the 3 × 3 grid on the cover photo, and Distance from the edge. **Show on**: Photo grid, Full-size view. The preview updates as a slider moves.
 - **Terms & conditions.** **Show terms**, Title, Terms (multi-line, counter). With it on and the text empty: "Add your terms, or turn this off". In the gallery the footer's small print gets a link with the title; clicking it opens a window with the text, closed by ✕, Esc or the backdrop.
-- **Cover, Grid, Collection headings, Footer.** Exactly the gallery's editors (see Gallery: Design › Editors). Each change is also applied to every gallery on the kit, so their previews follow.
 - If the browser's storage is full while saving an image: toast "Couldn’t save: this browser’s storage is full. Try a smaller image."
 
 ### Not docked
-- A row with ← and the kit's name, then chips for the seven parts above a full-width preview (on phones, rendered at the screen's own width). Tapping a chip opens its editor as a bottom sheet with Preview / Edit, ✕ and **Done**.
+- A row with ← and the kit's name, then chips for the three parts above a full-width preview (on phones, rendered at the screen's own width). Tapping a chip opens its editor as a bottom sheet with Preview / Edit, ✕ and **Done**.
+
+## Templates
+
+### Home (`/dashboard/templates`)
+1. A **Templates** page like Galleries: **New template** in the header (phones: the bottom bar), a search ("Search templates", by name or tag) with a count, filter chips **All**, **Favourites**, **Prebuilt**, **Premium**, **My templates** (each with its count), then a grid of cards (two across on phones). Each card is a preview of the template, its name, "<Kind> · <first tag>" and "N galleries" / "Not used yet" / "Buy to use it".
+2. Empty states: Favourites with none, "No favourites yet" with **Browse all templates**; My templates with none, "No templates of your own yet" with **New template**; otherwise "No templates match" with **Clear filters**.
+
+### Cards
+| Action | Result |
+|---|---|
+| Click a prebuilt or premium card | Opens its details dialog. |
+| Click a custom card | Opens its editor. |
+| ♥ (top right of the card) | Adds or removes a favourite ("Add <name> to favourites" / "Remove <name> from favourites"); the heart fills when on. Favourites come first in Gallery info. |
+| Premium, not bought | A dark price tag (e.g. "$24") on the card and a **Buy · $24** button under it; the button opens the details dialog. After buying, the tag says **Owned**. |
+| ⋯ › **Edit template** (custom only) | Opens the editor. |
+| ⋯ › **Rename** | A dialog "Rename template" with the name (40 characters, required); **Save** renames. |
+| ⋯ › **Duplicate** | Makes "<name> copy" with the same look and toasts "<name> created". Stays on the home. |
+| ⋯ › **Delete** | Asks "Delete “<name>”? <N galleries> set to it keep their current look." (the second sentence only when galleries use it), then removes it and toasts "<name> deleted". |
+
+### Details dialog (prebuilt and premium)
+1. Title, "<Kind> template", a larger preview, the description, tags, and rows for Cover, Grid, Collection headings, Footer, Colour (swatches) and Font. A ♥ at the bottom left toggles the favourite.
+2. **Customise a copy** makes a custom template "<name> copy", toasts "<name> created" and opens its editor. On an unbought premium template there's also **Buy · $N**: it marks it owned (no payment in the prototype), toasts "<name> is yours. Pick it in Design › Gallery info." and the dialog now shows only Customise a copy.
+
+### New template
+**New template** opens a dialog: **Name** (40 characters, required, Enter creates) and **Start from** (Blank design, or any template you can use). **Create template** makes it, toasts "<name> created" and opens its editor. Cancel closes without making one.
+
+### Editor (`/dashboard/templates/<id>`)
+1. Built like the Brand kit editor: the preview (a sample gallery wearing the template) in the middle, its toolbar starting with **←** (back to Templates), the name and a pencil that opens the Rename dialog, then the device switch, Reload, Open and the editor-column toggle. The open editor docks on the right (960px and wider); the parts rail is on the far right: **Cover** (`Panorama`), **Grid**, **Collection headings**, **Footer**. Colour is the cover's and the footer's background; fonts are in Collection headings.
+2. One editor is always open, Cover to start; the preview scrolls to the part (`?part=cover|grid|headings|footer`). The editors are the gallery's (see Gallery: Design › Editors). Changes save as you type. Galleries already on the template don't change until the template is picked for them again.
+3. Not docked: ← and the name, then chips for the four parts above a full-width preview; a chip opens its editor as a bottom sheet. An unknown id, or a prebuilt or premium one, goes back to the home.
 
 ## Album designer
 

@@ -1,6 +1,6 @@
 # Segmented
 
-A labelled single choice for editor settings: the Foundations `Tabs variant="fill" size="sm"` as a radiogroup, with a `Label` above it and the chosen option's hint below. The track, thumb, sizes, states and tokens are the Tabs fill variant's (see [Tabs](../../primitives/Tabs.md)).
+A labelled single choice for editor settings: the Foundations `Tabs variant="fill" size="sm"` as a radiogroup, with a `Label` above it. The track, thumb, sizes, states and tokens are the Tabs fill variant's (see [Tabs](../../primitives/Tabs.md)).
 
 | | |
 |---|---|
@@ -14,7 +14,6 @@ A labelled single choice for editor settings: the Foundations `Tabs variant="fil
 2. **Track**: a `rounded-full` `surface-2` grid, one equal column per option.
 3. **Option**: a 32px pill button showing the label (or an icon).
 4. **Selected pill**: a `surface-1` pill with a soft shadow behind the chosen option; it slides between options.
-5. **Hint** (optional): the chosen option's `hint` in `12-R` `type-3` under the track.
 
 ## API
 
@@ -22,7 +21,7 @@ A labelled single choice for editor settings: the Foundations `Tabs variant="fil
 |---|---|---|---|
 | `label` | string | | Renders a `Label` above and names the `radiogroup`. |
 | `info` | string | | Passed to `Label` as its ⓘ text. |
-| `options` | `[{ id, label, icon?, hint? }]` | | The choices. `icon` (a Phosphor component) replaces the text with a 16px icon and moves `label` to `aria-label`. `hint` becomes the option's `title` and, when chosen, the line under the track. |
+| `options` | `[{ id, label, icon?, hint? }]` | | The choices. `icon` (a Phosphor component) replaces the text with a 16px icon and moves `label` to `aria-label`. `hint` becomes the option's hover tooltip (`title`); nothing is shown under the track. |
 | `value` | any | | The chosen `id`. |
 | `onChange` | `(id) => void` | | Called with the clicked option's `id`. |
 
@@ -32,7 +31,7 @@ A labelled single choice for editor settings: the Foundations `Tabs variant="fil
 |---|---|---|---|---|---|
 | Text | Track `surface-2` (#f6f6f6); selected pill `surface-1` (#ffffff) | `type-2` (#71717a); selected `type-0` (#181818) | none | Selected pill `0 1px 2px rgba(0,0,0,.08)` | Every editor setting |
 | Icon | Same | 16px icon, same colours | none | Same | Dashboard `PreviewFrame` device toggle |
-| With hint | Same | Hint `type-3` (#919191) | none | Same | Cover margins (shows "16px" … "120px"), cover photo Shape ("Follows the photo — this one is landscape") |
+| With hover hints | Same | Tooltip on hover only | none | Same | Cover margins ("16px" … "120px"), cover photo Shape |
 
 ## Sizes
 
@@ -50,7 +49,7 @@ Columns follow the option count (`repeat(n, minmax(0, 1fr))`), so every option h
 |---|---|---|---|---|---|
 | Default | | Transparent on the `surface-2` track | `type-2` | none | |
 | Hover | Pointer over | | `type-0` | none | `transition` (CSS default 150ms) |
-| Selected | `value === o.id` | `surface-1` pill, `0 1px 2px rgba(0,0,0,.08)` | `type-0` | none | `aria-checked="true"`; the chosen option's `hint` shows below |
+| Selected | `value === o.id` | `surface-1` pill, `0 1px 2px rgba(0,0,0,.08)` | `type-0` | none | `aria-checked="true"` |
 | Focus-visible | Keyboard | | | 2px inset `edge-focus` ring (`--ui--border-tab-fill-focus`) | |
 | Disabled | | | | | Not exposed on `Segmented` (the underlying `Tabs` items take `disabled`). Callers wrap it: `CoverEditor` button Arrangement / Size and `FooterEditor` "Display as" go to 50% with `pointer-events-none`; `SectionEditor` locked controls go to 45% (`Locked`). |
 | Long label | Label wider than the column | | Truncates with an ellipsis (`truncate`) | | |
@@ -58,7 +57,7 @@ Columns follow the option count (`repeat(n, minmax(0, 1fr))`), so every option h
 
 ## Spacing and layout
 
-- `Label` (8px below it), then the track, then the hint 6px below (`mt-1.5`).
+- `Label` (8px below it), then the track.
 - Track and options: the `Tabs` fill variant (`grid gap-1 p-1`, `rounded-full`, `--ui--surface-tab-fill-track`; options `h-8 px-2`, thumb `--ui--surface-tab-fill-thumb`).
 
 ## Responsive behaviour
@@ -92,7 +91,7 @@ Short option labels, one or two words: "Small · Medium · Large", "Narrow · Me
 ## Usage
 
 - **Do:** use it for 2–5 mutually exclusive options that fit on one line.
-- **Do:** add a `hint` to options whose label hides a value (margins show "16px").
+- **Do:** add a `hint` to options whose label hides a value (margins show "16px" on hover).
 - **Don't:** use it for long labels or more than five options; they truncate. Use a `Select` instead.
 - **Don't:** leave out `label` without giving the group a name some other way.
 

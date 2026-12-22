@@ -4,6 +4,7 @@ import { gallery as sample } from '../../data/gallery'
 import { coverPhoto as sampleCover, photos as samplePhotos } from '../data/photos'
 import { sampleGalleryById } from '../../data/sampleGalleries'
 import { isKitScope, kitPreviewMeta } from '../../data/brandKits'
+import { isTemplateScope } from '../../data/galleryTemplates'
 
 const NONE = []
 
@@ -27,8 +28,8 @@ export const PLACEHOLDER_COVER = {
 export function useGalleryData(id) {
   const { galleries } = useGalleries()
   const builtIn = sampleGalleryById[id]
-  // A brand kit's own preview (`kit--<id>`): the sample gallery, with the kit's template and look.
-  const meta = galleries.find((g) => g.id === id) ?? builtIn?.meta ?? (isKitScope(id) ? kitPreviewMeta(id) : null)
+  // A brand kit's (`kit--<id>`) or gallery template's (`tpl--<id>`) own preview: the sample gallery wearing it.
+  const meta = galleries.find((g) => g.id === id) ?? builtIn?.meta ?? ((isKitScope(id) || isTemplateScope(id)) ? kitPreviewMeta(id) : null)
   return useMemo(() => {
     if (!meta) return null
     const genre = meta.builtIn ? builtIn : null

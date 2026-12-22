@@ -33,7 +33,7 @@ export const Icons = {
   },
 }
 export const WithHints = {
-  name: 'With hint under it',
+  name: 'With hover hints',
   args: {
     label: 'Side margin',
     options: [{ id: 'none', label: 'None', hint: '0px' }, { id: 's', label: 'S', hint: '24px' }, { id: 'm', label: 'M', hint: '48px' }, { id: 'l', label: 'L', hint: '96px' }],

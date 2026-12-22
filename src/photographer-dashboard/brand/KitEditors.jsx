@@ -1,12 +1,10 @@
 import { useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowsLeftRight, FloppyDisk, Trash, UploadSimple } from '@phosphor-icons/react'
+import { Trash, UploadSimple } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import { Button, IconButton, Label, Section, Slider, Switch } from '../../components/ui'
 import EditorPane from '../../gallery/templates/editor/EditorPane'
 import { PositionGrid, Segmented, TextField } from '../../gallery/templates/cover/controls'
-import { LIMITS, LOGO_FONTS, LOGO_SIZES, MARK_FORMATS, WATERMARK_DEFAULT, applyKitTemplate, readMark, saveGalleryToKit } from '../../data/brandKits'
-import { notify } from '../../gallery/lib/actions'
+import { LIMITS, LOGO_FONTS, LOGO_SIZES, MARK_FORMATS, WATERMARK_DEFAULT, readMark } from '../../data/brandKits'
 
 // The Brand kit's editors, in the gallery editor's shell (EditorPane). Each part has a body (the
 // fields) so the Brand kit tab can dock them one per part (Logo, Watermark, Terms) and a gallery's
@@ -194,10 +192,9 @@ export function TermsEditor({ kit, onEdit, ...pane }) {
 
 /**
  * A gallery's Design step › Brand kit: the kit the gallery uses, edited in place — Logo, Watermark,
- * Terms — and a Kit tab to pull the kit's cover, grid, heading and footer style into this gallery or to send this
- * gallery's style back to the kit. Same fields as the Brand kit tab.
+ * Terms — as tabs. Same fields as the Brand kit tab.
  */
-export function KitPanelEditor({ kit, onEdit, galleryId, photo, ...pane }) {
+export function KitPanelEditor({ kit, onEdit, photo, ...pane }) {
   const [tab, setTab] = useState('logo')
   return (
     <EditorPane
@@ -205,34 +202,13 @@ export function KitPanelEditor({ kit, onEdit, galleryId, photo, ...pane }) {
       modal={false}
       title="Brand kit"
       previewLabel="Preview gallery"
-      tabs={[{ id: 'logo', label: 'Logo' }, { id: 'watermark', label: 'Watermark' }, { id: 'terms', label: 'Terms' }, { id: 'kit', label: 'Kit' }]}
+      tabs={[{ id: 'logo', label: 'Logo' }, { id: 'watermark', label: 'Watermark' }, { id: 'terms', label: 'Terms' }]}
       tab={tab}
       onTab={setTab}
     >
       {tab === 'logo' && <LogoBody kit={kit} onEdit={onEdit} />}
       {tab === 'watermark' && <WatermarkBody kit={kit} onEdit={onEdit} photo={photo} />}
       {tab === 'terms' && <TermsBody kit={kit} onEdit={onEdit} />}
-      {tab === 'kit' && <KitTab kit={kit} galleryId={galleryId} />}
     </EditorPane>
-  )
-}
-
-function KitTab({ kit, galleryId }) {
-  return (
-    <div>
-      <Section title="Gallery template" hint={`The cover, grid, heading and footer style of ${kit.name}.`}>
-        <Button variant="secondary" size="md" icon={ArrowsLeftRight} className="w-full" onClick={() => { applyKitTemplate(kit.id, galleryId); notify('Kit template applied to this gallery') }}>
-          Apply the kit’s template here
-        </Button>
-        <p className="text-12-r text-type-3">Replaces this gallery’s cover, grid, heading and footer style with the kit’s. Your photos and words stay.</p>
-        <Button variant="secondary" size="md" icon={FloppyDisk} className="w-full" onClick={() => { saveGalleryToKit(galleryId, kit.id); notify('Saved to the kit, and applied to its galleries') }}>
-          Save this gallery’s style to the kit
-        </Button>
-        <p className="text-12-r text-type-3">Makes this gallery’s style the kit’s, so every gallery on the kit gets it.</p>
-      </Section>
-      <Section title="Brand kits" hint="Switch this gallery’s kit under Gallery info. Create, duplicate and delete kits in the Brand kit tab.">
-        <Button as={Link} to={`/dashboard/brand-kit/${kit.id}`} variant="secondary" size="md" className="w-full">Open Brand kit</Button>
-      </Section>
-    </div>
   )
 }

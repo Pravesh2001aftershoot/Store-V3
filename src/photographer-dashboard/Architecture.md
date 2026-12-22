@@ -51,8 +51,14 @@ src/photographer-dashboard/
 ├── brand/
 │   ├── BrandKitsPage.jsx      /dashboard/brand-kit: the home. Search + a grid of kit cards (`KitCard`: the kit's logo via `BrandLogo` inside `GalleryProvider id={kitScope(id)}`, Default tag, gallery count, what's on) with a ⋯ `Menu` (Edit brand kit, Rename, Duplicate, Make default, Delete), a dashed New brand kit tile, `BottomCTA` on phones
 │   ├── RenameKitDialog.jsx    The Rename dialog (name, 40 characters)
-│   ├── BrandKitTab.jsx        /dashboard/brand-kit/:kitId: one kit's editor (sidebar hidden, `inGallery` in `PhotographerDashboard.jsx`). The preview toolbar starts with ← back + the kit's name; the docked editor column, the right-hand `PartsRail` (Logo, Watermark, Terms, divider, Cover, Grid, Collection headings, Footer; `PARTS`), chips + sheets below 960px; `?part=` in the URL; an unknown `:kitId` redirects to the home. Renders inside `GalleryProvider id={kitScope(kit.id)}` and reuses `useGalleryWorkspace` for the template editors
-│   └── KitEditors.jsx         `LogoEditor`, `WatermarkEditor`, `TermsEditor` (one `EditorPane` each, built from the exported bodies `LogoBody`, `WatermarkBody`, `TermsBody`), `KitPanelEditor` (Design › Brand kit: Logo / Watermark / Terms / Kit tabs), the internal `MarkUpload`
+│   ├── BrandKitTab.jsx        /dashboard/brand-kit/:kitId: one kit's editor (sidebar hidden, `inGallery` in `PhotographerDashboard.jsx`). The preview toolbar starts with ← back + the kit's name; the docked editor column, the right-hand `PartsRail` (Logo, Watermark, Terms; `PARTS`), chips + sheets below 960px; `?part=` in the URL; an unknown `:kitId` redirects to the home. Renders inside `GalleryProvider id={kitScope(kit.id)}` and reuses `useGalleryWorkspace` for the template editors
+│   └── KitEditors.jsx         `LogoEditor`, `WatermarkEditor`, `TermsEditor` (one `EditorPane` each, built from the exported bodies `LogoBody`, `WatermarkBody`, `TermsBody`), `KitPanelEditor` (Design › Brand kit: Logo / Watermark / Terms tabs), the internal `MarkUpload`
+├── templates/
+│   ├── TemplatesPage.jsx      /dashboard/templates: the home. Search + filter `Chip`s (All, Favourites, Prebuilt, Premium, My templates, with counts) + a grid of `TemplateCard`s (a `TemplateThumb`, a ♥ `IconButton`, a price / Owned `Tag`, kind · tag line, gallery count, a Buy button on unowned premium ones, a ⋯ `Menu` on custom ones: Edit template, Rename, Duplicate, Delete). `NewTemplateDialog` (name + Start from). Empty states for Favourites, My templates and no match. `BottomCTA` on phones
+│   ├── TemplateDetails.jsx    The details `Dialog` for a prebuilt / premium template: preview, description, tags, the four parts, colours, font, ♥, Customise a copy, Buy
+│   ├── TemplateEditor.jsx     /dashboard/templates/:templateId: a custom template's editor (sidebar hidden, `inGallery` in `PhotographerDashboard.jsx`). Like `BrandKitTab`: `PreviewFrame` of `/g/tpl--<id>`, the gallery's `CoverEditor`, `GridEditor`, `SectionEditor`, `FooterEditor` docked, `PartsRail` (Cover, Grid, Collection headings, Footer; `PARTS`), chips + sheets below 960px, `?part=` in the URL; rename button in the toolbar; an unknown or non-custom id goes back to the home
+│   ├── TemplateThumb.jsx      A template drawn as a small page (cover, heading sample, grid, footer) from its four parts; not interactive, goes inside a `TemplateCard`
+│   └── summary.js             `summarise(data)`: part names, colours and font for the details dialog; `COLUMNS_FOR` (photos per row by grid size) for the thumbnail
 ├── website/
 │   ├── WebsiteTab.jsx         /dashboard/website: /site preview + docked editor column + right-hand `PartsRail` (Site settings, divider, sections in page order); chips + sheet below 960px; `?part=` in the URL
 │   └── WebsiteEditor.jsx      One `EditorPane` per part (`PART_META`: title, tooltip detail, preview target): Site settings, Hero, About, Portfolio, Pricing, FAQ, Contact
@@ -120,7 +126,8 @@ Settings modules (outside this folder, owned by their module):
 | Footer | `src/gallery/templates/footer/config.js` | `galleryKey(id, 'footer')` |
 | Portfolio | `src/portfolio/data/config.js` (`usePortfolio`) | `store-v3:portfolio` |
 | Website | `src/website/data/config.js` (`useWebsite`) | `store-v3:website` |
-| Brand kits | `src/data/brandKits.js` (`useBrandKits`, `useBrandKit`) | `store-v3:brand-kits`, `store-v3:brand-kit-links`, and a kit's template under `store-v3:gallery:kit--<id>:cover | grid | sections | footer` |
+| Brand kits | `src/data/brandKits.js` (`useBrandKits`, `useBrandKit`) | `store-v3:brand-kits`, `store-v3:brand-kit-links` |
+| Gallery templates | `src/data/galleryTemplates.js` (`useGalleryTemplates`, `useGalleryTemplate`) | `store-v3:gallery-templates` (custom templates, owned premium ids, favourites), `store-v3:gallery-template-links` (`{ [galleryId]: templateId }`), and a custom template's look under `store-v3:gallery:tpl--<id>:cover | grid | sections | footer` |
 | Albums | `src/data/albums.js` (`useAlbums`) | `store-v3:albums` |
 | Aftershoot album → gallery links | `aftershoot/albums.js` (`useAftershootAlbums`, `linkAlbum`): `{ [albumId]: galleryId }`; the albums themselves are sample data, not saved | `store-v3:aftershoot-links` |
 | Campaigns | `data/campaigns.js` (`useCampaigns`): campaigns and automations (≤ 40), shape in the file's header | `store-v3:campaigns` |
@@ -152,8 +159,10 @@ The components in `components/` read dashboard L1 colour tokens, `--ui--{surface
 | `/dashboard/galleries/:galleryId/:step?` | `GalleryTab`; `step` is `photos` (default), `design`, `settings`, `share` or `analytics`. An unknown gallery redirects to the list, an unknown step to Photos. |
 | `/dashboard/portfolio` | `PortfolioTab`; `?part=profile|intro|work|contact` picks the open editor (docked default: Profile) |
 | `/dashboard/brand-kit` | `BrandKitsPage`: every kit as a card |
-| `/dashboard/brand-kit/:kitId` | `BrandKitTab`; `?part=logo|watermark|terms|cover|grid|footer` the open editor (docked default: Logo) |
-| `/g/kit--<id>` | The kit's preview: the sample gallery under the kit's own scope (`kitPreviewMeta` in `useGalleryData`). Not a real gallery: never listed |
+| `/dashboard/brand-kit/:kitId` | `BrandKitTab`; `?part=logo|watermark|terms` the open editor (docked default: Logo) |
+| `/dashboard/templates` | `TemplatesPage`: every template as a card |
+| `/dashboard/templates/:templateId` | `TemplateEditor` (custom templates only); `?part=cover|grid|headings|footer` the open editor (docked default: Cover) |
+| `/g/kit--<id>`, `/g/tpl--<id>` | A brand kit's or a custom template's preview: the sample gallery under its own scope (`kitPreviewMeta` in `useGalleryData`, for `isKitScope` / `isTemplateScope` ids). Not a real gallery: never listed |
 | `/dashboard/website` | `WebsiteTab`; `?part=site|hero|about|portfolio|pricing|faq|contact` picks the open editor (docked default: Hero) |
 | `/dashboard/store` | `CatalogsPage` |
 | `/dashboard/store/orders` | `OrdersPage`; `?status=pending|confirmed|cancelled|failed` picks the tab (none = All). Static segments rank above `:catalogId`, and catalog ids are generated (`cat…`), so they never clash. |
@@ -340,15 +349,21 @@ and the emails sent, `useShareHistory()` = `forGallery('share-history', loadHist
 - `terms`: `{ on, title (≤ 40), body (≤ 4000) }`.
 - Images come from `readMark(file)`: PNG / SVG / JPEG / WebP up to 5 MB, anything but SVG scaled to 800px on its long edge (PNG stays PNG). A save that fails (storage full) dispatches `store-v3:brand-kit-full`, which `BrandKitTab` toasts.
 
-**The gallery template isn't in the kit object.** The kit's cover style, grid style, heading style and footer are edited with the gallery's own editors, which read and write per-gallery settings keyed by the gallery id in context. So a kit has a scope id (`kitScope(id)` = `kit--<id>`; a double dash can't occur in a gallery id, see `slug`) and `BrandKitTab` renders inside `GalleryProvider id={kitScope(kit.id)}`: its settings live under `galleryKey('kit--<id>', 'cover' | 'grid' | 'footer')`. `coverStore`, `footerStore` and `gridStore` (exported from `cover/config.js`, `footer/config.js`, `lib/settings.js`) are those per-gallery stores.
+**A kit holds no gallery look.** Cover, grid, heading and footer style live in gallery templates (below). A kit still has a scope id (`kitScope(id)` = `kit--<id>`; a double dash can't occur in a gallery id, see `slug`) so `BrandKitTab` can render inside `GalleryProvider id={kitScope(kit.id)}` and preview the sample gallery wearing it. Kits saved before this change may still carry a `templates` array; `merge()` drops it, so those saved templates are not carried over.
 
-- `applyKitTemplate(kitId, galleryId)` copies the kit's cover `layout` + `show`, footer `layout` + `show` + `content` + `socials` (the gallery keeps its own card `photoId`), the whole grid and the collection headings' `layout` + `show` + `type` (`sectionStore`) into the gallery. A cover's words (`content`) and the headings' words and per-collection layouts (`content`, `perSet`, `sets`) are never copied.
-- `pushKitTemplate(kitId)` applies it to every gallery on the kit (`galleriesOnKit`); `BrandKitTab` calls it from `watchKitTemplate(kitId, fn)`, a subscription to the four scope stores, so only edits (not opening a kit) push.
-- `saveGalleryToKit(galleryId, kitId)` does the reverse, then pushes. `applyDefaultKit(galleryId)` runs when a gallery is created (`useNewGallery`): if the default kit's template has ever been edited, the new gallery gets it.
-- Switching a gallery's kit (`GalleryInfoEditor`) = `link(galleryId, kitId)` + `applyKitTemplate`.
-- `useBrandKits()` returns `{ kits, defaultId, kitOf(galleryId), update(id, fn), edit(id, area, patch), create, duplicate, remove, setDefault, link }`. `duplicate` also copies the scope's three saved keys; `remove` refuses the last kit, moves the default and drops the links to it and the scope's keys.
+- `useBrandKits()` returns `{ kits, defaultId, kitOf(galleryId), update(id, fn), edit(id, area, patch), create, duplicate, remove, setDefault, link }`. `remove` refuses the last kit, moves the default and drops the links to it.
 - `useBrandKit()` resolves the current gallery's kit (`kitFor(useGalleryId())`; in a kit's own scope, that kit). The client gallery reads logo, watermark and terms through it: `BrandLogo` (`src/components/BrandLogo.jsx`: `Cover`, `Composed`, every `Footer` template), `Watermark` (`src/components/Watermark.jsx`: `Photo` for the grid, `Lightbox` for the full-size view, measured to sit on the photo) and `Footer`'s `Legal` (terms in a `Dialog`).
-- `useGalleryData(id)` returns the sample gallery's data for a kit scope id, so `/g/kit--<id>` renders the kit's preview with its own library, cover photo and design.
+- `useGalleryData(id)` returns the sample gallery's data for a kit or template scope id, so `/g/kit--<id>` and `/g/tpl--<id>` render a preview with their own library, cover photo and design.
+
+## Gallery templates: `data/galleryTemplates.js`
+
+A template is `data = { cover: { layout, show }, grid, sections: { layout, show, type }, footer: { layout, show } }`. Colour is `cover.layout.surface` and `footer.layout.surface`; fonts are `sections.type` (`font`, `weight`, `case`, plus the eyebrow's and note's own type). Three kinds (`KINDS`): `prebuilt` and `premium` come from `PREBUILT` (8 entries: Classic studio, Light & airy, Editorial, Minimal mono, Warm linen free; Midnight gala $24, Gallery wall $19, Fine art print $29 premium, each `{ id, name, description, tags, kind, price?, data }`, built from the cover, footer and heading template ids); `custom` ones are `{ id (gt<random>), name (≤ 40), created, from }` in `store-v3:gallery-templates` = `{ custom, owned: [premiumId], favourites: [templateId] }`.
+
+- A custom template's data isn't in that list: it's in a scope of its own, `templateScope(id)` = `tpl--<id>`, under the per-gallery keys (`store-v3:gallery:tpl--<id>:cover | grid | sections | footer`), so `TemplateEditor` (inside `GalleryProvider id={templateScope(id)}`) edits it with the gallery's own editors. `dataOf(template)` returns `PREBUILT`'s `data` or reads the scope (`pick`).
+- `isUsable(template, owned)`: everything but premium templates not in `owned`.
+- `useGalleryTemplates()` returns `{ all, usable, owned, favourite, byId, toggleFavourite, purchase, rename, create(name, from), createFromGallery(name, galleryId), remove }`. `create` copies `from`'s data into the new scope (none: the defaults). `remove` also drops favourites, the gallery links to it and the scope's keys. `purchase` just adds the id to `owned` (no payment).
+- `applyTemplate(template, galleryId)` copies the data into the gallery's settings (cover `layout` + `show`; the whole grid; headings `layout` + `show` + `type`; footer `layout` + `show`, keeping the footer card's `photoId`) and saves `store-v3:gallery-template-links[galleryId] = template.id`. Words (`content`), socials and photos are never copied. `useGalleryTemplate(galleryId)` / `templateOf` read the choice; `galleriesOnTemplate(id)` counts galleries on it.
+- `GalleryInfoEditor` lists `usable` templates (favourites first) and calls `applyTemplate`. `useNewGallery` applies no template: a new gallery starts on the default design or the sample it came from (`copyDesign`).
 
 ## Store: catalogs
 
@@ -445,7 +460,8 @@ The photographer's changes are saved in `store-v3:dash-orders` as `{ [orderId]: 
 
 | Prototype | Production |
 |---|---|
-| Brand kits in `store-v3:brand-kits` with logos and watermarks as data URLs; a kit's template copied into each gallery's settings | A brand-kit API: assets in object storage, galleries referencing a kit id (template resolved at read time instead of copied), the watermark composited server-side into downloads |
+| Brand kits in `store-v3:brand-kits` with logos and watermarks as data URLs; a kit's template copied into each gallery's settings | A brand-kit API: assets in object storage, galleries referencing a kit id, the watermark composited server-side into downloads |
+| Premium templates "bought" with one click, owned ids in `store-v3:gallery-templates` | A template store: catalog and prices server-side, checkout through the billing provider, entitlements on the account, custom templates synced per photographer (and shareable) |
 | `persisted()` + localStorage per browser | Settings API per photographer (store, portfolio, branding) and per gallery (photos, cover, headings, footer, grid) |
 | Seeded orders + `store-v3:dash-orders` edits | Orders API written by checkout and payment webhooks (Stripe, Square, PayPal; cash marked paid by hand); approve charges the held payment; crops and parcels stored per line; Resend / tracking send real emails |
 | `storage` events to the preview iframe | The preview subscribes to the same draft through the API, or the dashboard posts the draft to the iframe |
@@ -468,7 +484,7 @@ The photographer's changes are saved in `store-v3:dash-orders` as `{ [orderId]: 
 ## Known gaps
 
 - **Campaigns send nothing.** The email is built and saved in the Email editor but never delivered, and `sendOn` / trigger timing are only stored. A coupon's `from` / `to` days are checked in the browser too. Coupon codes are checked in the browser (no per-client or per-use limits, no server record of redemptions), and there are no results (opens, orders, revenue) on the cards. The audience's contact count is read live from Contacts, not frozen when the campaign starts. Deleting a gallery leaves its id in a campaign's audience until the audience is edited (the picker shows only galleries that exist).
-- **Brand kit templates are copied, not linked.**- **Brand kit templates are copied, not linked.** Switching kit or editing a kit's cover, grid, headings or footer writes the kit's template into each gallery's own settings (`applyKitTemplate`), so a gallery's own cover / grid / footer edits stand until the kit is edited or re-applied, and a gallery can't tell it is "on" a kit's template. Logo, watermark and terms are live (read through the kit). The watermark isn't stamped into downloads, and kit images live in localStorage (about 5 MB per origin shared with every setting).
+- **Templates are copied, not linked.** Picking a template writes its look into the gallery's own settings (`applyTemplate`), so a gallery's own edits stand until a template is picked again, editing a custom template doesn't reach galleries already on it, and nothing says a gallery has drifted from its template. **Premium templates take no payment**: Buy only marks one owned in the browser; there's no pricing, receipts or refunds, and no sharing or marketplace of templates between photographers. Templates saved inside brand kits before this change are dropped. Logo, watermark and terms are live (read through the kit). The watermark isn't stamped into downloads, and kit images live in localStorage (about 5 MB per origin shared with every setting).
 - **The email editor sends nothing and has no PNG export.** Export is HTML (download or copy) and the browser's print dialog for PDF. Merge tags (`{{client_name}}`, `{{unsubscribe_url}}`…) are placeholders for the email service to fill. Illustrations are inline SVG data URIs (20–120 KB each), which Gmail and Outlook don't draw; a real send needs them as hosted PNGs. Output hasn't been tested in real inboxes.
 - **Saved emails stay in this browser.** There's no account sync, undo / redo, or image and logo upload. 30 emails are kept; the oldest drop silently.
 

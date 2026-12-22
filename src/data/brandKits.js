@@ -1,13 +1,9 @@
 import { useCallback } from 'react'
 import { persisted, readJSON } from '../lib/persisted'
 import { gallery as sample } from './gallery'
-import { DEFAULT_CATALOG, galleryKey, getGalleries, useGalleryId } from './galleries'
-import { coverStore } from '../gallery/templates/cover/config'
-import { footerStore } from '../gallery/templates/footer/config'
-import { gridStore } from '../gallery/lib/settings'
-import { sectionStore } from '../gallery/templates/set-header/config'
+import { DEFAULT_CATALOG, getGalleries, useGalleryId } from './galleries'
 
-// Brand kits: the studio's look, made once and shared by galleries.
+// Brand kits: the studio's marks, made once and shared by galleries.
 //
 //   store-v3:brand-kits        { kits: [kit], defaultId }
 //   store-v3:brand-kit-links   { [galleryId]: kitId } — a gallery with no entry uses the default kit
@@ -20,10 +16,8 @@ import { sectionStore } from '../gallery/templates/set-header/config'
 //               grid, view (where it shows) }
 //   terms     { on, title, body }
 //
-// A kit's *gallery template* (cover style, grid style, collection headings, footer) isn't in the kit object: the editors
-// for it are the gallery's own, so a kit keeps it in a scope of its own (`kit--<id>`, see `kitScope`)
-// under the same per-gallery keys (`store-v3:gallery:kit--<id>:cover | grid | sections | footer`).
-// `applyKitTemplate` copies it into a gallery; `pushKitTemplate` into every gallery on the kit.
+// A kit holds only these three. A gallery's look (cover, grid, collection headings, footer, colour and fonts) is a
+// *gallery template*, see `galleryTemplates.js`.
 
 export const DEFAULT_KIT = 'default'
 export const LIMITS = { name: 40, logoText: 24, watermarkText: 30, termsTitle: 40, termsBody: 4000 }
@@ -78,7 +72,9 @@ const makeKit = (id, name) => ({
 })
 
 const merge = (k) => ({
-  ...k,
+  id: k.id,
+  name: k.name,
+  created: k.created,
   logo: { ...LOGO_DEFAULT, ...k.logo, text: { ...LOGO_DEFAULT.text, ...k.logo?.text } },
   watermark: { ...WATERMARK_DEFAULT, ...k.watermark },
   terms: { ...TERMS_DEFAULT, ...k.terms },
@@ -97,16 +93,17 @@ const save = (key, value) => {
 }
 
 const store = persisted('store-v3:brand-kits', load, save)
-const links = persisted('store-v3:brand-kit-links', (k) => { const v = readJSON(k, {}); return v && typeof v === 'object' ? v : {} })
+const readMap = (k) => { const v = readJSON(k, {}); return v && typeof v === 'object' ? v : {} }
+const links = persisted('store-v3:brand-kit-links', readMap)
 
-// ── The template scope ──────────────────────────────────────────────────────
+// ── The preview scope ───────────────────────────────────────────────────────
 
-/** The gallery id a kit's template is saved under. A double dash can't occur in a gallery id (see `slug`). */
+/** The gallery id a kit's preview renders under. A double dash can't occur in a gallery id (see `slug`). */
 export const kitScope = (id) => `kit--${id}`
 export const isKitScope = (id) => typeof id === 'string' && id.startsWith('kit--')
 const kitOfScope = (id) => id.slice(5)
 
-/** What the kit's preview renders: the sample gallery, under the kit's own scope. */
+/** What a kit's (or a template's) preview renders: the sample gallery, under its own scope. */
 const previews = new Map()
 export const kitPreviewMeta = (scopeId) => {
   if (!previews.has(scopeId)) {
@@ -125,8 +122,6 @@ export const kitPreviewMeta = (scopeId) => {
   }
   return previews.get(scopeId)
 }
-
-const TEMPLATE_KEYS = ['cover', 'footer', 'grid', 'sections']
 
 // ── Resolving a gallery's kit ───────────────────────────────────────────────
 
@@ -173,12 +168,6 @@ export function useBrandKits() {
     const from = kitById(store.get(), id)
     if (!from) return null
     const kit = { ...merge(JSON.parse(JSON.stringify(from))), id: newId(), name: uniqueName(`${from.name} copy`), created: Date.now() }
-    TEMPLATE_KEYS.forEach((name) => {
-      try {
-        const raw = localStorage.getItem(galleryKey(kitScope(id), name))
-        if (raw) localStorage.setItem(galleryKey(kitScope(kit.id), name), raw)
-      } catch { /* ignore */ }
-    })
     setState((s) => ({ ...s, kits: [...s.kits, kit] }))
     return kit
   }, [setState]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -190,7 +179,6 @@ export function useBrandKits() {
     const kits = s.kits.filter((k) => k.id !== id)
     setState({ kits, defaultId: s.defaultId === id ? kits[0].id : s.defaultId })
     setMap((m) => Object.fromEntries(Object.entries(m).filter(([, v]) => v !== id)))
-    TEMPLATE_KEYS.forEach((name) => { try { localStorage.removeItem(galleryKey(kitScope(id), name)) } catch { /* ignore */ } })
     return true
   }, [setState, setMap])
 
@@ -207,51 +195,6 @@ export function useBrandKits() {
 
 /** The galleries a kit is on (those without their own link count for the default kit). */
 export const galleriesOnKit = (kitId, galleries = getGalleries()) => galleries.filter((g) => kitFor(g.id).id === kitId)
-
-// ── Moving a template between a kit and galleries ──────────────────────────
-
-/** Copies a kit's cover style, grid style, heading style and footer into a gallery. The gallery's own words and photos stay. */
-export function applyKitTemplate(kitId, galleryId) {
-  const scope = kitScope(kitId)
-  const cover = coverStore(scope).get()
-  coverStore(galleryId).set((s) => ({ ...s, layout: cover.layout, show: cover.show }))
-  const footer = footerStore(scope).get()
-  footerStore(galleryId).set((s) => ({ ...s, layout: { ...footer.layout, photoId: s.layout.photoId }, show: footer.show, content: footer.content, socials: footer.socials }))
-  gridStore(galleryId).set(gridStore(scope).get())
-  // Heading style only: the words and per-collection layouts belong to the gallery's own collections.
-  const { layout, show, type } = sectionStore(scope).get()
-  sectionStore(galleryId).set((s) => ({ ...s, layout, show, type }))
-}
-
-/** Applies a kit's template to every gallery on it (after the kit's template is edited). */
-export const pushKitTemplate = (kitId) => galleriesOnKit(kitId).forEach((g) => applyKitTemplate(kitId, g.id))
-
-/** The reverse: a gallery's cover style, grid style, heading style and footer become the kit's, and reach the kit's other galleries. */
-export function saveGalleryToKit(galleryId, kitId) {
-  const scope = kitScope(kitId)
-  const cover = coverStore(galleryId).get()
-  coverStore(scope).set((s) => ({ ...s, layout: cover.layout, show: cover.show }))
-  const footer = footerStore(galleryId).get()
-  footerStore(scope).set((s) => ({ ...s, layout: footer.layout, show: footer.show, content: footer.content, socials: footer.socials }))
-  gridStore(scope).set(gridStore(galleryId).get())
-  const { layout, show, type } = sectionStore(galleryId).get()
-  sectionStore(scope).set((s) => ({ ...s, layout, show, type }))
-  pushKitTemplate(kitId)
-}
-
-/** Calls `fn` whenever any part of a kit's template changes. Returns the unsubscribe. */
-export function watchKitTemplate(kitId, fn) {
-  const scope = kitScope(kitId)
-  const offs = [coverStore(scope), footerStore(scope), gridStore(scope), sectionStore(scope)].map((s) => s.subscribe(fn))
-  return () => offs.forEach((off) => off())
-}
-
-/** A new gallery starts on the default kit: its template is copied in once the kit has one (it has been edited). */
-export const applyDefaultKit = (galleryId) => {
-  const { defaultId } = store.get()
-  const edited = TEMPLATE_KEYS.some((n) => { try { return !!localStorage.getItem(galleryKey(kitScope(defaultId), n)) } catch { return false } })
-  if (edited) applyKitTemplate(defaultId, galleryId)
-}
 
 // ── Reading an uploaded mark ────────────────────────────────────────────────
 
