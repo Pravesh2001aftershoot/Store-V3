@@ -37,7 +37,7 @@ None. The cover's look comes from `cover.config` (see `Cover.md` and `Composed.m
 
 | Scale | Prop value | Height | Notes |
 |---|---|---|---|
-| XS / S / M / L | — | — | No size prop. The cover is `100svh` (at least 520px). |
+| XS / S / M / L | — | — | No size prop. The cover is `100svh` (at least 520px, and from 1024px wide at most 62.5vw). |
 
 ## States
 

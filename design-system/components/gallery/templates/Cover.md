@@ -10,7 +10,7 @@ The full-screen first screen of a client gallery: a full-bleed photo with text o
 
 ## Anatomy
 
-1. **Section**: `<section>`, `100svh` tall (at least 520px), `bg-type-0` (#181818) behind the photo, white text.
+1. **Section**: `<section>`, `100svh` tall (at least 520px; from 1024px wide at most 62.5vw, a 16:10 screen, so a tall preview frame doesn't stretch it), `bg-type-0` (#181818) behind the photo, white text.
 2. **Frame**: an absolutely placed `@container` box. Its `left` and `bottom` come from `inset`, so it shrinks beside or above the editor.
 3. **Photo** (full bleed): `object-cover`, centred on `photo.focus` when set.
 4. **Overlay** (full bleed): a gradient that is darkest where the text sits.
@@ -161,7 +161,7 @@ They are set as `--mx` and `--my` on the text layer.
 
 ## Spacing and layout
 
-- Section: `relative h-[100svh] min-h-[520px] overflow-hidden`.
+- Section: `relative h-[100svh] min-h-[520px] overflow-hidden lg:h-[min(100svh,62.5vw)]`.
 - Frame: `absolute right-0 top-0`, `left` and `bottom` from `inset`.
 - Top bar: `absolute inset-x-0 top-0 z-10`, `py-5` (20px), side padding `max(16px, var(--mx))`, 12px column gap (`gap-3`).
 - Text layer padding: sides `--mx`, bottom `--my`. Top is `calc(var(--my) + 72px)` for top positions with the bar, `72px` for middle positions with the bar, else `--my`.

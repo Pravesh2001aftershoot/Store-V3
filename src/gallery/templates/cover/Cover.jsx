@@ -94,7 +94,7 @@ export default function Cover({ gallery, photo, slots = [photo], config, inset =
   }
 
   return (
-    <section ref={ref} className="relative h-[100svh] min-h-[520px] overflow-hidden bg-static-black text-static-white">
+    <section ref={ref} className="relative h-[100svh] min-h-[520px] overflow-hidden lg:h-[min(100svh,62.5vw)] bg-static-black text-static-white">
       <div
         className="@container absolute right-0 top-0 overflow-hidden transition-[left,bottom] duration-[550ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
         style={{ left: inset.left, bottom: inset.bottom }}
