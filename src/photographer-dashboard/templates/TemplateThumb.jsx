@@ -1,7 +1,6 @@
 import { cn } from '../../lib/utils'
 import { photos } from '../../data/gallery'
 import { SURFACES as COVER_SURFACES } from '../../gallery/templates/cover/config'
-import { SURFACES as FOOTER_SURFACES } from '../../gallery/templates/footer/config'
 import { font } from '../../gallery/templates/set-header/config'
 import { COLUMNS_FOR } from './summary'
 
@@ -36,13 +35,12 @@ function Cover({ cover }) {
 
 /**
  * A template drawn as a small page: the cover on its backdrop, a collection heading in the template's font, the grid (columns,
- * gaps and corners as set) and the footer on its own background. `data` is a template's four parts (`dataOf` in
- * data/galleryTemplates.js). Not interactive: put it inside a `TemplateCard`.
+ * gaps and corners as set), which runs to the bottom with an 8px inset. The footer isn't drawn. `data` is a template's
+ * four parts (`dataOf` in data/galleryTemplates.js). Not interactive: put it inside a `TemplateCard`.
  */
 export default function TemplateThumb({ data, className }) {
-  const { cover, grid, sections, footer } = data
+  const { cover, grid, sections } = data
   const f = font(sections.type.font)
-  const foot = FOOTER_SURFACES.find((x) => x.id === footer.layout.surface) ?? FOOTER_SURFACES[0]
   const cols = COLUMNS_FOR[grid.size] ?? 3
   const gap = { none: 0, thin: 2, airy: 5 }[grid.spacing] ?? 2
   const centred = sections.layout.align === 'center'
@@ -55,15 +53,10 @@ export default function TemplateThumb({ data, className }) {
       >
         Ceremony
       </p>
-      <div className="grid min-h-0 flex-1 px-2" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, gridAutoRows: '1fr', gap }}>
+      <div className="grid min-h-0 flex-1 px-2 pb-2" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, gridAutoRows: '1fr', gap }}>
         {Array.from({ length: cols * 2 }, (_, i) => (
           <div key={i} className={cn('min-h-0 overflow-hidden', grid.corners === 'rounded' && 'rounded-[3px]')}><Photo i={i + 2} /></div>
         ))}
-      </div>
-      <div className="mt-2 flex h-[14%] shrink-0 items-center gap-1.5 px-2" style={{ background: foot.bg, color: foot.dark ? 'var(--surface-1)' : 'var(--type-0)' }}>
-        <span className="h-1 w-5 rounded-full bg-current opacity-60" />
-        <span className="h-1 w-8 rounded-full bg-current opacity-25" />
-        <span className="ml-auto h-1 w-3 rounded-full bg-current opacity-25" />
       </div>
     </div>
   )

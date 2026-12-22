@@ -58,8 +58,8 @@ Breakpoints: **phone** under 640px, **rail** 640–1023px and **full sidebar** f
 | Action | Result |
 |---|---|
 | View toggle (Grid / Table) beside the search | Switches between cover cards and the table. The choice is remembered. A selection carries over. |
-| Hover a card (or focus into it) | Darkens the cover and shows its checkbox (top left) and ⓘ (top right) on it; on touch screens they're always shown. The ⋯ menu is always there, at the right of the name. |
-| Click or tap a card's ⓘ | Opens the gallery's details in a popover (a bottom sheet on phones): Price catalog, Brand kit, Files, Genre, Created on, Status. Click outside, ✕ or Esc closes it. |
+| Hover a card (or focus into it) | Darkens the cover and shows its checkbox (top left) and ⓘ (top right) on it; the Published / Draft tag is always on the cover, bottom left; on touch screens they're always shown. The ⋯ menu is always there, at the right of the name. |
+| Click or tap a card's ⓘ | Opens the gallery's details in a popover with no title or ✕ (a bottom sheet titled "<name> details" on phones): Price catalog, Brand kit, Files, Genre, Created on. Click outside or Esc closes it (on phones also ✕ or a drag down). |
 | Click a gallery name in the table | Opens the gallery (`/dashboard/galleries/<id>`), like **Open gallery**. The name is always underlined, so it reads as a link. |
 | Click a table row (anywhere but the name, checkbox or ⋯) | Opens it in height to show Price catalog, Brand kit, Genre and Status, with **Open gallery**; clicking it again, or another row, closes it. Row ⋯ is the card's menu. |
 | Tick a card or row checkbox | Selects it. The header checkbox in the table selects every gallery shown (a dash when only some are). Once something is selected, clicking a cover selects instead of opening. A bar appears at the bottom: ✕ (clears), "N selected", **Select all N**, **Apply brand kit** and **Delete**; on phones the New gallery bar is hidden meanwhile. Searching drops selected galleries that no longer match. |

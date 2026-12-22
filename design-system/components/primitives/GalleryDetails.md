@@ -5,7 +5,7 @@ A gallery's facts as label / value rows: the Galleries card's ⓘ popover and an
 | | |
 |---|---|
 | Source | `src/photographer-dashboard/galleries/GalleryDetails.jsx` (`GalleryDetails`, `useGalleryMeta`, `StatusTag`, `createdOn`) |
-| Used in | `GalleryCard` popover, `GalleriesTable` row |
+| Used in | `GalleryCard` popover (every field but `status`), `GalleriesTable` row; `StatusTag` on the `GalleryCard` cover |
 | Built on | `Tag` |
 
 ## Anatomy

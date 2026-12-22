@@ -13,8 +13,8 @@ export default {
   args: { meta, count: 356 },
 }
 
-/** The card's ⓘ popover: label left, value right. */
-export const List = { decorators: [(Story) => <div className="w-[268px] rounded-xl border border-border p-4"><Story /></div>] }
+/** The card's ⓘ popover: label left, value right. The card shows the status on its cover, so the popover leaves it out. */
+export const List = { args: { fields: ['catalog', 'kit', 'files', 'genre', 'created'] }, decorators: [(Story) => <div className="w-[268px] rounded-xl border border-border p-4"><Story /></div>] }
 
 /** An expanded table row: label over value, in columns. */
 export const Grid = { args: { layout: 'grid', fields: ['catalog', 'kit', 'genre', 'status'] }, decorators: [(Story) => <div className="w-[720px] max-w-full"><Story /></div>] }

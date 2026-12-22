@@ -32,7 +32,7 @@ export const Catalog = {
   ),
 }
 
-/** Dark cover and footer, uppercase serif headings. */
+/** Dark cover, uppercase serif headings. */
 export const Dark = { args: { data: byId['midnight-gala'].data } }
 /** No gaps between photos, rounded corners off, monospaced headings. */
 export const NoGaps = { name: 'No gaps, mono', args: { data: byId['minimal-mono'].data } }

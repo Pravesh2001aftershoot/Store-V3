@@ -14,7 +14,7 @@ import { usePublishing } from '../gallery/Publish'
 import { usePhone } from '../lib/hooks'
 import WithGallery, { CoverImage } from './GalleryCover'
 import GalleriesTable from './GalleriesTable'
-import GalleryDetails, { useGalleryMeta } from './GalleryDetails'
+import GalleryDetails, { StatusTag, useGalleryMeta } from './GalleryDetails'
 import GalleryForm, { useNewGallery } from './GalleryForm'
 
 const VIEWS = [
@@ -208,6 +208,8 @@ function GalleryCard({ g, selected, selecting, onToggle, onSettings, onDelete, c
                 <CoverImage photo={photo} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
               )}
               <span className={cn('pointer-events-none absolute inset-0 bg-scrim-35 opacity-0', reveal, selecting && 'opacity-100')} />
+              {/* The status, always shown, bottom left of the cover. */}
+              <span className="pointer-events-none absolute bottom-3 left-3"><StatusTag published={meta.published} /></span>
             </div>
           </Link>
           <div className={cn('absolute left-3 top-3 opacity-0', reveal, selecting && 'opacity-100')}>
@@ -216,7 +218,6 @@ function GalleryCard({ g, selected, selecting, onToggle, onSettings, onDelete, c
           <div className={cn('absolute right-2 top-2 flex gap-1.5 opacity-0', reveal)}>
             <Popover
               label={`${g.title} details`}
-              heading
               padded
               width={300}
               align="end"
@@ -224,7 +225,7 @@ function GalleryCard({ g, selected, selecting, onToggle, onSettings, onDelete, c
                 <IconButton variant="dark" size="lg" icon={Info} label="Details" aria-expanded={open} aria-controls={id} onClick={toggle} className="text-static-white hover:text-static-white" />
               )}
             >
-              <GalleryDetails meta={meta} count={count} />
+              <GalleryDetails meta={meta} count={count} fields={['catalog', 'kit', 'files', 'genre', 'created']} />
             </Popover>
           </div>
           <div className="mt-3 flex items-center gap-2">
