@@ -40,8 +40,8 @@ Breakpoints: **phone** under 640px, **rail** 640–1023px and **full sidebar** f
 | Action | Result |
 |---|---|
 | Open `/dashboard` | Redirects to Galleries (signed in). |
-| Click a section in the sidebar | Goes to it. The highlight slides to it and its icon fills. Galleries, Brand kit, Templates, Album designer, Campaigns and Contacts show their counts. |
-| Click **Store** (full sidebar) | Opens or closes its nested pages, **Catalogs** and **Orders** (each with its count); the caret turns. It opens by itself whenever you're on a Store page. While closed and you're in Store, the Store row carries the highlight. |
+| Click a section in the sidebar | Goes to it. The highlight slides to it and its icon fills. Galleries, Brand kit, Templates, Album designer and Campaigns show their counts. |
+| Click **Store** or **Contacts** (full sidebar) | Opens or closes its nested pages, **Catalogs** and **Orders**, or **All contacts** and **Forms** (each with its count); the caret turns. It opens by itself whenever you're on one of its pages. While closed and you're in the section, its row carries the highlight. |
 | Storage card (sidebar foot) | Shows "<used> / <total> GB used", the plan name and a ring round its icon that fills with the share used. **Manage storage** opens Account › Billing (`/dashboard/account/billing`). On the rail it's an icon with "N% used"; clicking it opens Billing too, and its tooltip shows the plan and the full figures. |
 | Click any item on the collapsed rail | The sidebar expands to full (and stays expanded, like using the toggle) while the click does its own job: a section or Store page opens, the avatar opens the account menu, the storage item opens Billing. |
 | Collapse / expand toggle (sidebar icon at the foot of the sidebar, 640px and up) | Collapses the full sidebar to the icon rail, or expands the rail to the full sidebar; the width slides (0.3s). The choice is remembered in this browser at every width; until it's first used, the sidebar is full from 1024px and a rail from 640px. Tooltip: "Collapse sidebar" / "Expand sidebar". Not shown in the phone drawer. |
@@ -531,7 +531,7 @@ A kit's settings only, edited like a gallery's Design step, with the sidebar hid
 
 | Action | Result |
 |---|---|
-| Open Contacts with no contacts | A full-height upload zone: drag a CSV onto it, **Download template** or **Browse files**. Under it, "Clients you add to a gallery’s approved list show up here too." and **Add a contact** (desktop and tablet; on phones **New contact** is the `BottomCTA`). |
+| Open Contacts with no contacts | A full-height upload zone: drag a CSV onto it, **Download template** or **Browse files**. Under it, "Clients you add to a gallery’s approved list, and leads from your forms, show up here too." ("forms" opens Forms) and **Add a contact** (desktop and tablet; on phones **New contact** is the `BottomCTA`). |
 | **Download template** | Saves `contacts-template.csv`: headers `Contact Type*, Name*, Email*, Phone Number*, Company` and one example row. |
 | Drop a file on the zone, or **Browse files** | Opens Import contacts on the review step for that file. Only `.csv` is offered in the file picker. |
 | **Import contacts** | Header button (desktop and tablet) or the `BottomCTA` on phones (under **New contact**). Opens the dialog with the upload zone. |
@@ -540,12 +540,42 @@ A kit's settings only, edited like a gallery's Design step, with the sidebar hid
 | Import: file can't be used | A red message instead of the review: Excel workbook ("This is an Excel workbook. In Excel, choose File → Save As → CSV, then upload the CSV."), not a CSV, over 2 MB, empty, missing a required column ("Missing Email column. Use the template’s headers in the first row."), no rows, or over 2,000 rows. |
 | **New contact** | Header button, or the `BottomCTA` on phones. Opens Add contact: Contact type (`Select`; a bottom sheet on phones), Name, Email, Phone number, Company (optional). **Add contact** checks every field; errors show under each ("Enter a name", "Enter a valid email", "Already in your contacts", "Enter a valid phone number"). A typed email or phone shows its error straight away. With at least one gallery, the dialog then moves to **Add to a gallery** (see below); with none it closes with toast "<name> added". |
 | Add to a gallery (after Add contact) | "<name> is saved. Pick the galleries they belong to, or skip and do it later from their ⋯ menu." and a list of galleries (newest first), each a checkbox row. **Add to gallery** / **Add to N galleries** (disabled until one is ticked) attaches them: toast "<name> added to <gallery>" or "<name> added to N galleries". **Skip**, ✕, Esc or the backdrop close it: toast "<name> added". On phones it's a bottom sheet with the buttons stacked full width, Add on top. |
-| Search | Filters by name, email or company as you type; ✕ clears. No match: "No contacts match “…”" with **Show all contacts**. |
-| Type tabs | All / Clients / Guests / Vendors with counts. An empty type shows "No guests yet" with **Show all contacts**. |
-| Click a name (table) | Opens Edit contact. |
-| Row ⋯ (bottom sheet on phones) | **Edit** (Edit contact, **Save**, toast "Contact saved"; a gallery contact also shows "On the approved list of … Changes here don’t change who can open that gallery."); **Add to gallery** (only when there's a gallery: the same gallery list, starting with the ones they're attached to; approved-list galleries are ticked, disabled, with "On this gallery’s approved list"; **Save** is disabled until something changes; toast "<name> added to <gallery>" when one gallery was added, else "Galleries saved"); **Email** (opens the mail app); **Delete** (asks "Delete <name>? This can’t be undone.") or, for someone on a gallery's list, **Remove from contacts** (asks "Remove <name> from Contacts? They stay on the approved list of <galleries>."). Toast "<name> removed". |
+| Search | Filters by name, email or company as you type; ✕ clears. No match: "No contacts match “…”" with **Clear filters**. |
+| **Added** / **Gallery** / **Source** | Each narrows the list (a popover; a bottom sheet on phones) and is written into the URL, so reloading or sharing the address keeps the view. Tab counts follow. **Clear filters** (shown while any filter or search is set) resets them and the search, keeping the tab. Nothing matching: "No contacts match these filters", "Try a wider date range, another gallery or any source." with **Clear filters**. |
+| Source → one form | Shows everyone who answered that form, including people who were already contacts before they sent it. |
+| **Export CSV** | Saves what's shown (type, search and filters applied) as a CSV: `contacts.csv`, or the tab's name (`leads.csv`), plus the form's name when filtered to one form, which also adds a column per form field with each person's latest answer. Toast "N contacts exported". Disabled when the list is empty. |
+| Type tabs | All / Clients / Guests / Vendors / Leads with counts. An empty type shows "No guests yet" with **Show all contacts**. An empty Leads tab (no search or filters) shows "No leads yet", "Share a form’s link or embed it on your website. Everyone new who sends it shows up here." with **Go to forms** (or **Make a form** when there are none). |
+| Click a name (table), or a row (phones) | Opens Edit contact. Someone who has sent forms also shows "N form responses" with each form, date and answer. |
+| Change the email in Edit to one another contact has | "Already in your contacts" under the field; **Save** does nothing until it's changed. |
+| Row ⋯ (bottom sheet on phones) | **Edit** (Edit contact, **Save**, toast "Contact saved"; a gallery contact also shows "On the approved list of … Changes here don’t change who can open that gallery."); **Add to gallery** (only when there's a gallery: the same gallery list, starting with the ones they're attached to; approved-list galleries are ticked, disabled, with "On this gallery’s approved list"; **Save** is disabled until something changes; toast "<name> added to <gallery>" when one gallery was added, else "Galleries saved"); **Mark as client** (leads only: the type becomes Client, toast "<name> is now a client"; they move to the Clients tab and keep their responses); **Email** (opens the mail app); **Delete** (asks "Delete <name>? This can’t be undone.", or "Delete <name> and their N form responses? …" when they've sent forms; the responses go too) or, for someone on a gallery's list, **Remove from contacts** (asks "Remove <name> from Contacts? They stay on the approved list of <galleries>."). Toast "<name> removed". |
 | Gallery note in a row | Opens the first gallery (attached galleries come first). Hover shows every gallery's name. |
 | Add someone to a gallery's approved list (Settings) | They appear in Contacts as that role, with the gallery shown in their row. |
+| A form comes in from a new email | A new contact of type **Lead**, under Leads, with the form's name and date under their name. |
+| A form comes in from an email already in Contacts (any case or spacing) | No new contact. The response is added to theirs; their type stays; only an empty name, phone or company is filled in from the form. A gallery contact is saved with their gallery role. A removed (hidden) gallery contact comes back. |
+
+## Forms (Contacts)
+
+| Action | Result |
+|---|---|
+| Open **Forms** with none | "No forms yet" with **New form** (on phones **New form** is the `BottomCTA`). |
+| **New form** | Makes "Enquiry form" ("Enquiry form 2", … if taken) with Name, Email, Phone number, Event date, Location, Budget and Message, and opens the builder. |
+| Click a form, or ⋯ → **Edit** | Opens the builder. |
+| Responses link, or ⋯ → **View leads** | Opens Contacts on Leads, filtered to everyone who answered that form. |
+| ⋯ → **Share** / **Open form** / **Duplicate** | Share dialog; the public form in a new tab; a copy named "<name> copy" (toast "<name> copy made"). |
+| ⋯ → **Delete** | Asks "Delete <name>? Its link and embeds stop working. The leads it brought in stay in Contacts." Toast "<name> deleted". Its responses stay on the contacts. |
+| Builder: title | Click to rename in place (Enter or click away saves, Esc cancels). |
+| Builder: Heading, Intro, Button, Thank-you message | Save as you type (with character counters); the preview follows. |
+| Builder: click a field | Opens its settings under it (another click closes): Label (empty goes back to the default on blur), Placeholder, Options (dropdowns, one per line; "Add at least one option" when empty), Required. |
+| Builder: field switch | Hides or shows the field on the form; a hidden field stays in the list, dimmed, tagged Hidden, and keeps its settings. Name and Email show a lock (tooltip "Always on") instead. |
+| Builder: field ⋯ | **Move up** / **Move down** (disabled at the ends), **Remove field** (toast "<label> removed" with **Undo**, which puts it back where it was). Name and Email can't be removed. |
+| Builder: **Add field** | A menu (bottom sheet on phones) of the detail fields not on the form yet, then Short answer, Paragraph, Dropdown and Date; the new field goes to the end with its settings open. Disabled at 20 fields. |
+| Builder: Edit / Preview tabs (below 1024px) | Switch between the editor and the form preview. From 1024px both show side by side. |
+| Preview: **Send enquiry** | Checks the fields and shows the thank-you; nothing is saved. **Send another** resets it. |
+| **Share** (builder header, or the `BottomCTA` on phones) | Opens Share with both on one screen: the form link (⧉ or **Copy link** copies it, toast "Link copied"; **Open form** opens it) and, under it, the embed code (**Copy code** beside its label, toast "Embed code copied"). Focusing either box selects its text. |
+| Public form `/f/<id>`: **Send** with problems | Each field shows its error ("Enter your name", "Enter your email", "Enter a valid email", "Enter a valid phone number", "Enter an answer", "Choose one"); errors update as they're fixed. |
+| Public form: a good send | The thank-you message with **Send another**; the person is matched to or made into a contact (above). |
+| Public form for a deleted or unknown form | "This form isn’t available" and "It may have been removed. Get in touch with the photographer another way." |
+| Embedded form | Shows just the form; the iframe grows and shrinks with it (errors, thank-you). |
 
 ## Store: catalogs
 

@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, matchPath, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { AddressBook, Aperture, Megaphone, ArrowSquareOut, BookOpen, Palette, Layout, CaretDown, CreditCard, EnvelopeSimple, SidebarSimple, UserCircleGear, Globe, Images, List, Receipt, SignOut, Storefront, UserCircle, X } from '@phosphor-icons/react'
+import { AddressBook, Aperture, ClipboardText, Megaphone, ArrowSquareOut, BookOpen, Palette, Layout, CaretDown, CreditCard, EnvelopeSimple, SidebarSimple, UserCircleGear, Globe, Images, List, Receipt, SignOut, Storefront, UserCircle, X } from '@phosphor-icons/react'
 import { gallery as brand } from '../data/gallery'
 import { DEFAULT_GALLERY, useGalleries } from '../data/galleries'
 import { useCatalogs } from '../data/storeConfig'
@@ -34,6 +34,8 @@ import { useGalleryTemplates } from '../data/galleryTemplates'
 import AlbumsPage from './albums/AlbumsPage'
 import AlbumDesigner from './albums/AlbumDesigner'
 import ContactsPage from './contacts/ContactsPage'
+import FormsPage from './contacts/FormsPage'
+import FormBuilder from './contacts/FormBuilder'
 import CampaignsPage from './campaigns/CampaignsPage'
 import CampaignEditor from './campaigns/CampaignEditor'
 // The email editor carries its illustration library (SVGs), so it loads on its own when opened.
@@ -48,6 +50,7 @@ import AftershootAlbumsPage from './aftershoot/AftershootAlbumsPage'
 import AftershootAlbumPage from './aftershoot/AftershootAlbumPage'
 import { ALBUMS_PATH, useAftershootAlbums } from './aftershoot/albums'
 import { useContacts } from './contacts/contacts'
+import { useForms } from './contacts/forms'
 import { useCampaigns } from '../data/campaigns'
 import FeatureTour, { useTourMenuOpen } from './components/FeatureTour'
 
@@ -68,7 +71,7 @@ const sidebarPref = persisted('store-v3:dash-sidebar', (k) => { const v = readJS
  *               order clients have placed, with its items, delivery, customer and tracking
  *   Album designer — albums laid out spread by spread from a gallery's photos, proofed by the client, sent to the lab
  *   Campaigns — marketing: campaigns (dates, a discount or a message) and automations (sent when a client leaves a cart, a gallery is about to expire…), each with an email, a gallery banner and a store banner
- *   Contacts  — everyone the photographer works with: added, imported from a CSV, or on a gallery's approved list
+ *   Contacts  — everyone the photographer works with (added, imported from a CSV, on a gallery's approved list, or a lead from a form), one contact per email; Forms: lead forms to share or embed
  * Every change saves as it's made and shows on the client pages straight away.
  *
  * Layout: a sidebar on the left (full from 1024px, an icon rail from 640px); on phones a top bar
@@ -134,6 +137,8 @@ export default function PhotographerDashboard() {
           <Route path="campaigns" element={<CampaignsPage />} />
           <Route path="campaigns/:id" element={<CampaignEditor />} />
           <Route path="contacts" element={<ContactsPage />} />
+          <Route path="contacts/forms" element={<FormsPage />} />
+          <Route path="contacts/forms/:formId" element={<FormBuilder />} />
           <Route path="account/:tab?" element={<AccountPage />} />
           {/* Before galleries: the one gallery lived at /dashboard/gallery. */}
           <Route path="gallery/:step?" element={<LegacyGallery />} />
@@ -202,7 +207,15 @@ const SECTIONS = [
   { to: '/dashboard/albums', label: 'Album designer', icon: BookOpen },
   { to: '/dashboard/emails', label: 'Email editor', icon: EnvelopeSimple },
   { to: '/dashboard/campaigns', label: 'Campaigns', icon: Megaphone },
-  { to: '/dashboard/contacts', label: 'Contacts', icon: AddressBook },
+  {
+    to: '/dashboard/contacts',
+    label: 'Contacts',
+    icon: AddressBook,
+    children: [
+      { to: '/dashboard/contacts', label: 'All contacts', icon: AddressBook },
+      { to: '/dashboard/contacts/forms', label: 'Forms', icon: ClipboardText },
+    ],
+  },
 ]
 
 /** Whether a nested page is the open one: the deepest `to` that the path starts with wins. */
@@ -224,6 +237,7 @@ function Sidebar({ full, onToggle, onExpand, onClose }) {
   const { catalogs } = useCatalogs()
   const { albums } = useAlbums()
   const { contacts } = useContacts()
+  const { forms } = useForms()
   const { kits } = useBrandKits()
   const { usable: templates } = useGalleryTemplates()
   const { campaigns } = useCampaigns()
@@ -231,7 +245,7 @@ function Sidebar({ full, onToggle, onExpand, onClose }) {
   const { drafts: emails } = useEmailDrafts()
   const aftershootAlbums = useAftershootAlbums()
   const { profile } = usePortfolio()
-  const counts = { '/dashboard/galleries': galleries.length, [ALBUMS_PATH]: aftershootAlbums.length, '/dashboard/store': catalogs.length, '/dashboard/store/orders': orders.length, '/dashboard/albums': albums.length, '/dashboard/emails': emails.length, '/dashboard/contacts': contacts.length, '/dashboard/brand-kit': kits.length, '/dashboard/templates': templates.length, '/dashboard/campaigns': campaigns.length }
+  const counts = { '/dashboard/galleries': galleries.length, [ALBUMS_PATH]: aftershootAlbums.length, '/dashboard/store': catalogs.length, '/dashboard/store/orders': orders.length, '/dashboard/albums': albums.length, '/dashboard/emails': emails.length, '/dashboard/contacts': contacts.length, '/dashboard/contacts/forms': forms.length, '/dashboard/brand-kit': kits.length, '/dashboard/templates': templates.length, '/dashboard/campaigns': campaigns.length }
   const initials = profile.name.split(' ').map((w) => w[0]).slice(0, 2).join('')
 
   // Capture phase, so it runs before the item's own handler. The toggle is left to its own onClick.

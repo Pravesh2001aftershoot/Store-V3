@@ -1,57 +1,106 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
-  AddressBook, ArrowsClockwise, CheckCircle, FolderPlus, DotsThree, DownloadSimple, EnvelopeSimple, FileCsv, Images, MagnifyingGlass,
-  PencilSimple, Plus, Trash, UploadSimple, WarningCircle,
+  AddressBook, ArrowsClockwise, CheckCircle, ClipboardText, FolderPlus, DotsThree, DownloadSimple, EnvelopeSimple, FileCsv, Images, MagnifyingGlass,
+  PencilSimple, Plus, Trash, UploadSimple, UserCheck, WarningCircle,
 } from '@phosphor-icons/react'
-import { Avatar, Button, Checkbox, Field, IconButton, Menu, Select, Tabs, Tooltip, Dialog } from '../../components/ui'
+import { Avatar, Button, Checkbox, Field, IconButton, Menu, Select, Tabs, Tag, Tooltip, Dialog } from '../../components/ui'
 import { cn, plural } from '../../lib/utils'
 import { useGalleries } from '../../data/galleries'
 import { notify } from '../../gallery/lib/actions'
 import { BottomCTA, Empty, PageHeader } from '../components/ui'
 import { usePhone } from '../lib/hooks'
 import { initials } from '../gallery/access'
+import { fmtDate } from '../store/orders'
 import WithGallery, { CoverImage } from '../galleries/GalleryCover'
 import {
-  COLUMNS, EMAIL_RE, LIMITS, MAX_IMPORT_BYTES, TYPES, cleanPhone, downloadTemplate, parseCsv, phoneOk, typeLabel, useContacts,
+  ADDED_RANGES, COLUMNS, EMAIL_RE, LIMITS, MAX_IMPORT_BYTES, SOURCES, TYPES, cleanPhone, downloadTemplate, exportCsv, filterContacts,
+  parseCsv, phoneOk, typeLabel, typeTone, useContacts,
 } from './contacts'
+import { useForms } from './forms'
 
 const FILTERS = ['all', ...TYPES.map((t) => t.id)]
+/** The list's filters, kept in the URL (`?type=lead&added=30&gallery=<id>&source=form:<id>`) so a link can open a view. */
+const DEFAULTS = { type: 'all', added: 'any', gallery: 'any', source: 'any' }
+const fieldsOf = (c) => ({ type: c.type, name: c.name, email: c.email, phone: c.phone, company: c.company })
 
 /**
- * Contacts: everyone the photographer works with: contacts added by hand, imported from a CSV
- * (made from the template), and the people on every gallery's approved lists. Search by name, email
- * or company; filter by type; each row's menu has Edit, Email and Delete.
+ * Contacts: everyone the photographer works with, one contact per email: added by hand, imported
+ * from a CSV (made from the template), on a gallery's approved list, or a lead from a form. Search by
+ * name, email or company; type tabs (All, Clients, Guests, Vendors, Leads); filter by when they were
+ * added, gallery and source (or one form); export what's shown as a CSV. Each row's menu has Edit,
+ * Add to gallery, Email, Mark as client (leads) and Delete.
  */
 export default function ContactsPage() {
-  const { contacts, remove } = useContacts()
+  const { contacts, remove, update } = useContacts()
+  const { forms, respondents, responsesOf, forget, formName } = useForms()
   const { galleries } = useGalleries()
+  const navigate = useNavigate()
   const phone = usePhone()
+  const [params, setParams] = useSearchParams()
   const [q, setQ] = useState('')
-  const [filter, setFilter] = useState('all')
   const [form, setForm] = useState(null) // null | 'new' | contact
   const [importing, setImporting] = useState(null) // null | { file: File | null }
   const [linking, setLinking] = useState(null) // null | contact (Add to gallery)
 
-  const byType = useMemo(() => (filter === 'all' ? contacts : contacts.filter((c) => c.type === filter)), [contacts, filter])
-  const shown = useMemo(() => {
-    const t = q.trim().toLowerCase()
-    return t ? byType.filter((c) => `${c.name} ${c.email} ${c.company}`.toLowerCase().includes(t)) : byType
-  }, [byType, q])
+  const f = Object.fromEntries(Object.entries(DEFAULTS).map(([k, d]) => [k, params.get(k) || d]))
+  if (!FILTERS.includes(f.type)) f.type = 'all'
+  const setF = (patch) => setParams((p) => {
+    const n = new URLSearchParams(p)
+    for (const [k, v] of Object.entries(patch)) { if (v === DEFAULTS[k]) n.delete(k); else n.set(k, v) }
+    return n
+  }, { replace: true })
+  const narrowed = f.added !== 'any' || f.gallery !== 'any' || f.source !== 'any'
+  const clearAll = () => { setQ(''); setF(DEFAULTS) }
+
+  // Tab counts follow the other filters; the list follows all of them.
+  const base = useMemo(() => filterContacts(contacts, { ...f, type: 'all', q }, respondents), [contacts, f.added, f.gallery, f.source, q, respondents]) // eslint-disable-line react-hooks/exhaustive-deps
+  const shown = useMemo(() => (f.type === 'all' ? base : base.filter((c) => c.type === f.type)), [base, f.type])
   const galleryTitle = (id) => galleries.find((g) => g.id === id)?.title ?? ''
+  const formId = f.source.startsWith('form:') ? f.source.slice(5) : null
 
   const del = (c) => {
     const where = c.approved.map(galleryTitle).filter(Boolean)
+    const answers = responsesOf(c.email).length
     const msg = where.length
       ? `Remove ${c.name} from Contacts? They stay on the approved list of ${where.join(', ')}.`
-      : `Delete ${c.name}? This can’t be undone.`
+      : `Delete ${c.name}${answers ? ` and their ${plural(answers, 'form response')}` : ''}? This can’t be undone.`
     if (!window.confirm(msg)) return
     remove(c)
+    if (!where.length && answers) forget(c.email)
     notify(`${c.name} removed`)
   }
+  const convert = (c) => { update(c, { ...fieldsOf(c), type: 'client' }); notify(`${c.name} is now a client`) }
+
+  // Export what's shown. Filtered to one form: a column per field of that form, with each person's latest answer.
+  const exportShown = () => {
+    const live = forms.find((x) => x.id === formId)
+    const extra = live ? live.fields.filter((x) => !['name', 'email', 'phone', 'company'].includes(x.kind)).map((x) => ({
+      label: x.label,
+      value: (c) => responsesOf(c.email).find((r) => r.formId === formId)?.answers.find((a) => a.id === x.id)?.value ?? '',
+    })) : []
+    const tab = f.type === 'all' ? 'contacts' : TYPES.find((t) => t.id === f.type).plural.toLowerCase()
+    exportCsv(shown, { galleryTitle, extra, filename: `${tab}${live ? `-${live.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}` : ''}.csv` })
+    notify(`${plural(shown.length, 'contact')} exported`)
+  }
+
+  /** The quiet line under a name: where they came from and when. */
+  const origin = (c) => {
+    if (c.source === 'form') return [formName(c.form), c.created && fmtDate(c.created)].filter(Boolean).join(' · ')
+    if (!c.saved) return 'From a gallery'
+    return c.created ? `Added ${fmtDate(c.created)}` : SOURCES.find((s) => s.id === c.source)?.label
+  }
+
+  const sourceOptions = [
+    { value: 'any', label: 'Any source' },
+    ...SOURCES.map((s) => ({ value: s.id, label: s.label })),
+    ...forms.map((x) => ({ value: `form:${x.id}`, label: `Form: ${x.name}` })),
+    ...(formId && !forms.some((x) => x.id === formId) ? [{ value: f.source, label: `Form: ${formName(formId)}` }] : []),
+  ]
 
   const newContact = <Button size={phone ? '2xl' : 'xl'} onClick={() => setForm('new')} icon={Plus}>New contact</Button>
   const importBtn = <Button variant="secondary" size={phone ? '2xl' : 'xl'} onClick={() => setImporting({ file: null })} icon={UploadSimple}>Import contacts</Button>
+  const leadsEmpty = f.type === 'lead' && !q && !narrowed
 
   return (
     <div className="mx-auto flex min-h-[calc(100svh-56px)] max-w-[1400px] flex-col px-4 pb-6 pt-6 sm:min-h-svh sm:pb-24 md:px-8 md:pt-10">
@@ -64,48 +113,70 @@ export default function ContactsPage() {
         <div className="mt-8 flex flex-1 flex-col">
           <UploadZone onFile={(file) => setImporting({ file })} className="flex-1" big />
           <p className="mt-4 text-center text-13-r text-type-2">
-            Clients you add to a gallery’s approved list show up here too.
-            {!phone && <> <button onClick={() => setForm('new')} className="text-13-m text-type-0 underline-offset-4 hover:underline">Add a contact</button></>}
+            Clients you add to a gallery’s approved list, and leads from your <Link to="/dashboard/contacts/forms" className="text-13-m text-type-0 underline-offset-4 hover:underline">forms</Link>, show up here too.
+            {!phone && <> <Button variant="link" size="sm" onClick={() => setForm('new')}>Add a contact</Button></>}
           </p>
         </div>
       ) : (
         <>
           <div className="mt-8 flex flex-col gap-3 lg:flex-row lg:items-center">
-            <Field size="md" corner="pill" icon={MagnifyingGlass} type="search" value={q} onChange={(e) => setQ(e.target.value)} onClear={() => setQ('')} placeholder="Search by name, email or company" aria-label="Search contacts" className="w-full lg:max-w-[360px]" />
-            <p className="shrink-0 text-13-r tabular-nums text-type-3 max-lg:hidden lg:ml-auto">{plural(shown.length, 'contact')}</p>
+            <Field size="md" corner="pill" icon={MagnifyingGlass} type="search" value={q} onChange={(e) => setQ(e.target.value)} onClear={() => setQ('')} placeholder="Search by name, email or company" aria-label="Search contacts" className="w-full lg:max-w-[320px]" />
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+              <Select size="md" corner="pill" label="Added" value={f.added} onChange={(v) => setF({ added: v })} options={ADDED_RANGES.map((r) => ({ value: r.id, label: r.id === 'any' ? 'Added any time' : r.label }))} className="sm:w-[160px]" />
+              <Select size="md" corner="pill" label="Gallery" value={f.gallery} onChange={(v) => setF({ gallery: v })} options={[{ value: 'any', label: 'All galleries' }, { value: 'none', label: 'Not in a gallery' }, ...galleries.map((g) => ({ value: g.id, label: g.title }))]} className="sm:w-[168px]" />
+              <Select size="md" corner="pill" label="Source" value={f.source} onChange={(v) => setF({ source: v })} options={sourceOptions} className="max-sm:col-span-2 sm:w-[184px]" />
+              {(narrowed || q) && <Button variant="ghost" size="md" onClick={clearAll} className="max-sm:col-span-2">Clear filters</Button>}
+            </div>
+            <div className="flex shrink-0 items-center gap-3 lg:ml-auto">
+              <p className="text-13-r tabular-nums text-type-3 max-lg:hidden">{plural(shown.length, 'contact')}</p>
+              <Button variant="outline" size="md" icon={DownloadSimple} disabled={!shown.length} onClick={exportShown} className="max-sm:w-full">Export CSV</Button>
+            </div>
           </div>
           <div className="-mx-4 mt-3 px-4 md:mx-0 md:px-0">
             <Tabs
               label="Contact type"
-              items={FILTERS.map((f) => ({ id: f, label: f === 'all' ? 'All' : TYPES.find((t) => t.id === f).plural, count: f === 'all' ? contacts.length : contacts.filter((c) => c.type === f).length }))}
-              value={filter}
-              onChange={setFilter}
+              items={FILTERS.map((t) => ({ id: t, label: t === 'all' ? 'All' : TYPES.find((x) => x.id === t).plural, count: t === 'all' ? base.length : base.filter((c) => c.type === t).length }))}
+              value={f.type}
+              onChange={(type) => setF({ type })}
               className="-mb-px"
             />
           </div>
 
           {shown.length === 0 ? (
             <div className="mt-6">
-              <Empty
-                icon={AddressBook}
-                title={q ? `No contacts match “${q}”` : `No ${TYPES.find((t) => t.id === filter)?.plural.toLowerCase()} yet`}
-                action={<Button variant="outline" size="md" onClick={() => { setQ(''); setFilter('all') }}>Show all contacts</Button>}
-              >
-                {q ? 'Search looks at the name, email and company.' : 'Add one, or set the contact type in your import file.'}
-              </Empty>
+              {leadsEmpty ? (
+                <Empty
+                  icon={ClipboardText}
+                  title="No leads yet"
+                  action={<Button variant="outline" size="md" onClick={() => navigate('/dashboard/contacts/forms')}>{forms.length ? 'Go to forms' : 'Make a form'}</Button>}
+                >
+                  Share a form’s link or embed it on your website. Everyone new who sends it shows up here.
+                </Empty>
+              ) : (
+                <Empty
+                  icon={AddressBook}
+                  title={q ? `No contacts match “${q}”` : narrowed ? 'No contacts match these filters' : `No ${TYPES.find((t) => t.id === f.type)?.plural.toLowerCase()} yet`}
+                  action={<Button variant="outline" size="md" onClick={clearAll}>{q || narrowed ? 'Clear filters' : 'Show all contacts'}</Button>}
+                >
+                  {q ? 'Search looks at the name, email and company.' : narrowed ? 'Try a wider date range, another gallery or any source.' : 'Add one, or set the contact type in your import file.'}
+                </Empty>
+              )}
             </div>
           ) : phone ? (
             <ul className="mt-5 divide-y divide-border rounded-2xl border border-border bg-surface-1">
               {shown.map((c) => (
                 <li key={c.id} className="flex items-center gap-3 py-3 pl-4 pr-2">
                   <Avatar initials={initials(c.name)} />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-14-m text-type-0">{c.name}</p>
-                    <p className="truncate text-12-r text-type-2">{typeLabel(c.type)}{c.company && ` · ${c.company}`}</p>
-                    <p className="truncate text-12-r text-type-3">{c.email}</p>
+                  <button type="button" onClick={() => setForm(c)} className="min-w-0 flex-1 text-left">
+                    <span className="flex items-center gap-2">
+                      <span className="truncate text-14-m text-type-0">{c.name}</span>
+                      <Tag tone={typeTone(c.type)}>{typeLabel(c.type)}</Tag>
+                    </span>
+                    <span className="block truncate text-12-r text-type-2">{c.email}</span>
+                    <span className="block truncate text-12-r text-type-3">{[c.company, origin(c)].filter(Boolean).join(' · ')}</span>
                     {c.galleries.length > 0 && <GalleryNote ids={c.galleries} title={galleryTitle} />}
-                  </div>
-                  <RowMenu c={c} onEdit={() => setForm(c)} onLink={galleries.length ? () => setLinking(c) : null} onDelete={() => del(c)} />
+                  </button>
+                  <RowMenu c={c} onEdit={() => setForm(c)} onLink={galleries.length ? () => setLinking(c) : null} onConvert={c.type === 'lead' ? () => convert(c) : null} onDelete={() => del(c)} />
                 </li>
               ))}
             </ul>
@@ -114,10 +185,11 @@ export default function ContactsPage() {
               <table className="w-full table-fixed text-left">
                 <thead>
                   <tr className="border-b border-border text-11-sb uppercase text-type-3">
-                    <th className="xl:w-[24%] px-4 py-3 font-[inherit]">Name</th>
-                    <th className="xl:w-[25%] px-4 py-3 font-[inherit]">Email</th>
-                    <th className="xl:w-[15%] px-4 py-3 font-[inherit]">Phone no.</th>
-                    <th className="hidden px-4 py-3 font-[inherit] lg:table-cell">Business</th>
+                    <th className="w-[30%] px-4 py-3 font-[inherit] xl:w-[22%]">Name</th>
+                    <th className="w-[104px] px-4 py-3 font-[inherit]">Type</th>
+                    <th className="px-4 py-3 font-[inherit] xl:w-[22%]">Email</th>
+                    <th className="hidden px-4 py-3 font-[inherit] lg:table-cell xl:w-[14%]">Phone no.</th>
+                    <th className="hidden px-4 py-3 font-[inherit] xl:table-cell">Business</th>
                     <th className="hidden px-4 py-3 font-[inherit] xl:table-cell">Galleries</th>
                     <th className="w-14 px-2 py-3"><span className="sr-only">Options</span></th>
                   </tr>
@@ -130,15 +202,16 @@ export default function ContactsPage() {
                           <Avatar initials={initials(c.name)} />
                           <span className="min-w-0">
                             <span className="block truncate text-14-m text-type-0">{c.name}</span>
-                            <span className="block truncate text-12-r text-type-3">{typeLabel(c.type)}</span>
+                            <span className="block truncate text-12-r text-type-3">{origin(c)}</span>
                           </span>
                         </button>
                       </td>
+                      <td className="px-4 py-3"><Tag tone={typeTone(c.type)} size="md">{typeLabel(c.type)}</Tag></td>
                       <td className="truncate px-4 py-3 text-14-r text-type-1" title={c.email}>{c.email}</td>
-                      <td className="truncate px-4 py-3 text-14-r tabular-nums text-type-1">{c.phone || <Dash />}</td>
-                      <td className="hidden truncate px-4 py-3 text-14-r text-type-1 lg:table-cell">{c.company || <Dash />}</td>
+                      <td className="hidden truncate px-4 py-3 text-14-r tabular-nums text-type-1 lg:table-cell">{c.phone || <Dash />}</td>
+                      <td className="hidden truncate px-4 py-3 text-14-r text-type-1 xl:table-cell">{c.company || <Dash />}</td>
                       <td className="hidden px-4 py-3 xl:table-cell">{c.galleries.length ? <GalleryNote ids={c.galleries} title={galleryTitle} /> : <Dash />}</td>
-                      <td className="px-2 py-3 text-right"><RowMenu c={c} onEdit={() => setForm(c)} onLink={galleries.length ? () => setLinking(c) : null} onDelete={() => del(c)} /></td>
+                      <td className="px-2 py-3 text-right"><RowMenu c={c} onEdit={() => setForm(c)} onLink={galleries.length ? () => setLinking(c) : null} onConvert={c.type === 'lead' ? () => convert(c) : null} onDelete={() => del(c)} /></td>
                     </tr>
                   ))}
                 </tbody>
@@ -170,6 +243,7 @@ function GalleryNote({ ids, title }) {
   return (
     <Link
       to={`/dashboard/galleries/${ids[0]}`}
+      onClick={(e) => e.stopPropagation()}
       className="mt-0.5 flex min-w-0 items-center gap-1 text-12-r text-type-2 hover:text-type-0"
     >
       <Images size={12} className="shrink-0" />
@@ -180,7 +254,7 @@ function GalleryNote({ ids, title }) {
   )
 }
 
-function RowMenu({ c, onEdit, onLink, onDelete }) {
+function RowMenu({ c, onEdit, onLink, onConvert, onDelete }) {
   return (
     <Menu
       align="end"
@@ -190,6 +264,7 @@ function RowMenu({ c, onEdit, onLink, onDelete }) {
       )}
       items={[
         { label: 'Edit', icon: PencilSimple, onSelect: onEdit },
+        ...(onConvert ? [{ label: 'Mark as client', icon: UserCheck, onSelect: onConvert }] : []),
         ...(onLink ? [{ label: 'Add to gallery', icon: FolderPlus, onSelect: onLink }] : []),
         { label: 'Email', icon: EnvelopeSimple, onSelect: () => { window.location.href = `mailto:${c.email}` } },
         null,
@@ -204,12 +279,14 @@ function RowMenu({ c, onEdit, onLink, onDelete }) {
 const BLANK = { type: 'client', name: '', email: '', phone: '', company: '' }
 
 /**
- * Add contact / Edit contact: type, name, email, phone (all required) and company.
+ * Add contact / Edit contact: type, name, email, phone (all required) and company. Editing someone who
+ * sent a form also lists their form responses, newest first.
  * Adding has an optional second step, Add to a gallery: pick galleries, or Skip. Closing the dialog
  * on that step counts as Skip (the contact is already saved). No galleries: the step is left out.
  */
 function ContactForm({ open, onOpenChange, contact, galleryTitle }) {
   const { add, update, link, emailTaken } = useContacts()
+  const { responsesOf } = useForms()
   const { galleries } = useGalleries()
   const [f, setF] = useState(BLANK)
   const [tried, setTried] = useState(false)
@@ -238,7 +315,11 @@ function ContactForm({ open, onOpenChange, contact, galleryTitle }) {
     setTried(true)
     if (!ok) return
     const fields = { type: f.type, name: f.name.trim(), email: f.email.trim(), phone: f.phone.trim(), company: f.company.trim() }
-    if (contact) { update(contact, fields); notify('Contact saved'); return onOpenChange(false) }
+    if (contact) {
+      if (!update(contact, fields)) return // another contact took the email meanwhile: the field shows why
+      notify('Contact saved')
+      return onOpenChange(false)
+    }
     const c = add(fields)
     if (!galleries.length) { notify(`${c.name} added`); return onOpenChange(false) }
     setAdded({ ...c, saved: true })
@@ -258,6 +339,7 @@ function ContactForm({ open, onOpenChange, contact, galleryTitle }) {
   }
 
   const fromGalleries = contact?.approved?.map(galleryTitle).filter(Boolean) ?? []
+  const answers = contact ? responsesOf(contact.email) : []
 
   if (added) {
     return (
@@ -311,10 +393,45 @@ function ContactForm({ open, onOpenChange, contact, galleryTitle }) {
             <span>On the approved list of {fromGalleries.join(', ')}. Changes here don’t change who can open {fromGalleries.length > 1 ? 'those galleries' : 'that gallery'}.</span>
           </p>
         )}
+        {answers.length > 0 && <Responses list={answers} />}
         <button type="submit" hidden />
       </form>
     </Dialog>
   )
+}
+
+/** A contact's form responses, newest first: the form, when, and every answer they gave. */
+function Responses({ list }) {
+  return (
+    <div className="border-t border-border pt-4">
+      <p className="text-13-m text-type-0">{plural(list.length, 'form response')}</p>
+      <ul className="mt-2 space-y-2">
+        {list.map((r) => (
+          <li key={r.id} className="rounded-xl bg-surface-2 px-3 py-2.5">
+            <p className="flex items-center gap-1.5 text-12-r text-type-1">
+              <ClipboardText size={14} className="shrink-0" />
+              <span className="truncate text-type-0">{r.formName}</span>
+              <span className="shrink-0 text-type-3">· {fmtDate(r.at)}</span>
+            </p>
+            <dl className="mt-1.5 grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-3 gap-y-1 text-12-r">
+              {r.answers.filter((a) => !['name', 'email'].includes(a.kind)).map((a) => (
+                <div key={a.id} className="contents">
+                  <dt className="truncate text-type-2">{a.label}</dt>
+                  <dd className="whitespace-pre-line break-words text-type-0">{a.kind === 'budget' ? `$${a.value}` : a.kind === 'date' || a.kind === 'customDate' ? fmtDay(a.value) : a.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/** "2027-06-12" as "Jun 12, 2027". */
+const fmtDay = (v) => {
+  const d = new Date(`${v}T00:00:00`)
+  return Number.isNaN(d.getTime()) ? v : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
 /**

@@ -18,6 +18,7 @@ import WebsitePage from './website/WebsitePage'
 import PhotographerDashboard from './photographer-dashboard/PhotographerDashboard'
 import AuthPage, { RequireAuth } from './photographer-dashboard/auth/AuthPage'
 import WelcomePage from './photographer-dashboard/auth/WelcomePage'
+import PublicFormPage from './photographer-dashboard/contacts/PublicFormPage'
 
 export default function App() {
   return (
@@ -41,6 +42,8 @@ export default function App() {
         <Route path="forgot-password" element={<AuthPage mode="forgot" />} />
         {/* Once, after Create account: what Galleries offers, then the dashboard. */}
         <Route path="welcome" element={<WelcomePage />} />
+        {/* A lead form's public link (and, with ?embed=1, its embed). Outside the dashboard: no sign-in. */}
+        <Route path="f/:formId" element={<PublicFormPage />} />
       </Route>
       <Route element={<Layout />}>
         <Route path="store" element={<Home />} />
