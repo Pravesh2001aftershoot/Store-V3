@@ -32,6 +32,7 @@ export default function Checkout() {
   const [form, setForm] = useState({ country: 'United States', ...checkout })
   const [errors, setErrors] = useState({})
   const nav = useNavigate()
+  const phone = useIsPhone()
   if (!lines.length) return <Navigate to="/cart" replace />
 
   const f = (k) => ({
