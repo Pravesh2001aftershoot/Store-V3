@@ -819,6 +819,14 @@
   --ui--text-alert-warning: var(--type-warning);
   --ui--surface-alert-error: var(--destructive-bg);
   --ui--text-alert-error: var(--type-error);
+  /* ChangeTable (ChangeTable.jsx): the pill header, the row label, its grey sub-label, the before and after values, row dividers */
+  --ui--surface-change-table-head: var(--surface-2);
+  --ui--text-change-table-head: var(--type-2);
+  --ui--text-change-table-label: var(--type-0);
+  --ui--text-change-table-sub: var(--type-3);
+  --ui--text-change-table-before: var(--type-2);
+  --ui--text-change-table-after: var(--type-0);
+  --ui--border-change-table-row: var(--edge-4);
   /* PromoBanner (PromoBanner.jsx): campaign banner fill, text, quieter text, and the coupon chip, per tone */
   --ui--surface-promo-dark: var(--primary);
   --ui--text-promo-dark: var(--primary-foreground);

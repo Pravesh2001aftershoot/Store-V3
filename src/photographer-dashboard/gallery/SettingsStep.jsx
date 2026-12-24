@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowsClockwise, CaretDown, ChatCircleDots, Check, CopySimple, DownloadSimple, EnvelopeSimple, EyeSlash, FolderSimple,
-  Heart, ImageBroken, Info, LockSimple, MagnifyingGlass, Plus, ScanSmiley, ShareFat, Storefront, UserFocus, Warning, X,
+  Heart, ImageBroken, Info, LockSimple, MagnifyingGlass, Plus, ScanSmiley, ShareFat, Storefront, UserFocus, X,
 } from '@phosphor-icons/react'
-import { Button, Checkbox, ChoiceCard, ChoiceGroup, Chip, Field, IconButton, Select, Switch, Tag, Tooltip, Dialog } from '../../components/ui'
+import { Alert, Button, ChangeTable, Checkbox, ChoiceCard, ChoiceGroup, Chip, Field, IconButton, Select, Switch, Tag, Tooltip, Dialog } from '../../components/ui'
 import { Segmented } from '../../gallery/templates/cover/controls'
 import { notify } from '../../gallery/lib/actions'
 import { cn, money } from '../../lib/utils'
@@ -15,35 +15,40 @@ import SaveBar from '../components/SaveBar'
 import { usePhone } from '../lib/hooks'
 import { useDraft } from '../../lib/useDraft'
 import {
-  WEB_EDGES, IMAGE_SIZES, LIMIT_MAX, LINK_HOST, MIN_ROLES, ROLES, changeSummary, emailSignIn, filterForced, initials, linkEnding,
-  normalize, pinReason, randomPin, roleLabel, rolePlural, saveBlocker, slugify, slugOf, useGalleryAccess,
+  WEB_EDGES, IMAGE_SIZES, LIMIT_MAX, LINK_HOST, MIN_ROLES, ROLES, accessChanges, emailSignIn, filterForced, initials, linkEnding,
+  normalize, passwordClash, pinReason, randomPin, roleLabel, rolePlural, saveBlocker, setsOffCopy, setsTurnedOff, slugify, slugOf,
+  useGalleryAccess,
 } from './access'
 
 // The settings, in the order they're listed (the sign-in method card comes first in Access).
 // `rolesOnly`: only with role-based access. `clientOnly`: only on the Client role. `expands`: has options under it while on.
+// `always`: no switch; always on, with its options always open (Set visibility).
 const SETTINGS = [
   { id: 'pin', group: 'access', icon: LockSimple, title: 'Password protection', desc: 'Visitors enter a password to open the gallery.', expands: true },
   { id: 'faceSearch', group: 'access', icon: ScanSmiley, title: 'Face scan sign-in', desc: 'Visitors scan their face to sign in.', expands: true },
   { id: 'filterByFace', group: 'engagement', icon: UserFocus, title: 'Filter by face', desc: 'Visitors can show only the photos they’re in.' },
   { id: 'favoriting', group: 'engagement', icon: Heart, title: 'Favorites', desc: 'Visitors can mark their favorite photos.' },
   { id: 'comments', group: 'engagement', icon: ChatCircleDots, title: 'Comments', desc: 'Visitors can comment on photos.', rolesOnly: true },
-  { id: 'hideImages', group: 'engagement', icon: EyeSlash, title: 'Hide photos', desc: 'Clients can hide photos. Photos they hide don’t show to guests or vendors.', expands: true, clientOnly: true },
+  { id: 'hideImages', group: 'engagement', icon: EyeSlash, title: 'Hide photos', desc: 'Clients can hide photos. Photos they hide don’t show to guests or vendors.', clientOnly: true },
   { id: 'screenshot', group: 'privacy', icon: ImageBroken, title: 'Screenshot protection', desc: 'Photos blur if a visitor takes a screenshot.' },
   { id: 'downloads', group: 'privacy', icon: DownloadSimple, title: 'Downloads', desc: 'Visitors can download photos and videos.', expands: true },
   { id: 'sharing', group: 'privacy', icon: ShareFat, title: 'Sharing', desc: 'Visitors can share photos and videos.', expands: true },
-  { id: 'sets', group: 'privacy', icon: FolderSimple, title: 'Set visibility', desc: 'Choose which sets show in the gallery.', expands: true },
+  { id: 'sets', group: 'privacy', icon: FolderSimple, title: 'Set visibility', desc: 'Choose which sets show in the gallery.', expands: true, always: true },
 ]
 const GROUPS = [
   { id: 'access', title: 'Access' },
   { id: 'engagement', title: 'Engagement' },
   { id: 'privacy', title: 'Privacy' },
 ]
+// Under Hide photos while it's off: turning it off doesn't unhide anything.
+const HIDE_OFF_NOTE = 'Photos clients already hid stay hidden from guests and vendors. Clients can’t unhide them; only you can.'
 const SIGN_IN_TERMS = 'sign-in method no sign-in needed collect email on sign-up approved only password only'
 
 /**
  * Step 3 — Settings. Who can open the gallery (anyone with the link, or by role) and what visitors
  * can do in it, grouped as Access, Engagement and Privacy. Edits stay a draft until Save; the bar
- * at the bottom shows while there are unsaved changes.
+ * at the bottom shows while there are unsaved changes. Save asks first only when access changes
+ * (Review access changes) or every set was just turned off (Hide all images?); otherwise it saves.
  */
 export default function SettingsStep({ ws }) {
   const [saved, setSaved] = useGalleryAccess()
@@ -54,9 +59,10 @@ export default function SettingsStep({ ws }) {
   const [closed, setClosed] = useState({}) // group id → collapsed
   const [adding, setAdding] = useState(false)
   const [tried, setTried] = useState(false) // Save was pressed while blocked: show the problem in red
-  const [summary, setSummary] = useState(null) // the Save summary's changes while it's open
+  const [review, setReview] = useState(null) // { kind: 'access' | 'sets', rows, total, setsOff } while a Save dialog is open
   const blocker = saveBlocker(draft)
   const title = ws.gallery.title
+  const sets = ws.sections.map((x) => x.title)
 
   const roles = draft.mode === 'roles'
   const activeRole = draft.roles.includes(role) ? role : draft.roles[0]
@@ -84,6 +90,7 @@ export default function SettingsStep({ ws }) {
     )
   }
   const isOn = (id) => (id === 'filterByFace' && forced !== null ? forced : locked(id) || cur[id].on)
+  const noteFor = (s) => (locked(s.id) ? lockNote(s.id) : s.id === 'hideImages' && !cur.hideImages.on ? HIDE_OFF_NOTE : null)
 
   const toggle = (id, on) => editCur((d) => {
     d[id].on = on
@@ -101,7 +108,14 @@ export default function SettingsStep({ ws }) {
     (!s.rolesOnly || roles) && (!s.clientOnly || (roles && aud === 'client')) && (!q || s.title.toLowerCase().includes(q))
   const signInVisible = !q || SIGN_IN_TERMS.includes(q)
 
-  // Save: blocked → open the audience with the problem and mark it red; otherwise the Save summary.
+  // Save: blocked → open the audience with the problem and mark it red. Access changes → Review access
+  // changes; every set just turned off (and no access change) → Hide all images?; anything else saves.
+  const confirmSave = () => {
+    setSaved(draft)
+    setReview(null)
+    setTried(false)
+    notify('Settings saved')
+  }
   const save = () => {
     if (blocker) {
       setTried(true)
@@ -109,13 +123,12 @@ export default function SettingsStep({ ws }) {
       if (blocker.field === 'pin' || blocker.field === 'sizes') setQuery('')
       return
     }
-    setSummary(changeSummary(saved, draft, title))
-  }
-  const confirmSave = () => {
-    setSaved(draft)
-    setSummary(null)
-    setTried(false)
-    notify('Settings saved')
+    const { rows, total } = accessChanges(saved, draft, title)
+    const off = setsTurnedOff(saved, draft, sets)
+    const setsOff = off.length ? setsOffCopy(draft, off) : null
+    if (rows.length) setReview({ kind: 'access', rows, total, setsOff })
+    else if (setsOff) setReview({ kind: 'sets', setsOff })
+    else confirmSave()
   }
   const dismiss = () => { reset(); setTried(false) }
   const showError = (field) => tried && blocker?.field === field && (blocker.aud === null || blocker.aud === aud)
@@ -226,7 +239,9 @@ export default function SettingsStep({ ws }) {
           const cards = SETTINGS.filter((s) => s.group === g.id && visible(s))
           const pair = g.id === 'access' && signInVisible
           if (!cards.length && !pair) return null
-          const onCount = cards.filter((s) => isOn(s.id)).length + (pair && cur.signIn !== 'none' ? 1 : 0)
+          // Set visibility has no switch, so it isn't counted.
+          const counted = cards.filter((s) => !s.always)
+          const onCount = counted.filter((s) => isOn(s.id)).length + (pair && cur.signIn !== 'none' ? 1 : 0)
           const open = !!q || !closed[g.id]
           return (
             <section key={g.id} className="border-t border-border first:border-t-0">
@@ -237,7 +252,7 @@ export default function SettingsStep({ ws }) {
                 className="group flex h-14 w-full items-center gap-3 text-left"
               >
                 <span className="flex-1 text-11-sb uppercase text-type-2 transition group-hover:text-type-0">{g.title}</span>
-                <span className="text-12-r text-type-3">{onCount} of {cards.length + (pair ? 1 : 0)} on</span>
+                <span className="text-12-r text-type-3">{onCount} of {counted.length + (pair ? 1 : 0)} on</span>
                 <CaretDown size={16} className={cn('text-type-2 transition-transform duration-300', open && 'rotate-180')} />
               </button>
               <Collapse open={open}>
@@ -248,12 +263,12 @@ export default function SettingsStep({ ws }) {
                       key={s.id}
                       id={`setting-${s.id}`}
                       setting={s}
-                      on={isOn(s.id)}
+                      on={s.always || isOn(s.id)}
                       locked={locked(s.id)}
-                      note={locked(s.id) ? lockNote(s.id) : null}
+                      note={noteFor(s)}
                       onChange={(on) => toggle(s.id, on)}
                     >
-                      {s.expands && <Options id={s.id} d={cur} aud={aud} editCur={editCur} pinError={showError('pin')} sizesError={showError('sizes')} sets={ws.sections.map((x) => x.title)} />}
+                      {s.expands && <Options id={s.id} d={cur} aud={aud} editCur={editCur} pinError={showError('pin')} clash={roles ? passwordClash(draft, aud) : null} sizesError={showError('sizes')} sets={sets} />}
                     </SettingCard>
                   ))}
                 </div>
@@ -267,7 +282,8 @@ export default function SettingsStep({ ws }) {
       </div>
 
       <SaveBar show={dirty} blocker={tried ? blocker?.message : null} onSave={save} onDismiss={dismiss} />
-      <SaveSummary changes={summary} onCancel={() => setSummary(null)} onSave={confirmSave} />
+      <ReviewAccess review={review?.kind === 'access' ? review : null} onCancel={() => setReview(null)} onSave={confirmSave} />
+      <HideAllImages copy={review?.kind === 'sets' ? review.setsOff : null} onCancel={() => setReview(null)} onSave={confirmSave} />
       <PersonModal
         open={adding}
         onOpenChange={setAdding}
@@ -326,7 +342,7 @@ function ExpiryField({ label, value, onChange }) {
   )
 }
 
-/** A setting: icon, title and description, a switch, and its options underneath while on. */
+/** A setting: icon, title and description, a switch (none when `always`), and its options underneath while on. */
 function SettingCard({ id, setting: s, on, locked, note, onChange, children }) {
   const Icon = s.icon
   return (
@@ -338,7 +354,7 @@ function SettingCard({ id, setting: s, on, locked, note, onChange, children }) {
           <p className="mt-0.5 text-13-r text-type-2">{s.desc}</p>
           {note && <p className="mt-1 text-12-r text-type-3">{note}</p>}
         </div>
-        <span className="pt-1.5"><Switch checked={on} disabled={locked} onChange={onChange} label={s.title} /></span>
+        {!s.always && <span className="pt-1.5"><Switch checked={on} disabled={locked} onChange={onChange} label={s.title} /></span>}
       </div>
       <Collapse open={on && !!children}>
         <div className="mt-4 space-y-4 border-t border-border pt-4 sm:ml-12">{children}</div>
@@ -348,7 +364,7 @@ function SettingCard({ id, setting: s, on, locked, note, onChange, children }) {
 }
 
 /** The options under a setting that's on. */
-function Options({ id, d, aud, editCur, pinError, sizesError, sets }) {
+function Options({ id, d, aud, editCur, pinError, clash, sizesError, sets }) {
   // High res is sold through the store: the Digital Download product in this gallery's catalog.
   useCatalogs() // re-reads when a catalog changes
   const galleryId = useGalleryId()
@@ -359,7 +375,11 @@ function Options({ id, d, aud, editCur, pinError, sizesError, sets }) {
     ? { price: Math.min(...photoProduct.options[0].values.map((v) => v.price)), files: photoProduct.options[0].values.length, gallery: wholeProduct && !wholeProduct.hidden ? Math.min(...wholeProduct.options[0].values.map((v) => v.price)) : null }
     : null
   if (id === 'pin') {
-    const short = d.pin.value.length < 4
+    const empty = !d.pin.value
+    // Red: another role already uses it, or Save was pressed without one.
+    const message = clash
+      ? `${rolePlural(clash)} already use this password. Choose a different one.`
+      : pinError && empty ? 'Enter 1–20 letters or numbers to save.' : null
     return (
       <label className="block">
         <span className="mb-1.5 block text-12-m text-type-2">Password</span>
@@ -371,17 +391,15 @@ function Options({ id, d, aud, editCur, pinError, sizesError, sets }) {
           spellCheck={false}
           value={d.pin.value}
           onChange={(e) => { const v = e.target.value.replace(/[^A-Za-z0-9]/g, '').slice(0, 20); editCur((x) => { x.pin.value = v }) }}
-          placeholder="4–20 letters or numbers"
+          placeholder="1–20 letters or numbers"
           aria-label="Password"
-          aria-invalid={pinError}
-          error={pinError}
+          aria-invalid={!!message}
+          error={!!message}
           className="w-[240px] max-sm:w-full"
         />
-        {(short || pinError) && (
-          <span className={cn('mt-1.5 block text-12-r', pinError ? 'text-type-error' : 'text-type-warning')}>
-            {pinError && !short ? 'Use a different password from the other roles on this link.' : 'Enter 4–20 letters or numbers to save.'}
-          </span>
-        )}
+        {message
+          ? <span className="mt-1.5 block text-12-r text-type-error">{message}</span>
+          : aud !== 'anyone' && <span className="mt-1.5 block text-12-r text-type-3">Must be different from the other roles’ passwords.</span>}
       </label>
     )
   }
@@ -397,16 +415,6 @@ function Options({ id, d, aud, editCur, pinError, sizesError, sets }) {
           { id: 'own', label: 'Only photos they’re in', tag: 'Filter Face Off', info: 'Visitors only see the sets and photos they appear in, so there’s nothing to filter.' },
         ]}
       />
-    )
-  }
-  if (id === 'hideImages') {
-    return (
-      <div>
-        <Checkbox checked={d.hideImages.bulk} onChange={(v) => editCur((x) => { x.hideImages.bulk = v })}>
-          Allow hiding in bulk <Tag size="md" tone="muted" className="ml-1">Optional</Tag>
-        </Checkbox>
-        <p className="ml-7 mt-1 text-12-r text-type-3">Visitors can select several photos and hide them together.</p>
-      </div>
     )
   }
   if (id === 'downloads') {
@@ -597,50 +605,50 @@ function PersonModal({ open, onOpenChange, title, onAdd }) {
 }
 
 /**
- * The Save summary: every change Save will make. Changes that cut off people who already have the link
- * are listed first in a red box with their effect, and the button reads "Save anyway".
+ * Save's confirmation when access changes: the changes that decide who can open the gallery, in a
+ * Setting · Before · After table, with an info banner when every set was just turned off too.
  */
-function SaveSummary({ changes, onCancel, onSave }) {
-  const list = changes ?? []
-  const breaking = list.filter((c) => c.breaking)
-  const other = list.filter((c) => !c.breaking)
+function ReviewAccess({ review, onCancel, onSave }) {
   return (
     <Dialog
-      open={!!changes}
+      open={!!review}
       onOpenChange={(o) => { if (!o) onCancel() }}
-      title="Save changes?"
+      size="lg"
+      title="Review access changes"
+      description={review && `${review.total} ${review.total === 1 ? 'setting' : 'settings'} changed. Those below change who can open this gallery once you save.`}
       footer={(
         <>
-          <Button variant="outline" size="xl" onClick={onCancel}>Keep editing</Button>
-          <Button size="xl" onClick={onSave} className={breaking.length ? 'bg-destructive text-static-white hover:bg-destructive/90' : undefined}>{breaking.length ? 'Save anyway' : 'Save'}</Button>
+          <Button variant="outline" size="xl" onClick={onCancel}>Cancel</Button>
+          <Button size="xl" onClick={onSave}>Save</Button>
         </>
       )}
     >
-      <div className="space-y-4 pb-1">
-        {breaking.length > 0 && (
-          <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-3.5">
-            <p className="flex items-center gap-2 text-13-m text-type-error"><Warning size={16} weight="fill" /> Affects people with the link</p>
-            <ul className="mt-2.5 space-y-2.5">
-              {breaking.map((c, i) => (
-                <li key={i}>
-                  <p className="text-13-m text-type-0">{c.label}</p>
-                  <p className="text-12-r text-type-error">{c.effect}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-        {other.length > 0 && (
-          <ul className="space-y-2">
-            {other.map((c, i) => (
-              <li key={i} className="flex items-start gap-2 text-13-r text-type-1">
-                <Check size={16} className="mt-0.5 shrink-0 text-type-3" /> {c.label}
-              </li>
-            ))}
-          </ul>
-        )}
-        {!list.length && <p className="text-13-r text-type-2">Option details changed (sizes, watermark, wording). Nobody loses access.</p>}
-      </div>
+      {review && (
+        <div className="space-y-4 pb-1">
+          {review.setsOff && <Alert tone="info">{review.setsOff.banner}</Alert>}
+          <ChangeTable rows={review.rows} caption="Access changes" />
+        </div>
+      )}
+    </Dialog>
+  )
+}
+
+/** Save's warning when every set was just turned off and access didn't change. */
+function HideAllImages({ copy, onCancel, onSave }) {
+  return (
+    <Dialog
+      open={!!copy}
+      onOpenChange={(o) => { if (!o) onCancel() }}
+      size="sm"
+      title="Hide all images?"
+      footer={(
+        <>
+          <Button variant="outline" size="xl" onClick={onCancel}>Cancel</Button>
+          <Button size="xl" onClick={onSave}>Save</Button>
+        </>
+      )}
+    >
+      {copy && <p className="pb-1 text-14-r text-type-2">{copy.body}</p>}
     </Dialog>
   )
 }
