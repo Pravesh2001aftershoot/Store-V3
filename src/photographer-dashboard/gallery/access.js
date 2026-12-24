@@ -34,23 +34,23 @@ export const slugOf = (s, title) => (s.slug.custom ? s.slug.value : slugify(titl
 export const SIGN_IN = { anyone: ['none', 'collect', 'approved'], role: ['password', 'collect', 'approved'] }
 /** Visitors give an email: needed for a per-visitor download limit. */
 export const emailSignIn = (d) => d.signIn === 'collect' || d.signIn === 'approved'
-export const PASSWORD_RE = /^[A-Za-z0-9]{4,20}$/
+export const PASSWORD_RE = /^[A-Za-z0-9]{1,20}$/
 
 /** One audience's settings: the whole gallery ("anyone"), or one role. */
 const audience = ({ signIn, face, comments, hide, screenshot }) => ({
   signIn, // see SIGN_IN
   collectEmail: { on: signIn === 'collect' }, // kept in step with signIn (normalize) for older readers
   approved: { on: signIn === 'approved', people: [] }, // [{ id, name, email, phone }]
-  pin: { on: false, value: '' }, // letters and numbers, 4–20
+  pin: { on: false, value: '' }, // letters and numbers, 1–20
   faceSearch: { on: face, scope: 'all' }, // 'all' = whole gallery, 'own' = only photos they're in
   comments: { on: comments },
   filterByFace: { on: true }, // face scan decides it while on (filterForced)
   favoriting: { on: true },
-  hideImages: { on: hide, bulk: false },
+  hideImages: { on: hide }, // no bulk hide
   screenshot: { on: screenshot },
   downloads: { on: true, pin: { on: false, code: '' }, personalUse: false, image: { on: true, sizes: { web: true, high: true }, highFree: false, limit: '', web: { edge: 2048, watermark: false } }, video: { on: true } },
   sharing: { on: true, image: true, video: true },
-  sets: { on: true, hidden: [] }, // collection titles kept off the main gallery
+  sets: { on: true, hidden: [] }, // collection titles kept off the gallery; always on (no switch)
 })
 
 /** New galleries (PRD section 5). Vendor starts with the Guest defaults. */
@@ -104,6 +104,8 @@ export function normalize(s) {
     d.approved.on = d.signIn === 'approved'
     // The download limit is counted per visitor email: no email sign-in, no limit.
     if (!emailSignIn(d)) d.downloads.image.limit = ''
+    // Set visibility has no switch: settings saved with it off showed every set, so keep showing them all.
+    if (!d.sets.on) { d.sets.on = true; d.sets.hidden = [] }
   }
   // Required passwords are stored as on, not just shown as on.
   for (const r of ROLES) if (pinRequired(next, r.id)) next.data[r.id].pin.on = true
@@ -147,6 +149,18 @@ export const filterOn = (d) => filterForced(d) ?? d.filterByFace.on
 /** The audiences being edited: the whole gallery, or each configured role. */
 export const audiences = (s) => (s.mode === 'roles' ? s.roles : ['anyone'])
 
+/**
+ * The other role that already uses this role's password, or null. Only roles with Password protection on
+ * count, on one link or a link each; upper and lower case count as the same.
+ */
+export function passwordClash(s, role) {
+  if (s.mode !== 'roles' || role === 'anyone') return null
+  const d = s.data[role]
+  if (!d.pin.on || !d.pin.value) return null
+  const v = d.pin.value.toLowerCase()
+  return s.roles.find((r) => r !== role && s.data[r].pin.on && s.data[r].pin.value.toLowerCase() === v) ?? null
+}
+
 /** Why the settings can't be saved yet, or null: `{ message, aud, field }`. */
 export function saveBlocker(s) {
   const of = (a) => (a === 'anyone' ? '' : ` for ${ROLES.find((r) => r.id === a).plural}`)
@@ -154,121 +168,134 @@ export function saveBlocker(s) {
   if (s.slug.custom && !s.slug.value.replace(/-/g, '')) return { message: 'Enter a gallery name for the link', aud: null, field: 'slug' }
   for (const a of audiences(s)) {
     const d = s.data[a]
-    if (d.pin.on && !PASSWORD_RE.test(d.pin.value)) return { message: `Enter a password of 4–20 letters or numbers${of(a)}`, aud: a, field: 'pin' }
+    if (d.pin.on && !PASSWORD_RE.test(d.pin.value)) return { message: `Enter a password of 1–20 letters or numbers${of(a)}`, aud: a, field: 'pin' }
     if (d.downloads.on && d.downloads.image.on && !IMAGE_SIZES.some((z) => d.downloads.image.sizes[z.id])) {
       return { message: `Pick at least one image size${of(a)}`, aud: a, field: 'sizes' }
     }
   }
-  // One link for every role: the password decides the role, so two roles can't share one.
-  if (s.mode === 'roles' && s.singleLink) {
-    const seen = {}
+  // Roles never share a password, on one link or a link each (not case-sensitive).
+  if (s.mode === 'roles') {
     for (const r of s.roles) {
-      const d = s.data[r]
-      if (!d.pin.on || d.signIn === 'approved') continue
-      const v = d.pin.value.toLowerCase()
-      if (seen[v]) return { message: `${rolePlural(seen[v])} and ${rolePlural(r)} need different passwords`, aud: r, field: 'pin' }
-      seen[v] = r
+      const other = passwordClash(s, r)
+      if (other && s.roles.indexOf(other) < s.roles.indexOf(r)) return { message: `${rolePlural(other)} and ${rolePlural(r)} need different passwords`, aud: r, field: 'pin' }
     }
   }
   return null
 }
 
-// ---- Save summary ----
+// ---- Save: access changes and the all-sets-off warning ----
 
-const SIGN_IN_LABEL = { none: 'No sign-in needed', collect: 'Collect email on sign-up', password: 'Password only', approved: 'Approved only' }
-const GATES = { none: [], collect: ['email'], approved: ['email', 'list'], password: ['password'] }
-const GATE_EFFECT = { email: 'must now enter their email', list: 'must now be on your approved list', password: 'must now enter a password' }
-const FEATURES = [
-  ['favoriting', 'Favorites', 'favorite photos'],
-  ['comments', 'Comments', 'comment'],
-  ['hideImages', 'Hide photos', 'hide photos'],
-  ['downloads', 'Downloads', 'download'],
-  ['sharing', 'Sharing', 'share'],
-  ['screenshot', 'Screenshot protection', null],
-]
+/** Every link of the gallery: `{ all }` for one link, or `{ client, guest, … }` for a link per role. */
+export function galleryUrls(s, title) {
+  const base = `${LINK_HOST}${slugOf(s, title)}`
+  if (s.mode === 'roles' && !s.singleLink) return Object.fromEntries(s.roles.map((r) => [r, `${base}${linkEnding(s, r)}`]))
+  return { all: `${base}${linkEnding(s, 'all')}` }
+}
+
+const signInLabel = (aud, m) => ({
+  none: 'No sign-in needed',
+  collect: 'Collect email on sign-up',
+  password: 'Password only',
+  approved: `Approved ${rolePlural(aud).toLowerCase()} only`,
+})[m]
+const passwordLabel = (d) => (d.pin.on ? `On · ${d.pin.value || '—'}` : 'Off')
+const faceLabel = (d) => (!d.faceSearch.on ? 'Off' : d.faceSearch.scope === 'own' ? 'Only photos they’re in' : 'Whole gallery')
+const people = (n) => `${n} ${n === 1 ? 'person' : 'people'}`
+const emails = (d) => d.approved.people.map((p) => p.email.trim().toLowerCase()).sort().join(',')
+/** Settings that don't change who can open the gallery: changing them saves without the review. */
+const OTHER = ['favoriting', 'comments', 'hideImages', 'screenshot', 'downloads', 'sharing', 'sets']
 
 /**
- * What Save will change, for the Save summary: `[{ label, effect, breaking }]`. Breaking changes cut off
- * people who already have the link (link changes, new gates, features turned off, sets hidden).
- * Switching between Anyone with the link and one link for all roles keeps the link, so it isn't breaking.
+ * What an audience was before this save: the same audience, or "anyone" when roles were just turned on.
+ * Null when there's nothing to compare (roles turned off, or a role just added).
  */
-export function changeSummary(before, after, title) {
-  const out = []
-  const add = (label, effect = null, breaking = false) => out.push({ label, effect, breaking })
+function previousAudience(before, after, aud) {
+  if (before.mode === after.mode) return after.mode === 'roles' && !before.roles.includes(aud) ? null : aud
+  return after.mode === 'roles' ? 'anyone' : null
+}
+
+/**
+ * What Save changes about who can open the gallery, as rows for the "Review access changes" table, in
+ * order: Access setting, Access URL, the changed gallery URLs, Roles, then each audience's Sign-in,
+ * Approved list, Password protection and Face scan sign-in. `total` counts every setting changed in
+ * the save (these rows plus the other settings), for the dialog's subtext.
+ * Rows: `[{ key, label, sub, before, after }]`; `sub` names the role the row belongs to.
+ */
+export function accessChanges(before, after, title) {
+  const rows = []
+  const add = (key, label, b, a, sub = null) => rows.push({ key, label, sub, before: b, after: a })
   const roles = after.mode === 'roles'
+  const modeLabel = (s) => (s.mode === 'roles' ? 'By role' : 'Anyone with the link')
+  const linkLabel = (s) => (s.mode === 'roles' && !s.singleLink ? 'A link per role' : 'One link')
 
-  if (before.mode !== after.mode) {
-    const separate = (s) => s.mode === 'roles' && !s.singleLink
-    const label = roles ? `Access: by role${after.singleLink ? ' · one link for all roles' : ' · a link per role'}` : 'Access: anyone with the link'
-    if (separate(before) || separate(after)) add(label, 'The current link stops working. Send everyone the new one.', true)
-    else add(label)
-  } else if (roles && before.singleLink !== after.singleLink) {
-    add(after.singleLink ? 'One link for all roles' : 'A link per role', after.singleLink ? 'Role links stop working. Everyone uses the shared link.' : 'The shared link stops working. Send each role its own link.', true)
-  }
-  if (slugOf(before, title) !== slugOf(after, title)) add(`Gallery link: …/${slugOf(after, title)}`, 'The old link stops working.', true)
-  if (roles && before.mode === 'roles') {
-    for (const r of before.roles) if (!after.roles.includes(r)) add(`${rolePlural(r)} removed`, `${rolePlural(r)} can’t open the gallery any more.`, true)
-    for (const r of after.roles) if (!before.roles.includes(r)) add(`${rolePlural(r)} added`)
-  }
-  if (before.expiry.all !== after.expiry.all) add(`Expiry: ${after.expiry.all || 'never'}`)
+  if (before.mode !== after.mode) add('mode', 'Access setting', modeLabel(before), modeLabel(after))
+  if (linkLabel(before) !== linkLabel(after)) add('links', 'Access URL', linkLabel(before), linkLabel(after))
 
+  const bu = galleryUrls(before, title)
+  const au = galleryUrls(after, title)
+  if (bu.all && au.all) {
+    if (bu.all !== au.all) add('url', 'Gallery URL', bu.all, au.all)
+  } else {
+    for (const r of ROLES.map((x) => x.id)) {
+      if (!(r in bu) && !(r in au)) continue
+      const b = bu[r] ?? bu.all ?? '—'
+      const a = au[r] ?? au.all ?? '—'
+      if (b !== a) add(`url-${r}`, `${roleLabel(r)} gallery URL`, b, a)
+    }
+  }
+
+  if (roles && before.mode === 'roles' && before.roles.join() !== after.roles.join()) {
+    const list = (s) => s.roles.map(rolePlural).join(', ')
+    add('roles', 'Roles', list(before), list(after))
+  }
+
+  let other = before.expiry.all !== after.expiry.all ? 1 : 0
   for (const aud of audiences(after)) {
-    // Compare with what visitors of this audience had before: the same audience, or "anyone" when roles were just turned on.
-    const prevAud = before.mode === after.mode ? aud : roles ? 'anyone' : null
-    if (!prevAud || (before.mode === 'roles' && !before.roles.includes(aud))) continue
-    const a = before.data[prevAud]
+    const prev = previousAudience(before, after, aud)
+    if (!prev) continue
+    const a = before.data[prev]
     const b = after.data[aud]
-    const who = aud === 'anyone' ? 'Visitors' : rolePlural(aud)
-    const pre = aud === 'anyone' ? '' : `${rolePlural(aud)} · `
+    const sub = aud === 'anyone' ? null : roleLabel(aud)
+    if (a.signIn !== b.signIn) add(`sign-${aud}`, 'Sign-in', signInLabel(prev, a.signIn), signInLabel(aud, b.signIn), sub)
+    if ((a.signIn === 'approved' || b.signIn === 'approved') && emails(a) !== emails(b)) {
+      add(`list-${aud}`, 'Approved list', people(a.approved.people.length), people(b.approved.people.length), sub)
+    }
+    if (passwordLabel(a) !== passwordLabel(b)) add(`pin-${aud}`, 'Password protection', passwordLabel(a), passwordLabel(b), sub)
+    if (faceLabel(a) !== faceLabel(b)) add(`face-${aud}`, 'Face scan sign-in', faceLabel(a), faceLabel(b), sub)
+    if (filterOn(a) !== filterOn(b)) other += 1
+    for (const k of OTHER) if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) other += 1
+  }
+  return { rows, total: rows.length + other }
+}
 
-    if (a.signIn !== b.signIn) {
-      // The approved list implies an email, so it's the one effect worth saying.
-      const fresh = GATES[b.signIn].filter((g) => !GATES[a.signIn].includes(g))
-      const gates = fresh.includes('list') ? ['list'] : fresh
-      add(`${pre}Sign-in: ${SIGN_IN_LABEL[b.signIn]}`, gates.length ? `${who} ${gates.map((g) => GATE_EFFECT[g]).join(' and ')}.` : null, gates.length > 0)
-    }
-    if (!a.pin.on && b.pin.on && b.signIn !== 'password') add(`${pre}Password protection on`, `${who} must now enter a password.`, true)
-    else if (a.pin.on && b.pin.on && a.pin.value !== b.pin.value) add(`${pre}Password changed`, 'The old password stops working.', true)
-    else if (a.pin.on && !b.pin.on) add(`${pre}Password protection off`)
-    if (!a.faceSearch.on && b.faceSearch.on) add(`${pre}Face scan sign-in on`, `${who} must now scan their face.`, true)
-    else if (a.faceSearch.on && !b.faceSearch.on) add(`${pre}Face scan sign-in off`)
-    else if (b.faceSearch.on && a.faceSearch.scope !== b.faceSearch.scope) {
-      add(`${pre}Face scan: ${b.faceSearch.scope === 'own' ? 'Only photos they’re in' : 'Whole gallery'}`, b.faceSearch.scope === 'own' ? `${who} only see photos they’re in.` : null, b.faceSearch.scope === 'own')
-    }
-    if (filterOn(a) !== filterOn(b)) add(`${pre}Filter by face ${filterOn(b) ? 'on' : 'off'}`, filterOn(b) ? null : `${who} can no longer filter by face.`, !filterOn(b))
-    for (const [k, name, verb] of FEATURES) {
-      if (a[k].on === b[k].on) continue
-      const off = !b[k].on
-      add(`${pre}${name} ${b[k].on ? 'on' : 'off'}`, off && verb ? `${who} can no longer ${verb}.` : null, off && !!verb)
-    }
-    if (a.downloads.on && b.downloads.on) {
-      for (const [k, name] of [['image', 'Photo downloads'], ['video', 'Video downloads']]) {
-        if (a.downloads[k].on && !b.downloads[k].on) add(`${pre}${name} off`, `${who} can no longer download ${k === 'image' ? 'photos' : 'videos'}.`, true)
-        else if (!a.downloads[k].on && b.downloads[k].on) add(`${pre}${name} on`)
-      }
-      for (const z of IMAGE_SIZES) {
-        if (a.downloads.image.sizes[z.id] && !b.downloads.image.sizes[z.id] && b.downloads.image.on) add(`${pre}${z.label} downloads off`, `${who} can no longer download ${z.label.toLowerCase()}.`, true)
-      }
-      if (!a.downloads.pin.on && b.downloads.pin.on) add(`${pre}Download PIN on`, `${who} need the PIN to download.`, true)
-      if (a.downloads.image.limit !== b.downloads.image.limit) add(`${pre}Download limit: ${b.downloads.image.limit || 'none'}`)
-    }
-    if (a.sharing.on && b.sharing.on) {
-      for (const [k, name] of [['image', 'Photo sharing'], ['video', 'Video sharing']]) {
-        if (a.sharing[k] && !b.sharing[k]) add(`${pre}${name} off`, `${who} can no longer share ${k === 'image' ? 'photos' : 'videos'}.`, true)
-      }
-    }
-    const hiddenBefore = a.sets.on ? a.sets.hidden : []
-    const hiddenNow = b.sets.on ? b.sets.hidden : []
-    const newlyHidden = hiddenNow.filter((t) => !hiddenBefore.includes(t))
-    if (newlyHidden.length) add(`${pre}${newlyHidden.join(', ')} hidden`, `${who} can no longer see ${newlyHidden.length === 1 ? 'this set' : 'these sets'}.`, true)
-    if (b.signIn === 'approved') {
-      const removed = a.approved.people.filter((p) => !b.approved.people.some((q) => q.email === p.email))
-      if (removed.length) add(`${pre}${removed.length} removed from the approved list`, `${removed.map((p) => p.name).join(', ')} can no longer open the gallery.`, true)
-      const added = b.approved.people.length - (a.approved.people.length - removed.length)
-      if (added > 0) add(`${pre}${added} added to the approved list`)
+/** Every set is turned off for this audience (a gallery with no sets has nothing to hide). */
+const allSetsOff = (d, sets) => sets.length > 0 && sets.every((t) => d.sets.hidden.includes(t))
+
+/**
+ * The audiences this save leaves with no visible sets, when they had some before; empty when none.
+ * Saved with no sets already: no warning again.
+ */
+export function setsTurnedOff(before, after, sets) {
+  return audiences(after).filter((aud) => allSetsOff(after.data[aud], sets) && !allSetsOff(before.data[aud], sets))
+}
+
+/**
+ * The all-sets-off warning copy: `banner` for the review dialog, `body` for the "Hide all images?" dialog.
+ * Names the roles when only some are affected.
+ */
+export function setsOffCopy(after, affected) {
+  if (affected.length === audiences(after).length) {
+    return {
+      banner: 'All sets in this gallery are turned off, so clients won’t see any images.',
+      body: 'You’ve turned off every set in this gallery, so your clients won’t see any images when they open it.',
     }
   }
-  return out
+  const names = affected.map(rolePlural)
+  const who = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]
+  return {
+    banner: `All sets for ${who} are turned off, so ${who.toLowerCase()} won’t see any images.`,
+    body: `You’ve turned off every set for ${who}, so ${who.toLowerCase()} won’t see any images when they open it.`,
+  }
 }
 
 export const randomPin = () => String(Math.floor(1000 + Math.random() * 9000))
