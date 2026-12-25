@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Heart, Handbag, DownloadSimple, ShareNetwork, Eye, EyeSlash, Check } from '@phosphor-icons/react'
 import { downloadPhoto, sharePhoto } from '../lib/actions'
 import { useDownloadAction } from '../lib/downloads'
-import { usePermissions } from '../lib/visitor'
+import { setAllows, usePermissions } from '../lib/visitor'
 import { cn } from '../../lib/utils'
 import { IconButton, CountBadge, Tooltip, Reveal, RevealMedia, REVEALS } from '../../components/ui'
 import Watermark from '../../components/Watermark'
@@ -91,7 +91,7 @@ export default function Photo({ photo, favorite, onFavorite, hidden, onHide, onO
               <Heart size={16} weight={favorite ? 'fill' : 'regular'} className={favorite ? 'text-destructive' : undefined} />
             </IconButton>
             )}
-            {(!dl || dl.allowed) && (
+            {(!dl || dl.allowed) && setAllows(can, photo, 'download') && (
               <IconButton
                 onClick={() => (dl ? dl.one(photo) : downloadPhoto(photo))}
                 aria-label={downloadLabel(dl?.left)}
@@ -104,7 +104,7 @@ export default function Photo({ photo, favorite, onFavorite, hidden, onHide, onO
                 <LeftBadge left={dl?.left} />
               </IconButton>
             )}
-            {can.share && (
+            {can.share && setAllows(can, photo, 'share') && (
             <IconButton
               onClick={() => sharePhoto(photo)}
               aria-label="Share photo"

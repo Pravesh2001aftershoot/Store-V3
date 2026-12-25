@@ -58,7 +58,7 @@ const ease = [0.22, 1, 0.36, 1]
  * `photo` must already be registered with the store (see `registerPhoto`); null closes the panel.
  * `startProduct`: a product id to open on (skipping the list), and `startVariant` its choices (e.g. the
  * Digital Download version picked in Download photo). `digital`: `{ owns(photo), ownsAll }` when
- * the gallery sells High res through the store (lib/downloads.js → rules.paid), else null: no files listed.
+ * the gallery's store shows Digital Download (lib/downloads.js → rules.sellsFiles), else null: no files listed.
  */
 export default function QuickBuy({ photo, onClose, startProduct, startVariant, digital }) {
   // Keep the last photo so the panel can animate out after `photo` goes null.

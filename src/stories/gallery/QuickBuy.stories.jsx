@@ -22,7 +22,7 @@ const Backdrop = ({ onOpen }) => (
   </div>
 )
 
-/** QuickBuy with the props GalleryPage passes: `digital` from useDownloads when the gallery sells High res. */
+/** QuickBuy with the props GalleryPage passes: `digital` from useDownloads when the gallery's store shows Digital Download (`rules.sellsFiles`). */
 function Demo({ photo = buyPhoto, startProduct, startVariant, sellsFiles = true }) {
   const [open, setOpen] = useState(true)
   return (
@@ -34,7 +34,7 @@ function Demo({ photo = buyPhoto, startProduct, startVariant, sellsFiles = true 
             photo={open ? photo : null}
             startProduct={startProduct}
             startVariant={startVariant}
-            digital={sellsFiles && dl.rules.paid ? { owns: dl.owns, ownsAll: dl.ownsAll, ownsGallery: dl.ownsGallery } : null}
+            digital={sellsFiles && dl.rules.sellsFiles ? { owns: dl.owns, ownsAll: dl.ownsAll, ownsGallery: dl.ownsGallery } : null}
             onClose={() => setOpen(false)}
           />
         </>

@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { galleryKey, useGalleryId } from '../../data/galleries'
 import { readJSON } from '../../lib/persisted'
 import { isEmbedded } from '../../lib/embed'
-import { emailSignIn, filterOn, pinRequired, useGalleryAccess } from '../../photographer-dashboard/gallery/access'
+import { emailSignIn, filterOn, pinRequired, setFromSlug, setRuleOf, useGalleryAccess } from '../../photographer-dashboard/gallery/access'
 import { people } from '../data/faces'
 
 // Who is looking at a client gallery, and what they're allowed to do in it.
@@ -42,7 +42,7 @@ function writeSession(id, value) {
   s.subs.forEach((fn) => fn())
 }
 
-/** `[session, set]`. Session: `{ role?, email?, password?, face?, done }` — `done` once every step passed. */
+/** `[session, set]`. Session: `{ role?, email?, password?, face?, setPins?, done }` — `done` once every step passed; `setPins`: set title → the set password entered. */
 export function useVisitorSession() {
   const id = useGalleryId()
   const s = store(id)
@@ -66,11 +66,15 @@ export const faceScanAvailable = () => people.length > 0
 
 /**
  * Everything the gallery needs about this visitor, from the saved settings and their session:
- * `{ open, mode, roles, roleFixed, aud, d, expired, steps, signedIn }`.
- * `steps` are the sign-in steps still to do, in order: 'role' → 'email' → 'password' → 'face'.
+ * `{ open, mode, roles, roleFixed, aud, d, expired, steps, signedIn, scope, setRules }`.
+ * `steps` are the sign-in steps still to do, in order: 'role' → 'email' → 'password' (or 'setPassword') → 'face'.
+ * `scope`: the set a set link opened (`?set=<slug>`, its link on), or null. A set link shows only that
+ * set; when the set has a password, the visitor enters it ('setPassword') in place of the gallery password.
  */
-export function resolveVisitor({ access, configured, embedded, tour, roleParam, session }) {
-  if (!configured || embedded || tour) return { open: true, steps: [], signedIn: false }
+export function resolveVisitor({ access, configured, embedded, tour, roleParam, setParam, session }) {
+  if (!configured || embedded || tour) return { open: true, steps: [], signedIn: false, scope: null, setRules: {} }
+  const scope = setFromSlug(access, setParam, Object.keys(access.setRules ?? {}))
+  const scopePin = scope ? setRuleOf(access, scope).pin : null
   const roles = access.mode === 'roles'
   // One link per role: the role is in the link. One link for all (or a role link without a role): the visitor picks.
   const roleFixed = roles && !access.singleLink && access.roles.includes(roleParam) ? roleParam : null
@@ -93,7 +97,8 @@ export function resolveVisitor({ access, configured, embedded, tour, roleParam, 
       const email = session?.email?.toLowerCase()
       step('email', !!email && emailOk(email) && (!approved || isApproved(d, email)))
     }
-    if (d.pin.on || pinRequired(access, aud)) step('password', session?.password === d.pin.value)
+    if (scopePin?.on) step('setPassword', session?.setPins?.[scope] === scopePin.value)
+    else if (d.pin.on || pinRequired(access, aud)) step('password', session?.password === d.pin.value)
     if (d.faceSearch.on && faceScanAvailable()) step('face', !!session?.face)
   }
   return {
@@ -108,6 +113,8 @@ export function resolveVisitor({ access, configured, embedded, tour, roleParam, 
     steps,
     // There was something to sign in to, and it's done: the gallery offers Sign out.
     signedIn: all.length > 0 && steps.length === 0,
+    scope,
+    setRules: access.setRules ?? {},
   }
 }
 
@@ -125,6 +132,10 @@ const OPEN_PERMS = {
   share: true,
   screenshot: false,
   hiddenCollections: [],
+  scope: null,
+  lockedSets: [],
+  noDownloadSets: [],
+  noShareSets: [],
 }
 
 /** What this visitor can do, from their audience's settings. */
@@ -142,8 +153,27 @@ export function permissionsFor(v, session) {
     share: d.sharing.on && d.sharing.image,
     screenshot: d.screenshot.on,
     hiddenCollections: d.sets.on ? d.sets.hidden : [],
+    ...setPerms(v, session),
   }
 }
+
+/**
+ * The per-set rules (Settings → Sets → Set settings) for this visitor: `scope` (a set link's set),
+ * `lockedSets` (a password not entered yet this visit), `noDownloadSets` and `noShareSets`.
+ */
+function setPerms(v, session) {
+  const titles = Object.keys(v.setRules ?? {})
+  const rule = (t) => setRuleOf({ setRules: v.setRules }, t)
+  return {
+    scope: v.scope ?? null,
+    lockedSets: titles.filter((t) => rule(t).pin.on && session?.setPins?.[t] !== rule(t).pin.value),
+    noDownloadSets: titles.filter((t) => !rule(t).download),
+    noShareSets: titles.filter((t) => !rule(t).share),
+  }
+}
+
+/** Whether `photo` can be downloaded / shared under its set's rules (the audience's switches are checked separately). */
+export const setAllows = (perms, photo, what) => !(what === 'download' ? perms.noDownloadSets : perms.noShareSets)?.includes(photo?.collection)
 
 /**
  * Resolves this visitor for the current gallery. Used by the sign-in gate and the gallery.
@@ -157,9 +187,10 @@ export function useVisitorState({ tour = false } = {}) {
   const configured = readJSON(galleryKey(id, 'access'), null) != null
   const embedded = isEmbedded()
   const roleParam = params.get('role')
+  const setParam = params.get('set')
   const visitor = useMemo(
-    () => resolveVisitor({ access, configured, embedded, tour, roleParam, session }),
-    [access, configured, embedded, tour, roleParam, session]
+    () => resolveVisitor({ access, configured, embedded, tour, roleParam, setParam, session }),
+    [access, configured, embedded, tour, roleParam, setParam, session]
   )
   const perms = useMemo(() => permissionsFor(visitor, session), [visitor, session])
   return { access, visitor, perms, session, setSession, signOut: () => setSession(null) }

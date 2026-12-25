@@ -41,7 +41,7 @@ One gallery tile: the photo at its own aspect ratio, hover actions, the select c
 | `style` | object | | Merged after the aspect ratio. The grid passes `width` or `flex`. |
 | `className` | string | | Merged onto the figure with `cn()`. |
 
-Which actions show also depends on the visitor's permissions: Hide needs `can.hide.on`, Favourite `can.favorites.on`, Share `can.share`, and Download `dl.allowed` (or no download context). Buy always shows.
+Which actions show also depends on the visitor's permissions: Hide needs `can.hide.on`, Favourite `can.favorites.on`, Share `can.share`, and Download `dl.allowed` (or no download context). Download and Share also need the photo's set to allow them: `setAllows(can, photo, 'download' | 'share')` from `src/gallery/lib/visitor.js` is false for photos in a set the photographer made not downloadable / not shareable (dashboard Settings → Sets → Set settings), so those buttons aren't rendered. Buy always shows.
 
 ## Variants
 

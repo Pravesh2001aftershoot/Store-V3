@@ -27,7 +27,7 @@ The gallery's full-screen photo viewer (the loupe): one photo on a dark backgrou
 | `onFavorite` / `onHide` | `(id) => void` | | Header actions. What happens after hiding (step to the next photo, close) is the parent's job. |
 | `onBuy` | `(photo) => void` | | Buy print. |
 
-Header actions follow the visitor's permissions: Favourite needs `can.favorites.on`, Hide `can.hide.on`, Share `can.share`, Download `dl.allowed` (or no download context). Buy print and Close always show.
+Header actions follow the visitor's permissions: Favourite needs `can.favorites.on`, Hide `can.hide.on`, Share `can.share`, Download `dl.allowed` (or no download context). Download and Share also need the current photo's set to allow them (`setAllows(can, photo, 'download' | 'share')` from `src/gallery/lib/visitor.js`; dashboard Settings → Sets → Set settings), so paging onto a photo in a not-downloadable or not-shareable set drops that button. Buy print and Close always show.
 
 ## Variants
 

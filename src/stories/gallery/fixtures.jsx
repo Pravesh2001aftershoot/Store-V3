@@ -13,7 +13,6 @@ import { people, withFaces } from '../../gallery/data/faces'
 import { DownloadContext, useDownloads } from '../../gallery/lib/downloads'
 import { registerPhoto } from '../../data/gallery'
 import { recordPurchase } from '../../data/purchases'
-import { gallerySale } from '../../data/catalog'
 import { defaults as accessDefaults } from '../../photographer-dashboard/gallery/access'
 import { VisitorContext } from '../../gallery/lib/visitor'
 import { notify } from '../../gallery/lib/actions'
@@ -127,9 +126,10 @@ export const GalleryBackdrop = () => (
 
 /**
  * The value GalleryPage puts in VisitorContext, for a visitor whose audience ("Anyone with the link")
- * has these download rules. `null` = an OPEN visitor (settings never saved): both sizes, no PIN, no
- * limit, and High res sold in every Digital Download version the store offers.
- * `rules`: `{ pin?: '1234', limit?: number, highFree?: bool, web?: bool, high?: bool }`.
+ * has these download rules. `null` = an OPEN visitor (settings never saved): both sizes at their
+ * default resolutions, no PIN, no limit. Downloads are always free.
+ * `rules`: `{ pin?: '1234', limit?: number, web?: bool, high?: bool, webEdge?: 1200 | 1600 | 2048, highEdge?: 3200 | 4000 | 0 }`
+ * (`highEdge` 0 = the original file).
  */
 export function visitorWithDownloads(rules) {
   if (!rules) return { visitor: { open: true, steps: [], signedIn: false }, perms: permissionsFor({ open: true }) }
@@ -137,7 +137,8 @@ export function visitorWithDownloads(rules) {
   const dl = d.downloads
   if (rules.pin) dl.pin = { on: true, code: rules.pin }
   if (rules.limit) dl.image.limit = String(rules.limit)
-  if (rules.highFree) dl.image.highFree = true
+  if (rules.webEdge) dl.image.web.edge = rules.webEdge
+  if (rules.highEdge != null) dl.image.high.edge = rules.highEdge
   dl.image.sizes = { web: rules.web ?? true, high: rules.high ?? true }
   const visitor = { open: false, mode: 'anyone', roles: [], roleFixed: null, aud: 'anyone', d, expired: false, steps: [], signedIn: false }
   return { visitor, perms: permissionsFor(visitor, null), session: null, setSession: () => {}, signOut: () => {} }
@@ -263,13 +264,13 @@ Object.values(LEDGER).forEach(({ key, ids }) => {
 
 /**
  * A signed-in visitor (VisitorContext value) whose audience is the dashboard default with these
- * download settings: `limit` (number or ''), `highFree` (High res given away, so nothing is sold),
- * `personalUse`, `sizes` ({ web, high }).
+ * download settings: `limit` (number or ''), `personalUse`, `sizes` ({ web, high }), `webEdge` and
+ * `highEdge` (resolutions; `highEdge` 0 = the original file).
  */
-export function visitorWith({ limit = '', highFree = false, personalUse = false, sizes = { web: true, high: true } } = {}) {
+export function visitorWith({ limit = '', personalUse = false, sizes = { web: true, high: true }, webEdge = 2048, highEdge = 0 } = {}) {
   const d = structuredClone(accessDefaults().data.anyone)
   d.downloads.personalUse = personalUse
-  d.downloads.image = { ...d.downloads.image, limit: String(limit), highFree, sizes }
+  d.downloads.image = { ...d.downloads.image, limit: String(limit), sizes, web: { ...d.downloads.image.web, edge: webEdge }, high: { edge: highEdge } }
   return { perms: OPEN_PERMS, visitor: { open: false, d, steps: [], signedIn: false } }
 }
 
@@ -286,16 +287,4 @@ export function BuyProviders({ galleryId = BUY_GALLERY.none, visitor, children }
 /** Calls `children(dl)` with the real `useDownloads(clientKey)`. Render inside BuyProviders. */
 export function WithDownloads({ clientKey = LEDGER.fresh.key, children }) {
   return children(useDownloads(clientKey))
-}
-
-/**
- * A High res quote from the real `dl.quote(photos, everything, sizeId)`, re-priced as if the catalog put
- * the Whole Gallery Download on sale (`discount` 0–0.4, as in Store → catalog). Same maths as `quote`.
- */
-export function discountedQuote(q, discount) {
-  if (!q?.gallery || !discount) return q
-  const was = q.galleryWas ?? q.gallery
-  const sale = gallerySale({ price: was, discount })
-  const whole = q.count > 0 && sale < q.perPhoto
-  return { ...q, gallery: sale, galleryWas: was, whole, total: whole ? sale : q.perPhoto, saves: whole ? q.perPhoto - sale : 0 }
 }

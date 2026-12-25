@@ -5,7 +5,7 @@ The "Buy" side panel that turns one gallery photo into a print or a high-res fil
 | | |
 |---|---|
 | Source | `src/gallery/components/QuickBuy.jsx` (`export default QuickBuy`; inner `Flow`, `ProductStep`, `ProductRow`, `PrintRow`, `FileRow`, `FileStep`, `OptionsStep`, `CropStep`, `AddedStep`) |
-| Used in | `GalleryPage` (one instance, driven by `panel.kind === 'buy'`). Opened by the tile's Buy button (`Photo`, `aria-label="Buy a print of this photo"`), the lightbox's "Buy print" pill (`Lightbox`), and "Buy for $X" in [SizePrompt](./SizePrompt.md) (opens on `digital-download` with that version picked) |
+| Used in | `GalleryPage` (one instance, driven by `panel.kind === 'buy'`). Opened by the tile's Buy button (`Photo`, `aria-label="Buy a print of this photo"`), the lightbox's "Buy print" pill (`Lightbox`). [SizePrompt](./SizePrompt.md) and the Download pane don't open it: downloads are free, and files are bought here or in the store |
 | Built on | The Foundations [Dialog](../primitives/Dialog.md) (`variant="panel" size="lg"`, `initialFocus`, its own `DialogHeader` with the step bars, a `DialogBody` for the steps, `DialogClose` on Keep shopping), framer-motion (`AnimatePresence`, variants, `layoutId`), `useReducer` state machine, the Foundations `Button`, `IconButton`, `ChoiceCard` (`control="action"`: product rows and the store card), [PackageCollage](../store/PackageCollage.md) (package row thumbnails), `Badge`, `Chip`, `AnimatedNumber`, `StepProgress`, `Stepper`, `Tabs` (fill), `Slider` and `Alert`, `ProductMockup`, `OptionGroup`, `CropEditor`, `PhotographerLink`, Phosphor icons |
 
 ## Anatomy
@@ -38,9 +38,9 @@ The reducer (`flowReducer`) only accepts events that fit the current step: `pick
 |---|---|---|---|
 | `photo` | photo object or `null` | | The photo to buy. It must already be registered with the store (`registerPhoto`). `null` closes the panel; the last photo is kept in a ref so the panel can animate out. |
 | `onClose` | `() => void` | | Called by ✕, Esc, the overlay, "Close", "Keep browsing the gallery", and before every navigation. |
-| `startProduct` | product id | `undefined` | Opens straight on that product's Options/Details step, skipping the list. Its category tab becomes the active one, so Back returns to it. |
+| `startProduct` | product id | `undefined` | Opens straight on that product's Options/Details step, skipping the list. Its category tab becomes the active one, so Back returns to it. `GalleryPage` supports it (`panel.product`) but no gallery control passes one today. |
 | `startVariant` | object | `undefined` | Choices to start the product on, for example `{ size: '3600' }`. Unknown keys and values are dropped (`validChoices`). |
-| `digital` | `{ owns, ownsAll, ownsGallery }` or `null` | | Set when the gallery sells High res through the store (`dl.rules.paid`). `null` hides every digital product from the list. |
+| `digital` | `{ owns, ownsAll, ownsGallery }` or `null` | | Set while the gallery's store catalog shows Digital Download (`dl.rules.sellsFiles`); marks files already bought as "Yours". `null` hides every digital product from the list. |
 
 The inner `Flow` is keyed on `photo.id`, `startProduct` and `startVariant.size`, so a new photo or start point resets the flow.
 
@@ -304,8 +304,8 @@ All eased transitions use the app curve `ease = [0.22, 1, 0.36, 1]`.
 ## Usage
 
 - **Do:** open it through `GalleryPage`'s `buy(photo, productId?, variant?)`, which registers the photo with the store first and closes the lightbox.
-- **Do:** pass `startProduct` and `startVariant` when the visitor has already chosen (for example "Buy for $15" in SizePrompt), so they land on Details with that version picked.
-- **Do:** pass `digital` only when the gallery sells High res; otherwise digital products stay out of the list.
+- **Do:** pass `startProduct` and `startVariant` when the visitor has already chosen a product and version elsewhere, so they land on Details with that version picked.
+- **Do:** pass `digital` only when the gallery's store shows Digital Download (`rules.sellsFiles`); otherwise digital products stay out of the list.
 - **Don't:** sell sets, albums or packages inside the panel. Packages are only advertised (the packages row) and open in the store; the menu only holds the catalog's quick-buy categories (`quickBuyMenu()`, `mode === 'unit'` products, up to 5 categories), or, with the catalog's `quickBuyOff`, every category's `mode === 'unit'` products; the rest lives in the full store.
 - **Don't:** open it over the lightbox. Every panel except SizePrompt closes the lightbox first.
 

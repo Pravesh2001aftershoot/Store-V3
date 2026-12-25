@@ -5,7 +5,7 @@ A dropdown that opens a popover list of options on tablet and desktop (never the
 | | |
 |---|---|
 | Source | `src/components/ui/Select.jsx` (`export function Select`, plus `SELECT_SIZE_NAMES`, `SELECT_CORNER_NAMES`, `SELECT_VARIANT_NAMES`), re-exported from `src/components/ui/index.jsx` |
-| Used in | Client: portfolio `WorkGrid` (Sort by), the gallery heading editor `SectionEditor` (Collection, Font family, Weight). Dashboard: 27 places (catalog and package lines, Web size, analytics and billing filters, carriers, contact type, gallery and set pickers, Account fields) |
+| Used in | Client: portfolio `WorkGrid` (Sort by), the gallery heading editor `SectionEditor` (Collection, Font family, Weight). Dashboard: 28 places (catalog and package lines, the Settings step's Web size and High res resolution, analytics and billing filters, carriers, contact type, gallery and set pickers, Account fields) |
 | Built on | A `<button>` trigger plus `Popover` on tablet and desktop, `BottomSheet` (same file) on phones; Phosphor `CaretDown` and `Check`; a local `useIsPhone()` media-query hook; `cn()` |
 
 ## Anatomy
@@ -15,6 +15,7 @@ A dropdown that opens a popover list of options on tablet and desktop (never the
 3. **Caret**: a `CaretDown` (12px at `sm`, 16px otherwise) in `--ui--text-select-caret`, vertically centred, ignoring clicks.
 4. **Option sheet** (phones only): a `BottomSheet` titled with `label`, holding a list of option rows.
 5. **Option row** (phones only): a 48px full-width button with the label on the left and a 20px `Check` on the right when it is the current value.
+6. **Action row** (optional, `action`): one row above the options on every width (36px+, `text-14-m`, 16px icon in the popover; 48px, `text-16-m`, 20px icon in the sheet), then a 0.5px `--ui--border-select-divider` line with 4px above and below. It isn't an option: it has no ✓ and never becomes the value.
 
 ## API
 
@@ -28,6 +29,7 @@ A dropdown that opens a popover list of options on tablet and desktop (never the
 | `size` | `sm` · `md` · `lg` | `md` | Height, type and caret; see Sizes. |
 | `corner` | `pill` · `rounded` · `sharp` | `pill` | Corner style, the same as `Button`: `rounded-full`; 4px, or 6px at `lg` (44px), for dashboard forms and rows; or square. |
 | `variant` | `outline` · `muted` · `subtle` | `outline` | The fill and edge; see Variants. |
+| `action` | `{ label, icon?, onClick }` | | One action row at the top of the list (a Phosphor icon component for `icon`). Picking it closes the list and calls `onClick`; `onChange` isn't called. Settings › Preset uses it for "New preset". |
 | `className` | string | | On the wrapper, for layout only (`w-full`, `w-[200px] max-sm:w-full`, `min-w-0 flex-1`). Don't restyle the trigger. |
 
 ## Variants
@@ -50,7 +52,7 @@ The right padding leaves room for the caret. Phone option rows are 48px (`h-12`)
 
 ### Tokens (L1)
 
-`--ui--{surface|text|border}-select[-{part}][-{state}]` in `src/index.css`, each pointing at a semantic token. Trigger: `surface-select` → `surface-1`, `surface-select-muted` → `surface-2`, `surface-select-subtle` → `surface-0`; `border-select` → `edge-4`, `border-select-muted` → transparent, `border-select-hover` → `edge-3`, `border-select-focus` → `edge-focus`; `text-select` → `type-0`, `text-select-placeholder` → `type-3`, `text-select-caret` → `type-2`. Phone options: transparent, `surface-2` on hover, press and keyboard focus; `type-1` text, `type-0` when selected. The sheet itself uses the `BottomSheet` tokens. Storybook: Foundations/Select › Tokens (L1) and › Sizes, corners and variants.
+`--ui--{surface|text|border}-select[-{part}][-{state}]` in `src/index.css`, each pointing at a semantic token. Trigger: `surface-select` → `surface-1`, `surface-select-muted` → `surface-2`, `surface-select-subtle` → `surface-0`; `border-select` → `edge-4`, `border-select-muted` → transparent, `border-select-hover` → `edge-3`, `border-select-focus` → `edge-focus`; `text-select` → `type-0`, `text-select-placeholder` → `type-3`, `text-select-caret` → `type-2`. Phone options: transparent, `surface-2` on hover, press and keyboard focus; `type-1` text, `type-0` when selected. Action row: `surface-select-action` → transparent, `-hover` / `-active` / `-focus` → `surface-2`; `text-select-action` → `type-0`; `border-select-divider` → `edge-4`. The sheet itself uses the `BottomSheet` tokens. Storybook: Foundations/Select › Tokens (L1) and › Sizes, corners and variants.
 
 ## States
 
@@ -64,6 +66,7 @@ The right padding leaves room for the caret. Phone option rows are 48px (`h-12`)
 | Open (phone) | Tap the trigger | The bottom sheet slides up with every option; `aria-expanded="true"` on the trigger. |
 | Selected option (phone) | The row whose `value` equals `value` | Text `type-0` and a 20px `Check` on the right. Other rows are `type-1` (#474747) with no check. `aria-selected` on each row. |
 | Option hover / press / focus (phone) | Pointer, press or keyboard on a row | Row background `surface-2`. |
+| Action row | `action` set; click, tap or Enter on it | Closes the list and calls `action.onClick()`. The value doesn't change. ↑ ↓ reach it with the options. |
 | Disabled option | `disabled: true` | Can't be picked; 40% in the sheet. |
 | Pick (phone) | Tap a row | Calls `onChange(value)` and closes the sheet. |
 | Disabled select, loading, error | | Not built in. |
@@ -111,7 +114,7 @@ The popover fades and drops in (`opacity 0 → 1`, `y -4 → 0`, `scale 0.98 →
 - **Do:** always pass `label`; it is the accessible name and the sheet heading on phones.
 - **Do:** change the look with `size`, `corner` and `variant`; `className` is for layout only.
 - **Don't:** build a new sheet or popover for a list of options; reuse this.
-- **Don't:** use it for actions (a ⋯ menu). It always shows a current value.
+- **Don't:** use it for actions (a ⋯ menu). It always shows a current value. One `action` row that adds a new choice (New preset) is fine; more than that is a `Menu`.
 
 ## Known gaps
 

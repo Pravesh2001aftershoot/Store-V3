@@ -2,32 +2,29 @@ import { useMemo, useState } from 'react'
 import { within, userEvent, fn } from 'storybook/test'
 import SizePrompt from '../../gallery/components/SizePrompt'
 import { Button } from '../../components/ui'
-import { BUY_GALLERY, LEDGER, BuyProviders, WithDownloads, buyPhoto, gallery, photos, visitorWith } from './fixtures'
+import { LEDGER, BuyProviders, WithDownloads, buyPhoto, gallery, visitorWith } from './fixtures'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/gallery/SizePrompt.md?raw'
 
 /**
- * SizePrompt with the props GalleryPage passes (`dl.rules.sizes`, `dl`, the gallery's photos).
- * Story-only args: `galleryId` (saved purchases), `clientKey` (download ledger), `rules` (visitor's
- * download settings, see `visitorWith`), `onePaidFile` (only the original resolution is sold).
+ * SizePrompt with the props GalleryPage passes (`dl.rules.sizes`, `dl`).
+ * Story-only args: `clientKey` (download ledger), `rules` (visitor's download settings, see `visitorWith`).
  */
-function Demo({ mode, size, remember, termsAgreed, galleryId, clientKey, rules, onePaidFile, offer, onBuy, onBuyGallery, onDone }) {
+function Demo({ mode, size, remember, termsAgreed, clientKey, rules, onDone }) {
   const key = JSON.stringify(rules ?? null)
   const visitor = useMemo(() => (rules ? visitorWith(rules) : undefined), [key]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <BuyProviders galleryId={galleryId} visitor={visitor}>
+    <BuyProviders visitor={visitor}>
       <WithDownloads clientKey={clientKey}>
-        {(dl) => <Prompt {...{ dl, mode, size, remember, termsAgreed, onePaidFile, offer, onBuy, onBuyGallery, onDone }} />}
+        {(dl) => <Prompt {...{ dl, mode, size, remember, termsAgreed, onDone }} />}
       </WithDownloads>
     </BuyProviders>
   )
 }
 
-function Prompt({ dl, mode, size, remember, termsAgreed, onePaidFile, offer, onBuy, onBuyGallery, onDone }) {
+function Prompt({ dl, mode, size, remember, termsAgreed, onDone }) {
   const [prompt, setPrompt] = useState({ mode, photo: buyPhoto, size, remember })
   const close = () => setPrompt(null)
-  // One paid file: Web size plus the original resolution only (no High res step).
-  const sizes = onePaidFile && dl.rules.paid ? dl.rules.sizes.filter((z) => !dl.isPaid(z.id) || z.id === dl.rules.paid.full) : dl.rules.sizes
   return (
     <>
       <div className="relative h-screen w-full overflow-hidden">
@@ -40,13 +37,10 @@ function Prompt({ dl, mode, size, remember, termsAgreed, onePaidFile, offer, onB
       </div>
       <SizePrompt
         prompt={prompt}
-        sizes={sizes}
+        sizes={dl.rules.sizes}
         dl={dl}
         photographer={gallery.photographer}
         termsAgreed={termsAgreed}
-        galleryPhotos={photos}
-        onBuy={(...a) => { onBuy?.(...a); close() }}
-        onBuyGallery={offer ? (...a) => { onBuyGallery?.(...a); close() } : undefined}
         onClose={close}
         onDone={(...a) => { onDone?.(...a); close() }}
       />
@@ -55,10 +49,6 @@ function Prompt({ dl, mode, size, remember, termsAgreed, onePaidFile, offer, onB
 }
 
 const body = (canvas) => within(canvas.ownerDocument.body)
-/** Opens the High res step (several paid files share one card): only reachable by tapping it. */
-const openHighRes = async ({ canvasElement }) => {
-  await userEvent.click(await body(canvasElement).findByRole('radio', { name: /High res/ }))
-}
 
 export default {
   title: 'Gallery/SizePrompt',
@@ -68,65 +58,26 @@ export default {
     mode: 'download',
     termsAgreed: true,
     remember: false,
-    offer: true,
-    onePaidFile: false,
-    galleryId: BUY_GALLERY.none,
     clientKey: LEDGER.fresh.key,
-    onBuy: fn(),
-    onBuyGallery: fn(),
     onDone: fn(),
     onClose: fn(),
   },
   argTypes: {
     mode: { control: 'inline-radio', options: ['download', 'change'], description: 'Story only: prompt.mode' },
     remember: { control: 'boolean', description: 'Story only: prompt.remember' },
-    offer: { control: 'boolean', description: 'Story only: passes onBuyGallery (the whole-gallery offer)' },
-    onePaidFile: { control: 'boolean', description: 'Story only: sell only the original resolution' },
-    galleryId: { control: false }, clientKey: { control: false }, rules: { control: false }, size: { control: false },
-    prompt: { control: false }, sizes: { control: false }, dl: { control: false }, galleryPhotos: { control: false }, photographer: { control: false },
+    clientKey: { control: false }, rules: { control: false }, size: { control: false },
+    prompt: { control: false }, sizes: { control: false }, dl: { control: false }, photographer: { control: false },
   },
   render: (args) => <Demo {...args} />,
 }
 
 // ── Download photo ───────────────────────────────────────────────────────────
 
-export const FreeSizes = {
-  name: 'Download photo, High res free',
-  args: { rules: { highFree: true } },
-}
+export const Sizes = { name: 'Download photo' }
 
-export const Paid = { name: 'Download photo, High res sold' }
-
-export const PaidPicked = {
-  name: 'Download photo, buy for $15',
-  args: { size: 'file:original' },
-}
-
-export const HighResStep = {
-  name: 'High res step',
-  play: openHighRes,
-}
-
-export const HighResStepSmaller = {
-  name: 'High res step, smaller file',
-  args: { size: 'file:px2800' },
-  play: openHighRes,
-}
-
-export const OnePaidFile = {
-  name: 'One paid file, order summary',
-  args: { onePaidFile: true, size: 'file:original' },
-}
-
-export const Owned = {
-  name: 'Download photo, yours',
-  args: { galleryId: BUY_GALLERY.photo },
-}
-
-export const OwnedHighResStep = {
-  name: 'High res step, yours',
-  args: { galleryId: BUY_GALLERY.photo },
-  play: openHighRes,
+export const Resolutions = {
+  name: 'Download photo, picked resolutions',
+  args: { rules: { webEdge: 1200, highEdge: 3200 } },
 }
 
 export const WithLimit = {
@@ -139,19 +90,14 @@ export const DownloadedBefore = {
   args: { rules: { limit: 10 }, clientKey: LEDGER.again.key },
 }
 
-export const OutOfDownloads = {
-  name: 'Out of free downloads',
-  args: { rules: { limit: 3 }, clientKey: LEDGER.out.key },
-}
-
 export const PersonalUse = {
   name: 'Personal use to agree',
-  args: { rules: { highFree: true, personalUse: true }, termsAgreed: false },
+  args: { rules: { personalUse: true }, termsAgreed: false },
 }
 
 export const PersonalUseAgreed = {
   name: 'Personal use, ticked',
-  args: { rules: { highFree: true, personalUse: true }, termsAgreed: false },
+  args: { rules: { personalUse: true }, termsAgreed: false },
   play: async ({ canvasElement }) => {
     await userEvent.click(await body(canvasElement).findByRole('checkbox', { name: /personal, non-commercial/ }))
   },
@@ -159,18 +105,13 @@ export const PersonalUseAgreed = {
 
 export const Remembered = {
   name: 'Remember my choice ticked',
-  args: { rules: { highFree: true }, remember: true },
+  args: { remember: true },
 }
 
 // ── Download size ────────────────────────────────────────────────────────────
 
-export const ChangeFree = {
-  name: 'Download size, High res free',
-  args: { mode: 'change', size: 'web', rules: { highFree: true } },
-}
-
-export const ChangePaid = {
-  name: 'Download size, High res sold',
+export const Change = {
+  name: 'Download size',
   args: { mode: 'change', size: 'web' },
 }
 
@@ -182,19 +123,11 @@ export const ChangeAlsoDownload = {
   },
 }
 
-export const ChangeHighResStep = {
-  name: 'Download size, High res step',
-  args: { mode: 'change', size: 'web' },
-  play: openHighRes,
-}
-
 // ── Phone: a bottom sheet ────────────────────────────────────────────────────
 
 const phone = { globals: { viewport: { value: 'phone' } } }
 
 export const PhoneDownload = { ...phone, name: 'Phone, download photo' }
-
-export const PhoneHighResStep = { ...phone, name: 'Phone, High res step', play: openHighRes }
 
 export const PhoneLimit = { ...phone, name: 'Phone, download limit', args: { rules: { limit: 10 }, clientKey: LEDGER.used.key } }
 

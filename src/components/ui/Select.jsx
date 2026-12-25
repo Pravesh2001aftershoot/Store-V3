@@ -107,9 +107,11 @@ export const SELECT_VARIANT_NAMES = Object.keys(SELECT_VARIANTS)
  * options: [{ value, label, disabled? }] · label names it (aria-label and the sheet title) ·
  * placeholder shows while `value` matches no option · size sm 36px / md 40px / lg 44px ·
  * corner pill | rounded (4px; 6px at lg) | sharp · variant outline (white) | muted (grey fill, no edge) | subtle (page fill).
+ * action: { label, icon?, onClick } puts one action row (e.g. "New preset") at the top of the list, above a divider;
+ * picking it closes the list and calls onClick without changing the value.
  * className is for layout only (width, margin): the select is as wide as its wrapper.
  */
-export function Select({ value, onChange, options, label, placeholder, size = 'md', corner: cornerProp, variant = 'outline', className }) {
+export function Select({ value, onChange, options, label, placeholder, size = 'md', corner: cornerProp, variant = 'outline', action, className }) {
   const corner = useCorner(cornerProp)
   const isPhone = useIsPhone()
   const [open, setOpen] = useState(false)
@@ -126,11 +128,9 @@ export function Select({ value, onChange, options, label, placeholder, size = 'm
   const outer = useRef(null)
   const [w, setW] = useState(240)
   const pick = (v, close) => { onChange(v); close?.() }
+  const rowBox = (h) => (h === 'desktop' ? 'min-h-9 py-1.5' : 'h-12')
   const rows = (close, h) => (
-    <ul
-      role="listbox"
-      aria-label={label}
-      className={cn('overflow-y-auto', h === 'desktop' ? 'max-h-72' : 'max-h-[60vh]')}
+    <div
       onKeyDown={(e) => {
         if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
         e.preventDefault()
@@ -138,6 +138,27 @@ export function Select({ value, onChange, options, label, placeholder, size = 'm
         const i = btns.indexOf(document.activeElement)
         btns[(i + (e.key === 'ArrowDown' ? 1 : -1) + btns.length) % btns.length]?.focus()
       }}
+    >
+    {action && (
+      <div className="mb-1 border-b-(length:--stroke) border-(color:--ui--border-select-divider) pb-1">
+        <button
+          type="button"
+          onClick={() => { close?.(); action.onClick() }}
+          className={cn(
+            'flex w-full items-center gap-2 rounded-lg bg-(--ui--surface-select-action) px-3 text-left text-(--ui--text-select-action) outline-none transition hover:bg-(--ui--surface-select-action-hover) active:bg-(--ui--surface-select-action-active) focus-visible:bg-(--ui--surface-select-action-focus)',
+            rowBox(h),
+            h === 'desktop' ? 'text-14-m' : 'text-16-m'
+          )}
+        >
+          {action.icon && <action.icon size={h === 'desktop' ? 16 : 20} className="shrink-0" />}
+          <span className="min-w-0 truncate">{action.label}</span>
+        </button>
+      </div>
+    )}
+    <ul
+      role="listbox"
+      aria-label={label}
+      className={cn('overflow-y-auto', h === 'desktop' ? 'max-h-72' : 'max-h-[60vh]')}
     >
       {options.map((o) => {
         const selected = o.value === value
@@ -163,6 +184,7 @@ export function Select({ value, onChange, options, label, placeholder, size = 'm
         )
       })}
     </ul>
+    </div>
   )
 
   return (

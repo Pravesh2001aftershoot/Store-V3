@@ -4,6 +4,7 @@ import { DEFAULT_GALLERY, getGallery, useGalleries } from '../../data/galleries'
 import { useCatalogs } from '../../data/storeConfig'
 import { notify } from '../../gallery/lib/actions'
 import { photos } from '../../gallery/data/photos'
+import { seedGalleryAccess } from '../gallery/presets'
 
 // Albums from Aftershoot, the photographer's culling and editing app. A signed-in dashboard user is an
 // Aftershoot user, so their albums are listed under Galleries › Aftershoot albums
@@ -79,6 +80,8 @@ export function useCreateGallery() {
   return (album) => {
     const g = create({ title: album.name, client: album.client, date: album.date, catalogId: catalogs[0]?.id, sample: true })
     linkAlbum(album.id, g.id)
+    // Its settings start as a copy of the default preset.
+    seedGalleryAccess(g.id)
     notify(`Gallery created from ${album.name}`)
     navigate(`/dashboard/galleries/${g.id}/design`)
     return g

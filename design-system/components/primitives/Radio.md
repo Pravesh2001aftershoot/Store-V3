@@ -5,7 +5,7 @@ The ring and dot used in radio cards and radio rows ([ChoiceCard](ChoiceCard.md)
 | | |
 |---|---|
 | Source | `src/components/ui/atoms.jsx` (`export function Radio`) |
-| Used in | `SizePrompt` size cards (`md`) and the `DownloadPane` High res version list (`sm`). |
+| Used in | Inside `ChoiceCard` radios: `SizePrompt` size cards (`md`), Payment, and the dashboard Settings step's `Radios` (`plain`, `md`). |
 | Built on | framer-motion |
 
 ## Anatomy
@@ -31,7 +31,7 @@ One.
 
 | Scale | Prop value | Ring | Dot | Use |
 |---|---|---|---|---|
-| S | `sm` | 16px (`h-4 w-4`) | 8px | Compact rows (DownloadPane versions) |
+| S | `sm` | 16px (`h-4 w-4`) | 8px | Compact rows (`ChoiceCard size="sm"`) |
 | M | `md` (default) | 20px (`h-5 w-5`) | 10px | Cards (SizePrompt) |
 
 ### Tokens (L1)

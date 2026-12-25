@@ -1,17 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowLeft } from '@phosphor-icons/react'
-import { Button, ChoiceCard, ChoiceGroup, Dialog, IconButton, Tag } from '../../components/ui'
-import { cn, money } from '../../lib/utils'
+import { Button, ChoiceCard, ChoiceGroup, Dialog } from '../../components/ui'
+import { cn } from '../../lib/utils'
 import { usePortfolio } from '../../portfolio/data/config'
 import { Allowance } from './DownloadPane'
-import { GalleryOffer, OrderSummary } from './BuyDownloads'
 
 const ease = [0.22, 1, 0.36, 1]
 /** The extra choice in "Download size": no saved size, so each single download asks. */
 const ASK = { id: 'ask', label: 'Ask every time', hint: 'Choose a size each time you download a photo.' }
-/** The card several paid file versions share; the actual size is the file picked under it. */
-const HIGH = 'high-res'
 
 /**
  * Two modes, a centred dialog on tablet and desktop and a bottom sheet on phones:
@@ -27,21 +23,14 @@ const HIGH = 'high-res'
  * shows an unticked "I’ll use these photos for personal, non-commercial use only" box, with a line to email
  * the photographer for commercial use. Download stays disabled until it's ticked; after that it's not shown again.
  *
- * With High res sold in the store (dl.rules.paid) each size card shows its price (Free / $15 / Yours). With
- * several Digital Download files, they share one "High res · from $9" card, so the first step is always just
- * Web size or High res. Picking High res opens a second step in the same dialog ("High res": ← Back, one card
- * per file with its price, the whole-gallery offer, Back / Buy for $X) and the dialog doesn't grow. Back keeps
- * the file: the High res card then reads "{file} · tap to change" with that file's price.
- * Choosing a paid size for a photo not bought in it yet turns the button into "Buy for $15": `onBuy(photo, sizeId)`
- * closes this and opens Quick buy on the Digital Download for that photo, so it goes through the store
- * cart and checkout. A card under the sizes offers the Whole Gallery Download (`onBuyGallery`).
+ * Downloads are free: each size card shows the resolution the photographer picked (its hint).
  *
  * `prompt`: { mode, photo, size, remember? } while open, else null. `sizes`: the sizes the photographer
- * offers ([{ id, label, hint, price? }]). `onDone(sizeId, flag)`: download mode → (size, remember); change
+ * offers ([{ id, label, hint }]). `onDone(sizeId, flag)`: download mode → (size, remember); change
  * mode → (size, or null for Ask every time; alsoDownload). `dl` (useDownloads) and `photographer` for the
- * allowance. `galleryPhotos`: every photo in the gallery, for the whole-gallery price.
+ * allowance.
  */
-export default function SizePrompt({ prompt, sizes, dl, photographer, termsAgreed = true, galleryPhotos = [], onBuy, onBuyGallery, onClose, onDone }) {
+export default function SizePrompt({ prompt, sizes, dl, photographer, termsAgreed = true, onClose, onDone }) {
   const open = !!prompt
   const title = prompt?.mode === 'change' ? 'Download size' : 'Download photo'
   const body = prompt && (
@@ -52,11 +41,8 @@ export default function SizePrompt({ prompt, sizes, dl, photographer, termsAgree
       dl={dl}
       photographer={photographer}
       termsAgreed={termsAgreed}
-      galleryPhotos={galleryPhotos}
-      onBuyGallery={onBuyGallery}
       onClose={onClose}
       onDone={onDone}
-      onBuy={onBuy}
     />
   )
 
@@ -68,25 +54,13 @@ export default function SizePrompt({ prompt, sizes, dl, photographer, termsAgree
   )
 }
 
-function Body({ prompt, sizes, dl, photographer, termsAgreed, galleryPhotos, onBuyGallery, onClose, onDone, onBuy }) {
+function Body({ prompt, sizes, dl, photographer, termsAgreed, onClose, onDone }) {
   const { photo, mode } = prompt
   const changing = mode === 'change'
   const options = changing ? [...sizes, ASK] : sizes
   const limited = dl?.rules.limit != null
   const isNew = dl ? dl.isNew(photo) : true
-  const paid = !!dl?.rules.paid
-  // Bought in the original resolution (or the whole gallery): every paid size is free for this photo.
-  const owned = paid && dl.owns(photo)
-  const ownsSize = (z) => paid && dl.ownsSize(photo, z.id)
-  // Out of free downloads: the free size can't be picked for a new photo (High res can still be bought).
-  const freeOut = paid && limited && isNew && dl.left < 1
-  const usable = (z) => !(freeOut && z.id === 'web')
-  const [size, setSize] = useState(() => {
-    // A photo already bought starts on the best size they own: it's free for them.
-    const mine = paid && !prompt.size && options.find((z) => dl.isPaid(z.id) && ownsSize(z))
-    const want = options.find((z) => z.id === (prompt.size ?? mine?.id) && usable(z))
-    return (want ?? options.find(usable) ?? options[0])?.id
-  })
+  const [size, setSize] = useState(() => (options.find((z) => z.id === prompt.size) ?? options[0])?.id)
   const [remember, setRemember] = useState(!!prompt.remember)
   const [again, setAgain] = useState(false)
   // Asked until agreed once; read when the prompt opens so it doesn't vanish the moment it's saved.
@@ -94,86 +68,7 @@ function Body({ prompt, sizes, dl, photographer, termsAgreed, galleryPhotos, onB
   const [agree, setAgree] = useState(false)
   const email = usePortfolio().profile?.email
   const sizeLabel = sizes.find((z) => z.id === size)?.label
-  const mustBuy = paid && dl.isPaid(size) && !dl.ownsSize(photo, size)
-  const quote = paid ? dl.quote([photo], galleryPhotos, size) : null
-  // The allowance only matters for free downloads.
-  const showAllowance = limited && !(paid && dl.isPaid(size))
-  // Several paid files share one "High res" card (in place of the first one). Picking it opens a second
-  // step, "High res", listing the files, so the first step stays two short cards.
-  const paidSizes = paid ? options.filter((z) => dl.isPaid(z.id)) : []
-  const grouped = paidSizes.length > 1
-  const [step, setStep] = useState('size') // 'size' | 'files'
-  const tier = grouped && dl.isPaid(size) ? HIGH : size
-  const current = sizes.find((z) => z.id === size)
-  const cards = grouped
-    ? options.flatMap((z) => (!dl.isPaid(z.id) ? [z] : z === paidSizes[0]
-      ? [{ id: HIGH, label: 'High res', hint: tier === HIGH ? `${current.label} · tap to change` : `Best for printing. Choose from ${paidSizes.length} file sizes.` }]
-      : []))
-    : options
-  // Back on High res, start on the file picked last, else one they own, else the original resolution.
-  const lastPaid = useRef(null)
-  if (dl?.isPaid(size)) lastPaid.current = size
-  const pick = (id) => {
-    if (id !== HIGH) return setSize(id)
-    const back = paidSizes.find((z) => z.id === lastPaid.current) ?? paidSizes.find(ownsSize)
-    setSize(back?.id ?? dl.rules.paid.full)
-    setStep('files')
-  }
-  const priceOf = (z) => {
-    if (!paid || z.id === ASK.id) return null
-    // The High res card shows the file picked (once there is one), else the lowest price.
-    if (z.id === HIGH) return tier === HIGH ? priceOf(current) : paidSizes.some(ownsSize) ? { text: 'Yours', tone: 'owned' } : { text: `from ${money(dl.rules.paid.from)}`, tone: 'paid' }
-    if (z.price == null || z.price === 0) return { text: 'Free' }
-    return ownsSize(z) ? { text: 'Yours', tone: 'owned' } : { text: money(z.price), tone: 'paid' }
-  }
-  const needsAgree = askTerms && !mustBuy && !agree
-  const primary = !changing && mustBuy
-    ? { label: `Buy for ${money(quote.total)}`, run: () => onBuy(photo, size) }
-    : { label: 'Download', run: () => onDone(size, remember) }
-
-  if (step === 'files') {
-    return (
-      <Step key="files">
-        <div className="flex items-center gap-3">
-          <IconButton
-            size="sm"
-            onClick={() => setStep('size')}
-            aria-label="Back"
-          >
-            <ArrowLeft size={16} />
-          </IconButton>
-          <div className="min-w-0">
-            <p className="text-14-m text-type-0">High res</p>
-            <p className="text-12-r text-type-2">{changing ? 'Choose a file size.' : 'Choose a file size. Pay once, download any time.'}</p>
-          </div>
-        </div>
-        <ChoiceGroup label="File size" className="mt-4">
-          {paidSizes.map((z) => (
-            <SizeCard
-              key={z.id}
-              size={z}
-              on={size === z.id}
-              onPick={() => setSize(z.id)}
-              price={priceOf(z)}
-              hint={dl.rules.paid.versions.find((v) => v.id === z.version)?.note} // one short line ("No watermark") keeps the step compact
-            />
-          ))}
-        </ChoiceGroup>
-        {!changing && !owned && !dl.ownsAll && onBuyGallery && (
-          <GalleryOffer quote={quote} galleryCount={galleryPhotos.length} onPick={() => onBuyGallery(`file:${quote.version}`)} />
-        )}
-        <div className="mt-5 flex justify-end gap-2">
-          <Button variant="ghost" size="xl" onClick={() => setStep('size')} className="max-sm:flex-1">Back</Button>
-          {changing || needsAgree ? (
-            // Change mode, or the personal-use box still to tick: confirm the file and go back to the first step.
-            <Button size="xl" onClick={() => setStep('size')} className="max-sm:flex-1">Done</Button>
-          ) : (
-            <Button size="xl" onClick={primary.run} className="max-sm:flex-1 tabular-nums">{primary.label}</Button>
-          )}
-        </div>
-      </Step>
-    )
-  }
+  const needsAgree = askTerms && !agree
 
   return (
     <Step key="size">
@@ -191,7 +86,7 @@ function Body({ prompt, sizes, dl, photographer, termsAgreed, galleryPhotos, onB
             />
             <p className="min-w-0 truncate text-14-m text-type-0">{photo.name}</p>
           </div>
-          {showAllowance && (
+          {limited && (
             <div className="mt-4">
               <Allowance
                 limit={dl.rules.limit}
@@ -209,30 +104,12 @@ function Body({ prompt, sizes, dl, photographer, termsAgreed, galleryPhotos, onB
 
       <p className={cn('mb-2 text-11-sb uppercase text-type-2', changing ? 'mt-4' : 'mt-5')}>Size</p>
       <ChoiceGroup label="Size">
-        {cards.map((z) => (
-          <SizeCard
-            key={z.id}
-            size={z}
-            on={tier === z.id}
-            onPick={() => pick(z.id)}
-            price={priceOf(z)}
-            disabled={!usable(z)}
-            hint={!usable(z) ? 'You’ve used all your free downloads.' : undefined}
-          />
+        {options.map((z) => (
+          <SizeCard key={z.id} size={z} on={size === z.id} onPick={() => setSize(z.id)} />
         ))}
       </ChoiceGroup>
-      {/* One paid file (no second step): its order and the whole-gallery offer stay here. */}
-      {!grouped && !changing && mustBuy && (
-        <div className="mt-3">
-          <OrderSummary quote={quote} galleryCount={galleryPhotos.length} />
-        </div>
-      )}
-      {!grouped && !changing && paid && !owned && !dl.ownsAll && onBuyGallery && (
-        <GalleryOffer quote={quote} galleryCount={galleryPhotos.length} onPick={() => onBuyGallery(`file:${quote.version}`)} />
-      )}
-
       {changing ? (
-        size !== ASK.id && !mustBuy && (
+        size !== ASK.id && (
           <CheckRow
             on={again}
             onToggle={() => setAgain((a) => !a)}
@@ -249,7 +126,7 @@ function Body({ prompt, sizes, dl, photographer, termsAgreed, galleryPhotos, onB
           hint="Don’t ask again in this gallery. You can change it any time."
         />
       )}
-      {askTerms && !mustBuy && (
+      {askTerms && (
         <>
           <CheckRow
             on={agree}
@@ -275,7 +152,7 @@ function Body({ prompt, sizes, dl, photographer, termsAgreed, galleryPhotos, onB
             {again && size !== ASK.id ? 'Save and download' : 'Save'}
           </Button>
         ) : (
-          <Button size="xl" disabled={needsAgree} onClick={primary.run} className="max-sm:flex-1 tabular-nums">{primary.label}</Button>
+          <Button size="xl" disabled={needsAgree} onClick={() => onDone(size, remember)} className="max-sm:flex-1">Download</Button>
         )}
       </div>
     </Step>
@@ -291,22 +168,8 @@ function Step({ children }) {
   )
 }
 
-/** `price`: { text, tone? } shown right of the label with paid downloads (Free / $15 / Yours). */
-function SizeCard({ size, on, onPick, price, disabled, hint }) {
-  return (
-    <ChoiceCard
-      selected={on}
-      onClick={onPick}
-      disabled={disabled}
-      title={
-        <>
-          {size.label}
-          {price && <Tag tone={price.tone === 'paid' ? 'dark' : price.tone === 'owned' ? 'success' : 'neutral'}>{price.text}</Tag>}
-        </>
-      }
-      description={hint ?? size.hint}
-    />
-  )
+function SizeCard({ size, on, onPick }) {
+  return <ChoiceCard selected={on} onClick={onPick} title={size.label} description={size.hint} />
 }
 
 function CheckRow({ on, onToggle, label, hint, thumb }) {

@@ -13,7 +13,7 @@ import { Segmented, TextField } from '../../gallery/templates/cover/controls'
 import { BottomCTA, Empty, ease } from '../components/ui'
 import { usePhone } from '../lib/hooks'
 import { galleryPath } from '../../data/galleries'
-import { audiences, rolePlural, roleLabel, useGalleryAccess } from './access'
+import { audiences, rolePlural, roleLabel, setRuleOf, setLinkSlug, useGalleryAccess } from './access'
 import {
   LIMITS, allCodes, codesFor, composeEmail, credentialGroups, credentialParts, defaultText, expiryFor, formatDate, formatSent, galleryExpiry, linkFor, qrCardPNG,
   qrCards, qrFor, TEMPLATE_LIMIT, TEMPLATE_NAME_LIMIT, useEmailTemplates, useShareHistory, useShareSettings, variableValues,
@@ -185,9 +185,23 @@ function AccessOverview({ access, base }) {
           <Codes access={access} aud={a} />
         </div>
       ))}
+      {/* Set links (Settings → Sets → Set settings): each opens only its set, with its password if it has one. */}
+      {setLinks(access).map((t) => {
+        const pin = setRuleOf(access, t).pin
+        return (
+          <div key={`set-${t}`}>
+            <LinkHead title={`${t} · set link`} expiry={access.expiry.all} />
+            <LinkField url={`${base}?set=${setLinkSlug(t)}`} label={`${t} set link`} />
+            {pin.on && <div className="mt-2 flex flex-wrap gap-2"><Code label="Set password" value={pin.value} /></div>}
+          </div>
+        )
+      })}
     </div>
   )
 }
+
+/** The sets with their set link on, in the order they were set up. */
+const setLinks = (access) => Object.keys(access.setRules ?? {}).filter((t) => setRuleOf(access, t).link)
 
 /** "Clients  Expires on 12 Dec 2026" — `expiry` undefined hides the expiry (the shared link shows it). */
 function LinkHead({ title, expiry }) {

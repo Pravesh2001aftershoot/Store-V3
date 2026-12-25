@@ -18,8 +18,9 @@ import SizePrompt from './components/SizePrompt'
 import { people, withFaces } from './data/faces'
 import { registerPhoto } from '../data/gallery'
 import { MAX_SETS, downloadPhoto, notify, sharePhotos, useFavorites, useHidden, useSets } from './lib/actions'
-import { DownloadContext, useDownloads, useSizePref, useTermsAgreed, versionOf } from './lib/downloads'
-import { VisitorContext, approvedPerson, useVisitor, useVisitorState } from './lib/visitor'
+import { DownloadContext, useDownloads, useSizePref, useTermsAgreed } from './lib/downloads'
+import SetLock from './components/SetLock'
+import { VisitorContext, approvedPerson, setAllows, useVisitor, useVisitorState } from './lib/visitor'
 import SignIn from './components/SignIn'
 import SampleBanner, { endSampleTour, sampleTourOn, stickyTop } from './components/SampleBanner'
 import { seedSampleDesign } from './lib/sampleDesign'
@@ -110,7 +111,7 @@ function ClientGallery({ data }) {
   const [settings] = useGridSettings()
   const isPhone = useBreakpoint() === 'mobile' // the phone dock sits where toasts would
   const [collection, setCollection] = useState(BASE_COLLECTIONS[0])
-  const { perms, visitor, session, signOut } = useVisitor()
+  const { perms, visitor, session, setSession, signOut } = useVisitor()
   const [savedFavs, toggleFavRaw, clearFavs, setFavs] = useFavorites(data.clientKey)
   const [savedHidden, toggleHidden, clearHidden, setHidden] = useHidden(data.clientKey)
   // Turned off by the photographer: favourites / hidden photos saved earlier on this device are ignored.
@@ -161,11 +162,25 @@ function ClientGallery({ data }) {
 
   // The photographer's arrangement (collections, order, removed photos, uploads) from the dashboard.
   const library = useGalleryLibrary(allPhotos, BASE_COLLECTIONS)
-  // Settings → Set visibility can keep collections off the gallery for this visitor.
+  // Settings → Sets: visibility keeps collections off the gallery for this visitor; a set with its own
+  // password stays out (shown as a SetLock card) until it's entered; a set link shows only its set.
   const COLLECTIONS = useMemo(
-    () => library.collections.filter((c) => !perms.hiddenCollections.includes(c)),
-    [library.collections, perms.hiddenCollections]
+    () => (perms.scope
+      ? library.collections.filter((c) => c === perms.scope)
+      : library.collections.filter((c) => !perms.hiddenCollections.includes(c) && !perms.lockedSets.includes(c))),
+    [library.collections, perms.hiddenCollections, perms.lockedSets, perms.scope]
   )
+  const lockedSets = useMemo(
+    () => (perms.scope ? [] : library.collections.filter((c) => perms.lockedSets.includes(c) && !perms.hiddenCollections.includes(c))),
+    [library.collections, perms.hiddenCollections, perms.lockedSets, perms.scope]
+  )
+  // The right password joins the set to the gallery for this visit (saved with the sign-in session).
+  const unlockSet = (title, code) => {
+    if (code !== visitor.setRules?.[title]?.pin?.value) return false
+    setSession({ setPins: { ...session?.setPins, [title]: code } })
+    notify(`${title} is open`)
+    return true
+  }
   const measured = useMeasuredPhotos(library.photos)
   // Face scan → "Only photos they're in": everything the visitor browses is their own photos.
   const photos = useMemo(() => (perms.faceOnly ? withFaces(measured, [perms.faceOnly]) : measured), [measured, perms.faceOnly])
@@ -290,7 +305,8 @@ function ClientGallery({ data }) {
   const allFavorite = selectedPhotos.length > 0 && selectedPhotos.every((p) => favorites.has(p.id))
   const plural = (n) => `${n} photo${n === 1 ? '' : 's'}`
   const bulk = {
-    share: () => sharePhotos(selectedPhotos),
+    // Photos in sets that can't be shared (Settings → Sets) are left out.
+    share: () => sharePhotos(selectedPhotos.filter((p) => setAllows(perms, p, 'share'))),
     favorite: () => {
       const n = selectedPhotos.length
       const adding = allFavorite ? 0 : selectedPhotos.filter((p) => !favorites.has(p.id)).length
@@ -339,8 +355,7 @@ function ClientGallery({ data }) {
   }
 
   // Quick buy works on store photos, so register this gallery photo with the store first.
-  // `productId` starts the panel on that product, and `variant` on that choice (e.g. the Digital
-  // Download in 3,600px from "Buy for $12").
+  // `productId` starts the panel on that product, and `variant` on that choice.
   const buy = (photo, productId, variant) => {
     openPanel({ kind: 'buy', photo: registerPhoto(photo), product: productId ?? null, variant: variant ?? null })
   }
@@ -349,9 +364,7 @@ function ClientGallery({ data }) {
   // One photo (tile or lightbox) asks which size first (web or high res) when the photographer offers
   // both, unless the visitor ticked "Remember my choice"; then it downloads straight away in that size,
   // and the toast's "Change" reopens the question. It needs the PIN or is past the limit: the pane
-  // opens on that photo to explain. With High res sold in the store (dl.rules.paid), a photo not bought yet
-  // always asks when High res is the remembered size (its "Buy for $15" opens Quick buy on the Digital
-  // Download), and a visitor out of free downloads is asked too, since High res can still be bought.
+  // opens on that photo to explain. Downloads are free in every size.
   const [sizePref, setSizePref] = useSizePref(data.clientKey, dl.rules.sizes)
   // With "Personal use only" on (Settings → Downloads), the first single download asks the visitor to
   // agree to personal, non-commercial use; saved per gallery. Off: treated as agreed, never asked.
@@ -362,31 +375,26 @@ function ClientGallery({ data }) {
     const action = remembered && dl.rules.sizes.length > 1
       ? { label: 'Change', onClick: () => openPanel({ kind: 'size', mode: 'change', photo, size: sizeId }) }
       : undefined
-    // High res bought: outside the free allowance.
-    const paid = dl.isPaid(size?.id)
     // With a limit, the toast says what's left after this one (a photo downloaded before is free).
     const after = dl.left - (dl.isNew(photo) ? 1 : 0)
-    const note = paid ? 'Yours'
-      : dl.rules.limit == null ? undefined
+    const note = dl.rules.limit == null ? undefined
       : after ? `${after.toLocaleString()} download${after === 1 ? '' : 's'} left` : 'No downloads left'
     downloadPhoto(photo, { label: size?.label, note, action })
-    if (!paid) dl.record([photo])
+    dl.record([photo])
   }, [dl, openPanel])
   const downloadOne = useCallback((photo) => {
-    const selling = !!dl.rules.paid
-    if (dl.locked || (!selling && dl.isNew(photo) && dl.left < 1)) {
+    if (!setAllows(perms, photo, 'download')) return notify('Photos in this set can’t be downloaded')
+    if (dl.locked || (dl.isNew(photo) && dl.left < 1)) {
       openPanel({ kind: 'download', initial: 'pick', pick: [photo] })
       return
     }
     const size = sizePref ?? (dl.rules.sizes.length === 1 ? dl.rules.sizes[0]?.id : null)
-    const mustBuy = dl.isPaid(size) && !dl.ownsSize(photo, size)
-    const freeOut = selling && !dl.isPaid(size) && dl.isNew(photo) && dl.left < 1
-    if (!size || mustBuy || freeOut || !termsAgreed) {
-      openPanel({ kind: 'size', mode: 'download', photo, size: freeOut ? dl.rules.paid.full : size, remember: !!sizePref })
+    if (!size || !termsAgreed) {
+      openPanel({ kind: 'size', mode: 'download', photo, size, remember: !!sizePref })
       return
     }
     saveOne(photo, size, !!sizePref)
-  }, [dl, sizePref, termsAgreed, saveOne, openPanel])
+  }, [dl, sizePref, termsAgreed, saveOne, openPanel, perms])
   // "Download photo" answers with (size, remember) and downloads. "Download size" (the toast's Change)
   // only saves the size — null is Ask every time — and downloads the photo again only if asked to.
   const answerSize = (sizeId, flag) => {
@@ -402,10 +410,6 @@ function ClientGallery({ data }) {
     setSizePref(flag ? sizeId : null)
     saveOne(photo, sizeId, flag)
   }
-  // "Whole gallery in …" from the size prompt: the pane, on the whole gallery in that file version.
-  const buyGallery = (sizeId) => {
-    openPanel({ kind: 'download', initial: 'all', size: sizeId ?? dl.rules.paid?.full })
-  }
   // `left`: downloads left with a limit (badge on the tile and lightbox buttons), else null.
   const downloadLeft = dl.rules.limit != null ? dl.left : null
   const downloadAction = useMemo(
@@ -418,23 +422,29 @@ function ClientGallery({ data }) {
   const downloadSources = useMemo(() => {
     if (!downloading) return []
     const list = []
-    const { pick } = downloading
+    // Sets that can't be downloaded (Settings → Sets) are left out of every choice.
+    const ok = (ps) => ps.filter((p) => setAllows(perms, p, 'download'))
+    const { pick: picked } = downloading
+    const pick = picked && ok(picked)
     if (pick) list.push({ id: 'pick', label: pick.length === 1 ? 'This photo' : 'Selected photos', photos: pick })
     if (view === 'faces' && faceFilter.ids.length) {
-      list.push({ id: 'faces', label: faceFilter.ids.length === 1 ? 'Photos of this person' : 'Photos of these people', photos: facePhotos })
+      list.push({ id: 'faces', label: faceFilter.ids.length === 1 ? 'Photos of this person' : 'Photos of these people', photos: ok(facePhotos) })
     }
-    list.push({ id: 'all', label: 'Whole gallery', photos: ordered })
-    if (perms.favorites.on) list.push({ id: 'favs', label: 'Favourites', photos: favPhotos, empty: 'Tap the heart on a photo to add it' })
+    list.push({ id: 'all', label: 'Whole gallery', photos: ok(ordered) })
+    if (perms.favorites.on) list.push({ id: 'favs', label: 'Favourites', photos: ok(favPhotos), empty: 'Tap the heart on a photo to add it' })
     sets.forEach((x) => {
       const ids = new Set(x.ids)
-      list.push({ id: `set:${x.id}`, group: 'Your sets', label: x.name, photos: ordered.filter((p) => ids.has(p.id)) })
+      list.push({ id: `set:${x.id}`, group: 'Your sets', label: x.name, photos: ok(ordered.filter((p) => ids.has(p.id))) })
     })
-    // One collection is the whole gallery, so only list them when there's a choice.
+    // One collection is the whole gallery, so only list them when there's a choice. Undownloadable ones aren't listed.
+    const downloadable = sections.filter((x) => !perms.noDownloadSets.includes(x.title))
     if (sections.length > 1) {
-      sections.forEach((x) => list.push({ id: `c:${x.title}`, group: 'Collections', label: x.title, photos: ordered.slice(x.start, x.end) }))
+      downloadable.forEach((x) => list.push({ id: `c:${x.title}`, group: 'Collections', label: x.title, photos: ordered.slice(x.start, x.end) }))
     }
     return list
-  }, [downloading, view, faceFilter, facePhotos, ordered, favPhotos, sets, sections, perms.favorites.on])
+  }, [downloading, view, faceFilter, facePhotos, ordered, favPhotos, sets, sections, perms])
+  // Sets this visitor sees whose photos can't be downloaded: the pane says so.
+  const undownloadableSets = sections.filter((x) => perms.noDownloadSets.includes(x.title)).map((x) => x.title)
 
   const navBottom = () => navRef.current?.getBoundingClientRect().bottom ?? 0
 
@@ -602,6 +612,16 @@ function ClientGallery({ data }) {
             : undefined
           }
         />
+        {view === 'all' && lockedSets.length > 0 && (
+          <section aria-label="Password-protected sets" className="mx-auto max-w-[1200px] px-4 pb-16 pt-6 md:px-8">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {lockedSets.map((t) => {
+                const inSet = measured.filter((p) => p.collection === t)
+                return <SetLock key={t} title={t} cover={inSet[0] ?? null} count={inSet.length} photographer={gallery.photographer} onUnlock={(c) => unlockSet(t, c)} />
+              })}
+            </div>
+          </section>
+        )}
       </div>
 
       <div ref={footerRef}>
@@ -634,6 +654,7 @@ function ClientGallery({ data }) {
         onSizePref={setSizePref}
         gallery={gallery}
         hiddenCount={hidden.size}
+        blockedSets={undownloadableSets}
         onStarted={(ids) => ids.includes('pick') && selecting && exitSelect()}
       />
       <SizePrompt
@@ -642,9 +663,6 @@ function ClientGallery({ data }) {
         dl={dl}
         photographer={gallery.photographer}
         termsAgreed={termsAgreed}
-        galleryPhotos={ordered}
-        onBuy={(photo, sizeId) => buy(photo, 'digital-download', { size: versionOf(sizeId) })}
-        onBuyGallery={buyGallery}
         onClose={() => closePanel('size')}
         onDone={answerSize}
       />
@@ -653,7 +671,7 @@ function ClientGallery({ data }) {
         photo={panelOf('buy')?.photo ?? null}
         startProduct={panelOf('buy')?.product}
         startVariant={panelOf('buy')?.variant}
-        digital={dl.rules.paid ? { owns: dl.owns, ownsAll: dl.ownsAll, ownsGallery: dl.ownsGallery } : null}
+        digital={dl.rules.sellsFiles ? { owns: dl.owns, ownsAll: dl.ownsAll, ownsGallery: dl.ownsGallery } : null}
         onClose={() => closePanel('buy')}
       />
       <SelectionBar
