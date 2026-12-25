@@ -1,24 +1,24 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  ArrowsClockwise, CaretDown, ChatCircleDots, Check, CopySimple, DownloadSimple, EnvelopeSimple, EyeSlash, FolderSimple,
-  Heart, ImageBroken, Info, LockSimple, MagnifyingGlass, Plus, ScanSmiley, ShareFat, Storefront, UserFocus, X,
+  ArrowsClockwise, CaretDown, ChatCircleDots, Check, CopySimple, DotsThree, DownloadSimple, EnvelopeSimple, EyeSlash, FolderSimple, GearSix,
+  Heart, ImageBroken, Info, LockSimple, MagnifyingGlass, Plus, ScanSmiley, ShareFat, Trash, UserFocus, X,
 } from '@phosphor-icons/react'
 import { Alert, Button, ChangeTable, Checkbox, ChoiceCard, ChoiceGroup, Chip, Field, IconButton, Select, Switch, Tag, Tooltip, Dialog } from '../../components/ui'
 import { Segmented } from '../../gallery/templates/cover/controls'
 import { notify } from '../../gallery/lib/actions'
-import { cn, money } from '../../lib/utils'
-import { getGallery, useGalleryId } from '../../data/galleries'
-import { catalogProduct, useCatalogs } from '../../data/storeConfig'
-import { PageHeader, PriceInput, ease } from '../components/ui'
+import { cn } from '../../lib/utils'
+import { galleryPath } from '../../data/galleries'
+import { PageHeader, PriceInput, StickyBar, ease } from '../components/ui'
 import SaveBar from '../components/SaveBar'
-import { usePhone } from '../lib/hooks'
+import { useLeaveGuard, usePhone } from '../lib/hooks'
 import { useDraft } from '../../lib/useDraft'
 import {
-  WEB_EDGES, IMAGE_SIZES, LIMIT_MAX, LINK_HOST, MIN_ROLES, ROLES, accessChanges, emailSignIn, filterForced, initials, linkEnding,
+  WEB_EDGES, HIGH_EDGES, IMAGE_SIZES, edgeLabel, setRuleOf, setLinkSlug, LIMIT_MAX, LINK_HOST, MIN_ROLES, ROLES, accessChanges, emailSignIn, filterForced, initials, linkEnding,
   normalize, passwordClash, pinReason, randomPin, roleLabel, rolePlural, saveBlocker, setsOffCopy, setsTurnedOff, slugify, slugOf,
   useGalleryAccess,
 } from './access'
+import { PRESET_NAME_MAX, applyPreset, matchesPreset, nameTaken, presetDiffers, usePresets } from './presets'
 
 // The settings, in the order they're listed (the sign-in method card comes first in Access).
 // `rolesOnly`: only with role-based access. `clientOnly`: only on the Client role. `expands`: has options under it while on.
@@ -33,7 +33,7 @@ const SETTINGS = [
   { id: 'screenshot', group: 'privacy', icon: ImageBroken, title: 'Screenshot protection', desc: 'Photos blur if a visitor takes a screenshot.' },
   { id: 'downloads', group: 'privacy', icon: DownloadSimple, title: 'Downloads', desc: 'Visitors can download photos and videos.', expands: true },
   { id: 'sharing', group: 'privacy', icon: ShareFat, title: 'Sharing', desc: 'Visitors can share photos and videos.', expands: true },
-  { id: 'sets', group: 'privacy', icon: FolderSimple, title: 'Set visibility', desc: 'Choose which sets show in the gallery.', expands: true, always: true },
+  { id: 'sets', group: 'privacy', icon: FolderSimple, title: 'Sets', desc: 'Choose which sets show, and give a set its own password, downloads, sharing or link.', expands: true, always: true },
 ]
 const GROUPS = [
   { id: 'access', title: 'Access' },
@@ -43,23 +43,41 @@ const GROUPS = [
 // Under Hide photos while it's off: turning it off doesn't unhide anything.
 const HIDE_OFF_NOTE = 'Photos clients already hid stay hidden from guests and vendors. Clients can’t unhide them; only you can.'
 const SIGN_IN_TERMS = 'sign-in method no sign-in needed collect email on sign-up approved only password only'
+// The Sets card also answers to these (its old name and what each set can have).
+const SETS_TERMS = 'set visibility set password set link'
 
 /**
  * Step 3 — Settings. Who can open the gallery (anyone with the link, or by role) and what visitors
- * can do in it, grouped as Access, Engagement and Privacy. Edits stay a draft until Save; the bar
- * at the bottom shows while there are unsaved changes. Save asks first only when access changes
- * (Review access changes) or every set was just turned off (Hide all images?); otherwise it saves.
+ * can do in it, grouped as Access, Engagement and Privacy. Edits stay a draft until Save. Dismiss and
+ * Save sit at the top right of the page (pinned while it scrolls, off until there's a change); on phones
+ * they're the bottom bar while there are unsaved changes. Leaving the step with unsaved changes asks
+ * first (Leave without saving?). Save asks first only when access changes (Review access changes) or
+ * every set was just turned off (Hide all images?); otherwise it saves.
+ *
+ * Preset: the gallery uses a settings preset (presets.js), picked in the card at the top (no "Edited" marker);
+ * New preset is the first row of its dropdown, and Manage presets the gear icon beside it. Saving changes to settings the
+ * preset keeps asks first whether to update the preset or save them as a new one (Save changes to the
+ * preset?), before any of the dialogs above. Either way only this gallery changes now; galleries already
+ * made keep their settings, and galleries made later start from the default preset.
  */
 export default function SettingsStep({ ws }) {
   const [saved, setSaved] = useGalleryAccess()
   // Edits are a draft until Save (useDraft: follows saves from another tab while clean, warns before closing while dirty).
   const { draft, setDraft, dirty, reset } = useDraft(saved)
+  // Leaving the step (another step, Back, the sidebar) with unsaved changes asks first (Leave without saving?).
+  const leaveGuard = useLeaveGuard(dirty)
+  const phone = usePhone()
   const [role, setRole] = useState(saved.roles[0])
   const [query, setQuery] = useState('')
   const [closed, setClosed] = useState({}) // group id → collapsed
   const [adding, setAdding] = useState(false)
   const [tried, setTried] = useState(false) // Save was pressed while blocked: show the problem in red
   const [review, setReview] = useState(null) // { kind: 'access' | 'sets', rows, total, setsOff } while a Save dialog is open
+  const [setOpen, setSetOpen] = useState(null) // the set whose Set settings dialog is open (its title)
+  const [managing, setManaging] = useState(false) // Manage presets is open
+  const [creating, setCreating] = useState(false) // New preset is open
+  const presets = usePresets()
+  const preset = presets.list.find((p) => p.id === draft.preset) ?? null
   const blocker = saveBlocker(draft)
   const title = ws.gallery.title
   const sets = ws.sections.map((x) => x.title)
@@ -105,30 +123,64 @@ export default function SettingsStep({ ws }) {
 
   const q = query.trim().toLowerCase()
   const visible = (s) =>
-    (!s.rolesOnly || roles) && (!s.clientOnly || (roles && aud === 'client')) && (!q || s.title.toLowerCase().includes(q))
+    (!s.rolesOnly || roles) && (!s.clientOnly || (roles && aud === 'client')) && (!q || s.title.toLowerCase().includes(q) || (s.id === 'sets' && SETS_TERMS.includes(q)))
   const signInVisible = !q || SIGN_IN_TERMS.includes(q)
 
   // Save: blocked → open the audience with the problem and mark it red. Access changes → Review access
   // changes; every set just turned off (and no access change) → Hide all images?; anything else saves.
-  const confirmSave = () => {
-    setSaved(draft)
+  // `action`: what Save changes to the preset first: `{ kind: 'update' }`, `{ kind: 'new', name, makeDefault }` or null.
+  const confirmSave = (action) => {
+    let next = draft
+    if (action?.kind === 'update') {
+      presets.update(preset.id, draft)
+      notify(`Settings saved · “${preset.name}” updated`)
+    } else if (action?.kind === 'new') {
+      const p = presets.create(action.name, draft, action.makeDefault)
+      next = { ...draft, preset: p.id }
+      notify(`Settings saved as “${p.name}”`)
+    } else {
+      notify('Settings saved')
+    }
+    setSaved(next)
+    setDraft(next)
     setReview(null)
     setTried(false)
-    notify('Settings saved')
+  }
+  // After the preset question (or without it): access changes → Review access changes; every set just
+  // turned off → Hide all images?; else save.
+  const proceed = (action) => {
+    const { rows, total } = accessChanges(saved, draft, title)
+    const off = setsTurnedOff(saved, draft, sets)
+    const setsOff = off.length ? setsOffCopy(draft, off) : null
+    if (rows.length) setReview({ kind: 'access', rows, total, setsOff, action })
+    else if (setsOff) setReview({ kind: 'sets', setsOff, action })
+    else confirmSave(action)
   }
   const save = () => {
     if (blocker) {
       setTried(true)
       if (blocker.aud && blocker.aud !== 'anyone') setRole(blocker.aud)
       if (blocker.field === 'pin' || blocker.field === 'sizes') setQuery('')
+      if (blocker.field === 'setPin') setSetOpen(blocker.set)
       return
     }
-    const { rows, total } = accessChanges(saved, draft, title)
-    const off = setsTurnedOff(saved, draft, sets)
-    const setsOff = off.length ? setsOffCopy(draft, off) : null
-    if (rows.length) setReview({ kind: 'access', rows, total, setsOff })
-    else if (setsOff) setReview({ kind: 'sets', setsOff })
-    else confirmSave()
+    // Changed something the preset keeps, and it no longer matches the preset: ask what to do with the preset.
+    if (preset && presetDiffers(saved, draft) && !matchesPreset(draft, preset)) setReview({ kind: 'preset' })
+    else proceed(null)
+  }
+  // Picking a preset puts its settings in the draft (Save keeps them); what belongs to this gallery stays.
+  const pickPreset = (id) => {
+    const p = presets.list.find((x) => x.id === id)
+    if (!p) return
+    setDraft((d) => applyPreset(d, p))
+    notify(`“${p.name}” applied. Save to keep it.`)
+  }
+  // New preset: saves this page's settings (saved or not) as a preset, and this gallery switches to it (Save keeps it).
+  const createPreset = ({ name, makeDefault }) => {
+    const p = presets.create(name, draft, makeDefault)
+    setDraft((d) => ({ ...d, preset: p.id }))
+    setCreating(false)
+    notify(`“${p.name}” preset created. Save to use it for this gallery.`)
   }
   const dismiss = () => { reset(); setTried(false) }
   const showError = (field) => tried && blocker?.field === field && (blocker.aud === null || blocker.aud === aud)
@@ -141,11 +193,54 @@ export default function SettingsStep({ ws }) {
     : draft.roles.map((r) => ({ key: r, label: `${roleLabel(r)} link` }))
 
   return (
-    <div className="mx-auto max-w-[760px] px-4 pb-40 pt-6 max-sm:pb-56 md:px-6 md:pt-10">
-      <PageHeader title="Gallery settings" />
+    <div className="mx-auto max-w-[760px] px-4 pb-16 pt-6 max-sm:pb-56 md:px-6 md:pt-10">
+      {/* Tablet/desktop: Dismiss and Save stay at the top right, pinned while the page scrolls (off until
+          there's a change). Phones: they're the bottom bar (SaveBar) while there are unsaved changes. */}
+      <StickyBar className="-mt-6 py-3 md:-mx-6 md:-mt-10 md:px-6 md:pt-10">
+        <PageHeader
+          title="Gallery settings"
+          className="sm:items-center"
+          actions={!phone && (
+            <>
+              {dirty && (
+                <span role="status" className={cn('mr-2 flex items-center gap-2 text-13-m', tried && blocker ? 'text-type-error' : 'text-type-2')}>
+                  <span className={cn('h-1.5 w-1.5 rounded-full', tried && blocker ? 'bg-(--ui--surface-dash-save-dot-blocker)' : 'bg-(--ui--surface-dash-save-dot)')} />
+                  {tried && blocker ? blocker.message : 'Unsaved changes'}
+                </span>
+              )}
+              <Button variant="outline" size="md" onClick={dismiss} disabled={!dirty}>Dismiss</Button>
+              <Button size="md" onClick={save} disabled={!dirty}>Save</Button>
+            </>
+          )}
+        />
+      </StickyBar>
+
+      {/* Preset: which saved settings this gallery uses. Whether to update it or save a new one is asked on Save. */}
+      <div className="mt-6 rounded-2xl border border-border bg-surface-1 p-4 md:p-5">
+        <p className="mb-1.5 text-12-m text-type-2">Preset</p>
+        <div className="flex items-center gap-2">
+          <Select
+            label="Settings preset"
+            value={draft.preset}
+            placeholder="No preset"
+            onChange={pickPreset}
+            action={{ label: 'New preset', icon: Plus, onClick: () => setCreating(true) }}
+            options={presets.list.map((p) => ({ value: p.id, label: p.id === presets.defaultId ? `${p.name} · Default` : p.name }))}
+            className="min-w-0 flex-1"
+          />
+          <IconButton variant="outline" size="lg" label="Manage presets" onClick={() => setManaging(true)}>
+            <GearSix size={20} />
+          </IconButton>
+        </div>
+        <p className="mt-1.5 text-12-r text-type-3">
+          {preset
+            ? 'Covers both access modes and what visitors can do. Links, expiry, approved people, passwords and sets stay with this gallery.'
+            : 'This gallery’s preset was deleted. Pick one, or save these settings as a new preset.'}
+        </p>
+      </div>
 
       {/* Who can open it */}
-      <div className="mt-8 rounded-2xl border border-border bg-surface-1 p-4 md:p-5">
+      <div className="mt-6 rounded-2xl border border-border bg-surface-1 p-4 md:p-5">
         <div>
           <Segmented
             label="Who can open this gallery"
@@ -268,7 +363,7 @@ export default function SettingsStep({ ws }) {
                       note={noteFor(s)}
                       onChange={(on) => toggle(s.id, on)}
                     >
-                      {s.expands && <Options id={s.id} d={cur} aud={aud} editCur={editCur} pinError={showError('pin')} clash={roles ? passwordClash(draft, aud) : null} sizesError={showError('sizes')} sets={sets} />}
+                      {s.expands && <Options id={s.id} d={cur} aud={aud} editCur={editCur} pinError={showError('pin')} clash={roles ? passwordClash(draft, aud) : null} sizesError={showError('sizes')} sets={sets} setRules={draft} onSetSettings={setSetOpen} />}
                     </SettingCard>
                   ))}
                 </div>
@@ -281,9 +376,28 @@ export default function SettingsStep({ ws }) {
         )}
       </div>
 
-      <SaveBar show={dirty} blocker={tried ? blocker?.message : null} onSave={save} onDismiss={dismiss} />
-      <ReviewAccess review={review?.kind === 'access' ? review : null} onCancel={() => setReview(null)} onSave={confirmSave} />
-      <HideAllImages copy={review?.kind === 'sets' ? review.setsOff : null} onCancel={() => setReview(null)} onSave={confirmSave} />
+      {phone && <SaveBar show={dirty} blocker={tried ? blocker?.message : null} onSave={save} onDismiss={dismiss} />}
+      <LeaveWithoutSaving open={!!leaveGuard.pending} onStay={leaveGuard.stay} onLeave={leaveGuard.leave} />
+      <SetSettings
+        title={setOpen}
+        rule={setOpen ? setRuleOf(draft, setOpen) : null}
+        url={setOpen ? `${window.location.origin}${galleryPath(ws.gallery.id)}?set=${setLinkSlug(setOpen)}` : ''}
+        pinError={tried && blocker?.field === 'setPin' && blocker.set === setOpen}
+        onChange={(fn) => edit((n) => { const r = setRuleOf(n, setOpen); fn(r); n.setRules[setOpen] = r })}
+        onClose={() => setSetOpen(null)}
+      />
+      <PresetPrompt
+        open={review?.kind === 'preset'}
+        preset={preset}
+        isDefault={preset?.id === presets.defaultId}
+        list={presets.list}
+        onCancel={() => setReview(null)}
+        onSave={(action) => { setReview(null); proceed(action) }}
+      />
+      <NewPreset open={creating} list={presets.list} onCancel={() => setCreating(false)} onCreate={createPreset} />
+      <ManagePresets open={managing} onOpenChange={setManaging} presets={presets} />
+      <ReviewAccess review={review?.kind === 'access' ? review : null} onCancel={() => setReview(null)} onSave={() => confirmSave(review.action)} />
+      <HideAllImages copy={review?.kind === 'sets' ? review.setsOff : null} onCancel={() => setReview(null)} onSave={() => confirmSave(review.action)} />
       <PersonModal
         open={adding}
         onOpenChange={setAdding}
@@ -364,16 +478,7 @@ function SettingCard({ id, setting: s, on, locked, note, onChange, children }) {
 }
 
 /** The options under a setting that's on. */
-function Options({ id, d, aud, editCur, pinError, clash, sizesError, sets }) {
-  // High res is sold through the store: the Digital Download product in this gallery's catalog.
-  useCatalogs() // re-reads when a catalog changes
-  const galleryId = useGalleryId()
-  const catalogId = getGallery(galleryId)?.catalogId
-  const photoProduct = catalogProduct(catalogId, 'digital-download')
-  const wholeProduct = catalogProduct(catalogId, 'digital-gallery')
-  const sellsDigital = photoProduct && !photoProduct.hidden
-    ? { price: Math.min(...photoProduct.options[0].values.map((v) => v.price)), files: photoProduct.options[0].values.length, gallery: wholeProduct && !wholeProduct.hidden ? Math.min(...wholeProduct.options[0].values.map((v) => v.price)) : null }
-    : null
+function Options({ id, d, aud, editCur, pinError, clash, sizesError, sets, setRules, onSetSettings }) {
   if (id === 'pin') {
     const empty = !d.pin.value
     // Red: another role already uses it, or Save was pressed without one.
@@ -419,7 +524,6 @@ function Options({ id, d, aud, editCur, pinError, clash, sizesError, sets }) {
   }
   if (id === 'downloads') {
     const dl = d.downloads
-    const selling = dl.image.sizes.high && !dl.image.highFree && !!sellsDigital
     return (
       <>
         <p className="rounded-xl bg-surface-2 px-3 py-2.5 text-12-r-p text-type-2">These rules apply to every download: one photo, a selection or the whole gallery.</p>
@@ -460,13 +564,15 @@ function Options({ id, d, aud, editCur, pinError, clash, sizesError, sets }) {
                 {!IMAGE_SIZES.some((z) => dl.image.sizes[z.id]) && <p className={cn('mt-1.5 text-12-r', sizesError ? 'text-type-error' : 'text-type-warning')}>Pick at least one size.</p>}
               </div>
               {dl.image.sizes.web && <WebSizeOptions web={dl.image.web} edit={(fn) => editCur((x) => fn(x.downloads.image.web))} />}
-              {dl.image.sizes.high && <HighResPrice product={sellsDigital} free={dl.image.highFree} onChange={(v) => editCur((x) => { x.downloads.image.highFree = v })} />}
+              {dl.image.sizes.high && (
+                <ResolutionSelect label="High res resolution" edges={HIGH_EDGES} value={dl.image.high.edge} onChange={(v) => editCur((x) => { x.downloads.image.high.edge = v })} />
+              )}
               <LimitField
                 label="Download limit"
                 disabled={!emailSignIn(d)}
                 hint={!emailSignIn(d)
                   ? `Limits count per visitor email. To set one, choose ${aud === 'anyone' ? 'Collect email on sign-up or Approved clients only' : `Collect email on sign-up or Approved ${rolePlural(aud).toLowerCase()} only`} under sign-in.`
-                  : selling ? 'Most free photos each visitor can download (per email). Bought photos don’t count.' : 'Most photos each visitor can download (per email).'}
+                  : 'Most photos each visitor can download (per email).'}
                 value={dl.image.limit}
                 onChange={(v) => editCur((x) => { x.downloads.image.limit = v })}
               />
@@ -491,14 +597,24 @@ function Options({ id, d, aud, editCur, pinError, clash, sizesError, sets }) {
     if (!sets.length) return <p className="text-center text-13-r text-type-3">No sets yet. Add them in Photos.</p>
     return (
       <div className="space-y-3">
+        {/* The checkbox is this audience's visibility; ⋯ opens the set's own rules, the same for everyone. */}
         {sets.map((t) => {
           const shown = !d.sets.hidden.includes(t)
+          const r = setRuleOf(setRules, t)
+          const tags = [r.pin.on && 'Password', !r.download && 'No downloads', !r.share && 'No sharing', r.link && 'Set link'].filter(Boolean)
           return (
-            <Checkbox key={t} checked={shown} onChange={(v) => editCur((x) => { x.sets.hidden = v ? x.sets.hidden.filter((h) => h !== t) : [...x.sets.hidden, t] })}>
-              {t}
-            </Checkbox>
+            <div key={t} className="flex items-center gap-2">
+              <Checkbox checked={shown} onChange={(v) => editCur((x) => { x.sets.hidden = v ? x.sets.hidden.filter((h) => h !== t) : [...x.sets.hidden, t] })} className="min-w-0 flex-1">
+                <span className="truncate">{t}</span>
+              </Checkbox>
+              <span className="flex shrink-0 flex-wrap justify-end gap-1 max-sm:hidden">
+                {tags.map((x) => <Tag key={x} size="md" tone="muted">{x}</Tag>)}
+              </span>
+              <IconButton variant="clear" size="sm" label={`Set settings for ${t}`} onClick={() => onSetSettings(t)}><DotsThree size={16} weight="bold" /></IconButton>
+            </div>
           )
         })}
+        <p className="text-12-r text-type-3">Ticked sets show {aud === 'anyone' ? 'in the gallery' : `to ${rolePlural(aud).toLowerCase()}`}. Use ⋯ for a set’s password, downloads, sharing and link; those apply to everyone.</p>
       </div>
     )
   }
@@ -633,6 +749,273 @@ function ReviewAccess({ review, onCancel, onSave }) {
   )
 }
 
+/**
+ * One set's own rules, for everyone who can see it: a password, whether its photos can be downloaded or
+ * shared, and a set link that opens only this set. Edits go to the page's draft (Save saves them).
+ * A centred dialog; a bottom sheet on phones.
+ */
+function SetSettings({ title, rule, url, pinError, onChange, onClose }) {
+  // Keeps the last set while the dialog animates out (title goes null on close).
+  const last = useRef({ title, rule })
+  if (title) last.current = { title, rule }
+  const r = rule ?? last.current.rule
+  const t = title ?? last.current.title
+  const badPin = pinError && r && !r.pin.value
+  return (
+    <Dialog
+      open={!!title}
+      onOpenChange={(o) => { if (!o) onClose() }}
+      size="sm"
+      title={t ? `Set settings · ${t}` : 'Set settings'}
+      description="These apply to everyone who can see this set."
+      footer={<Button size="xl" onClick={onClose}>Done</Button>}
+    >
+      {r && (
+        <div className="space-y-5 pb-1">
+          <div>
+            <SwitchRow
+              label="Password protection"
+              hint="Visitors enter this password to open the set. Until then it shows locked."
+              checked={r.pin.on}
+              onChange={(v) => onChange((x) => { x.pin.on = v })}
+            />
+            {r.pin.on && (
+              <div className="mt-2.5">
+                <Field
+                  size="md"
+                  corner="pill"
+                  variant="subtle"
+                  autoComplete="off"
+                  spellCheck={false}
+                  value={r.pin.value}
+                  onChange={(e) => { const v = e.target.value.replace(/[^A-Za-z0-9]/g, '').slice(0, 20); onChange((x) => { x.pin.value = v }) }}
+                  placeholder="1–20 letters or numbers"
+                  aria-label="Set password"
+                  aria-invalid={badPin}
+                  error={badPin}
+                  className="w-full"
+                />
+                {badPin && <p className="mt-1.5 text-12-r text-type-error">Enter 1–20 letters or numbers to save.</p>}
+              </div>
+            )}
+          </div>
+          <div className="space-y-3 border-t border-border pt-4">
+            <Checkbox checked={r.download} onChange={(v) => onChange((x) => { x.download = v })}>Photos in this set can be downloaded</Checkbox>
+            <Checkbox checked={r.share} onChange={(v) => onChange((x) => { x.share = v })}>Photos in this set can be shared</Checkbox>
+            <p className="text-12-r text-type-3">Only where Downloads and Sharing are on for the visitor.</p>
+          </div>
+          <div className="border-t border-border pt-4">
+            <SwitchRow
+              label="Set link"
+              hint={`Opens only this set. Visitors still sign in as the gallery asks${r.pin.on ? ', with the set password in place of the gallery password' : ''}. The link works once you save.`}
+              checked={r.link}
+              onChange={(v) => onChange((x) => { x.link = v })}
+            />
+            {r.link && (
+              <div className="mt-2.5 flex h-10 min-w-0 items-center rounded-full bg-surface-2 pl-4 pr-1">
+                <span className="min-w-0 flex-1 truncate text-13-r text-type-1">{url}</span>
+                <IconButton variant="clear" size="sm" label="Copy set link" onClick={async () => { try { await navigator.clipboard.writeText(url); notify('Set link copied') } catch { notify('Couldn’t copy — select the link and copy it') } }}><CopySimple size={16} /></IconButton>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </Dialog>
+  )
+}
+
+/** A label and hint with a Switch on the right. */
+function SwitchRow({ label, hint, checked, onChange }) {
+  return (
+    <div className="flex items-start gap-3">
+      <div className="min-w-0 flex-1">
+        <p className="text-14-m text-type-0">{label}</p>
+        <p className="mt-0.5 text-12-r text-type-3">{hint}</p>
+      </div>
+      <Switch checked={checked} onChange={onChange} label={label} />
+    </div>
+  )
+}
+
+/**
+ * Save's first question when settings the preset keeps changed: update the preset with them, or save them
+ * as a new preset (named here, optionally the default for new galleries). Either way this gallery saves
+ * them; galleries already made keep their own settings.
+ */
+function PresetPrompt({ open, preset, isDefault, list, onCancel, onSave }) {
+  const [choice, setChoice] = useState('update')
+  const [name, setName] = useState('')
+  const [makeDefault, setMakeDefault] = useState(false)
+  const [seen, setSeen] = useState(false)
+  if (open !== seen) {
+    setSeen(open)
+    if (open) { setChoice('update'); setName(''); setMakeDefault(false) }
+  }
+  // Keeps the last preset while the dialog animates out.
+  const last = useRef(preset)
+  if (preset) last.current = preset
+  const p = preset ?? last.current
+  const taken = name.trim() && nameTaken(list, name)
+  const ok = choice === 'update' || (name.trim() && !taken)
+  const submit = (e) => {
+    e?.preventDefault()
+    if (!ok) return
+    onSave(choice === 'update' ? { kind: 'update' } : { kind: 'new', name, makeDefault })
+  }
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(o) => { if (!o) onCancel() }}
+      title="Save changes to the preset?"
+      description={p && `This gallery uses “${p.name}”, and you changed settings that are part of it.`}
+      footer={(
+        <>
+          <Button variant="outline" size="xl" onClick={onCancel}>Cancel</Button>
+          <Button size="xl" disabled={!ok} onClick={submit}>Save</Button>
+        </>
+      )}
+    >
+      {p && (
+        <form onSubmit={submit} className="space-y-4 pb-1">
+          <Radios
+            label="What to do with the preset"
+            hideLabel
+            value={choice}
+            onChange={setChoice}
+            options={[
+              {
+                id: 'update',
+                label: `Update “${p.name}”`,
+                hint: isDefault
+                  ? 'This gallery and every gallery you create from now on get these settings. Galleries you’ve already made keep theirs.'
+                  : 'This gallery and any gallery you pick it for later get these settings. Galleries you’ve already made keep theirs.',
+              },
+              { id: 'new', label: 'Save as a new preset', hint: `“${p.name}” stays as it is. This gallery uses the new preset.` },
+            ]}
+          />
+          <Collapse open={choice === 'new'}>
+            <div className="space-y-3 pt-1">
+              <Field
+                label="Preset name"
+                value={name}
+                onChange={(e) => setName(e.target.value.slice(0, PRESET_NAME_MAX))}
+                placeholder="Weddings"
+                error={taken ? 'You already have a preset with this name' : null}
+                autoFocus
+              />
+              <Checkbox checked={makeDefault} onChange={setMakeDefault}>Use for new galleries</Checkbox>
+            </div>
+          </Collapse>
+          <button type="submit" hidden />
+        </form>
+      )}
+    </Dialog>
+  )
+}
+
+/**
+ * Manage presets: every preset, the default first marked Default. Make default picks the preset new
+ * galleries start from; Delete removes a preset (not Standard). Galleries that used it keep their settings.
+ * New presets are made from New preset on the page.
+ */
+function ManagePresets({ open, onOpenChange, presets }) {
+  const list = [...presets.list].sort((a, b) => (b.id === presets.defaultId) - (a.id === presets.defaultId))
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Manage presets"
+      description="New galleries start from the default preset. Changing or deleting a preset never changes galleries you’ve already made."
+      footer={<Button size="xl" onClick={() => onOpenChange(false)}>Done</Button>}
+    >
+      <div className="pb-1">
+        <ul className="divide-y divide-border rounded-xl border border-border">
+          {list.map((p) => {
+            const isDefault = p.id === presets.defaultId
+            return (
+              <li key={p.id} className="flex min-h-14 items-center gap-2 px-3 py-2">
+                <span className="flex min-w-0 flex-1 items-center gap-1.5">
+                  <span className="truncate text-14-m text-type-0">{p.name}</span>
+                  {isDefault && <Tag size="md" tone="dark">Default</Tag>}
+                </span>
+                {!isDefault && <Button variant="ghost" size="md" onClick={() => { presets.makeDefault(p.id); notify(`New galleries will use “${p.name}”`) }}>Make default</Button>}
+                {!p.builtIn && (
+                  <IconButton variant="clear" size="sm" label={`Delete ${p.name}`} onClick={() => { presets.remove(p.id); notify(`“${p.name}” deleted. Galleries that used it keep their settings.`) }}>
+                    <Trash size={16} />
+                  </IconButton>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+    </Dialog>
+  )
+}
+
+/**
+ * New preset: name the settings on this page (saved or not) as a preset, optionally the default for new
+ * galleries. This gallery switches to it; Save keeps that.
+ */
+function NewPreset({ open, list, onCancel, onCreate }) {
+  const [name, setName] = useState('')
+  const [makeDefault, setMakeDefault] = useState(false)
+  useEffect(() => { if (open) { setName(''); setMakeDefault(false) } }, [open])
+  const taken = name.trim() && nameTaken(list, name)
+  const ok = name.trim() && !taken
+  const submit = (e) => {
+    e?.preventDefault()
+    if (ok) onCreate({ name, makeDefault })
+  }
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(o) => { if (!o) onCancel() }}
+      title="New preset"
+      description="Saves the settings on this page as a preset you can pick for any gallery. Links, expiry, approved people, passwords and sets aren’t part of it."
+      footer={(
+        <>
+          <Button variant="outline" size="xl" onClick={onCancel}>Cancel</Button>
+          <Button size="xl" disabled={!ok} onClick={submit}>Create preset</Button>
+        </>
+      )}
+    >
+      <form onSubmit={submit} className="space-y-3 pb-1">
+        <Field
+          label="Preset name"
+          value={name}
+          onChange={(e) => setName(e.target.value.slice(0, PRESET_NAME_MAX))}
+          placeholder="Weddings"
+          error={taken ? 'You already have a preset with this name' : null}
+          autoFocus
+        />
+        <Checkbox checked={makeDefault} onChange={setMakeDefault}>Use for new galleries</Checkbox>
+        <button type="submit" hidden />
+      </form>
+    </Dialog>
+  )
+}
+
+/** Leaving the step with unsaved changes: stay (keep editing) or leave, which drops the changes. */
+function LeaveWithoutSaving({ open, onStay, onLeave }) {
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(o) => { if (!o) onStay() }}
+      size="sm"
+      title="Leave without saving?"
+      footer={(
+        <>
+          <Button variant="outline" size="xl" onClick={onStay}>Keep editing</Button>
+          <Button variant="negative" size="xl" onClick={onLeave}>Leave without saving</Button>
+        </>
+      )}
+    >
+      <p className="pb-1 text-14-r text-type-2">You have unsaved changes to this gallery’s settings. If you leave now, they’ll be lost.</p>
+    </Dialog>
+  )
+}
+
 /** Save's warning when every set was just turned off and access didn't change. */
 function HideAllImages({ copy, onCancel, onSave }) {
   return (
@@ -685,52 +1068,29 @@ function Radios({ label, hideLabel, value, onChange, options }) {
   )
 }
 
-/** Web size: its long edge (1,200 or 2,048px) and whether it's watermarked. */
+/** Web size: its resolution (long edge) and whether it's watermarked. */
 function WebSizeOptions({ web, edit }) {
   return (
     <div className="space-y-3">
-      <div>
-        <span className="mb-1.5 block text-12-m text-type-2">Web size</span>
-        <Select size="sm" variant="subtle"
-          label="Web size"
-          value={String(web.edge)}
-          onChange={(v) => edit((w) => { w.edge = Number(v) })}
-          options={WEB_EDGES.map((e) => ({ value: String(e), label: `${e.toLocaleString()}px long edge` }))}
-          className="w-[200px] max-sm:w-full"
-        />
-      </div>
+      <ResolutionSelect label="Web size resolution" edges={WEB_EDGES} value={web.edge} onChange={(v) => edit((w) => { w.edge = v })} />
       <Checkbox checked={web.watermark} onChange={(v) => edit((w) => { w.watermark = v })}>Watermark web-size downloads</Checkbox>
     </div>
   )
 }
 
-/**
- * Whether High res is free or paid. Paid High res is sold through the store's Digital Download product
- * (priced in Store), so the choice only exists while this gallery's catalog shows it.
- */
-function HighResPrice({ product, free, onChange }) {
-  if (!product) {
-    return (
-      <p className="flex gap-2 rounded-xl bg-surface-2 px-3 py-2.5 text-12-r-p text-type-2">
-        <Storefront size={16} className="mt-px shrink-0" />
-        <span>High res downloads are free. To charge for them, show <span className="text-type-0">Digital Download</span> in this gallery’s store catalog (Store).</span>
-      </p>
-    )
-  }
+/** A download size's resolution: one of `edges` (long edge in px; 0 = original file). */
+function ResolutionSelect({ label, edges, value, onChange }) {
   return (
-    <Radios
-      label="High res"
-      value={free ? 'free' : 'paid'}
-      onChange={(v) => onChange(v === 'free')}
-      options={[
-        {
-          id: 'paid',
-          label: `Paid · ${product.files > 1 ? 'from ' : ''}${money(product.price)} a photo`,
-          hint: `Sold as Digital Download in your store${product.files > 1 ? ` (${product.files} file sizes)` : ''}${product.gallery ? `, or from ${money(product.gallery)} for the whole gallery` : ''}. Visitors download it free once bought. Change prices in Store.`,
-        },
-        { id: 'free', label: 'Free', hint: 'Anyone with downloads can save the original file.' },
-      ]}
-    />
+    <div>
+      <span className="mb-1.5 block text-12-m text-type-2">{label}</span>
+      <Select size="sm" variant="subtle"
+        label={label}
+        value={String(value)}
+        onChange={(v) => onChange(Number(v))}
+        options={edges.map((e) => ({ value: String(e), label: edgeLabel(e) }))}
+        className="w-[220px] max-sm:w-full"
+      />
+    </div>
   )
 }
 

@@ -1,5 +1,5 @@
 import { readJSON } from '../../lib/persisted'
-import { forGallery, useGalleryId } from '../../data/galleries'
+import { forGallery, galleryKey, useGalleryId } from '../../data/galleries'
 
 // Gallery settings (the Settings step): who can open a gallery and what visitors can do in it.
 // Saved per gallery under galleryKey(id, 'access'). The step edits a draft and writes it on Save.
@@ -20,7 +20,11 @@ export const IMAGE_SIZES = [
 ]
 export const LIMIT_MAX = 99999
 /** Long edge of Web size downloads, in px. */
-export const WEB_EDGES = [1200, 2048]
+export const WEB_EDGES = [1200, 1600, 2048]
+/** Long edge of High res downloads, in px; 0 is the original file (a number, so saved values survive merge). */
+export const HIGH_EDGES = [3200, 4000, 0]
+/** A size's resolution as shown: "2,048px long edge" or "Original resolution". */
+export const edgeLabel = (edge) => (edge ? `${edge.toLocaleString()}px long edge` : 'Original resolution')
 
 /** Gallery links: `gallery.aftershoot.com/` + gallery name + ending. Only the gallery name is editable. */
 export const LINK_HOST = 'gallery.aftershoot.com/'
@@ -36,6 +40,61 @@ export const SIGN_IN = { anyone: ['none', 'collect', 'approved'], role: ['passwo
 export const emailSignIn = (d) => d.signIn === 'collect' || d.signIn === 'approved'
 export const PASSWORD_RE = /^[A-Za-z0-9]{1,20}$/
 
+// ---- Set rules (Settings → Sets → Set settings) ----
+// One rule per set, for everyone who can see it (visibility stays per audience, in `sets.hidden`). A set
+// allows downloads / sharing only when the audience's own Downloads / Sharing switch does too.
+
+/** A set's rules when it has none saved: no password, downloadable, shareable, no set link. */
+export const SET_RULE = { pin: { on: false, value: '' }, download: true, share: true, link: false }
+/** This set's rules (the defaults filled in). */
+export const setRuleOf = (s, title) => {
+  const r = s.setRules?.[title]
+  return { ...SET_RULE, ...r, pin: { ...SET_RULE.pin, ...r?.pin } }
+}
+/** Saved set rules, read safely: only well-formed entries, defaults filled in. */
+function cleanSetRules(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {}
+  const out = {}
+  for (const [title, r] of Object.entries(raw)) {
+    if (!r || typeof r !== 'object') continue
+    out[title] = {
+      pin: { on: r.pin?.on === true, value: typeof r.pin?.value === 'string' ? r.pin.value.replace(/[^A-Za-z0-9]/g, '').slice(0, 20) : '' },
+      download: r.download !== false,
+      share: r.share !== false,
+      link: r.link === true,
+    }
+  }
+  return out
+}
+/** A set's name in its link: `?set=portraits`. */
+export const setLinkSlug = (title) => slugify(title).replace(/-+/g, '-').replace(/^-|-$/g, '') || 'set'
+/** The set a set link opens (`?set=<slug>`), when that set exists and its link is on; else null. */
+export const setFromSlug = (s, slug, titles) => (slug ? titles.find((t) => setLinkSlug(t) === slug && setRuleOf(s, t).link) ?? null : null)
+
+/**
+ * Moves a set's settings when it's renamed (`to`) or deleted (`to` null): its rules and every audience's
+ * Set visibility entry, which are keyed by the set's title. Saved straight away, as the rename is.
+ */
+export function moveSetSettings(galleryId, from, to) {
+  // Never saved: nothing to move, and saving now would turn the gallery's open defaults into real settings.
+  if (readJSON(galleryKey(galleryId, 'access'), null) == null) return
+  const store = family(galleryId)
+  const s0 = store.get()
+  if (!(from in s0.setRules) && !Object.values(s0.data).some((d) => d.sets.hidden.includes(from))) return
+  store.set((s) => {
+    const next = structuredClone(s)
+    const rule = next.setRules[from]
+    delete next.setRules[from]
+    if (to && rule) next.setRules[to] = rule
+    for (const d of Object.values(next.data)) {
+      if (!d.sets.hidden.includes(from)) continue
+      d.sets.hidden = d.sets.hidden.filter((t) => t !== from)
+      if (to) d.sets.hidden.push(to)
+    }
+    return next
+  })
+}
+
 /** One audience's settings: the whole gallery ("anyone"), or one role. */
 const audience = ({ signIn, face, comments, hide, screenshot }) => ({
   signIn, // see SIGN_IN
@@ -48,7 +107,7 @@ const audience = ({ signIn, face, comments, hide, screenshot }) => ({
   favoriting: { on: true },
   hideImages: { on: hide }, // no bulk hide
   screenshot: { on: screenshot },
-  downloads: { on: true, pin: { on: false, code: '' }, personalUse: false, image: { on: true, sizes: { web: true, high: true }, highFree: false, limit: '', web: { edge: 2048, watermark: false } }, video: { on: true } },
+  downloads: { on: true, pin: { on: false, code: '' }, personalUse: false, image: { on: true, sizes: { web: true, high: true }, limit: '', web: { edge: 2048, watermark: false }, high: { edge: 0 } }, video: { on: true } },
   sharing: { on: true, image: true, video: true },
   sets: { on: true, hidden: [] }, // collection titles kept off the gallery; always on (no switch)
 })
@@ -57,11 +116,13 @@ const audience = ({ signIn, face, comments, hide, screenshot }) => ({
 export function defaults() {
   const guest = audience({ signIn: 'collect', face: true, comments: false, hide: false, screenshot: true })
   return {
+    preset: 'standard', // the settings preset this gallery uses (presets.js); an id no longer saved means it was deleted
     mode: 'anyone', // 'anyone' | 'roles'
     roles: ['client', 'guest'],
     singleLink: true, // one link for every role, or one link per role
     slug: { custom: false, value: '' }, // the gallery name in the link; not custom = from the title
     expiry: { all: '' }, // the gallery's one expiry date for every link, yyyy-mm-dd, '' = never
+    setRules: {}, // set title → its own rules (SET_RULE), for every audience; sets with none use the defaults
     data: {
       anyone: audience({ signIn: 'none', face: false, comments: false, hide: false, screenshot: false }),
       client: audience({ signIn: 'approved', face: true, comments: true, hide: true, screenshot: false }),
@@ -104,15 +165,26 @@ export function normalize(s) {
     d.approved.on = d.signIn === 'approved'
     // The download limit is counted per visitor email: no email sign-in, no limit.
     if (!emailSignIn(d)) d.downloads.image.limit = ''
+    // Downloads are always free (no paid High res); a resolution outside the lists goes back to its default.
+    const img = d.downloads.image
+    delete img.highFree
+    if (!WEB_EDGES.includes(img.web.edge)) img.web.edge = 2048
+    if (!HIGH_EDGES.includes(img.high.edge)) img.high.edge = 0
     // Set visibility has no switch: settings saved with it off showed every set, so keep showing them all.
     if (!d.sets.on) { d.sets.on = true; d.sets.hidden = [] }
   }
+  // A set whose rules are all back to the defaults keeps no entry.
+  for (const t of Object.keys(next.setRules ?? {})) if (JSON.stringify(setRuleOf(next, t)) === JSON.stringify(SET_RULE)) delete next.setRules[t]
   // Required passwords are stored as on, not just shown as on.
   for (const r of ROLES) if (pinRequired(next, r.id)) next.data[r.id].pin.on = true
   return next
 }
 
-const load = (key) => normalize(merge(defaults(), upgrade(readJSON(key, {}))))
+// `setRules` is keyed by set title, so merge() (which only keeps the defaults' keys) can't carry it over.
+const load = (key) => {
+  const raw = upgrade(readJSON(key, {}))
+  return normalize({ ...merge(defaults(), raw), setRules: cleanSetRules(raw?.setRules) })
+}
 const family = forGallery('access', load)
 
 /** This gallery's saved settings: `[settings, set]`. */
@@ -172,6 +244,9 @@ export function saveBlocker(s) {
     if (d.downloads.on && d.downloads.image.on && !IMAGE_SIZES.some((z) => d.downloads.image.sizes[z.id])) {
       return { message: `Pick at least one image size${of(a)}`, aud: a, field: 'sizes' }
     }
+  }
+  for (const [t, r] of Object.entries(s.setRules ?? {})) {
+    if (r.pin.on && !PASSWORD_RE.test(r.pin.value)) return { message: `Enter a password of 1–20 letters or numbers for “${t}”`, aud: null, field: 'setPin', set: t }
   }
   // Roles never share a password, on one link or a link each (not case-sensitive).
   if (s.mode === 'roles') {
@@ -249,7 +324,17 @@ export function accessChanges(before, after, title) {
     add('roles', 'Roles', list(before), list(after))
   }
 
+  // Set passwords and set links change who can open a set; downloadable / shareable don't.
+  const setPin = (s, t) => (setRuleOf(s, t).pin.on ? `On · ${setRuleOf(s, t).pin.value || '—'}` : 'Off')
+  const setLink = (s, t) => (setRuleOf(s, t).link ? 'On' : 'Off')
   let other = before.expiry.all !== after.expiry.all ? 1 : 0
+  for (const t of new Set([...Object.keys(before.setRules ?? {}), ...Object.keys(after.setRules ?? {})])) {
+    if (setPin(before, t) !== setPin(after, t)) add(`set-pin-${t}`, 'Set password', setPin(before, t), setPin(after, t), t)
+    if (setLink(before, t) !== setLink(after, t)) add(`set-link-${t}`, 'Set link', setLink(before, t), setLink(after, t), t)
+    const r = (s) => setRuleOf(s, t)
+    if (r(before).download !== r(after).download) other += 1
+    if (r(before).share !== r(after).share) other += 1
+  }
   for (const aud of audiences(after)) {
     const prev = previousAudience(before, after, aud)
     if (!prev) continue

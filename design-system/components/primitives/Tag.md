@@ -5,7 +5,7 @@ A short status or price label next to a title. Not interactive.
 | | |
 |---|---|
 | Source | `src/components/ui/atoms.jsx` (`export function Tag`) |
-| Used in | The price tags on `SizePrompt` size cards ("Free", "$15", "from $9", "Yours"); order and item statuses in the dashboard's Orders (`OrderParts.jsx`); the plan status in Account. At `size="md"` in dashboard rows and tiles (the dashboard's own Tag was merged into it): Hidden, Edited, Yours, Published, Draft, album statuses, Cover, Optional, New. |
+| Used in | Order and item statuses in the dashboard's Orders (`OrderParts.jsx`); the plan status in Account. At `size="md"` in dashboard rows and tiles (the dashboard's own Tag was merged into it): Hidden, Edited, Yours, Published, Draft, album statuses, Cover, Optional, New. |
 | Built on | `cn()` |
 
 ## Anatomy
@@ -78,4 +78,4 @@ One or two words or a price. Sentence case.
 
 ## Known gaps
 
-- `11-SB` is a subheading token, which DesignSystem.md says should be uppercase; tags use it in sentence case, as `SizePrompt` does.
+- `11-SB` is a subheading token, which DesignSystem.md says should be uppercase; tags use it in sentence case.

@@ -51,13 +51,13 @@ export default {
   title: 'Gallery/DownloadPane',
   component: DownloadPane,
   parameters: { ...specDocs(spec), layout: 'fullscreen', docs: { ...specDocs(spec).docs, story: { inline: false, height: '720px' } } },
-  args: { rules: { highFree: true }, downloaded: 0, pick: 0, initial: 'favs', initialSize: undefined, hiddenCount: 0, onStarted: fn() },
+  args: { rules: {}, downloaded: 0, pick: 0, initial: 'favs', initialSize: undefined, hiddenCount: 0, onStarted: fn() },
   argTypes: {
-    rules: { control: 'object', description: 'Story only: `{ pin?, limit?, highFree?, web?, high? }` (Settings → Downloads); null = settings never saved' },
+    rules: { control: 'object', description: 'Story only: `{ pin?, limit?, web?, high?, webEdge?, highEdge? }` (Settings → Downloads; highEdge 0 = original); null = settings never saved' },
     downloaded: { control: { type: 'number', min: 0 }, description: 'Story only: photos this visitor downloaded before' },
     pick: { control: { type: 'number', min: 0 }, description: 'Story only: photos in the selection (adds the "Selected photos" source)' },
     initial: { control: 'select', options: ['pick', 'all', 'favs', 'set:wall', 'c:Portraits'] },
-    initialSize: { control: 'select', options: [undefined, 'web', 'high', 'file:original', 'file:px3600', 'file:px2800'] },
+    initialSize: { control: 'select', options: [undefined, 'web', 'high'] },
     clientKey: { control: false },
     open: { control: false }, onClose: { control: false }, dl: { control: false }, sources: { control: false },
     sizePref: { control: false }, onSizePref: { control: false }, gallery: { control: false },
@@ -74,31 +74,26 @@ const clickDownload = async (canvasElement) => {
 
 // ── Pick ────────────────────────────────────────────────────────────────────
 
-export const Pick = { name: 'Pick (free sizes)' }
+export const Pick = { name: 'Pick' }
 
 export const PickWithLimit = {
   name: 'Pick with a download limit',
-  args: { rules: { highFree: true, limit: 100 }, downloaded: 12 },
+  args: { rules: { limit: 100 }, downloaded: 12 },
 }
 
 export const OverTheLimit = {
   name: 'Over the limit',
-  args: { rules: { highFree: true, limit: 100 }, downloaded: 90, initial: 'all' },
+  args: { rules: { limit: 100 }, downloaded: 90, initial: 'all' },
 }
 
 export const NoDownloadsLeft = {
   name: 'No downloads left',
-  args: { rules: { highFree: true, limit: 50 }, downloaded: 50 },
+  args: { rules: { limit: 50 }, downloaded: 50 },
 }
 
-export const HighResForSale = {
-  name: 'High res for sale (several versions)',
-  args: { rules: null, pick: 6, initial: 'pick', initialSize: 'file:original' },
-}
-
-export const HighResWholeGallery = {
-  name: 'High res, whole gallery',
-  args: { rules: null, initial: 'all', initialSize: 'file:px2800' },
+export const Resolutions = {
+  name: 'Picked resolutions',
+  args: { rules: { webEdge: 1200, highEdge: 3200 }, initialSize: 'high' },
 }
 
 export const OneSize = {
@@ -119,7 +114,7 @@ export const HiddenAndOverlap = {
 
 export const Pin = {
   name: 'Download PIN',
-  args: { rules: { highFree: true, pin: '2580' } },
+  args: { rules: { pin: '2580' } },
   play: async ({ canvasElement }) => {
     await clickDownload(canvasElement)
   },
@@ -127,14 +122,14 @@ export const Pin = {
 
 export const WrongPin = {
   name: 'Wrong PIN',
-  args: { rules: { highFree: true, pin: '2580' } },
+  args: { rules: { pin: '2580' } },
   play: async ({ canvasElement }) => {
     const body = await clickDownload(canvasElement)
     await userEvent.type(await body.findByLabelText('Download PIN'), '1111')
   },
 }
 
-// ── Preparing, done, added ──────────────────────────────────────────────────
+// ── Preparing, done ──────────────────────────────────────────────────
 
 export const Preparing = {
   name: 'Preparing (simulated zip)',
@@ -146,19 +141,10 @@ export const Preparing = {
 
 export const Done = {
   name: 'Done',
-  args: { rules: { highFree: true, limit: 500 } },
+  args: { rules: { limit: 500 } },
   play: async ({ canvasElement }) => {
     const body = await clickDownload(canvasElement)
     await body.findByText('Your download has started', {}, { timeout: 8000 })
-  },
-}
-
-export const AddedToCart = {
-  name: 'Added to cart',
-  args: { rules: null, pick: 3, initial: 'pick', initialSize: 'file:original' },
-  play: async ({ canvasElement }) => {
-    const body = page(canvasElement)
-    await userEvent.click(await body.findByRole('button', { name: /^Add to cart/ }))
   },
 }
 
@@ -167,12 +153,6 @@ export const AddedToCart = {
 export const Phone = {
   name: 'Phone',
   args: PickWithLimit.args,
-  globals: { viewport: { value: 'phone' } },
-}
-
-export const PhoneHighRes = {
-  name: 'Phone, High res for sale',
-  args: HighResForSale.args,
   globals: { viewport: { value: 'phone' } },
 }
 

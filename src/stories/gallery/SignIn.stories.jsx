@@ -9,13 +9,14 @@ import { coverPhoto, gallery, overlayParameters, photos, withGallery } from './f
 
 // Passwords and the approved email used by these stories (the photographer sets them in Settings).
 const PASSWORD = 'golden26'
+const SET_PASSWORD = 'family'
 const APPROVED = { id: 'lexie', name: 'Lexie Morgan', email: 'lexie@example.com', phone: '' }
 
 /**
  * Gallery settings (photographer-dashboard/gallery/access.js) for one sign-in setup, starting from the
  * dashboard's defaults. Every audience gets the same password so any role's password step can be passed.
  */
-function accessFor({ mode = 'anyone', signIn = 'none', pin = false, face = false, scope = 'all', expired = false, singleLink = true, roles = ['client', 'guest', 'vendor'] }) {
+function accessFor({ mode = 'anyone', signIn = 'none', pin = false, face = false, scope = 'all', expired = false, singleLink = true, roles = ['client', 'guest', 'vendor'], setPin = null }) {
   const a = accessDefaults()
   a.mode = mode
   a.roles = roles
@@ -29,6 +30,8 @@ function accessFor({ mode = 'anyone', signIn = 'none', pin = false, face = false
   d.signIn = signIn
   d.pin.on = pin
   d.faceSearch = { on: face, scope }
+  // A set link (`?set=portraits`) to a set with its own password: SET_PASSWORD.
+  if (setPin) a.setRules = { Portraits: { pin: { on: true, value: SET_PASSWORD }, download: true, share: true, link: true } }
   return a
 }
 
@@ -36,11 +39,11 @@ function accessFor({ mode = 'anyone', signIn = 'none', pin = false, face = false
  * SignIn with a working session: each step passed is saved and the next one shows, using the real
  * `resolveVisitor`. When none are left, a stand-in for the gallery offers to start again.
  */
-function Demo({ access, roleParam = null }) {
+function Demo({ access, roleParam = null, setParam = null }) {
   const [session, setRaw] = useState(null)
   const visitor = useMemo(
-    () => resolveVisitor({ access, configured: true, embedded: false, roleParam, session }),
-    [access, roleParam, session]
+    () => resolveVisitor({ access, configured: true, embedded: false, roleParam, setParam, session }),
+    [access, roleParam, setParam, session]
   )
   const setSession = (patch) => setRaw((s) => (patch == null ? null : { ...(s ?? {}), ...patch }))
   if (!visitor.expired && visitor.steps.length === 0) {
@@ -57,7 +60,7 @@ function Demo({ access, roleParam = null }) {
   return <SignIn gallery={gallery} cover={coverPhoto} photos={photos} state={{ visitor, session, setSession }} />
 }
 
-const story = (setup, roleParam) => ({ render: () => <Demo access={accessFor(setup)} roleParam={roleParam} /> })
+const story = (setup, roleParam, setParam) => ({ render: () => <Demo access={accessFor(setup)} roleParam={roleParam} setParam={setParam} /> })
 
 export default {
   title: 'Gallery/SignIn',
@@ -140,4 +143,9 @@ export const PhonePassword = {
   name: 'Phone, password',
   globals: { viewport: { value: 'phone' } },
   ...story({ pin: true }),
+}
+
+export const SetPassword = {
+  name: 'Set link with a set password',
+  ...story({ pin: true, setPin: true }, null, 'portraits'),
 }

@@ -11,6 +11,7 @@ import { NAME_LIMIT } from '../../gallery/lib/library'
 import { BottomCTA, Empty, FileDropOverlay, PageHeader, ease, useFileDrop } from '../components/ui'
 import { SelectionBar, BarButton } from '../components/SelectionBar'
 import { usePhone, useTopOffset } from '../lib/hooks'
+import { moveSetSettings } from './access'
 
 const MIME = 'application/x-store-v3-photos' // photo ids being dragged inside the dashboard
 const ALL = '__all'
@@ -119,7 +120,8 @@ export default function PhotosStep({ ws }) {
     } else if (value && value !== naming.from) {
       if (collections.includes(value)) notify(`There’s already a collection called “${value}”`)
       else {
-        library.renameCollection(naming.from, value)
+        const name = library.renameCollection(naming.from, value)
+        if (name !== naming.from) moveSetSettings(ws.gallery.id, naming.from, name) // its password, link and visibility follow it
         setActive(value)
       }
     }
@@ -130,6 +132,7 @@ export default function PhotosStep({ ws }) {
     const n = counts[name] ?? 0
     if (n && !window.confirm(`Delete “${name}”? Its ${plural(n, 'photo')} move to “${to}”.`)) return
     library.deleteCollection(name, to)
+    moveSetSettings(ws.gallery.id, name, null)
     setActive(ALL)
     notify(`Deleted “${name}”${n ? ` — photos moved to ${to}` : ''}`)
   }

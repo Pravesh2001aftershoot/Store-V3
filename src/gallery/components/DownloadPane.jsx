@@ -1,13 +1,10 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Check, FileZip, Handbag, Images, Info, LockSimple } from '@phosphor-icons/react'
-import { useNavigate } from 'react-router-dom'
-import { useStore } from '../../state/store'
-import { Button, ChoiceCard, ChoiceGroup, Dialog, DialogBody, DialogHeader, Tabs } from '../../components/ui'
-import { cn, money } from '../../lib/utils'
+import { Check, FileZip, Images, Info, LockSimple } from '@phosphor-icons/react'
+import { Button, ChoiceCard, Dialog, DialogBody, DialogHeader, Tabs } from '../../components/ui'
+import { cn } from '../../lib/utils'
 import { downloadPhotos } from '../lib/actions'
-import { addOrderToCart, fitAllowance } from '../lib/downloads'
-import { GalleryOffer, OrderSummary } from './BuyDownloads'
+import { fitAllowance } from '../lib/downloads'
 
 const ease = [0.22, 1, 0.36, 1]
 /** Up to this many photos are saved as real files. Above it the zip is simulated (prototype). */
@@ -24,13 +21,9 @@ const plural = (n, word = 'photo') => `${n.toLocaleString()} ${word}${n === 1 ? 
  * `dl` comes from useDownloads(). `onStarted(sourceIds)` runs once the files are on their way.
  * `sizePref` is the size saved for single photos ("Remember my choice", or null to ask each time); the
  * pane starts on it, and its "Single photos" switch changes it with `onSizePref(sizeId | null)`.
- * `initialSize` overrides that (e.g. 'high' when opened from "Whole gallery in high res").
- *
- * High res sold in the store (dl.rules.paid): Web size is free and counts against the limit; High res
- * is bought. With High res chosen the pane shows the price (photos already bought are free; past the
- * whole-gallery price the order becomes the Whole Gallery Download), and Download becomes "Add to cart ·
- * $X", which puts the order in the store cart (addOrderToCart) and shows "Added to cart" with Checkout.
- * Bought photos download in High res for free and don't use the allowance.
+ * `initialSize` overrides that. `blockedSets`: the names of sets whose photos can't be downloaded
+ * (Settings → Sets); `sources` already leave their photos out, and the pane says so. Downloads are free: each size shows the resolution the photographer
+ * picked (its hint), and every new photo counts against the limit whatever its size.
  */
 export default function DownloadPane({ open, onClose, ...props }) {
   return (
@@ -45,13 +38,12 @@ export default function DownloadPane({ open, onClose, ...props }) {
 //
 //   pick ──pin──▶ pin ──start──▶ preparing ──ready──▶ done
 //    │  └───────────start───────▲  (2+ photos)          ▲
-//    │                          └──start (1 photo)──────┘  (from pick or pin)
-//    └──added──▶ added
+//                               └──start (1 photo)──────┘  (from pick or pin)
 //   back: any step other than pick → pick
 //
-// Each step carries what it shows: `job` ({ photos, sourceIds, sizeLabel, file, paid }) on preparing
-// and done, `order` (the quote put in the cart) on added. Events that don't apply to the current step
-// are ignored. Side effects (saving the files, adding to the cart) run in the handlers, not here.
+// Each step carries what it shows: `job` ({ photos, sourceIds, sizeLabel, file }) on preparing and
+// done. Events that don't apply to the current step are ignored. Side effects (saving the files) run
+// in the handlers, not here.
 
 const FLOW_START = { step: 'pick', dir: 1 }
 
@@ -64,8 +56,6 @@ function flowReducer(s, a) {
       return { step: a.job.photos.length === 1 ? 'done' : 'preparing', dir: 1, job: a.job }
     case 'ready':
       return s.step === 'preparing' ? { step: 'done', dir: 1, job: s.job } : s
-    case 'added':
-      return s.step === 'pick' ? { step: 'added', dir: 1, order: a.order } : s
     case 'back':
       return s.step === 'pick' ? s : { ...FLOW_START, dir: -1 }
     default:
@@ -73,15 +63,13 @@ function flowReducer(s, a) {
   }
 }
 
-function Pane({ onClose, sources, initial, initialSize, dl, sizePref, onSizePref, gallery, hiddenCount, onStarted }) {
+function Pane({ onClose, sources, initial, initialSize, dl, sizePref, onSizePref, gallery, hiddenCount, blockedSets = [], onStarted }) {
   const { rules } = dl
   const [flow, send] = useReducer(flowReducer, FLOW_START)
   const { step, dir } = flow
   // The sources ticked, in the order chosen. Whole gallery is all-or-nothing: it already has everything.
   const [chosen, setChosen] = useState(() => [sources.some((s) => s.id === initial && s.photos.length) ? initial : 'all'])
   const [size, setSize] = useState(() => [initialSize, sizePref].find((id) => rules.sizes.some((z) => z.id === id)) ?? rules.sizes[0]?.id)
-  const store = useStore()
-  const nav = useNavigate()
   const bodyRef = useRef(null)
 
   const toggle = (id) => setChosen((cur) => {
@@ -91,17 +79,13 @@ function Pane({ onClose, sources, initial, initialSize, dl, sizePref, onSizePref
   })
   const picked = sources.filter((s) => chosen.includes(s.id))
   const photos = mergePhotos(picked, sources.find((s) => s.id === 'all')?.photos ?? [])
-  const everything = sources.find((s) => s.id === 'all')?.photos ?? []
-  // High res for sale: priced, and outside the free allowance.
-  const paidSize = dl.isPaid(size)
-  const quote = paidSize ? dl.quote(photos, everything, size) : null
-  const fit = paidSize ? { take: photos, fresh: 0, cut: 0 } : fitAllowance(photos, dl.isNew, dl.left)
+  const fit = fitAllowance(photos, dl.isNew, dl.left)
   // Ticked sources can share photos (a set made from a collection); each downloads once.
   const overlap = picked.reduce((sum, s) => sum + s.photos.length, 0) - photos.length
   const sizeLabel = rules.sizes.find((z) => z.id === size)?.label ?? rules.sizes[0]?.label
 
   const deliver = (j) => {
-    if (!j.paid) dl.record(j.photos)
+    dl.record(j.photos)
     if (j.photos.length <= REAL_FILES_MAX) downloadPhotos(j.photos)
     onStarted?.(j.sourceIds)
   }
@@ -114,23 +98,16 @@ function Pane({ onClose, sources, initial, initialSize, dl, sizePref, onSizePref
       sourceIds: picked.map((s) => s.id),
       sizeLabel,
       file: take.length === 1 ? take[0].name : `${gallery.title} – ${zipName(picked)}.zip`,
-      paid: paidSize,
     }
     if (take.length === 1) deliver(job)
     send({ type: 'start', job })
   }
 
-  // High res not bought yet: the order goes to the store cart instead (no PIN needed to buy).
-  const toCart = () => {
-    addOrderToCart(store, quote)
-    send({ type: 'added', order: quote })
-  }
-
-  const start = () => (quote?.count ? toCart() : dl.locked ? send({ type: 'pin' }) : run())
+  const start = () => (dl.locked ? send({ type: 'pin' }) : run())
   const back = () => send({ type: 'back' })
 
-  const title = step === 'pin' ? 'Download PIN' : step === 'added' ? 'Added to cart' : 'Download'
-  
+  const title = step === 'pin' ? 'Download PIN' : 'Download'
+
   return (
     <>
       <DialogHeader
@@ -168,20 +145,7 @@ function Pane({ onClose, sources, initial, initialSize, dl, sizePref, onSizePref
                 dl={dl}
                 photographer={gallery.photographer}
                 hiddenCount={hiddenCount}
-                quote={quote}
-                galleryCount={everything.length}
-                onWholeGallery={() => { setChosen(['all']); if (!dl.isPaid(size)) setSize(rules.paid.full) }}
-              />
-            )}
-            {step === 'added' && (
-              <AddedStep
-                order={flow.order}
-                galleryCount={everything.length}
-                itemCount={store.totals.itemCount}
-                onCheckout={() => { onClose(); nav('/checkout') }}
-                onCart={() => { onClose(); nav('/cart') }}
-                onAgain={back}
-                onClose={onClose}
+                blockedSets={blockedSets}
               />
             )}
             {step === 'pin' && <PinStep photographer={gallery.photographer} onUnlock={(code) => dl.unlock(code) && (run(), true)} />}
@@ -194,7 +158,7 @@ function Pane({ onClose, sources, initial, initialSize, dl, sizePref, onSizePref
       </DialogBody>
 
       {step === 'pick' && (
-        <PickFooter picked={picked} photos={photos} fit={fit} dl={dl} sizeLabel={sizeLabel} quote={quote} onStart={start} />
+        <PickFooter picked={picked} photos={photos} fit={fit} dl={dl} sizeLabel={sizeLabel} onStart={start} />
       )}
     </>
   )
@@ -218,18 +182,8 @@ function mergePhotos(picked, order) {
 const zipName = (picked) =>
   picked.length <= 2 ? picked.map((s) => s.label).join(' + ') : `${picked[0].label} + ${picked.length - 1} more`
 
-function PickStep({ sources, chosen, onToggle, overlap, size, onSize, sizePref, onSizePref, dl, photographer, hiddenCount, quote, galleryCount, onWholeGallery }) {
+function PickStep({ sources, chosen, onToggle, overlap, size, onSize, sizePref, onSizePref, dl, photographer, hiddenCount, blockedSets }) {
   const { rules } = dl
-  // Paid file versions (Digital Download). One shows as "High res" in the pill; several share a
-  // "High res" tab (from the lowest price) with the versions listed under it.
-  const paidSizes = rules.sizes.filter((z) => dl.isPaid(z.id))
-  const freeSizes = rules.sizes.filter((z) => !dl.isPaid(z.id))
-  const tiers = paidSizes.length > 1
-    ? [...freeSizes, { id: 'paid', label: 'High res', price: rules.paid.from, from: true }]
-    : rules.sizes.map((z) => (dl.isPaid(z.id) ? { ...z, label: 'High res' } : z))
-  const tier = paidSizes.length > 1 && dl.isPaid(size) ? 'paid' : size
-  const lastPaid = useRef(null)
-  if (dl.isPaid(size)) lastPaid.current = size
   // Ungrouped sources first, then each group under its heading, in the order they come.
   const groups = []
   for (const s of sources) {
@@ -244,31 +198,17 @@ function PickStep({ sources, chosen, onToggle, overlap, size, onSize, sizePref, 
         <p className="mb-2 text-11-sb uppercase text-type-2">Size</p>
         {rules.sizes.length > 1 ? (
           <>
-            {/* With several paid file versions, the pill picks Web size or High res and the versions list below. */}
             <Tabs
               variant="fill"
               size="sm"
               role="radiogroup"
               label="Size"
-              items={tiers.map((z) => ({ id: z.id, label: z.label, count: rules.paid ? (z.price ? `${z.from ? 'from ' : ''}${money(z.price)}` : 'Free') : undefined }))}
-              value={tier}
-              onChange={(id) => onSize(id === 'paid' ? (paidSizes.some((x) => x.id === lastPaid.current) ? lastPaid.current : rules.paid.full) : id)}
+              items={rules.sizes.map((z) => ({ id: z.id, label: z.label }))}
+              value={size}
+              onChange={onSize}
             />
-            <AnimatePresence initial={false}>
-              {tier === 'paid' && paidSizes.length > 1 && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.3, ease }}
-                  className="overflow-hidden"
-                >
-                  <FileChoices sizes={paidSizes} value={size} onPick={onSize} notes={rules.paid.versions} className="pt-2" />
-                </motion.div>
-              )}
-            </AnimatePresence>
             <p className="mt-1.5 text-12-r text-type-3">{rules.sizes.find((z) => z.id === size)?.hint}</p>
-            <SingleSize sizes={paidSizes.length > 1 ? freeSizes : tiers} all={rules.sizes} value={sizePref} onChange={onSizePref} />
+            <SingleSize sizes={rules.sizes} value={sizePref} onChange={onSizePref} />
           </>
         ) : (
           <p className="text-14-r text-type-1">
@@ -277,16 +217,7 @@ function PickStep({ sources, chosen, onToggle, overlap, size, onSize, sizePref, 
         )}
       </div>
 
-      {quote ? (
-        <OrderSummary quote={quote} galleryCount={galleryCount} />
-      ) : (
-        rules.limit != null && <Allowance limit={rules.limit} used={dl.used} left={dl.left} photographer={photographer} />
-      )}
-      {rules.paid && !dl.ownsAll && !(quote && chosen.includes('all')) && (
-        <div className="-mt-3">
-          <GalleryOffer quote={quote ?? dl.quote([], [])} galleryCount={galleryCount} onPick={onWholeGallery} />
-        </div>
-      )}
+      {rules.limit != null && <Allowance limit={rules.limit} used={dl.used} left={dl.left} photographer={photographer} />}
 
       <div role="group" aria-label="What to download" className="space-y-5">
         {groups.map((g) => (
@@ -299,8 +230,9 @@ function PickStep({ sources, chosen, onToggle, overlap, size, onSize, sizePref, 
             </div>
           </div>
         ))}
-        {(overlap > 0 || hiddenCount > 0) && (
+        {(overlap > 0 || hiddenCount > 0 || blockedSets.length > 0) && (
           <div className="space-y-1 text-12-r text-type-3">
+            {blockedSets.length > 0 && <p>Photos in {blockedSets.length === 1 ? blockedSets[0] : `${blockedSets.length} sets`} can’t be downloaded, so they aren’t included.</p>}
             {overlap > 0 && <p>{plural(overlap)} {overlap === 1 ? 'is' : 'are'} in more than one of these, so {overlap === 1 ? 'it downloads' : 'they download'} once.</p>}
             {hiddenCount > 0 && <p>Photos you’ve hidden aren’t included.</p>}
           </div>
@@ -315,31 +247,7 @@ function PickStep({ sources, chosen, onToggle, overlap, size, onSize, sizePref, 
  * "Single photos": the size a tile or full-screen download uses without asking (Web size / High res), or
  * Ask every time. The same setting as "Remember my choice" in SizePrompt. Changing it downloads nothing.
  */
-/**
- * The paid file versions under "High res" (Digital Download): compact radio rows with the version's
- * label, its note and the price. `notes`: the version
- * values (`rules.paid.versions`); `price(z)` replaces the price text (e.g. "Yours" for a bought one).
- */
-function FileChoices({ sizes, value, onPick, notes, price, className }) {
-  return (
-    <ChoiceGroup label="File" className={cn('gap-1.5', className)}>
-      {sizes.map((z) => (
-        <ChoiceCard
-          key={z.id}
-          size="sm"
-          indicator="start"
-          selected={value === z.id}
-          onClick={() => onPick(z.id)}
-          title={<span className="truncate">{z.label}</span>}
-          description={notes.find((v) => v.id === z.version)?.note}
-          aside={price ? price(z) : money(z.price)}
-        />
-      ))}
-    </ChoiceGroup>
-  )
-}
-
-function SingleSize({ sizes, all = sizes, value, onChange }) {
+function SingleSize({ sizes, value, onChange }) {
   const options = [...sizes, { id: 'ask', label: 'Ask every time' }]
   const current = value ?? 'ask'
   return (
@@ -356,7 +264,7 @@ function SingleSize({ sizes, all = sizes, value, onChange }) {
       />
       <p className="mt-1.5 text-12-r text-type-3">
         {value
-          ? `Downloading one photo from the gallery or full screen saves it in ${all.find((z) => z.id === value)?.label} without asking.`
+          ? `Downloading one photo from the gallery or full screen saves it in ${sizes.find((z) => z.id === value)?.label} without asking.`
           : 'Downloading one photo from the gallery or full screen asks which size first.'}
       </p>
     </div>
@@ -425,7 +333,7 @@ function SourceRow({ source, on, onPick, isNew }) {
   )
 }
 
-function PickFooter({ picked, photos, fit, dl, sizeLabel, quote, onStart }) {
+function PickFooter({ picked, photos, fit, dl, sizeLabel, onStart }) {
   const n = photos.length
   const limited = dl.rules.limit != null
   const uses = Math.min(fit.fresh, dl.left)
@@ -434,13 +342,10 @@ function PickFooter({ picked, photos, fit, dl, sizeLabel, quote, onStart }) {
   const label = !picked.length ? 'Choose what to download'
     : !n ? 'Nothing to download'
     : !fit.take.length ? 'No downloads left'
-    : quote?.count ? `Add to cart · ${money(quote.total)}`
     : fit.cut > 0 ? `Download ${fit.take.length.toLocaleString()} of ${n.toLocaleString()}`
     : `Download ${plural(n)}`
 
-  const summary = (quote
-    ? [sizeLabel, plural(n), quote.owned > 0 && !quote.whole && (quote.count ? `${quote.owned.toLocaleString()} already yours` : 'already yours')]
-    : [sizeLabel, limited && n > 0 && (uses ? `uses ${plural(uses, 'download')}` : 'free re-download')])
+  const summary = [sizeLabel, limited && n > 0 && (uses ? `uses ${plural(uses, 'download')}` : 'free re-download')]
     .filter(Boolean)
     .join(' · ')
 
@@ -592,7 +497,7 @@ function DoneStep({ job, dl, onAgain, onClose }) {
       <p className="mt-0.5 text-13-r tabular-nums text-type-2">
         {plural(n)} · {job.sizeLabel}
       </p>
-      {dl.rules.limit != null && !job.paid && (
+      {dl.rules.limit != null && (
         <p className="mt-4 rounded-full bg-surface-2 px-3 py-1 text-12-r tabular-nums text-type-1">
           {dl.left ? `${plural(dl.left, 'download')} left` : 'No downloads left'}
         </p>
@@ -600,35 +505,6 @@ function DoneStep({ job, dl, onAgain, onClose }) {
       <div className="mt-6 grid w-full gap-2">
         <Button size="2xl" onClick={onClose}>Done</Button>
         <Button size="xl" variant="ghost" onClick={onAgain}>Download something else</Button>
-      </div>
-    </div>
-  )
-}
-
-/** The High res order went to the store cart: what was added, then Checkout / View cart / back. */
-function AddedStep({ order, galleryCount, itemCount, onCheckout, onCart, onAgain, onClose }) {
-  return (
-    <div className="flex flex-col items-center pt-2 text-center">
-      <motion.span
-        initial={{ scale: 0.4, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 0.35, ease }}
-        className="grid h-14 w-14 place-items-center rounded-full bg-success text-static-white"
-      >
-        <Handbag size={24} />
-      </motion.span>
-      <p className="mt-5 text-20-m text-type-0">In your cart</p>
-      <p className="mt-1 text-14-m tabular-nums text-type-1">
-        {order.whole ? `Whole Gallery Download · ${order.label}` : `Digital Download · ${order.label} · ${plural(order.count)}`} · {money(order.total)}
-      </p>
-      <p className="mt-1 max-w-[320px] text-13-r text-type-2">
-        {order.whole ? `All ${plural(galleryCount)}, ${order.label.toLowerCase()}, ${order.note.toLowerCase()}.` : `${order.label}, ${order.note.toLowerCase()}.`} Pay at checkout and {order.whole || order.count > 1 ? 'they unlock' : 'it unlocks'} here straight away.
-      </p>
-      <div className="mt-6 grid w-full gap-2">
-        <Button size="2xl" onClick={onCheckout}>Checkout</Button>
-        <Button variant="outline" size="2xl" onClick={onCart}>View cart ({itemCount.toLocaleString()})</Button>
-        <Button size="xl" variant="ghost" onClick={onAgain}>Download something else</Button>
-        <Button size="xl" variant="ghost" onClick={onClose}>Keep browsing</Button>
       </div>
     </div>
   )

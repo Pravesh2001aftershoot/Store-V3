@@ -6,6 +6,7 @@ import { rolePlural } from '../../photographer-dashboard/gallery/access'
 import { formatDate } from '../../photographer-dashboard/gallery/share'
 import { SCAN_MATCH, personById, withFaces } from '../data/faces'
 import { emailOk, isApproved } from '../lib/visitor'
+import { setRuleOf } from '../../photographer-dashboard/gallery/access'
 import { ScanStep } from './FacePane'
 
 const ease = [0.22, 1, 0.36, 1]
@@ -18,7 +19,8 @@ const ROLE_INFO = {
 
 /**
  * The sign-in screen in front of a client gallery, built from the photographer's Settings step
- * (lib/visitor.js decides which steps apply): pick a role → email → password → face scan. Each step
+ * (lib/visitor.js decides which steps apply): pick a role → email → password → face scan. A set link
+ * (`?set=`) to a set with a password asks for the set's password in place of the gallery's. Each step
  * saves to the visitor's session as it's passed; the gallery opens once none are left.
  * An expired link shows a dead end instead.
  *
@@ -89,6 +91,14 @@ export default function SignIn({ gallery, cover, photos, state }) {
                 />
               )}
               {step === 'password' && <PasswordStep gallery={gallery} code={visitor.d.pin.value} onPass={(password) => pass({ password })} />}
+              {step === 'setPassword' && (
+                <PasswordStep
+                  gallery={gallery}
+                  code={setRuleOf({ setRules: visitor.setRules }, visitor.scope).pin.value}
+                  set={visitor.scope}
+                  onPass={(v) => pass({ setPins: { ...session?.setPins, [visitor.scope]: v } })}
+                />
+              )}
               {step === 'face' && <FaceStep photos={photos} scope={visitor.d.faceSearch.scope} onPass={(face) => pass({ face })} />}
             </motion.div>
           </AnimatePresence>
@@ -205,12 +215,14 @@ function EmailStep({ gallery, aud, d, approved, initial, onPass }) {
 }
 
 /** Letters and numbers, 4–20. Checked on Open gallery; a wrong one shakes, clears and says so. */
-function PasswordStep({ gallery, code: expected, onPass }) {
+/** The gallery password, or with `set` a set link's set password (1–20 characters, so any length counts). */
+function PasswordStep({ gallery, code: expected, set, onPass }) {
   const [code, setCode] = useState('')
   const [wrong, setWrong] = useState(0) // bumped per wrong try: remounts the field to replay the shake
+  const min = set ? 1 : 4
 
   const tryCode = (c) => {
-    if (c.length < 4) return
+    if (c.length < min) return
     if (c === expected) return onPass(c)
     setWrong((w) => w + 1)
     setCode('')
@@ -218,7 +230,11 @@ function PasswordStep({ gallery, code: expected, onPass }) {
 
   return (
     <form onSubmit={(e) => { e.preventDefault(); tryCode(code) }}>
-      <Heading icon={LockSimple} title="Enter the password" body={`${gallery.photographer} shared a password for this gallery with you.`} />
+      <Heading
+        icon={LockSimple}
+        title={set ? `Enter the password for ${set}` : 'Enter the password'}
+        body={set ? `${gallery.photographer} shared a password for this set with you.` : `${gallery.photographer} shared a password for this gallery with you.`}
+      />
       {/* Remounted per wrong try (`key`) to replay the shake. */}
       <motion.div
         key={wrong}
@@ -236,7 +252,7 @@ function PasswordStep({ gallery, code: expected, onPass }) {
           }}
           type="password"
           autoComplete="off"
-          aria-label="Gallery password"
+          aria-label={set ? 'Set password' : 'Gallery password'}
           aria-invalid={wrong > 0 && !code}
           error={wrong > 0 && !code}
           placeholder="Password"
@@ -245,8 +261,8 @@ function PasswordStep({ gallery, code: expected, onPass }) {
       <p className="mt-2 min-h-[18px] text-12-r text-type-error" aria-live="polite">
         {wrong > 0 && !code ? `That password isn’t right. Check the message from ${gallery.photographer}.` : ''}
       </p>
-      <Button type="submit" size="2xl" className="mt-3 w-full" disabled={code.length < 4}>
-        Open gallery
+      <Button type="submit" size="2xl" className="mt-3 w-full" disabled={code.length < min}>
+        {set ? 'Open set' : 'Open gallery'}
       </Button>
     </form>
   )

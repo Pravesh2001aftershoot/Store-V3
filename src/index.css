@@ -676,6 +676,13 @@
   --ui--surface-select-option-focus: var(--surface-2);
   --ui--text-select-option: var(--type-1);
   --ui--text-select-option-selected: var(--type-0);
+  /* Select action row (the `action` prop): one row above the options, then a divider */
+  --ui--surface-select-action: transparent;
+  --ui--surface-select-action-hover: var(--surface-2);
+  --ui--surface-select-action-active: var(--surface-2);
+  --ui--surface-select-action-focus: var(--surface-2);
+  --ui--text-select-action: var(--type-0);
+  --ui--border-select-divider: var(--edge-4);
   /* BottomSheet (Select.jsx): the phone sheet behind Select and Menu; its close button is an IconButton (ghost) */
   --ui--surface-sheet: var(--surface-1);
   --ui--surface-sheet-backdrop: var(--scrim-40);

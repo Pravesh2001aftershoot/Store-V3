@@ -4,7 +4,7 @@ import { CaretLeft, CaretRight, DownloadSimple, Eye, EyeSlash, Handbag, Heart, S
 import { downloadPhoto, sharePhoto } from '../lib/actions'
 import { useDownloadAction } from '../lib/downloads'
 import { LeftBadge, downloadLabel } from './Photo'
-import { usePermissions } from '../lib/visitor'
+import { setAllows, usePermissions } from '../lib/visitor'
 import { Button, IconButton } from '../../components/ui'
 import Watermark from '../../components/Watermark'
 
@@ -119,7 +119,7 @@ export default function Lightbox({ photos, index, onIndex, onClose, favorites, o
               >
                 {hidden.has(photo.id) ? <Eye size={20} /> : <EyeSlash size={20} />}
               </IconButton>}
-              {(!dl || dl.allowed) && (
+              {(!dl || dl.allowed) && setAllows(can, photo, 'download') && (
                 <IconButton
                   onClick={() => (dl ? dl.one(photo) : downloadPhoto(photo))}
                   variant="dark" size="lg" className="relative"
@@ -130,7 +130,7 @@ export default function Lightbox({ photos, index, onIndex, onClose, favorites, o
                   <LeftBadge left={dl?.left} dark />
                 </IconButton>
               )}
-              {can.share && (
+              {can.share && setAllows(can, photo, 'share') && (
                 <IconButton onClick={() => sharePhoto(photo)} variant="dark" size="lg" aria-label="Share photo" title="Share">
                   <ShareNetwork size={20} />
                 </IconButton>

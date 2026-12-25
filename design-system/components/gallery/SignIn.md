@@ -18,6 +18,7 @@ The full-screen sign-in in front of a protected client gallery: the cover photo 
    - **Role**: role cards.
    - **Email**: label, field, error line, Continue, privacy note.
    - **Password**: masked field, error line, Open gallery.
+   - **Set password** (`setPassword`, a set link to a set with its own password): the same `PasswordStep` with `set`: masked field, error line, Open set.
    - **Face**: the Find people scan, then "Is this you?".
    - **Expired**: heading only.
 6. **Footer line**: "Shared privately by {photographer}".
@@ -40,6 +41,7 @@ The screen has one look. Its steps differ:
 | `role` | none | One card per role in `visitor.roles` (client, guest, vendor) |
 | `email` | `EnvelopeSimple` | Email field + Continue; privacy note unless the approved list is on |
 | `password` | `LockSimple` | Password field + Open gallery |
+| `setPassword` | `LockSimple` | Set password field + Open set. Replaces `password` on a set link (`?set=<set-name>`, `visitor.scope`) whose set has a password; accepts 1–20 characters (the gallery password needs 4); passing saves `session.setPins[scope]` |
 | `face` | none | `ScanStep`, then the match: selfie + matched face, "Yes, that’s me", "That’s not me, scan again" |
 | `expired` | `CalendarX` | None |
 
@@ -142,6 +144,7 @@ CLAUDE.md phone rules:
 - Role: "Welcome", "How do you know {client}? Pick one to open the gallery." Cards: "I’m the client" ("The gallery is for you: {client}"), "I’m a guest" ("You were there and want to see the photos"), "I’m a vendor" ("You worked on the day, e.g. planner, florist or venue").
 - Email (approved list): "Sign in with your email", "Use the email address {photographer} sent this gallery to." Otherwise: "Enter your email", "{photographer} asks for your email before you view {title}." Label "Email", placeholder "you@example.com", "Continue". Note: "{photographer} will see that you visited. Your email isn’t shared with anyone else." Errors: "Enter a valid email address", "This email isn’t on the list for {roles}. Use the address the link was sent to, or ask {photographer} to add you."
 - Password: "Enter the password", "{photographer} shared a password for this gallery with you.", placeholder "Password", "Open gallery". Error: "That password isn’t right. Check the message from {photographer}."
+- Set password: "Enter the password for {set}", "{photographer} shared a password for this set with you.", placeholder "Password", `aria-label` "Set password", "Open set". Same error line. Story: Gallery/SignIn "Set link with a set password".
 - Face: "Scan your face to sign in", "We’ll open the gallery on the photos you’re in." / "We’ll use it to find the photos you’re in." Match: "Is this you?", "We found you in N photo(s). You’ll see the photos you’re in." / "… You can show just those from People.", "Yes, that’s me", "That’s not me, scan again".
 - Expired: "This link has expired", "The link to {title} stopped working on {date}. Ask {photographer} for a new one."
 

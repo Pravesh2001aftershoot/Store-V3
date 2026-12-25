@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Plus } from '@phosphor-icons/react'
 import { Select } from '../../components/ui'
 import { SELECT_CORNER_NAMES, SELECT_SIZE_NAMES, SELECT_VARIANT_NAMES } from '../../components/ui/Select'
 import { specDocs } from '../../../.storybook/specDocs'
@@ -73,6 +74,13 @@ export const Looks = {
   ),
 }
 
+/** An action row at the top of the list (`action`), above a divider: picking it runs the action and keeps the value. The dashboard's Settings preset dropdown uses it for "New preset". */
+export const WithAction = {
+  name: 'With an action row',
+  args: { label: 'Settings preset', value: 'standard', options: [{ value: 'standard', label: 'Standard · Default' }, { value: 'weddings', label: 'Weddings' }], action: { label: 'New preset', icon: Plus, onClick: () => {} }, className: 'w-[280px]' },
+  argTypes: { value: { control: 'select', options: ['standard', 'weddings'] } },
+}
+
 export const Phone = {
   name: 'Phone (bottom sheet)',
   globals: { viewport: { value: 'phone' } },
@@ -88,6 +96,7 @@ export const Tokens = {
         groups={[
           ['trigger', ['surface-select', 'surface-select-muted', 'surface-select-subtle', 'border-select', 'border-select-muted', 'border-select-hover', 'border-select-focus', 'text-select', 'text-select-placeholder', 'text-select-caret']],
           ['option (phone sheet)', ['surface-select-option', 'surface-select-option-hover', 'surface-select-option-active', 'surface-select-option-focus', 'text-select-option', 'text-select-option-selected']],
+          ['action row (action prop)', ['surface-select-action', 'surface-select-action-hover', 'surface-select-action-active', 'surface-select-action-focus', 'text-select-action', 'border-select-divider']],
           ['BottomSheet', ['surface-sheet', 'surface-sheet-backdrop', 'surface-sheet-handle', 'text-sheet-title']],
         ]}
       />

@@ -11,6 +11,7 @@ import { ease } from '../components/ui'
 import { InlineName } from '../components/InlineName'
 import { usePhone } from '../lib/hooks'
 import SendToGallery from './SendToGallery'
+import { moveSetSettings } from './access'
 
 const TABS = [{ id: 'images', label: 'Images' }, { id: 'videos', label: 'Videos' }]
 const WIDTH = 280 // docked width; photos sit two to a row
@@ -74,13 +75,15 @@ function Panel({ ws, onClose }) {
   }
   const rename = (from, to) => {
     if (library.collections.includes(to)) return notify(`There’s already a set called “${to}”`)
-    library.renameCollection(from, to)
+    const name = library.renameCollection(from, to)
+    if (name !== from) moveSetSettings(ws.gallery.id, from, name) // its password, link and visibility follow it
   }
   const deleteSet = (c) => {
     const to = library.collections.find((x) => x !== c)
     const n = photos.filter((p) => p.collection === c).length
     if (n && !window.confirm(`Delete “${c}”? Its ${plural(n, 'photo')} move to “${to}”.`)) return
     library.deleteCollection(c, to)
+    moveSetSettings(ws.gallery.id, c, null)
     notify(`Deleted “${c}”`)
   }
   const setCover = (p) => { media.choose(p.id); notify('Cover photo updated') }

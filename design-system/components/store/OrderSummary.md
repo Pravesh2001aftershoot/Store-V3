@@ -8,8 +8,6 @@ The checkout summary card: every cart line with its thumbnail and price, then a 
 | Used in | `CheckoutShell` only (with `<Totals>` as its child), so on `Checkout` and `Payment`. 1 use. |
 | Built on | `useStore()`, `LineThumb` / `PartSummary` / `lineParts` / `lineTitle` from `CartBits`, `lineSubtotal()`, `money()` |
 
-Not the same component as the gallery's `OrderSummary` in `src/gallery/components/BuyDownloads.jsx` (the high-res quote box in `DownloadPane` and `SizePrompt`).
-
 ## Anatomy
 
 1. **Card**: bordered `surface-1` (#ffffff) box.
@@ -93,7 +91,6 @@ None of its own. `CheckoutShell` doesn't animate the summary either.
 
 ## Known gaps
 
-- Shares its name with the gallery's `OrderSummary` in `BuyDownloads.jsx`.
 - The title is a `<p>`, not a heading.
 - No compare-at (struck) price per line, unlike `CartDrawer` and the Cart page.
 - `max-h-[320px]` is a one-off value.

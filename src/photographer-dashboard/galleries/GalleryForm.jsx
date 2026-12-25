@@ -9,6 +9,7 @@ import { notify } from '../../gallery/lib/actions'
 import { copyDesign } from '../../gallery/lib/sampleDesign'
 import { finishWelcome } from '../auth/auth'
 import { TextField } from '../../gallery/templates/cover/controls'
+import { seedGalleryAccess } from '../gallery/presets'
 
 export const UNTITLED = 'Untitled gallery'
 
@@ -28,6 +29,8 @@ export function useNewGallery() {
     let title = UNTITLED
     for (let k = 2; titles.has(title); k++) title = `${UNTITLED} ${k}`
     const g = create({ title, catalogId: catalogs[0]?.id, template })
+    // Its settings start as a copy of the default preset.
+    seedGalleryAccess(g.id)
     // A new gallery starts on the sample it was started from, else on the default design; a template is picked in Design › Gallery info.
     if (template) copyDesign(template, g.id)
     // Making a gallery ends the welcome screen, wherever it's made from (the welcome's Create your first

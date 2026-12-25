@@ -1,11 +1,11 @@
 # Allowance
 
-A grey card that tells a gallery visitor how many of the photographer's free downloads they have left, with a bar and a short note.
+A grey card that tells a gallery visitor how many of the photographer's downloads they have left, with a bar and a short note.
 
 | | |
 |---|---|
 | Source | `src/gallery/components/DownloadPane.jsx` (`export function Allowance`) |
-| Used in | `DownloadPane` pick step (with a download limit, while no High res order is quoted), `SizePrompt` ("Download photo", above Size, with a per-photo `note`; hidden while High res is picked with High res for sale) |
+| Used in | `DownloadPane` pick step (with a download limit), `SizePrompt` ("Download photo", above Size, with a per-photo `note`). Every size counts the same (downloads are free) |
 | Built on | framer-motion (`motion.div` for the bar width) |
 
 ## Anatomy
@@ -89,7 +89,6 @@ Fixed size, one row.
 
 - **Do:** show it only when the photographer set a limit (`rules.limit != null`).
 - **Do:** pass a `note` that says what the current action costs when the card sits beside a single download.
-- **Don't:** show it next to a High res order; paid files don't use the allowance. Use `OrderSummary` there.
 
 ## Known gaps
 
