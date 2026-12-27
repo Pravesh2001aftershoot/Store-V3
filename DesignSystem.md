@@ -401,7 +401,7 @@ Storybook: each component's › Tokens (L1) story (BottomSheet's are on Select).
 
 ### Foundation component tokens (L1)
 
-The other shared components in `src/components/ui/` (both sides) read their own L1 tokens too, named `--ui--{surface|text|border|ring}-{component}[-{part}][-{state}]`, each pointing at a semantic token: 13 tokens (Accordion, CollapsibleCard, Eyebrow, Spinner). With this, no component token in `src/index.css` points at an L0 primitive. The photographer dashboard's own components (`src/photographer-dashboard/components/`) have a separate `--ui--*-dash-*` set (49 tokens, also on semantic tokens), listed in the dashboard's DesignSystem.md › Colour tokens (L1). Storybook: each component's › Tokens (L1) story.
+The other shared components in `src/components/ui/` (both sides) read their own L1 tokens too, named `--ui--{surface|text|border|ring}-{component}[-{part}][-{state}]`, each pointing at a semantic token: 13 tokens (Accordion, CollapsibleCard, Eyebrow, Spinner). With this, no component token in `src/index.css` points at an L0 primitive. The photographer dashboard's own components (`src/photographer-dashboard/components/`) have a separate `--ui--*-dash-*` set (77 tokens, also on semantic tokens), listed in the dashboard's DesignSystem.md › Colour tokens (L1). Storybook: each component's › Tokens (L1) story.
 
 | Component | Tokens (`--ui--` omitted) → semantic |
 |---|---|

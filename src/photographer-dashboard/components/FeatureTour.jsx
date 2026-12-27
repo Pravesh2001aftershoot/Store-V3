@@ -124,8 +124,8 @@ export function FeatureIntro({ open, onStart, onClose }) {
         <Carousel label="What you can do" items={FEATURES.map((f) => <FeatureCard key={f.title} feature={f} />)} className="max-sm:order-2" />
         <div className="flex flex-col justify-center max-sm:order-1 max-sm:pr-8">
           <Eyebrow>New here?</Eyebrow>
-          <h2 className="mt-2 text-30-m text-type-0 max-sm:text-24-m">Take a guided tour</h2>
-          <p className="mt-2 text-14-r-p text-type-2">
+          <h2 className="mt-2 text-30-m text-(--ui--text-dash-feature-intro-title) max-sm:text-24-m">Take a guided tour</h2>
+          <p className="mt-2 text-14-r-p text-(--ui--text-dash-feature-intro-body)">
             A quick walk through your portfolio, website, print store, album designer and account. It takes about a minute, and you can skip it any time.
           </p>
           <div className="mt-6 flex flex-col gap-2 max-sm:hidden">
@@ -149,14 +149,14 @@ function FeatureCard({ feature: f }) {
   const Icon = f.icon
   return (
     <div>
-      <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-surface-2">
+      <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-(--ui--surface-dash-feature-card-photo)">
         <img src={photo.thumb ?? photo.src} alt="" draggable={false} className="h-full w-full object-cover" />
-        <span className="absolute left-3 top-3 grid h-10 w-10 place-items-center rounded-full bg-surface-1 text-type-0">
+        <span className="absolute left-3 top-3 grid h-10 w-10 place-items-center rounded-full bg-(--ui--surface-dash-feature-card-icon) text-(--ui--text-dash-feature-card-icon)">
           <Icon size={20} />
         </span>
       </div>
-      <p className="mt-4 text-18-m text-type-0">{f.title}</p>
-      <p className="mt-1 text-14-r-p text-type-2">{f.body}</p>
+      <p className="mt-4 text-18-m text-(--ui--text-dash-feature-card-title)">{f.title}</p>
+      <p className="mt-1 text-14-r-p text-(--ui--text-dash-feature-card-body)">{f.body}</p>
     </div>
   )
 }
