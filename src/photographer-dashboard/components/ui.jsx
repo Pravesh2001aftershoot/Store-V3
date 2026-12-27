@@ -127,12 +127,12 @@ export function FileDropOverlay({ open, title }) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.15 }}
-          className="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-surface-0-90 p-6 backdrop-blur-sm"
+          className="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-(--ui--surface-dash-file-drop-scrim) p-6 backdrop-blur-sm"
         >
-          <div className="flex flex-col items-center rounded-3xl border-2 border-dashed border-edge-0 bg-surface-1 px-12 py-10 text-center shadow-xl">
+          <div className="flex flex-col items-center rounded-3xl border-2 border-dashed border-(--ui--border-dash-file-drop) bg-(--ui--surface-dash-file-drop) px-12 py-10 text-center text-(--ui--text-dash-file-drop-title) shadow-xl">
             <UploadSimple size={24} />
-            <p className="mt-3 text-20-m text-type-0">{title}</p>
-            <p className="mt-1 text-13-r text-type-2">{UPLOAD_FORMATS}</p>
+            <p className="mt-3 text-20-m">{title}</p>
+            <p className="mt-1 text-13-r text-(--ui--text-dash-file-drop-hint)">{UPLOAD_FORMATS}</p>
           </div>
         </motion.div>
       )}

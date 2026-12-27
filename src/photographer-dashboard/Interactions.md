@@ -315,7 +315,7 @@ The Website tab edits every public page. Its first control is a **Website | Port
 The editor has four parts (Profile, Intro, Work, Contact), picked like the gallery's Design parts rather than with tabs. The open part is `?part=` in the URL (Profile when docked and none is given). Picking a part moves the preview: Profile and Intro → the top of the page, Work → Selected work, Contact → the closing section. The editor is titled "Customize profile" / "Customize intro" / "Customize work" / "Customize contact".
 
 ### Docked
-- A parts rail on the far right: one 44px icon per part (Profile, Intro, Work, Contact). Hovering or focusing an icon shows its name and hint in a tooltip to the left; the active one gets a sliding `surface-2` highlight and a filled icon.
+- A parts rail on the far right: one 40px round icon per part (Profile, Intro, Work, Contact). Hovering or focusing an icon shows its name and hint in a tooltip to the left; the active one gets a sliding `surface-2` highlight and a filled icon.
 - The editor for the picked part is always open between the preview and the rail; it has no ✕ or Done.
 - The preview toolbar's last button hides or shows the editor column; picking a part shows it again.
 

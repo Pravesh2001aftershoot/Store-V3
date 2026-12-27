@@ -930,7 +930,34 @@
   /* InlineName: the text before editing (the field itself is the shared Field) */
   --ui--surface-dash-inline-name-hover: var(--surface-2);
   --ui--text-dash-inline-name-icon: var(--type-3);
-  /* Modal */
+  /* StepRail: the gallery workspace's left-hand step rail (the buttons are IconButton `clear`) */
+  --ui--surface-dash-step-rail: var(--surface-1);
+  --ui--border-dash-step-rail: var(--edge-4);
+  --ui--border-dash-step-rail-divider: var(--edge-4);
+  --ui--surface-dash-step-rail-pill: var(--primary);
+  --ui--text-dash-step-rail-pill: var(--primary-foreground);
+  /* PartsRail: the docked editors' right-hand icon rail (the buttons are IconButton `clear`) */
+  --ui--surface-dash-parts-rail: var(--surface-1);
+  --ui--border-dash-parts-rail: var(--edge-4);
+  --ui--border-dash-parts-rail-divider: var(--edge-4);
+  --ui--surface-dash-parts-rail-pill: var(--surface-2);
+  --ui--surface-dash-parts-rail-dot: var(--success);
+  --ui--ring-dash-parts-rail-dot: var(--surface-1);
+  --ui--surface-dash-parts-rail-muted-dot: var(--warning);
+  /* FileDropOverlay: the full-screen "drop to add" card */
+  --ui--surface-dash-file-drop-scrim: var(--surface-0-90);
+  --ui--surface-dash-file-drop: var(--surface-1);
+  --ui--border-dash-file-drop: var(--edge-0);
+  --ui--text-dash-file-drop-title: var(--type-0);
+  --ui--text-dash-file-drop-hint: var(--type-2);
+  /* FeatureTour: the intro dialog and its feature cards (the steps are the shared Coachmark) */
+  --ui--text-dash-feature-intro-title: var(--type-0);
+  --ui--text-dash-feature-intro-body: var(--type-2);
+  --ui--surface-dash-feature-card-photo: var(--surface-2);
+  --ui--surface-dash-feature-card-icon: var(--surface-1);
+  --ui--text-dash-feature-card-icon: var(--type-0);
+  --ui--text-dash-feature-card-title: var(--type-0);
+  --ui--text-dash-feature-card-body: var(--type-2);
   /* PreviewFrame */
   --ui--surface-dash-preview: var(--surface-2);
   --ui--surface-dash-preview-toolbar: var(--surface-1);

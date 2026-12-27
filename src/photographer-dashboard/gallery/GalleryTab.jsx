@@ -1,12 +1,14 @@
 import { useState } from 'react'
-import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
+import { Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, ChartBar, Images, PaintBrush, ShareNetwork, SidebarSimple, SlidersHorizontal } from '@phosphor-icons/react'
+import { ChartBar, Images, PaintBrush, ShareNetwork, SidebarSimple, SlidersHorizontal } from '@phosphor-icons/react'
 import { GalleryProvider } from '../../data/galleries'
 import { useGalleryData } from '../../gallery/lib/useGalleryData'
 import { cn } from '../../lib/utils'
 import { ease } from '../components/ui'
-import { IconButton, Tooltip } from '../../components/ui'
+import PartsRail from '../components/PartsRail'
+import StepRail from '../components/StepRail'
+import { IconButton } from '../../components/ui'
 import { useDocked, useTopOffset } from '../lib/hooks'
 import { useGalleryWorkspace } from './useGalleryWorkspace'
 import PhotosStep from './PhotosStep'
@@ -59,7 +61,16 @@ function Workspace({ data, step }) {
     // Step rail on the left, then the content; on Design (docked) the parts rail on the right.
     // Design is a workspace: it fills the screen instead of scrolling.
     <div className="flex" style={design ? { height: `calc(100svh - ${top}px)` } : undefined}>
-      <StepRail step={step} ws={ws} top={top} tour={tour} empty={empty} />
+      <StepRail
+        label="Gallery steps"
+        layoutId="gallery-step"
+        steps={STEPS}
+        step={step}
+        base={ws.base}
+        top={top}
+        back={{ to: '/dashboard/galleries', label: 'Back to galleries', title: 'Back', detail: 'All galleries' }}
+        footer={<TourButton onStart={tour.start} disabled={empty} />}
+      />
       <ImagePanel open={panel && design && !empty} onClose={() => setPanel(false)} ws={ws} top={top} />
       <div className={cn('min-w-0 flex-1', design && 'flex flex-col')}>
         {/* Design's preview toolbar starts with the image panel toggle. */}
@@ -69,7 +80,7 @@ function Workspace({ data, step }) {
         {step === 'share' && <ShareStep ws={ws} />}
         {step === 'analytics' && <AnalyticsStep ws={ws} />}
       </div>
-      <PartsRail step={step} ws={ws} top={top} empty={empty} />
+      <DesignPartsRail step={step} ws={ws} top={top} empty={empty} />
       <GalleryTour tour={tour} />
     </div>
   )
@@ -85,67 +96,12 @@ function PanelToggle({ open, onToggle }) {
 }
 
 /**
- * Icon-only rail docked on the left edge: Back (to the Galleries grid), then the five steps —
- * Photos, Design, Settings, Share, Analytics — stacked vertically, and at the bottom the tour's replay
- * button (`TourButton`). Sticks under the top bar while the page scrolls. Hovering or focusing an icon
- * shows its name and hint in a tooltip to the right (not on phones).
+ * Design only, when its editor is docked (≥ 960px): the shared parts rail on the right edge, beside the
+ * editor column. Gallery info first, a divider, then the four looks (Cover, Grid, Headings, Footer),
+ * grouped for the guided tour (`design-looks`); each is a link that switches the open editor (`?part=`).
+ * Slides in and out with the step; tooltips open to the left.
  */
-function StepRail({ step, ws, top, tour, empty }) {
-  return (
-    <nav
-      aria-label="Gallery steps"
-      className="sticky z-30 flex w-14 shrink-0 flex-col self-start border-r border-border bg-surface-1 md:w-16"
-      style={{ top, height: `calc(100svh - ${top}px)` }}
-    >
-      <div className="flex justify-center pt-3">
-        <Link
-          to="/dashboard/galleries"
-          aria-label="Back to galleries"
-          className="group relative grid h-11 w-11 place-items-center rounded-xl text-type-2 transition-colors hover:bg-surface-2 hover:text-type-0"
-        >
-          <ArrowLeft size={20} />
-          <Tooltip side="right" title="Back" detail="All galleries" />
-        </Link>
-      </div>
-      <span aria-hidden className="mx-auto my-2 block h-px w-8 bg-border" />
-      <ul className="flex flex-col items-center gap-2 pb-3">
-        {STEPS.map((s) => {
-          const active = s.id === step
-          const Icon = s.icon
-          return (
-            <li key={s.id}>
-              <Link
-                to={`${ws.base}/${s.id}`}
-                data-tour={`step-${s.id}`}
-                aria-label={s.label}
-                aria-current={active ? 'page' : undefined}
-                className={cn(
-                  'group relative grid h-11 w-11 place-items-center rounded-xl transition-colors',
-                  active ? 'text-primary-foreground' : 'text-type-2 hover:bg-surface-2 hover:text-type-0'
-                )}
-              >
-                {active && <motion.span layoutId="gallery-step" className="absolute inset-0 rounded-xl bg-primary" transition={{ duration: 0.35, ease }} />}
-                <Icon size={20} weight={active ? 'fill' : 'regular'} className="relative" />
-                <Tooltip side="right" title={s.label} detail={s.hint} />
-              </Link>
-            </li>
-          )
-        })}
-      </ul>
-      <div className="mt-auto flex justify-center pb-3">
-        <TourButton onStart={tour.start} disabled={empty} />
-      </div>
-    </nav>
-  )
-}
-
-/**
- * Design only, when its editor is docked (≥ 960px): an icon rail on the right edge, beside the
- * editor column. Gallery info first, a divider, then the four looks (Cover, Grid, Headings,
- * Footer); picking one switches the open editor (`?part=`). Slides in and out with the step;
- * tooltips open to the left.
- */
-function PartsRail({ step, ws, top, empty }) {
+function DesignPartsRail({ step, ws, top, empty }) {
   const docked = useDocked()
   const [params] = useSearchParams()
   const parts = step === 'design' && docked ? designParts(ws) : null
@@ -154,52 +110,26 @@ function PartsRail({ step, ws, top, empty }) {
     <AnimatePresence initial={false}>
       {parts && (
         // Clipped only while it opens or closes, so the tooltips can spill out to the left.
-        <motion.nav
+        <motion.div
           key="parts"
-          aria-label="Design parts"
-          className="sticky z-30 shrink-0 self-start border-l border-border bg-surface-1"
+          className="sticky z-30 shrink-0 self-start"
           style={{ top, height: `calc(100svh - ${top}px)` }}
           initial={{ width: 0, opacity: 0, overflow: 'hidden' }}
           animate={{ width: 64, opacity: 1, transitionEnd: { overflow: 'visible' } }}
           exit={{ width: 0, opacity: 0, overflow: 'hidden' }}
           transition={{ duration: 0.3, ease }}
         >
-          <ul className="flex w-16 flex-col items-center gap-2 py-3">
-            {/* Gallery info, a divider, then the gallery's look: the four are grouped so the guided tour can
-                point at them together (`design-looks`). */}
-            <li className="flex flex-col items-center gap-2">
-              <PartLink p={parts[0]} on={parts[0].id === part} base={ws.base} />
-              <span aria-hidden className="block h-px w-8 bg-border" />
-            </li>
-            <li>
-              <ul data-tour="design-looks" className="flex flex-col items-center gap-2">
-                {parts.slice(1).map((p) => <li key={p.id}><PartLink p={p} on={p.id === part} base={ws.base} /></li>)}
-              </ul>
-            </li>
-          </ul>
-        </motion.nav>
+          <PartsRail
+            label="Design parts"
+            layoutId="design-part"
+            groups={[parts.slice(0, 1), parts.slice(1)]}
+            tours={[null, 'design-looks']}
+            part={part}
+            linkTo={(p) => `${ws.base}/design?part=${p.id}`}
+            className="h-full"
+          />
+        </motion.div>
       )}
     </AnimatePresence>
-  )
-}
-
-/** One part in the Design parts rail: its icon, the picked one on a sliding `surface-2` fill, a tooltip to the left. */
-function PartLink({ p, on, base }) {
-  const PartIcon = p.icon
-  return (
-    <Link
-      to={`${base}/design?part=${p.id}`}
-      replace
-      aria-label={p.title}
-      aria-current={on ? 'true' : undefined}
-      className={cn(
-        'group relative grid h-11 w-11 place-items-center rounded-xl transition-colors',
-        on ? 'text-type-0' : 'text-type-2 hover:bg-surface-2 hover:text-type-0'
-      )}
-    >
-      {on && <motion.span layoutId="design-part" className="absolute inset-0 rounded-xl bg-surface-2" transition={{ duration: 0.3, ease }} />}
-      <PartIcon size={20} weight={on ? 'fill' : 'regular'} className="relative" />
-      <Tooltip side="left" title={p.title} detail={p.detail} />
-    </Link>
   )
 }
