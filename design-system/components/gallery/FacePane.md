@@ -12,7 +12,7 @@
 
 1. **Overlay**: full-screen `scrim-35` scrim with a 2px backdrop blur.
 2. **Pane**: a white column fixed to the right edge.
-3. **Header**: back arrow (scan and match steps), title, subtitle (picker only), close circle.
+3. **Header**: back arrow (scan and match steps), title, subtitle (Find people picker only; the Search pane has none), close circle.
 4. **Body**: one step at a time:
    - **Picker**: with `search`, the search field and its status row (Try chips, or Looking for tags and the count), then a hairline; then (with `faces`) the Find yourself card, the "Show photos with" pill (always shown; disabled until two or more people are chosen), "People in this gallery" heading and count, optional "not me" note, and the face grid.
    - **Scan**: [ScanStep](ScanStep.md).
@@ -39,7 +39,7 @@ The steps are the variants.
 
 | Step | Header title | Subtitle | Back arrow | Footer | Primary action |
 |---|---|---|---|---|---|
-| Picker, `search` | "Search" | "Find photos by what’s in them or who’s in them" ("Find photos by what’s in them" without `faces`) | no | yes | "Show N photos" (footer) or Enter |
+| Picker, `search` | "Search" | none | no | yes | "Show N photos" (footer) or Enter |
 | Picker | "Find people" | "Show only the photos of the people you choose" | no | yes | "Show N photos" (footer) |
 | Scan | "Scan your face" | none | yes | no | See [ScanStep](ScanStep.md) |
 | Match | "Is this you?" | none | yes | no | "Yes, show my photos" (body) |
@@ -156,7 +156,7 @@ All easing is the app curve `[0.22, 1, 0.36, 1]` unless noted.
 
 ## Content
 
-- Titles: "Search", "Find people", "Scan your face", "Is this you?". Subtitles: "Find photos by what’s in them or who’s in them", "Find photos by what’s in them", "Show only the photos of the people you choose".
+- Titles: "Search", "Find people", "Scan your face", "Is this you?". Subtitle (Find people only): "Show only the photos of the people you choose".
 - Search: "Try “flowers”, “novia” or “花嫁”", "Try", "Looking for", "N photos", "None with these people", "No photos", "Skipped “…”.", "No photos match “…”. Try a simpler word, like “flowers” or “dance”, in any language."
 - Find yourself: "Find yourself", "Take a selfie and we’ll show every photo you’re in.", "Scan".
 - Picker: "People in this gallery", "N chosen" / "Choose one or more", "N photos", "Sorry about that. Tap your face below to see your photos."

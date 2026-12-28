@@ -60,11 +60,8 @@ function Pane({ photos, filter, onApply, search, faces }) {
   const found = (img) => { setSelfie(img); go('match') }
 
   const title = step === 'scan' ? 'Scan your face' : step === 'match' ? 'Is this you?' : search ? 'Search' : 'Find people'
-  const description = !search
-    ? 'Show only the photos of the people you choose'
-    : faces
-      ? 'Find photos by what’s in them or who’s in them'
-      : 'Find photos by what’s in them'
+  // The Search pane has no subtitle: the field's placeholder says what to do. Find people (Builder) keeps its own.
+  const description = search ? undefined : 'Show only the photos of the people you choose'
 
   return (
     <>
