@@ -113,8 +113,8 @@ function ClientGallery({ data }) {
   const isPhone = useBreakpoint() === 'mobile' // the phone dock sits where toasts would
   const [collection, setCollection] = useState(BASE_COLLECTIONS[0])
   const { perms, visitor, session, setSession, signOut } = useVisitor()
-  const [savedFavs, toggleFavRaw, clearFavs, setFavs] = useFavorites(data.clientKey)
-  const [savedHidden, toggleHidden, clearHidden, setHidden] = useHidden(data.clientKey)
+  const [savedFavs, toggleFavRaw, , setFavs] = useFavorites(data.clientKey)
+  const [savedHidden, toggleHidden, , setHidden] = useHidden(data.clientKey)
   // Turned off by the photographer: favourites / hidden photos saved earlier on this device are ignored.
   const favorites = perms.favorites.on ? savedFavs : EMPTY
   const hidden = perms.hide.on ? savedHidden : EMPTY
@@ -139,7 +139,7 @@ function ClientGallery({ data }) {
   //   { kind: 'buy', photo, product?, variant? }        QuickBuy (product / variant: start on them)
   //   { kind: 'download', initial, pick?, size? }       DownloadPane
   //   { kind: 'size', mode, photo, size, remember? }    SizePrompt ('download' | 'change')
-  //   { kind: 'search' }                                FacePane with search (Search gallery)
+  //   { kind: 'people' }                                FacePane (Find people, from the search pop-over)
   // Opening a panel replaces the one open. Only SizePrompt opens over the lightbox; every other panel
   // closes it. `closePanel(kind)` only closes that kind, so a panel closing late can't close the next.
   const [lightboxId, setLightboxId] = useState(null)
@@ -247,24 +247,35 @@ function ClientGallery({ data }) {
   const ownPhotos = data.meta.sample && !data.meta.builtIn
   const searchOn = ownPhotos && hasSearch
   const facesOn = ownPhotos && perms.faces && people.length > 0
-  const canSearch = searchOn || facesOn
   const visible = view === 'favs' ? favPhotos : view === 'hidden' ? hiddenPhotos : view === 'search' ? searchPhotos : openSet ? setPhotos : ordered
+  // Favourites and Hidden get a heading above the grid, drawn like the collection headings (same template and type).
+  const bucketTitle = view === 'favs' ? 'Favourites' : view === 'hidden' ? 'Hidden' : null
+  const bucketSection = bucketTitle ? [{ title: bucketTitle, start: 0, end: visible.length }] : undefined
 
   // A set's count is what it shows: hidden photos are left out, as everywhere else in the gallery.
   const setsWithCounts = useMemo(
     () => sets.map((x) => ({ ...x, count: x.ids.filter((id) => !hidden.has(id)).length })),
     [sets, hidden]
   )
-  // Show what the Search pane found: its words, its people, or both.
-  const applySearch = (ids, mode, q = '') => {
+  // The people panel's choice, kept with the words already typed.
+  const applySearch = (ids, mode, q = search.q) => {
     setSearch({ q, ids, mode })
-    closePanel('search')
+    closePanel('people')
     setView('search')
     toGrid()
   }
-  const clearSearch = () => {
-    setSearch(NO_SEARCH)
-    setView('all')
+  // Typing in the search field (or tapping a tag) filters the grid at once. The first word opens the Search
+  // view at the top of the grid; emptying the field (with no people chosen) goes back to all photos.
+  // The Search header's face chips: drops people from the search, keeping the words. With nothing left, back to all photos.
+  const setPeople = (ids) => {
+    setSearch((s) => ({ ...s, ids }))
+    if (ids.length === 0 && !search.q.trim()) setView('all')
+  }
+  const setQuery = (q) => {
+    setSearch((s) => ({ ...s, q }))
+    const on = q.trim().length > 0 || search.ids.length > 0
+    if (on && view !== 'search') { setView('search'); toGrid() }
+    if (!on && view === 'search') setView('all')
   }
 
   // The open set was deleted: fall back to the gallery.
@@ -582,25 +593,29 @@ function ClientGallery({ data }) {
           selecting={selecting}
           onSelecting={() => (selecting ? exitSelect() : setSelecting(true))}
           view={view}
-          onView={(v) => { setView((cur) => (cur === v ? 'all' : v)); toGrid() }}
-          onClearFavs={() => { clearFavs(); setView('all') }}
-          onUnhideAll={() => { clearHidden(); setView('all') }}
-          onSearch={canSearch ? () => openPanel({ kind: 'search' }) : undefined}
+          onView={(v) => {
+            // "‹ All photos" from the Search view also empties the search, so the field doesn't keep stale words.
+            if (v === 'search' && view === 'search') setSearch(NO_SEARCH)
+            setView((cur) => (cur === v ? 'all' : v))
+            toGrid()
+          }}
+          find={searchOn ? { photos: ordered, q: search.q, onQ: setQuery, matches: searchPhotos.length } : undefined}
+          onPeople={facesOn ? () => openPanel({ kind: 'people' }) : undefined}
+          peopleOpen={panel?.kind === 'people'}
           searchFaces={facesOn ? people.slice(0, 3).map((p) => p.id) : []}
           canFavorite={perms.favorites.on}
           canHide={perms.hide.on}
           account={visitor.signedIn ? { email: session?.email, role: visitor.mode === 'roles' ? visitor.aud : null, onSignOut: signOut } : null}
-          searchOpen={panel?.kind === 'search'}
           search={search}
+          onPeopleChange={setPeople}
           searchCount={searchPhotos.length}
-          onClearSearch={clearSearch}
           onDownload={dl.rules.on ? () => openPanel({ kind: 'download', initial: view === 'favs' || view === 'search' || view.startsWith('set:') ? view : 'all' }) : undefined}
           downloadOpen={!!downloading}
         />
         <GalleryGrid
           promo={gridCard && { after: gridCard.banner.after, node: <CampaignBanner item={gridCard} galleryId={data.meta.id} onGallery={() => gridRef.current?.scrollIntoView({ behavior: 'smooth' })} /> }}
           photos={visible}
-          sections={inBucket ? undefined : sections}
+          sections={inBucket ? bucketSection : sections}
           settings={settings}
           favorites={favorites}
           onFavorite={toggleFav}
@@ -680,7 +695,7 @@ function ClientGallery({ data }) {
         onClose={() => closePanel('size')}
         onDone={answerSize}
       />
-      <FacePane open={panel?.kind === 'search'} onClose={() => closePanel('search')} photos={ordered} filter={search} onApply={applySearch} search={searchOn} faces={facesOn} />
+      {facesOn && <FacePane open={panel?.kind === 'people'} onClose={() => closePanel('people')} photos={ordered} filter={search} onApply={applySearch} />}
       <QuickBuy
         photo={panelOf('buy')?.photo ?? null}
         startProduct={panelOf('buy')?.product}

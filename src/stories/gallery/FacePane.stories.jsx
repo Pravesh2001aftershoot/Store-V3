@@ -8,14 +8,14 @@ import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/gallery/FacePane.md?raw'
 
 /** As GalleryPage renders it: the whole browsable gallery for counts, the applied filter, Apply closes. */
-function Demo({ filter, onApply, search, faces }) {
+function Demo({ filter, onApply }) {
   const [open, setOpen] = useState(true)
   return (
     <>
       <GalleryBackdrop />
       {!open && (
         <Button size="xl" onClick={() => setOpen(true)} className="fixed left-4 top-4 z-10">
-          {search ? 'Search' : 'Find people'}
+          Find people
         </Button>
       )}
       <FacePane
@@ -24,8 +24,6 @@ function Demo({ filter, onApply, search, faces }) {
         photos={photos}
         filter={filter}
         onApply={(ids, mode, q) => { onApply(ids, mode, q); setOpen(false) }}
-        search={search}
-        faces={faces}
       />
     </>
   )
@@ -37,11 +35,9 @@ export default {
   title: 'Gallery/FacePane',
   component: FacePane,
   parameters: { ...specDocs(spec), layout: 'fullscreen', docs: { ...specDocs(spec).docs, story: { inline: false, height: '720px' } } },
-  args: { filter: { ids: [], mode: 'any' }, onApply: fn(), search: false, faces: true },
+  args: { filter: { ids: [], mode: 'any' }, onApply: fn() },
   argTypes: {
-    filter: { control: 'object', description: 'The applied filter `{ ids, mode: any | all, q? }`; the picker opens with it chosen' },
-    search: { control: 'boolean', description: 'Adds the search field (the gallery’s Search pane)' },
-    faces: { control: 'boolean', description: 'Shows the people part (face search on)' },
+    filter: { control: 'object', description: 'The applied filter `{ ids, mode: any | all, q? }`; the picker opens with it chosen. `q` (words from the gallery’s search field) narrows every count' },
     open: { control: false }, onClose: { control: false }, photos: { control: false }, onApply: { control: false },
   },
   beforeEach: cameraBlocked,
@@ -51,7 +47,7 @@ export default {
 const page = (canvasElement) => within(canvasElement.ownerDocument.body)
 const toScan = async ({ canvasElement }) => {
   const body = page(canvasElement)
-  await userEvent.click(await body.findByRole('button', { name: 'Scan your face' }))
+  await userEvent.click(await body.findByRole('button', { name: /^Find me/ }))
   return body
 }
 const toScanning = async (ctx) => {
@@ -74,23 +70,14 @@ export const AllTogether = { name: 'Picker, all together', args: { filter: { ids
 export const NoPhotosTogether = { name: 'Picker, no photos together', args: { filter: { ids: apartPair, mode: 'all' } } }
 
 export const FindYourself = {
-  name: 'Find yourself link (hover)',
+  name: 'Find me tile (hover)',
   play: async ({ canvasElement }) => {
-    await userEvent.hover(await page(canvasElement).findByRole('button', { name: 'Scan your face' }))
+    await userEvent.hover(await page(canvasElement).findByRole('button', { name: /^Find me/ }))
   },
 }
 
-// ── Search (the gallery's Search pane: `search`) ────────────────────────────
-
-// The pane opens with `filter.q` in the field, as when a search is already applied.
-const withQuery = (q) => ({ search: true, filter: { ids: [], mode: 'any', q } })
-export const SearchEmpty = { name: 'Search, empty (Try chips)', args: { search: true } }
-export const SearchTyped = { name: 'Search, typed in Spanish', args: withQuery('novia con flores') }
-export const SearchOtherScript = { name: 'Search, typed in Japanese and Hindi', args: withQuery('花嫁 फूल') }
-export const SearchSkipped = { name: 'Search, a word it doesn’t know', args: withQuery('flowers zzz') }
-export const SearchUnknown = { name: 'Search, nothing matches', args: withQuery('zzz') }
-export const SearchWithPeople = { name: 'Search, words and people', args: { search: true, filter: { ids: togetherPair, mode: 'any', q: 'flowers' } } }
-export const SearchNoFaces = { name: 'Search, face search off', args: { search: true, faces: false } }
+// The words typed in the gallery's search field stay part of the search: the count narrows to them.
+export const WithWords = { name: 'Picker, with words typed (“flowers”)', args: { filter: { ids: togetherPair, mode: 'any', q: 'flowers' } } }
 
 // ── Scan and match ──────────────────────────────────────────────────────────
 

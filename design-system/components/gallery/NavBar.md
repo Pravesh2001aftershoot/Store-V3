@@ -6,7 +6,7 @@ The sticky gallery nav: the client and photographer names, the collection tabs (
 |---|---|
 | Source | `src/gallery/components/NavBar.jsx` (`export default NavBar`; internal `BarButton`, `AccountMenu`, `DockButton`, `useDockVisible`) |
 | Used in | `GalleryPage` (`src/gallery/GalleryPage.jsx`), between the cover and the grid, on `/g/:galleryId` |
-| Built on | framer-motion (`motion`, `AnimatePresence`, `layoutId`), `createPortal`, react-router `Link`, the Foundations `Button` (with `active`), `IconButton`, `Tab`, `Menu`, `Avatar`, `CountBadge`, `Tooltip` (`src/components/ui`), `FaceStack` / `MATCH` (`FacePane.jsx`), [SearchPill](SearchPill.md), `useBreakpoint` (`src/gallery/lib/hooks.js`), `roleLabel` (`photographer-dashboard/gallery/access.js`), Phosphor icons, `cn()` |
+| Built on | framer-motion (`motion`, `AnimatePresence`, `layoutId`), `createPortal`, react-router `Link`, the Foundations `Button` (with `active`), `IconButton`, `Tab`, `Menu`, `Avatar`, `CountBadge`, `Tooltip` (`src/components/ui`), `FaceStack` / `MATCH` (`FacePane.jsx`), [SearchBox](SearchBox.md), `useBreakpoint` (`src/gallery/lib/hooks.js`), `roleLabel` (`photographer-dashboard/gallery/access.js`), Phosphor icons, `cn()` |
 
 ## Anatomy
 
@@ -14,10 +14,11 @@ The sticky gallery nav: the client and photographer names, the collection tabs (
 2. **Names**: client name over the photographer link (to `/portfolio`).
 3. **Divider** (tablet / desktop): a 24px hairline.
 4. **Middle slot**: either the **collection tabs** (collections, a 16px hairline, then the client's **set tabs**), or a **view header** when Favourites, Hidden, Search or a set is open.
-5. **Actions** (right, in order): Search gallery (the [SearchPill](SearchPill.md)), Hidden, Favourites (tablet / desktop only), Download, Account, Shop.
+5. **Actions** (right, in order): Search (the [SearchBox](SearchBox.md): the field on desktop, a magnifier on tablet; left out when the photos aren't labelled for words), Find people (face search on), Hidden, Favourites (tablet / desktop only), Download, Account, Shop.
 6. **Account menu**: a `Menu` (popover on tablet / desktop, sheet on phones) with an identity header and Sign out.
 7. **Phone tab row**: a 44px row under the bar that holds the middle slot on phones.
-8. **Phone dock**: a floating pill at the bottom of the screen, portalled into `document.body`: Search, Favourites, Hidden, Select.
+8. **Phone dock**: a floating pill at the bottom of the screen, portalled into `document.body`: Search (People when there's only face search), Favourites, Hidden, Select.
+9. **Search sheet** (phones): the [SearchBox](SearchBox.md) with no trigger of its own, opened from Search in the dock or the Search view's edit button.
 
 There is no grid layout menu: orientation, thumbnail size and spacing are set by the photographer in the dashboard's Design step.
 
@@ -36,14 +37,15 @@ There is no grid layout menu: orientation, thumbnail size and spacing are set by
 | `onDeleteSet` | `(id) => void` | | "Delete set" in an open set's header. |
 | `view` | `'all'` · `'favs'` · `'hidden'` · `'search'` · `'set:<id>'` | | Which view is open. Anything but `all` swaps the tabs for a view header. |
 | `onView` | `(view) => void` | | Favourites, Hidden, a set tab, or "All photos" (passes the current view, which the page toggles back to `all`). |
-| `onClearFavs` / `onUnhideAll` | `() => void` | | "Clear all" / "Unhide all" in the view header. |
 | `selecting` | boolean | | Hides the dock while the selection bar shows. |
 | `onSelecting` | `() => void` | | The dock's Select button. |
-| `onSearch` | `() => void` | | Opens the Search pane. Leave it out to hide Search gallery (bar) and Search (dock). |
-| `searchFaces` | person id[] | `[]` | Key faces at the end of the Search gallery pill. Empty when face search is off. |
-| `searchOpen` | boolean | | Pill pressed state while the pane is open. |
+| `find` | `{ photos, q, onQ, matches }` | | Word search: the [SearchBox](SearchBox.md) props. `onQ` is called on every keystroke and tag tap and filters the grid at once. Leave it out when the photos aren't labelled. |
+| `onPeople` | `() => void` | | Opens the Find people panel ([FacePane](FacePane.md)): from "Find people" in the search pop-over, or its own "Find people" icon button right of the search (tablet / desktop), or People in the dock when there's no `find`. Leave it out when face search is off. |
+| `peopleOpen` | boolean | `false` | Pressed state of the "Find people" button / People dock button while the panel is open. |
+| `searchFaces` | person id[] | `[]` | Key faces on the pop-over's Find people row. Empty when face search is off. |
 | `search` | `{ q, ids, mode }` | | What the Search view shows: the words and the people. `mode: 'all'` adds "together". |
-| `searchCount` / `onClearSearch` | number / function | | Count and "Clear" in the Search header. |
+| `searchCount` | number | | The count in a words-only Search header (a search with people shows none). |
+| `onPeopleChange` | `(ids) => void` | | The face chips' ✕ (the ids left) and "Clear all" (`[]`) in the Search header. |
 | `onDownload` | `() => void` | | Opens the Download pane. Leave it out to hide Download. |
 | `downloadOpen` | boolean | | Download pressed state. |
 | `canFavorite` / `canHide` | boolean | `true` | Leave out Favourites / Hidden (bar and dock). |
@@ -78,23 +80,24 @@ The bar has one look. Its parts:
 | Part | Spec |
 |---|---|
 | "‹ All photos" | `Button variant="ghost" size="lg" icon={CaretLeft}`: 36px, `text-14-m type-1`. |
-| Divider | 16px 1px `border` hairline. |
-| Face stack (Search only) | With people: up to three 24px avatars overlapping by 8px (`-space-x-2`), each with a 2px `surface-0` ring. Words alone: a 16px `MagnifyingGlass` in `type-2`. |
-| Label + count | `text-14-m` (14/20, 500) `type-0`, then the count in `type-3`. Labels: "Favourites", "Hidden", the set name, or for Search the words in quotes and / or the people, joined by " · " ("“flowers” · 2 people", "“flowers”", "1 person", "N people together"). The label truncates; the count never does. |
-| "Change" (Search only) | `Button variant="ghost" size="md" icon={PencilSimple}` (32px, `text-12-m`); on phones a ghost `sm` `IconButton` (32px). |
-| Action | "Clear all" (Favourites), "Unhide all" (Hidden), "Delete set" (a set), "Clear" (Search). `Button variant="ghost" size="md"` (32px). Only shown while the count is above 0. |
+| Divider | 16px 1px `border` hairline. Search and sets only: Favourites and Hidden show "‹ All photos" alone, since the heading above the grid names the view and counts its photos. |
+| Search with people | After the divider: the words, if any (a 16px `MagnifyingGlass` in `type-2` and "“flowers”" in `text-14-m type-0`, truncating); then one **face chip** per chosen person: `Chip size="sm" icon={X} iconPosition="right"` (32px, `pl-1`) holding the 24px `Avatar`, the whole chip a button that removes that person (`aria-label` "Remove Person N from the search"); the chips scroll sideways when they don't fit. No photo count. Then "Add faces" (`Button variant="ghost" size="md" icon={Plus}`; a ghost `sm` `IconButton` on phones) which opens the Find people panel, and "Clear all" (ghost `md`), only with 2+ people, which drops every person and keeps the words. Removing the last person with no words goes back to all photos. The chip group's `title` is the match hint with 2+ people ("Photos with any of them" / all together), else "1 person". |
+| Search, words alone | A 16px `MagnifyingGlass` in `type-2`, then the label and count. |
+| Label + count | `text-14-m` (14/20, 500) `type-0`, then the count in `type-3`. Sets and a words-only Search. Labels: the set name, or the words in quotes ("“flowers”"). The label truncates; the count never does. |
+| "Change" (words-only Search) | `Button variant="ghost" size="md" icon={PencilSimple}` (32px, `text-12-m`); on phones a ghost `sm` `IconButton` (32px). Opens the search pop-over (the sheet on phones) with the cursor in the field. A search with people has "Add faces" instead. |
+| Action | "Delete set", in a set only. Favourites, Hidden and Search have none: "‹ All photos" is the way back. `Button variant="ghost" size="md"` (32px). Only shown while the count is above 0. |
 
 ### Action buttons (tablet / desktop)
 
-The Search gallery pill comes first: a [SearchPill](SearchPill.md), 240px wide on desktop (280px from `xl`), `compact` (magnifier and faces) on tablet, with an 4px right margin; it shows the words of the open Search view. The other actions are each a `BarButton`: a ghost `Button` `xl` (40px, `text-14-m type-1`, 16px icon) with its label on desktop; on tablet and phone a ghost `IconButton` `lg` (40px circle, 20px icon), unless it has a count, which keeps a ghost `Button` showing the icon and the number. `active` gives it the ghost pressed fill (`surface-2`, `type-0`) while its view, pane or popover is open.
+Search comes first, with a 4px right margin. With `find` it's the [SearchBox](SearchBox.md): on desktop the search field itself (`Field size="lg" corner="pill" variant="muted"`, 240px wide, 280px from `xl`), holding the words of the search; on tablet a ghost `IconButton` `lg` with `MagnifyingGlass` ("Search photos"), `active` while its pop-over is open or the Search view shows, with the field inside the pop-over. Right after it, whenever `onPeople` is set (with or without `find`), a `BarButton` "Find people" (`UserFocus`, icon only) that opens the panel: `active` while the panel is open, or in the Search view when the search has people in it (any Search view when there's no `find`). The search pop-over keeps its own "Find people" row too. The other actions are each a `BarButton`, icon only at every width: a ghost `IconButton` `lg` (40px circle, 20px icon), unless it has a count, which is a ghost `Button` `xl` (40px, `text-14-m type-1`, 16px icon) showing the icon and the number. `active` gives it the ghost pressed fill (`surface-2`, `type-0`) while its view, pane or popover is open.
 
 | Button | Icon | Label (desktop) | Count | `active` while |
 |---|---|---|---|---|
-| Hidden | `EyeSlash`, bold in the Hidden view | "Hidden" | `hiddenCount`, always shown | The Hidden view is open |
-| Favourites | `Heart`, filled `destructive` (#dc2626) once there's a favourite or the view is open | "Favourites" | `favCount`, always shown | The Favourites view is open |
-| Download | `DownloadSimple` | "Download" | — | The download pane is open |
+| Hidden | `EyeSlash`, bold in the Hidden view | — (icon and count only) | `hiddenCount`, always shown | The Hidden view is open |
+| Favourites | `Heart`, filled `destructive` (#dc2626) once there's a favourite or the view is open | — (icon and count only) | `favCount`, always shown | The Favourites view is open |
+| Download | `DownloadSimple` | — (`IconButton` ghost `lg` at every width) | — | The download pane is open |
 | Account | `UserCircle` (`IconButton` ghost `lg` at every width) | — | — | Its menu is open |
-| Shop | `Handbag` | "Shop prints"; "Shop" on phones; none on tablet (a 40px circle) | — | — |
+| Shop | `Handbag` | — (a 40px icon circle at every width) | — | — |
 
 Shop is a primary `Button as={Link} size="xl"` (`primary`, hover `primary-hover`) with 4px extra space before it (`ml-1`).
 
@@ -113,7 +116,7 @@ Shop is a primary `Button as={Link} size="xl"` (`primary`, hover `primary-hover`
 | Dock | `rounded-full`, `surface-1-95` with `backdrop-blur-xl`, 1px `border`, 6px padding (`p-1.5`), 2px gap, shadow `0 20px 50px -15px rgba(0,0,0,.3)`. |
 | Dock button | Equal share of the width, 56px tall (`h-14`), `rounded-full`, a 24px icon over the label with a 4px gap, `text-11-m` (11/12, 500) `type-2`. Labels truncate. |
 | Count badge (Favourites, Hidden) | On the icon's top right (`-right-2.5 -top-1.5`, 10 / 6px out): `CountBadge size="md" max={99}`: an 18px `type-0` pill, min 18px wide, `px-1`, `surface-0` text in `10-SB`, `tabular-nums`. Shown above 0, `99+` past 99. |
-| Icons | Search `MagnifyingGlass` (bold in the Search view), Favourites `Heart` (filled `destructive` with any favourite), Hidden `EyeSlash` (bold in the view), Select `CheckCircle`. |
+| Icons | Search `MagnifyingGlass` (bold in the Search view; opens the search sheet), or People `UserFocus` when there's only face search (opens the panel), Favourites `Heart` (filled `destructive` with any favourite), Hidden `EyeSlash` (bold in the view), Select `CheckCircle`. |
 
 ## Sizes
 
@@ -141,7 +144,7 @@ None of these is a prop: each part has one fixed size, from the Foundations comp
 | Focus-visible | Keyboard focus | | | 2px `edge-focus` outline with a 2px offset (`Button`, `IconButton`), an inset ring (fill `Tabs`) | Dock buttons, the photographer link and collection tabs keep their own (browser default; tabs underline). |
 | Pressed (dock button) | `:active` | | | | Scales to 0.96. |
 | Selected / on: active tab | `collection` matches | | `type-0` | 2px `type-0` underline | `aria-current="true"`. |
-| Selected / on: Search, Download, Account | Its menu, pane or view is open | `surface-2` (`active`) | `type-0` | | Search: dock icon bold in the Search view; the pill turns `surface-3`. |
+| Selected / on: Search, Download, Account | Its menu, pane or view is open | `surface-2` (`active`) | `type-0` | | Search: dock icon bold in the Search view; the tablet magnifier is `active` while its pop-over is open or the Search view shows. |
 | Selected / on: Hidden, Favourites | Their view is open | `surface-2` (`active`) | `type-0` | | `aria-pressed`. Hidden icon bold. Favourites heart fills `destructive` (also whenever `favCount > 0`). |
 | Selected / on: dock button | Its view or sheet is open | `surface-2` | `type-0` | | |
 | Open view | `view` is not `all` | | | | The tabs are replaced by the view header. |
@@ -149,7 +152,7 @@ None of these is a prop: each part has one fixed size, from the Foundations comp
 | Disabled | | | | | Not used. Actions the photographer turned off are left out, not disabled. |
 | Loading | | | | | None. |
 | Error | | | | | None. |
-| Empty | Count is 0 | | | | The view header drops its action ("Clear all", "Unhide all", "Delete set", "Clear"). Hidden and Favourites still show "0". The dock's count badge hides. |
+| Empty | Count is 0 | | | | A set's header drops "Delete set". The Hidden and Favourites buttons still show "0". The dock's count badge hides. |
 
 ## Spacing and layout
 
@@ -167,14 +170,14 @@ None of these is a prop: each part has one fixed size, from the Foundations comp
 
 | Width | Behaviour |
 |---|---|
-| Phone (< 640) | The bar keeps the names (full width), Download (40px icon), Account and a labelled "Shop" pill. The tabs or view header move to a 44px row below. Search, Favourites, Hidden and Select move to the dock. The dock shows only while the nav is stuck to the top (its parent's top ≤ 1px) and the grid area still reaches past 60% of the screen height, and never while selecting. The Account menu opens as a sheet. In the People header the label drops to avatars and count, and "Change" to its icon. |
+| Phone (< 640) | The bar keeps the names (full width), Download (40px icon), Account and Shop (a 40px icon circle). The tabs or view header move to a 44px row below. Search, Favourites, Hidden and Select move to the dock. The dock shows only while the nav is stuck to the top (its parent's top ≤ 1px) and the grid area still reaches past 60% of the screen height, and never while selecting. The Account menu opens as a sheet. In the Search header "Add faces" and "Change" drop to their icons. |
 | Tablet (640–1023) | One row: names, divider, tabs, then icon buttons with counts (no labels), Download icon only, and Shop as a 40px icon circle. Menus open as popovers. No dock and no Select button: selection starts from a tile's check. |
-| Desktop (≥ 1024) | As tablet, with the full Search gallery pill and labels: "Hidden", "Favourites", "Download", and "Shop prints". |
+| Desktop (≥ 1024) | As tablet, with the search field in place of the magnifier and no labels: Hidden and Favourites stay icon and count; Find people, Download and Shop icon only. |
 
 CLAUDE.md phone rules:
 - **Full-width buttons:** Sign out is a full-width menu row in the account sheet. The bar's own buttons are compact header toolbar buttons and the dock's buttons are a shared row of icon buttons, which are both exceptions.
 - **Bottom fixed CTA:** the gallery's actions sit in the bottom dock on phones. Shop stays in the top bar.
-- **Dropdowns as bottom sheets:** the Account `Menu` opens as a `BottomSheet` on phones.
+- **Dropdowns as bottom sheets:** the Account `Menu` and the search pop-over open as a `BottomSheet` on phones.
 
 ## Motion
 
@@ -191,7 +194,7 @@ CLAUDE.md phone rules:
 ## Accessibility
 
 - Collections are a `<nav aria-label="Collections">`; the active tab has `aria-current="true"`.
-- Search gallery pill: `aria-haspopup="dialog"`, `aria-expanded`, `aria-label="Search gallery"` ("Search gallery: {words}" in the Search view).
+- Search: on desktop a `searchbox` "Search photos" with `aria-expanded` and `aria-controls` for its pop-over (a `dialog` named "Search"); on tablet the magnifier has `aria-haspopup="dialog"` and `aria-expanded`. "Find people": `aria-haspopup="dialog"`, `aria-expanded`.
 - Hidden / Favourites: `aria-pressed`; labelled "Show hidden photos" / "Show favourites", or "Show all photos" while open, with matching `title`s.
 - Download: `aria-haspopup="dialog"`, `aria-expanded`, `aria-label="Download photos"`.
 - Account: `aria-haspopup="menu"`, `aria-expanded`, `aria-label="Your account"`, tooltip is the email. The list is `role="menu" aria-label="Your account"`; Sign out is a `menuitem`.
@@ -205,14 +208,15 @@ CLAUDE.md phone rules:
 
 - Names: `{gallery.client}`, `{gallery.photographer}` (link `title`: "View {photographer}’s portfolio").
 - Set tab `title`: "Open the set “{name}”".
-- View header: "All photos", "Favourites", "Hidden", "{set name}", "“{words}”", "1 person", "N people", "N people together", "“{words}” · N people", "Change", "Clear all", "Unhide all", "Delete set", "Clear".
+- View header: "All photos", "{set name}", "“{words}”", "Change", "Add faces", "Clear all", "Remove Person N from the search", "Delete set".
 - Confirms (`window.confirm`): "Remove all N favourites?", "Show all N hidden photos in the gallery again?", "Delete the set “{name}”? The photos stay in the gallery."
 - Account: the email (or "Signed in"), "Viewing as {role}" (lower case) or "Signed in to this gallery", "Sign out".
-- Buttons: "Search gallery" (pill), "Search" (dock), "Hidden", "Favourites", "Download", "Shop prints" / "Shop", "Select".
+- Search field: "Search photos" (label), placeholder from the gallery ("Try “flowers”, “dance” or “cake”").
+- Buttons: "Search photos" (tablet magnifier label), "Search" / "People" (dock), "Select". Find people (no word search), Hidden, Favourites, Download and Shop have no visible label: their `aria-label`s and `title`s are "Find people", "Show hidden photos", "Show favourites", "Download photos" and "Shop prints".
 
 ## Usage
 
-- **Do:** leave out (don't disable) actions the photographer has turned off: pass no `onSearch` / `onDownload` (and empty `searchFaces` when face search is off), or `canFavorite` / `canHide` false.
+- **Do:** leave out (don't disable) actions the photographer has turned off: pass no `find` / `onPeople` / `onDownload` (and empty `searchFaces` when face search is off), or `canFavorite` / `canHide` false.
 - **Do:** pass `selecting` so the dock gives way to the selection bar.
 - **Do:** keep new nav actions in the dock on phones, not in the top bar.
 - **Don't:** add a fourth row of chrome on phones; the tab row and dock already take 44px and about 70px.
@@ -225,5 +229,5 @@ CLAUDE.md phone rules:
 - The `counts` prop is accepted but unused.
 - Size hints ("4 per row", "3 per row", "2 per row") describe desktop. Phones and tablets show fewer per row (see `GalleryGrid`).
 - The dock's Select has `aria-pressed={selecting}`, but the dock is hidden while selecting, so it never shows pressed.
-- "Delete set", "Clear all" and "Unhide all" use `window.confirm`, unlike every other dialog.
+- "Delete set" uses `window.confirm`, unlike every other dialog.
 - Tablet has no way into selection except the tile's hover check (or a long press on touch tablets).

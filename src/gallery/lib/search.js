@@ -315,12 +315,31 @@ export function findPhotos(photos, { q = '', ids = [], mode = 'any' }) {
   return searchPhotos(pool, query)
 }
 
-/** Ideas to try that this gallery has (3+ photos each): `[{ id, label, query, count }]`, at most `max`. */
-export function suggestions(photos, max = 6) {
-  // Specific things first: "Bride" or "Ceremony" would match most of a wedding.
-  const ORDER = ['flowers', 'dance', 'rings', 'cake', 'kids', 'sky', 'drinks', 'couple', 'outdoors', 'decor', 'shoes', 'water']
-  return ORDER.map((id) => conceptById[id])
+// Specific things first: "Bride" or "Ceremony" would match most of a wedding.
+const SPECIFIC = ['flowers', 'dance', 'rings', 'cake', 'kids', 'sky', 'drinks', 'couple', 'outdoors', 'decor', 'shoes', 'water']
+
+/**
+ * Every thing this gallery has (3+ photos each), the specific ones first, then the rest in list order:
+ * `[{ id, label, query, count }]`. `query` is the thing's first word ("flowers"). The search pop-over's tags.
+ */
+export function galleryTags(photos) {
+  const ids = [...SPECIFIC, ...CONCEPTS.map((c) => c.id).filter((id) => !SPECIFIC.includes(id))]
+  return ids.map((id) => conceptById[id])
     .map((c) => ({ id: c.id, label: c.label, query: c.terms[0], count: searchPhotos(photos, c.terms[0]).length }))
     .filter((c) => c.count >= 3)
-    .slice(0, max)
+}
+
+/** Ideas to try that this gallery has, specific things only (3+ photos each), at most `max`. The field's placeholder. */
+export function suggestions(photos, max = 6) {
+  return galleryTags(photos).filter((t) => SPECIFIC.includes(t.id)).slice(0, max)
+}
+
+/**
+ * A tag tapped in the search pop-over: adds the thing's first word to the query, or, when the query already
+ * asks for it, takes out the words that mean it ("novia con flores" − Flowers → "novia con").
+ */
+export function toggleTag(q, id) {
+  const has = (text) => parseQuery(text).concepts.some((c) => c.id === id)
+  if (!has(q)) return `${q.trim()} ${conceptById[id].terms[0]}`.trim()
+  return q.trim().split(/\s+/).filter((w) => !has(w)).join(' ')
 }
