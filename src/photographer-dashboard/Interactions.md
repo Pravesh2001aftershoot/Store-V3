@@ -415,7 +415,7 @@ A kit's settings only, edited like a gallery's Design step, with the sidebar hid
 ## Templates
 
 ### Home (`/dashboard/templates`)
-1. A **Templates** page like Galleries: **New template** in the header (phones: the bottom bar), a search ("Search templates", by name or tag) with a count, filter chips **All**, **Favourites**, **Prebuilt**, **Premium**, **My templates** (each with its count), then a grid of cards (two across on phones). Each card is a preview of the template, its name, "<Kind> · <first tag>" and "N galleries" / "Not used yet" / "Buy to use it".
+1. A **Templates** page like Galleries: **New template** in the header (phones: the bottom bar), a search ("Search templates", by name or tag) with a count, filter tabs **All**, **Favourites**, **Prebuilt**, **Premium**, **My templates** (each with its count), then a grid of cards (two across on phones). Each card is a preview of the template, its name, "<Kind> · <first tag>" and "N galleries" / "Not used yet" / "Buy to use it".
 2. Empty states: Favourites with none, "No favourites yet" with **Browse all templates**; My templates with none, "No templates of your own yet" with **New template**; otherwise "No templates match" with **Clear filters**.
 
 ### Cards

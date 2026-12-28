@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Copy, DotsThree, Heart, Layout, MagnifyingGlass, PencilSimple, Plus, ShoppingCart, Trash } from '@phosphor-icons/react'
-import { Button, Chip, Dialog, Field, IconButton, Menu, Select, Tag, TemplateCard } from '../../components/ui'
+import { Button, Dialog, Field, IconButton, Menu, Select, Tabs, Tag, TemplateCard } from '../../components/ui'
 import { plural } from '../../lib/utils'
 import { useGalleries } from '../../data/galleries'
 import { KINDS, LIMITS, dataOf, galleriesOnTemplate, useGalleryTemplates } from '../../data/galleryTemplates'
@@ -70,8 +70,8 @@ export default function TemplatesPage() {
         <Field size="md" corner="pill" icon={MagnifyingGlass} type="search" value={q} onChange={(e) => setQ(e.target.value)} onClear={() => setQ('')} placeholder="Search templates" aria-label="Search templates" className="w-full max-w-[360px]" />
         <p className="ml-auto shrink-0 text-13-r text-type-3 tabular-nums">{plural(shown.length, 'template')}</p>
       </div>
-      <div role="group" aria-label="Filter templates" className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
-        {FILTERS.map((f) => <Chip key={f.id} size="md" selected={filter === f.id} count={counts(f.id)} onClick={() => setFilter(f.id)}>{f.label}</Chip>)}
+      <div className="-mx-4 mt-4 px-4 md:mx-0 md:px-0">
+        <Tabs label="Filter templates" items={FILTERS.map((f) => ({ id: f.id, label: f.label, count: counts(f.id) }))} value={filter} onChange={setFilter} className="-mb-px" />
       </div>
 
       {shown.length === 0 ? (
