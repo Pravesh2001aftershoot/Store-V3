@@ -15,7 +15,8 @@ import SelectionBar from './components/SelectionBar'
 import FacePane from './components/FacePane'
 import DownloadPane from './components/DownloadPane'
 import SizePrompt from './components/SizePrompt'
-import { people, withFaces } from './data/faces'
+import { people } from './data/faces'
+import { findPhotos, hasSearch } from './lib/search'
 import { registerPhoto } from '../data/gallery'
 import { MAX_SETS, downloadPhoto, notify, sharePhotos, useFavorites, useHidden, useSets } from './lib/actions'
 import { DownloadContext, useDownloads, useSizePref, useTermsAgreed } from './lib/downloads'
@@ -125,8 +126,9 @@ function ClientGallery({ data }) {
     toggleFavRaw(id)
   }
   const [sets, createSet, deleteSet] = useSets(data.clientKey)
-  const [view, setView] = useState('all') // 'all' | 'favs' | 'hidden' | 'faces' | 'set:<id>'
-  const [faceFilter, setFaceFilter] = useState({ ids: [], mode: 'any' }) // the people shown in the 'faces' view
+  const [view, setView] = useState('all') // 'all' | 'favs' | 'hidden' | 'search' | 'set:<id>'
+  const NO_SEARCH = { q: '', ids: [], mode: 'any' }
+  const [search, setSearch] = useState(NO_SEARCH) // the words and people shown in the 'search' view
   const inBucket = view !== 'all' // a flat list (favourites / hidden / a set), not the sectioned gallery
   const [selecting, setSelecting] = useState(false) // multi-select mode
   const [selected, setSelected] = useState(() => new Set()) // selected photo ids
@@ -137,7 +139,7 @@ function ClientGallery({ data }) {
   //   { kind: 'buy', photo, product?, variant? }        QuickBuy (product / variant: start on them)
   //   { kind: 'download', initial, pick?, size? }       DownloadPane
   //   { kind: 'size', mode, photo, size, remember? }    SizePrompt ('download' | 'change')
-  //   { kind: 'faces' }                                 FacePane (Find people)
+  //   { kind: 'search' }                                FacePane with search (Search gallery)
   // Opening a panel replaces the one open. Only SizePrompt opens over the lightbox; every other panel
   // closes it. `closePanel(kind)` only closes that kind, so a panel closing late can't close the next.
   const [lightboxId, setLightboxId] = useState(null)
@@ -239,23 +241,29 @@ function ClientGallery({ data }) {
     const ids = new Set(openSet.ids)
     return ordered.filter((p) => ids.has(p.id))
   }, [ordered, openSet])
-  const facePhotos = useMemo(() => withFaces(ordered, faceFilter.ids, faceFilter.mode), [ordered, faceFilter])
-  const visible = view === 'favs' ? favPhotos : view === 'hidden' ? hiddenPhotos : view === 'faces' ? facePhotos : openSet ? setPhotos : ordered
+  const searchPhotos = useMemo(() => findPhotos(ordered, search), [ordered, search])
+  // Search needs the sample's own photos, labelled (tags.json) for words and with key faces (faces.json, and
+  // the photographer's face-search setting) for people. Either one is enough to offer it.
+  const ownPhotos = data.meta.sample && !data.meta.builtIn
+  const searchOn = ownPhotos && hasSearch
+  const facesOn = ownPhotos && perms.faces && people.length > 0
+  const canSearch = searchOn || facesOn
+  const visible = view === 'favs' ? favPhotos : view === 'hidden' ? hiddenPhotos : view === 'search' ? searchPhotos : openSet ? setPhotos : ordered
 
   // A set's count is what it shows: hidden photos are left out, as everywhere else in the gallery.
   const setsWithCounts = useMemo(
     () => sets.map((x) => ({ ...x, count: x.ids.filter((id) => !hidden.has(id)).length })),
     [sets, hidden]
   )
-  // Show the people chosen in the Find people pane.
-  const applyFaces = (ids, mode) => {
-    setFaceFilter({ ids, mode })
-    closePanel('faces')
-    setView('faces')
+  // Show what the Search pane found: its words, its people, or both.
+  const applySearch = (ids, mode, q = '') => {
+    setSearch({ q, ids, mode })
+    closePanel('search')
+    setView('search')
     toGrid()
   }
-  const clearFaces = () => {
-    setFaceFilter({ ids: [], mode: 'any' })
+  const clearSearch = () => {
+    setSearch(NO_SEARCH)
     setView('all')
   }
 
@@ -427,8 +435,9 @@ function ClientGallery({ data }) {
     const { pick: picked } = downloading
     const pick = picked && ok(picked)
     if (pick) list.push({ id: 'pick', label: pick.length === 1 ? 'This photo' : 'Selected photos', photos: pick })
-    if (view === 'faces' && faceFilter.ids.length) {
-      list.push({ id: 'faces', label: faceFilter.ids.length === 1 ? 'Photos of this person' : 'Photos of these people', photos: ok(facePhotos) })
+    if (view === 'search' && (search.q || search.ids.length)) {
+      const label = search.q ? `Photos matching “${search.q}”` : search.ids.length === 1 ? 'Photos of this person' : 'Photos of these people'
+      list.push({ id: 'search', label, photos: ok(searchPhotos) })
     }
     list.push({ id: 'all', label: 'Whole gallery', photos: ok(ordered) })
     if (perms.favorites.on) list.push({ id: 'favs', label: 'Favourites', photos: ok(favPhotos), empty: 'Tap the heart on a photo to add it' })
@@ -442,7 +451,7 @@ function ClientGallery({ data }) {
       downloadable.forEach((x) => list.push({ id: `c:${x.title}`, group: 'Collections', label: x.title, photos: ordered.slice(x.start, x.end) }))
     }
     return list
-  }, [downloading, view, faceFilter, facePhotos, ordered, favPhotos, sets, sections, perms])
+  }, [downloading, view, search, searchPhotos, ordered, favPhotos, sets, sections, perms])
   // Sets this visitor sees whose photos can't be downloaded: the pane says so.
   const undownloadableSets = sections.filter((x) => perms.noDownloadSets.includes(x.title)).map((x) => x.title)
 
@@ -576,15 +585,16 @@ function ClientGallery({ data }) {
           onView={(v) => { setView((cur) => (cur === v ? 'all' : v)); toGrid() }}
           onClearFavs={() => { clearFavs(); setView('all') }}
           onUnhideAll={() => { clearHidden(); setView('all') }}
-          onFaces={perms.faces && data.meta.sample && !data.meta.builtIn && people.length ? () => openPanel({ kind: 'faces' }) : undefined}
+          onSearch={canSearch ? () => openPanel({ kind: 'search' }) : undefined}
+          searchFaces={facesOn ? people.slice(0, 3).map((p) => p.id) : []}
           canFavorite={perms.favorites.on}
           canHide={perms.hide.on}
           account={visitor.signedIn ? { email: session?.email, role: visitor.mode === 'roles' ? visitor.aud : null, onSignOut: signOut } : null}
-          facesOpen={panel?.kind === 'faces'}
-          faceFilter={faceFilter}
-          faceCount={facePhotos.length}
-          onClearFaces={clearFaces}
-          onDownload={dl.rules.on ? () => openPanel({ kind: 'download', initial: view === 'favs' || view === 'faces' || view.startsWith('set:') ? view : 'all' }) : undefined}
+          searchOpen={panel?.kind === 'search'}
+          search={search}
+          searchCount={searchPhotos.length}
+          onClearSearch={clearSearch}
+          onDownload={dl.rules.on ? () => openPanel({ kind: 'download', initial: view === 'favs' || view === 'search' || view.startsWith('set:') ? view : 'all' }) : undefined}
           downloadOpen={!!downloading}
         />
         <GalleryGrid
@@ -607,7 +617,11 @@ function ClientGallery({ data }) {
           emptyMessage={
             view === 'favs' ? 'No favourites yet. Tap the heart on any photo to add it here.'
             : view === 'hidden' ? 'No hidden photos. Photos you hide will wait here.'
-            : view === 'faces' ? (faceFilter.mode === 'all' ? 'No photos with all of these people together. Try showing any of them.' : 'No photos of these people right now — they may be hidden.')
+            : view === 'search' ? (
+              search.q ? `No photos match “${search.q}” right now. They may be hidden, or try other words.`
+              : search.mode === 'all' ? 'No photos with all of these people together. Try showing any of them.'
+              : 'No photos of these people right now — they may be hidden.'
+            )
             : openSet ? 'Nothing in this set right now — its photos may be hidden.'
             : undefined
           }
@@ -666,7 +680,7 @@ function ClientGallery({ data }) {
         onClose={() => closePanel('size')}
         onDone={answerSize}
       />
-      <FacePane open={panel?.kind === 'faces'} onClose={() => closePanel('faces')} photos={ordered} filter={faceFilter} onApply={applyFaces} />
+      <FacePane open={panel?.kind === 'search'} onClose={() => closePanel('search')} photos={ordered} filter={search} onApply={applySearch} search={searchOn} faces={facesOn} />
       <QuickBuy
         photo={panelOf('buy')?.photo ?? null}
         startProduct={panelOf('buy')?.product}

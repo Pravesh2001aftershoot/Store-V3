@@ -1,6 +1,6 @@
 import { productById, packageById } from '../data/catalog'
 import { getPhoto } from '../data/gallery'
-import { cellAspect, lineQty, variantLabel, sizeOf } from '../lib/pricing'
+import { cellAspect, linePerImage, lineQty, variantLabel, sizeOf } from '../lib/pricing'
 import { plural } from '../lib/utils'
 import { sizeLabel, sizeUnitPref } from '../lib/units'
 import CroppedImage from './CroppedImage'
@@ -27,8 +27,8 @@ export function LineThumb({ line, className }) {
 /** What a line lets the client change: digital files have no crop, and the whole gallery nothing at all. */
 export const lineEditable = (line) => lineParts(line).some((p) => p.product.mode !== 'gallery')
 export const lineEditLabel = (line) => (lineParts(line).every((p) => p.product.digital) ? 'Edit photos' : 'Edit crops & options')
-/** A file can't be bought twice, so digital lines have no Duplicate. */
-export const lineDuplicable = (line) => !lineParts(line).every((p) => p.product.digital)
+/** A file can't be bought twice, so digital lines have no Duplicate; a one-image line has its quantity stepper instead. */
+export const lineDuplicable = (line) => !lineParts(line).every((p) => p.product.digital) && !linePerImage(line)
 
 export function PartSummary({ part }) {
   const qty = lineQty(part.product, part.photos.length)

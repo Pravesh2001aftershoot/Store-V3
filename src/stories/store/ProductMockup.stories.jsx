@@ -18,14 +18,30 @@ export default {
     items: { control: false },
     scene: { control: 'boolean' },
     zoom: { control: { type: 'range', min: 1, max: 3, step: 0.1 } },
+    shot: { control: 'select', options: [undefined, 'pair', 'corner', 'back'] },
     className: { control: 'text' },
   },
   render: (args) => <div className="max-w-[360px]"><ProductMockup {...args} /></div>,
 }
 
-// One story per style the mockup draws.
-export const Frame = { name: 'Frame (Framed Print)' }
-export const FrameWithMat = { name: 'Frame with white mat, walnut', args: { variant: v(p('framed-print'), { frame: 'walnut', mat: 'white', size: '16x20' }) } }
+// Framed Print has WHCC product photos (data/vendorScenes.js): the client's photo is painted into them.
+export const Frame = { name: 'WHCC scene (Framed Print, Natural, no mat)' }
+export const FrameWithMat = { name: 'WHCC scene (Walnut, white mat, 16 × 20")', args: { variant: v(p('framed-print'), { frame: 'walnut', mat: 'white', size: '16x20' }) } }
+export const SceneShots = {
+  name: 'WHCC extra shots (shot: pair · corner · back)',
+  render: (args) => (
+    <div className="grid grid-cols-3 gap-3">
+      {['pair', 'corner', 'back'].map((id) => (
+        <div key={id} className="space-y-1">
+          <ProductMockup {...args} variant={v(p('framed-print'), { mat: 'white' })} shot={id} className="aspect-square rounded-xl" />
+          <p className="text-12-r text-type-2">{id}</p>
+        </div>
+      ))}
+    </div>
+  ),
+  decorators: [(Story) => <div className="max-w-[720px]"><Story /></div>],
+}
+export const FrameCss = { name: 'Frame drawn in CSS (Framed Print, scene off)', args: { scene: false, variant: v(p('framed-print'), { frame: 'walnut', mat: 'white' }), className: 'bg-surface-2' } }
 export const DeskFrame = { name: 'Frame on a table (Desk Frame)', args: { product: p('desk-frame') } }
 export const Canvas = { name: 'Canvas (0.75" Gallery, Mirror edge)', args: { product: p('canvas') } }
 export const CanvasThick = { name: 'Canvas (1.5" Thick, Black edge)', args: { product: p('canvas'), variant: v(p('canvas'), { depth: 'thick', edge: 'black' }) } }
@@ -60,12 +76,12 @@ export const Tones = {
 }
 
 export const Sizes = {
-  name: 'Size scales the piece',
+  name: 'Size re-cuts the mat opening (WHCC scene)',
   render: (args) => (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {p('framed-print').options[0].values.map((s) => (
         <div key={s.id} className="space-y-1">
-          <ProductMockup {...args} product={p('framed-print')} variant={v(p('framed-print'), { size: s.id })} className="aspect-square rounded-xl" />
+          <ProductMockup {...args} product={p('framed-print')} variant={v(p('framed-print'), { size: s.id, mat: 'white' })} className="aspect-square rounded-xl" />
           <p className="text-12-r text-type-2">{s.label}</p>
         </div>
       ))}

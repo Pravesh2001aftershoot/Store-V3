@@ -10,10 +10,11 @@ export default {
   title: 'Gallery/FaceStack',
   component: FaceStack,
   parameters: specDocs(spec),
-  args: { ids: ids.slice(0, 2), max: 3 },
+  args: { ids: ids.slice(0, 2), max: 3, size: 'xs' },
   argTypes: {
     ids: { control: 'check', options: ids },
     max: { control: { type: 'number', min: 1 } },
+    size: { control: 'inline-radio', options: ['xs', 'sm'], description: 'As Avatar: `xs` (24px, headers) or `sm` (32px, the Search gallery pill)' },
   },
 }
 
@@ -22,10 +23,11 @@ export const Two = { name: 'Two faces', args: { ids: ids.slice(0, 2) } }
 export const Three = { name: 'Three faces', args: { ids: ids.slice(0, 3) } }
 export const MoreThanThree = { name: 'More than three (shows three)', args: { ids: ids.slice(0, 5) } }
 export const Empty = { name: 'Empty', args: { ids: [] } }
+export const Small = { name: 'Size sm (Search gallery pill)', args: { ids: ids.slice(0, 3), size: 'sm' } }
 
-/** As it sits in the nav's People view header: the stack, then "N people" and the photo count (phones drop the words). */
+/** As it sits in the nav's Search view header: the stack, then "N people" and the photo count (phones drop the words). */
 export const InHeader = {
-  name: 'In the People header',
+  name: 'In the Search header',
   args: { ids: ids.slice(0, 3) },
   render: (args) => {
     const n = args.ids.length

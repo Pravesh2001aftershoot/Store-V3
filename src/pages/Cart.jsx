@@ -2,9 +2,9 @@ import { Link, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Handbag, PencilSimple, Copy, Trash, Package as PackageIcon, ShieldCheck, Truck, DownloadSimple, ArrowRight } from '@phosphor-icons/react'
 import { useStore } from '../state/store'
-import { lineCompareAt, lineSubtotal, unitPrice, sizeOf } from '../lib/pricing'
+import { lineCompareAt, lineQtyEditable, lineSubtotal, unitPrice, sizeOf, MAX_LINE_QTY } from '../lib/pricing'
 import { money, plural } from '../lib/utils'
-import { Badge, BottomCTA, Button, SplitText, useIsPhone } from '../components/ui'
+import { Badge, BottomCTA, Button, SplitText, Stepper, useIsPhone } from '../components/ui'
 import { sizeLabel, sizeUnitPref } from '../lib/units'
 import { LineThumb, lineDuplicable, lineEditLabel, lineEditable, lineParts, lineTitle, PartSummary, PhotoStrip, partVariantText } from '../components/CartBits'
 import { PromoField, Totals } from '../components/OrderSummary'
@@ -14,7 +14,8 @@ const ease = [0.22, 1, 0.36, 1]
 function CartLine({ line }) {
   const { dispatch } = useStore()
   // Phones: 40px line actions.
-  const act = useIsPhone() ? 'xl' : 'md'
+  const phone = useIsPhone()
+  const act = phone ? 'xl' : 'md'
   const [unit] = sizeUnitPref.use()
   const nav = useNavigate()
   const parts = lineParts(line)
@@ -59,6 +60,19 @@ function CartLine({ line }) {
 
           {!pkg && parts[0].product.mode === 'gallery' ? (
             <p className="mt-3 text-13-r text-type-1">Every photo in your gallery, including any added later</p>
+          ) : lineQtyEditable(line) ? (
+            // One image per line: its quantity is the number of copies.
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <Stepper
+                size={phone ? 'xl' : 'sm'}
+                value={parts[0].photos.length}
+                onChange={(qty) => dispatch({ type: 'qty', id: line.id, qty })}
+                min={1}
+                max={MAX_LINE_QTY}
+                label={`Quantity of ${lineTitle(line)}`}
+              />
+              <span className="text-13-r text-type-3">{money(unitPrice(parts[0].product, parts[0].variant))} each</span>
+            </div>
           ) : !pkg ? (
             <div className="mt-3 space-y-2">
               <p className="text-13-r text-type-1">

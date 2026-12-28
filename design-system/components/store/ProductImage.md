@@ -1,6 +1,6 @@
 # ProductImage
 
-A product's cover picture for cards: the photographer's first uploaded image, or the CSS mockup when there isn't one.
+A product's cover picture for cards: the photographer's first uploaded image, or the mockup when there isn't one (for Framed Print, WHCC's product photo with a gallery photo in it; for the rest, drawn in CSS).
 
 | | |
 |---|---|
@@ -17,7 +17,7 @@ A product's cover picture for cards: the photographer's first uploaded image, or
 
 **Without one**
 
-1. `ProductMockup` with the default variant and default photos.
+1. `ProductMockup` with the default variant and default photos (Framed Print: the WHCC Natural frame shot, see ProductScene.md).
 
 ## API
 
@@ -31,7 +31,7 @@ A product's cover picture for cards: the photographer's first uploaded image, or
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
 | Uploaded image | `surface-2` behind the image | — | none | none | A photographer's own product with images |
-| Mockup | `.wall` gradient (#ffffff → #f3f3f2 → #ebeae8), or `surface-2` for digital products | — | none | Mockup's own | Delivered products and custom products without images (see ProductMockup.md) |
+| Mockup | `.wall` gradient (#ffffff → #f3f3f2 → #ebeae8), `surface-2` for digital products, or the WHCC photo (Framed Print) | — | none | Mockup's own | Delivered products and custom products without images (see ProductMockup.md) |
 
 ## Sizes
 

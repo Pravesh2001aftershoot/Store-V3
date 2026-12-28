@@ -98,7 +98,7 @@ const ITEMS = [
   ['fine-art-print', { size: '8x10', paper: 'lustre' }],
   ['fine-art-print', { size: '11x14', paper: 'cotton' }],
   ['framed-print', { size: '11x14', frame: 'natural-oak' }],
-  ['framed-print', { size: '16x20', frame: 'black-oak', mat: 'white' }],
+  ['framed-print', { size: '16x20', frame: 'walnut', mat: 'white' }],
   ['canvas', { size: '16x20' }],
   ['canvas', { size: '24x36', depth: 'thick' }],
   ['metal', {}],

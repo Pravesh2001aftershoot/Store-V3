@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowClockwise, Camera, CameraSlash, Check, ScanSmiley, UploadSimple } from '@phosphor-icons/react'
-import { Avatar, AvatarStack, Button, Dialog, DialogBody, DialogFooter, DialogHeader, Tabs } from '../../components/ui'
+import { ArrowClockwise, Camera, CameraSlash, Check, MagnifyingGlass, ScanSmiley, UploadSimple } from '@phosphor-icons/react'
+import { Avatar, AvatarStack, Button, Chip, Dialog, DialogBody, DialogFooter, DialogHeader, Field, Tabs, Tag } from '../../components/ui'
 import { cn } from '../../lib/utils'
 import { SCAN_MATCH, people, personById, withFaces } from '../data/faces'
+import { findPhotos, parseQuery, suggestions } from '../lib/search'
 
 const ease = [0.22, 1, 0.36, 1]
 const SCAN_MS = 2200 // how long the simulated scan runs
@@ -13,50 +14,63 @@ export const MATCH = [
   { id: 'all', label: 'All together', hint: 'Only photos where they’re all in the same shot.' },
 ]
 
-/** Overlapping faces for a few people (the nav's People header): `AvatarStack` with each person's face. */
-export function FaceStack({ ids, max = 3 }) {
-  return <AvatarStack max={max} items={ids.map((id) => personById[id]).filter(Boolean).map((p) => ({ id: p.id, face: p }))} />
+/** Overlapping faces for a few people (the nav's search header, the Search gallery pill): `AvatarStack` with each person's face. `size` as Avatar (`xs` default). */
+export function FaceStack({ ids, max = 3, size }) {
+  return <AvatarStack max={max} size={size} items={ids.map((id) => personById[id]).filter(Boolean).map((p) => ({ id: p.id, face: p }))} />
 }
 
 /**
- * "Find people": a side panel to filter the gallery by face. Scan your own face (camera, or a selfie
- * upload), or pick one or more of the key faces, choose whether they must all be in the same shot,
- * then show the matching photos. Nothing changes in the gallery until "Show N photos".
+ * "Find people", or with `search` the gallery's "Search" pane: a side panel to filter the gallery by what's in
+ * the photos and who's in them. `search` adds a search field at the top: words in any language ("flowers",
+ * "novia", "花嫁"), matched by `src/gallery/lib/search.js`. Below it, scan your own face (camera, or a selfie
+ * upload), or pick one or more of the key faces and choose whether they must all be in the same shot.
+ * `faces={false}` leaves the people part out (face search off). The words and the people combine: "Show N photos"
+ * shows the chosen people's photos that match the words. Nothing changes in the gallery until then.
  *
  * `photos` is the browsable gallery (hidden photos already left out), used for every count.
+ * `filter` is `{ ids, mode, q? }`; `onApply(ids, mode, q)`.
  */
-export default function FacePane({ open, onClose, photos, filter, onApply }) {
+export default function FacePane({ open, onClose, photos, filter, onApply, search = false, faces = true }) {
   return (
     <Dialog open={open} onClose={onClose} variant="panel">
-      <Pane photos={photos} filter={filter} onApply={onApply} />
+      <Pane photos={photos} filter={filter} onApply={onApply} search={search} faces={faces} />
     </Dialog>
   )
 }
 
-// step: 'pick' (key faces) → 'scan' (camera / upload) → 'match' (is this you?)
-function Pane({ photos, filter, onApply }) {
+// step: 'pick' (search + key faces) → 'scan' (camera / upload) → 'match' (is this you?)
+function Pane({ photos, filter, onApply, search, faces }) {
   const [step, setStep] = useState('pick')
   const [dir, setDir] = useState(1)
   const [ids, setIds] = useState(filter.ids)
   const [mode, setMode] = useState(filter.mode)
+  const [q, setQ] = useState(search ? filter.q ?? '' : '')
   const [selfie, setSelfie] = useState(null) // the captured / uploaded image (object or data URL)
   const [notMe, setNotMe] = useState(false) // came back from a wrong match: nudge to pick yourself
   const bodyRef = useRef(null)
 
   const go = (s, d = 1) => { setDir(d); setStep(s) }
   const countOf = (pid) => withFaces(photos, [pid]).length
-  const matches = withFaces(photos, ids, mode).length
+  const combined = ids.length > 1 ? mode : 'any'
+  const matches = findPhotos(photos, { q, ids, mode: combined }).length
+  const asked = ids.length > 0 || q.trim().length > 0
+  const apply = () => matches && onApply(ids, combined, q.trim())
 
   const toggle = (pid) => setIds((cur) => (cur.includes(pid) ? cur.filter((x) => x !== pid) : [...cur, pid]))
   const found = (img) => { setSelfie(img); go('match') }
 
-  const title = step === 'scan' ? 'Scan your face' : step === 'match' ? 'Is this you?' : 'Find people'
+  const title = step === 'scan' ? 'Scan your face' : step === 'match' ? 'Is this you?' : search ? 'Search' : 'Find people'
+  const description = !search
+    ? 'Show only the photos of the people you choose'
+    : faces
+      ? 'Find photos by what’s in them or who’s in them'
+      : 'Find photos by what’s in them'
 
   return (
     <>
       <DialogHeader
         title={title}
-        description={step === 'pick' ? 'Show only the photos of the people you choose' : undefined}
+        description={step === 'pick' ? description : undefined}
         onBack={step !== 'pick' ? () => go('pick', -1) : undefined}
       />
 
@@ -77,7 +91,12 @@ function Pane({ photos, filter, onApply }) {
             className="p-5"
           >
             {step === 'pick' && (
-              <PickStep ids={ids} onToggle={toggle} mode={mode} onMode={setMode} countOf={countOf} notMe={notMe} onScan={() => { setNotMe(false); go('scan') }} />
+              <div className="space-y-6">
+                {search && <SearchStep photos={photos} q={q} onQ={setQ} matches={matches} onSubmit={apply} people={ids.length} />}
+                {faces && (
+                  <PickStep ids={ids} onToggle={toggle} mode={mode} onMode={setMode} countOf={countOf} notMe={notMe} onScan={() => { setNotMe(false); go('scan') }} divided={search} />
+                )}
+              </div>
             )}
             {step === 'scan' && <ScanStep total={photos.length} onFound={found} />}
             {step === 'match' && (
@@ -97,14 +116,18 @@ function Pane({ photos, filter, onApply }) {
       {step === 'pick' && (
         <DialogFooter
           stack={false}
-          start={ids.length > 0 && (
-            <Button variant="ghost" size="md" onClick={() => setIds([])} className="-ml-2">
+          start={asked && (
+            <Button variant="ghost" size="md" onClick={() => { setIds([]); setQ('') }} className="-ml-2">
               Clear
             </Button>
           )}
         >
-          <Button size="xl" disabled={!ids.length || !matches} onClick={() => onApply(ids, ids.length > 1 ? mode : 'any')}>
-            {!ids.length ? 'Choose people' : !matches ? 'No photos together' : `Show ${matches} photo${matches === 1 ? '' : 's'}`}
+          <Button size="xl" disabled={!asked || !matches} onClick={apply}>
+            {!asked
+              ? search ? (faces ? 'Search or choose people' : 'Type what to look for') : 'Choose people'
+              : !matches
+                ? q.trim() ? 'No matching photos' : 'No photos together'
+                : `Show ${matches} photo${matches === 1 ? '' : 's'}`}
           </Button>
         </DialogFooter>
       )}
@@ -112,11 +135,80 @@ function Pane({ photos, filter, onApply }) {
   )
 }
 
-function PickStep({ ids, onToggle, mode, onMode, countOf, notMe, onScan }) {
+/**
+ * The search field and what it understood. Empty: "Try" chips from what's common in the gallery. Typed: the
+ * things it's looking for as tags and the number of photos, or a note for words it doesn't know.
+ * Enter runs the search ("Show N photos").
+ */
+function SearchStep({ photos, q, onQ, matches, onSubmit, people }) {
+  const input = useRef(null)
+  const ideas = useMemo(() => suggestions(photos), [photos])
+  const { concepts, unknown } = parseQuery(q)
+  const typed = q.trim().length > 0
+
+  // Focus the field once the pane has slid in, so the visitor can type straight away.
+  useEffect(() => {
+    const t = setTimeout(() => input.current?.focus({ preventScroll: true }), 350)
+    return () => clearTimeout(t)
+  }, [])
+
+  return (
+    <div>
+      <Field
+        ref={input}
+        type="search"
+        enterKeyHint="search"
+        size="xl"
+        corner="pill"
+        variant="muted"
+        icon={MagnifyingGlass}
+        aria-label="Search photos"
+        placeholder="Try “flowers”, “novia” or “花嫁”"
+        value={q}
+        onChange={(e) => onQ(e.target.value)}
+        onClear={() => { onQ(''); input.current?.focus() }}
+        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onSubmit() } }}
+        autoComplete="off"
+      />
+
+      <div className="mt-3 min-h-[28px]" aria-live="polite">
+        {!typed ? (
+          ideas.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-12-r text-type-3">Try</span>
+              {ideas.map((s) => (
+                <Chip key={s.id} size="sm" onClick={() => { onQ(s.query); input.current?.focus() }}>
+                  {s.label}
+                </Chip>
+              ))}
+            </div>
+          )
+        ) : concepts.length ? (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 text-12-r text-type-3">Looking for</span>
+            {concepts.map((c) => (
+              <Tag key={c.id} tone="muted" size="md">{c.label}</Tag>
+            ))}
+            <span className="ml-auto text-12-r tabular-nums text-type-2">
+              {matches === 0 ? (people ? 'None with these people' : 'No photos') : `${matches} photo${matches === 1 ? '' : 's'}`}
+            </span>
+            {unknown.length > 0 && (
+              <p className="w-full pt-1 text-12-r text-type-3">Skipped {unknown.map((w) => `“${w}”`).join(', ')}.</p>
+            )}
+          </div>
+        ) : (
+          <p className="text-12-r text-type-2">No photos match “{q.trim()}”. Try a simpler word, like “flowers” or “dance”, in any language.</p>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function PickStep({ ids, onToggle, mode, onMode, countOf, notMe, onScan, divided = false }) {
   // Any / All together only means something with two or more people; with fewer it shows, disabled.
   const combine = ids.length > 1
   return (
-    <div className="space-y-6">
+    <div className={cn('space-y-6', divided && 'border-t border-border pt-6')}>
       <div className="flex items-center gap-3 rounded-xl bg-surface-2 p-4">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-surface-1 text-type-0">
           <ScanSmiley size={24} />

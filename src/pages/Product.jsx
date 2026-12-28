@@ -7,6 +7,7 @@ import { getPhoto } from '../data/gallery'
 import { defaultVariant, sizeOf, unitPrice, packageSavePct, SHOW_PACKAGE_SAVE_BADGE } from '../lib/pricing'
 import { Accordion, AnimatedNumber, Badge, BottomCTA, Button, Carousel, PhotoTile, useIsPhone } from '../components/ui'
 import ProductMockup from '../components/ProductMockup'
+import { vendorScenes } from '../data/vendorScenes'
 import ProductCard from '../components/ProductCard'
 import OptionGroup from '../components/OptionGroup'
 import { cn, money } from '../lib/utils'
@@ -80,9 +81,12 @@ export function ProductView({ product, preview = false, focus }) {
   const [params, setParams] = useSearchParams()
   // A photographer's own product can carry images: null shows the mockup, a number shows that image.
   const [shot, setShot] = useState(null)
+  // The preview carousel's slide: an option change goes back to the first, where it shows.
+  const [slide, setSlide] = useState(0)
   const nav = useNavigate()
   const { lines, dispatch, setDrawer } = useStore()
   const phone = useIsPhone()
+  const [unit] = sizeUnitPref.use()
   const purchases = usePurchases(getActiveGalleryId())
 
   const images = product.images ?? []
@@ -91,7 +95,14 @@ export function ProductView({ product, preview = false, focus }) {
   // Only choices the product still offers (a size switched off in the dashboard falls back).
   const chosen = Object.fromEntries([...params].filter(([k, v]) => product.options.find((o) => o.id === k)?.values.some((x) => x.id === v)))
   const variant = defaultVariant(product, chosen)
-  const setOpt = (id, val) => { setShot(null); setParams({ ...variant, [id]: val }, { replace: true, preventScrollReset: true }) }
+  // Lab product photos (WHCC) for this variant, or null for the CSS mockup.
+  const scenes = vendorScenes(product, variant)
+  // A size change goes to the print-in-a-hand slide (slide 2) when that size has one; any other change to slide 1.
+  const setOpt = (id, val) => {
+    setShot(null)
+    setSlide(id === 'size' && vendorScenes(product, { ...variant, size: val })?.size ? 1 : 0)
+    setParams({ ...variant, [id]: val }, { replace: true, preventScrollReset: true })
+  }
   const price = unitPrice(product, variant, product.mode === 'book' ? product.book.min : 0)
   const cat = categories.find((c) => c.id === product.category)
   const inPackages = packages.filter((p) => p.slots.some((s) => s.productId === product.id))
@@ -140,6 +151,26 @@ export function ProductView({ product, preview = false, focus }) {
                   <div className="overflow-hidden rounded-2xl">
                     <ProductMockup product={product} variant={variant} className="md:aspect-[5/5]" />
                   </div>
+                ) : scenes ? (
+                  // The lab's photos with the client's photo in them: the chosen frame first, then the print in a
+                  // hand at the chosen size (to scale), then the extra shots (both frames, the corners, the back).
+                  // A carousel, no autoplay.
+                  <Carousel
+                    label="Product preview"
+                    interval={0}
+                    index={slide}
+                    onIndexChange={setSlide}
+                    items={[null, scenes.size && 'size', ...scenes.more.map((x) => x.id)].filter((id) => id !== false).map((id) => (
+                      <div key={id ?? 'main'} className="relative overflow-hidden rounded-2xl">
+                        <ProductMockup product={product} variant={variant} shot={id} className="md:aspect-[5/5]" />
+                        {id === 'size' && (
+                          <Badge size="md" className="absolute bottom-4 left-4">
+                            {sizeLabel(sizeOf(product, variant), unit)} print, to scale
+                          </Badge>
+                        )}
+                      </div>
+                    ))}
+                  />
                 ) : (
                   // The mockup in a room, up close, and the photo on its own: a carousel (no autoplay).
                   <Carousel

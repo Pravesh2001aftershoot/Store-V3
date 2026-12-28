@@ -2,9 +2,9 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
 import { Handbag, Trash, Tag, PencilSimple, ArrowRight } from '@phosphor-icons/react'
 import { useStore } from '../state/store'
-import { lineSubtotal, lineCompareAt } from '../lib/pricing'
+import { lineSubtotal, lineCompareAt, lineQtyEditable, MAX_LINE_QTY } from '../lib/pricing'
 import { money } from '../lib/utils'
-import { Button, Dialog, DialogHeader, useIsPhone } from './ui'
+import { Button, Dialog, DialogHeader, IconButton, Stepper, useIsPhone } from './ui'
 import { LineThumb, lineEditable, lineParts, lineTitle, PartSummary } from './CartBits'
 
 const ease = [0.22, 1, 0.36, 1]
@@ -12,7 +12,7 @@ const ease = [0.22, 1, 0.36, 1]
 export default function CartDrawer() {
   const { drawer, setDrawer, lines, totals, dispatch, shipped } = useStore()
   const nav = useNavigate()
-  // Phones: the line actions become 40px ghost buttons (40px tap areas).
+  // Phones: 40px icon buttons and the 48px stepper (40px tap areas).
   const phone = useIsPhone()
   const go = (to) => {
     setDrawer(false)
@@ -70,15 +70,24 @@ export default function CartDrawer() {
                                   </p>
                                 ))}
                               </div>
-                              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 max-sm:-ml-3 max-sm:gap-x-1">
-                                {lineEditable(line) && (
-                                  <Button variant={phone ? 'ghost' : 'link'} size={phone ? 'xl' : 'xs'} icon={PencilSimple} onClick={() => go(`/build/edit/${line.id}`)}>
-                                    Edit
-                                  </Button>
+                              {/* Quantity on the left, Edit and Remove as icon buttons on the right of the same row. */}
+                              <div className="mt-2 flex items-center gap-1">
+                                {lineQtyEditable(line) && (
+                                  <Stepper
+                                    size={phone ? 'xl' : 'sm'}
+                                    value={line.photos.length}
+                                    onChange={(qty) => dispatch({ type: 'qty', id: line.id, qty })}
+                                    min={1}
+                                    max={MAX_LINE_QTY}
+                                    label={`Quantity of ${lineTitle(line)}`}
+                                  />
                                 )}
-                                <Button variant={phone ? 'ghost' : 'link'} size={phone ? 'xl' : 'xs'} icon={Trash} onClick={() => dispatch({ type: 'remove', id: line.id })}>
-                                  Remove
-                                </Button>
+                                <div className="ml-auto flex items-center gap-1">
+                                  {lineEditable(line) && (
+                                    <IconButton variant="ghost" size={phone ? 'lg' : 'md'} icon={PencilSimple} label={`Edit ${lineTitle(line)}`} title="Edit" onClick={() => go(`/build/edit/${line.id}`)} />
+                                  )}
+                                  <IconButton variant="ghost" size={phone ? 'lg' : 'md'} icon={Trash} label={`Remove ${lineTitle(line)}`} title="Remove" onClick={() => dispatch({ type: 'remove', id: line.id })} />
+                                </div>
                               </div>
                             </div>
                           </motion.div>
