@@ -349,7 +349,7 @@ A set the photographer gave its own password (dashboard Settings → Sets → �
 
 The nav bar, the grid and the collection headings sit on the gallery background the photographer picked in the dashboard (Default/Page `surface-0`, White, Grey or Dark, with light text on Dark). A change made in the dashboard shows in an open gallery tab and the dashboard preview without a reload.
 
-Buttons for actions the photographer turned off (Favourites, Hidden, Download) are left out. Search gallery is left out when the gallery has neither labelled photos nor key faces, and shows no faces when face search is off, here and in the phone dock.
+Buttons for actions the photographer turned off (Favourites, Hidden, Download) are left out. Search is left out when the photos aren't labelled. The "Find people" button (right of Search) shows only when the gallery has key faces, and the search pop-over has no Find people row when face search is off, here and in the phone dock.
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
@@ -357,20 +357,21 @@ Buttons for actions the photographer turned off (Favourites, Hidden, Download) a
 | Collection tab text | Hover / active | Colour `type-2 → type-0` | Tailwind default | Tailwind |
 | Collection tab row | Active tab changes | The row scrolls sideways to centre the active tab | `row.scrollTo({ behavior: 'smooth' })` | Browser native |
 | Collection tab | Tap | The page scrolls so the section heading sits under the nav. Scroll-spy is locked until `scrollend`, wheel or touch (1.5s fallback) | `window.scrollTo({ behavior: 'smooth' })` | Browser native |
-| Search gallery pill | Click | Opens the Search pane with the field focused. `surface-2 → surface-3` on hover and while the pane is open; pressing scales it to 0.98. In the Search view it shows the words in quotes in place of "Search gallery". Tablet: magnifier and faces only | Fill: Tailwind default; press `scale .98` | Tailwind |
-| Download button | Click | Opens the [Download pane](#download-srcgallerycomponentsdownloadpanejsx) on the current view (Favourites, a set or Search) or Whole gallery. `surface-2` (`active`) while the pane is open. Labelled "Download" from `lg` up, an icon button on tablet, a 40px icon beside Shop in the phone top bar. Not shown when the photographer has turned downloads off | Tailwind default | Tailwind |
-| Hidden / Favourites buttons | Hover / pressed | Background `→ surface-2`. Text labels show from `lg` up; on tablet they're icon plus count. On phones they move to the [dock](#phone-dock) instead. "Shop prints" is an icon-only circle on tablet and a labelled "Shop" pill on phones | Tailwind default | Tailwind |
+| Search field (desktop) / magnifier (tablet) | Click / focus | Opens the [search pop-over](#search-srcgallerycomponentssearchboxjsx-searchjs) under it: on desktop the field itself takes focus; on tablet the magnifier (`active` while open or in the Search view) opens the pop-over with the field focused at its top. The field keeps the words of the search | `Popover`: `opacity`, `y −4 → 0`, `scale .98 → 1`, `0.15s`, `ease` | framer-motion |
+| Find people button | Click | Tablet and desktop, whenever face search is on: an icon-only button (`UserFocus`, `title` "Find people") right of the search field (or magnifier), or on its own when the photos aren't labelled for words. Opens the [Find people panel](#find-people-srcgallerycomponentsfacepanejsx-facesjs). `active` while it's open, or in the Search view when the search has people in it (any Search view without word search). The search pop-over's "Find people" row still opens the same panel | Tailwind default | Tailwind |
+| Download button | Click | Opens the [Download pane](#download-srcgallerycomponentsdownloadpanejsx) on the current view (Favourites, a set or Search) or Whole gallery. `surface-2` (`active`) while the pane is open. An icon button with no label at every width (beside Shop in the phone top bar). Not shown when the photographer has turned downloads off | Tailwind default | Tailwind |
+| Hidden / Favourites buttons | Hover / pressed | Background `→ surface-2`. Opening the view swaps the tab row for its header and starts the grid with a "Favourites" / "Hidden" heading in the collection-heading style ("N photos" over the title; none while the view is empty). Both are icon plus count at every width, with no label. On phones they move to the [dock](#phone-dock) instead. Shop is an icon-only 40px circle at every width (`title` "Shop prints") | Tailwind default | Tailwind |
 | Hidden button | Hover / pressed | Background `→ surface-2`; the eye-slash icon turns bold while the Hidden view is open | Tailwind default | Tailwind |
 | Favourites / Hidden toggle, set tab | Click | Opens that view (or goes back to all photos if it's already open) and jumps back to the top of the grid if scrolled past it. Any selection is cleared | `scrollTo({ behavior: 'instant' })` | Browser native |
 | Set tab | Hover | Text `type-2 → type-0`. No underline: sets aren't part of scroll-spy | Tailwind default | Tailwind |
-| Bucket header (Favourites, Hidden or a set) | View opens | Replaces the tab row instantly: "‹ All photos", name and count, and Clear all / Unhide all / Delete set | n/a | n/a |
-| Delete set / Clear all / Unhide all | Click | A browser `confirm()` dialog; on OK the action runs and the gallery returns to all photos | n/a | Browser native |
+| Bucket header (Favourites, Hidden or a set) | View opens | Replaces the tab row instantly: a set shows "‹ All photos", its name and count, and Delete set; Favourites and Hidden show "‹ All photos" alone, since the heading above the grid names them and counts their photos | n/a | n/a |
+| Delete set | Click | A browser `confirm()` dialog; on OK the action runs and the gallery returns to all photos | n/a | Browser native |
 | Account button | Click | Shown only after a sign-in. Opens a [Menu](#menu-srccomponentsuimenujsx) (264px popover on tablet / desktop, a bottom sheet on phones) headed by the avatar, the email and "Viewing as {role}", with one item: **Sign out**, which closes the menu, clears the session and shows the sign-in screen again. The button keeps its `surface-2` fill while the menu is open. Outside tap or Esc closes the popover | `opacity 0 → 1`, `y -4 → 0`, `scale 0.98 → 1`, `0.15s`, `ease` | framer-motion |
 | Photographer name | Hover / click | Text `type-2 → type-0` and an underline appears. Click opens [`/portfolio`](#portfolio-portfolio-srcportfolioportfoliopagejsx) | Tailwind default | Tailwind |
 
 #### Phone dock
 
-On phones (below 640px) the top bar keeps only the names, the Download icon and "Shop"; Search, Favourites, Hidden and Select live in a floating dock rendered into `document.body`.
+On phones (below 640px) the top bar keeps only the names, the Download icon and the Shop icon; Search (People when there's only face search), Favourites, Hidden and Select live in a floating dock rendered into `document.body`. Search opens the search pop-over as a bottom sheet.
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
@@ -415,31 +416,44 @@ Opens from a tile or lightbox download when the photographer allows both sizes a
 | *Change*: Also download this photo again in {size} | Tap | Ticks or unticks (starts unticked; hidden on Ask every time). The hint says "Free · you've downloaded it before" or "Uses 1 download" with a limit, otherwise the file name. The button becomes "Save and download" | Check `scale 0 → 1`, `0.2s` | framer-motion |
 | *Change*: Save | Tap | Closes and saves the size (or Ask every time) without downloading: toasts "Single photos will download in {size}" / "We'll ask which size each time". "Save and download" also saves the photo again in that size, with the usual download toast | n/a | n/a |
 
-### Search and Find people: [src/gallery/components/FacePane.jsx](src/gallery/components/FacePane.jsx), [search.js](src/gallery/lib/search.js), [faces.js](src/gallery/data/faces.js)
+### Search: [src/gallery/components/SearchBox.jsx](src/gallery/components/SearchBox.jsx), [search.js](src/gallery/lib/search.js)
 
-Opens from the Search gallery pill in the nav (Search in the phone dock), or "Change" in the Search view. Titled "Search". The Foundations `Dialog` (`variant="panel"`), like quick buy: Esc, ✕ and taps on the overlay close it, and the gallery doesn't change until "Show N photos" or "Yes, show my photos". It reopens with the last applied search and on the first step. (The Builder's Photos step opens it as "Find people", without the field.)
+Search runs on the grid itself: the field sits in the nav (desktop), behind a magnifier (tablet) or Search in the dock (phones), and opens a pop-over (a bottom sheet on phones) of tags for the things this gallery has. The grid behind it filters as you type; nothing needs confirming.
+
+| Element | Trigger | Animation | Values | Library |
+|---|---|---|---|---|
+| Pop-over | Field focus (desktop), magnifier (tablet), dock Search (phones), "Change" with words alone | Fades and drops in under the field, aligned to its right edge, 440px wide; phones: the bottom sheet slides up with the field focused (the keyboard opens) | `Popover` `0.15s`; `BottomSheet` `y 100% → 0`, `0.35s`, `ease` | framer-motion |
+| Search field | Type | The grid filters on every keystroke, in any language. The first word opens the Search view and jumps to the top of the grid; emptying the field (with nobody chosen) goes back to all photos. Above the tags: words it knows show "Looking for" tags (e.g. Bride, Flowers) and "N photos" on the right, or "None with these people" / "No photos"; words it can't place add "Skipped “…”."; nothing it knows shows "No photos match “…”. Try a simpler word, like “flowers” or “dance”, in any language." Empty, the placeholder names up to three things this gallery has ("Try “flowers”, “dance” or “cake”") | `scrollTo({ behavior: 'instant' })` on the first word | Browser native |
+| Tag (`Chip`) | Tap | Adds that thing's word to the field ("flowers") and the grid filters at once; a tag already asked for (in any language) is selected, and tapping it takes its words out. Desktop / tablet keep focus in the field | Chip press as in Foundations | Tailwind |
+| Search field ✕ | Tap | Clears the words (back to all photos when nobody is chosen) and keeps focus | n/a | n/a |
+| Enter / Esc / outside click | Key / click | Closes the pop-over and keeps the result; Esc also leaves the field | `Popover` exit reverses | framer-motion |
+| Find people (pop-over row) | Tap | Closes the pop-over and opens the [Find people panel](#find-people-srcgallerycomponentsfacepanejsx-facesjs). Only with face search on | n/a | n/a |
+| Show N photos (phone sheet) | Tap | Closes the sheet onto the filtered grid. Reads "Done" when the field is empty and "Close" when nothing matches | `BottomSheet` exit | framer-motion |
+| Search view header | View opens | Replaces the tab row instantly, like a set: "‹ All photos", then with people: the words (if any), a chip per face (no photo count), "Add faces" (opens the Find people panel) and, with 2+ people, "Clear all"; with words alone: the magnifier, the words, the count and "Change" (the search pop-over). There's no Clear for the words: "‹ All photos" goes back to all photos and empties the field. |
+| Face chip (Search header) | Click | Removes that person from the search; the grid updates at once. Removing the last person with no words typed goes back to all photos | n/a | n/a |
+| Clear all (Search header) | Click | Only with 2+ people: drops every person, no confirmation; the words stay (no words: back to all photos) | n/a | n/a |
+| Search results | Shown | Best matches come first. An empty result says "No photos match “…” right now. They may be hidden, or try other words." | n/a | n/a |
+
+### Find people: [src/gallery/components/FacePane.jsx](src/gallery/components/FacePane.jsx), [faces.js](src/gallery/data/faces.js)
+
+Opens from "Find people" in the search pop-over (or the nav's "Find people" button / People in the dock when the photos aren't labelled for words), or "Change" in the Search view when people are chosen. Titled "Find people". The Foundations `Dialog` (`variant="panel"`), like quick buy: Esc, ✕ and taps on the overlay close it, and the people don't change until "Show N photos" or "Yes, show my photos". Words already typed in the search field stay part of the search and narrow the counts. It reopens with the last applied people and on the first step. (The Builder's Photos step opens it too.)
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
 | Overlay | Open / close | Fades in and out | `scrim-35`, `backdrop-blur-[2px]`, `0.25s` | framer-motion |
 | Pane | Open / close | Slides in from the right, and back out | `x 100% → 0`, `0.5s`, `ease` | framer-motion |
-| Scan your face (link above the faces) | Tap | Opens the scan step (no card; an underlined text link) | Step slide below | framer-motion |
-| Steps (faces → scan → match) | Scan your face, back, scan result | The old step slides out and fades as the new one comes in from the side it's heading; back reverses it. The body scrolls to the top in between | `x ±24`, `opacity`, `0.3s`, `ease`, `AnimatePresence mode="wait"` | framer-motion |
-| Search field | Pane opens | Takes focus once the pane has slid in, so the visitor can type straight away (the keyboard opens on phones) | `350ms` delay | n/a |
-| Search field | Type | Updates at once as you type, in any language: empty shows "Try" chips; words it knows show "Looking for" tags (e.g. Bride, Flowers) and "N photos" on the right, or "None with these people" / "No photos"; words it can't place add "Skipped “…”."; nothing it knows shows "No photos match “…”. Try a simpler word, like “flowers” or “dance”, in any language." The footer count follows | n/a | n/a |
-| Search field ✕ / Enter | Tap / key | ✕ clears the words and keeps focus. Enter does what "Show N photos" does (nothing while it's disabled) | n/a | n/a |
-| Try chip | Tap | Fills the field with that thing ("flowers") and keeps focus | Chip press as in Foundations | Tailwind |
+| Find me tile (first in the face grid) | Hover / tap | Hover: dashed border darkens (`edge-3 → edge-0`) and the icon turns `type-0`. Tap: the circle presses to 0.96 and the scan step opens | Tailwind default; `scale .96` | Tailwind + framer-motion (step slide) |
+| Steps (faces → scan → match) | Find me, back, scan result | The old step slides out and fades as the new one comes in from the side it's heading; back reverses it. The body scrolls to the top in between | `x ±24`, `opacity`, `0.3s`, `ease`, `AnimatePresence mode="wait"` | framer-motion |
 | Face avatar | Hover | Ring `border → type-3` | Tailwind default | Tailwind |
 | Face avatar | Tap | Toggles the person. Ring becomes `ring-2 type-0`, the count turns `type-0`, and the check badge pops in (and out when unchosen) | Badge `scale 0.4 → 1`, `opacity`, `0.2s`, `ease` | framer-motion + Tailwind |
 | "Show photos with" | Second person chosen / back to one | The control above the faces turns on (and back to disabled, thumb on "Any of them", hint "Choose two or more people to show them together."); nothing moves | Tab colour transition | Tailwind |
 | Any of them / All together (`Tabs variant="fill"`) | Tap | The white thumb slides to the chosen option; the hint below and the count on the button update at once | Thumb `layoutId`, `0.35s`, `ease` | framer-motion |
-| Show N photos | Tap | Applies the words and people together, closes the pane, opens the Search view and jumps to the top of the grid. Disabled (40% opacity) with nothing typed or chosen ("Search or choose people"; "Type what to look for" with face search off; "Choose people" in the Builder), with no matches for the words ("No matching photos") or no photos together. Clear (beside it) empties the field and unchooses everyone | `scrollTo({ behavior: 'instant' })` | Browser native |
+| Show N photos | Tap | Applies the people (with any words typed), closes the pane, opens the Search view and jumps to the top of the grid. Disabled (40% opacity) with nobody chosen ("Choose people"), with no photos of them matching the words ("No matching photos") or no photos together. Clear (beside it) unchooses everyone; the words stay | `scrollTo({ behavior: 'instant' })` | Browser native |
 | Camera | Scan step opens | Asks for the front camera; the live picture fades in once it starts. Leaving the step, or taking the selfie, turns the camera off | `opacity`, `0.3s` | Tailwind + `getUserMedia` |
 | Take selfie | Tap | The frame freezes as a still, then the scan runs for 2.2s: a white band sweeps down and back up over the face and the guide ring becomes one arc spinning round. Then the match step | Band `top -20% → 100% → -20%`, `easeInOut`; arc `rotate 360`, `1.1s`, linear, repeating | framer-motion |
 | Upload a selfie / Upload a photo instead | Tap | Opens the file picker; an image starts the same scan | n/a | Browser native |
 | Match faces | Match step opens | The selfie slides in from the right and the matched face from the left until they overlap, then the green check pops in | `x ±24`, `opacity`, `0.45s`; badge `scale 0.4 → 1`, `0.3s` delay, `0.35s` | framer-motion |
-| Yes, show my photos / Add other people / That's not me | Tap | Applies just that person; or goes back to the faces with them chosen; or goes back with them unchosen and a "Tap your face below" note | Step slide as above | framer-motion |
-| Search view header | View opens | Replaces the tab row instantly, like Favourites: "‹ All photos", the face stack (or a magnifier for words alone), the label ("“flowers” · 2 people") and count, "Change" (reopens the pane) and "Clear" (no confirmation; back to all photos). Best matches come first. An empty result says "No photos match “…” right now. They may be hidden, or try other words." | n/a | n/a |
+| Yes, show my photos / Add other people / That's not me | Tap | Applies just that person (with any words typed); or goes back to the faces with them chosen; or goes back with them unchosen and a "Tap your face below" note | Step slide as above | framer-motion |
 
 ### Photo grid and tile: [GalleryGrid.jsx](src/gallery/components/GalleryGrid.jsx), [Photo.jsx](src/gallery/components/Photo.jsx)
 
@@ -522,7 +536,7 @@ The gallery's `Toaster` renders the Foundations `ToastStack` at the bottom; the 
 
 ### Dialog: [src/components/ui/Dialog.jsx](src/components/ui/Dialog.jsx)
 
-Every modal surface on both sides. Centred: every dashboard dialog and the gallery's Download photo. Panel: Download, Search (Find people), Buy, the store cart and the dashboard's phone menu (from the left).
+Every modal surface on both sides. Centred: every dashboard dialog and the gallery's Download photo. Panel: Download, Find people, Buy, the store cart and the dashboard's phone menu (from the left).
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
@@ -536,7 +550,7 @@ Every modal surface on both sides. Centred: every dashboard dialog and the galle
 
 ### Tooltip: [src/components/ui/Tooltip.jsx](src/components/ui/Tooltip.jsx)
 
-Every control's tooltip, on both sides: icon buttons (photo tile actions, lightbox, selection bar, pane close and back), the top bar's Search gallery (tablet) / Hidden / Favourites / Download / Shop prints (useful at tablet width, where they're icons only), Change search, the layout options, the portfolio links, the select check, the portfolio grid / list switch, circle colour swatches and ⓘ icons.
+Every control's tooltip, on both sides: icon buttons (photo tile actions, lightbox, selection bar, pane close and back), the top bar's Search magnifier (tablet) / Hidden / Favourites / Download / Shop prints (useful at tablet width, where they're icons only), Change search, the layout options, the portfolio links, the select check, the portfolio grid / list switch, circle colour swatches and ⓘ icons.
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|

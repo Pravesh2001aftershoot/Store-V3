@@ -5,7 +5,7 @@ A row of up to three overlapping face avatars that shows who a search is for, or
 | | |
 |---|---|
 | Source | `src/gallery/components/FacePane.jsx` (`export function FaceStack`) |
-| Used in | `NavBar` Search view header (the bucket header that replaces the tab row: "‹ All photos", the stack, "N people", Change, Clear), at `xs`; the [SearchPill](SearchPill.md), at `sm`; the Builder's face filter chip |
+| Used in | The [SearchBox](SearchBox.md) pop-over's "Find people" row, at `xs` (the `NavBar` Search view header shows one removable face `Chip` per person instead); the Builder's face filter chip |
 | Built on | [AvatarStack](../primitives/Avatar.md), `personById` from `src/gallery/data/faces.js`, `cn()` |
 
 ## Anatomy
@@ -18,18 +18,18 @@ A row of up to three overlapping face avatars that shows who a search is for, or
 | Prop | Type | Default | What it does |
 |---|---|---|---|
 | `ids` | string[] | | Person ids, in order. Unknown ids are dropped. |
-| `size` | `'xs'` · `'sm'` (as Avatar) | `'xs'` | `xs` 24px (headers, chips), `sm` 32px (the Search gallery pill). |
+| `size` | `'xs'` · `'sm'` (as Avatar) | `'xs'` | `xs` 24px (headers, chips), `sm` 32px (larger rows; not used in the gallery today). |
 | `max` | number | `3` | How many avatars show. The rest are left out, with no "+N". |
 
 ## Variants
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Default | Avatar `surface-2` (#f6f6f6) while loading | — | 2px `surface-0` (#fafafa) ring per avatar | none | Search view header |
+| Default | Avatar `surface-2` (#f6f6f6) while loading | — | 2px `surface-0` (#fafafa) ring per avatar | none | The search pop-over's Find people row |
 
 ## Sizes
 
-`xs` (24px) in the Search view header and the Builder chip; `sm` (32px) in the Search gallery pill.
+`xs` (24px) in the search pop-over's Find people row and the Builder chip; `sm` (32px) is available for larger rows.
 
 | Scale | Prop value | Height | Padding (x / y) | Gap | Type token | Icon | Radius |
 |---|---|---|---|---|---|---|---|
@@ -55,8 +55,8 @@ A row of up to three overlapping face avatars that shows who a search is for, or
 
 | Width | Behaviour |
 |---|---|
-| Phone (< 640) | Same size. In the Search view header (people only) the stack and count show and the "N people" label is hidden (`hidden sm:inline`). Not a button, so the CLAUDE.md phone rules don't apply. |
-| Tablet (640–1023) | Stack plus the label. |
+| Phone (< 640) | Same size, in the search sheet's Find people row. Not a button, so the CLAUDE.md phone rules don't apply. |
+| Tablet (640–1023) | Same. |
 | Desktop (≥ 1024) | Same as tablet. |
 
 ## Motion
@@ -65,7 +65,7 @@ None.
 
 ## Accessibility
 
-- Avatars are `alt=""`. The header text next to it ("1 person", "N people", "N people together") carries the meaning; with two or more, its `title` is the match hint.
+- Avatars are `alt=""`. The "Find people" label beside it carries the meaning.
 
 ## Content
 

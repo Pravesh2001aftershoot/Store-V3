@@ -21,7 +21,7 @@ The gallery's photo grid: masonry columns or justified rows, split into titled c
 | Prop | Type | Default | What it does |
 |---|---|---|---|
 | `photos` | `{ id, w, h, thumb, name, … }[]` | | One flat list. Indexes passed back are into this list. |
-| `sections` | `{ title, start, end }[]` | | Splits `photos` into titled blocks. Leave it out for one untitled block (buckets). |
+| `sections` | `{ title, start, end }[]` | | Splits `photos` into titled blocks. Leave it out for one untitled block (Search, a set). The gallery passes one section over the whole list for Favourites and Hidden, so they get a heading too. |
 | `settings` | `{ orientation, size, spacing, hover, corners, reveal }` | | Grid look. See Variants. |
 | `favorites` / `hidden` | `Set` of ids | | Passed to each tile. |
 | `onFavorite` / `onHide` | `(id) => void` | | Tile actions. |

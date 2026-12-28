@@ -1,6 +1,6 @@
 import { FaceStack } from '../../gallery/components/FacePane'
-import { people, withFaces } from '../../gallery/data/faces'
-import { photos } from '../../data/gallery'
+import { people } from '../../gallery/data/faces'
+import { Button } from '../../components/ui'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/gallery/FaceStack.md?raw'
 
@@ -14,7 +14,7 @@ export default {
   argTypes: {
     ids: { control: 'check', options: ids },
     max: { control: { type: 'number', min: 1 } },
-    size: { control: 'inline-radio', options: ['xs', 'sm'], description: 'As Avatar: `xs` (24px, headers) or `sm` (32px, the Search gallery pill)' },
+    size: { control: 'inline-radio', options: ['xs', 'sm'], description: 'As Avatar: `xs` (24px, headers) or `sm` (32px, larger rows)' },
   },
 }
 
@@ -23,25 +23,20 @@ export const Two = { name: 'Two faces', args: { ids: ids.slice(0, 2) } }
 export const Three = { name: 'Three faces', args: { ids: ids.slice(0, 3) } }
 export const MoreThanThree = { name: 'More than three (shows three)', args: { ids: ids.slice(0, 5) } }
 export const Empty = { name: 'Empty', args: { ids: [] } }
-export const Small = { name: 'Size sm (Search gallery pill)', args: { ids: ids.slice(0, 3), size: 'sm' } }
+export const Small = { name: 'Size sm (32px)', args: { ids: ids.slice(0, 3), size: 'sm' } }
 
-/** As it sits in the nav's Search view header: the stack, then "N people" and the photo count (phones drop the words). */
+/** As it sits in the search pop-over's "Find people" row: the label, then the first three key faces. */
 export const InHeader = {
-  name: 'In the Search header',
+  name: 'In the search pop-over',
   args: { ids: ids.slice(0, 3) },
-  render: (args) => {
-    const n = args.ids.length
-    const count = withFaces(photos, args.ids).length
-    return (
-      <div className="flex min-w-0 items-center gap-2">
-        <FaceStack {...args} />
-        <p className="truncate text-14-m text-type-0 max-sm:shrink-0">
-          <span className="hidden sm:inline">{n === 1 ? '1 person' : `${n} people`} </span>
-          <span className="text-type-3">{count}</span>
-        </p>
-      </div>
-    )
-  },
+  render: (args) => (
+    <div className="w-[320px]">
+      <Button variant="ghost" size="lg" className="w-full justify-start">
+        Find people
+        <span className="ml-2 inline-flex align-middle"><FaceStack {...args} /></span>
+      </Button>
+    </div>
+  ),
 }
 
 export const Phone = { name: 'Phone', args: { ids: ids.slice(0, 3) }, render: InHeader.render, globals: { viewport: { value: 'phone' } } }
