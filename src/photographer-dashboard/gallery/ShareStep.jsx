@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  ArrowRight, ArrowUpRight, CopySimple, DownloadSimple, Lightbulb, LockSimple, PaperPlaneTilt,
+  ArrowLeft, ArrowRight, ArrowUpRight, CopySimple, DownloadSimple, Lightbulb, PaperPlaneTilt,
   CaretRight, EnvelopeSimple, PencilSimpleLine, RocketLaunch, UsersThree, X,
 } from '@phosphor-icons/react'
 import { Button, Checkbox, IconButton, Select, Tooltip, Dialog } from '../../components/ui'
@@ -123,13 +123,10 @@ function DraftNote({ onPublish }) {
 
 /**
  * The Links tab: the gallery's cover on the left (on top on phones), and beside it every link with its
- * codes, then a line summing up who can get in, with a way to Settings.
+ * codes, then a footer with Design (back) and Settings links.
  */
 function LinksPanel({ ws, access, base }) {
   const { cover, media } = ws
-  const summary = access.mode === 'roles'
-    ? `By role · ${access.roles.map(rolePlural).join(', ')} · ${access.singleLink ? 'one link' : 'a link each'}`
-    : `Anyone with the link${access.data.anyone.pin.on ? ' · password' : ''}`
   const { w, h } = media.photo
   return (
     <div className="grid sm:grid-cols-[minmax(0,280px)_minmax(0,1fr)] lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
@@ -144,12 +141,9 @@ function LinksPanel({ ws, access, base }) {
       </div>
       <div className="flex min-w-0 flex-col">
       <AccessOverview access={access} base={base} />
-      <div className="mt-auto flex items-center gap-3 border-t border-border px-4 py-3 md:px-6">
-        <LockSimple size={16} className="shrink-0 text-type-2" />
-        <p className="min-w-0 flex-1 truncate text-13-r text-type-2">{summary}</p>
-        <Link to={`${ws.base}/settings`} className="flex shrink-0 items-center gap-1 text-13-m text-type-2 transition hover:text-type-0">
-          Settings <ArrowRight size={12} />
-        </Link>
+      <div className="mt-auto flex items-center justify-between gap-3 border-t border-border px-4 py-3 md:px-6">
+        <Button as={Link} to={`${ws.base}/design`} variant="link" size="sm" icon={ArrowLeft}>Design</Button>
+        <Button as={Link} to={`${ws.base}/settings`} variant="link" size="sm" iconPosition="right" icon={ArrowRight}>Settings</Button>
       </div>
       </div>
     </div>
