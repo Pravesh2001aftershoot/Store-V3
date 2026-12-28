@@ -423,7 +423,8 @@ Opens from the Search gallery pill in the nav (Search in the phone dock), or "Ch
 |---|---|---|---|---|
 | Overlay | Open / close | Fades in and out | `scrim-35`, `backdrop-blur-[2px]`, `0.25s` | framer-motion |
 | Pane | Open / close | Slides in from the right, and back out | `x 100% → 0`, `0.5s`, `ease` | framer-motion |
-| Steps (faces → scan → match) | Scan, back, scan result | The old step slides out and fades as the new one comes in from the side it's heading; back reverses it. The body scrolls to the top in between | `x ±24`, `opacity`, `0.3s`, `ease`, `AnimatePresence mode="wait"` | framer-motion |
+| Scan your face (link above the faces) | Tap | Opens the scan step (no card; an underlined text link) | Step slide below | framer-motion |
+| Steps (faces → scan → match) | Scan your face, back, scan result | The old step slides out and fades as the new one comes in from the side it's heading; back reverses it. The body scrolls to the top in between | `x ±24`, `opacity`, `0.3s`, `ease`, `AnimatePresence mode="wait"` | framer-motion |
 | Search field | Pane opens | Takes focus once the pane has slid in, so the visitor can type straight away (the keyboard opens on phones) | `350ms` delay | n/a |
 | Search field | Type | Updates at once as you type, in any language: empty shows "Try" chips; words it knows show "Looking for" tags (e.g. Bride, Flowers) and "N photos" on the right, or "None with these people" / "No photos"; words it can't place add "Skipped “…”."; nothing it knows shows "No photos match “…”. Try a simpler word, like “flowers” or “dance”, in any language." The footer count follows | n/a | n/a |
 | Search field ✕ / Enter | Tap / key | ✕ clears the words and keeps focus. Enter does what "Show N photos" does (nothing while it's disabled) | n/a | n/a |

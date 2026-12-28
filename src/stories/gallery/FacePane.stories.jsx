@@ -51,7 +51,7 @@ export default {
 const page = (canvasElement) => within(canvasElement.ownerDocument.body)
 const toScan = async ({ canvasElement }) => {
   const body = page(canvasElement)
-  await userEvent.click(await body.findByRole('button', { name: 'Scan' }))
+  await userEvent.click(await body.findByRole('button', { name: 'Scan your face' }))
   return body
 }
 const toScanning = async (ctx) => {
@@ -74,9 +74,9 @@ export const AllTogether = { name: 'Picker, all together', args: { filter: { ids
 export const NoPhotosTogether = { name: 'Picker, no photos together', args: { filter: { ids: apartPair, mode: 'all' } } }
 
 export const FindYourself = {
-  name: 'Find yourself card',
+  name: 'Find yourself link (hover)',
   play: async ({ canvasElement }) => {
-    await userEvent.hover(await page(canvasElement).findByRole('button', { name: 'Scan' }))
+    await userEvent.hover(await page(canvasElement).findByRole('button', { name: 'Scan your face' }))
   },
 }
 

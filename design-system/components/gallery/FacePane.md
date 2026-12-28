@@ -14,7 +14,7 @@
 2. **Pane**: a white column fixed to the right edge.
 3. **Header**: back arrow (scan and match steps), title, subtitle (Find people picker only; the Search pane has none), close circle.
 4. **Body**: one step at a time:
-   - **Picker**: with `search`, the search field and its status row (Try chips, or Looking for tags and the count), then a hairline; then (with `faces`) the Find yourself card, the "Show photos with" pill (always shown; disabled until two or more people are chosen), "People in this gallery" heading and count, optional "not me" note, and the face grid.
+   - **Picker**: with `search`, the search field and its status row (Try chips, or Looking for tags and the count), then a hairline; then (with `faces`) the "Show photos with" pill (always shown; disabled until two or more people are chosen), "People in this gallery" heading and count, the "Can’t find yourself? Scan your face" line, optional "not me" note, and the face grid.
    - **Scan**: [ScanStep](ScanStep.md).
    - **Match**: selfie and matched face, check badge, title, line, three stacked buttons.
 5. **Footer** (picker only): Clear (when anything is typed or chosen) and the primary "Show N photos" button.
@@ -52,14 +52,9 @@ The steps are the variants.
 | Status row | 12px below (`mt-3`), min 28px, `aria-live="polite"`, `flex flex-wrap gap-1.5`. Empty: "Try" `12-R type-3` and up to six `Chip size="sm"` from `suggestions()`; a tap fills the field. Typed and understood: "Looking for" `12-R type-3`, a `Tag tone="muted" size="md"` per thing, and on the right "N photos" / "None with these people" / "No photos" `12-R type-2 tabular-nums`; unplaced words add a full-width "Skipped “…”." `12-R type-3`. Nothing understood: "No photos match “…”. Try a simpler word, like “flowers” or “dance”, in any language." `12-R type-2`. |
 | Divider | With `faces`, the people part starts after a `border-t` with 24px above and below. |
 
-### Find yourself card
+### Find yourself link
 
-| Part | Spec |
-|---|---|
-| Card | `flex items-center gap-3` (12px), `rounded-xl` (12px), `surface-2` (#f6f6f6), 16px padding (`p-4`) |
-| Icon | 44px (`h-11 w-11`) `surface-1` (#ffffff) circle, 24px `ScanSmiley` in `type-0` (#181818) |
-| Text | "Find yourself" `14-SB` (14/20, 600) `type-0` over "Take a selfie and we’ll show every photo you’re in." `12-R` (12/16, 400) `type-2` (#71717a) |
-| Button | [Button](../primitives/Button.md) `default` `sm` (32px) "Scan". Goes to the scan step and clears the "not me" note. |
+A line between the "People in this gallery" heading row and the face grid (4px below the heading, 12px above the grid): "Can’t find yourself?" `12-R type-2`, then [Button](../primitives/Button.md) `variant="link"` `size="sm"` `underline="always"` "Scan your face" (`type-0`, inline, no padding). Goes to the scan step and clears the "not me" note. There's no card.
 
 ### Face grid
 
@@ -74,7 +69,7 @@ The steps are the variants.
 
 ### "Show photos with" pill
 
-Between the Find yourself card and "People in this gallery", 24px from each (`space-y-6`). Always shown. Label `11-SB` uppercase `type-2`, 8px below. The Foundations `Tabs variant="fill" size="sm" role="radiogroup"` (two equal options on the `surface-2` track, the chosen one on the sliding `surface-1` thumb). Hint below, 6px down, `12-R type-3`. With fewer than two people chosen both options are `disabled` (text `--ui--text-tab-disabled` / `--ui--text-tab-selected-disabled`, no pointer events), the thumb sits on "Any of them" and the hint reads "Choose two or more people to show them together."; the chosen `mode` is kept and comes back when a second person is picked.
+The first part of the people section (after the search field's hairline in the Search pane), 24px above "People in this gallery" (`space-y-6`). Always shown. Label `11-SB` uppercase `type-2`, 8px below. The Foundations `Tabs variant="fill" size="sm" role="radiogroup"` (two equal options on the `surface-2` track, the chosen one on the sliding `surface-1` thumb). Hint below, 6px down, `12-R type-3`. With fewer than two people chosen both options are `disabled` (text `--ui--text-tab-disabled` / `--ui--text-tab-selected-disabled`, no pointer events), the thumb sits on "Any of them" and the hint reads "Choose two or more people to show them together."; the chosen `mode` is kept and comes back when a second person is picked.
 
 ### Match step
 
@@ -104,7 +99,7 @@ Face cells are about 91px at the 440px pane and about 78px at 390px wide ((pane 
 | State | Trigger | What changes |
 |---|---|---|
 | Default | Opens | Picker, with the applied filter chosen. |
-| Hover | Pointer over | Unchosen face ring `border → type-3`. Pill tab text `type-2 → type-0`. Back arrow fills `surface-2`; close circle `surface-2 → surface-3`. Buttons per Button. |
+| Hover | Pointer over | Unchosen face ring `border → type-3`. Pill tab text `type-2 → type-0`. Back arrow fills `surface-2`; close circle `surface-2 → surface-3`. "Scan your face" link per Button `link`. Buttons per Button. |
 | Focus-visible | Keyboard | Face buttons: 2px `ring` (#181818) round the whole cell (`rounded-xl`), no outline. Header back / close (`IconButton`): 2px `ring` with a 2px offset. Pill tabs have no custom ring (browser default outline). |
 | Pressed | `:active` | Buttons scale to 0.98. Faces and tabs have no press state. |
 | Selected / on | Face tapped | 2px `type-0` ring, check badge pops in, count text `type-2 → type-0`. Heading reads "N chosen". Two or more: the "Show photos with" pill turns on. |
@@ -158,7 +153,7 @@ All easing is the app curve `[0.22, 1, 0.36, 1]` unless noted.
 
 - Titles: "Search", "Find people", "Scan your face", "Is this you?". Subtitle (Find people only): "Show only the photos of the people you choose".
 - Search: "Try “flowers”, “novia” or “花嫁”", "Try", "Looking for", "N photos", "None with these people", "No photos", "Skipped “…”.", "No photos match “…”. Try a simpler word, like “flowers” or “dance”, in any language."
-- Find yourself: "Find yourself", "Take a selfie and we’ll show every photo you’re in.", "Scan".
+- Find yourself: "Can’t find yourself?" "Scan your face".
 - Picker: "People in this gallery", "N chosen" / "Choose one or more", "N photos", "Sorry about that. Tap your face below to see your photos."
 - Match pill: "Show photos with", "Any of them" ("Photos with at least one of these people."), "All together" ("Only photos where they’re all in the same shot."); under two people: "Choose two or more people to show them together."
 - Footer: "Clear"; "Search or choose people" / "Type what to look for" / "Choose people" / "No matching photos" / "No photos together" / "Show N photos" ("Show 1 photo").

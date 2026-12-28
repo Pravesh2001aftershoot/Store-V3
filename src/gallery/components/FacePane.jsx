@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowClockwise, Camera, CameraSlash, Check, MagnifyingGlass, ScanSmiley, UploadSimple } from '@phosphor-icons/react'
+import { ArrowClockwise, Camera, CameraSlash, Check, MagnifyingGlass, UploadSimple } from '@phosphor-icons/react'
 import { Avatar, AvatarStack, Button, Chip, Dialog, DialogBody, DialogFooter, DialogHeader, Field, Tabs, Tag } from '../../components/ui'
 import { cn } from '../../lib/utils'
 import { SCAN_MATCH, people, personById, withFaces } from '../data/faces'
@@ -206,19 +206,6 @@ function PickStep({ ids, onToggle, mode, onMode, countOf, notMe, onScan, divided
   const combine = ids.length > 1
   return (
     <div className={cn('space-y-6', divided && 'border-t border-border pt-6')}>
-      <div className="flex items-center gap-3 rounded-xl bg-surface-2 p-4">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-surface-1 text-type-0">
-          <ScanSmiley size={24} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-14-sb text-type-0">Find yourself</p>
-          <p className="text-12-r text-type-2">Take a selfie and we’ll show every photo you’re in.</p>
-        </div>
-        <Button size="md" onClick={onScan}>
-          Scan
-        </Button>
-      </div>
-
       <div>
         <p className="mb-2 text-11-sb uppercase text-type-2">Show photos with</p>
         <Tabs
@@ -234,10 +221,17 @@ function PickStep({ ids, onToggle, mode, onMode, countOf, notMe, onScan, divided
       </div>
 
       <div>
-        <div className="mb-3 flex items-baseline justify-between gap-3">
+        <div className="flex items-baseline justify-between gap-3">
           <p className="text-11-sb uppercase text-type-2">People in this gallery</p>
           <p className="text-12-r text-type-3">{ids.length ? `${ids.length} chosen` : 'Choose one or more'}</p>
         </div>
+        {/* Find yourself: a line, not a card. Opens the scan step. */}
+        <p className="mb-3 mt-1 text-12-r text-type-2">
+          Can’t find yourself?{' '}
+          <Button variant="link" size="sm" underline="always" onClick={onScan}>
+            Scan your face
+          </Button>
+        </p>
         {notMe && (
           <p className="mb-3 rounded-lg bg-surface-2 px-3 py-2 text-12-r text-type-1">Sorry about that. Tap your face below to see your photos.</p>
         )}
