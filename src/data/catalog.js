@@ -16,6 +16,13 @@ const FRAME_COLORS = [
   { id: 'walnut', label: 'Walnut', hex: '#5a3a25', delta: 12 },
 ]
 
+// Framed Print is WHCC's Wooden Frame: the two mouldings it has product photos for (data/vendorScenes.js).
+// Ids match FRAME_COLORS so saved carts and packages keep their choice.
+const WHCC_FRAMES = [
+  { id: 'natural-oak', label: 'Natural', hex: '#dcc7a6', delta: 0 },
+  { id: 'walnut', label: 'Walnut', hex: '#7a573f', delta: 12 },
+]
+
 /**
  * One Digital Download file version as an option value: `{ id, edge, watermark, price, gallery }` plus
  * the label ("Original resolution" / "3,600px long edge") and note ("No watermark" / "Watermarked")
@@ -126,7 +133,7 @@ export const products = [
           { id: '20x30', label: '20 × 30"', w: 20, h: 30, price: 225 },
         ],
       },
-      { id: 'frame', label: 'Frame', type: 'swatch', values: FRAME_COLORS },
+      { id: 'frame', label: 'Frame', type: 'swatch', values: WHCC_FRAMES },
       {
         id: 'mat',
         label: 'Mat',

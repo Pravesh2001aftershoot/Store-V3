@@ -221,3 +221,43 @@ const lineProducts = (line) =>
 export const lineIsDigital = (line) => lineProducts(line).every((p) => p?.digital)
 /** True when anything in the cart has to be printed and shipped. */
 export const needsShipping = (lines) => lines.some((l) => !lineIsDigital(l))
+
+// ---- One entry per image -------------------------------------------------
+//
+// A per-photo product (`mode: 'unit'`: prints, canvases, Digital Download …) sits in the cart as one line per
+// image. Its quantity is how many copies of that image the line holds (`photos` repeats the same entry), so
+// pricing and item counts above work unchanged. Sets, books, packages and the Whole Gallery Download stay
+// one line however many photos they hold.
+
+/** Most copies of one image a cart line takes (same cap as Quick buy's quantity). */
+export const MAX_LINE_QTY = 20
+
+/** True when a line is one image of a per-photo product. */
+export const linePerImage = (line) => line?.kind === 'product' && productById[line.productId]?.mode === 'unit'
+
+/** True when the client can change a line's quantity in the cart: a printed per-photo line (a file is bought once). */
+export const lineQtyEditable = (line) => linePerImage(line) && !productById[line.productId].digital && line.photos.length > 0
+
+/** What makes two photo entries the same image: the photo, and for prints its crop and orientation too. */
+export const imageKey = (product, entry) =>
+  product.digital ? entry.photoId : `${entry.photoId}|${entry.orientation ?? ''}|${JSON.stringify(entry.crop ?? null)}`
+
+/** Splits a per-photo line into one line per image (copies of one image stay together; a file is kept once). */
+export const splitLine = (line) => {
+  if (!linePerImage(line) || line.photos.length < 2) return [line]
+  const product = productById[line.productId]
+  const groups = new Map()
+  for (const p of line.photos) {
+    const k = imageKey(product, p)
+    if (!groups.has(k)) groups.set(k, [])
+    if (!product.digital || !groups.get(k).length) groups.get(k).push(p)
+  }
+  return [...groups.values()].map((photos) => ({ ...line, photos: photos.slice(0, MAX_LINE_QTY) }))
+}
+
+/** True when two per-photo lines are the same product, choices and image (adding one tops up the other). */
+export const sameEntry = (a, b) => {
+  if (!linePerImage(a) || !linePerImage(b) || a.productId !== b.productId || !a.photos.length || !b.photos.length) return false
+  const product = productById[a.productId]
+  return variantKey(product, a.variant) === variantKey(product, b.variant) && imageKey(product, a.photos[0]) === imageKey(product, b.photos[0])
+}

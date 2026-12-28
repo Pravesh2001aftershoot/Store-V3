@@ -55,7 +55,7 @@ These appear on several screens. The screen sections below refer back here inste
 | Circle | Hover / press | Fill (and icon colour) per variant from the `--ui--*-icon-*` tokens; `muted` #f6f6f6 → #e4e4e7, `negative` `destructive → destructive-hover` (#dc2626 → #ef4444), `negative-secondary` `destructive-bg → destructive-bg-hover`, `negative-outline` `surface-1 → destructive-bg` (red icon and edge stay). Pressed keeps the hover colour | `duration-300`, `[0.22, 1, 0.36, 1]` | Tailwind |
 | Circle | Keyboard focus | 2px outline in `--ui--border-icon-{variant}-focus` with a 2px offset, like `Button` | | Tailwind |
 | Circle | Disabled | The shared disabled greys (`-disabled` tokens: `grey-500-40` text, `grey-600-40` / `grey-200-20` fills), no pointer events | | Tailwind |
-| Circle | `active` (its popover is open) | Holds the variant's pressed fill (`ghost`: `surface-2`) until the popover closes. `Button` takes the same `active` prop (the gallery nav's People, Hidden, Favourites and Download) | `duration-300` | Tailwind |
+| Circle | `active` (its popover is open) | Holds the variant's pressed fill (`ghost`: `surface-2`) until the popover closes. `Button` takes the same `active` prop (the gallery nav's Hidden, Favourites and Download) | `duration-300` | Tailwind |
 
 ### `Chip`: [src/components/ui/atoms.jsx](src/components/ui/atoms.jsx)
 
@@ -161,6 +161,8 @@ Radio cards and colour pickers on both sides: OptionGroup, Download photo, Payme
 | Scene | `zoom` prop changes (Product page "Detail" view) | Zooms into the piece | `scale → zoom` (1 or 2.1), `0.8s`, `ease`, `transformOrigin: 30% 30%` | framer-motion |
 | Piece | Size, frame or photo changes | Resizes smoothly to its new width and aspect | `layout`, `0.6s`, `ease` | framer-motion `layout` |
 | Frame / edge / cover colour, mat, photo tone, sheen | An option with a look changes (delivered or added by the photographer, see `src/lib/looks.js`) | Repaints at once, no transition | `looksOf(product, variant)` → background / `--photo-filter` / `--photo-sheen` | CSS |
+| Lab shot ([ProductScene](src/components/ProductScene.jsx), Framed Print) | Frame changes (Natural ↔ Walnut) | The WHCC photo cross-fades to the other frame's; the client's photo moves into the new frame's opening | Shot `opacity` `0.4s`; opening `0.6s`, `ease` | framer-motion |
+| Lab opening (Framed Print) | Size, orientation or Mat changes | The mat opening re-cuts to the print's ratio (8 × 10" → 4:5, 20 × 30" → 2:3, landscape → 5:4 …) and the photo re-crops in it; "No mat" grows it to fill the frame | `x` / `y` / `width` / `height` attributes, `0.6s`, `ease` | framer-motion |
 
 ### `CroppedImage`: [src/components/CroppedImage.jsx](src/components/CroppedImage.jsx)
 
@@ -191,7 +193,8 @@ The drawer opens from the header cart button on every store screen. It also open
 | Cart line | Removed | Slides right and fades | `opacity → 0`, `x → 40`, `0.4s`, `ease` | framer-motion |
 | Cart line | Another line is removed | Moves to its new position | `layout` | framer-motion |
 | Cart line | Hover | Background | `→ surface-2`, Tailwind default | Tailwind |
-| Edit / Remove links (no Duplicate in the drawer; it's on the Cart page) | Hover / press | [Button](#button-srccomponentsuibuttonjsx) `link` `xs`: underlined on hover. On phones (< 640) they are ghost `xl` Buttons (40px tall) | Button | Tailwind |
+| Quantity (`Stepper`, printed per-photo lines only) | Tap − / +, type, ↑ / ↓ | Sets how many copies of that image (1–20; − / + disable at the limits; typing commits on blur or Enter). The line's price, the title's item count and the subtotal update at once. `sm` (38px); `xl` (48px, 40px buttons) on phones | Colour, Tailwind default | Tailwind |
+| Edit / Remove icon buttons (no Duplicate in the drawer; it's on the Cart page) | Hover / press / focus | `IconButton` `ghost` (✎ `PencilSimple`, 🗑 `Trash`) at the right of the line's action row, beside the quantity stepper. Hover shows the tooltip "Edit" / "Remove". Edit closes the drawer and opens `/build/edit/{id}`; Remove deletes the line at once. `md` (36px); `lg` (40px) on phones | IconButton | Tailwind |
 | Close button | Hover | Background. 36px; 40px on phones (`Dialog touch`) | Tailwind default | Tailwind |
 
 ---
@@ -346,7 +349,7 @@ A set the photographer gave its own password (dashboard Settings → Sets → �
 
 The nav bar, the grid and the collection headings sit on the gallery background the photographer picked in the dashboard (Default/Page `surface-0`, White, Grey or Dark, with light text on Dark). A change made in the dashboard shows in an open gallery tab and the dashboard preview without a reload.
 
-Buttons for actions the photographer turned off (Favourites, Hidden, People, Download) are left out, here and in the phone dock.
+Buttons for actions the photographer turned off (Favourites, Hidden, Download) are left out. Search gallery is left out when the gallery has neither labelled photos nor key faces, and shows no faces when face search is off, here and in the phone dock.
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
@@ -354,8 +357,8 @@ Buttons for actions the photographer turned off (Favourites, Hidden, People, Dow
 | Collection tab text | Hover / active | Colour `type-2 → type-0` | Tailwind default | Tailwind |
 | Collection tab row | Active tab changes | The row scrolls sideways to centre the active tab | `row.scrollTo({ behavior: 'smooth' })` | Browser native |
 | Collection tab | Tap | The page scrolls so the section heading sits under the nav. Scroll-spy is locked until `scrollend`, wheel or touch (1.5s fallback) | `window.scrollTo({ behavior: 'smooth' })` | Browser native |
-| People button | Click | Opens the Find people pane. `surface-2` (`active`) while the pane or the People view is open; the icon turns bold in the People view | Tailwind default | Tailwind |
-| Download button | Click | Opens the [Download pane](#download-srcgallerycomponentsdownloadpanejsx) on the current view (Favourites, a set or People) or Whole gallery. `surface-2` (`active`) while the pane is open. Labelled "Download" from `lg` up, an icon button on tablet, a 40px icon beside Shop in the phone top bar. Not shown when the photographer has turned downloads off | Tailwind default | Tailwind |
+| Search gallery pill | Click | Opens the Search pane with the field focused. `surface-2 → surface-3` on hover and while the pane is open; pressing scales it to 0.98. In the Search view it shows the words in quotes in place of "Search gallery". Tablet: magnifier and faces only | Fill: Tailwind default; press `scale .98` | Tailwind |
+| Download button | Click | Opens the [Download pane](#download-srcgallerycomponentsdownloadpanejsx) on the current view (Favourites, a set or Search) or Whole gallery. `surface-2` (`active`) while the pane is open. Labelled "Download" from `lg` up, an icon button on tablet, a 40px icon beside Shop in the phone top bar. Not shown when the photographer has turned downloads off | Tailwind default | Tailwind |
 | Hidden / Favourites buttons | Hover / pressed | Background `→ surface-2`. Text labels show from `lg` up; on tablet they're icon plus count. On phones they move to the [dock](#phone-dock) instead. "Shop prints" is an icon-only circle on tablet and a labelled "Shop" pill on phones | Tailwind default | Tailwind |
 | Hidden button | Hover / pressed | Background `→ surface-2`; the eye-slash icon turns bold while the Hidden view is open | Tailwind default | Tailwind |
 | Favourites / Hidden toggle, set tab | Click | Opens that view (or goes back to all photos if it's already open) and jumps back to the top of the grid if scrolled past it. Any selection is cleared | `scrollTo({ behavior: 'instant' })` | Browser native |
@@ -367,7 +370,7 @@ Buttons for actions the photographer turned off (Favourites, Hidden, People, Dow
 
 #### Phone dock
 
-On phones (below 640px) the top bar keeps only the names, the Download icon and "Shop"; People, Favourites, Hidden and Select live in a floating dock rendered into `document.body`.
+On phones (below 640px) the top bar keeps only the names, the Download icon and "Shop"; Search, Favourites, Hidden and Select live in a floating dock rendered into `document.body`.
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
@@ -412,26 +415,30 @@ Opens from a tile or lightbox download when the photographer allows both sizes a
 | *Change*: Also download this photo again in {size} | Tap | Ticks or unticks (starts unticked; hidden on Ask every time). The hint says "Free · you've downloaded it before" or "Uses 1 download" with a limit, otherwise the file name. The button becomes "Save and download" | Check `scale 0 → 1`, `0.2s` | framer-motion |
 | *Change*: Save | Tap | Closes and saves the size (or Ask every time) without downloading: toasts "Single photos will download in {size}" / "We'll ask which size each time". "Save and download" also saves the photo again in that size, with the usual download toast | n/a | n/a |
 
-### Find people: [src/gallery/components/FacePane.jsx](src/gallery/components/FacePane.jsx), [faces.js](src/gallery/data/faces.js)
+### Search and Find people: [src/gallery/components/FacePane.jsx](src/gallery/components/FacePane.jsx), [search.js](src/gallery/lib/search.js), [faces.js](src/gallery/data/faces.js)
 
-Opens from the People button in the nav, or "Change" in the People view. The Foundations `Dialog` (`variant="panel"`), like quick buy: Esc, ✕ and taps on the overlay close it, and the gallery doesn't change until "Show N photos" or "Yes, show my photos". It reopens with the last applied choice and on the first step.
+Opens from the Search gallery pill in the nav (Search in the phone dock), or "Change" in the Search view. Titled "Search". The Foundations `Dialog` (`variant="panel"`), like quick buy: Esc, ✕ and taps on the overlay close it, and the gallery doesn't change until "Show N photos" or "Yes, show my photos". It reopens with the last applied search and on the first step. (The Builder's Photos step opens it as "Find people", without the field.)
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
 | Overlay | Open / close | Fades in and out | `scrim-35`, `backdrop-blur-[2px]`, `0.25s` | framer-motion |
 | Pane | Open / close | Slides in from the right, and back out | `x 100% → 0`, `0.5s`, `ease` | framer-motion |
 | Steps (faces → scan → match) | Scan, back, scan result | The old step slides out and fades as the new one comes in from the side it's heading; back reverses it. The body scrolls to the top in between | `x ±24`, `opacity`, `0.3s`, `ease`, `AnimatePresence mode="wait"` | framer-motion |
+| Search field | Pane opens | Takes focus once the pane has slid in, so the visitor can type straight away (the keyboard opens on phones) | `350ms` delay | n/a |
+| Search field | Type | Updates at once as you type, in any language: empty shows "Try" chips; words it knows show "Looking for" tags (e.g. Bride, Flowers) and "N photos" on the right, or "None with these people" / "No photos"; words it can't place add "Skipped “…”."; nothing it knows shows "No photos match “…”. Try a simpler word, like “flowers” or “dance”, in any language." The footer count follows | n/a | n/a |
+| Search field ✕ / Enter | Tap / key | ✕ clears the words and keeps focus. Enter does what "Show N photos" does (nothing while it's disabled) | n/a | n/a |
+| Try chip | Tap | Fills the field with that thing ("flowers") and keeps focus | Chip press as in Foundations | Tailwind |
 | Face avatar | Hover | Ring `border → type-3` | Tailwind default | Tailwind |
 | Face avatar | Tap | Toggles the person. Ring becomes `ring-2 type-0`, the count turns `type-0`, and the check badge pops in (and out when unchosen) | Badge `scale 0.4 → 1`, `opacity`, `0.2s`, `ease` | framer-motion + Tailwind |
 | "Show photos with" | Second person chosen / back to one | The control above the faces turns on (and back to disabled, thumb on "Any of them", hint "Choose two or more people to show them together."); nothing moves | Tab colour transition | Tailwind |
 | Any of them / All together (`Tabs variant="fill"`) | Tap | The white thumb slides to the chosen option; the hint below and the count on the button update at once | Thumb `layoutId`, `0.35s`, `ease` | framer-motion |
-| Show N photos | Tap | Applies the choice, closes the pane, opens the People view and jumps to the top of the grid. Disabled (40% opacity) with no one chosen or no photos together | `scrollTo({ behavior: 'instant' })` | Browser native |
+| Show N photos | Tap | Applies the words and people together, closes the pane, opens the Search view and jumps to the top of the grid. Disabled (40% opacity) with nothing typed or chosen ("Search or choose people"; "Type what to look for" with face search off; "Choose people" in the Builder), with no matches for the words ("No matching photos") or no photos together. Clear (beside it) empties the field and unchooses everyone | `scrollTo({ behavior: 'instant' })` | Browser native |
 | Camera | Scan step opens | Asks for the front camera; the live picture fades in once it starts. Leaving the step, or taking the selfie, turns the camera off | `opacity`, `0.3s` | Tailwind + `getUserMedia` |
 | Take selfie | Tap | The frame freezes as a still, then the scan runs for 2.2s: a white band sweeps down and back up over the face and the guide ring becomes one arc spinning round. Then the match step | Band `top -20% → 100% → -20%`, `easeInOut`; arc `rotate 360`, `1.1s`, linear, repeating | framer-motion |
 | Upload a selfie / Upload a photo instead | Tap | Opens the file picker; an image starts the same scan | n/a | Browser native |
 | Match faces | Match step opens | The selfie slides in from the right and the matched face from the left until they overlap, then the green check pops in | `x ±24`, `opacity`, `0.45s`; badge `scale 0.4 → 1`, `0.3s` delay, `0.35s` | framer-motion |
 | Yes, show my photos / Add other people / That's not me | Tap | Applies just that person; or goes back to the faces with them chosen; or goes back with them unchosen and a "Tap your face below" note | Step slide as above | framer-motion |
-| People view header | View opens | Replaces the tab row instantly, like Favourites: "‹ All photos", the face stack, the label and count, "Change" (reopens the pane) and "Clear" (no confirmation; back to all photos) | n/a | n/a |
+| Search view header | View opens | Replaces the tab row instantly, like Favourites: "‹ All photos", the face stack (or a magnifier for words alone), the label ("“flowers” · 2 people") and count, "Change" (reopens the pane) and "Clear" (no confirmation; back to all photos). Best matches come first. An empty result says "No photos match “…” right now. They may be hidden, or try other words." | n/a | n/a |
 
 ### Photo grid and tile: [GalleryGrid.jsx](src/gallery/components/GalleryGrid.jsx), [Photo.jsx](src/gallery/components/Photo.jsx)
 
@@ -514,7 +521,7 @@ The gallery's `Toaster` renders the Foundations `ToastStack` at the bottom; the 
 
 ### Dialog: [src/components/ui/Dialog.jsx](src/components/ui/Dialog.jsx)
 
-Every modal surface on both sides. Centred: every dashboard dialog and the gallery's Download photo. Panel: Download, Find people, Buy, the store cart and the dashboard's phone menu (from the left).
+Every modal surface on both sides. Centred: every dashboard dialog and the gallery's Download photo. Panel: Download, Search (Find people), Buy, the store cart and the dashboard's phone menu (from the left).
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
@@ -528,7 +535,7 @@ Every modal surface on both sides. Centred: every dashboard dialog and the galle
 
 ### Tooltip: [src/components/ui/Tooltip.jsx](src/components/ui/Tooltip.jsx)
 
-Every control's tooltip, on both sides: icon buttons (photo tile actions, lightbox, selection bar, pane close and back), the top bar's People / Hidden / Favourites / Download / Shop prints (useful at tablet width, where they're icons only), Change people, the layout options, the portfolio links, the select check, the portfolio grid / list switch, circle colour swatches and ⓘ icons.
+Every control's tooltip, on both sides: icon buttons (photo tile actions, lightbox, selection bar, pane close and back), the top bar's Search gallery (tablet) / Hidden / Favourites / Download / Shop prints (useful at tablet width, where they're icons only), Change search, the layout options, the portfolio links, the select check, the portfolio grid / list switch, circle colour swatches and ⓘ icons.
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
@@ -765,7 +772,7 @@ The words, the hero's three images (photo or product mockup; the motion above is
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
-| Preview carousel (`Carousel`, "Product preview", no autoplay) | Dots, ‹ / › under the image, ← / → while focus is inside, or a horizontal swipe | Three slides: the mockup in a room, the same mockup up close (`ProductMockup zoom={2.1}`), and the photo on its own. The next slide fades and slides in 24px; it wraps at both ends. Digital products show the one mockup, no carousel | `0.4s`, app curve; slides clipped at the sides (`overflow-x-clip`) | framer-motion |
+| Preview carousel (`Carousel`, "Product preview", no autoplay) | Dots, ‹ / › under the image, ← / → while focus is inside, or a horizontal swipe | Three slides: the mockup in a room, the same mockup up close (`ProductMockup zoom={2.1}`), and the photo on its own. **Framed Print** shows WHCC's photos instead, five slides: the chosen frame with the client's photo; the print held in a hand at the chosen size, to scale (a `Badge size="md"` bottom-left: "16 × 20" print, to scale", in the chosen in / cm unit); Walnut and Natural side by side (both with the photo); the frame corners; and the back with its hanging wire. Changing Size goes to slide 2 (the hand picture for the new size; a landscape print turns it 90°); changing any other option goes back to slide 1, where the change shows. The next slide fades and slides in 24px; it wraps at both ends. Digital products show the one mockup, no carousel | `0.4s`, app curve; slides clipped at the sides (`overflow-x-clip`) | framer-motion |
 | Preview | Picking a product image thumbnail, or back to "Preview with your photo" | Crossfade between the image and the carousel | `opacity 0 → 1`, exit `→ 0`, `0.4s`. `mode="wait"`, `initial={false}` | framer-motion |
 | Price | Option change | [AnimatedNumber](#animatednumber-prices-srccomponentsuiindexjsx): the one price for the whole combination (the choices themselves show no prices, `OptionGroup showPrices={false}`). Printed products show under it "Starting price for one piece with the options below. The final cost is worked out at checkout, once you choose a delivery method." ("one set of 3" / "one book with 20 photos") | n/a | framer-motion |
 | Options | Hover / select | [OptionGroup](#optiongroup-dropdowns-for-every-option-srccomponentsoptiongroupjsx). The mockup resizes with `layout` `0.6s` | n/a | Tailwind + framer-motion |
@@ -871,8 +878,9 @@ The words, the hero's three images (photo or product mockup; the motion above is
 | Cart line | Added (for example by Duplicate) | Fade up | `opacity 0 → 1`, `y 16 → 0`, `0.5s`, `ease`. `initial={false}` on the list | framer-motion |
 | Cart line | Removed | Slides left and fades | `opacity → 0`, `x → -40`, `0.3s` (the exit sets its own duration) | framer-motion |
 | Cart line | Neighbour added or removed | Moves to its new position | `layout` | framer-motion |
-| Edit / Duplicate / Remove | Hover | Edit and Duplicate: ghost [Button](#button-srccomponentsuibuttonjsx). Remove: `negative-outline` Button (red text and edge, `surface-1 → destructive-bg` on hover). `md` (32px); `xl` (40px) on phones | Tailwind `duration-300` | Tailwind |
-| Digital lines | n/a | "Edit photos" instead of Edit, no Duplicate; "Original resolution · No watermark · Instant download". With only files in the cart, shipping reads "Instant download" and the drawer note "Taxes calculated at checkout. Downloads unlock as soon as you pay." | n/a | n/a |
+| Quantity (`Stepper`, printed per-photo lines) | Tap − / +, type, ↑ / ↓ | Each image is its own line; the stepper sets its copies (1–20), next to "$X each". Price, "N items" and the summary update at once. Adding the same image again (same product, options and crop) from the Builder or Quick buy raises this count instead of adding a line. `sm` (38px); `xl` (48px) on phones. Replaces the "Qty N · N photos" text and photo strip on these lines | Colour, Tailwind default | Tailwind |
+| Edit / Duplicate / Remove | Hover | Duplicate shows on set, album and package lines only (per-photo lines use the quantity stepper). Edit and Duplicate: ghost [Button](#button-srccomponentsuibuttonjsx). Remove: `negative-outline` Button (red text and edge, `surface-1 → destructive-bg` on hover). `md` (32px); `xl` (40px) on phones | Tailwind `duration-300` | Tailwind |
+| Digital lines | n/a | One line per file, no quantity stepper. "Edit photos" instead of Edit, no Duplicate; "Original resolution · No watermark · Instant download". With only files in the cart, shipping reads "Instant download" and the drawer note "Taxes calculated at checkout. Downloads unlock as soon as you pay." | n/a | n/a |
 | Discount code (`PromoField`) | Apply or Enter | A valid code (any case) swaps the `Field` for a "{CODE} · N% off" row; anything else shows "That code isn’t valid" as the field's error, which clears as soon as you type. ✕ (`IconButton`, "Remove code", 32px, 40px on phones) takes the code off and brings the field back | n/a | n/a |
 | Promo code, totals, empty state | n/a | No animation | n/a | n/a |
 | Phones: bottom CTA | Page load, under 640px | **Checkout** sits in a fixed `BottomCTA` instead of in the Summary card. The empty cart puts **Shop products** (primary, on top) and **See packages** in the bar | `0.45s`, `ease` | BottomCTA |

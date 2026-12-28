@@ -101,8 +101,8 @@ export function useDownloads(clientKey) {
 
 /**
  * Puts a High res file order (`{ whole, photos, version }`, from Quick buy) in the store cart: the Whole
- * Gallery Download in that version, or the photos on the Digital Download line for that version (joining the line
- * already in the cart for it, so a photo is never in it twice in the same version).
+ * Gallery Download in that version, or one Digital Download line per photo in that version (skipping photos
+ * already in the cart in it, so a photo is never in it twice in the same version).
  * Returns false when there's nothing new to add.
  */
 export function addOrderToCart({ lines, dispatch }, order) {
@@ -119,15 +119,11 @@ export function addOrderToCart({ lines, dispatch }, order) {
     return { photoId: p.id, crop: DEFAULT_CROP, orientation: defaultOrientation(product, p) }
   })
   const variant = { ...defaultVariant(product), ...(order.version ? { size: order.version } : {}) }
-  const line = lines.find((l) => l.kind === 'product' && l.productId === product.id && l.variant.size === variant.size)
-  if (!line) {
-    if (!entries.length) return false
-    dispatch({ type: 'add', line: { kind: 'product', productId: product.id, variant, photos: entries } })
-    return true
-  }
-  const fresh = entries.filter((e) => !line.photos.some((x) => x.photoId === e.photoId))
+  // Each photo is its own cart line; skip the ones already in the cart in this version.
+  const inCart = new Set(lines.filter((l) => l.kind === 'product' && l.productId === product.id && l.variant.size === variant.size).flatMap((l) => l.photos.map((x) => x.photoId)))
+  const fresh = entries.filter((e, i) => !inCart.has(e.photoId) && entries.findIndex((x) => x.photoId === e.photoId) === i)
   if (!fresh.length) return false
-  dispatch({ type: 'update', id: line.id, line: { ...line, photos: [...line.photos, ...fresh] } })
+  dispatch({ type: 'add', line: { kind: 'product', productId: product.id, variant, photos: fresh } })
   return true
 }
 

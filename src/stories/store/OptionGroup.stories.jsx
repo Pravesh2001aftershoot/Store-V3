@@ -109,7 +109,7 @@ export const Compact = {
   render: () => (
     <div className="max-w-[340px] space-y-5">
       <Controlled option={opt('fine-art-print', 'size')} value="8x10" compact />
-      <Controlled option={opt('framed-print', 'frame')} value="black-oak" compact />
+      <Controlled option={opt('framed-print', 'frame')} value="walnut" compact />
       <Controlled option={opt('canvas', 'depth')} value="gallery" compact />
       <Controlled option={opt('fine-art-print', 'paper')} value="lustre" compact />
     </div>

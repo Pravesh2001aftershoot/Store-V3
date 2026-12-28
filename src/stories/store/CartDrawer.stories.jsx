@@ -25,6 +25,11 @@ export default {
 }
 
 export const WithLines = { name: 'With lines', decorators: [withCart({ lines: CARTS.mixed, drawer: true })] }
+/** Per-photo products are one line per image; the same image three times is one line with a quantity of 3. */
+export const Quantities = {
+  name: 'One line per image, with quantity',
+  decorators: [withCart({ lines: [{ ...LINES.framed, photos: [0, 1, 2].map(() => ({ ...LINES.framed.photos[0] })) }, LINES.files], drawer: true })],
+}
 export const WithPackageSavings = { name: 'With package savings', decorators: [withCart({ lines: CARTS.withPackage, drawer: true })] }
 export const FilesOnly = { name: 'Files only (no Edit on whole gallery)', decorators: [withCart({ lines: CARTS.filesOnly, drawer: true })] }
 export const LongCart = { name: 'Long cart (scrolls)', decorators: [withCart({ lines: CARTS.long, drawer: true })] }

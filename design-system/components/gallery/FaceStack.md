@@ -1,12 +1,12 @@
 # FaceStack
 
-A row of up to three overlapping face avatars that shows who a People filter is for.
+A row of up to three overlapping face avatars that shows who a search is for, or which faces a visitor can search by.
 
 | | |
 |---|---|
 | Source | `src/gallery/components/FacePane.jsx` (`export function FaceStack`) |
-| Used in | `NavBar` People view header (the bucket header that replaces the tab row: "‹ All photos", the stack, "N people", Change, Clear) |
-| Built on | [AvatarStack](../primitives/Avatar.md) (`size="xs"`), `personById` from `src/gallery/data/faces.js`, `cn()` |
+| Used in | `NavBar` Search view header (the bucket header that replaces the tab row: "‹ All photos", the stack, "N people", Change, Clear), at `xs`; the [SearchPill](SearchPill.md), at `sm`; the Builder's face filter chip |
+| Built on | [AvatarStack](../primitives/Avatar.md), `personById` from `src/gallery/data/faces.js`, `cn()` |
 
 ## Anatomy
 
@@ -18,18 +18,18 @@ A row of up to three overlapping face avatars that shows who a People filter is 
 | Prop | Type | Default | What it does |
 |---|---|---|---|
 | `ids` | string[] | | Person ids, in order. Unknown ids are dropped. |
-| `size` | string (classes) | `'h-6 w-6'` | Size classes for each avatar. |
+| `size` | `'xs'` · `'sm'` (as Avatar) | `'xs'` | `xs` 24px (headers, chips), `sm` 32px (the Search gallery pill). |
 | `max` | number | `3` | How many avatars show. The rest are left out, with no "+N". |
 
 ## Variants
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Default | Avatar `surface-2` (#f6f6f6) while loading | — | 2px `surface-0` (#fafafa) ring per avatar | none | People view header |
+| Default | Avatar `surface-2` (#f6f6f6) while loading | — | 2px `surface-0` (#fafafa) ring per avatar | none | Search view header |
 
 ## Sizes
 
-Only the default is used.
+`xs` (24px) in the Search view header and the Builder chip; `sm` (32px) in the Search gallery pill.
 
 | Scale | Prop value | Height | Padding (x / y) | Gap | Type token | Icon | Radius |
 |---|---|---|---|---|---|---|---|
@@ -55,7 +55,7 @@ Only the default is used.
 
 | Width | Behaviour |
 |---|---|
-| Phone (< 640) | Same size. In the People view header the stack and count show and the "N people" label is hidden (`hidden sm:inline`). Not a button, so the CLAUDE.md phone rules don't apply. |
+| Phone (< 640) | Same size. In the Search view header (people only) the stack and count show and the "N people" label is hidden (`hidden sm:inline`). Not a button, so the CLAUDE.md phone rules don't apply. |
 | Tablet (640–1023) | Stack plus the label. |
 | Desktop (≥ 1024) | Same as tablet. |
 
@@ -81,4 +81,4 @@ None.
 
 - `ring-surface-0` is fixed, so it only looks right on a `surface-0` background.
 - No overflow indicator past `max`.
-- The `size` and `max` props have no other callers.
+- `max` has no other callers.

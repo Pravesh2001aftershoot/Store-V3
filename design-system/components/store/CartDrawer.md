@@ -6,7 +6,7 @@ The slide-in cart panel: the lines in the cart, their prices, and the way to che
 |---|---|
 | Source | `src/components/CartDrawer.jsx` (`export default CartDrawer`) |
 | Used in | `Layout` (mounted once for every store page). Opened by the header cart button (`Layout`), by `Product.jsx` after Add to cart, and by `Builder.jsx` 350ms after adding to cart. |
-| Built on | The Foundations [Dialog](../primitives/Dialog.md) (`variant="panel"`, `initialFocus`, a `DialogHeader` titled "Your cart (N)"), framer-motion (`AnimatePresence`, `motion`), `Button`, `LineThumb` / `PartSummary` and the `lineParts` / `lineTitle` / `lineEditable` helpers from `CartBits`, `lineSubtotal` / `lineCompareAt` from `src/lib/pricing.js`, `money()`, Phosphor icons |
+| Built on | The Foundations [Dialog](../primitives/Dialog.md) (`variant="panel"`, `initialFocus`, a `DialogHeader` titled "Your cart (N)"), framer-motion (`AnimatePresence`, `motion`), `Button`, [IconButton](../primitives/IconButton.md), [Stepper](../primitives/Stepper.md), `LineThumb` / `PartSummary` and the `lineParts` / `lineTitle` / `lineEditable` helpers from `CartBits`, `lineSubtotal` / `lineCompareAt` from `src/lib/pricing.js`, `money()`, Phosphor icons |
 
 ## Anatomy
 
@@ -15,7 +15,7 @@ The slide-in cart panel: the lines in the cart, their prices, and the way to che
 3. **Header**: title "Your cart (N)" and a round close button.
 4. **Body**, one of:
    - **Empty state**: icon circle, title, line, "Start shopping" button.
-   - **Line list**: one row per cart line (thumbnail, title, price, compare-at price, part summaries, Edit and Remove).
+   - **Line list**: one row per cart line (thumbnail, title, price, compare-at price, part summaries, and one action row: a quantity `Stepper` on the left on printed per-photo lines, Edit and Remove icon buttons on the right). Per-photo products (`mode: 'unit'`) are one row per image.
 5. **Footer** (with lines): package savings strip, Subtotal row, tax/shipping note, Continue shopping and Checkout buttons.
 
 ## API
@@ -27,7 +27,7 @@ The slide-in cart panel: the lines in the cart, their prices, and the way to che
 | `drawer` / `setDrawer` | Open state. Passed to `Dialog.Root` as `open` / `onOpenChange`. |
 | `lines` | The cart lines to list. |
 | `totals` | `itemCount` in the title, `savings` for the strip, `subtotal` for the footer. |
-| `dispatch` | `{ type: 'remove', id }` from Remove. |
+| `dispatch` | `{ type: 'remove', id }` from Remove; `{ type: 'qty', id, qty }` from the quantity stepper. |
 | `shipped` | Picks the footer note (prints vs files only). |
 
 Internally `go(to)` closes the drawer, then navigates.
@@ -56,14 +56,15 @@ Width: full width on phones, 440px from 640px (`Dialog variant="panel"`).
 | Default (open) | `drawer` true | Overlay `scrim-35` with 2px blur | | | Panel slides in from the right |
 | Hover: line row | Pointer over a row | `surface-2` (#f6f6f6) | | | |
 | Hover: close | Pointer over ✕ | `surface-2` → `surface-3` (#e4e4e7) | | | |
-| Hover: Edit, Remove | Pointer over | | `type-0`, underlined (`Button` `link`) | | |
+| Hover: Edit, Remove | Pointer over | `IconButton` `ghost` hover tokens | | | Tooltip "Edit" / "Remove" above |
 | Hover / press / focus: buttons | | | | | From `Button` (see Button.md) |
 | Focus-visible: close | Keyboard | | | 2px `ring`, 2px offset (`IconButton`) | |
-| Focus-visible: Edit, Remove | Keyboard | | | Button ring | |
+| Focus-visible: Edit, Remove | Keyboard | | | IconButton ring | |
 | Empty | No lines | | | | Empty state replaces list and footer |
 | Savings | `totals.savings > 0` | `success-bg` (#f0fdf4) strip | `success` (#15803d) | | Strip appears above Subtotal |
 | Removing a line | Remove | | | | Row fades and slides 40px right; others close the gap (`layout`) |
-| Edit hidden | `lineEditable(line)` false (Whole Gallery Download only) | | | | No Edit link on that row |
+| Edit hidden | `lineEditable(line)` false (Whole Gallery Download only) | | | | No Edit icon on that row; Remove stays on the right |
+| Quantity | `lineQtyEditable(line)`: a printed per-photo line | | | Stepper tokens | `Stepper` (1–20, `MAX_LINE_QTY`) at the left of the action row; changing it reprices the row, the title count and the subtotal. Digital, set, album, package and whole-gallery rows have none |
 | Disabled, loading, error | | | | | Not handled. |
 
 ## Spacing and layout
@@ -77,7 +78,7 @@ Width: full width on phones, 440px from 640px (`Dialog variant="panel"`).
   - Thumbnail: `LineThumb`, 80px wide (`w-20`), `rounded-lg`, square.
   - Title `14-SB` (14/20, 600); price `14-M` (14/20, 500), right-aligned; compare-at `12-R` (12/16, 400) `type-3` struck through.
   - Part summaries: `mt-1` (4px), `space-y-0.5` (2px), `12-R type-2`, one `PartSummary` per part.
-  - Actions: `mt-1.5` (6px), `gap-x-3 gap-y-1` (12 / 4px), each `12-R type-3` with a 12px icon and a 4px gap.
+  - Action row: `mt-2` (8px), `flex items-center gap-1`. Left: `Stepper` `size="sm"` (38px; `xl`, 48px, on phones), labelled "Quantity of {title}". Right (`ml-auto`, `gap-1`): Edit (`PencilSimple`) and Remove (`Trash`) as `IconButton` `ghost` `md` (36px; `lg`, 40px, on phones).
 - **Footer**: `border-t p-5 space-y-3`.
   - Savings strip: `rounded-lg` (12px) `px-3 py-2` (12 / 8px), `13-R` (13/16, 400), 16px `Tag`, amount `font-medium`.
   - Subtotal row: label `16-R` (16/20, 400) `type-1`, value `20-M` (20/24, 500).
@@ -107,13 +108,13 @@ Width: full width on phones, 440px from 640px (`Dialog variant="panel"`).
 - `Dialog` (Radix): focus is trapped in the panel, Esc and an overlay click close it (`onOpenChange`), and focus returns to the trigger.
 - The `DialogHeader` title labels the dialog ("Your cart (N)").
 - The close button (`Dialog.Close`) holds only an `X` icon and has no `aria-label`, so it has no accessible name.
-- Edit and Remove are `Button` `link` `xs` (12px icon, `11-M`) with visible labels. Remove acts at once, with no confirmation and no undo.
+- Edit and Remove are icon-only `IconButton`s named "Edit {title}" / "Remove {title}" (`aria-label`), with the shorter tooltip "Edit" / "Remove". Remove acts at once, with no confirmation and no undo.
 
 ## Content
 
 - Title: "Your cart (N)" (count in `type-3`).
 - Empty: "Your cart is empty" / "Turn your favourite photos into something you can hold." / "Start shopping".
-- Row actions: "Edit", "Remove".
+- Row actions (icon buttons): tooltips "Edit", "Remove"; names "Edit {title}", "Remove {title}". Stepper: "Fewer" / "More", value "Quantity of {title}".
 - Savings: "Package savings" "−$X".
 - "Subtotal".
 - Note: "Shipping and taxes calculated at checkout." when anything ships, otherwise "Taxes calculated at checkout. Downloads unlock as soon as you pay."
@@ -124,7 +125,7 @@ Width: full width on phones, 440px from 640px (`Dialog variant="panel"`).
 
 - **Do:** open it with `setDrawer(true)` from the store; don't mount a second copy.
 - **Do:** keep Checkout as the only primary button in the footer.
-- **Don't:** use it as a full cart editor; quantities and crops are changed on `/cart` and in the Builder.
+- **Don't:** use it as a full cart editor; crops and options are changed in the Builder. Quantity is the one thing it changes inline.
 
 ## Known gaps
 

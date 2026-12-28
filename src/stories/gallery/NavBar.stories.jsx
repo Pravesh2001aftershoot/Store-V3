@@ -6,7 +6,8 @@ import { notify } from '../../gallery/lib/actions'
 import { useGridSettings } from '../../gallery/lib/settings'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/gallery/NavBar.md?raw'
-import { collectionsOf, gallery, idsOf, people, photos, sectionsOf, useHeadings, withFaces, withGallery } from './fixtures'
+import { collectionsOf, gallery, idsOf, people, photos, sectionsOf, useHeadings, withGallery } from './fixtures'
+import { findPhotos } from '../../gallery/lib/search'
 
 const list = photos.slice(0, 60)
 const { ordered, sections } = sectionsOf(list)
@@ -20,10 +21,11 @@ const FACES = people.slice(0, 2).map((p) => p.id)
 
 /**
  * The nav over a grid of the sample gallery, with GalleryPage's state: the view, favourites, hidden
- * photos, sets, the face filter and selection.
+ * photos, sets, the search (words and people) and selection. Search gallery applies a set search here
+ * ("flowers" with two people); the pane itself is Gallery/FacePane.
  * Args are where each story starts.
  */
-function Demo({ view: startView = 'all', favourites = 4, hiddenCount = 2, withSets = false, account = null, people: withPeople = true, download = true, canFavorite = true, canHide = true, selecting: startSelecting = false }) {
+function Demo({ view: startView = 'all', query = '', favourites = 4, hiddenCount = 2, withSets = false, account = null, search: withSearch = true, people: withPeople = true, download = true, canFavorite = true, canHide = true, selecting: startSelecting = false }) {
   const navRef = useRef(null)
   const [settings] = useGridSettings()
   const headings = useHeadings(ordered.length)
@@ -32,15 +34,15 @@ function Demo({ view: startView = 'all', favourites = 4, hiddenCount = 2, withSe
   const [favorites, setFavorites] = useState(() => idsOf(ordered.slice(3), favourites))
   const [hidden, setHidden] = useState(() => idsOf(ordered.slice(10), hiddenCount))
   const [sets, setSets] = useState(withSets ? SETS : [])
-  const [faceFilter, setFaceFilter] = useState({ ids: startView === 'faces' ? FACES : [], mode: 'any' })
+  const [search, setSearch] = useState({ q: startView === 'search' ? query : '', ids: startView === 'search' && withPeople ? FACES : [], mode: 'any' })
   const [selecting, setSelecting] = useState(startSelecting)
 
   const visibleAll = ordered.filter((p) => !hidden.has(p.id))
-  const facePhotos = withFaces(visibleAll, faceFilter.ids, faceFilter.mode)
+  const searchPhotos = findPhotos(visibleAll, search)
   const openSet = sets.find((x) => `set:${x.id}` === view)
   const shown = view === 'favs' ? visibleAll.filter((p) => favorites.has(p.id))
     : view === 'hidden' ? ordered.filter((p) => hidden.has(p.id))
-    : view === 'faces' ? facePhotos
+    : view === 'search' ? searchPhotos
     : openSet ? visibleAll.filter((p) => openSet.ids.includes(p.id))
     : visibleAll
   const goTo = (title) => {
@@ -69,11 +71,12 @@ function Demo({ view: startView = 'all', favourites = 4, hiddenCount = 2, withSe
           onView={(v) => setView((cur) => (cur === v ? 'all' : v))}
           onClearFavs={() => { setFavorites(new Set()); setView('all') }}
           onUnhideAll={() => { setHidden(new Set()); setView('all') }}
-          onFaces={withPeople && people.length ? () => { setFaceFilter({ ids: FACES, mode: 'any' }); setView('faces') } : undefined}
-          facesOpen={false}
-          faceFilter={faceFilter}
-          faceCount={facePhotos.length}
-          onClearFaces={() => { setFaceFilter({ ids: [], mode: 'any' }); setView('all') }}
+          onSearch={withSearch ? () => { setSearch({ q: 'flowers', ids: withPeople ? FACES : [], mode: 'any' }); setView('search') } : undefined}
+          searchFaces={withPeople ? people.slice(0, 3).map((p) => p.id) : []}
+          searchOpen={false}
+          search={search}
+          searchCount={searchPhotos.length}
+          onClearSearch={() => { setSearch({ q: '', ids: [], mode: 'any' }); setView('all') }}
           onDownload={download ? () => notify('Opens the download pane') : undefined}
           downloadOpen={false}
           canFavorite={canFavorite}
@@ -107,21 +110,23 @@ export default {
   component: NavBar,
   decorators: [withGallery],
   parameters: { ...specDocs(spec), layout: 'fullscreen', docs: { ...specDocs(spec).docs, story: { inline: false, height: '640px' } } },
-  args: { view: 'all', favourites: 4, hiddenCount: 2, withSets: false, people: true, download: true, canFavorite: true, canHide: true },
+  args: { view: 'all', query: '', favourites: 4, hiddenCount: 2, withSets: false, search: true, people: true, download: true, canFavorite: true, canHide: true },
   argTypes: {
-    view: { control: 'inline-radio', options: ['all', 'favs', 'hidden', 'faces', 'set:wall'], description: 'Story only: the view it starts in' },
+    view: { control: 'inline-radio', options: ['all', 'favs', 'hidden', 'search', 'set:wall'], description: 'Story only: the view it starts in' },
+    query: { control: 'text', description: 'Story only: the words of the search the Search view starts with' },
+    search: { control: 'boolean', description: 'Story only: passes onSearch (the Search gallery pill, Search in the dock)' },
     favourites: { control: { type: 'number', min: 0, max: 20 }, description: 'Story only: favourites to start with' },
     hiddenCount: { control: { type: 'number', min: 0, max: 20 }, description: 'Story only: hidden photos to start with' },
     withSets: { control: 'boolean', description: 'Story only: the client has two sets' },
-    people: { control: 'boolean', description: 'Story only: passes onFaces (People)' },
+    people: { control: 'boolean', description: 'Story only: face search on (key faces in the pill, people in the search)' },
     download: { control: 'boolean', description: 'Story only: passes onDownload' },
     canFavorite: { control: 'boolean' },
     canHide: { control: 'boolean' },
     navRef: { control: false }, collections: { control: false }, collection: { control: false }, onCollection: { control: false }, gallery: { control: false },
     counts: { control: false }, favCount: { control: false }, sets: { control: false },
     onDeleteSet: { control: false }, onView: { control: false }, onClearFavs: { control: false }, onUnhideAll: { control: false }, selecting: { control: false },
-    onSelecting: { control: false }, onFaces: { control: false }, facesOpen: { control: false }, faceFilter: { control: false }, faceCount: { control: false },
-    onClearFaces: { control: false }, onDownload: { control: false }, downloadOpen: { control: false }, account: { control: false },
+    onSelecting: { control: false }, onSearch: { control: false }, searchOpen: { control: false }, searchFaces: { control: false }, searchCount: { control: false },
+    onClearSearch: { control: false }, onDownload: { control: false }, downloadOpen: { control: false }, account: { control: false },
   },
   render: (args) => <Demo key={JSON.stringify(args)} {...args} />,
 }
@@ -138,7 +143,11 @@ export const Hidden = { name: 'Hidden view', args: { view: 'hidden' }, globals: 
 
 export const SetView = { name: 'A set open', args: { view: 'set:wall', withSets: true }, globals: { viewport: { value: 'desktop' } } }
 
-export const PeopleView = { name: 'People view', args: { view: 'faces' }, globals: { viewport: { value: 'desktop' } } }
+export const SearchPeople = { name: 'Search view, people', args: { view: 'search' }, globals: { viewport: { value: 'desktop' } } }
+
+export const SearchWords = { name: 'Search view, words and people', args: { view: 'search', query: 'flowers' }, globals: { viewport: { value: 'desktop' } } }
+
+export const SearchNoFaces = { name: 'Search without face search', args: { people: false }, globals: { viewport: { value: 'desktop' } } }
 
 export const AccountMenu = {
   name: 'Signed in, account menu open',
@@ -150,18 +159,20 @@ export const AccountMenu = {
 }
 
 export const ActionsTurnedOff = {
-  name: 'Favourites, hiding, people and download off',
-  args: { canFavorite: false, canHide: false, people: false, download: false },
+  name: 'Favourites, hiding, search and download off',
+  args: { canFavorite: false, canHide: false, search: false, people: false, download: false },
   globals: { viewport: { value: 'desktop' } },
 }
 
-export const Tablet = { name: 'Tablet (icon-only actions)', args: { withSets: true }, globals: { viewport: { value: 'tablet' } } }
+export const Tablet = { name: 'Tablet (icon-only actions, compact search pill)', args: { withSets: true }, globals: { viewport: { value: 'tablet' } } }
 
 export const Phone = { name: 'Phone (top bar, tab row and dock)', globals: { viewport: { value: 'phone' } } }
 
 export const PhoneView = { name: 'Phone, Favourites view', args: { view: 'favs' }, globals: { viewport: { value: 'phone' } } }
 
-export const PhonePeople = { name: 'Phone, People view', args: { view: 'faces' }, globals: { viewport: { value: 'phone' } } }
+export const PhonePeople = { name: 'Phone, Search view (people)', args: { view: 'search' }, globals: { viewport: { value: 'phone' } } }
+
+export const PhoneSearchWords = { name: 'Phone, Search view (words)', args: { view: 'search', query: 'flowers', people: false }, globals: { viewport: { value: 'phone' } } }
 
 export const PhoneAccount = {
   name: 'Phone, signed in as a guest',

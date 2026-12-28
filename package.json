@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "photos:dims": "sh scripts/photo-dims.sh",
     "photos:faces": ".venv-faces/bin/python scripts/faces.py",
+    "photos:tags": "swift scripts/tags.swift",
     "portfolio:photos": "sh scripts/portfolio-photos.sh",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"

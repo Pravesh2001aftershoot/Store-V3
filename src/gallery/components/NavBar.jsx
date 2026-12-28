@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { CaretLeft, CheckCircle, DownloadSimple, EyeSlash, Handbag, Heart, PencilSimple, SignOut, Stack, UserCircle, UserFocus } from '@phosphor-icons/react'
+import { CaretLeft, CheckCircle, DownloadSimple, EyeSlash, Handbag, Heart, MagnifyingGlass, PencilSimple, SignOut, Stack, UserCircle } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import { useBreakpoint } from '../lib/hooks'
 import { FaceStack, MATCH } from './FacePane'
+import { SearchPill } from './SearchPill'
 import { STICKY_TOP_VAR, stickyTop } from './SampleBanner'
 import { Avatar, Button, CountBadge, IconButton, Menu, Tab, Tooltip } from '../../components/ui'
 import { roleLabel } from '../../photographer-dashboard/gallery/access'
@@ -118,11 +119,12 @@ function useDockVisible(navRef, enabled) {
 /**
  * Sticky gallery nav: title, collections (+ the client's sets), select, layout, the favourites / hidden
  * buckets, and the entry to the store. A set opens like a bucket: `view` is `set:<id>`.
- * People (`onFaces`, left out when the gallery has no key faces) opens the face filter pane; its
- * results open like a bucket too (`view` is `faces`), described by `faceFilter`.
+ * Search (`onSearch`, left out when the gallery has neither labelled photos nor key faces) opens the search
+ * pane: the Search gallery pill on tablet / desktop (with `searchFaces`, the key faces, at its end), Search in
+ * the phone dock. Its results open like a bucket too (`view` is `search`), described by `search` ({ q, ids, mode }).
  * Download (`onDownload`, left out when the photographer has turned downloads off) opens the download pane.
  */
-export default function NavBar({ navRef, collections, collection, onCollection, gallery, counts,  favCount, hiddenCount, sets = [], onDeleteSet, view, onView, onClearFavs, onUnhideAll, selecting, onSelecting, onFaces, facesOpen, faceFilter, faceCount, onClearFaces, onDownload, downloadOpen, canFavorite = true, canHide = true, account, onDockChange, dockOff = false }) {
+export default function NavBar({ navRef, collections, collection, onCollection, gallery, counts,  favCount, hiddenCount, sets = [], onDeleteSet, view, onView, onClearFavs, onUnhideAll, selecting, onSelecting, onSearch, searchOpen, search, searchFaces = [], searchCount, onClearSearch, onDownload, downloadOpen, canFavorite = true, canHide = true, account, onDockChange, dockOff = false }) {
   // Keep the active tab in view when it changes (the tab row scrolls sideways on small screens).
   const tabsRef = useRef(null)
   const bp = useBreakpoint()
@@ -144,18 +146,23 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
 
   const showFavs = view === 'favs'
   const showHidden = view === 'hidden'
-  const showFaces = view === 'faces'
+  const showSearch = view === 'search'
   const openSet = view.startsWith('set:') ? sets.find((x) => `set:${x.id}` === view) : null
-  const people = faceFilter?.ids.length ?? 0
-  const bucket = showFaces
+  const people = search?.ids.length ?? 0
+  const peopleLabel = people === 1 ? '1 person' : `${people} people${search?.mode === 'all' ? ' together' : ''}`
+  const bucket = showSearch
     ? {
-        label: people === 1 ? '1 person' : `${people} people${faceFilter.mode === 'all' ? ' together' : ''}`,
-        title: people > 1 ? MATCH.find((m) => m.id === faceFilter.mode)?.hint : undefined,
-        icon: <FaceStack ids={faceFilter.ids} />,
-        count: faceCount,
-        edit: onFaces,
+        // "“flowers” · 2 people", "“flowers”" or "2 people together".
+        label: [search.q && `“${search.q}”`, people > 0 && peopleLabel].filter(Boolean).join(' · '),
+        title: people > 1 ? MATCH.find((m) => m.id === search.mode)?.hint : undefined,
+        icon: people ? <FaceStack ids={search.ids} /> : <MagnifyingGlass size={16} aria-hidden className="shrink-0 text-type-2" />,
+        // Faces say who it is, so phones drop the words for room; a search alone keeps its words.
+        compact: people > 0 && !search.q,
+        count: searchCount,
+        edit: onSearch,
+        editLabel: 'Change search',
         action: 'Clear',
-        run: onClearFaces,
+        run: onClearSearch,
       }
     : openSet
     ? { label: openSet.name, count: openSet.count, action: 'Delete set', confirm: `Delete the set “${openSet.name}”? The photos stay in the gallery.`, run: () => onDeleteSet(openSet.id) }
@@ -172,15 +179,15 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
         </Button>
         <span className="h-4 w-px bg-border" />
         {bucket.icon}
-        <p className={cn('truncate text-14-m text-type-0', bucket.icon && 'max-sm:shrink-0')} title={bucket.title}>
-          {/* With faces to show who it is, phones drop the words for room: avatars + count. */}
-          <span className={cn(bucket.icon && 'hidden sm:inline')}>{bucket.label} </span>
-          <span className="text-type-3">{bucket.count}</span>
+        <p className={cn('flex min-w-0 items-baseline gap-1 text-14-m text-type-0', bucket.compact && 'max-sm:shrink-0')} title={bucket.title ?? bucket.label}>
+          {/* With faces to show who it is, phones drop the words for room: avatars + count. The count never truncates. */}
+          <span className={cn('min-w-0 truncate', bucket.compact && 'hidden sm:inline')}>{bucket.label}</span>
+          <span className="shrink-0 tabular-nums text-type-3">{bucket.count}</span>
         </p>
         {bucket.edit && (isPhone ? (
-          <IconButton variant="ghost" size="sm" icon={PencilSimple} label="Change people" onClick={bucket.edit} className="shrink-0" />
+          <IconButton variant="ghost" size="sm" icon={PencilSimple} label={bucket.editLabel} onClick={bucket.edit} className="shrink-0" />
         ) : (
-          <Button variant="ghost" size="md" icon={PencilSimple} title="Change people" aria-label="Change people" onClick={bucket.edit} className="shrink-0">
+          <Button variant="ghost" size="md" icon={PencilSimple} title={bucket.editLabel} aria-label={bucket.editLabel} onClick={bucket.edit} className="shrink-0">
             Change
           </Button>
         ))}
@@ -220,14 +227,14 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
           transition={{ duration: 0.3, ease }}
           className="fixed inset-x-3 bottom-[calc(12px+var(--bottom-cta-h,env(safe-area-inset-bottom)))] z-40 flex items-stretch gap-0.5 rounded-full border border-border bg-surface-1-95 p-1.5 shadow-[0_20px_50px_-15px_rgba(0,0,0,.3)] backdrop-blur-xl"
         >
-          {onFaces && (
+          {onSearch && (
             <DockButton
-              onClick={onFaces}
+              onClick={onSearch}
               aria-haspopup="dialog"
-              aria-expanded={facesOpen}
-              active={showFaces || facesOpen}
-              icon={<UserFocus size={24} weight={showFaces ? 'bold' : 'regular'} />}
-              label="People"
+              aria-expanded={searchOpen}
+              active={showSearch || searchOpen}
+              icon={<MagnifyingGlass size={24} weight={showSearch ? 'bold' : 'regular'} />}
+              label="Search"
             />
           )}
           {canFavorite && <DockButton
@@ -278,17 +285,15 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
         <div className="flex shrink-0 items-center gap-1">
           {!isPhone && (
             <>
-              {onFaces && (
-                <BarButton
-                  wide={wide}
-                  onClick={onFaces}
-                  aria-haspopup="dialog"
-                  aria-expanded={facesOpen}
-                  aria-label="Find people"
-                  title="Find people"
-                  active={showFaces || facesOpen}
-                  icon={<UserFocus weight={showFaces ? 'bold' : 'regular'} />}
-                  label="People"
+              {onSearch && (
+                // Desktop: the full pill. Tablet: magnifier and faces only, so the tabs keep their room.
+                <SearchPill
+                  onClick={onSearch}
+                  active={searchOpen}
+                  query={showSearch ? search.q : undefined}
+                  faces={searchFaces}
+                  compact={!wide}
+                  className={cn('mr-1', wide && 'w-[240px] xl:w-[280px]')}
                 />
               )}
               {canHide && (

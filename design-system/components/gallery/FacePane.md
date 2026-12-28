@@ -1,12 +1,12 @@
 # FacePane
 
-"Find people": the right-hand side panel where a gallery visitor filters the gallery by face, by scanning a selfie or picking key faces.
+"Search" (in the gallery) or "Find people" (in the Builder): the right-hand side panel where a gallery visitor searches the gallery by what's in the photos, in any language, and by face, by scanning a selfie or picking key faces.
 
 | | |
 |---|---|
-| Source | `src/gallery/components/FacePane.jsx` (`export default function FacePane`; inner `Pane`, `PickStep`, `MatchStep`; also exports `MATCH`, [`FaceStack`](FaceStack.md), [`ScanStep`](ScanStep.md)) |
-| Used in | `GalleryPage` (one instance). Opened from the `NavBar` People button (desktop and tablet nav, and the phone dock) and from "Change" in the People view header. Only offered when the photographer allows it and the gallery has key faces. `MATCH` is also read by `NavBar` for the People view header's hint. |
-| Built on | The Foundations [Dialog](../primitives/Dialog.md) (`variant="panel"`: its own `DialogHeader`, a `DialogBody` that scrolls each step, and a `DialogFooter stack={false}` with Clear in `start` and "Show N photos" in `end`), framer-motion (`motion`, `AnimatePresence`, `layoutId`), [Button](../primitives/Button.md), [Avatar](../primitives/Avatar.md) (`face`), [Tabs](../primitives/Tabs.md) (`fill`), [ScanStep](ScanStep.md), `people` / `personById` / `withFaces` / `SCAN_MATCH` from `src/gallery/data/faces.js`, Phosphor icons |
+| Source | `src/gallery/components/FacePane.jsx` (`export default function FacePane`; inner `Pane`, `SearchStep`, `PickStep`, `MatchStep`; also exports `MATCH`, [`FaceStack`](FaceStack.md), [`ScanStep`](ScanStep.md)) |
+| Used in | `GalleryPage` (one instance, `search` on when the photos are labelled, `faces` on when face search is allowed and the gallery has key faces). Opened from the [SearchPill](SearchPill.md) (desktop and tablet nav), Search in the phone dock, and "Change" in the Search view header. The Builder's Photos step uses it without `search`. `MATCH` is also read by `NavBar` for the People view header's hint. |
+| Built on | The Foundations [Dialog](../primitives/Dialog.md) (`variant="panel"`: its own `DialogHeader`, a `DialogBody` that scrolls each step, and a `DialogFooter stack={false}` with Clear in `start` and "Show N photos" in `end`), framer-motion (`motion`, `AnimatePresence`, `layoutId`), [Button](../primitives/Button.md), [Avatar](../primitives/Avatar.md) (`face`), [Field](../primitives/Field.md), [Chip](../primitives/Chip.md), [Tag](../primitives/Tag.md), `findPhotos` / `parseQuery` / `suggestions` from `src/gallery/lib/search.js`, [Tabs](../primitives/Tabs.md) (`fill`), [ScanStep](ScanStep.md), `people` / `personById` / `withFaces` / `SCAN_MATCH` from `src/gallery/data/faces.js`, Phosphor icons |
 
 ## Anatomy
 
@@ -14,10 +14,10 @@
 2. **Pane**: a white column fixed to the right edge.
 3. **Header**: back arrow (scan and match steps), title, subtitle (picker only), close circle.
 4. **Body**: one step at a time:
-   - **Picker**: Find yourself card, the "Show photos with" pill (always shown; disabled until two or more people are chosen), "People in this gallery" heading and count, optional "not me" note, and the face grid.
+   - **Picker**: with `search`, the search field and its status row (Try chips, or Looking for tags and the count), then a hairline; then (with `faces`) the Find yourself card, the "Show photos with" pill (always shown; disabled until two or more people are chosen), "People in this gallery" heading and count, optional "not me" note, and the face grid.
    - **Scan**: [ScanStep](ScanStep.md).
    - **Match**: selfie and matched face, check badge, title, line, three stacked buttons.
-5. **Footer** (picker only): Clear (when someone is chosen) and the primary "Show N photos" button.
+5. **Footer** (picker only): Clear (when anything is typed or chosen) and the primary "Show N photos" button.
 
 ## API
 
@@ -26,8 +26,10 @@
 | `open` | boolean | | Shows the pane. The inner state resets each time it opens. |
 | `onClose` | `() => void` | | Called by Esc, ✕ and an overlay tap. |
 | `photos` | photo[] | | The browsable gallery (hidden photos left out). Every count is taken from it. |
-| `filter` | `{ ids, mode }` | | The applied filter. The picker starts from it. `mode` is `'any'` or `'all'`. |
-| `onApply` | `(ids, mode) => void` | | Applies the filter. `GalleryPage` closes the pane, opens the People view and jumps to the grid. Sent `mode` is `'any'` for one person. |
+| `filter` | `{ ids, mode, q? }` | | The applied search. The picker starts from it. `mode` is `'any'` or `'all'`; `q` the words (used only with `search`). |
+| `onApply` | `(ids, mode, q) => void` | | Applies it. `GalleryPage` closes the pane, opens the Search view and jumps to the grid. Sent `mode` is `'any'` for one person; `q` is trimmed (`''` from the match step). |
+| `search` | boolean | `false` | Adds the search field and titles the pane "Search". |
+| `faces` | boolean | `true` | Shows the people part (Find yourself, Show photos with, the face grid). |
 
 `MATCH` (exported): `[{ id: 'any', label: 'Any of them', hint }, { id: 'all', label: 'All together', hint }]`.
 
@@ -37,9 +39,18 @@ The steps are the variants.
 
 | Step | Header title | Subtitle | Back arrow | Footer | Primary action |
 |---|---|---|---|---|---|
+| Picker, `search` | "Search" | "Find photos by what’s in them or who’s in them" ("Find photos by what’s in them" without `faces`) | no | yes | "Show N photos" (footer) or Enter |
 | Picker | "Find people" | "Show only the photos of the people you choose" | no | yes | "Show N photos" (footer) |
 | Scan | "Scan your face" | none | yes | no | See [ScanStep](ScanStep.md) |
 | Match | "Is this you?" | none | yes | no | "Yes, show my photos" (body) |
+
+### Search field (`search`)
+
+| Part | Spec |
+|---|---|
+| Field | `Field type="search" size="xl" corner="pill" variant="muted"` (48px, `surface-2`, 16px text below 768px), `icon={MagnifyingGlass}`, `onClear` (✕ while filled), `enterKeyHint="search"`, `aria-label="Search photos"`, placeholder "Try “flowers”, “novia” or “花嫁”". Focused 350ms after the pane opens. Enter applies. |
+| Status row | 12px below (`mt-3`), min 28px, `aria-live="polite"`, `flex flex-wrap gap-1.5`. Empty: "Try" `12-R type-3` and up to six `Chip size="sm"` from `suggestions()`; a tap fills the field. Typed and understood: "Looking for" `12-R type-3`, a `Tag tone="muted" size="md"` per thing, and on the right "N photos" / "None with these people" / "No photos" `12-R type-2 tabular-nums`; unplaced words add a full-width "Skipped “…”." `12-R type-3`. Nothing understood: "No photos match “…”. Try a simpler word, like “flowers” or “dance”, in any language." `12-R type-2`. |
+| Divider | With `faces`, the people part starts after a `border-t` with 24px above and below. |
 
 ### Find yourself card
 
@@ -97,7 +108,7 @@ Face cells are about 91px at the 440px pane and about 78px at 390px wide ((pane 
 | Focus-visible | Keyboard | Face buttons: 2px `ring` (#181818) round the whole cell (`rounded-xl`), no outline. Header back / close (`IconButton`): 2px `ring` with a 2px offset. Pill tabs have no custom ring (browser default outline). |
 | Pressed | `:active` | Buttons scale to 0.98. Faces and tabs have no press state. |
 | Selected / on | Face tapped | 2px `type-0` ring, check badge pops in, count text `type-2 → type-0`. Heading reads "N chosen". Two or more: the "Show photos with" pill turns on. |
-| Disabled | Nobody chosen, or no photos with them all together | Footer button 40% opacity, "Choose people" / "No photos together". Fewer than two chosen: the "Show photos with" pill is disabled. |
+| Disabled | Nothing typed or chosen, no photos for the words, or no photos with them all together | Footer button 40% opacity, "Search or choose people" (`search`; "Type what to look for" without `faces`) / "Choose people" / "No matching photos" / "No photos together". Fewer than two chosen: the "Show photos with" pill is disabled. |
 | Not me | "That’s not me" on the match step | Back to the picker with the matched person unchosen and the `surface-2` note above the grid. |
 | Scanning / waiting / blocked camera | Scan step | See [ScanStep](ScanStep.md). |
 | Empty | No key faces | Not handled in the pane: the grid is empty and the match step renders nothing (`SCAN_MATCH` is null). `GalleryPage` hides the People button when there are no faces, so the pane can't open then. |
@@ -138,17 +149,19 @@ All easing is the app curve `[0.22, 1, 0.36, 1]` unless noted.
 
 - `Dialog` (Radix): focus trap, Esc and overlay taps close. Focus goes to the panel itself on open (not ✕). `DialogHeader`'s title is the header title; no description.
 - Back and close are labelled "Back" and "Close".
+- The search field is `type="search"` (a `searchbox`) labelled "Search photos"; its status row is `aria-live="polite"`, so what it understood and the count are announced as you type.
 - Face buttons use `aria-pressed` and `aria-label="{name}, in N photos"` (pluralised). Avatars are `alt=""`.
 - "Show photos with" is `Tabs` with `role="radiogroup"`: `role="radio"` and `aria-checked`, a 2px inset focus ring. No arrow-key navigation (a `Tabs` gap).
 - Match step images: the selfie is `alt="Your selfie"`; the matched face is `alt=""`.
 
 ## Content
 
-- Titles: "Find people", "Scan your face", "Is this you?". Subtitle: "Show only the photos of the people you choose".
+- Titles: "Search", "Find people", "Scan your face", "Is this you?". Subtitles: "Find photos by what’s in them or who’s in them", "Find photos by what’s in them", "Show only the photos of the people you choose".
+- Search: "Try “flowers”, “novia” or “花嫁”", "Try", "Looking for", "N photos", "None with these people", "No photos", "Skipped “…”.", "No photos match “…”. Try a simpler word, like “flowers” or “dance”, in any language."
 - Find yourself: "Find yourself", "Take a selfie and we’ll show every photo you’re in.", "Scan".
 - Picker: "People in this gallery", "N chosen" / "Choose one or more", "N photos", "Sorry about that. Tap your face below to see your photos."
 - Match pill: "Show photos with", "Any of them" ("Photos with at least one of these people."), "All together" ("Only photos where they’re all in the same shot."); under two people: "Choose two or more people to show them together."
-- Footer: "Clear"; "Choose people" / "No photos together" / "Show N photos" ("Show 1 photo").
+- Footer: "Clear"; "Search or choose people" / "Type what to look for" / "Choose people" / "No matching photos" / "No photos together" / "Show N photos" ("Show 1 photo").
 - Match: "We found you in N photos", "Check it’s you before we filter the gallery.", "Yes, show my photos", "Add other people", "That’s not me".
 
 ## Usage
@@ -166,4 +179,5 @@ All easing is the app curve `[0.22, 1, 0.36, 1]` unless noted.
 - "N photos" under each face and "We found you in N photos" aren't pluralised ("1 photos"); the face `aria-label` and the footer button are.
 - No empty state for a gallery without faces; the match step returns `null` when `SCAN_MATCH` is missing.
 - The scan is simulated: it always matches `SCAN_MATCH` (the first person).
+- Word search is simulated: a fixed list of 25 things and their words in 13 languages (`src/gallery/lib/search.js`); anything else is skipped. The match step's "Yes, show my photos" drops any typed words.
 - Pill tabs and header buttons have no `focus-visible` ring.

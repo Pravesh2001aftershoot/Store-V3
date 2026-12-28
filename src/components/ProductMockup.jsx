@@ -1,12 +1,14 @@
 import { motion } from 'framer-motion'
 import CroppedImage from './CroppedImage'
+import ProductScene from './ProductScene'
+import { vendorScenes } from '../data/vendorScenes'
 import { getPhoto, gallery } from '../data/gallery'
 import { cellAspect, defaultOrientation, defaultVariant, getOption, getValue } from '../lib/pricing'
 import { cn } from '../lib/utils'
 import { MAT_HEX, SHEEN, TONE_FILTER, isSolid, looksOf } from '../lib/looks'
 
 const DEFAULT_PHOTOS = {
-  'framed-print': ['p1043'],
+  'framed-print': ['p1043', 'p91'],
   canvas: ['p1011'],
   metal: ['p1036'],
   triptych: ['p1027', 'p1005', 'p64'],
@@ -23,11 +25,15 @@ const TABLE_STYLES = ['album', 'photobook', 'acrylic', 'print']
 const ease = [0.22, 1, 0.36, 1]
 
 /**
- * CSS-rendered product preview that reacts to the variant and to the client's own photos and crops.
- * What each option changes comes from `looksOf` (lib/looks.js): the frame / edge / cover colour, a mat
- * or border, the photo's tone and its sheen. Options a photographer adds say which, so they show too.
+ * Product preview that reacts to the variant and to the client's own photos and crops.
+ * A product with lab photos (data/vendorScenes.js, e.g. Framed Print → WHCC Wooden Frames) shows the
+ * lab's shot for the chosen value of its scene option, with the photos painted in (ProductScene); `shot`
+ * picks one of its extra shots instead ('pair', 'corner', 'back', or 'size': the print in a hand at the chosen size). Otherwise, and with `scene` off, it's
+ * drawn in CSS. What each option changes comes from `looksOf` (lib/looks.js): the frame / edge / cover
+ * colour, a mat or border, the photo's tone and its sheen. Options a photographer adds say which, so
+ * they show too.
  */
-export default function ProductMockup({ product, variant: v, items, className, scene = true, zoom = 1 }) {
+export default function ProductMockup({ product, variant: v, items, className, scene = true, zoom = 1, shot }) {
   const variant = v || defaultVariant(product)
   const list =
     items && items.length
@@ -61,6 +67,25 @@ export default function ProductMockup({ product, variant: v, items, className, s
     looks.tone && '[filter:var(--photo-filter)]',
     sheen && product.style !== 'metal' && "after:pointer-events-none after:absolute after:inset-0 after:content-[''] after:[background:var(--photo-sheen)]"
   )
+
+  // A lab's product photo with the client's photos in it.
+  const vendor = scene ? vendorScenes(product, variant) : null
+  if (vendor) {
+    const shotScene = (shot === 'size' ? vendor.size : shot && vendor.more.find((x) => x.id === shot)) || vendor.main
+    return (
+      <div className={cn('relative aspect-[4/5] w-full overflow-hidden bg-surface-2', className)}>
+        <motion.div className="absolute inset-0" animate={{ scale: zoom }} transition={{ duration: 0.8, ease }} style={{ transformOrigin: '30% 30%' }}>
+          <ProductScene
+            scene={shotScene}
+            photos={list}
+            aspect={A}
+            mat={looks.mat !== 'none'}
+            filter={looks.tone ? TONE_FILTER[looks.tone] : undefined}
+          />
+        </motion.div>
+      </div>
+    )
+  }
 
   const img = (item, aspect, extra) => (
     <CroppedImage photo={getPhoto(item.photoId)} crop={item.crop} aspect={aspect} hi className={cn(photoFx, extra)} />
