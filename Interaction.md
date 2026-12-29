@@ -197,6 +197,15 @@ The drawer opens from the header cart button on every store screen. It also open
 | Edit / Remove icon buttons (no Duplicate in the drawer; it's on the Cart page) | Hover / press / focus | `IconButton` `ghost` (✎ `PencilSimple`, 🗑 `Trash`) at the right of the line's action row, beside the quantity stepper. Hover shows the tooltip "Edit" / "Remove". Edit closes the drawer and opens `/build/edit/{id}`; Remove deletes the line at once. `md` (36px); `lg` (40px) on phones | IconButton | Tailwind |
 | Close button | Hover | Background. 36px; 40px on phones (`Dialog touch`) | Tailwind default | Tailwind |
 
+### Store page change: [src/components/Layout.jsx](src/components/Layout.jsx)
+
+Every store screen inside `Layout` (`/store`, `/shop`, product, packages, cart, previews). The header and cart drawer stay put. The page and the footer change together: the footer sits in the same keyed wrapper as the page, so it never shows before the page does (opening the store from the gallery's Shop button, or moving between store pages).
+
+| Element | Trigger | What happens | Values | Library |
+|---|---|---|---|---|
+| Page + footer | Route change (keyed on `pathname`, `AnimatePresence mode="wait"`) | The old page and its footer fade out, then the new ones fade in | `opacity 0 → 1`, exit `→ 0`, `0.5s`, `ease` | framer-motion |
+| Page content (`main`) | Same | Rises into place as it fades in | `y 12 → 0`, `0.5s`, `ease` | framer-motion |
+
 ---
 
 ## Gallery (`/g/:galleryId`)
@@ -364,7 +373,7 @@ Buttons for actions the photographer turned off (Favourites, Hidden, Download) a
 | Hidden button | Hover / pressed | Background `→ surface-2`; the eye-slash icon turns bold while the Hidden view is open | Tailwind default | Tailwind |
 | Favourites / Hidden toggle, set tab | Click | Opens that view (or goes back to all photos if it's already open) and jumps back to the top of the grid if scrolled past it. Any selection is cleared | `scrollTo({ behavior: 'instant' })` | Browser native |
 | Set tab | Hover | Text `type-2 → type-0`. No underline: sets aren't part of scroll-spy | Tailwind default | Tailwind |
-| Bucket header (Favourites, Hidden or a set) | View opens | Replaces the tab row instantly: a set shows "‹ All photos", its name and count, and Delete set; Favourites and Hidden show "‹ All photos" alone, since the heading above the grid names them and counts their photos | n/a | n/a |
+| Bucket header (Favourites, Hidden or a set) | View opens | Replaces the tab row instantly: a set shows "‹ All photos" and Delete set; Favourites and Hidden show "‹ All photos" alone. All three are named by the heading above the grid, drawn like a collection heading | n/a | n/a |
 | Delete set | Click | A browser `confirm()` dialog; on OK the action runs and the gallery returns to all photos | n/a | Browser native |
 | Account button | Click | Shown only after a sign-in. Opens a [Menu](#menu-srccomponentsuimenujsx) (264px popover on tablet / desktop, a bottom sheet on phones) headed by the avatar, the email and "Viewing as {role}", with one item: **Sign out**, which closes the menu, clears the session and shows the sign-in screen again. The button keeps its `surface-2` fill while the menu is open. Outside tap or Esc closes the popover | `opacity 0 → 1`, `y -4 → 0`, `scale 0.98 → 1`, `0.15s`, `ease` | framer-motion |
 | Photographer name | Hover / click | Text `type-2 → type-0` and an underline appears. Click opens [`/portfolio`](#portfolio-portfolio-srcportfolioportfoliopagejsx) | Tailwind default | Tailwind |
@@ -422,21 +431,23 @@ Search runs on the grid itself: the field sits in the nav (desktop), behind a ma
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
-| Pop-over | Field focus (desktop), magnifier (tablet), dock Search (phones), "Change" with words alone | Fades and drops in under the field, aligned to its right edge, 440px wide; phones: the bottom sheet slides up with the field focused (the keyboard opens) | `Popover` `0.15s`; `BottomSheet` `y 100% → 0`, `0.35s`, `ease` | framer-motion |
+| Pop-over | Field focus (desktop), magnifier (tablet), dock Search (phones) | Fades and drops in under the field, aligned to its right edge, 440px wide; phones: the bottom sheet slides up with the field focused (the keyboard opens) | `Popover` `0.15s`; `BottomSheet` `y 100% → 0`, `0.35s`, `ease` | framer-motion |
 | Search field | Type | The grid filters on every keystroke, in any language. The first word opens the Search view and jumps to the top of the grid; emptying the field (with nobody chosen) goes back to all photos. Above the tags: words it knows show "Looking for" tags (e.g. Bride, Flowers) and "N photos" on the right, or "None with these people" / "No photos"; words it can't place add "Skipped “…”."; nothing it knows shows "No photos match “…”. Try a simpler word, like “flowers” or “dance”, in any language." Empty, the placeholder names up to three things this gallery has ("Try “flowers”, “dance” or “cake”") | `scrollTo({ behavior: 'instant' })` on the first word | Browser native |
-| Tag (`Chip`) | Tap | Adds that thing's word to the field ("flowers") and the grid filters at once; a tag already asked for (in any language) is selected, and tapping it takes its words out. Desktop / tablet keep focus in the field | Chip press as in Foundations | Tailwind |
-| Search field ✕ | Tap | Clears the words (back to all photos when nobody is chosen) and keeps focus | n/a | n/a |
-| Enter / Esc / outside click | Key / click | Closes the pop-over and keeps the result; Esc also leaves the field | `Popover` exit reverses | framer-motion |
+| Tag (`Chip`) | Tap | Adds that thing as a chip in the field ("Flowers"; half-typed words that already mean something become a chip first) and the grid filters at once; a tag already asked for (in any language) is selected, and tapping it takes out the chip (or the words in it) that ask for it. Desktop / tablet keep focus in the field |
+| Keyword chip (in the field) | Enter, a comma, or closing the pop-over / sheet | The words typed so far become a selected `Chip` with ✕ in the field; the field empties for the next keyword. New chips join on the right; the first chip never moves while you type. More chips than fit: the chip row scrolls sideways when swiped or scrolled (a 16px fade marks each edge with chips cut off), and the input stays visible after it | n/a | n/a |
+| Keyword chip ✕ | Tap (or Backspace in an empty field: the last chip) | Removes that keyword; the grid updates at once. Removing the last one with nobody chosen goes back to all photos. Focus stays in the field | n/a | n/a | Chip press as in Foundations | Tailwind |
+| Search field ✕ ("Clear search") | Tap | Clears the chips and the words (back to all photos when nobody is chosen) and keeps focus | n/a | n/a |
+| Enter / Esc / outside click | Key / click | Closes the pop-over and keeps the result (the typed words become a chip); Esc also leaves the field | `Popover` exit reverses | framer-motion |
 | Find people (pop-over row) | Tap | Closes the pop-over and opens the [Find people panel](#find-people-srcgallerycomponentsfacepanejsx-facesjs). Only with face search on | n/a | n/a |
 | Show N photos (phone sheet) | Tap | Closes the sheet onto the filtered grid. Reads "Done" when the field is empty and "Close" when nothing matches | `BottomSheet` exit | framer-motion |
-| Search view header | View opens | Replaces the tab row instantly, like a set: "‹ All photos", then with people: the words (if any), a chip per face (no photo count), "Add faces" (opens the Find people panel) and, with 2+ people, "Clear all"; with words alone: the magnifier, the words, the count and "Change" (the search pop-over). There's no Clear for the words: "‹ All photos" goes back to all photos and empties the field. |
+| Search view header | View opens | Replaces the tab row instantly, like a set: "‹ All photos", then with people: a chip per face (no photo count), "Add faces" (opens the Find people panel) and, with 2+ people, "Clear all"; with words alone: nothing more. The words aren't repeated here and there's no "Change": they're chips in the search field. "‹ All photos" goes back to all photos and empties the field. |
 | Face chip (Search header) | Click | Removes that person from the search; the grid updates at once. Removing the last person with no words typed goes back to all photos | n/a | n/a |
 | Clear all (Search header) | Click | Only with 2+ people: drops every person, no confirmation; the words stay (no words: back to all photos) | n/a | n/a |
 | Search results | Shown | Best matches come first. An empty result says "No photos match “…” right now. They may be hidden, or try other words." | n/a | n/a |
 
 ### Find people: [src/gallery/components/FacePane.jsx](src/gallery/components/FacePane.jsx), [faces.js](src/gallery/data/faces.js)
 
-Opens from "Find people" in the search pop-over (or the nav's "Find people" button / People in the dock when the photos aren't labelled for words), or "Change" in the Search view when people are chosen. Titled "Find people". The Foundations `Dialog` (`variant="panel"`), like quick buy: Esc, ✕ and taps on the overlay close it, and the people don't change until "Show N photos" or "Yes, show my photos". Words already typed in the search field stay part of the search and narrow the counts. It reopens with the last applied people and on the first step. (The Builder's Photos step opens it too.)
+Opens from "Find people" in the search pop-over (or the nav's "Find people" button / People in the dock when the photos aren't labelled for words), or "Add faces" in the Search view when people are chosen. Titled "Find people". The Foundations `Dialog` (`variant="panel"`), like quick buy: Esc, ✕ and taps on the overlay close it, and the people don't change until "Show N photos" or "Yes, show my photos". Words already typed in the search field stay part of the search and narrow the counts. It reopens with the last applied people and on the first step. (The Builder's Photos step opens it too.)
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|
@@ -550,7 +561,7 @@ Every modal surface on both sides. Centred: every dashboard dialog and the galle
 
 ### Tooltip: [src/components/ui/Tooltip.jsx](src/components/ui/Tooltip.jsx)
 
-Every control's tooltip, on both sides: icon buttons (photo tile actions, lightbox, selection bar, pane close and back), the top bar's Search magnifier (tablet) / Hidden / Favourites / Download / Shop prints (useful at tablet width, where they're icons only), Change search, the layout options, the portfolio links, the select check, the portfolio grid / list switch, circle colour swatches and ⓘ icons.
+Every control's tooltip, on both sides: icon buttons (photo tile actions, lightbox, selection bar, pane close and back), the top bar's Search magnifier (tablet) / Hidden / Favourites / Download / Shop prints (useful at tablet width, where they're icons only), the layout options, the portfolio links, the select check, the portfolio grid / list switch, circle colour swatches and ⓘ icons.
 
 | Element | Trigger | Animation | Values | Library |
 |---|---|---|---|---|

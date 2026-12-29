@@ -15,6 +15,7 @@ The single-line text input on both sides: labelled form fields (checkout, paymen
 3. **Box**: a `<label htmlFor>` flex row with the fill, 0.5px (`--stroke`) edge, corner and focus ring, so clicking anywhere on it focuses the input; it holds, 8px apart:
    - **Leading icon** (optional, `icon`): 16px, `type-3`.
    - **Prefix** (optional): text such as `$`, `type-3`.
+   - **Chips** (optional, `chips`): removable `Chip`s before the input, 6px apart, in their own row that scrolls sideways (no scrollbar) when they don't fit. The row stays where the visitor left it: new chips join on the right and typing doesn't move it. A 16px fade marks each edge with chips cut off. The input sits after the row, at least 64px wide, growing into what's left.
    - **Input**: transparent, fills the rest (a `<textarea>` with `multiline`).
    - **Suffix** (optional): a unit such as `%`, `type-3`.
    - **End** (optional): a 32px button centred in the height (the right padding shrinks so it is): the clear ✕ (`onClear`) or anything in `trailing`.
@@ -40,6 +41,7 @@ The single-line text input on both sides: labelled form fields (checkout, paymen
 | `hint` | string | | A quiet `12-R type-3` line below the input. Hidden while `error` shows. |
 | `limit` | number | | Sets `maxLength` and shows an `n/limit` counter at the end of the hint row (`12-R tabular-nums`): `--ui--text-field-hint`, amber `--ui--text-field-count-near` from 90%, `--ui--text-field-error` at the limit. |
 | `multiline` | boolean | `false` | A `<textarea>` instead of an `<input>` (`rows`, default 2; no resize). The box grows to fit the rows. |
+| `chips` | node[] | | Removable `Chip`s before the value, e.g. the gallery search's keywords ([SearchBox](../gallery/SearchBox.md): `Chip size="sm" selected` with an `X` on the right). The caller owns adding and removing them; a chip's `onClick` should `preventDefault()` so the wrapping label doesn't move focus. Single-line only. |
 | `labelAside` | node | | Something at the end of the label row, such as a show/hide `Switch` (the editors' `TextField`). |
 | `id` | string | auto | The input's id; the label points at it with `htmlFor`. Generated with `useId` when left out. |
 | `className` | string | | Merged with `cn()` on the **wrapper**, not the input. Layout only: width, grid spans, `flex-1`. |
@@ -85,6 +87,7 @@ Icon, prefix and suffix sit 8px from the text. With an end button the right padd
 | Error | `error` is a non-empty string | Border `destructive` (#dc2626). The message shows below in `12-R` `type-error`. While focused the border goes back to `type-0` (the focus class wins), the message stays. |
 | Disabled | `disabled` passed through | `surface-2` fill, `type-2` text, `not-allowed` cursor. |
 | Loading, selected | | Not built in. |
+| With chips | `chips` passed | The chips sit before the input; past the field's width their row scrolls sideways on its own, with a fade on each edge that has chips cut off. Focus and typing don't scroll it. |
 | Clearable | `onClear` and a value | A ✕ shows on the right; clicking it calls `onClear`. Hidden while empty. |
 | Empty | No value | Shows `placeholder` in `type-3` if one is passed. Most fields have none; `Checkout` and `Payment` pass "you@email.com", "For delivery updates", "1234 1234 1234 1234", "MM / YY", "123". |
 
@@ -133,4 +136,4 @@ Icon, prefix and suffix sit 8px from the text. With an end button the right padd
 - The input is `14-R` on phones, so iOS Safari zooms in when it is focused. Other phone inputs in the app use `16-R` (`SignIn` email, the new set name) to avoid this.
 - Focus overrides the error border, so a focused field with an error shows a black border.
 - No `aria-describedby` linking the error or hint (pass `aria-invalid` yourself, as the gallery password does).
-- The gallery link's name (an input inside the link text) and the email recipients box (chips plus an input) are their own patterns, not `Field`.
+- The gallery link's name (an input inside the link text) and the email recipients box (chips plus an input) are their own patterns, not `Field`; the recipients box could move onto `chips`.

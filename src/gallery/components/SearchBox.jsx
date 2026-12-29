@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { MagnifyingGlass } from '@phosphor-icons/react'
-import { Button, Chip, Eyebrow, Field, Popover, Tag } from '../../components/ui'
-import { galleryTags, parseQuery, suggestions, toggleTag } from '../lib/search'
+import { MagnifyingGlass, X } from '@phosphor-icons/react'
+import { Button, Chip, Eyebrow, Field, IconButton, Popover, Tag } from '../../components/ui'
+import { galleryTags, joinQuery, parseQuery, queryText, splitQuery, suggestions, toggleTag } from '../lib/search'
 import { FaceStack } from './FacePane'
 
 /** "Try “flowers”, “dance” or “cake”" from what this gallery has; with fewer than two, the any-language example. */
@@ -16,7 +16,7 @@ function usePlaceholder(photos) {
 function SearchStatus({ q, matches, people }) {
   const { concepts, unknown } = parseQuery(q)
   if (!concepts.length) {
-    return <p className="text-12-r text-type-2">No photos match “{q.trim()}”. Try a simpler word, like “flowers” or “dance”, in any language.</p>
+    return <p className="text-12-r text-type-2">No photos match “{queryText(q)}”. Try a simpler word, like “flowers” or “dance”, in any language.</p>
   }
   return (
     <div className="flex flex-wrap items-center gap-1.5">
@@ -36,7 +36,9 @@ function SearchStatus({ q, matches, people }) {
  * The gallery's search: a search field and, while it's in use, a pop-over of the things this gallery has as tags
  * ("Flowers", "Dancing & party", "Cake", …, each in 3+ photos). Typing or tapping a tag changes `q` at once, so
  * the grid behind filters as you go; a selected tag is one the words already ask for, and tapping it takes those
- * words out. Enter (or "Show N photos" in the phone sheet) closes it and keeps the result.
+ * words out. Keywords sit in the field as chips (see `splitQuery`): a tapped tag adds one, and the typed words
+ * become one on Enter, a comma, or when the pop-over closes. A chip's ✕ takes it out; Backspace in an empty
+ * field takes the last one. Enter (or "Show N photos" in the phone sheet) closes it and keeps the result.
  *
  * Built on the Foundations `Popover`: a pop-over under the trigger on tablet and desktop, a `BottomSheet` on phones.
  * - No `trigger` (desktop): the field is the trigger and the pop-over opens when it takes focus.
@@ -52,9 +54,35 @@ export function SearchBox({ photos, q, onQ, matches, people = 0, faces = [], onP
   const tags = useMemo(() => galleryTags(photos), [photos])
   const chosen = new Set(parseQuery(q).concepts.map((c) => c.id))
   const typed = q.trim().length > 0
+  const { chips, draft } = splitQuery(q)
 
-  // The pop-over opened from outside (the nav's "Change"): put the cursor in the field.
+  // The pop-over opened from outside (the dock): put the cursor in the field.
   useEffect(() => { if (open) input.current?.focus({ preventScroll: true }) }, [open])
+  // The pop-over closed with words still being typed: they become a chip.
+  const latest = useRef(q)
+  latest.current = q
+  useEffect(() => {
+    if (open) return
+    const { chips: c, draft: d } = splitQuery(latest.current)
+    if (d.trim()) onQ(joinQuery([...c, d.trim()]))
+  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const focus = () => input.current?.focus({ preventScroll: true })
+  const chipNodes = chips.map((c, i) => (
+    <Chip
+      key={`${i}-${c}`}
+      size="sm"
+      selected
+      icon={X}
+      iconPosition="right"
+      aria-pressed={undefined}
+      aria-label={`Remove “${c}” from the search`}
+      onClick={(e) => { e.preventDefault(); onQ(joinQuery(chips.filter((_, j) => j !== i), draft)); focus() }}
+      className="max-w-[160px]"
+    >
+      <span className="truncate">{c}</span>
+    </Chip>
+  ))
 
   const field = ({ close, ...props }) => (
     <Field
@@ -65,13 +93,16 @@ export function SearchBox({ photos, q, onQ, matches, people = 0, faces = [], onP
       variant="muted"
       icon={MagnifyingGlass}
       aria-label="Search photos"
-      placeholder={placeholder}
-      value={q}
-      onChange={(e) => { onQ(e.target.value); onOpenChange(true) }}
-      onClear={() => { onQ(''); input.current?.focus() }}
+      placeholder={chips.length ? undefined : placeholder}
+      chips={chipNodes}
+      value={draft}
+      // A comma in the typed words ends a keyword: joined back, the part before it reads as a chip.
+      onChange={(e) => { onQ(joinQuery(chips, e.target.value)); onOpenChange(true) }}
+      trailing={typed ? <IconButton variant="ghost" size="sm" icon={X} label="Clear search" onClick={() => { onQ(''); focus() }} /> : undefined}
       onKeyDown={(e) => {
-        if (e.key === 'Enter') { e.preventDefault(); close(); input.current?.blur() }
+        if (e.key === 'Enter') { e.preventDefault(); if (draft.trim()) onQ(joinQuery([...chips, draft.trim()])); close(); input.current?.blur() }
         if (e.key === 'Escape') input.current?.blur()
+        if (e.key === 'Backspace' && !draft && chips.length) { e.preventDefault(); onQ(joinQuery(chips.slice(0, -1))) }
       }}
       autoComplete="off"
       {...props}

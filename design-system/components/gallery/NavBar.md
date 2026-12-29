@@ -33,7 +33,7 @@ There is no grid layout menu: orientation, thumbnail size and spacing are set by
 | `onCollection` | `(name) => void` | | Tab click. |
 | `counts` | object | | Accepted but not used. |
 | `favCount` / `hiddenCount` | number | | Counts on Favourites and Hidden. |
-| `sets` | `{ id, name, count }[]` | `[]` | The client's sets, shown as tabs after the collections. |
+| `sets` | `{ id, name, count }[]` | `[]` | The client's sets, shown as tabs after the collections (name only). `count` (visible photos) isn't shown; it decides whether an open set offers "Delete set". |
 | `onDeleteSet` | `(id) => void` | | "Delete set" in an open set's header. |
 | `view` | `'all'` · `'favs'` · `'hidden'` · `'search'` · `'set:<id>'` | | Which view is open. Anything but `all` swaps the tabs for a view header. |
 | `onView` | `(view) => void` | | Favourites, Hidden, a set tab, or "All photos" (passes the current view, which the page toggles back to `all`). |
@@ -43,8 +43,7 @@ There is no grid layout menu: orientation, thumbnail size and spacing are set by
 | `onPeople` | `() => void` | | Opens the Find people panel ([FacePane](FacePane.md)): from "Find people" in the search pop-over, or its own "Find people" icon button right of the search (tablet / desktop), or People in the dock when there's no `find`. Leave it out when face search is off. |
 | `peopleOpen` | boolean | `false` | Pressed state of the "Find people" button / People dock button while the panel is open. |
 | `searchFaces` | person id[] | `[]` | Key faces on the pop-over's Find people row. Empty when face search is off. |
-| `search` | `{ q, ids, mode }` | | What the Search view shows: the words and the people. `mode: 'all'` adds "together". |
-| `searchCount` | number | | The count in a words-only Search header (a search with people shows none). |
+| `search` | `{ q, ids, mode }` | | The search: the people (shown in the header) and the words (shown only as chips in the search field). `mode: 'all'` adds "together". |
 | `onPeopleChange` | `(ids) => void` | | The face chips' ✕ (the ids left) and "Clear all" (`[]`) in the Search header. |
 | `onDownload` | `() => void` | | Opens the Download pane. Leave it out to hide Download. |
 | `downloadOpen` | boolean | | Download pressed state. |
@@ -73,19 +72,17 @@ The bar has one look. Its parts:
 | Row | `<nav aria-label="Collections">`, full bar height, 24px gap (`gap-6`), scrolls sideways with no scrollbar (`.no-scrollbar`). |
 | Tab | `text-14-r` (14/20, 400) `type-2`, full height. Active: `type-0` with a 2px `type-0` underline (`h-0.5`) at the bottom edge. |
 | Sets divider | 16px (`h-4`) 1px `border` hairline, only when there are sets. |
-| Set tab | A `Tab` with `icon={Stack}` and `count`: 6px gap, 16px `Stack` icon, name `text-14-r type-2` truncated at 160px, count `--ui--text-tab-count` `tabular-nums`. Never `selected`, so no underline: sets aren't part of scroll-spy. |
+| Set tab | A `Tab` with `icon={Stack}`, no `count`: 6px gap, 16px `Stack` icon, name `text-14-r type-2` truncated at 160px. Sets show no photo count. Never `selected`, so no underline: sets aren't part of scroll-spy. |
 
 ### View header (Favourites, Hidden, Search, a set)
 
 | Part | Spec |
 |---|---|
 | "‹ All photos" | `Button variant="ghost" size="lg" icon={CaretLeft}`: 36px, `text-14-m type-1`. |
-| Divider | 16px 1px `border` hairline. Search and sets only: Favourites and Hidden show "‹ All photos" alone, since the heading above the grid names the view and counts its photos. |
-| Search with people | After the divider: the words, if any (a 16px `MagnifyingGlass` in `type-2` and "“flowers”" in `text-14-m type-0`, truncating); then one **face chip** per chosen person: `Chip size="sm" icon={X} iconPosition="right"` (32px, `pl-1`) holding the 24px `Avatar`, the whole chip a button that removes that person (`aria-label` "Remove Person N from the search"); the chips scroll sideways when they don't fit. No photo count. Then "Add faces" (`Button variant="ghost" size="md" icon={Plus}`; a ghost `sm` `IconButton` on phones) which opens the Find people panel, and "Clear all" (ghost `md`), only with 2+ people, which drops every person and keeps the words. Removing the last person with no words goes back to all photos. The chip group's `title` is the match hint with 2+ people ("Photos with any of them" / all together), else "1 person". |
-| Search, words alone | A 16px `MagnifyingGlass` in `type-2`, then the label and count. |
-| Label + count | `text-14-m` (14/20, 500) `type-0`, then the count in `type-3`. Sets and a words-only Search. Labels: the set name, or the words in quotes ("“flowers”"). The label truncates; the count never does. |
-| "Change" (words-only Search) | `Button variant="ghost" size="md" icon={PencilSimple}` (32px, `text-12-m`); on phones a ghost `sm` `IconButton` (32px). Opens the search pop-over (the sheet on phones) with the cursor in the field. A search with people has "Add faces" instead. |
-| Action | "Delete set", in a set only. Favourites, Hidden and Search have none: "‹ All photos" is the way back. `Button variant="ghost" size="md"` (32px). Only shown while the count is above 0. |
+| Divider | 16px 1px `border` hairline. A search with people only: Favourites, Hidden and a set show "‹ All photos" alone (a set adds "Delete set"), since the heading above the grid names the view. |
+| Search with people | After the divider, one **face chip** per chosen person: `Chip size="sm" icon={X} iconPosition="right"` (32px, `pl-1`) holding the 24px `Avatar`, the whole chip a button that removes that person (`aria-label` "Remove Person N from the search"); the chips scroll sideways when they don't fit. No photo count. Then "Add faces" (`Button variant="ghost" size="md" icon={Plus}`; a ghost `sm` `IconButton` on phones) which opens the Find people panel, and "Clear all" (ghost `md`), only with 2+ people, which drops every person and keeps the words. Removing the last person with no words goes back to all photos. The chip group's `title` is the match hint with 2+ people ("Photos with any of them" / all together), else "1 person". |
+| Search, words alone | "‹ All photos" alone, like Favourites and Hidden. The words aren't repeated in the header and there's no "Change": they sit in the search field as chips ([SearchBox](SearchBox.md)). |
+| Action | "Delete set", in a set only. Favourites, Hidden and Search have none: "‹ All photos" is the way back. `Button variant="ghost" size="md"` (32px). Only shown while the set has visible photos. |
 
 ### Action buttons (tablet / desktop)
 
@@ -125,7 +122,7 @@ The bar is a fixed size (one row): 64px tall, plus a 44px tab row on phones. Its
 | Scale | Prop value | Height | Padding (x / y) | Gap | Type token | Icon | Radius |
 |---|---|---|---|---|---|---|---|
 | XS | — | 36px | `Button` `lg` ("All photos") | 4px | `text-14-m` | 16px | full |
-| S | — | 32px | `Button` `md` (Change, view action); `Tabs` `sm` fill options | 4px | `text-12-m` | 16px | full |
+| S | — | 32px | `Button` `md` (Add faces, Clear all, view action); `Tabs` `sm` fill options | 4px | `text-12-m` | 16px | full |
 | M | — | 40px | `Button` `xl` (desktop actions, Shop); `IconButton` `lg` (icon-only actions, Account) | 4px | `text-14-m` | 16px (`Button`), 20px (`IconButton`) | full |
 | L | — | 56px (dock buttons) | 0 (fills its share) | 4px | `text-11-m` | 24px | full |
 
@@ -152,7 +149,7 @@ None of these is a prop: each part has one fixed size, from the Foundations comp
 | Disabled | | | | | Not used. Actions the photographer turned off are left out, not disabled. |
 | Loading | | | | | None. |
 | Error | | | | | None. |
-| Empty | Count is 0 | | | | A set's header drops "Delete set". The Hidden and Favourites buttons still show "0". The dock's count badge hides. |
+| Empty | Count is 0 | | | | A set with no visible photos drops "Delete set". The Hidden and Favourites buttons still show "0". The dock's count badge hides. |
 
 ## Spacing and layout
 
@@ -199,7 +196,6 @@ CLAUDE.md phone rules:
 - Download: `aria-haspopup="dialog"`, `aria-expanded`, `aria-label="Download photos"`.
 - Account: `aria-haspopup="menu"`, `aria-expanded`, `aria-label="Your account"`, tooltip is the email. The list is `role="menu" aria-label="Your account"`; Sign out is a `menuitem`.
 - Shop: a link with `aria-label="Shop prints"`.
-- Search header "Change" is labelled "Change search".
 - Dock: `<nav aria-label="Gallery actions">`. Favourites and Hidden are labelled "Favourites, N" / "Hidden, N" with `aria-pressed`; Search uses `aria-haspopup="dialog"` and `aria-expanded`; Select uses `aria-pressed`.
 - Keyboard: Esc closes the Account popover; a pointer-down outside closes it. The sheet closes from their backdrop, ✕, a drag or Esc.
 - Focus: the Foundations controls show their focus ring; popovers don't move or trap focus.
@@ -208,7 +204,7 @@ CLAUDE.md phone rules:
 
 - Names: `{gallery.client}`, `{gallery.photographer}` (link `title`: "View {photographer}’s portfolio").
 - Set tab `title`: "Open the set “{name}”".
-- View header: "All photos", "{set name}", "“{words}”", "Change", "Add faces", "Clear all", "Remove Person N from the search", "Delete set".
+- View header: "All photos", "Add faces", "Clear all", "Remove Person N from the search", "Delete set".
 - Confirms (`window.confirm`): "Remove all N favourites?", "Show all N hidden photos in the gallery again?", "Delete the set “{name}”? The photos stay in the gallery."
 - Account: the email (or "Signed in"), "Viewing as {role}" (lower case) or "Signed in to this gallery", "Sign out".
 - Search field: "Search photos" (label), placeholder from the gallery ("Try “flowers”, “dance” or “cake”").

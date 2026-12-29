@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { MagnifyingGlass, X } from '@phosphor-icons/react'
-import { Field, FIELD_SIZE_NAMES, FIELD_VARIANT_NAMES, IconButton, Switch } from '../../components/ui'
+import { Chip, Field, FIELD_SIZE_NAMES, FIELD_VARIANT_NAMES, IconButton, Switch } from '../../components/ui'
 import { CORNER_NAMES } from '../../components/ui/corners'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Field.md?raw'
@@ -52,6 +52,35 @@ function SearchDemo(props) {
 }
 /** The dashboard search: md pill, a leading MagnifyingGlass and a ✕ that clears while filled. */
 export const Search = { render: () => <SearchDemo /> }
+function ChipsDemo() {
+  const [chips, setChips] = useState(['Flowers', 'Cake', 'Dancing & party', 'Sky'])
+  const [q, setQ] = useState('')
+  return (
+    <Field
+      size="lg"
+      variant="muted"
+      corner="pill"
+      icon={MagnifyingGlass}
+      type="search"
+      aria-label="Search photos"
+      placeholder={chips.length ? undefined : 'Search photos'}
+      value={q}
+      onChange={(e) => setQ(e.target.value)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' && q.trim()) { setChips((c) => [...c, q.trim()]); setQ('') }
+        if (e.key === 'Backspace' && !q) setChips((c) => c.slice(0, -1))
+      }}
+      chips={chips.map((c) => (
+        <Chip key={c} size="sm" selected icon={X} iconPosition="right" aria-pressed={undefined} aria-label={`Remove ${c}`} onClick={(e) => { e.preventDefault(); setChips((l) => l.filter((x) => x !== c)) }}>
+          {c}
+        </Chip>
+      ))}
+      className="w-[280px]"
+    />
+  )
+}
+/** `chips`: removable selected `Chip`s (sm) before the input, the gallery search's keywords. New ones join on the right; when they don't fit, their row scrolls sideways on its own and typing doesn't move it. Enter adds one, Backspace in an empty field takes the last. */
+export const WithChips = { name: 'With chips (scrolls sideways)', render: () => <ChipsDemo /> }
 /** `trailing`: a 32px control inside the field, e.g. the store editors' remove ✕ (sm, muted, pill). */
 export const WithTrailing = {
   name: 'With a trailing button',

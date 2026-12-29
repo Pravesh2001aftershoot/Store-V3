@@ -334,12 +334,44 @@ export function suggestions(photos, max = 6) {
   return galleryTags(photos).filter((t) => SPECIFIC.includes(t.id)).slice(0, max)
 }
 
+// The search field holds keywords as chips and, after them, the words being typed. Both live in one string, `q`,
+// each keyword followed by a comma ("Flowers, novia, dan"): matching reads commas as spaces, so the whole string
+// still searches, and the last part (after the last comma) is the one being typed.
+
+/** `q` as `{ chips: [keyword], draft }`: the keywords made into chips, and the words still being typed. */
+export function splitQuery(q) {
+  const parts = (q ?? '').split(',')
+  const draft = parts.pop().replace(/^\s+/, '')
+  return { chips: parts.map((s) => s.trim()).filter(Boolean), draft }
+}
+
+/** Chips and the words being typed back into one `q`. */
+export function joinQuery(chips, draft = '') {
+  return chips.map((c) => `${c}, `).join('') + draft
+}
+
+/** `q` to show in words: "Flowers, novia". */
+export function queryText(q) {
+  const { chips, draft } = splitQuery(q)
+  return [...chips, draft.trim()].filter(Boolean).join(', ')
+}
+
 /**
- * A tag tapped in the search pop-over: adds the thing's first word to the query, or, when the query already
- * asks for it, takes out the words that mean it ("novia con flores" − Flowers → "novia con").
+ * A tag tapped in the search pop-over. When the search doesn't ask for the thing yet, adds its label as a chip
+ * (the words being typed become a chip first, unless they mean nothing yet). When it does, takes out the words
+ * that mean it: a chip that only meant it goes ("novia con flores" − Flowers → "novia con").
  */
 export function toggleTag(q, id) {
-  const has = (text) => parseQuery(text).concepts.some((c) => c.id === id)
-  if (!has(q)) return `${q.trim()} ${conceptById[id].terms[0]}`.trim()
-  return q.trim().split(/\s+/).filter((w) => !has(w)).join(' ')
+  const means = (text) => parseQuery(text).concepts.some((c) => c.id === id)
+  const { chips, draft } = splitQuery(q)
+  if (!chips.some(means) && !means(draft)) {
+    const typed = draft.trim() && parseQuery(draft).concepts.length ? [draft.trim()] : []
+    return joinQuery([...chips, ...typed, conceptById[id].label])
+  }
+  const left = chips.flatMap((c) => {
+    if (!means(c)) return [c]
+    const rest = c.split(/\s+/).filter((w) => !means(w)).join(' ')
+    return parseQuery(rest).concepts.length ? [rest] : []
+  })
+  return joinQuery(left, means(draft) ? '' : draft)
 }

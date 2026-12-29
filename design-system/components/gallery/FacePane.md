@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Source | `src/gallery/components/FacePane.jsx` (`export default function FacePane`; inner `Pane`, `PickStep`, `MatchStep`; also exports `MATCH`, [`FaceStack`](FaceStack.md), [`ScanStep`](ScanStep.md)) |
-| Used in | `GalleryPage` (one instance, only when face search is allowed and the gallery has key faces). Opened from "Find people" in the [SearchBox](SearchBox.md) pop-over, the nav's "Find people" button (desktop / tablet) or People in the phone dock when the photos aren't labelled for words, and "Change" in the Search view header when people are chosen. The Builder's Photos step uses it too. `MATCH` is also read by `NavBar` for the People view header's hint. |
+| Used in | `GalleryPage` (one instance, only when face search is allowed and the gallery has key faces). Opened from "Find people" in the [SearchBox](SearchBox.md) pop-over, the nav's "Find people" button (desktop / tablet) or People in the phone dock when the photos aren't labelled for words, and "Add faces" in the Search view header when people are chosen. The Builder's Photos step uses it too. `MATCH` is also read by `NavBar` for the People view header's hint. |
 | Built on | The Foundations [Dialog](../primitives/Dialog.md) (`variant="panel"`: its own `DialogHeader`, a `DialogBody` that scrolls each step, and a `DialogFooter stack={false}` with Clear in `start` and "Show N photos" in `end`), framer-motion (`motion`, `AnimatePresence`, `layoutId`), [Button](../primitives/Button.md), [Avatar](../primitives/Avatar.md) (`face`), `findPhotos` from `src/gallery/lib/search.js`, [Tabs](../primitives/Tabs.md) (`fill`), [ScanStep](ScanStep.md), `people` / `personById` / `withFaces` / `SCAN_MATCH` from `src/gallery/data/faces.js`, Phosphor icons |
 
 ## Anatomy
