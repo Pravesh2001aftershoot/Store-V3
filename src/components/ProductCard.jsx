@@ -10,6 +10,8 @@ const SHOW_BADGE = false
 
 export default function ProductCard({ product }) {
   const swatch = product.options.find((o) => o.type === 'swatch')
+  // Every product has at least one size, so the row always shows; colour dots only when there's a swatch option.
+  const sizeCount = getOption(product, 'size')?.values.length || 1
   return (
     <Link to={`/product/${product.id}`} className="group block" draggable={false}>
       <div className="relative overflow-hidden rounded-2xl">
@@ -31,14 +33,12 @@ export default function ProductCard({ product }) {
           {money(fromPrice(product))}
         </p>
       </div>
-      {swatch && (
-        <div className="mt-2.5 flex items-center gap-1.5 px-0.5">
-          {swatch.values.map((v) => (
-            <span key={v.id} className="h-3.5 w-3.5 rounded-full ring-1 ring-scrim-10" style={{ background: v.hex }} title={v.label} />
-          ))}
-          <span className="ml-1 text-12-r text-type-3">{getOption(product, 'size').values.length} sizes</span>
-        </div>
-      )}
+      <div className="mt-2.5 flex items-center gap-1.5 px-0.5">
+        {swatch?.values.map((v) => (
+          <span key={v.id} className="h-3.5 w-3.5 rounded-full ring-1 ring-scrim-10" style={{ background: v.hex }} title={v.label} />
+        ))}
+        <span className={`${swatch ? 'ml-1 ' : ''}text-12-r text-type-3`}>{sizeCount} {sizeCount === 1 ? 'size' : 'sizes'}</span>
+      </div>
     </Link>
   )
 }

@@ -13,7 +13,7 @@ export default {
 }
 
 export const Default = { name: 'Default (with swatches)' }
-export const Plain = { name: 'No swatches', args: { product: productById['fine-art-print'] } }
+export const Plain = { name: 'Sizes only (no swatches)', args: { product: productById['fine-art-print'] } }
 export const Digital = { args: { product: productById['digital-gallery'] } }
 export const UploadedImage = { name: 'Uploaded image', args: { product: customWithImage } }
 
