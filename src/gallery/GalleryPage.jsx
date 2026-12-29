@@ -248,8 +248,8 @@ function ClientGallery({ data }) {
   const searchOn = ownPhotos && hasSearch
   const facesOn = ownPhotos && perms.faces && people.length > 0
   const visible = view === 'favs' ? favPhotos : view === 'hidden' ? hiddenPhotos : view === 'search' ? searchPhotos : openSet ? setPhotos : ordered
-  // Favourites and Hidden get a heading above the grid, drawn like the collection headings (same template and type).
-  const bucketTitle = view === 'favs' ? 'Favourites' : view === 'hidden' ? 'Hidden' : null
+  // Favourites, Hidden and an open set get a heading above the grid, drawn like the collection headings (same template and type).
+  const bucketTitle = view === 'favs' ? 'Favourites' : view === 'hidden' ? 'Hidden' : openSet ? openSet.name : null
   const bucketSection = bucketTitle ? [{ title: bucketTitle, start: 0, end: visible.length }] : undefined
 
   // A set's count is what it shows: hidden photos are left out, as everywhere else in the gallery.

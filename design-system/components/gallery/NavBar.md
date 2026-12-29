@@ -79,10 +79,9 @@ The bar has one look. Its parts:
 | Part | Spec |
 |---|---|
 | "‹ All photos" | `Button variant="ghost" size="lg" icon={CaretLeft}`: 36px, `text-14-m type-1`. |
-| Divider | 16px 1px `border` hairline. Sets and a search with people only: Favourites and Hidden show "‹ All photos" alone, since the heading above the grid names the view and counts its photos. |
+| Divider | 16px 1px `border` hairline. A search with people only: Favourites, Hidden and a set show "‹ All photos" alone (a set adds "Delete set"), since the heading above the grid names the view. |
 | Search with people | After the divider, one **face chip** per chosen person: `Chip size="sm" icon={X} iconPosition="right"` (32px, `pl-1`) holding the 24px `Avatar`, the whole chip a button that removes that person (`aria-label` "Remove Person N from the search"); the chips scroll sideways when they don't fit. No photo count. Then "Add faces" (`Button variant="ghost" size="md" icon={Plus}`; a ghost `sm` `IconButton` on phones) which opens the Find people panel, and "Clear all" (ghost `md`), only with 2+ people, which drops every person and keeps the words. Removing the last person with no words goes back to all photos. The chip group's `title` is the match hint with 2+ people ("Photos with any of them" / all together), else "1 person". |
 | Search, words alone | "‹ All photos" alone, like Favourites and Hidden. The words aren't repeated in the header and there's no "Change": they sit in the search field as chips ([SearchBox](SearchBox.md)). |
-| Set name | `text-14-m` (14/20, 500) `type-0`, truncating. An open set only. No photo count. |
 | Action | "Delete set", in a set only. Favourites, Hidden and Search have none: "‹ All photos" is the way back. `Button variant="ghost" size="md"` (32px). Only shown while the set has visible photos. |
 
 ### Action buttons (tablet / desktop)
@@ -205,7 +204,7 @@ CLAUDE.md phone rules:
 
 - Names: `{gallery.client}`, `{gallery.photographer}` (link `title`: "View {photographer}’s portfolio").
 - Set tab `title`: "Open the set “{name}”".
-- View header: "All photos", "{set name}", "Add faces", "Clear all", "Remove Person N from the search", "Delete set".
+- View header: "All photos", "Add faces", "Clear all", "Remove Person N from the search", "Delete set".
 - Confirms (`window.confirm`): "Remove all N favourites?", "Show all N hidden photos in the gallery again?", "Delete the set “{name}”? The photos stay in the gallery."
 - Account: the email (or "Signed in"), "Viewing as {role}" (lower case) or "Signed in to this gallery", "Sign out".
 - Search field: "Search photos" (label), placeholder from the gallery ("Try “flowers”, “dance” or “cake”").

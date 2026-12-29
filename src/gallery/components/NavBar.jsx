@@ -164,7 +164,8 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
       // Words alone: just the way back. The words are chips in the search field; "‹ All photos" empties it.
       : { bare: true }
     : openSet
-    ? { label: openSet.name, count: openSet.count, action: 'Delete set', confirm: `Delete the set “${openSet.name}”? The photos stay in the gallery.`, run: () => onDeleteSet(openSet.id) }
+    // The set's name is the heading above the grid, so the nav keeps just the way back and Delete set.
+    ? { bare: true, count: openSet.count, action: 'Delete set', confirm: `Delete the set “${openSet.name}”? The photos stay in the gallery.`, run: () => onDeleteSet(openSet.id) }
     : showFavs || showHidden
       // Just the way back: the heading above the grid already names the view and counts its photos.
       ? { bare: true }
@@ -212,13 +213,7 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
               </Button>
             )}
           </>
-        ) : !bucket.bare && (
-          <>
-            <span className="h-4 w-px bg-border" />
-            {/* A set's name alone: no photo count. */}
-            <p className="min-w-0 truncate text-14-m text-type-0" title={bucket.label}>{bucket.label}</p>
-          </>
-        )}
+        ) : null}
         {bucket.action && bucket.count > 0 && (
           <Button variant="ghost" size="md" onClick={() => (!bucket.confirm || window.confirm(bucket.confirm)) && bucket.run()} className="shrink-0">
             {bucket.action}

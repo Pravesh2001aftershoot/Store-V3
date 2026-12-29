@@ -45,6 +45,8 @@ function Demo({ view: startView = 'all', query = '', favourites = 4, hiddenCount
     : view === 'search' ? searchPhotos
     : openSet ? visibleAll.filter((p) => openSet.ids.includes(p.id))
     : visibleAll
+  // As on the page: Favourites, Hidden and an open set get a heading above the grid; Search doesn't.
+  const bucketTitle = view === 'favs' ? 'Favourites' : view === 'hidden' ? 'Hidden' : openSet?.name
   const goTo = (title) => {
     setView('all')
     setCollection(title)
@@ -98,7 +100,7 @@ function Demo({ view: startView = 'all', query = '', favourites = 4, hiddenCount
         />
         <GalleryGrid
           photos={shown}
-          sections={view === 'all' ? sectionsOf(shown).sections : undefined}
+          sections={view === 'all' ? sectionsOf(shown).sections : bucketTitle ? [{ title: bucketTitle, start: 0, end: shown.length }] : undefined}
           settings={settings}
           favorites={favorites}
           onFavorite={(id) => setFavorites((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n })}
@@ -155,7 +157,7 @@ export const FavouritesEmpty = { name: 'Favourites view, empty', args: { view: '
 
 export const Hidden = { name: 'Hidden view', args: { view: 'hidden' }, globals: { viewport: { value: 'desktop' } } }
 
-export const SetView = { name: 'A set open', args: { view: 'set:wall', withSets: true }, globals: { viewport: { value: 'desktop' } } }
+export const SetView = { name: 'A set open (name as the heading)', args: { view: 'set:wall', withSets: true }, globals: { viewport: { value: 'desktop' } } }
 
 export const SearchPeople = { name: 'Search view, people (chips, Add faces, Clear all)', args: { view: 'search' }, globals: { viewport: { value: 'desktop' } } }
 
