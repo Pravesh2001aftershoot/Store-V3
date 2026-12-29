@@ -235,20 +235,27 @@ export default function Layout() {
   return (
     <div className="min-h-screen">
       <Header />
+      {/* The footer fades in and out with the page, so it never shows before the page does. */}
       <AnimatePresence mode="wait">
-        <motion.main
+        <motion.div
           key={loc.pathname}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.5, ease }}
-          className="pt-[104px]"
         >
-          {hero && heroPage && <CampaignBanner item={hero} galleryId={active.id} />}
-          <Fragment key={catalog}>{outlet}</Fragment>
-        </motion.main>
+          <motion.main
+            initial={{ y: 12 }}
+            animate={{ y: 0 }}
+            transition={{ duration: 0.5, ease }}
+            className="pt-[104px]"
+          >
+            {hero && heroPage && <CampaignBanner item={hero} galleryId={active.id} />}
+            <Fragment key={catalog}>{outlet}</Fragment>
+          </motion.main>
+          <Footer />
+        </motion.div>
       </AnimatePresence>
-      <Footer />
       <CartDrawer />
     </div>
   )

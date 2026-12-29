@@ -197,6 +197,15 @@ The drawer opens from the header cart button on every store screen. It also open
 | Edit / Remove icon buttons (no Duplicate in the drawer; it's on the Cart page) | Hover / press / focus | `IconButton` `ghost` (✎ `PencilSimple`, 🗑 `Trash`) at the right of the line's action row, beside the quantity stepper. Hover shows the tooltip "Edit" / "Remove". Edit closes the drawer and opens `/build/edit/{id}`; Remove deletes the line at once. `md` (36px); `lg` (40px) on phones | IconButton | Tailwind |
 | Close button | Hover | Background. 36px; 40px on phones (`Dialog touch`) | Tailwind default | Tailwind |
 
+### Store page change: [src/components/Layout.jsx](src/components/Layout.jsx)
+
+Every store screen inside `Layout` (`/store`, `/shop`, product, packages, cart, previews). The header and cart drawer stay put. The page and the footer change together: the footer sits in the same keyed wrapper as the page, so it never shows before the page does (opening the store from the gallery's Shop button, or moving between store pages).
+
+| Element | Trigger | What happens | Values | Library |
+|---|---|---|---|---|
+| Page + footer | Route change (keyed on `pathname`, `AnimatePresence mode="wait"`) | The old page and its footer fade out, then the new ones fade in | `opacity 0 → 1`, exit `→ 0`, `0.5s`, `ease` | framer-motion |
+| Page content (`main`) | Same | Rises into place as it fades in | `y 12 → 0`, `0.5s`, `ease` | framer-motion |
+
 ---
 
 ## Gallery (`/g/:galleryId`)
