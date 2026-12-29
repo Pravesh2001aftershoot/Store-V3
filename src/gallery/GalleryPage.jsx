@@ -16,7 +16,7 @@ import FacePane from './components/FacePane'
 import DownloadPane from './components/DownloadPane'
 import SizePrompt from './components/SizePrompt'
 import { people } from './data/faces'
-import { findPhotos, hasSearch } from './lib/search'
+import { findPhotos, hasSearch, queryText } from './lib/search'
 import { registerPhoto } from '../data/gallery'
 import { MAX_SETS, downloadPhoto, notify, sharePhotos, useFavorites, useHidden, useSets } from './lib/actions'
 import { DownloadContext, useDownloads, useSizePref, useTermsAgreed } from './lib/downloads'
@@ -447,7 +447,7 @@ function ClientGallery({ data }) {
     const pick = picked && ok(picked)
     if (pick) list.push({ id: 'pick', label: pick.length === 1 ? 'This photo' : 'Selected photos', photos: pick })
     if (view === 'search' && (search.q || search.ids.length)) {
-      const label = search.q ? `Photos matching “${search.q}”` : search.ids.length === 1 ? 'Photos of this person' : 'Photos of these people'
+      const label = search.q.trim() ? `Photos matching “${queryText(search.q)}”` : search.ids.length === 1 ? 'Photos of this person' : 'Photos of these people'
       list.push({ id: 'search', label, photos: ok(searchPhotos) })
     }
     list.push({ id: 'all', label: 'Whole gallery', photos: ok(ordered) })
@@ -608,7 +608,6 @@ function ClientGallery({ data }) {
           account={visitor.signedIn ? { email: session?.email, role: visitor.mode === 'roles' ? visitor.aud : null, onSignOut: signOut } : null}
           search={search}
           onPeopleChange={setPeople}
-          searchCount={searchPhotos.length}
           onDownload={dl.rules.on ? () => openPanel({ kind: 'download', initial: view === 'favs' || view === 'search' || view.startsWith('set:') ? view : 'all' }) : undefined}
           downloadOpen={!!downloading}
         />
@@ -633,7 +632,7 @@ function ClientGallery({ data }) {
             view === 'favs' ? 'No favourites yet. Tap the heart on any photo to add it here.'
             : view === 'hidden' ? 'No hidden photos. Photos you hide will wait here.'
             : view === 'search' ? (
-              search.q ? `No photos match “${search.q}” right now. They may be hidden, or try other words.`
+              search.q.trim() ? `No photos match “${queryText(search.q)}” right now. They may be hidden, or try other words.`
               : search.mode === 'all' ? 'No photos with all of these people together. Try showing any of them.'
               : 'No photos of these people right now — they may be hidden.'
             )

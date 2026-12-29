@@ -1,4 +1,4 @@
-import { forwardRef, useId } from 'react'
+import { Children, forwardRef, useEffect, useId, useRef, useState } from 'react'
 import { X } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import { cornerClass, useCorner } from './corners'
@@ -43,12 +43,14 @@ const affix = 'pointer-events-none shrink-0 text-(--ui--text-field-affix)'
  * tabular figures. `limit`: a character limit, enforced (`maxLength`), with a live "n/limit" counter under the
  * field that turns amber in the last 10% and red at the limit. `multiline`: a textarea (`rows`, default 2).
  * `labelAside`: a control on the right of the label row (the editors' show / hide `Switch`).
+ * `chips`: removable `Chip`s before the value (the gallery search's keywords). They and the input share a row that
+ * scrolls sideways when they don't fit, kept scrolled to the end so the cursor stays in view.
  * Forwards its ref to the input. className is for layout only (on the wrapper).
  */
 export const Field = forwardRef(function Field(
   {
     label, labelAside, error, hint, prefix, suffix, icon: Icon, onClear, trailing, modified = false, numeric = false,
-    limit, multiline = false, rows = 2,
+    limit, multiline = false, rows = 2, chips,
     size = 'lg', variant = 'outline', corner: cornerProp, align = 'start', className, id: idProp, ...props
   },
   ref
@@ -61,6 +63,43 @@ export const Field = forwardRef(function Field(
   const Input = multiline ? 'textarea' : 'input'
   const n = String(props.value ?? '').length
   const message = error && error !== true ? error : hint
+  // The chips sit in their own row before the input. It stays where it is (new chips join on the right) and
+  // scrolls only when the visitor scrolls it; a fade marks each edge with chips cut off.
+  const row = useRef(null)
+  const chipCount = Children.count(chips)
+  const [edges, setEdges] = useState({ left: false, right: false })
+  const measure = () => {
+    const el = row.current
+    if (!el) return
+    const left = el.scrollLeft > 0
+    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 1
+    setEdges((e) => (e.left === left && e.right === right ? e : { left, right }))
+  }
+  useEffect(() => {
+    const el = row.current
+    if (!el) return
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [chipCount]) // eslint-disable-line react-hooks/exhaustive-deps
+  const input = (
+    <Input
+      ref={ref}
+      id={id}
+      maxLength={limit}
+      rows={multiline ? rows : undefined}
+      {...props}
+      className={cn(
+        'w-full min-w-0 flex-1 bg-transparent text-(--ui--text-field) outline-none placeholder:text-(--ui--text-field-placeholder) [&::-webkit-search-cancel-button]:hidden',
+        multiline ? 'resize-none' : 'h-full',
+        chipCount > 0 && !multiline && 'w-16 min-w-16', // with chips: at least 64px, growing into what's left
+        'disabled:cursor-not-allowed disabled:text-(--ui--text-field-disabled)',
+        align === 'center' && 'text-center',
+        numeric && 'tabular-nums'
+      )}
+    />
+  )
   return (
     <div className={cn('block', className)}>
       {(label || labelAside) && (
@@ -88,20 +127,21 @@ export const Field = forwardRef(function Field(
       >
         {Icon && <Icon size={16} aria-hidden className="pointer-events-none shrink-0 text-(--ui--text-field-icon)" />}
         {prefix != null && <span className={affix}>{prefix}</span>}
-        <Input
-          ref={ref}
-          id={id}
-          maxLength={limit}
-          rows={multiline ? rows : undefined}
-          {...props}
-          className={cn(
-            'w-full min-w-0 flex-1 bg-transparent text-(--ui--text-field) outline-none placeholder:text-(--ui--text-field-placeholder) [&::-webkit-search-cancel-button]:hidden',
-            multiline ? 'resize-none' : 'h-full',
-            'disabled:cursor-not-allowed disabled:text-(--ui--text-field-disabled)',
-            align === 'center' && 'text-center',
-            numeric && 'tabular-nums'
-          )}
-        />
+        {chipCount > 0 && !multiline ? (
+          <span
+            ref={row}
+            onScroll={measure}
+            className={cn(
+              'no-scrollbar flex h-full min-w-0 shrink items-center gap-1.5 overflow-x-auto',
+              edges.left && edges.right ? '[mask-image:linear-gradient(to_right,transparent,black_16px,black_calc(100%-16px),transparent)]'
+              : edges.left ? '[mask-image:linear-gradient(to_right,transparent,black_16px)]'
+              : edges.right && '[mask-image:linear-gradient(to_left,transparent,black_16px)]'
+            )}
+          >
+            {chips}
+          </span>
+        ) : null}
+        {input}
         {suffix != null && <span className={affix}>{suffix}</span>}
         {end && <span className="flex shrink-0">{end}</span>}
       </label>

@@ -86,7 +86,6 @@ function Demo({ view: startView = 'all', query = '', favourites = 4, hiddenCount
           onPeople={withPeople ? () => { setSearch((s) => ({ ...s, ids: people.slice(0, s.ids.length ? s.ids.length + 1 : FACES.length).map((p) => p.id) })); setView('search') } : undefined}
           searchFaces={withPeople ? people.slice(0, 3).map((p) => p.id) : []}
           search={search}
-          searchCount={searchPhotos.length}
           onPeopleChange={(ids) => {
             setSearch((s) => ({ ...s, ids }))
             if (!ids.length && !search.q.trim()) setView('all')
@@ -127,7 +126,7 @@ export default {
   args: { view: 'all', query: '', favourites: 4, hiddenCount: 2, withSets: false, search: true, people: true, download: true, canFavorite: true, canHide: true },
   argTypes: {
     view: { control: 'inline-radio', options: ['all', 'favs', 'hidden', 'search', 'set:wall'], description: 'Story only: the view it starts in' },
-    query: { control: 'text', description: 'Story only: the words of the search the Search view starts with' },
+    query: { control: 'text', description: 'Story only: the search the Search view starts with; each keyword followed by a comma is a chip (“Flowers, Cake, ”)' },
     search: { control: 'boolean', description: 'Story only: passes find (the search field and its pop-over; Search in the phone dock)' },
     favourites: { control: { type: 'number', min: 0, max: 20 }, description: 'Story only: favourites to start with' },
     hiddenCount: { control: { type: 'number', min: 0, max: 20 }, description: 'Story only: hidden photos to start with' },
@@ -140,7 +139,7 @@ export default {
     navRef: { control: false }, collections: { control: false }, collection: { control: false }, onCollection: { control: false }, gallery: { control: false },
     counts: { control: false }, favCount: { control: false }, sets: { control: false },
     onDeleteSet: { control: false }, onView: { control: false }, selecting: { control: false },
-    onSelecting: { control: false }, find: { control: false }, onPeople: { control: false }, peopleOpen: { control: false }, searchFaces: { control: false }, searchCount: { control: false }, onPeopleChange: { control: false },
+    onSelecting: { control: false }, find: { control: false }, onPeople: { control: false }, peopleOpen: { control: false }, searchFaces: { control: false }, onPeopleChange: { control: false },
     onDownload: { control: false }, downloadOpen: { control: false }, account: { control: false },
   },
   render: (args) => <Demo key={JSON.stringify(args)} {...args} />,
@@ -162,9 +161,9 @@ export const SearchPeople = { name: 'Search view, people (chips, Add faces, Clea
 
 export const SearchOnePerson = { name: 'Search view, one person (no Clear all)', args: { view: 'search', faceCount: 1 }, globals: { viewport: { value: 'desktop' } } }
 
-export const SearchWordsOnly = { name: 'Search view, words alone (Change)', args: { view: 'search', query: 'flowers', faceCount: 0 }, globals: { viewport: { value: 'desktop' } } }
+export const SearchWordsOnly = { name: 'Search view, keywords (chips in the field, only All photos on the left)', args: { view: 'search', query: 'Flowers, Sky, ', faceCount: 0 }, globals: { viewport: { value: 'desktop' } } }
 
-export const SearchWords = { name: 'Search view, words and people', args: { view: 'search', query: 'flowers' }, globals: { viewport: { value: 'desktop' } } }
+export const SearchWords = { name: 'Search view, keywords and people', args: { view: 'search', query: 'Flowers, ' }, globals: { viewport: { value: 'desktop' } } }
 
 export const SearchNoFaces = { name: 'Search without face search', args: { people: false }, globals: { viewport: { value: 'desktop' } } }
 
@@ -201,7 +200,7 @@ export const PhoneView = { name: 'Phone, Favourites view', args: { view: 'favs' 
 
 export const PhonePeople = { name: 'Phone, Search view (people)', args: { view: 'search' }, globals: { viewport: { value: 'phone' } } }
 
-export const PhoneSearchWords = { name: 'Phone, Search view (words)', args: { view: 'search', query: 'flowers', people: false }, globals: { viewport: { value: 'phone' } } }
+export const PhoneSearchWords = { name: 'Phone, Search view (keywords: only All photos in the tab row)', args: { view: 'search', query: 'Flowers, ', people: false }, globals: { viewport: { value: 'phone' } } }
 
 export const PhoneAccount = {
   name: 'Phone, signed in as a guest',

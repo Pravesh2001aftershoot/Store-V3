@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { CaretLeft, CheckCircle, DownloadSimple, EyeSlash, Handbag, Heart, MagnifyingGlass, PencilSimple, Plus, SignOut, Stack, UserCircle, UserFocus, X } from '@phosphor-icons/react'
+import { CaretLeft, CheckCircle, DownloadSimple, EyeSlash, Handbag, Heart, MagnifyingGlass, Plus, SignOut, Stack, UserCircle, UserFocus, X } from '@phosphor-icons/react'
 import { cn } from '../../lib/utils'
 import { useBreakpoint } from '../lib/hooks'
 import { MATCH } from './FacePane'
@@ -126,7 +126,7 @@ function useDockVisible(navRef, enabled) {
  * Results open like a bucket (`view` is `search`), described by `search` ({ q, ids, mode }).
  * Download (`onDownload`, left out when the photographer has turned downloads off) opens the download pane.
  */
-export default function NavBar({ navRef, collections, collection, onCollection, gallery, counts,  favCount, hiddenCount, sets = [], onDeleteSet, view, onView, selecting, onSelecting, find, onPeople, peopleOpen = false, search, searchFaces = [], searchCount, onPeopleChange, onDownload, downloadOpen, canFavorite = true, canHide = true, account, onDockChange, dockOff = false }) {
+export default function NavBar({ navRef, collections, collection, onCollection, gallery, counts,  favCount, hiddenCount, sets = [], onDeleteSet, view, onView, selecting, onSelecting, find, onPeople, peopleOpen = false, search, searchFaces = [], onPeopleChange, onDownload, downloadOpen, canFavorite = true, canHide = true, account, onDockChange, dockOff = false }) {
   // Keep the active tab in view when it changes (the tab row scrolls sideways on small screens).
   const tabsRef = useRef(null)
   const bp = useBreakpoint()
@@ -157,19 +157,12 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
     ? people > 0
       ? {
           // People in the search: a removable chip per face, then "Add faces" and (2+ faces) "Clear all".
+          // The words aren't repeated here: they sit in the search field as chips.
           faces: search.ids,
-          words: search.q,
           title: people > 1 ? MATCH.find((m) => m.id === search.mode)?.hint : peopleLabel,
         }
-      : {
-          // Words alone: "“flowers”" and its count, with "Change" to reopen the search pop-over.
-          label: `“${search.q}”`,
-          icon: <MagnifyingGlass size={16} aria-hidden className="shrink-0 text-type-2" />,
-          count: searchCount,
-          edit: find ? () => setFindOpen(true) : undefined,
-          editLabel: 'Change search',
-          // No Clear: "‹ All photos" leaves the search and empties it.
-        }
+      // Words alone: just the way back. The words are chips in the search field; "‹ All photos" empties it.
+      : { bare: true }
     : openSet
     ? { label: openSet.name, count: openSet.count, action: 'Delete set', confirm: `Delete the set “${openSet.name}”? The photos stay in the gallery.`, run: () => onDeleteSet(openSet.id) }
     : showFavs || showHidden
@@ -185,12 +178,6 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
         {bucket.faces ? (
           <>
             <span className="h-4 w-px shrink-0 bg-border" />
-            {bucket.words && (
-              <span className="flex min-w-0 shrink items-center gap-1.5 text-14-m text-type-0" title={`“${bucket.words}”`}>
-                <MagnifyingGlass size={16} aria-hidden className="shrink-0 text-type-2" />
-                <span className="truncate">“{bucket.words}”</span>
-              </span>
-            )}
             {/* One chip per face: the whole chip removes that person from the search. */}
             <div role="group" aria-label={`People: ${peopleLabel}`} title={bucket.title} className="no-scrollbar flex min-w-0 items-center gap-1.5 overflow-x-auto">
               {bucket.faces.map((id) => {
@@ -228,21 +215,10 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
         ) : !bucket.bare && (
           <>
             <span className="h-4 w-px bg-border" />
-            {bucket.icon}
-            <p className={cn('flex min-w-0 items-baseline gap-1 text-14-m text-type-0', bucket.compact && 'max-sm:shrink-0')} title={bucket.title ?? bucket.label}>
-              {/* With faces to show who it is, phones drop the words for room: avatars + count. The count never truncates. */}
-              <span className={cn('min-w-0 truncate', bucket.compact && 'hidden sm:inline')}>{bucket.label}</span>
-              <span className="shrink-0 tabular-nums text-type-3">{bucket.count}</span>
-            </p>
+            {/* A set's name alone: no photo count. */}
+            <p className="min-w-0 truncate text-14-m text-type-0" title={bucket.label}>{bucket.label}</p>
           </>
         )}
-        {bucket.edit && (isPhone ? (
-          <IconButton variant="ghost" size="sm" icon={PencilSimple} label={bucket.editLabel} onClick={bucket.edit} className="shrink-0" />
-        ) : (
-          <Button variant="ghost" size="md" icon={PencilSimple} title={bucket.editLabel} aria-label={bucket.editLabel} onClick={bucket.edit} className="shrink-0">
-            Change
-          </Button>
-        ))}
         {bucket.action && bucket.count > 0 && (
           <Button variant="ghost" size="md" onClick={() => (!bucket.confirm || window.confirm(bucket.confirm)) && bucket.run()} className="shrink-0">
             {bucket.action}
@@ -258,7 +234,7 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
         ))}
         {sets.length > 0 && <span aria-hidden className="my-auto h-4 w-px shrink-0 bg-border" />}
         {sets.map((x) => (
-          <Tab key={x.id} icon={Stack} count={x.count} title={`Open the set “${x.name}”`} onClick={() => onView(`set:${x.id}`)}>
+          <Tab key={x.id} icon={Stack} title={`Open the set “${x.name}”`} onClick={() => onView(`set:${x.id}`)}>
             <span className="block max-w-[160px] truncate">{x.name}</span>
           </Tab>
         ))}
@@ -417,7 +393,7 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
         </div>
       )}
       {dock}
-      {/* Phones: the search sheet, opened from the dock (or the Search view's edit button). */}
+      {/* Phones: the search sheet, opened from the dock. */}
       {isPhone && find && (
         <SearchBox {...find} people={people} faces={searchFaces} onPeople={onPeople} open={findOpen} onOpenChange={setFindOpen} trigger={() => null} />
       )}
