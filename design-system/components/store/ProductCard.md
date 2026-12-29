@@ -1,6 +1,6 @@
 # ProductCard
 
-The catalogue tile for one product: picture, name, tagline, starting price and colour swatches.
+The catalogue tile for one product: picture, name, tagline, starting price, colour swatches and size count.
 
 | | |
 |---|---|
@@ -18,7 +18,7 @@ The catalogue tile for one product: picture, name, tagline, starting price and c
 3. **Text row**
    1. **Name** and **tagline** (left).
    2. **Price**: "from $X" (right).
-4. **Swatch row** (optional): one dot per colour value of the first swatch option, then "N sizes".
+4. **Swatch row** (always shown): one dot per colour value of the first swatch option, when the product has one, then "N sizes" ("1 size" for a single size). A product with no swatch option shows the size count alone.
 
 ## API
 
@@ -35,6 +35,7 @@ One variant. Content changes with the product:
 | Default | Media from `ProductImage` (`.wall` mockup or `surface-2` #f6f6f6 photo) | Name `type-0` (#181818), tagline `type-2` (#71717a), price `type-1` (#474747) with "from" in `type-3` (#919191) | none | none | Every product |
 | With badge (hidden for now, `SHOW_BADGE`) | + `Badge` default tone (`surface-1-90`, `type-0`, 1px `border` #e4e4e7, `backdrop-blur`) | | | | "Bestseller", "New", "Signature", "Best value" |
 | With swatches | + 14px colour dots with a 1px `scrim-10` ring | "N sizes" `type-3` | | | Products with a `swatch` option (frames, canvas edge, album cover) |
+| Sizes only | | "N sizes" `type-3`, no dots | | | Products with no `swatch` option (metal, layflat book, fine art print, acrylic block, digital) |
 
 ## Sizes
 
@@ -60,7 +61,7 @@ The arrow disc is 40px (`h-10 w-10`), `type-0` with a white icon.
 - Card: `group block`, `draggable={false}`.
 - Media: `relative overflow-hidden rounded-2xl`. Badge `absolute left-3 top-3` (12px). Disc `absolute bottom-3 right-3` (12px).
 - Text row: `flex items-start justify-between`; price `shrink-0`. Tagline 2px under the name (`mt-0.5`).
-- Swatch row: `flex items-center`; "N sizes" 4px after the dots (`ml-1`).
+- Swatch row: `flex items-center`, on every card; "N sizes" 4px after the dots (`ml-1`), flush left when there are no dots.
 
 ## Responsive behaviour
 
@@ -87,7 +88,7 @@ Phone rules from CLAUDE.md: the card is a link, so the button rules don't apply.
 ## Content
 
 - Price: "from $X" (`money(fromPrice(product))`).
-- Swatch row: "N sizes" (count of the `size` option's values).
+- Swatch row: "N sizes", or "1 size" (count of the `size` option's values; 1 if a product has no `size` option).
 - Badges come from the catalog: "Bestseller", "New", "Signature", "Best value".
 
 ## Usage
@@ -101,5 +102,4 @@ Phone rules from CLAUDE.md: the card is a link, so the button rules don't apply.
 - No focus-visible style; zoom and arrow are hover-only.
 - `duration-[900ms]` and `ease-[cubic-bezier(.22,1,.36,1)]` are arbitrary values (the curve matches the app curve); the disc uses the CSS default curve.
 - The disc uses `bg-type-0 text-static-white` instead of `primary` / `primary-foreground`.
-- The swatch row assumes a `size` option exists (`getOption(product, 'size').values`).
 - Prices aren't `tabular-nums`.
