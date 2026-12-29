@@ -106,7 +106,8 @@ export function ProductView({ product, preview = false, focus }) {
   const price = unitPrice(product, variant, product.mode === 'book' ? product.book.min : 0)
   const cat = categories.find((c) => c.id === product.category)
   const inPackages = packages.filter((p) => p.slots.some((s) => s.productId === product.id))
-  const related = products.filter((p) => p.id !== product.id && p.category === product.category).concat(products.filter((p) => p.category !== product.category)).slice(0, 3)
+  // "You may also like": every other product in this category; none when the category holds only this one.
+  const related = products.filter((p) => p.id !== product.id && p.category === product.category)
 
 
   const digital = !!product.digital
@@ -297,14 +298,16 @@ export function ProductView({ product, preview = false, focus }) {
         </div>
       </div>
 
-      <section className="mt-5 md:mt-28">
-        <h2 className="mb-8 text-30-m">You may also like</h2>
-        <div className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-          {related.map((p) => (
-            <ProductCard key={p.id} product={p} />
-          ))}
-        </div>
-      </section>
+      {related.length > 0 && (
+        <section className="mt-5 md:mt-28">
+          <h2 className="mb-8 text-30-m">You may also like</h2>
+          <div className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            {related.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   )
 }
