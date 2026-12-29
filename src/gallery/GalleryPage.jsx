@@ -16,7 +16,7 @@ import FacePane from './components/FacePane'
 import DownloadPane from './components/DownloadPane'
 import SizePrompt from './components/SizePrompt'
 import { people } from './data/faces'
-import { findPhotos, hasSearch, queryText } from './lib/search'
+import { addRecent, findPhotos, hasSearch, queryText, recentSearches } from './lib/search'
 import { registerPhoto } from '../data/gallery'
 import { MAX_SETS, downloadPhoto, notify, sharePhotos, useFavorites, useHidden, useSets } from './lib/actions'
 import { DownloadContext, useDownloads, useSizePref, useTermsAgreed } from './lib/downloads'
@@ -246,6 +246,8 @@ function ClientGallery({ data }) {
   // the photographer's face-search setting) for people. Either one is enough to offer it.
   const ownPhotos = data.meta.sample && !data.meta.builtIn
   const searchOn = ownPhotos && hasSearch
+  // The visitor's last searches in this gallery (the search pop-over's Recent chips).
+  const [recent, setRecent] = recentSearches(data.meta.id).use()
   const facesOn = ownPhotos && perms.faces && people.length > 0
   const visible = view === 'favs' ? favPhotos : view === 'hidden' ? hiddenPhotos : view === 'search' ? searchPhotos : openSet ? setPhotos : ordered
   // Favourites, Hidden and an open set get a heading above the grid, drawn like the collection headings (same template and type).
@@ -599,7 +601,7 @@ function ClientGallery({ data }) {
             setView((cur) => (cur === v ? 'all' : v))
             toGrid()
           }}
-          find={searchOn ? { photos: ordered, q: search.q, onQ: setQuery, matches: searchPhotos.length } : undefined}
+          find={searchOn ? { photos: ordered, q: search.q, onQ: setQuery, matches: searchPhotos.length, recent, onRecent: (t) => setRecent((l) => addRecent(l, t)), onClearRecent: () => setRecent([]) } : undefined}
           onPeople={facesOn ? () => openPanel({ kind: 'people' }) : undefined}
           peopleOpen={panel?.kind === 'people'}
           searchFaces={facesOn ? people.slice(0, 3).map((p) => p.id) : []}
@@ -608,7 +610,7 @@ function ClientGallery({ data }) {
           account={visitor.signedIn ? { email: session?.email, role: visitor.mode === 'roles' ? visitor.aud : null, onSignOut: signOut } : null}
           search={search}
           onPeopleChange={setPeople}
-          onDownload={dl.rules.on ? () => openPanel({ kind: 'download', initial: view === 'favs' || view === 'search' || view.startsWith('set:') ? view : 'all' }) : undefined}
+          onDownload={dl.rules.on ? (initial) => openPanel({ kind: 'download', initial: initial ?? (view === 'favs' || view === 'search' || view.startsWith('set:') ? view : 'all') }) : undefined}
           downloadOpen={!!downloading}
         />
         <GalleryGrid

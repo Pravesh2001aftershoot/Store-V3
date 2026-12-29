@@ -13,6 +13,9 @@
 
 import { localPhotos } from '../../data/gallery'
 import { withFaces } from '../data/faces'
+import { categories, products } from '../../data/catalog'
+import { forGallery } from '../../data/galleries'
+import { readJSON } from '../../lib/persisted'
 
 const raw = Object.values(import.meta.glob('../assets/photos/tags.json', { eager: true, import: 'default' }))[0] || { photos: {} }
 const byName = Object.fromEntries(localPhotos.map((p) => [p.name, p]))
@@ -374,4 +377,78 @@ export function toggleTag(q, id) {
     return parseQuery(rest).concepts.length ? [rest] : []
   })
   return joinQuery(left, means(draft) ? '' : draft)
+}
+
+// ── Shortcuts: gallery actions and store products named in the search ──────────────────────────────────────
+// Typing "fav", "hidden" or "download" offers that action; typing a product word ("canvas", "album", "frame")
+// offers the product. English only: they're the app's own words, not what's in the photos.
+
+const SHORTCUT_TERMS = {
+  favs: ['favourite', 'favourites', 'favorite', 'favorites', 'fav', 'favs', 'faves', 'heart', 'hearted', 'liked'],
+  hidden: ['hidden', 'hide', 'hid', 'unhide'],
+  download: ['download', 'downloads', 'downloading', 'zip'],
+}
+export const SHORTCUT_IDS = Object.keys(SHORTCUT_TERMS)
+
+// Words a product is known by: its name, style and category ("Gallery Canvas" → canvas, wall, art), without
+// words that would match every search ("photo", "gallery").
+const PRODUCT_SKIP = new Set(['photo', 'photos', 'gallery', 'whole', 'and'])
+const PRODUCT_TERMS = products.map((p) => {
+  const category = categories.find((c) => c.id === p.category)
+  const words = normalise(`${p.name} ${p.style ?? ''} ${category?.name ?? ''}`).split(/\s+/).filter((w) => w && !PRODUCT_SKIP.has(w))
+  return { product: p, category, terms: [...new Set(words)] }
+})
+
+// A typed word hits a term when it's the term, its start (3+ letters: "fav", "can") or a longer form ("prints").
+const termHit = (w, t) => w === t || (w.length >= 3 && t.startsWith(w)) || (t.length >= 4 && w.startsWith(t) && w.length - t.length <= 3)
+const queryWords = (q) => normalise(queryText(q ?? '')).split(/\s+/).filter((w) => w && !FILLER.has(w))
+const hitsAction = (w, id) => SHORTCUT_TERMS[id].some((t) => termHit(w, t))
+
+/** The actions (of `ids`: `favs`, `hidden`, `download`) the words name, in the order given. */
+export function matchShortcuts(q, ids = SHORTCUT_IDS) {
+  const words = queryWords(q)
+  return ids.filter((id) => SHORTCUT_TERMS[id] && words.some((w) => hitsAction(w, id)))
+}
+
+/** Store products the words name, most words matched first: `[{ id, name, category }]`, at most `max`. */
+export function matchProducts(q, max = 3) {
+  const words = queryWords(q)
+  if (!words.length) return []
+  return PRODUCT_TERMS.map((e) => ({ ...e, score: words.filter((w) => e.terms.some((t) => termHit(w, t))).length }))
+    .filter((e) => e.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, max)
+    .map(({ product, category }) => ({ id: product.id, name: product.name, category: category?.name }))
+}
+
+/** True when a word names an action or a product, so the status doesn't call it skipped. */
+export function isShortcutWord(word) {
+  const w = normalise(word)
+  return SHORTCUT_IDS.some((id) => hitsAction(w, id)) || PRODUCT_TERMS.some((e) => e.terms.some((t) => termHit(w, t)))
+}
+
+/** `q` without the words that named action `id` ("flowers, fav" − favs → "flowers"). */
+export function withoutShortcut(q, id) {
+  const strip = (s) => s.split(/\s+/).filter((w) => w && !hitsAction(normalise(w), id)).join(' ')
+  const { chips, draft } = splitQuery(q)
+  return joinQuery(chips.map(strip).filter(Boolean), strip(draft))
+}
+
+// ── Recent searches ──────────────────────────────────────────────────────────────────────────────────────────
+// The visitor's last searches in this gallery, newest first, saved under `galleryKey(id, 'recent-searches')`.
+// One is kept when the pop-over closes on words that found photos.
+
+export const RECENT_MAX = 5
+const loadRecent = (key) => {
+  const v = readJSON(key, [])
+  return Array.isArray(v) ? v.filter((x) => typeof x === 'string' && x.trim()).slice(0, RECENT_MAX) : []
+}
+/** `recentSearches(galleryId).use()` → `[["Flowers, novia", …], set]`. */
+export const recentSearches = forGallery('recent-searches', loadRecent)
+
+/** `list` with `text` at the front (moved up if it was already there, matched without case), at most RECENT_MAX. */
+export function addRecent(list, text) {
+  const t = text.trim()
+  if (!t) return list
+  return [t, ...list.filter((x) => x.toLowerCase() !== t.toLowerCase())].slice(0, RECENT_MAX)
 }

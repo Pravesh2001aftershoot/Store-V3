@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { MagnifyingGlass, X } from '@phosphor-icons/react'
+import { Link } from 'react-router-dom'
+import { ClockCounterClockwise, MagnifyingGlass, Storefront, X } from '@phosphor-icons/react'
 import { Button, Chip, Eyebrow, Field, IconButton, Popover, Tag } from '../../components/ui'
-import { galleryTags, joinQuery, parseQuery, queryText, splitQuery, suggestions, toggleTag } from '../lib/search'
+import { galleryTags, isShortcutWord, joinQuery, matchProducts, matchShortcuts, normalise, parseQuery, queryText, splitQuery, suggestions, toggleTag, withoutShortcut } from '../lib/search'
 import { FaceStack } from './FacePane'
 
 /** "Try “flowers”, “dance” or “cake”" from what this gallery has; with fewer than two, the any-language example. */
@@ -12,10 +13,48 @@ function usePlaceholder(photos) {
   }, [photos])
 }
 
+/** A group of rows under a heading: "Go to" (actions) or "In the store" (products). */
+function RowGroup({ title, children }) {
+  return (
+    <div>
+      <Eyebrow as="h3" tone="subtle" className="mb-1">{title}</Eyebrow>
+      <div className="-mx-2">{children}</div>
+    </div>
+  )
+}
+
+/** A group of chips under a heading (Recent, Suggested, Sets); `aside` sits at the heading's right (Clear). */
+function ChipGroup({ title, aside, children }) {
+  return (
+    <div>
+      <div className="mb-2.5 flex min-h-5 items-center justify-between gap-3">
+        <Eyebrow as="h3" tone="subtle">{title}</Eyebrow>
+        {aside}
+      </div>
+      <div className="flex flex-wrap gap-2">{children}</div>
+    </div>
+  )
+}
+
+const SUGGESTED = 2 // tags shown before anything is typed: a light start, not the whole list
+const PLACES_MAX = 6 // set names shown before anything is typed
+
+/** Sets whose names hold a typed word (3+ letters, or the whole word), in their own order. */
+function matchPlaces(places, q) {
+  const words = normalise(queryText(q)).split(/\s+/).filter(Boolean)
+  return places.filter((p) => {
+    const name = normalise(p.label)
+    return words.some((w) => (w.length >= 3 ? name.includes(w) : name.split(' ').includes(w)))
+  })
+}
+
 /** What the words were understood as, and how many photos that is. Shown once something is typed. */
-function SearchStatus({ q, matches, people }) {
-  const { concepts, unknown } = parseQuery(q)
+function SearchStatus({ q, matches, people, shortcuts }) {
+  const { concepts, unknown: words } = parseQuery(q)
+  // Words that named an action or a product aren't "skipped": they have their own rows.
+  const unknown = words.filter((w) => !isShortcutWord(w))
   if (!concepts.length) {
+    if (shortcuts) return null
     return <p className="text-12-r text-type-2">No photos match “{queryText(q)}”. Try a simpler word, like “flowers” or “dance”, in any language.</p>
   }
   return (
@@ -45,26 +84,46 @@ function SearchStatus({ q, matches, people }) {
  * - `trigger({ open, toggle })` (tablet: an `IconButton`; phones: `() => null`, opened from the dock with `open`):
  *   the field sits at the top of the pop-over or sheet instead, focused as it opens.
  * `open` / `onOpenChange` hold it from outside (the nav). `matches` is the number of photos the search finds,
- * `people` the number of people chosen. `onPeople` (face search on) adds "Find people" with `faces` at the end,
+ * `people` the number of people chosen. `shortcuts` (`[{ id: 'favs' | 'hidden' | 'download', label, icon, count,
+ * onSelect }]`, only the actions the photographer allows) adds a "Go to" row for each the words name ("fav",
+ * "hidden", "download"); tapping one closes this, takes those words out of the search and calls
+ * `onSelect(restOfQ)`. Product words ("canvas", "album") add "In the store" rows that open the product page.
+ * `recent` (the visitor's last searches here, newest first) shows as Recent chips while the field is empty;
+ * `onRecent(text)` is called when the pop-over closes on words that found photos, `onClearRecent` empties the list.
+ * Tags start light: the first two of the gallery's things (Suggested), plus any the words already ask for.
+ * `places` (`[{ id, label, icon?, onSelect }]`: the collections, then the client's sets with `Stack`) shows as Sets chips (the
+ * first six while empty, the ones whose names hold a typed word once typing); tapping one empties the search,
+ * closes this and opens it.
+ * `onPeople` (face search on) adds "Find people" with `faces` at the end,
  * which closes this and opens the people panel. className is for layout only (on the trigger's wrapper).
  */
-export function SearchBox({ photos, q, onQ, matches, people = 0, faces = [], onPeople, open, onOpenChange, trigger, width = 440, className }) {
+export function SearchBox({ photos, q, onQ, matches, people = 0, faces = [], shortcuts = [], recent = [], onRecent, onClearRecent, places = [], onPeople, open, onOpenChange, trigger, width = 440, className }) {
   const input = useRef(null)
   const placeholder = usePlaceholder(photos)
   const tags = useMemo(() => galleryTags(photos), [photos])
   const chosen = new Set(parseQuery(q).concepts.map((c) => c.id))
   const typed = q.trim().length > 0
   const { chips, draft } = splitQuery(q)
+  const named = new Set(matchShortcuts(q, shortcuts.map((s) => s.id)))
+  const actions = typed ? shortcuts.filter((s) => named.has(s.id)) : []
+  const shop = useMemo(() => (typed ? matchProducts(q) : []), [q, typed])
+  const suggested = tags.filter((t, i) => i < SUGGESTED || chosen.has(t.id))
+  const shownPlaces = typed ? matchPlaces(places, q) : places.slice(0, PLACES_MAX)
 
   // The pop-over opened from outside (the dock): put the cursor in the field.
   useEffect(() => { if (open) input.current?.focus({ preventScroll: true }) }, [open])
   // The pop-over closed with words still being typed: they become a chip.
+  // Words that found photos are kept as a recent search.
   const latest = useRef(q)
   latest.current = q
+  const found = useRef(matches)
+  found.current = matches
   useEffect(() => {
     if (open) return
     const { chips: c, draft: d } = splitQuery(latest.current)
     if (d.trim()) onQ(joinQuery([...c, d.trim()]))
+    const text = queryText(latest.current)
+    if (text && found.current > 0) onRecent?.(text)
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const focus = () => input.current?.focus({ preventScroll: true })
@@ -124,22 +183,57 @@ export function SearchBox({ photos, q, onQ, matches, people = 0, faces = [], onP
       {({ close: shut, sheet }) => (
         <div className="space-y-4">
           {trigger && field({ close: shut, size: 'xl', autoFocus: true })}
-          {typed && (
+          {typed && (parseQuery(q).concepts.length > 0 || actions.length + shop.length === 0) && (
             <div aria-live="polite">
-              <SearchStatus q={q} matches={matches} people={people} />
+              <SearchStatus q={q} matches={matches} people={people} shortcuts={actions.length + shop.length > 0} />
             </div>
           )}
-          {tags.length > 0 && (
-            <div>
-              <Eyebrow as="h3" tone="subtle" className="mb-2.5">In these photos</Eyebrow>
-              <div className="flex flex-wrap gap-2">
-                {tags.map((t) => (
-                  <Chip key={t.id} size="md" selected={chosen.has(t.id)} onClick={() => { onQ(toggleTag(q, t.id)); if (!sheet) input.current?.focus() }}>
-                    {t.label}
-                  </Chip>
-                ))}
-              </div>
-            </div>
+          {actions.length > 0 && (
+            <RowGroup title="Go to">
+              {actions.map((a) => (
+                <Button key={a.id} variant="ghost" size="lg" icon={a.icon} onClick={() => { const rest = withoutShortcut(q, a.id); shut(); onQ(rest); a.onSelect(rest) }} className="w-full justify-start">
+                  {a.label}
+                  {a.count != null && <span className="ml-2 tabular-nums text-type-3">{a.count}</span>}
+                </Button>
+              ))}
+            </RowGroup>
+          )}
+          {shop.length > 0 && (
+            <RowGroup title="In the store">
+              {shop.map((p) => (
+                <Button key={p.id} as={Link} to={`/product/${p.id}`} variant="ghost" size="lg" icon={Storefront} onClick={shut} className="w-full justify-start">
+                  {p.name}
+                  {p.category && <span className="ml-2 text-type-3">{p.category}</span>}
+                </Button>
+              ))}
+            </RowGroup>
+          )}
+          {!typed && recent.length > 0 && (
+            <ChipGroup title="Recent" aside={onClearRecent && <Button variant="link" size="sm" onClick={onClearRecent}>Clear</Button>}>
+              {recent.map((r) => (
+                <Chip key={r} size="md" icon={ClockCounterClockwise} onClick={() => { onQ(joinQuery(r.split(',').map((w) => w.trim()).filter(Boolean))); if (!sheet) focus() }} className="max-w-full">
+                  <span className="truncate">{r}</span>
+                </Chip>
+              ))}
+            </ChipGroup>
+          )}
+          {suggested.length > 0 && (
+            <ChipGroup title="Suggested">
+              {suggested.map((t) => (
+                <Chip key={t.id} size="md" selected={chosen.has(t.id)} onClick={() => { onQ(toggleTag(q, t.id)); if (!sheet) focus() }}>
+                  {t.label}
+                </Chip>
+              ))}
+            </ChipGroup>
+          )}
+          {shownPlaces.length > 0 && (
+            <ChipGroup title="Sets">
+              {shownPlaces.map((p) => (
+                <Chip key={p.id} size="md" icon={p.icon} onClick={() => { shut(); onQ(''); p.onSelect() }} className="max-w-full">
+                  <span className="truncate">{p.label}</span>
+                </Chip>
+              ))}
+            </ChipGroup>
           )}
           {onPeople && (
             <div className="-mx-4 border-t border-border px-2 pt-2">

@@ -124,7 +124,9 @@ function useDockVisible(navRef, enabled) {
  * as you type. People (`onPeople`, left out when face search is off) opens the people panel: from "Find people"
  * in the search pop-over (with `searchFaces`, the key faces), or its own button when there's no word search.
  * Results open like a bucket (`view` is `search`), described by `search` ({ q, ids, mode }).
- * Download (`onDownload`, left out when the photographer has turned downloads off) opens the download pane.
+ * Download (`onDownload(initial?)`, left out when the photographer has turned downloads off) opens the download
+ * pane, on `initial` when given. The search pop-over also offers Favourites, Hidden and Download when the words
+ * name them (`shortcuts`).
  */
 export default function NavBar({ navRef, collections, collection, onCollection, gallery, counts,  favCount, hiddenCount, sets = [], onDeleteSet, view, onView, selecting, onSelecting, find, onPeople, peopleOpen = false, search, searchFaces = [], onPeopleChange, onDownload, downloadOpen, canFavorite = true, canHide = true, account, onDockChange, dockOff = false }) {
   // Keep the active tab in view when it changes (the tab row scrolls sideways on small screens).
@@ -133,6 +135,18 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
   const isPhone = bp === 'mobile'
   const wide = bp === 'desktop'
   const [findOpen, setFindOpen] = useState(false) // the search pop-over (phones: sheet)
+  // Actions the search can jump to ("fav", "hidden", "download"), only the ones the photographer allows. `rest` is
+  // the search left once the action's words are out: Download opens on it, or on the whole gallery when it's empty.
+  const shortcuts = [
+    canFavorite && { id: 'favs', label: 'Favourites', icon: Heart, count: favCount, onSelect: () => onView('favs') },
+    canHide && { id: 'hidden', label: 'Hidden photos', icon: EyeSlash, count: hiddenCount, onSelect: () => onView('hidden') },
+    onDownload && { id: 'download', label: 'Download photos', icon: DownloadSimple, onSelect: (rest) => onDownload(rest.trim() || search?.ids?.length ? 'search' : 'all') },
+  ].filter(Boolean)
+  // Set names the search pop-over offers: the collections (jump to it in the grid), then the client's own sets.
+  const places = [
+    ...collections.map((c) => ({ id: `c:${c}`, label: c, onSelect: () => onCollection(c) })),
+    ...sets.map((x) => ({ id: `set:${x.id}`, label: x.name, icon: Stack, onSelect: () => onView(`set:${x.id}`) })),
+  ]
   // The selection bar takes the dock's place while selecting.
   const dockVisible = useDockVisible(navRef, isPhone) && !selecting && !dockOff
   // Tells the page when the dock shows, so the sample tour's bottom bar can step aside for it.
@@ -314,6 +328,8 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
                   {...find}
                   people={people}
                   faces={searchFaces}
+                  shortcuts={shortcuts}
+                  places={places}
                   onPeople={onPeople}
                   open={findOpen}
                   onOpenChange={setFindOpen}
@@ -357,7 +373,7 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
           {onDownload && (
             // On phones it sits beside Shop (the dock is full).
             <BarButton
-              onClick={onDownload}
+              onClick={() => onDownload()}
               aria-haspopup="dialog"
               aria-expanded={downloadOpen}
               aria-label="Download photos"
@@ -390,7 +406,7 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
       {dock}
       {/* Phones: the search sheet, opened from the dock. */}
       {isPhone && find && (
-        <SearchBox {...find} people={people} faces={searchFaces} onPeople={onPeople} open={findOpen} onOpenChange={setFindOpen} trigger={() => null} />
+        <SearchBox {...find} people={people} faces={searchFaces} shortcuts={shortcuts} places={places} onPeople={onPeople} open={findOpen} onOpenChange={setFindOpen} trigger={() => null} />
       )}
     </div>
   )
