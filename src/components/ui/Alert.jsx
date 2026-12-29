@@ -27,7 +27,7 @@ export const ALERT_SIZES = Object.keys(SIZES)
 /**
  * An inline banner: an icon, an optional bold `title` (the header), the message (`children`) and optional actions
  * on the right. `tone`: neutral, info, success, warning or error; each has a default icon (`icon` swaps it for
- * another Phosphor component, `icon={false}` drops it). With a title the message is a quieter second line.
+ * another Phosphor component, `icon={false}` drops it). With a title the message is a regular-weight second line in the same tone colour.
  * Actions, each off until given:
  * - `cta`: a ghost `Button` with this text (`onCta` runs on click). `action` takes any node instead (Reset with
  *   its icon in Quick buy).
@@ -51,7 +51,7 @@ export function Alert({ tone = 'neutral', size = 'md', title, icon, action, cta,
       )}
       <div className="min-w-0 flex-1">
         {hasTitle && <p className={s.title}>{title}</p>}
-        {children != null && <div className={cn(hasTitle && 'opacity-80')}>{children}</div>}
+        {children != null && <div>{children}</div>}
       </div>
       {actions && (
         <div className={cn('flex shrink-0 items-center gap-1', s.actions)}>

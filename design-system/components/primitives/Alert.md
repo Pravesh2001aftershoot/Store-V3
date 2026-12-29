@@ -13,7 +13,7 @@ An inline banner that tells the buyer something about what's on screen: neutral 
 1. **Box**: a filled, rounded row.
 2. **Icon**: the tone's default icon, or `icon`, centred on the first line (the title's when there is one, else the message's).
 3. **Title** (optional, the header): one medium-weight line above the message.
-4. **Message**: `children`; at 80% opacity when there's a title.
+4. **Message**: `children`, regular weight in the tone's full text colour (`--ui--text-alert-{tone}`); under a title it differs only by weight, no opacity, so content inside it keeps its own colours.
 5. **CTA** (optional, `cta`): a ghost `Button` with that text. `action` takes any node in its place (Reset with its icon).
 6. **Icon CTA** (optional, `iconCta`): a ghost `IconButton` at the end, ✕ by default.
 The CTA and icon CTA sit side by side (4px apart), pulled into the box's corner.
