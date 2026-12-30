@@ -101,7 +101,7 @@ Errors turn the field border and message `destructive` (#dc2626), only while the
 - **Card photo** (`Section`, Photo card only), hint "The photo beside your text. Tap one to use it.":
   - Grid: 4 columns, 6px gap.
   - First tile "Cover photo": a text `PhotoTile` (square `rounded-lg` `surface-2`, centred `11-M type-1` text; hover `surface-3`); selected (no `photoId`) `ring-2 ring-edge-0 ring-offset-2` and the ✓ badge.
-  - Photo tiles: Foundations `PhotoTile`s: square, `rounded-lg`, `surface-2`, lazy-loaded; hover 85% opacity; selected `ring-2 ring-edge-0 ring-offset-2` and a 20px white ✓ badge. `aria-label` "Use {name}", `aria-pressed`.
+  - Photo tiles: Foundations `PhotoTile`s: square, `rounded-lg`, `surface-2`, lazy-loaded; hover `brightness-110`; selected `ring-2 ring-edge-0 ring-offset-2` and a 20px white ✓ badge. `aria-label` "Use {name}", `aria-pressed`.
   - "Show more ({remaining})": `Button variant="secondary" size="md"`, full width; adds 24 more.
 
 ## States

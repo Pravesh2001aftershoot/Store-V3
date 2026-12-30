@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Copy, DotsThree, Heart, Layout, MagnifyingGlass, PencilSimple, Plus, ShoppingCart, Trash } from '@phosphor-icons/react'
-import { Button, Dialog, Field, IconButton, Menu, Select, Tabs, Tag, TemplateCard } from '../../components/ui'
+import { Button, Dialog, Field, IconButton, Menu, Select, Tabs, Badge, TemplateCard } from '../../components/ui'
 import { plural } from '../../lib/utils'
 import { useGalleries } from '../../data/galleries'
 import { KINDS, LIMITS, dataOf, galleriesOnTemplate, useGalleryTemplates } from '../../data/galleryTemplates'
@@ -103,7 +103,7 @@ export default function TemplatesPage() {
                     <TemplateThumb data={dataOf(t)} />
                   </TemplateCard>
                   <div className="absolute left-3 top-3 z-2 flex gap-1.5">
-                    {t.kind === 'premium' && (owned ? <Tag size="md" tone="success">Owned</Tag> : <Tag size="md" tone="dark">${t.price}</Tag>)}
+                    {t.kind === 'premium' && (owned ? <Badge size="md" tone="success">Owned</Badge> : <Badge size="md" tone="dark">${t.price}</Badge>)}
                   </div>
                   <IconButton
                     size="sm"

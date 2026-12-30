@@ -14,15 +14,15 @@ function Item({ item, sheet, onPick }) {
       disabled={item.disabled}
       onClick={() => onPick(item)}
       className={cn(
-        'flex w-full items-center gap-3 rounded-lg bg-(--ui--surface-menu-item) px-3 text-left outline-none transition hover:bg-(--ui--surface-menu-item-hover) active:bg-(--ui--surface-menu-item-active) focus-visible:bg-(--ui--surface-menu-item-focus) disabled:pointer-events-none disabled:opacity-40',
-        item.danger ? 'text-(--ui--text-menu-item-danger)' : 'text-(--ui--text-menu-item)',
+        'flex w-full items-center gap-3 rounded-lg bg-(--ui--surface-menu-item) px-3 text-left outline-none transition hover:bg-(--ui--surface-menu-item-hover) active:bg-(--ui--surface-menu-item-active) focus-visible:bg-(--ui--surface-menu-item-focus) disabled:pointer-events-none',
+        item.disabled ? 'text-(--ui--text-menu-item-disabled)' : item.danger ? 'text-(--ui--text-menu-item-danger)' : 'text-(--ui--text-menu-item)',
         sheet ? 'min-h-12 py-2 text-16-r' : 'min-h-10 py-1.5 text-14-r'
       )}
     >
-      {Icon && <Icon size={20} weight={item.active ? 'fill' : 'regular'} className={cn('shrink-0', item.danger ? 'text-(--ui--text-menu-item-danger)' : item.active ? 'text-(--ui--text-menu-icon-active)' : 'text-(--ui--text-menu-icon)')} />}
+      {Icon && <Icon size={20} weight={item.active ? 'fill' : 'regular'} className={cn('shrink-0', item.disabled ? 'text-(--ui--text-menu-item-disabled)' : item.danger ? 'text-(--ui--text-menu-item-danger)' : item.active ? 'text-(--ui--text-menu-icon-active)' : 'text-(--ui--text-menu-icon)')} />}
       <span className="flex min-w-0 flex-col">
         <span className="truncate">{item.label}</span>
-        {item.hint && <span className={cn('truncate text-(--ui--text-menu-hint)', sheet ? 'text-13-r' : 'text-12-r')}>{item.hint}</span>}
+        {item.hint && <span className={cn('truncate', item.disabled ? 'text-(--ui--text-menu-item-disabled)' : 'text-(--ui--text-menu-hint)', sheet ? 'text-13-r' : 'text-12-r')}>{item.hint}</span>}
       </span>
       <Tooltip title={item.title} />
     </button>

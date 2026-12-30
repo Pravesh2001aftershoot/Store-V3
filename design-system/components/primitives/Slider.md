@@ -28,7 +28,7 @@ A range slider with an optional label and value above it, and optional − / + b
 | `format` | `(v) => node` | `(v) => v` | Formats the value on the right ("25%"). |
 | `showValue` | boolean | `true` | Show the value in the label row. |
 | `size` | `sm` · `md` · `lg` · `xl` | `md` | Thumb and track size; `xl` also makes the row and the ± buttons 40px. |
-| `disabled` | boolean | `false` | Greys the fill, fades to 60%, blocks input. |
+| `disabled` | boolean | `false` | Swaps the label, value, track and thumb to their solid `-disabled` tokens and blocks input. |
 | `startIcon` / `endIcon` | Phosphor component | | Adds − / + style buttons either side. |
 | `startLabel` / `endLabel` | string | `"Decrease"` / `"Increase"` | Names of those buttons. |
 | `nudge` | number | `step × 10` | How far the buttons move the value. |
@@ -54,7 +54,7 @@ The size sets `--range-track` and `--range-thumb`, which `.range` reads. `xl` ad
 
 ### Tokens (L1)
 
-`--ui--surface-slider-{fill|fill-disabled|track|thumb}`, `--ui--border-slider-{thumb|thumb-hover|focus}`, `--ui--text-slider-{label|value}` in `src/index.css`. Storybook: Foundations/Slider › Tokens (L1).
+`--ui--surface-slider-{fill|fill-disabled|track|track-disabled|thumb|thumb-disabled}`, `--ui--border-slider-{thumb|thumb-hover|thumb-disabled|focus}`, `--ui--text-slider-{label|value|label-disabled|value-disabled}` in `src/index.css`. Disabled: fill `control-off`, track `edge-5`, thumb `static-white` (`type-2` in dark) with an `edge-4` edge, label `type-2`, value `type-3`. Storybook: Foundations/Slider › Tokens (L1).
 
 ## States
 
@@ -65,7 +65,7 @@ The size sets `--range-track` and `--range-thumb`, which `.range` reads. `xl` ad
 | Dragging | Pointer down | Thumb scales to 1.1, cursor `grabbing`; value and fill update live. |
 | Focus-visible | Keyboard | Thumb gets a 2px `surface-1` gap and a 2px `edge-focus` ring. Arrow keys move by `step`. |
 | At a limit | `value` = `min` / `max` | The start / end button disables. |
-| Disabled | `disabled` | Fill `type-disabled`, 60% opacity, no thumb shadow, `not-allowed` cursor. |
+| Disabled | `disabled` | Fill `control-off`, track `edge-5`, thumb edge `edge-4`, label `type-2`, value `type-3` (no fade); no thumb shadow, `not-allowed` cursor. |
 
 ## Spacing and layout
 

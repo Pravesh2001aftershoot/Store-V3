@@ -15,7 +15,7 @@ The single-line text input on both sides: labelled form fields (checkout, paymen
 3. **Box**: a `<label htmlFor>` flex row with the fill, 0.5px (`--stroke`) edge, corner and focus ring, so clicking anywhere on it focuses the input; it holds, 8px apart:
    - **Leading icon** (optional, `icon`): 16px, `type-3`.
    - **Prefix** (optional): text such as `$`, `type-3`.
-   - **Chips** (optional, `chips`): removable `Chip`s before the input, 6px apart, in their own row that scrolls sideways (no scrollbar) when they don't fit. The row stays where the visitor left it: new chips join on the right and typing doesn't move it. A 16px fade marks each edge with chips cut off. The input sits after the row, at least 64px wide, growing into what's left.
+   - **Chips** (optional, `chips`): removable `Chip`s before the input, 6px apart, in their own row that scrolls sideways (no scrollbar) when they don't fit. The row stays where the visitor left it: new chips join on the right and typing doesn't move it. An 8px fade marks each edge with chips cut off. The input takes only what the chips leave: empty and at rest it folds to nothing, so the chips run up to the `trailing` controls with 8px between them; focused and empty it keeps 12px for the caret; once something is typed it keeps at least 64px, and the chip row narrows (and crops) to make room.
    - **Input**: transparent, fills the rest (a `<textarea>` with `multiline`).
    - **Suffix** (optional): a unit such as `%`, `type-3`.
    - **End** (optional): a 32px button centred in the height (the right padding shrinks so it is): the clear ✕ (`onClear`) or anything in `trailing`.
@@ -87,7 +87,7 @@ Icon, prefix and suffix sit 8px from the text. With an end button the right padd
 | Error | `error` is a non-empty string | Border `destructive` (#dc2626). The message shows below in `12-R` `type-error`. While focused the border goes back to `type-0` (the focus class wins), the message stays. |
 | Disabled | `disabled` passed through | `surface-2` fill, `type-2` text, `not-allowed` cursor. |
 | Loading, selected | | Not built in. |
-| With chips | `chips` passed | The chips sit before the input; past the field's width their row scrolls sideways on its own, with a fade on each edge that has chips cut off. Focus and typing don't scroll it. |
+| With chips | `chips` passed | The chips sit before the input; past the field's width their row scrolls sideways on its own, with an 8px fade on each edge that has chips cut off. Empty, the chips get every px up to the end controls (8px gap; 12px more for the caret while focused); once something is typed, the input takes 64px of it. Focus and typing don't scroll it. |
 | Clearable | `onClear` and a value | A ✕ shows on the right; clicking it calls `onClear`. Hidden while empty. |
 | Empty | No value | Shows `placeholder` in `type-3` if one is passed. Most fields have none; `Checkout` and `Payment` pass "you@email.com", "For delivery updates", "1234 1234 1234 1234", "MM / YY", "123". |
 

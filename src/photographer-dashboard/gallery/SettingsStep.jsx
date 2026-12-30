@@ -4,7 +4,7 @@ import {
   ArrowsClockwise, CaretDown, ChatCircleDots, Check, CopySimple, DotsThree, DownloadSimple, EnvelopeSimple, EyeSlash, FolderSimple, GearSix,
   Heart, ImageBroken, Info, LockSimple, MagnifyingGlass, Plus, ScanSmiley, ShareFat, Trash, UserFocus, X,
 } from '@phosphor-icons/react'
-import { Alert, Button, ChangeTable, Checkbox, ChoiceCard, ChoiceGroup, Chip, Field, IconButton, Select, Switch, Tag, Tooltip, Dialog } from '../../components/ui'
+import { Alert, Button, ChangeTable, Checkbox, ChoiceCard, ChoiceGroup, Chip, Field, IconButton, Select, Switch, Badge, Tooltip, Dialog } from '../../components/ui'
 import { Segmented } from '../../gallery/templates/cover/controls'
 import { notify } from '../../gallery/lib/actions'
 import { cn } from '../../lib/utils'
@@ -529,7 +529,7 @@ function Options({ id, d, aud, editCur, pinError, clash, sizesError, sets, setRu
         <p className="rounded-xl bg-surface-2 px-3 py-2.5 text-12-r-p text-type-2">These rules apply to every download: one photo, a selection or the whole gallery.</p>
         <div>
           <Checkbox checked={dl.pin.on} onChange={(v) => editCur((x) => { x.downloads.pin.on = v; if (v && !x.downloads.pin.code) x.downloads.pin.code = randomPin() })}>
-            Require a download PIN <Tag size="md" tone="muted" className="ml-1">Optional</Tag>
+            Require a download PIN <Badge size="md" tone="muted" className="ml-1">Optional</Badge>
           </Checkbox>
           {dl.pin.on && (
             <div className="ml-7 mt-2.5">
@@ -544,7 +544,7 @@ function Options({ id, d, aud, editCur, pinError, clash, sizesError, sets, setRu
         </div>
         <div>
           <Checkbox checked={dl.personalUse} onChange={(v) => editCur((x) => { x.downloads.personalUse = v })}>
-            Personal use only <Tag size="md" tone="muted" className="ml-1">Optional</Tag>
+            Personal use only <Badge size="md" tone="muted" className="ml-1">Optional</Badge>
           </Checkbox>
           <p className="ml-7 mt-1 text-12-r text-type-3">Before their first download, visitors agree to use photos for personal, non-commercial use only. They’re asked to contact you for commercial use.</p>
         </div>
@@ -608,7 +608,7 @@ function Options({ id, d, aud, editCur, pinError, clash, sizesError, sets, setRu
                 <span className="truncate">{t}</span>
               </Checkbox>
               <span className="flex shrink-0 flex-wrap justify-end gap-1 max-sm:hidden">
-                {tags.map((x) => <Tag key={x} size="md" tone="muted">{x}</Tag>)}
+                {tags.map((x) => <Badge key={x} size="md" tone="muted">{x}</Badge>)}
               </span>
               <IconButton variant="clear" size="sm" label={`Set settings for ${t}`} onClick={() => onSetSettings(t)}><DotsThree size={16} weight="bold" /></IconButton>
             </div>
@@ -936,7 +936,7 @@ function ManagePresets({ open, onOpenChange, presets }) {
               <li key={p.id} className="flex min-h-14 items-center gap-2 px-3 py-2">
                 <span className="flex min-w-0 flex-1 items-center gap-1.5">
                   <span className="truncate text-14-m text-type-0">{p.name}</span>
-                  {isDefault && <Tag size="md" tone="dark">Default</Tag>}
+                  {isDefault && <Badge size="md" tone="dark">Default</Badge>}
                 </span>
                 {!isDefault && <Button variant="ghost" size="md" onClick={() => { presets.makeDefault(p.id); notify(`New galleries will use “${p.name}”`) }}>Make default</Button>}
                 {!p.builtIn && (
@@ -1051,7 +1051,7 @@ function Radios({ label, hideLabel, value, onChange, options }) {
             title={
               <>
                 {o.label}
-                {o.tag && <Tag size="md" tone={o.id === value ? 'dark' : 'muted'}>{o.tag}</Tag>}
+                {o.tag && <Badge size="md" tone={o.id === value ? 'dark' : 'muted'}>{o.tag}</Badge>}
                 {o.info && (
                   <span aria-label={o.info} className="grid h-5 w-5 place-items-center text-type-3 hover:text-type-0">
                     <Info size={16} />

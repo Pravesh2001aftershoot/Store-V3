@@ -60,7 +60,7 @@ export const Tokens = {
   render: () => (
     <div className="space-y-4">
       <TokenIntro><code>--ui--{'{surface|text|border}'}-stepper-*</code> for the box and the value. − / + are ghost <code>IconButton</code>s and use their tokens.</TokenIntro>
-      <PartTokens groups={[['box', ['surface-stepper', 'border-stepper', 'border-stepper-hover', 'border-stepper-focus']], ['value', ['text-stepper', 'text-stepper-disabled']]]} />
+      <PartTokens groups={[['box', ['surface-stepper', 'border-stepper', 'border-stepper-hover', 'border-stepper-focus', 'border-stepper-disabled']], ['value', ['text-stepper', 'text-stepper-disabled']]]} />
     </div>
   ),
 }

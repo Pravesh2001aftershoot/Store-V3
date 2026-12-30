@@ -165,7 +165,7 @@ export function ProductView({ product, preview = false, focus }) {
                       <div key={id ?? 'main'} className="relative overflow-hidden rounded-2xl">
                         <ProductMockup product={product} variant={variant} shot={id} className="md:aspect-[5/5]" />
                         {id === 'size' && (
-                          <Badge size="md" className="absolute bottom-4 left-4">
+                          <Badge tone="overlay" size="lg" className="absolute bottom-4 left-4">
                             {sizeLabel(sizeOf(product, variant), unit)} print, to scale
                           </Badge>
                         )}
@@ -192,7 +192,7 @@ export function ProductView({ product, preview = false, focus }) {
                 )}
               </motion.div>
             </AnimatePresence>
-            {product.badge && <Badge className="absolute left-4 top-4">{product.badge}</Badge>}
+            {product.badge && <Badge tone="overlay" className="absolute left-4 top-4">{product.badge}</Badge>}
           </div>
           {images.length > 0 && (
             <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto p-1">

@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ArrowCounterClockwise, ArrowLeft, ArrowSquareOut, Copy, Crop, DotsThreeVertical, DownloadSimple, Hand, LockSimple, Package, PaperPlaneTilt, Receipt, Trash, Truck } from '@phosphor-icons/react'
-import { Button, Checkbox, CollapsibleCard, Field, IconButton, Menu, Select, Slider, Tag, Dialog } from '../../components/ui'
+import { Button, Checkbox, CollapsibleCard, Field, IconButton, Menu, Select, Slider, Badge, Dialog } from '../../components/ui'
 import CropEditor from '../../components/CropEditor'
 import CroppedImage from '../../components/CroppedImage'
 import { downloadPhoto, downloadPhotos, notify } from '../../gallery/lib/actions'
@@ -207,7 +207,7 @@ function BundleRow({ bundle, lines, table }) {
     <span className="flex min-w-0 items-center gap-2">
       <Package size={16} className="shrink-0 text-type-2" />
       <span className="truncate text-14-m text-type-0">{bundle.name}</span>
-      <Tag>Package</Tag>
+      <Badge size="xs">Package</Badge>
       <span className="shrink-0 text-12-r text-type-3">{plural(lines.reduce((n, l) => n + l.qty, 0), 'item')}</span>
     </span>
   )
@@ -377,7 +377,7 @@ function Tracking({ order, onAdd, onRemove }) {
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-2">
                   <span className="truncate text-14-m text-type-0">Parcel {i + 1} · {s.carrier}</span>
-                  <Tag tone={s.delivered ? 'success' : 'info'}>{s.delivered ? 'Delivered' : 'In transit'}</Tag>
+                  <Badge size="xs" tone={s.delivered ? 'success' : 'info'}>{s.delivered ? 'Delivered' : 'In transit'}</Badge>
                 </p>
                 <p className="mt-0.5 truncate text-12-r tabular-nums text-type-2">{s.number} · {plural(s.lineIds.length, 'item')}</p>
               </div>
@@ -448,7 +448,7 @@ function CropDialog({ line, onClose, onSave }) {
             </div>
             <Slider label="Zoom" min={1} max={3} step={0.01} value={crop.zoom} onChange={(z) => setCrop((c) => clampLineCrop(line, { ...c, zoom: z }))} format={(v) => `${Math.round(v * 100)}%`} />
             <div className="flex items-center gap-2">
-              <Tag tone={q.tone === 'good' ? 'success' : q.tone === 'low' ? 'warn' : 'neutral'}>{q.label}</Tag>
+              <Badge size="xs" tone={q.tone === 'good' ? 'success' : q.tone === 'low' ? 'warn' : 'neutral'}>{q.label}</Badge>
               <span className="text-12-r tabular-nums text-type-2">~{dpi} DPI</span>
             </div>
             <p className="flex gap-2 border-t border-border pt-4 text-12-r-p text-type-3">

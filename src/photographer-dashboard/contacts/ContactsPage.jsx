@@ -4,7 +4,7 @@ import {
   AddressBook, ArrowsClockwise, CheckCircle, ClipboardText, FolderPlus, DotsThree, DownloadSimple, EnvelopeSimple, FileCsv, Images, MagnifyingGlass,
   PencilSimple, Plus, Trash, UploadSimple, UserCheck, WarningCircle,
 } from '@phosphor-icons/react'
-import { Avatar, Button, Checkbox, Field, IconButton, Menu, Select, Tabs, Tag, Tooltip, Dialog } from '../../components/ui'
+import { Avatar, Button, Checkbox, Field, IconButton, Menu, Select, Tabs, Badge, Tooltip, Dialog } from '../../components/ui'
 import { cn, plural } from '../../lib/utils'
 import { useGalleries } from '../../data/galleries'
 import { notify } from '../../gallery/lib/actions'
@@ -185,7 +185,7 @@ export default function ContactsPage({ leads = false }) {
                   <button type="button" onClick={() => setForm(c)} className="min-w-0 flex-1 text-left">
                     <span className="flex items-center gap-2">
                       <span className="truncate text-14-m text-type-0">{c.name}</span>
-                      {!leads && <Tag tone={typeTone(c.type)}>{typeLabel(c.type)}</Tag>}
+                      {!leads && <Badge size="xs" tone={typeTone(c.type)}>{typeLabel(c.type)}</Badge>}
                     </span>
                     <span className="block truncate text-12-r text-type-2">{c.email}</span>
                     <span className="block truncate text-12-r text-type-3">{[c.company, origin(c)].filter(Boolean).join(' · ')}</span>
@@ -221,7 +221,7 @@ export default function ContactsPage({ leads = false }) {
                           </span>
                         </button>
                       </td>
-                      {!leads && <td className="px-4 py-3"><Tag tone={typeTone(c.type)} size="md">{typeLabel(c.type)}</Tag></td>}
+                      {!leads && <td className="px-4 py-3"><Badge tone={typeTone(c.type)} size="md">{typeLabel(c.type)}</Badge></td>}
                       <td className="truncate px-4 py-3 text-14-r text-type-1" title={c.email}>{c.email}</td>
                       <td className="hidden truncate px-4 py-3 text-14-r tabular-nums text-type-1 lg:table-cell">{c.phone || <Dash />}</td>
                       <td className="hidden truncate px-4 py-3 text-14-r text-type-1 xl:table-cell">{c.company || <Dash />}</td>

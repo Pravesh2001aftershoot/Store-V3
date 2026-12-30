@@ -11,27 +11,53 @@ export { INTERACTIONS, INTERACTION_NAMES, REVEALS, REVEAL_NAMES, RevealMedia, AP
 export { CORNERS, CORNER_NAMES, cornerClass, CornerProvider, useCorner } from './corners'
 
 export const BADGE_ICON_POSITIONS = ['left', 'right']
-export const BADGE_SIZES = ['sm', 'md']
+export const BADGE_SIZES = ['xs', 'sm', 'md', 'lg']
+export const BADGE_TONES = ['muted', 'neutral', 'dark', 'success', 'warn', 'danger', 'info', 'overlay']
+
+// Each tone: fill, text, and the 0.5px stroke in its own fill (invisible) so `sm` and `lg` are the same height in
+// every tone. `neutral` and `overlay` also draw an edge as a ring, which takes no layout space.
+const BADGE_TONE_CLASSES = {
+  // Quiet labels: "Hidden", "Draft", "Qty 2", "12 photos"
+  muted: 'bg-(--ui--surface-badge-muted) text-(--ui--text-badge-muted) border-(color:--ui--surface-badge-muted)',
+  // "Free", "Cancelled", the plan name
+  neutral: 'bg-(--ui--surface-badge-neutral) text-(--ui--text-badge-neutral) border-(color:--ui--surface-badge-neutral) ring-(length:--stroke) ring-(color:--ui--border-badge-neutral)',
+  // Prices and the one highlight: "$15", "Yours", "Most loved"
+  dark: 'bg-(--ui--surface-badge-dark) text-(--ui--text-badge-dark) border-(color:--ui--surface-badge-dark)',
+  // Good news: "Save 20%", "Confirmed", "Published"
+  success: 'bg-(--ui--surface-badge-success) text-(--ui--text-badge-success) border-(color:--ui--surface-badge-success)',
+  // Needs attention: "Pending", "Not set up"
+  warn: 'bg-(--ui--surface-badge-warn) text-(--ui--text-badge-warn) border-(color:--ui--surface-badge-warn)',
+  // Went wrong: "Failed"
+  danger: 'bg-(--ui--surface-badge-danger) text-(--ui--text-badge-danger) border-(color:--ui--surface-badge-danger)',
+  // On its way: "Shipped", "In transit"
+  info: 'bg-(--ui--surface-badge-info) text-(--ui--text-badge-info) border-(color:--ui--surface-badge-info)',
+  // Frosted white over a photo or mockup: "Bestseller", "× 2". White in any theme.
+  overlay: 'bg-(--ui--surface-badge-overlay) text-(--ui--text-badge-overlay) border-(color:--ui--surface-badge-overlay) ring-(length:--stroke) ring-(color:--ui--border-badge-overlay) backdrop-blur',
+}
+
+const BADGE_SIZE_CLASSES = {
+  // 16px: statuses and prices next to a title.
+  xs: 'shrink-0 px-2 py-0.5 text-11-sb tabular-nums',
+  // 18px: store labels (product, package and cart lines).
+  sm: 'border-(length:--stroke) px-2.5 py-0.5 text-11-m',
+  // 20px: dashboard list rows and tiles.
+  md: 'h-5 shrink-0 px-2 text-11-sb tabular-nums',
+  // 30px (13-M has a 20px line): store labels on phones, where `sm` is hard to read.
+  lg: 'border-(length:--stroke) px-3 py-1 text-13-m',
+}
 
 /**
- * Small label over a photo or card ("Sold out", "New"). `corner`: `pill` (default), `rounded` (4px) or `sharp`.
- * `icon` (a Phosphor component, 12px bold, or an element) with `iconPosition` `left` (default) or `right`.
- * `size`: `sm` (default, 11px type) or `md` (13px type, 14px icon, for phones where `sm` is hard to read).
- * Every tone is the same height: the stroke is there on all of them, in the badge's own fill except on `default`.
+ * Short, non-interactive label: a status, price or fact next to a title, or a label over a photo.
+ * `tone`: muted, neutral (default), dark, success, warn, danger, info, overlay (frosted white, on photos).
+ * `size`: xs (16px), sm (18px, default), md (20px), lg (30px). `corner`: `pill` (default), `rounded` (4px) or `sharp`.
+ * `icon` (a Phosphor component, 12px bold — 14px at `lg` — or an element) with `iconPosition` `left` (default) or `right`.
  */
-export function Badge({ className, tone = 'default', corner: cornerProp, size = 'sm', icon: Icon, iconPosition = 'left', children }) {
+export function Badge({ className, tone = 'neutral', corner: cornerProp, size = 'sm', icon: Icon, iconPosition = 'left', children }) {
   const corner = useCorner(cornerProp)
-  // Every tone carries the same stroke (in its own fill where it isn't drawn), so all tones are the same height.
-  const tones = {
-    default: 'bg-(--ui--surface-badge-default) text-(--ui--text-badge-default) border-(color:--ui--border-badge-default) backdrop-blur',
-    dark: 'bg-(--ui--surface-badge-dark) text-(--ui--text-badge-dark) border-(color:--ui--surface-badge-dark)',
-    success: 'bg-(--ui--surface-badge-success) text-(--ui--text-badge-success) border-(color:--ui--surface-badge-success)',
-    muted: 'bg-(--ui--surface-badge-muted) text-(--ui--text-badge-muted) border-(color:--ui--surface-badge-muted)',
-  }
-  const glyph = Icon && (isValidElement(Icon) ? Icon : <Icon size={size === 'md' ? 14 : 12} weight="bold" className="shrink-0" />)
+  const glyph = Icon && (isValidElement(Icon) ? Icon : <Icon size={size === 'lg' ? 14 : 12} weight="bold" className="shrink-0" />)
   const right = iconPosition === 'right'
   return (
-    <span className={cn('inline-flex items-center gap-1 border-(length:--stroke)', size === 'md' ? 'px-3 py-1 text-13-m' : 'px-2.5 py-0.5 text-11-m', glyph && (right ? 'pr-2' : 'pl-2'), cornerClass(corner), tones[tone] ?? tones.default, className)}>
+    <span className={cn('inline-flex items-center gap-1', BADGE_SIZE_CLASSES[size] ?? BADGE_SIZE_CLASSES.sm, glyph && (right ? 'pr-2' : 'pl-2'), cornerClass(corner), BADGE_TONE_CLASSES[tone] ?? BADGE_TONE_CLASSES.neutral, className)}>
       {glyph && !right && glyph}
       {children}
       {glyph && right && glyph}
@@ -230,4 +256,4 @@ export { AccountButton } from './AccountButton'
 export { Section, Label } from './Section'
 export { Swatches, SWATCH_SIZES, SWATCH_SHAPES } from './Swatches'
 export { ChoiceCard, ChoiceGroup, CHOICE_SIZES, CHOICE_TITLE_SIZES, CHOICE_TITLE_TONES, CHOICE_VARIANTS, CHOICE_LAYOUTS, CHOICE_CONTROLS, CHOICE_TRAILING } from './ChoiceCard'
-export { Tab, Tabs, TAB_SIZE_NAMES, TAB_VARIANTS, Chip, CHIP_ICON_POSITIONS, Tag, CountBadge, COUNT_BADGE_TONES, Checkbox, Radio, Switch, Spinner } from './atoms'
+export { Tab, Tabs, TAB_SIZE_NAMES, TAB_VARIANTS, Chip, CHIP_ICON_POSITIONS, CountBadge, COUNT_BADGE_TONES, Checkbox, Radio, Switch, Spinner } from './atoms'

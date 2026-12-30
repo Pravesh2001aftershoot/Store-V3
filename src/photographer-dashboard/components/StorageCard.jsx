@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Database } from '@phosphor-icons/react'
-import { Button, Tag, Tooltip } from '../../components/ui'
+import { Button, Badge, Tooltip } from '../../components/ui'
 import { cn } from '../../lib/utils'
 
 /** "38.4" for 38.4, "100" for 100: storage figures keep one decimal only when they need it. */
@@ -17,7 +17,7 @@ const C = 2 * Math.PI * R
  *
  * Full (`compact` false): a card with a 44px database disc whose border is the meter (a 3px ring
  * that fills clockwise from 12 o'clock), beside it "38.4 / 100 GB used" over the plan name in a
- * neutral `Tag`, then a full-width "Manage storage" button linking to `to`.
+ * neutral `Badge` (`xs`), then a full-width "Manage storage" button linking to `to`.
  * Compact (the icon rail): the database icon over "38% used", the whole thing a link to `to`;
  * hovering or focusing it shows a `Tip` to the right with the plan and the full figures.
  */
@@ -71,7 +71,7 @@ export default function StorageCard({ plan, used, total, to, compact = false, cl
         </span>
         <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
           <p className="max-w-full truncate text-13-m tabular-nums text-(--ui--text-dash-storage-summary)">{summary}</p>
-          <Tag className="uppercase">{plan}</Tag>
+          <Badge size="xs" className="uppercase">{plan}</Badge>
         </div>
       </div>
       <Button as={Link} to={to} variant="secondary" size="md" className="mt-3 w-full">Manage storage</Button>

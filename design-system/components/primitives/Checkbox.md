@@ -22,7 +22,7 @@ The 20px tick box used in checkbox rows.
 | `indeterminate` | boolean | `false` | Some but not all of a group are ticked ("Select all" over a partly picked list). A 12px bold dash in the checked colours; `aria-checked="mixed"`. Clicking it calls `onChange(true)`. Wins over `checked`. |
 | `onChange` | `(checked) => void` | | Makes it a complete control: a `role="checkbox"` button (box plus label) that calls `onChange(!checked)` on click. |
 | `children` | node | | The label (with `onChange`). |
-| `disabled` | boolean | | With `onChange`: 40%, no clicks. |
+| `disabled` | boolean | | Solid `-disabled` colours (box and, with `onChange`, label); with `onChange`, no clicks. The visual-only box takes it too. |
 | `className` | string | | Layout only (for example `mt-0.5` to line up with a two-line label). |
 
 Without `onChange` it is visual only (`aria-hidden`): the row or card around it carries `role="checkbox"`, `aria-checked` and the click.
@@ -37,7 +37,7 @@ One size: 20px. No size variants.
 
 ### Tokens (L1)
 
-`--ui--{surface|text|border}-checkbox[-{part}][-{state}]` in `src/index.css`, each pointing at a semantic token: off `surface-1` fill and `edge-3` border (`border-checkbox-hover` → `edge-1` when the control is hovered); checked `primary` fill, `edge-0` border and a `type-inverse` tick; with `onChange`, the label `text-checkbox-label` → `type-1` (`-label-checked` → `type-0`) and the keyboard ring `border-checkbox-focus` → `edge-focus`, with its 2px offset gap `ring-checkbox-offset` → `surface-1`. The visual-only box has no hover or focus of its own: its row shows those. Storybook: Foundations/Checkbox › Tokens (L1).
+`--ui--{surface|text|border}-checkbox[-{part}][-{state}]` in `src/index.css`, each pointing at a semantic token: off `surface-1` fill and `edge-3` border (`border-checkbox-hover` → `edge-1` when the control is hovered); checked `primary` fill, `edge-0` border and a `type-inverse` tick; with `onChange`, the label `text-checkbox-label` → `type-1` (`-label-checked` → `type-0`) and the keyboard ring `border-checkbox-focus` → `edge-focus`, with its 2px offset gap `ring-checkbox-offset` → `surface-1`. Disabled: off border `border-checkbox-disabled` → `edge-4`; checked fill and border `surface-` / `border-checkbox-checked-disabled` → `edge-3` (tick unchanged); label `text-checkbox-label-disabled` → `type-3`. The visual-only box has no hover or focus of its own: its row shows those. Storybook: Foundations/Checkbox › Tokens (L1).
 
 ## States
 
@@ -47,7 +47,7 @@ One size: 20px. No size variants.
 | Hover (with `onChange`) | | `edge-1` (#474747) | |
 | On | `primary` (#181818) | `edge-0` | `type-inverse` (#fafafa), 12px bold; the label turns `type-0` |
 | Indeterminate | `primary` (#181818) | `edge-0` | A dash (`Minus`) in `type-inverse`, 12px bold; the label turns `type-0` |
-| Disabled | 40% (the row, or the whole control with `onChange`) | | |
+| Disabled | Off: `edge-4` border. Checked: `edge-3` fill and border. Label `type-3`. No fade | | |
 | Focus | The row shows the 2px focus ring; with `onChange`, a 2px `edge-focus` ring with a 2px offset round the box | | |
 
 ## Spacing and layout

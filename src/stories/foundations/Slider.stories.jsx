@@ -40,7 +40,7 @@ export const AtMax = { name: 'At maximum', args: { value: 50 } }
 export const Disabled = { args: { disabled: true } }
 export const NoLabel = { name: 'No label', args: { label: undefined, 'aria-label': 'Discount' } }
 
-/** The L1 slider tokens. States live in `.range` (src/index.css): hover darkens the thumb edge, focus adds a ring, disabled greys the fill. */
+/** The L1 slider tokens. States live in `.range` (src/index.css): hover darkens the thumb edge, focus adds a ring, disabled swaps the track, thumb and label row to their solid `-disabled` tokens. */
 export const Tokens = {
   name: 'Tokens (L1)',
   render: () => (
@@ -48,9 +48,9 @@ export const Tokens = {
       <TokenIntro><code>--ui--{'{surface|border|text}'}-slider-*</code>, read by <code>.range</code> in <code>src/index.css</code> and the label row.</TokenIntro>
       <PartTokens
         groups={[
-          ['track', ['surface-slider-fill', 'surface-slider-fill-disabled', 'surface-slider-track']],
-          ['thumb', ['surface-slider-thumb', 'border-slider-thumb', 'border-slider-thumb-hover', 'border-slider-focus']],
-          ['label', ['text-slider-label', 'text-slider-value']],
+          ['track', ['surface-slider-fill', 'surface-slider-fill-disabled', 'surface-slider-track', 'surface-slider-track-disabled']],
+          ['thumb', ['surface-slider-thumb', 'surface-slider-thumb-disabled', 'border-slider-thumb', 'border-slider-thumb-hover', 'border-slider-thumb-disabled', 'border-slider-focus']],
+          ['label', ['text-slider-label', 'text-slider-value', 'text-slider-label-disabled', 'text-slider-value-disabled']],
         ]}
       />
     </div>

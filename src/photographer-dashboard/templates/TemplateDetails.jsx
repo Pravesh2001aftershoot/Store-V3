@@ -1,5 +1,5 @@
 import { Heart, PencilSimple, ShoppingCart } from '@phosphor-icons/react'
-import { Button, Dialog, IconButton, Tag } from '../../components/ui'
+import { Button, Dialog, IconButton, Badge } from '../../components/ui'
 import { KINDS, dataOf } from '../../data/galleryTemplates'
 import TemplateThumb from './TemplateThumb'
 import { summarise } from './summary'
@@ -38,7 +38,7 @@ export default function TemplateDetails({ template: t, owned, favourite, onFavou
           <TemplateThumb data={dataOf(t)} className="w-[180px] shrink-0 max-sm:w-full max-sm:max-w-[220px]" />
           <div className="min-w-0 flex-1">
             <p className="text-14-r-p text-type-2">{t.description}</p>
-            {t.tags?.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{t.tags.map((g) => <Tag key={g} tone="muted" size="md">{g}</Tag>)}</div>}
+            {t.tags?.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{t.tags.map((g) => <Badge key={g} tone="muted" size="md">{g}</Badge>)}</div>}
             <dl className="mt-4 space-y-2">
               {sum.parts.map((p) => (
                 <div key={p.id} className="flex items-baseline justify-between gap-3 text-13-r">

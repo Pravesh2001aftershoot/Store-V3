@@ -139,7 +139,7 @@ function ClientGallery({ data }) {
   //   { kind: 'buy', photo, product?, variant? }        QuickBuy (product / variant: start on them)
   //   { kind: 'download', initial, pick?, size? }       DownloadPane
   //   { kind: 'size', mode, photo, size, remember? }    SizePrompt ('download' | 'change')
-  //   { kind: 'people' }                                FacePane (Find people, from the search pop-over)
+  //   { kind: 'people' }                                FacePane (Find people, from the faces in the search field)
   // Opening a panel replaces the one open. Only SizePrompt opens over the lightbox; every other panel
   // closes it. `closePanel(kind)` only closes that kind, so a panel closing late can't close the next.
   const [lightboxId, setLightboxId] = useState(null)

@@ -64,7 +64,7 @@ export const Field = forwardRef(function Field(
   const n = String(props.value ?? '').length
   const message = error && error !== true ? error : hint
   // The chips sit in their own row before the input. It stays where it is (new chips join on the right) and
-  // scrolls only when the visitor scrolls it; a fade marks each edge with chips cut off.
+  // scrolls only when the visitor scrolls it; an 8px fade marks each edge with chips cut off.
   const row = useRef(null)
   const chipCount = Children.count(chips)
   const [edges, setEdges] = useState({ left: false, right: false })
@@ -93,7 +93,10 @@ export const Field = forwardRef(function Field(
       className={cn(
         'w-full min-w-0 flex-1 bg-transparent text-(--ui--text-field) outline-none placeholder:text-(--ui--text-field-placeholder) [&::-webkit-search-cancel-button]:hidden',
         multiline ? 'resize-none' : 'h-full',
-        chipCount > 0 && !multiline && 'w-16 min-w-16', // with chips: at least 64px, growing into what's left
+        // With chips: the input takes only what the chips leave. Empty and at rest it folds away (and takes back the
+        // 8px gap), so the chips run right up to the end controls, 8px from them; focused, it keeps 12px for the
+        // caret; once something is typed, 64px.
+        chipCount > 0 && !multiline && (n > 0 ? 'min-w-16' : '-ml-2 w-0 focus:ml-0 focus:min-w-3'),
         'disabled:cursor-not-allowed disabled:text-(--ui--text-field-disabled)',
         align === 'center' && 'text-center',
         numeric && 'tabular-nums'
@@ -133,9 +136,9 @@ export const Field = forwardRef(function Field(
             onScroll={measure}
             className={cn(
               'no-scrollbar flex h-full min-w-0 shrink items-center gap-1.5 overflow-x-auto',
-              edges.left && edges.right ? '[mask-image:linear-gradient(to_right,transparent,black_16px,black_calc(100%-16px),transparent)]'
-              : edges.left ? '[mask-image:linear-gradient(to_right,transparent,black_16px)]'
-              : edges.right && '[mask-image:linear-gradient(to_left,transparent,black_16px)]'
+              edges.left && edges.right ? '[mask-image:linear-gradient(to_right,transparent,black_8px,black_calc(100%-8px),transparent)]'
+              : edges.left ? '[mask-image:linear-gradient(to_right,transparent,black_8px)]'
+              : edges.right && '[mask-image:linear-gradient(to_left,transparent,black_8px)]'
             )}
           >
             {chips}

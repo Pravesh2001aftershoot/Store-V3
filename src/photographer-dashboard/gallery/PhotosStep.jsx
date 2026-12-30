@@ -4,7 +4,7 @@ import {
   ArrowLeft, ArrowRight, Check, DotsThree, FolderSimple, Plus,
   ImageSquare, MagnifyingGlass, PencilSimple, Star, Trash, UploadSimple, X, EyeSlash, ArrowUUpLeft,
 } from '@phosphor-icons/react'
-import { Button, Field, IconButton, Menu, Tag, Tooltip } from '../../components/ui'
+import { Button, Field, IconButton, Menu, Badge, Tooltip } from '../../components/ui'
 import { cn, plural } from '../../lib/utils'
 import { notify } from '../../gallery/lib/actions'
 import { NAME_LIMIT } from '../../gallery/lib/library'
@@ -540,11 +540,11 @@ function Tile({ photo: p, selected, selecting, cover, over, dragging, draggable,
       </span>
       <span className="pointer-events-none absolute right-2 top-2 flex flex-col items-end gap-1">
         {cover && (
-          <Tag size="md" tone="dark" className="gap-1">
+          <Badge size="md" tone="dark" className="gap-1">
             <Star size={12} weight="fill" /> Cover
-          </Tag>
+          </Badge>
         )}
-        {p.uploaded && <Tag size="md" tone="neutral">New</Tag>}
+        {p.uploaded && <Badge size="md" tone="neutral">New</Badge>}
       </span>
       {showCollection && (
         <span className="pointer-events-none absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-scrim-60 to-transparent px-2 pb-1.5 pt-5 text-11-m text-static-white opacity-0 transition group-hover:opacity-100">

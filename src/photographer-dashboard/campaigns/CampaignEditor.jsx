@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ArrowLeft, CalendarBlank, EnvelopeSimple, Images, Lightning, Pause, Play, Rocket, SidebarSimple, Storefront, Ticket, UsersThree } from '@phosphor-icons/react'
-import { Button, Chip, IconButton, Tag } from '../../components/ui'
+import { Button, Chip, IconButton, Badge } from '../../components/ui'
 import { notify } from '../../gallery/lib/actions'
 import { BottomCTA, Empty, ease } from '../components/ui'
 import PreviewFrame from '../components/PreviewFrame'
@@ -113,7 +113,7 @@ function Workspace({ c, camps }) {
         <ArrowLeft size={16} />
       </Link>
       <div className="min-w-0 flex-1 text-14-m text-type-0"><InlineName value={c.name} onSave={(name) => edit({ name })} label="Campaign name" limit={60} /></div>
-      <Tag size="md" tone={STATUS[phase].tone} className="shrink-0 max-sm:hidden">{STATUS[phase].label}</Tag>
+      <Badge size="md" tone={STATUS[phase].tone} className="shrink-0 max-sm:hidden">{STATUS[phase].label}</Badge>
     </div>
   )
   const stage = (

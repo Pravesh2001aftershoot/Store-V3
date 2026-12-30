@@ -24,7 +24,8 @@ export const SLIDER_SIZES = Object.keys(SIZES)
  * A range slider. `label` (optional) sits on the left above the track, the formatted value on the right
  * (`showValue={false}` hides it). Without a label, pass `aria-label`. `startIcon` / `endIcon` (Phosphor
  * components) add ghost buttons either side that move the value by `nudge` (default 10 steps), as the
- * QuickBuy crop zoom does; name them with `startLabel` / `endLabel`. `disabled` greys it out.
+ * QuickBuy crop zoom does; name them with `startLabel` / `endLabel`. `disabled` swaps the label, value, track and
+ * thumb to their solid `-disabled` tokens.
  * `size`: `sm` · `md` (default) · `lg` · `xl` (touch: 40px tall hit area, 24px thumb, 40px ± buttons; store screens on phones).
  */
 export function Slider({
@@ -51,11 +52,11 @@ export function Slider({
   const by = nudge ?? step * 10
   const pct = max > min ? ((value - min) / (max - min)) * 100 : 0
   return (
-    <div className={cn(disabled && 'opacity-60', className)}>
+    <div className={className}>
       {label && (
         <label htmlFor={id} className="mb-2 flex items-center justify-between gap-3">
-          <span className="text-13-m text-(--ui--text-slider-label)">{label}</span>
-          {showValue && <span className="text-12-r tabular-nums text-(--ui--text-slider-value)">{format(value)}</span>}
+          <span className={cn('text-13-m', disabled ? 'text-(--ui--text-slider-label-disabled)' : 'text-(--ui--text-slider-label)')}>{label}</span>
+          {showValue && <span className={cn('text-12-r tabular-nums', disabled ? 'text-(--ui--text-slider-value-disabled)' : 'text-(--ui--text-slider-value)')}>{format(value)}</span>}
         </label>
       )}
       <div className="flex items-center gap-2">

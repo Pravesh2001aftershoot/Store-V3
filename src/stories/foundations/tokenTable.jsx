@@ -1,4 +1,4 @@
-// Shared "Tokens (L1)" tables for the Foundations stories (Button, IconButton, Chip, Tabs, Tag, Badge,
+// Shared "Tokens (L1)" tables for the Foundations stories (Button, IconButton, Chip, Tabs, Badge,
 // CountBadge, Field, Select, Menu, Checkbox, Radio). Each cell shows a live swatch of the component token (the checker shows transparency), its name,
 // and the semantic token it points at, read from the stylesheet. Inside data-theme="dark" (the Theme control) it shows
 // the dark mapping where the component has one (src/index.css, the dark mapping after L1 · Dark).

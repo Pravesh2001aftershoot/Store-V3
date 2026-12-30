@@ -13,7 +13,7 @@ A choice card: one choice picked from a short list, showing a title, a descripti
 1. **Card**: a `role="radio"` button.
 2. **Radio dot** (optional): the `Radio` ring at the start or end.
 3. **Icon / media** (optional): a Phosphor icon (filled while selected) or any visual.
-4. **Title**: the choice's name; may hold a `Tag` or an ⓘ.
+4. **Title**: the choice's name; may hold a `Badge` (`xs`) or an ⓘ.
 5. **Description** (optional): a quieter line.
 6. **Aside** (optional): right-hand content, usually a price.
 
@@ -43,7 +43,7 @@ A choice card: one choice picked from a short list, showing a title, a descripti
 | `size` | `sm` · `md` · `lg` | `md` | See Sizes. |
 | `titleTone` | `default` · `soft` | `default` | `soft`: the title reads `--ui--text-choice-title-soft` (`type-1`) in place of `--ui--text-choice-title` (`type-0`), in every state. Quick buy's product rows use it so the name sits quieter than the `16-SB` price. Not for `plain`. |
 | `titleSize` | `sm` · `md` · `lg` | follows `size` | The title's type on its own: `sm` `13-M`, `md` `14-M`, `lg` `16-SB`. Padding and icon still follow `size`. Quick buy's package rows use `lg` so the name matches the `16-SB` price under it. |
-| `disabled` | boolean | | 50% opacity, not clickable. |
+| `disabled` | boolean | | Solid `-disabled` colours: edge `edge-5` (`edge-3` while selected), title, description, aside, icon and caret `type-3`, the radio or checkbox disabled, a drawn CTA `aria-disabled`; a `thumbnail` photo fades to 50%. Not clickable. |
 | `children` | node | | Extra content under the description. |
 | `...props` | | | `onClick` and other button props. |
 
@@ -71,7 +71,7 @@ Layouts: `row` (default: dot, icon, text, aside in a line) and `tile` (icon or m
 
 ### Tokens (L1)
 
-`--ui--surface-choice[-hover|-selected]`, `--ui--border-choice[-hover|-selected|-focus]`, `--ui--ring-choice-offset` (→ `surface-1`, the plain row's focus-ring gap), `--ui--text-choice-{title|title-plain|title-soft|description|aside}`, `--ui--surface-choice-thumb` (→ `surface-3`, the thumbnail's fill while its image loads) in `src/index.css`. The dot reads the Radio tokens. Storybook: Foundations/ChoiceCard › Tokens (L1).
+`--ui--surface-choice[-hover|-selected]`, `--ui--border-choice[-hover|-selected|-focus]`, `--ui--ring-choice-offset` (→ `surface-1`, the plain row's focus-ring gap), `--ui--text-choice-{title|title-plain|title-soft|description|aside}`, `--ui--surface-choice-thumb` (→ `surface-3`, the thumbnail's fill while its image loads), and for `disabled` `--ui--border-choice-disabled` (→ `edge-5`), `--ui--border-choice-selected-disabled` (→ `edge-3`), `--ui--text-choice-disabled` (→ `type-3`, every text part) in `src/index.css`. The dot reads the Radio tokens. Storybook: Foundations/ChoiceCard › Tokens (L1).
 
 ## States
 
@@ -81,7 +81,7 @@ Layouts: `row` (default: dot, icon, text, aside in a line) and `tile` (icon or m
 | Hover | Pointer over | `surface-2` | | `edge-3` | |
 | Focus-visible | Keyboard | | | 2px `edge-focus` ring (plain: with a 2px offset) | |
 | Selected | `selected` | `surface-2` | Icon filled; plain title `type-0` | `edge-0` | `aria-checked="true"`, dot filled |
-| Disabled | `disabled` | | | | 50% opacity, no pointer events |
+| Disabled | `disabled` | unchanged | `type-3` | `edge-5`; selected `edge-3` | No pointer events; radio / checkbox disabled; thumbnail photo 50% |
 
 ## Spacing and layout
 

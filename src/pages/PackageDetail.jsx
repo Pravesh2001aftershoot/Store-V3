@@ -69,7 +69,7 @@ export function PackageView({ pkg: given, preview = false }) {
                 className={`relative overflow-hidden rounded-2xl ${i === 0 && pkg.slots.length % 2 ? 'col-span-2' : ''}`}
               >
                 <ProductMockup product={product} variant={defaultVariant(product, s.variant)} className={i === 0 && pkg.slots.length % 2 ? 'aspect-[16/10]' : 'aspect-square'} />
-                <Badge className="absolute left-3 top-3">
+                <Badge tone="overlay" className="absolute left-3 top-3">
                   {s.qty} × {product.name}
                 </Badge>
               </motion.div>

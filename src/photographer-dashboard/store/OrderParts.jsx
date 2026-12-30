@@ -1,5 +1,5 @@
 import { CreditCard, Money, PaypalLogo, StripeLogo } from '@phosphor-icons/react'
-import { Tag } from '../../components/ui'
+import { Badge } from '../../components/ui'
 import { cn } from '../../lib/utils'
 import { LINE_STATUSES, METHODS, statusOf } from './orders'
 
@@ -21,11 +21,11 @@ export function MethodLabel({ method, className }) {
 /** Pending (warn), Confirmed (success), Cancelled (neutral) or Failed (danger). */
 export function OrderStatusTag({ status, className }) {
   const s = statusOf(status)
-  return <Tag tone={s.tone} className={className}>{s.label}</Tag>
+  return <Badge size="xs" tone={s.tone} className={className}>{s.label}</Badge>
 }
 
 /** One item's delivery status (see LINE_STATUSES). */
 export function LineStatusTag({ status, className }) {
   const s = LINE_STATUSES[status]
-  return <Tag tone={s.tone} className={className}>{s.label}</Tag>
+  return <Badge size="xs" tone={s.tone} className={className}>{s.label}</Badge>
 }

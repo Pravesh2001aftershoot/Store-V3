@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowLeft, SidebarSimple } from '@phosphor-icons/react'
-import { IconButton, Tag } from '../../components/ui'
+import { IconButton, Badge } from '../../components/ui'
 import PreviewFrame, { PreviewTools } from '../../photographer-dashboard/components/PreviewFrame'
 import { photos } from '../../data/gallery'
 import { specDocs } from '../../../.storybook/specDocs'
@@ -51,7 +51,7 @@ export const WithHeading = {
       <span className="flex min-w-0 items-center gap-2">
         <IconButton variant="clear" size="sm" icon={ArrowLeft} label="Back" />
         <span className="truncate text-14-m text-type-0">Spring mini sessions</span>
-        <Tag tone="muted" size="md">Draft</Tag>
+        <Badge tone="muted" size="md">Draft</Badge>
       </span>
     ),
     actions: <IconButton variant="clear" size="sm" icon={SidebarSimple} label="Hide editor panel" />,

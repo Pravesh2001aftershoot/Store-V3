@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { ClockCounterClockwise, MagnifyingGlass, Storefront, X } from '@phosphor-icons/react'
-import { Button, Chip, Eyebrow, Field, IconButton, Popover, Tag } from '../../components/ui'
+import { ClockCounterClockwise, MagnifyingGlass, Storefront, UserFocus, X } from '@phosphor-icons/react'
+import { Button, Chip, Eyebrow, Field, IconButton, Popover, Badge } from '../../components/ui'
 import { galleryTags, isShortcutWord, joinQuery, matchProducts, matchShortcuts, normalise, parseQuery, queryText, splitQuery, suggestions, toggleTag, withoutShortcut } from '../lib/search'
 import { FaceStack } from './FacePane'
 
@@ -61,7 +61,7 @@ function SearchStatus({ q, matches, people, shortcuts }) {
     <div className="flex flex-wrap items-center gap-1.5">
       <span className="mr-1 text-12-r text-type-3">Looking for</span>
       {concepts.map((c) => (
-        <Tag key={c.id} tone="muted" size="md">{c.label}</Tag>
+        <Badge key={c.id} tone="muted" size="md">{c.label}</Badge>
       ))}
       <span className="ml-auto text-12-r tabular-nums text-type-2">
         {matches === 0 ? (people ? 'None with these people' : 'No photos') : `${matches} photo${matches === 1 ? '' : 's'}`}
@@ -94,8 +94,8 @@ function SearchStatus({ q, matches, people, shortcuts }) {
  * `places` (`[{ id, label, icon?, onSelect }]`: the collections, then the client's sets with `Stack`) shows as Sets chips (the
  * first six while empty, the ones whose names hold a typed word once typing); tapping one empties the search,
  * closes this and opens it.
- * `onPeople` (face search on) adds "Find people" with `faces` at the end,
- * which closes this and opens the people panel. className is for layout only (on the trigger's wrapper).
+ * `onPeople` (face search on) puts "Find people" at the end of the field: `faces` (the chosen people, else the
+ * key faces) as a stack of avatars, lit while `people` > 0; it closes this and opens the people panel. className is for layout only (on the trigger's wrapper).
  */
 export function SearchBox({ photos, q, onQ, matches, people = 0, faces = [], shortcuts = [], recent = [], onRecent, onClearRecent, places = [], onPeople, open, onOpenChange, trigger, width = 440, className }) {
   const input = useRef(null)
@@ -143,6 +143,16 @@ export function SearchBox({ photos, q, onQ, matches, people = 0, faces = [], sho
     </Chip>
   ))
 
+  // Face search's entry, at the end of the field: the faces (the chosen people, else the key faces), or a
+  // UserFocus icon when there are none. It closes this and opens the people panel.
+  const people_ = (close) => faces.length > 0 ? (
+    <Button variant="ghost" size="md" active={people > 0} aria-label="Find people" title="Find people" aria-haspopup="dialog" onMouseDown={(e) => e.preventDefault()} onClick={() => { close(); onPeople() }} className="px-1">
+      <FaceStack ids={faces} size="xs" />
+    </Button>
+  ) : (
+    <IconButton variant="ghost" size="sm" icon={UserFocus} label="Find people" active={people > 0} aria-haspopup="dialog" onMouseDown={(e) => e.preventDefault()} onClick={() => { close(); onPeople() }} />
+  )
+
   const field = ({ close, ...props }) => (
     <Field
       ref={input}
@@ -157,7 +167,12 @@ export function SearchBox({ photos, q, onQ, matches, people = 0, faces = [], sho
       value={draft}
       // A comma in the typed words ends a keyword: joined back, the part before it reads as a chip.
       onChange={(e) => { onQ(joinQuery(chips, e.target.value)); onOpenChange(true) }}
-      trailing={typed ? <IconButton variant="ghost" size="sm" icon={X} label="Clear search" onClick={() => { onQ(''); focus() }} /> : undefined}
+      trailing={typed || onPeople ? (
+        <span className="flex items-center gap-0.5">
+          {typed && <IconButton variant="ghost" size="sm" icon={X} label="Clear search" onClick={() => { onQ(''); focus() }} />}
+          {onPeople && people_(close)}
+        </span>
+      ) : undefined}
       onKeyDown={(e) => {
         if (e.key === 'Enter') { e.preventDefault(); if (draft.trim()) onQ(joinQuery([...chips, draft.trim()])); close(); input.current?.blur() }
         if (e.key === 'Escape') input.current?.blur()
@@ -234,14 +249,6 @@ export function SearchBox({ photos, q, onQ, matches, people = 0, faces = [], sho
                 </Chip>
               ))}
             </ChipGroup>
-          )}
-          {onPeople && (
-            <div className="-mx-4 border-t border-border px-2 pt-2">
-              <Button variant="ghost" size="lg" onClick={() => { shut(); onPeople() }} className="w-full justify-start">
-                Find people
-                {faces.length > 0 && <span className="ml-2 inline-flex align-middle"><FaceStack ids={faces} size="xs" /></span>}
-              </Button>
-            </div>
           )}
           {sheet && (
             <Button size="xl" className="w-full" onClick={shut}>

@@ -121,8 +121,8 @@ function useDockVisible(navRef, enabled) {
  * buckets, and the entry to the store. A set opens like a bucket: `view` is `set:<id>`.
  * Search by words (`find`: `{ photos, q, onQ, matches }`, left out when the photos aren't labelled) is a
  * `SearchBox`: the field itself on desktop, a magnifier on tablet, Search in the phone dock; it filters the grid
- * as you type. People (`onPeople`, left out when face search is off) opens the people panel: from "Find people"
- * in the search pop-over (with `searchFaces`, the key faces), or its own button when there's no word search.
+ * as you type. People (`onPeople`, left out when face search is off) opens the people panel: from the faces at the
+ * end of the search field (the chosen people, else `searchFaces`, the key faces), or its own button when there's no word search.
  * Results open like a bucket (`view` is `search`), described by `search` ({ q, ids, mode }).
  * Download (`onDownload(initial?)`, left out when the photographer has turned downloads off) opens the download
  * pane, on `initial` when given. The search pop-over also offers Favourites, Hidden and Download when the words
@@ -327,7 +327,7 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
                 <SearchBox
                   {...find}
                   people={people}
-                  faces={searchFaces}
+                  faces={people ? search.ids : searchFaces}
                   shortcuts={shortcuts}
                   places={places}
                   onPeople={onPeople}
@@ -339,10 +339,10 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
                   )}
                 />
               ) : null}
-              {onPeople && (
-                // Face search's own entry, right of the search field (or magnifier). With word search on, it's lit
-                // only while the panel is open or the search has people in it.
-                <BarButton onClick={onPeople} aria-haspopup="dialog" aria-expanded={peopleOpen} active={peopleOpen || (showSearch && (!find || people > 0))} icon={UserFocus} label="Find people" />
+              {onPeople && !find && (
+                // Face search alone (no word search): its own button. With word search, it's the faces at the end
+                // of the search field instead.
+                <BarButton onClick={onPeople} aria-haspopup="dialog" aria-expanded={peopleOpen} active={peopleOpen || showSearch} icon={UserFocus} label="Find people" />
               )}
               {canHide && (
                 <BarButton
@@ -406,7 +406,7 @@ export default function NavBar({ navRef, collections, collection, onCollection, 
       {dock}
       {/* Phones: the search sheet, opened from the dock. */}
       {isPhone && find && (
-        <SearchBox {...find} people={people} faces={searchFaces} shortcuts={shortcuts} places={places} onPeople={onPeople} open={findOpen} onOpenChange={setFindOpen} trigger={() => null} />
+        <SearchBox {...find} people={people} faces={people ? search.ids : searchFaces} shortcuts={shortcuts} places={places} onPeople={onPeople} open={findOpen} onOpenChange={setFindOpen} trigger={() => null} />
       )}
     </div>
   )

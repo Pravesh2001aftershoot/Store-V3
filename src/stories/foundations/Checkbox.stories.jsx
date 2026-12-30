@@ -1,18 +1,13 @@
 import { useState } from 'react'
-import { Checkbox } from '../../components/ui'
+import { Checkbox, ChoiceCard } from '../../components/ui'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/Checkbox.md?raw'
 import { PartTokens, TokenIntro } from './tokenTable'
 
+// A checkbox row is a ChoiceCard (control="checkbox", variant="row"); the box inside it is this visual-only Checkbox.
 function Row({ label, hint, start = false, disabled }) {
   const [on, setOn] = useState(start)
-  return (
-    <button role="checkbox" aria-checked={on} disabled={disabled} onClick={() => setOn(!on)}
-      className="flex w-full items-start gap-3 rounded-xl px-2 py-2 text-left outline-none transition hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40">
-      <Checkbox checked={on} className="mt-0.5" />
-      <span><span className="block text-14-m text-type-0">{label}</span>{hint && <span className="block text-12-r text-type-2">{hint}</span>}</span>
-    </button>
-  )
+  return <ChoiceCard control="checkbox" variant="row" indicator="start" selected={on} onClick={() => setOn(!on)} title={label} description={hint} disabled={disabled} />
 }
 
 export default {
@@ -27,7 +22,7 @@ export const Playground = {}
 export const States = {
   render: () => (
     <div className="flex items-center gap-4">
-      <Checkbox checked={false} /><Checkbox checked /><Checkbox indeterminate /><span className="opacity-40"><Checkbox checked={false} /></span><span className="opacity-40"><Checkbox checked /></span><span className="opacity-40"><Checkbox indeterminate /></span>
+      <Checkbox checked={false} /><Checkbox checked /><Checkbox indeterminate /><Checkbox checked={false} disabled /><Checkbox checked disabled /><Checkbox indeterminate disabled />
       <span className="text-12-r text-type-2">off · on · indeterminate · disabled off · disabled on · disabled indeterminate</span>
     </div>
   ),
@@ -81,7 +76,7 @@ export const Tokens = {
     <div className="space-y-4">
       <TokenIntro><code>--ui--{'{surface|text|border}'}-checkbox[-{'{part}'}][-{'{state}'}]</code>. Hover and focus only apply when the Checkbox is a full control (<code>onChange</code>); the visual-only box takes its row's.</TokenIntro>
       <div className="flex gap-3"><Checkbox checked={false} /><Checkbox checked /></div>
-      <PartTokens groups={[['off', ['surface-checkbox', 'border-checkbox', 'border-checkbox-hover', 'border-checkbox-focus']], ['checked', ['surface-checkbox-checked', 'border-checkbox-checked', 'text-checkbox-checked']], ['label', ['text-checkbox-label', 'text-checkbox-label-checked']]]} />
+      <PartTokens groups={[['off', ['surface-checkbox', 'border-checkbox', 'border-checkbox-hover', 'border-checkbox-focus']], ['checked', ['surface-checkbox-checked', 'border-checkbox-checked', 'text-checkbox-checked']], ['disabled', ['border-checkbox-disabled', 'surface-checkbox-checked-disabled', 'border-checkbox-checked-disabled']], ['label', ['text-checkbox-label', 'text-checkbox-label-checked', 'text-checkbox-label-disabled']]]} />
     </div>
   ),
 }

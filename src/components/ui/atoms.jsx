@@ -195,41 +195,6 @@ export const Chip = forwardRef(function Chip({ selected = false, size = 'md', co
   )
 })
 
-/* ── Tag ──────────────────────────────────────────────────────────────────── */
-
-const TAG_TONES = {
-  // Quiet labels in dashboard rows: "Hidden", "Edited", "Draft"
-  muted: 'bg-(--ui--surface-tag-muted) text-(--ui--text-tag-muted)',
-  // "Free"
-  neutral: 'bg-(--ui--surface-tag-neutral) text-(--ui--text-tag-neutral) ring-(length:--stroke) ring-(color:--ui--border-tag-neutral)',
-  // A price: "$15", "from $9"
-  dark: 'bg-(--ui--surface-tag-dark) text-(--ui--text-tag-dark)',
-  // "Yours", "Confirmed", "Delivered"
-  success: 'bg-(--ui--surface-tag-success) text-(--ui--text-tag-success)',
-  // Needs attention: "Pending", "Awaiting payment"
-  warn: 'bg-(--ui--surface-tag-warn) text-(--ui--text-tag-warn)',
-  // Went wrong: "Failed", "Not charged"
-  danger: 'bg-(--ui--surface-tag-danger) text-(--ui--text-tag-danger)',
-  // On its way: "Shipped"
-  info: 'bg-(--ui--surface-tag-info) text-(--ui--text-tag-info)',
-}
-
-const TAG_SIZES = {
-  // 16px: next to titles and prices.
-  sm: 'py-0.5',
-  // 20px: inside dashboard list rows and tiles.
-  md: 'h-5',
-}
-
-/**
- * Short status or price label next to a title (SizePrompt price tags, order statuses, dashboard rows). Not interactive.
- * `corner`: `pill` (default), `rounded` (4px) or `sharp`.
- */
-export function Tag({ tone = 'neutral', size = 'sm', corner: cornerProp, className, children }) {
-  const corner = useCorner(cornerProp)
-  return <span className={cn('inline-flex shrink-0 items-center px-2 text-11-sb tabular-nums', cornerClass(corner), TAG_SIZES[size], TAG_TONES[tone], className)}>{children}</span>
-}
-
 /* ── CountBadge ───────────────────────────────────────────────────────────── */
 
 const COUNT_SIZES = {
@@ -273,7 +238,7 @@ export function CountBadge({ count, max = 999, size = 'sm', tone = 'dark', corne
 
 /**
  * On/off toggle: a 40 × 24px track with a 20px knob that slides right when on. `label` names it (aria-label);
- * put the visible label beside it. Disabled fades to 40%. Reads the L1 switch tokens (src/index.css).
+ * put the visible label beside it. Disabled swaps the track and knob to their solid `-disabled` tokens. Reads the L1 switch tokens (src/index.css).
  */
 export function Switch({ checked, onChange, label, disabled, className }) {
   return (
@@ -285,14 +250,14 @@ export function Switch({ checked, onChange, label, disabled, className }) {
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(
-        'relative h-6 w-10 shrink-0 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40',
+        'relative h-6 w-10 shrink-0 rounded-full transition-colors disabled:cursor-not-allowed',
         'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-(--ui--border-switch-focus)',
-        checked ? 'bg-(--ui--surface-switch-checked)' : 'bg-(--ui--surface-switch)',
+        disabled ? (checked ? 'bg-(--ui--surface-switch-checked-disabled)' : 'bg-(--ui--surface-switch-disabled)') : checked ? 'bg-(--ui--surface-switch-checked)' : 'bg-(--ui--surface-switch)',
         className
       )}
     >
       <motion.span
-        className={cn('absolute left-0.5 top-0.5 h-5 w-5 rounded-full shadow-[0_1px_2px_rgba(0,0,0,.2)] transition-colors', checked ? 'bg-(--ui--surface-switch-thumb-checked)' : 'bg-(--ui--surface-switch-thumb)')}
+        className={cn('absolute left-0.5 top-0.5 h-5 w-5 rounded-full shadow-[0_1px_2px_rgba(0,0,0,.2)] transition-colors', disabled ? (checked ? 'bg-(--ui--surface-switch-thumb-checked-disabled)' : 'bg-(--ui--surface-switch-thumb-disabled)') : checked ? 'bg-(--ui--surface-switch-thumb-checked)' : 'bg-(--ui--surface-switch-thumb)')}
         initial={false}
         animate={{ x: checked ? 16 : 0 }}
         transition={{ duration: 0.25, ease }}
@@ -303,11 +268,20 @@ export function Switch({ checked, onChange, label, disabled, className }) {
 
 /* ── Checkbox and Radio ───────────────────────────────────────────────────── */
 
-/** The 20px box. `hover` darkens its edge while the row around it is hovered (a `group`). Indeterminate shows a dash in the checked colours. */
-function CheckboxBox({ checked, indeterminate, hover, className }) {
+/** The 20px box. `hover` darkens its edge while the row around it is hovered (a `group`). Indeterminate shows a dash in the checked colours. `disabled` uses the solid `-disabled` tokens. */
+function CheckboxBox({ checked, indeterminate, hover, disabled, className }) {
   const on = checked || indeterminate
   return (
-    <span aria-hidden className={cn('grid h-5 w-5 shrink-0 place-items-center rounded-sm border-(length:--stroke) transition', on ? 'border-(color:--ui--border-checkbox-checked) bg-(--ui--surface-checkbox-checked) text-(--ui--text-checkbox-checked)' : cn('border-(color:--ui--border-checkbox) bg-(--ui--surface-checkbox)', hover && 'group-hover:border-(color:--ui--border-checkbox-hover)'), className)}>
+    <span
+      aria-hidden
+      className={cn(
+        'grid h-5 w-5 shrink-0 place-items-center rounded-sm border-(length:--stroke) transition',
+        on
+          ? cn('text-(--ui--text-checkbox-checked)', disabled ? 'border-(color:--ui--border-checkbox-checked-disabled) bg-(--ui--surface-checkbox-checked-disabled)' : 'border-(color:--ui--border-checkbox-checked) bg-(--ui--surface-checkbox-checked)')
+          : cn('bg-(--ui--surface-checkbox)', disabled ? 'border-(color:--ui--border-checkbox-disabled)' : cn('border-(color:--ui--border-checkbox)', hover && 'group-hover:border-(color:--ui--border-checkbox-hover)')),
+        className
+      )}
+    >
       <AnimatePresence>
         {on && (
           <motion.span key={indeterminate ? 'dash' : 'tick'} className="grid" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={{ duration: 0.2, ease }}>
@@ -328,9 +302,10 @@ function CheckboxBox({ checked, indeterminate, hover, className }) {
  * - `indeterminate`: some but not all of a group are ticked ("Select all" over a partly picked list). Shows a
  *   dash in the checked colours and sets `aria-checked="mixed"`; clicking it calls `onChange(true)`. It wins
  *   over `checked`.
+ * - `disabled`: the box and label take their solid `-disabled` tokens (no fade). The visual-only box takes it too.
  */
 export function Checkbox({ checked, indeterminate = false, onChange, disabled, className, children }) {
-  if (!onChange) return <CheckboxBox checked={checked} indeterminate={indeterminate} className={className} />
+  if (!onChange) return <CheckboxBox checked={checked} indeterminate={indeterminate} disabled={disabled} className={className} />
   return (
     <button
       type="button"
@@ -338,9 +313,9 @@ export function Checkbox({ checked, indeterminate = false, onChange, disabled, c
       aria-checked={indeterminate ? 'mixed' : !!checked}
       disabled={disabled}
       onClick={() => onChange(indeterminate ? true : !checked)}
-      className={cn('group flex items-center gap-2 text-left text-14-r outline-none transition disabled:pointer-events-none disabled:opacity-40 focus-visible:[&>span:first-child]:ring-2 focus-visible:[&>span:first-child]:ring-(color:--ui--border-checkbox-focus) focus-visible:[&>span:first-child]:ring-offset-2 [&>span:first-child]:ring-offset-(color:--ui--ring-checkbox-offset)', checked || indeterminate ? 'text-(--ui--text-checkbox-label-checked)' : 'text-(--ui--text-checkbox-label)', className)}
+      className={cn('group flex items-center gap-2 text-left text-14-r outline-none transition disabled:pointer-events-none focus-visible:[&>span:first-child]:ring-2 focus-visible:[&>span:first-child]:ring-(color:--ui--border-checkbox-focus) focus-visible:[&>span:first-child]:ring-offset-2 [&>span:first-child]:ring-offset-(color:--ui--ring-checkbox-offset)', disabled ? 'text-(--ui--text-checkbox-label-disabled)' : checked || indeterminate ? 'text-(--ui--text-checkbox-label-checked)' : 'text-(--ui--text-checkbox-label)', className)}
     >
-      <CheckboxBox checked={checked} indeterminate={indeterminate} hover />
+      <CheckboxBox checked={checked} indeterminate={indeterminate} hover disabled={disabled} />
       {children != null && <span className="flex items-center">{children}</span>}
     </button>
   )
@@ -353,14 +328,14 @@ const RADIO_SIZES = {
   md: { ring: 'h-5 w-5', dot: 'h-2.5 w-2.5' },
 }
 
-/** The radio ring and dot (SizePrompt cards). Visual only, like `Checkbox`: the card carries `role="radio"`. */
-export function Radio({ checked, size = 'md', className }) {
+/** The radio ring and dot (SizePrompt cards). Visual only, like `Checkbox`: the card carries `role="radio"`. `disabled` uses the solid `-disabled` tokens. */
+export function Radio({ checked, size = 'md', disabled, className }) {
   const s = RADIO_SIZES[size]
   return (
-    <span aria-hidden className={cn('grid shrink-0 place-items-center rounded-full border-(length:--stroke) transition', s.ring, checked ? 'border-(color:--ui--border-radio-checked)' : 'border-(color:--ui--border-radio)', className)}>
+    <span aria-hidden className={cn('grid shrink-0 place-items-center rounded-full border-(length:--stroke) transition', s.ring, checked ? (disabled ? 'border-(color:--ui--border-radio-checked-disabled)' : 'border-(color:--ui--border-radio-checked)') : disabled ? 'border-(color:--ui--border-radio-disabled)' : 'border-(color:--ui--border-radio)', className)}>
       <AnimatePresence>
         {checked && (
-          <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={{ duration: 0.2, ease }} className={cn('rounded-full bg-(--ui--surface-radio-dot)', s.dot)} />
+          <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={{ duration: 0.2, ease }} className={cn('rounded-full', disabled ? 'bg-(--ui--surface-radio-dot-disabled)' : 'bg-(--ui--surface-radio-dot)', s.dot)} />
         )}
       </AnimatePresence>
     </span>

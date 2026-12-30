@@ -25,7 +25,7 @@ const allShortcuts = (onAction) => [
 ]
 
 /** As the nav holds it: the words, the open state, and the count of photos they find (the grid itself is left out here). */
-function Demo({ q: startQ = '', open: startOpen = false, withPeople = true, withShortcuts = true, withPlaces = true, recent: startRecent = [], mode = 'field', onPeople, onAction, onPlace }) {
+function Demo({ q: startQ = '', open: startOpen = false, withPeople = true, withShortcuts = true, withPlaces = true, recent: startRecent = [], chosen = 0, mode = 'field', onPeople, onAction, onPlace }) {
   const [q, setQ] = useState(startQ)
   const [recent, setRecent] = useState(startRecent)
   const [open, setOpen] = useState(startOpen)
@@ -40,7 +40,8 @@ function Demo({ q: startQ = '', open: startOpen = false, withPeople = true, with
         q={q}
         onQ={setQ}
         matches={matches}
-        faces={withPeople ? faces : []}
+        people={withPeople ? chosen : 0}
+        faces={withPeople ? (chosen ? people.slice(3, 3 + chosen).map((p) => p.id) : faces) : []}
         onPeople={withPeople ? onPeople : undefined}
         shortcuts={withShortcuts ? allShortcuts(onAction) : []}
         places={withPlaces ? places(onPlace) : []}
@@ -60,11 +61,12 @@ export default {
   title: 'Gallery/SearchBox',
   component: SearchBox,
   parameters: { ...specDocs(spec), layout: 'fullscreen', docs: { ...specDocs(spec).docs, story: { inline: false, height: '600px' } } },
-  args: { q: '', open: false, withPeople: true, withShortcuts: true, withPlaces: true, recent: [], mode: 'field', onPeople: fn(), onAction: fn(), onPlace: fn() },
+  args: { q: '', open: false, withPeople: true, withShortcuts: true, withPlaces: true, recent: [], chosen: 0, mode: 'field', onPeople: fn(), onAction: fn(), onPlace: fn() },
   argTypes: {
     q: { control: 'text', description: 'Story only: the words it starts with; each keyword followed by a comma is a chip' },
     open: { control: 'boolean', description: 'Story only: starts with the pop-over open' },
-    withPeople: { control: 'boolean', description: 'Story only: face search on (passes onPeople: “Find people” at the end)' },
+    withPeople: { control: 'boolean', description: 'Story only: face search on (passes onPeople: the key faces at the end of the field open Find people)' },
+    chosen: { control: { type: 'range', min: 0, max: 3 }, description: 'Story only: people already chosen (the field shows their faces, on the pressed fill)' },
     withShortcuts: { control: 'boolean', description: 'Story only: passes `shortcuts` (Favourites, Hidden photos, Download photos), shown as “Go to” rows when the words name them' },
     withPlaces: { control: 'boolean', description: 'Story only: passes `places` (four collections and a client set), shown as Sets chips' },
     recent: { control: 'object', description: 'Story only: the recent searches it starts with (Recent chips while the field is empty)' },
@@ -95,6 +97,8 @@ export const Actions = { name: 'An action (“fav”)', args: { open: true, q: '
 export const ActionsAndProducts = { name: 'An action and products (“download”)', args: { open: true, q: 'download' } }
 /** Product words add “In the store” rows that open the product page. */
 export const Products = { name: 'Products (“canvas”)', args: { open: true, q: 'canvas' } }
-export const NoFaces = { name: 'Face search off (no Find people)', args: { open: true, withPeople: false } }
+/** People already chosen: the field's Find people button shows them instead of the key faces, on the pressed fill. */
+export const PeopleChosen = { name: 'People chosen (their faces in the field)', args: { chosen: 2 } }
+export const NoFaces = { name: 'Face search off (no faces in the field)', args: { open: true, withPeople: false } }
 export const Tablet = { name: 'Tablet (magnifier, field inside)', args: { mode: 'icon', open: true }, globals: { viewport: { value: 'tablet' } } }
 export const Phone = { name: 'Phone (bottom sheet)', args: { mode: 'sheet', open: true, q: 'Flowers, ' }, globals: { viewport: { value: 'phone' } } }

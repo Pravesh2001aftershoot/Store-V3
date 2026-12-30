@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { CaretDown, Check, CopySimple, CornersOut, DotsThree, DotsThreeVertical, EyeSlash, FolderSimple, Image as ImageIcon, PencilSimple, Plus, Star, Trash, X } from '@phosphor-icons/react'
-import { Button, Field, IconButton, Menu, Tag } from '../../components/ui'
+import { Button, Field, IconButton, Menu, Badge } from '../../components/ui'
 import { LIMITS, useGalleries } from '../../data/galleries'
 import { notify } from '../../gallery/lib/actions'
 import { NAME_LIMIT } from '../../gallery/lib/library'
@@ -211,7 +211,7 @@ function Panel({ ws, onClose }) {
         <div className="min-w-0 flex-1 text-18-m text-type-0">
           <InlineName value={ws.gallery.title} limit={LIMITS.title} label="Album name" onSave={(v) => update(ws.gallery.id, { title: v })} />
         </div>
-        {ws.meta.status === 'published' ? <Tag size="md" tone="success" className="shrink-0">Published</Tag> : <Tag size="md" tone="muted" className="shrink-0">Draft</Tag>}
+        {ws.meta.status === 'published' ? <Badge size="md" tone="success" className="shrink-0">Published</Badge> : <Badge size="md" tone="muted" className="shrink-0">Draft</Badge>}
       </div>
 
       {/* Images / Videos, Full view */}
@@ -413,9 +413,9 @@ function PanelTile({
         />
       </div>
       {cover && (
-        <Tag size="md" tone="dark" className={cn('pointer-events-none absolute right-2 top-2 gap-1', !selecting && 'group-hover:opacity-0 group-focus-within:opacity-0')}>
+        <Badge size="md" tone="dark" className={cn('pointer-events-none absolute right-2 top-2 gap-1', !selecting && 'group-hover:opacity-0 group-focus-within:opacity-0')}>
           <Star size={12} weight="fill" /> Cover
-        </Tag>
+        </Badge>
       )}
       {!selecting && (
         <div className="absolute inset-0 flex flex-col justify-between bg-scrim-60 p-2 opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">

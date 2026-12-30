@@ -706,7 +706,7 @@ function ReviewStep({ state, slots, goCrop, total, compareAt, noCrop }) {
             <p className="text-24-m max-sm:text-20-m">{money(total)}</p>
           </div>
           {compareAt && (
-            <Badge tone="success" size={phone ? 'md' : 'sm'} className="border-0 py-1">
+            <Badge tone="success" size={phone ? 'lg' : 'sm'} className="border-0 py-1">
               <Tag size={12} /> You save {money(compareAt - total)}
             </Badge>
           )}

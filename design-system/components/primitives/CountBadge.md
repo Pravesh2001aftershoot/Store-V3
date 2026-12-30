@@ -76,7 +76,7 @@ Digits only.
 ## Usage
 
 - **Do:** use `sm` on 32–40px buttons and `md` on dock icons.
-- **Don't:** use it for words; use `Tag` or `Badge`.
+- **Don't:** use it for words; use `Badge`.
 
 ## Known gaps
 

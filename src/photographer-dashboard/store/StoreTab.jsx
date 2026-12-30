@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Reorder, animate, motion, useDragControls, useMotionValue } from 'framer-motion'
 import { ArrowCounterClockwise, ArrowSquareOut, ArrowsDownUp, CaretLeft, PencilSimpleLine, DotsSixVertical, HandHeart, Images, Lightning, Package as PackageIcon, Plus, Rows, SquaresFour, Storefront, Truck } from '@phosphor-icons/react'
-import { Button, IconButton, Switch, Tabs, Tag, Tooltip, Dialog } from '../../components/ui'
+import { Button, IconButton, Switch, Tabs, Badge, Tooltip, Dialog } from '../../components/ui'
 import { ProductImage } from '../../components/ProductMockup'
 import { productById } from '../../data/catalog'
 import { cn, money, plural } from '../../lib/utils'
@@ -505,7 +505,7 @@ function productInfo(p, s) {
     own, now, was, category,
     sizes: plural(sizes, p.digital ? 'file' : 'size'),
     kind: p.digital ? (p.mode === 'gallery' ? 'Every photo' : 'Unlocks High res') : MODE[p.mode],
-    tags: <>{p.hidden && <Tag size="md" tone="muted">Hidden</Tag>}{own && !p.hidden && <Tag size="md" tone="dark">Yours</Tag>}{s.isEdited(p.id) && !p.hidden && <Tag size="md" tone="success">Edited</Tag>}{p.badge && !p.hidden && <Tag size="md" tone="muted" className="max-sm:hidden">{p.badge}</Tag>}</>,
+    tags: <>{p.hidden && <Badge size="md" tone="muted">Hidden</Badge>}{own && !p.hidden && <Badge size="md" tone="dark">Yours</Badge>}{s.isEdited(p.id) && !p.hidden && <Badge size="md" tone="success">Edited</Badge>}{p.badge && !p.hidden && <Badge size="md" tone="muted" className="max-sm:hidden">{p.badge}</Badge>}</>,
     price: <><span className="tabular-nums text-type-0">{money(now)}</span>{now !== was && <s className="ml-1 text-12-r tabular-nums text-type-3">{money(was)}</s>}</>,
     toggle: <Switch checked={!p.hidden} onChange={(on) => { s.editProduct(p.id, { hidden: !on }); notify(on ? `${p.name} is back in the store` : `${p.name} hidden from the store`) }} label={`Show ${p.name} in the store`} />,
     quick: s.inQuickBuy(p),
@@ -554,7 +554,7 @@ function packageInfo(p, s) {
   const value = packageValue(p)
   return {
     price, value,
-    tags: <>{p.hidden && <Tag size="md" tone="muted">{p.slots.length ? 'Hidden' : 'Empty'}</Tag>}{s.isCustom(p.id) && !p.hidden && <Tag size="md" tone="dark">Yours</Tag>}{s.isPackageEdited(p.id) && !p.hidden && !s.isCustom(p.id) && <Tag size="md" tone="success">Edited</Tag>}{p.popular && !p.hidden && <Tag size="md" tone="dark" className="max-sm:hidden">Popular</Tag>}</>,
+    tags: <>{p.hidden && <Badge size="md" tone="muted">{p.slots.length ? 'Hidden' : 'Empty'}</Badge>}{s.isCustom(p.id) && !p.hidden && <Badge size="md" tone="dark">Yours</Badge>}{s.isPackageEdited(p.id) && !p.hidden && !s.isCustom(p.id) && <Badge size="md" tone="success">Edited</Badge>}{p.popular && !p.hidden && <Badge size="md" tone="dark" className="max-sm:hidden">Popular</Badge>}</>,
     toggle: <Switch checked={!p.hidden} onChange={(on) => { s.editPackage(p.id, { hidden: !on }); notify(on ? `${p.name} is back in the store` : `${p.name} hidden from the store`) }} label={`Show ${p.name} in the store`} />,
   }
 }
@@ -572,7 +572,7 @@ function ProductRow({ p, s, onOpen, handle }) {
       handle={handle}
       thumb={thumbOf(p)}
       title={p.name}
-      tags={<>{i.tags}{i.quick && <Tag size="md" tone="dark" className="gap-1 md:hidden"><Lightning size={12} weight="fill" /> Quick buy</Tag>}</>}
+      tags={<>{i.tags}{i.quick && <Badge size="md" tone="dark" className="gap-1 md:hidden"><Lightning size={12} weight="fill" /> Quick buy</Badge>}</>}
       meta={<><span className="md:hidden">{i.category} · {i.sizes} · from {money(i.now)}</span><span className="max-md:hidden">{i.kind}</span></>}
       cells={[i.category, i.sizes, i.price]}
       extra={<QuickBuyToggle p={p} s={s} fallback="—" />}

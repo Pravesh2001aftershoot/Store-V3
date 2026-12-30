@@ -1,6 +1,7 @@
 import { FaceStack } from '../../gallery/components/FacePane'
 import { people } from '../../gallery/data/faces'
-import { Button } from '../../components/ui'
+import { MagnifyingGlass } from '@phosphor-icons/react'
+import { Button, Field } from '../../components/ui'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/gallery/FaceStack.md?raw'
 
@@ -25,16 +26,17 @@ export const MoreThanThree = { name: 'More than three (shows three)', args: { id
 export const Empty = { name: 'Empty', args: { ids: [] } }
 export const Small = { name: 'Size sm (32px)', args: { ids: ids.slice(0, 3), size: 'sm' } }
 
-/** As it sits in the search pop-over's "Find people" row: the label, then the first three key faces. */
+/** As it sits at the end of the search field: the "Find people" button, the first three key faces. */
 export const InHeader = {
-  name: 'In the search pop-over',
+  name: 'In the search field (Find people)',
   args: { ids: ids.slice(0, 3) },
   render: (args) => (
     <div className="w-[320px]">
-      <Button variant="ghost" size="lg" className="w-full justify-start">
-        Find people
-        <span className="ml-2 inline-flex align-middle"><FaceStack {...args} /></span>
-      </Button>
+      <Field type="search" corner="pill" variant="muted" icon={MagnifyingGlass} aria-label="Search photos" placeholder="Try “flowers”" trailing={(
+        <Button variant="ghost" size="md" aria-label="Find people" title="Find people" className="px-1">
+          <FaceStack {...args} />
+        </Button>
+      )} />
     </div>
   ),
 }

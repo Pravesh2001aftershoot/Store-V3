@@ -5,7 +5,7 @@ A row of up to three overlapping face avatars that shows who a search is for, or
 | | |
 |---|---|
 | Source | `src/gallery/components/FacePane.jsx` (`export function FaceStack`) |
-| Used in | The [SearchBox](SearchBox.md) pop-over's "Find people" row, at `xs` (the `NavBar` Search view header shows one removable face `Chip` per person instead); the Builder's face filter chip |
+| Used in | The [SearchBox](SearchBox.md) field's "Find people" button (its end, inside a ghost `Button size="md"`), at `xs` (the `NavBar` Search view header shows one removable face `Chip` per person instead); the Builder's face filter chip |
 | Built on | [AvatarStack](../primitives/Avatar.md), `personById` from `src/gallery/data/faces.js`, `cn()` |
 
 ## Anatomy
@@ -25,11 +25,11 @@ A row of up to three overlapping face avatars that shows who a search is for, or
 
 | Variant | Background | Text / icon | Border | Shadow | Use for |
 |---|---|---|---|---|---|
-| Default | Avatar `surface-2` (#f6f6f6) while loading | — | 2px `surface-0` (#fafafa) ring per avatar | none | The search pop-over's Find people row |
+| Default | Avatar `surface-2` (#f6f6f6) while loading | — | 2px `surface-0` (#fafafa) ring per avatar | none | The search field's Find people button |
 
 ## Sizes
 
-`xs` (24px) in the search pop-over's Find people row and the Builder chip; `sm` (32px) is available for larger rows.
+`xs` (24px) in the search field's Find people button and the Builder chip; `sm` (32px) is available for larger rows.
 
 | Scale | Prop value | Height | Padding (x / y) | Gap | Type token | Icon | Radius |
 |---|---|---|---|---|---|---|---|
@@ -55,7 +55,7 @@ A row of up to three overlapping face avatars that shows who a search is for, or
 
 | Width | Behaviour |
 |---|---|
-| Phone (< 640) | Same size, in the search sheet's Find people row. Not a button, so the CLAUDE.md phone rules don't apply. |
+| Phone (< 640) | Same size, at the end of the field in the search sheet. It sits in a compact button inside a text field, so the CLAUDE.md full-width rule doesn't apply. |
 | Tablet (640–1023) | Same. |
 | Desktop (≥ 1024) | Same as tablet. |
 
@@ -65,7 +65,7 @@ None.
 
 ## Accessibility
 
-- Avatars are `alt=""`. The "Find people" label beside it carries the meaning.
+- Avatars are `alt=""`. The button round it carries the meaning (`aria-label` "Find people").
 
 ## Content
 

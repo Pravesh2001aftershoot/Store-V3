@@ -56,7 +56,7 @@ Popover width: `w-max`, 220–320px (264px with a `header`), up to 520px tall (l
 
 ### Tokens (L1)
 
-`--ui--{surface|text|border}-menu[-{part}][-{state}]` in `src/index.css`, each pointing at a semantic token. Popover: `surface-1` fill, `edge-4` border, `edge-4` divider (`--ui--surface-menu-divider`). Item: transparent, `surface-2` on hover, press and keyboard focus; label `type-0` (`type-error` for `danger`, `--ui--text-menu-item-danger`), hint `type-2`, icon `type-1` (`type-error` when `active`, e.g. a favourited heart). A disabled item fades to 40% as a whole row. Storybook: Foundations/Menu › Tokens (L1).
+`--ui--{surface|text|border}-menu[-{part}][-{state}]` in `src/index.css`, each pointing at a semantic token. Popover: `surface-1` fill, `edge-4` border, `edge-4` divider (`--ui--surface-menu-divider`). Item: transparent, `surface-2` on hover, press and keyboard focus; label `type-0` (`type-error` for `danger`, `--ui--text-menu-item-danger`), hint `type-2`, icon `type-1` (`type-error` when `active`, e.g. a favourited heart). A disabled item's label, icon and hint all turn `type-3` (`--ui--text-menu-item-disabled`), with no fade. Storybook: Foundations/Menu › Tokens (L1).
 
 ## States
 
@@ -64,7 +64,7 @@ Popover width: `w-max`, 220–320px (264px with a `header`), up to 520px tall (l
 |---|---|---|
 | Open | Trigger click | Popover or sheet shows; caret turns 180°; `aria-expanded="true"`. A custom ⋯ `IconButton` keeps its pressed colours while open. |
 | Close | Item pick, trigger click, a click outside the trigger and the popover, Esc (popover); ✕, backdrop, drag down or Esc (sheet) | Hides. |
-| Disabled item | `disabled` | 40% opacity, no clicks. |
+| Disabled item | `disabled` | Label, icon and hint `type-3` (`--ui--text-menu-item-disabled`, a `danger` item too), no clicks. |
 | Disabled trigger | `disabled` | `Button` disabled style; an open menu closes. |
 
 ## Motion

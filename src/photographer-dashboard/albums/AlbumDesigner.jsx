@@ -5,7 +5,7 @@ import {
   ArrowArcLeft, ArrowLeft, CaretLeft, CaretRight, ChatCircle, Check, Copy, DotsThree, Images, Lock,
   PaperPlaneTilt, Plus, SealCheck, Sparkle, SquaresFour, Trash, Truck,
 } from '@phosphor-icons/react'
-import { Button, Field, IconButton, Menu, Section, Select, Swatches, Tag } from '../../components/ui'
+import { Button, Field, IconButton, Menu, Section, Select, Swatches, Badge } from '../../components/ui'
 import { cn, plural, uid } from '../../lib/utils'
 import {
   BACKGROUNDS, COVERS, LAYOUTS, LIMITS, SIZES, STATUS, autoDesign, spreadRatio, bgClass, canMove, emptyFrames, isLocked, moveBlocker,
@@ -194,7 +194,7 @@ function Designer({ album, photos, byId, gallery }) {
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-2">
           <InlineName value={album.title} onSave={(v) => api.update(album.id, { title: v })} limit={LIMITS.title} label="Album title" className="h-8 min-w-0 text-14-m text-type-0" />
-          <Tag size="md" tone={STATUS[album.status].tone} className="max-sm:hidden">{STATUS[album.status].label}</Tag>
+          <Badge size="md" tone={STATUS[album.status].tone} className="max-sm:hidden">{STATUS[album.status].label}</Badge>
         </div>
       </div>
       {docked && !locked && <Button variant="outline" size="md" onClick={redesign} icon={Sparkle}>Auto design</Button>}

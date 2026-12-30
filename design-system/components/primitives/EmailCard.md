@@ -6,14 +6,14 @@ A library card for an email: a live thumbnail of it, its name, a line of detail,
 |---|---|
 | Source | `src/photographer-dashboard/emails/EmailCard.jsx` (default export); thumbnail `EmailThumb` in `EmailPreview.jsx` |
 | Used in | Dashboard: Email editor library (templates and Your emails) |
-| Built on | `Link`, `Tag`, `IconButton`, `Menu`, and the one email renderer (`core/render.js`) |
+| Built on | `Link`, `Badge`, `IconButton`, `Menu`, and the one email renderer (`core/render.js`) |
 | Story | Primitives/Email card |
 
 ## Anatomy
 
 1. **Panel**: a `rounded-2xl` `surface-2` link with 16px padding.
 2. **Thumbnail frame**: a `rounded-lg` `surface-1` frame with a soft `0 10px 30px -12px` shadow, holding a 4:5 `EmailThumb` (the top of the email, scaled to the card; drawn once it scrolls into view). Grows 2% on hover.
-3. **Best match** (optional): a `success` `Tag` (`md`), 12px in from the top left.
+3. **Best match** (optional): a `success` `Badge` (`md`), 12px in from the top left.
 4. **Name**: `14-M`, truncated.
 5. **Detail**: `12-R` `type-2`, truncated. The category by default.
 6. **Sends** (optional): `12-R` `type-3` with a 12px `Clock`: "Sends: When a gallery is published".
@@ -43,7 +43,7 @@ A library card for an email: a live thumbnail of it, its name, a line of detail,
 
 ## Tokens
 
-Colours are L1 (`surface-1`, `surface-2`, `type-0` / `type-2` / `type-3`) and the `Tag`, `IconButton` and `Menu` component tokens. The thumbnail's own colours are the email's (`core/tokens.js`), not the dashboard's.
+Colours are L1 (`surface-1`, `surface-2`, `type-0` / `type-2` / `type-3`) and the `Badge`, `IconButton` and `Menu` component tokens. The thumbnail's own colours are the email's (`core/tokens.js`), not the dashboard's.
 
 ## Behaviour
 

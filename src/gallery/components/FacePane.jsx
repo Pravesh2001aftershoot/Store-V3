@@ -14,7 +14,7 @@ export const MATCH = [
   { id: 'all', label: 'All together', hint: 'Only photos where they’re all in the same shot.' },
 ]
 
-/** Overlapping faces for a few people (the nav's Search view header, "Find people" in the search pop-over): `AvatarStack` with each person's face. `size` as Avatar (`xs` default). */
+/** Overlapping faces for a few people (the nav's Search view header, the Find people button at the end of the search field): `AvatarStack` with each person's face. `size` as Avatar (`xs` default). */
 export function FaceStack({ ids, max = 3, size }) {
   return <AvatarStack max={max} size={size} items={ids.map((id) => personById[id]).filter(Boolean).map((p) => ({ id: p.id, face: p }))} />
 }
@@ -22,7 +22,7 @@ export function FaceStack({ ids, max = 3, size }) {
 /**
  * "Find people": a side panel to filter the photos by who's in them. Scan your own face (camera, or a selfie
  * upload), or pick one or more of the key faces and choose whether they must all be in the same shot. Nothing
- * changes until "Show N photos". In the gallery it opens from "Find people" in the search pop-over (`SearchBox`),
+ * changes until "Show N photos". In the gallery it opens from the faces at the end of the search field (`SearchBox`),
  * and the words already typed (`filter.q`) stay part of the search: the count is the chosen people's photos that
  * match them. The Builder's Photos step uses it too, without words.
  *

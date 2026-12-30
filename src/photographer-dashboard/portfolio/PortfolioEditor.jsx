@@ -7,7 +7,7 @@ import { TextField } from '../../gallery/templates/cover/controls'
 import { isEmail } from '../../gallery/templates/footer/config'
 import { FACTS, LIMITS, allWorkPhotos, usePortfolio } from '../../portfolio/data/config'
 import { formatDate } from '../../portfolio/data/portfolio'
-import { Button, Field, Section, Switch, Tabs, Tag, Tooltip } from '../../components/ui'
+import { Button, Field, Section, Switch, Tabs, Badge, Tooltip } from '../../components/ui'
 import { useForms } from '../contacts/forms'
 import LeadFormPicker from '../contacts/LeadFormPicker'
 
@@ -353,7 +353,7 @@ function WorkTab({ p }) {
                 )}
                 <p className="truncate text-12-r text-type-2">{g.genreLabel} · {formatDate(g.date)} · {g.count} photos</p>
               </div>
-              {g.hidden && <Tag size="md" tone="muted">Hidden</Tag>}
+              {g.hidden && <Badge size="md" tone="muted">Hidden</Badge>}
               <Switch checked={!p.state.work.hidden.includes(g.slug)} onChange={() => p.toggleGallery(g.slug)} label={`Show ${g.title}`} />
             </li>
           ))}

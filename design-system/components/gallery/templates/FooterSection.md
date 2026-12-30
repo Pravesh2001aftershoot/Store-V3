@@ -54,7 +54,7 @@ None. The footer's look comes from its config (see `Footer.md`).
 ## Spacing and layout
 
 - Stage: `fixed right-0 top-0 z-40 flex flex-col overflow-y-auto overscroll-contain bg-surface-2`, with `left` / `bottom` from the inset.
-- "Live preview" wrapper: `sticky top-0 z-10 self-start p-3` (12px). The label is a Foundations `Badge` (`default` tone: white at 90% with a blur and a 0.5px edge, `11-M`).
+- "Live preview" wrapper: `sticky top-0 z-10 self-start p-3` (12px). The label is a Foundations `Badge` (`overlay` tone: white at 90% with a blur and a 0.5px edge, `11-M`).
 - The footer copy sits at the bottom of the stage (`mt-auto`), the way it ends a page.
 
 ## Responsive behaviour
