@@ -6,7 +6,7 @@ import { cn } from '../../lib/utils'
 import { notify } from '../../gallery/lib/actions'
 import EditorPane from '../../gallery/templates/editor/EditorPane'
 import { Segmented } from '../../gallery/templates/cover/controls'
-import { BottomCTA, Button, Field, IconButton, Menu, Section, Swatches, Switch, Tag, Tooltip } from '../../components/ui'
+import { BottomCTA, Button, Field, IconButton, Menu, Section, Swatches, Switch, Badge, Tooltip } from '../../components/ui'
 import { InlineName } from '../components/InlineName'
 import { ease } from '../components/ui'
 import { useDocked, useTopOffset } from '../lib/hooks'
@@ -91,7 +91,7 @@ function EmailEditor({ initial, isNew }) {
       <div className="min-w-0 flex-1 text-14-m">
         <InlineName value={doc.name} onSave={(name) => change({ name })} label="Email name" limit={60} />
       </div>
-      <Tag tone="muted" size="md" className="max-sm:hidden">{purposeLabel(doc.purpose)}</Tag>
+      <Badge tone="muted" size="md" className="max-sm:hidden">{purposeLabel(doc.purpose)}</Badge>
       {docked && (
         <div className="w-[132px] shrink-0">
           <Segmented options={[{ id: 'desktop', label: 'Desktop', icon: DesktopTower }, { id: 'phone', label: 'Phone', icon: DeviceMobile }]} value={device} onChange={setDevice} />

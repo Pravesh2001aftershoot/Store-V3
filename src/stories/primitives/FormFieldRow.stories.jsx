@@ -6,7 +6,7 @@ import { specDocs } from '../../../.storybook/specDocs'
 import { HIDE_THEME } from '../../../.storybook/theme'
 
 // One field in the lead form builder: icon, label, kind and Required, a show / hide Switch and ⋯.
-// Click it to open its settings. Tokens: L1 (surface-1 / 2, border, type-0 / 3) and the Switch, Tag,
+// Click it to open its settings. Tokens: L1 (surface-1 / 2, border, type-0 / 3) and the Switch, Badge,
 // Field, Checkbox, IconButton and Menu tokens.
 
 const noop = () => {}

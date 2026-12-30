@@ -16,8 +16,8 @@ export const Playground = {}
 export const States = {
   render: () => (
     <div className="flex items-center gap-4">
-      <Radio checked={false} /><Radio checked /><span className="opacity-50"><Radio checked={false} /></span>
-      <span className="text-12-r text-type-2">off · on · disabled (card at 50%)</span>
+      <Radio checked={false} /><Radio checked /><Radio checked={false} disabled /><Radio checked disabled />
+      <span className="text-12-r text-type-2">off · on · disabled off · disabled on</span>
     </div>
   ),
 }
@@ -57,7 +57,7 @@ export const Tokens = {
     <div className="space-y-4">
       <TokenIntro><code>--ui--border-radio[-checked]</code> for the ring and <code>--ui--surface-radio-dot</code> for the dot.</TokenIntro>
       <div className="flex gap-3"><Radio checked={false} /><Radio checked /></div>
-      <PartTokens groups={[['off', ['border-radio']], ['checked', ['border-radio-checked', 'surface-radio-dot']]]} />
+      <PartTokens groups={[['off', ['border-radio']], ['checked', ['border-radio-checked', 'surface-radio-dot']], ['disabled', ['border-radio-disabled', 'border-radio-checked-disabled', 'surface-radio-dot-disabled']]]} />
     </div>
   ),
 }

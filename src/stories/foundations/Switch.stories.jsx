@@ -52,11 +52,11 @@ export const Tokens = {
   name: 'Tokens (L1)',
   render: () => (
     <div className="space-y-4">
-      <TokenIntro><code>--ui--{'{surface|border}'}-switch[-{'{part|state}'}]</code>. Disabled fades the whole switch to 40%.</TokenIntro>
+      <TokenIntro><code>--ui--{'{surface|border}'}-switch[-{'{part|state}'}]</code>. Disabled swaps the track and knob to their solid <code>-disabled</code> tokens.</TokenIntro>
       <PartTokens
         groups={[
-          ['track', ['surface-switch', 'surface-switch-checked']],
-          ['knob', ['surface-switch-thumb']],
+          ['track', ['surface-switch', 'surface-switch-checked', 'surface-switch-disabled', 'surface-switch-checked-disabled']],
+          ['knob', ['surface-switch-thumb', 'surface-switch-thumb-checked', 'surface-switch-thumb-disabled', 'surface-switch-thumb-checked-disabled']],
           ['focus', ['border-switch-focus']],
         ]}
       />

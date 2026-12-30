@@ -4,7 +4,7 @@ import {
   CaretRight, ChartBar, ChatCircle, CopySimple, CurrencyDollar, DownloadSimple, EnvelopeSimple,
   FileZip, Heart, Images, MagnifyingGlass, ShareNetwork, ShoppingBag, Users,
 } from '@phosphor-icons/react'
-import { Avatar, Button, Field, Select, Tabs, Tag, Dialog } from '../../components/ui'
+import { Avatar, Button, Field, Select, Tabs, Badge, Dialog } from '../../components/ui'
 import { cn, money, plural } from '../../lib/utils'
 import { notify } from '../../gallery/lib/actions'
 import { Empty, PageHeader } from '../components/ui'
@@ -184,7 +184,7 @@ function PeopleList({ people, onOpen }) {
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2">
                     <span className="truncate text-14-m text-type-0">{p.email}</span>
-                    {p.isClient && <Tag size="md" tone="dark">Client</Tag>}
+                    {p.isClient && <Badge size="md" tone="dark">Client</Badge>}
                   </span>
                   <span className="block truncate text-12-r text-type-2">
                     {p.name} · {plural(p.visits, 'visit')}<span className="lg:hidden"> · {ago(p.lastActive)}</span>

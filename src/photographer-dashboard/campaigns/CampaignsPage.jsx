@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Copy, DotsThree, Lightning, Megaphone, PencilSimple, Pause, Play, Plus, Trash } from '@phosphor-icons/react'
-import { Button, IconButton, Menu, PromoBanner, Tabs, Tag } from '../../components/ui'
+import { Button, IconButton, Menu, PromoBanner, Tabs, Badge } from '../../components/ui'
 import { useGalleries } from '../../data/galleries'
 import { STATUS, audienceText, couponLabel, dateRange, phaseOf, useCampaigns, whenText } from '../../data/campaigns'
 import { notify } from '../../gallery/lib/actions'
@@ -152,7 +152,7 @@ function CampaignCard({ campaign: c, phase, onEdit, onDuplicate, onToggle, onDel
           ) : (
             <span className="grid h-14 w-14 place-items-center rounded-full bg-surface-1 text-type-0 transition duration-500 group-hover:scale-105"><Icon size={24} /></span>
           )}
-          <div className="absolute left-3 top-3"><Tag size="md" tone={status.tone}>{status.label}</Tag></div>
+          <div className="absolute left-3 top-3"><Badge size="md" tone={status.tone}>{status.label}</Badge></div>
         </div>
       </Link>
       <div className="mt-3 flex items-start gap-2">

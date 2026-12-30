@@ -35,7 +35,7 @@ One.
 
 ### Tokens (L1)
 
-Colours come from its own L1 tokens in `src/index.css`, each pointing at a semantic token: `--ui--border-spinner-track` (`edge-3` at 30%), `--ui--border-spinner-arc` (`edge-2`). The `current` tone follows the text colour. Storybook: Foundations/Spinner › Tokens (L1).
+Colours come from its own L1 tokens in `src/index.css`, each pointing at a semantic token: `--ui--border-spinner-track` (`edge-4`, solid), `--ui--border-spinner-arc` (`edge-2`). The `current` tone follows the text colour. Storybook: Foundations/Spinner › Tokens (L1).
 
 ## States
 

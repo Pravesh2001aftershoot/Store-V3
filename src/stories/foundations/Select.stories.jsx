@@ -95,7 +95,7 @@ export const Tokens = {
       <PartTokens
         groups={[
           ['trigger', ['surface-select', 'surface-select-muted', 'surface-select-subtle', 'border-select', 'border-select-muted', 'border-select-hover', 'border-select-focus', 'text-select', 'text-select-placeholder', 'text-select-caret']],
-          ['option (phone sheet)', ['surface-select-option', 'surface-select-option-hover', 'surface-select-option-active', 'surface-select-option-focus', 'text-select-option', 'text-select-option-selected']],
+          ['option (phone sheet)', ['surface-select-option', 'surface-select-option-hover', 'surface-select-option-active', 'surface-select-option-focus', 'text-select-option', 'text-select-option-selected', 'text-select-option-disabled']],
           ['action row (action prop)', ['surface-select-action', 'surface-select-action-hover', 'surface-select-action-active', 'surface-select-action-focus', 'text-select-action', 'border-select-divider']],
           ['BottomSheet', ['surface-sheet', 'surface-sheet-backdrop', 'surface-sheet-handle', 'text-sheet-title']],
         ]}

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Copy, DotsThree, MagnifyingGlass, Palette, PencilSimple, Plus, Star, Trash } from '@phosphor-icons/react'
-import { Button, Field, IconButton, Menu, Tag } from '../../components/ui'
+import { Button, Field, IconButton, Menu, Badge } from '../../components/ui'
 import { plural } from '../../lib/utils'
 import { gallery as studio } from '../../data/gallery'
 import { GalleryProvider, useGalleries } from '../../data/galleries'
@@ -113,7 +113,7 @@ function KitCard({ kit, isDefault, count, canDelete, onEdit, onRename, onDuplica
           </GalleryProvider>
           {isDefault && (
             <div className="absolute left-3 top-3">
-              <Tag size="md" tone="neutral">Default</Tag>
+              <Badge size="md" tone="neutral">Default</Badge>
             </div>
           )}
         </div>

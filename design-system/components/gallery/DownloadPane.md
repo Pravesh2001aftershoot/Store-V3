@@ -109,7 +109,7 @@ Other fixed heights: header icon buttons 36px (`h-9 w-9`), source rows 60px (44p
 | Focus-visible | Keyboard | Source rows: 2px `ring` (#181818), no outline. Header back / close (`IconButton`): 2px `ring` with a 2px offset. Segmented tabs have no custom ring (browser default outline). PIN field: border `→ type-0` on focus. |
 | Pressed | `:active` | Buttons scale to 0.98 (Button). Rows and tabs have no press state. |
 | Selected / checked | Tab or row chosen | Tab: `type-0` text on the sliding `surface-1` pill. Source row: `surface-2` fill, checkbox fills `type-0`, check pops in. Whole gallery is exclusive: ticking it clears the rest; ticking anything else unticks it. |
-| Disabled | Source with no photos; footer with nothing to download; PIN under 4 digits | Source row 40% opacity, no pointer events. Footer button 40% opacity with "Choose what to download", "Nothing to download" or "No downloads left". Unlock button 40% opacity. |
+| Disabled | Source with no photos; footer with nothing to download; PIN under 4 digits | Source row in the `ChoiceCard` disabled colours (`type-3` text, disabled checkbox), no pointer events. Footer button 40% opacity with "Choose what to download", "Nothing to download" or "No downloads left". Unlock button 40% opacity. |
 | Over the limit | More new photos than downloads left | Footer note opens; the button reads "Download X of Y"; only the first `left` new photos plus those downloaded before are taken. |
 | Wrong PIN | 4 digits that don't match | Field shakes, clears, border turns `destructive` (#dc2626), and the error line shows. Typing a digit clears the red border and message. |
 | Loading | Preparing step | Bar fills `surface-2 → type-0` with "Packing k of N photos · {size}". |

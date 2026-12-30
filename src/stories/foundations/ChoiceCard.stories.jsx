@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Bank, Copy, CreditCard, ArrowsLeftRight, GoogleLogo, Images, UploadSimple, Briefcase, Storefront, UsersThree } from '@phosphor-icons/react'
-import { ChoiceCard, ChoiceGroup, CHOICE_CONTROLS, CHOICE_SIZES, CHOICE_TRAILING, CHOICE_TITLE_SIZES, CHOICE_TITLE_TONES, CHOICE_VARIANTS, Tag } from '../../components/ui'
+import { ChoiceCard, ChoiceGroup, CHOICE_CONTROLS, CHOICE_SIZES, CHOICE_TRAILING, CHOICE_TITLE_SIZES, CHOICE_TITLE_TONES, CHOICE_VARIANTS, Badge } from '../../components/ui'
 import { specDocs } from '../../../.storybook/specDocs'
 import spec from '../../../design-system/components/primitives/ChoiceCard.md?raw'
 import { PartTokens, TokenIntro } from './tokenTable'
@@ -62,8 +62,8 @@ export const DownloadSizes = {
     <Group
       label="Size"
       items={[
-        { id: 'web', title: <>Web size <Tag tone="neutral">Free</Tag></>, description: '2,048px long edge, watermarked' },
-        { id: 'high', title: <>High res <Tag tone="dark">$15</Tag></>, description: 'Original resolution, no watermark' },
+        { id: 'web', title: <>Web size <Badge size="xs" tone="neutral">Free</Badge></>, description: '2,048px long edge, watermarked' },
+        { id: 'high', title: <>High res <Badge size="xs" tone="dark">$15</Badge></>, description: 'Original resolution, no watermark' },
       ]}
     />
   ),
@@ -108,7 +108,7 @@ export const Tiles = {
 }
 /** `variant="plain"`: a radio list with no box (dashboard settings). */
 export const Plain = {
-  render: () => <Group variant="plain" indicator="start" label="Who can see it" className="gap-3" items={[{ id: 'everyone', title: <>Everyone with the link <Tag size="md" tone="dark">Default</Tag></>, description: 'No sign-in' }, { id: 'email', title: 'Signed-in guests', description: 'They enter their email first' }, { id: 'pin', title: 'PIN', description: 'A 4-digit code you share' }]} />,
+  render: () => <Group variant="plain" indicator="start" label="Who can see it" className="gap-3" items={[{ id: 'everyone', title: <>Everyone with the link <Badge size="md" tone="dark">Default</Badge></>, description: 'No sign-in' }, { id: 'email', title: 'Signed-in guests', description: 'They enter their email first' }, { id: 'pin', title: 'PIN', description: 'A 4-digit code you share' }]} />,
 }
 
 function Checks() {
@@ -172,7 +172,7 @@ export const Actions = {
         control="action"
         titleSize="lg"
         media={<span className="aspect-square w-[84px] shrink-0 rounded-lg bg-surface-2" />}
-        title={<>The Heirloom<Tag tone="success">Save 22%</Tag></>}
+        title={<>The Heirloom<Badge size="xs" tone="success">Save 22%</Badge></>}
         description="Heirloom Album · Framed Print · 2 × Fine Art Print"
       >
         <p className="mt-1 text-16-sb text-type-0">$540</p>
@@ -189,8 +189,8 @@ export const Tokens = {
       <TokenIntro><code>--ui--{'{surface|text|border}'}-choice-*</code>. Selected follows <code>aria-checked</code>; the dot uses the Radio tokens.</TokenIntro>
       <PartTokens
         groups={[
-          ['card', ['surface-choice', 'surface-choice-hover', 'surface-choice-selected', 'surface-choice-thumb', 'border-choice', 'border-choice-hover', 'border-choice-selected', 'border-choice-focus']],
-          ['text', ['text-choice-title', 'text-choice-title-plain', 'text-choice-title-soft', 'text-choice-description', 'text-choice-aside']],
+          ['card', ['surface-choice', 'surface-choice-hover', 'surface-choice-selected', 'surface-choice-thumb', 'border-choice', 'border-choice-hover', 'border-choice-selected', 'border-choice-focus', 'border-choice-disabled', 'border-choice-selected-disabled']],
+          ['text', ['text-choice-title', 'text-choice-title-plain', 'text-choice-title-soft', 'text-choice-description', 'text-choice-aside', 'text-choice-disabled']],
         ]}
       />
     </div>

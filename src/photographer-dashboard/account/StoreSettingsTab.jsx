@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Money, PaypalLogo, SquareLogo, StripeLogo } from '@phosphor-icons/react'
-import { Button, Field, Tag, Dialog } from '../../components/ui'
+import { Button, Field, Badge, Dialog } from '../../components/ui'
 import { notify } from '../../gallery/lib/actions'
 import { useDraft } from '../../lib/useDraft'
 import { usePortfolio } from '../../portfolio/data/config'
@@ -61,7 +61,7 @@ export default function StoreSettingsTab() {
       <Section title="Payments" desc="How clients pay for their orders. Connect at least one, or collect cash in person.">
         {noPayments && (
           <div className="mb-4 flex items-start gap-2 rounded-xl bg-surface-2 p-3">
-            <Tag tone="warn" className="shrink-0 whitespace-nowrap">Not set up</Tag>
+            <Badge size="xs" tone="warn" className="shrink-0 whitespace-nowrap">Not set up</Badge>
             <p className="text-13-r text-type-1">Clients can’t check out until you connect a payment method.</p>
           </div>
         )}
@@ -164,7 +164,7 @@ function ProviderRow({ provider, hint, connected, children }) {
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <p className="text-14-m text-type-0">{provider.name}</p>
-          {connected && <Tag tone="success">Connected</Tag>}
+          {connected && <Badge size="xs" tone="success">Connected</Badge>}
         </div>
         <p className="mt-0.5 truncate text-13-r text-type-2 max-sm:whitespace-normal">{hint}</p>
       </div>

@@ -40,9 +40,8 @@ export function Stepper({ value, onChange, min = 1, max = 99, step = 1, size = '
   return (
     <div
       className={cn(
-        'inline-flex items-center gap-1 border-(length:--stroke) border-(color:--ui--border-stepper) bg-(--ui--surface-stepper) transition-colors',
-        'hover:border-(color:--ui--border-stepper-hover) focus-within:border-(color:--ui--border-stepper-focus)',
-        disabled && 'pointer-events-none opacity-40',
+        'inline-flex items-center gap-1 border-(length:--stroke) bg-(--ui--surface-stepper) transition-colors',
+        disabled ? 'pointer-events-none border-(color:--ui--border-stepper-disabled)' : 'border-(color:--ui--border-stepper) hover:border-(color:--ui--border-stepper-hover) focus-within:border-(color:--ui--border-stepper-focus)',
         cornerClass(corner, true),
         s.box,
         className

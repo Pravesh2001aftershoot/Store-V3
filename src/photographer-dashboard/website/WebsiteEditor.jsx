@@ -8,7 +8,7 @@ import EditorPane from '../../gallery/templates/editor/EditorPane'
 import { Segmented, TextField } from '../../gallery/templates/cover/controls'
 import { LIMITS, PORTFOLIO_COUNTS, SECTIONS, formatPrice, landscapePhotos, newId, portraitPhotos } from '../../website/data/config'
 import { formatDate } from '../../portfolio/data/portfolio'
-import { Button, Checkbox, Field, Section, Switch, Tag, Tooltip } from '../../components/ui'
+import { Button, Checkbox, Field, Section, Switch, Badge, Tooltip } from '../../components/ui'
 import { PriceInput, ease } from '../components/ui'
 import { useForms } from '../contacts/forms'
 import LeadFormPicker from '../contacts/LeadFormPicker'
@@ -387,7 +387,7 @@ function PortfolioEditor({ w }) {
                   <p className="truncate text-13-m text-type-0">{g.title}</p>
                   <p className="truncate text-12-r text-type-2">{g.genreLabel} · {formatDate(g.date)}</p>
                 </div>
-                {on && <Tag size="md" tone="dark">{featured.indexOf(g.slug) + 1}</Tag>}
+                {on && <Badge size="md" tone="dark">{featured.indexOf(g.slug) + 1}</Badge>}
                 <Checkbox checked={on} onChange={() => (on || !full ? toggle(g.slug) : notify(`Up to ${s.count} galleries — untick one first`))}>
                   <span className="sr-only">Feature {g.title}</span>
                 </Checkbox>

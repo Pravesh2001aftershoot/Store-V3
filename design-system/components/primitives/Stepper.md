@@ -28,7 +28,7 @@ A number input with − and + buttons either side, for small counts such as prin
 | `corner` | `pill` · `rounded` · `sharp` | `pill` | Box and button corners. `rounded` is 6px on the box (38px+), 4px on the buttons. |
 | `label` | string | `"Quantity"` | `aria-label` of the value field. |
 | `decreaseLabel` / `increaseLabel` | string | `"Fewer"` / `"More"` | Names of − / +. |
-| `disabled` | boolean | `false` | Fades the whole control to 40% and blocks input. |
+| `disabled` | boolean | `false` | Edge `edge-5`, value `type-3`, − / + in their disabled style (no fade); blocks input. |
 | `className` | string | | Layout only. |
 
 ## Variants
@@ -48,7 +48,7 @@ A number input with − and + buttons either side, for small counts such as prin
 
 ### Tokens (L1)
 
-`--ui--surface-stepper`, `--ui--border-stepper[-hover|-focus]` (`edge-4` / `edge-3` / `edge-focus`), `--ui--text-stepper` (`type-0`), `--ui--text-stepper-disabled` (`type-disabled`). − / + read the ghost icon button tokens. Storybook: Foundations/Stepper › Tokens (L1).
+`--ui--surface-stepper`, `--ui--border-stepper[-hover|-focus]` (`edge-4` / `edge-3` / `edge-focus`), `--ui--border-stepper-disabled` (`edge-5`), `--ui--text-stepper` (`type-0`), `--ui--text-stepper-disabled` (`type-3`). − / + read the ghost icon button tokens. Storybook: Foundations/Stepper › Tokens (L1).
 
 ## States
 
@@ -59,7 +59,7 @@ A number input with − and + buttons either side, for small counts such as prin
 | Focus-visible | Focus in the value or a button | | | `edge-focus` on the box | Buttons add their own focus ring |
 | At limit | `value` = `min` or `max` | | − or + disabled | | |
 | Typing | Editing the value | | Shows the draft (digits only) | | Commits on blur or Enter |
-| Disabled | `disabled` | | | | 40% opacity, no pointer events |
+| Disabled | `disabled` | | Value `type-3`; − / + disabled | `edge-5` | No pointer events |
 
 ## Spacing and layout
 

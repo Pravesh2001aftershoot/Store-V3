@@ -172,9 +172,9 @@ export function Select({ value, onChange, options, label, placeholder, size = 'm
               autoFocus={h === 'desktop' && (selected || (!current && o === options[0]))}
               onClick={() => pick(o.value, close)}
               className={cn(
-                'flex w-full items-center justify-between gap-3 rounded-lg bg-(--ui--surface-select-option) px-3 text-left outline-none transition hover:bg-(--ui--surface-select-option-hover) active:bg-(--ui--surface-select-option-active) focus-visible:bg-(--ui--surface-select-option-focus) disabled:pointer-events-none disabled:opacity-40',
+                'flex w-full items-center justify-between gap-3 rounded-lg bg-(--ui--surface-select-option) px-3 text-left outline-none transition hover:bg-(--ui--surface-select-option-hover) active:bg-(--ui--surface-select-option-active) focus-visible:bg-(--ui--surface-select-option-focus) disabled:pointer-events-none',
                 h === 'desktop' ? 'min-h-9 py-1.5 text-14-r' : 'h-12 text-16-r',
-                selected ? 'text-(--ui--text-select-option-selected)' : 'text-(--ui--text-select-option)'
+                o.disabled ? 'text-(--ui--text-select-option-disabled)' : selected ? 'text-(--ui--text-select-option-selected)' : 'text-(--ui--text-select-option)'
               )}
             >
               <span className="min-w-0 truncate">{o.label}</span>

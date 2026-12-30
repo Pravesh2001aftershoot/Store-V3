@@ -81,7 +81,7 @@ One or two words: "Prints", "Golden Hour".
 ## Usage
 
 - **Do:** use for picking one option from a scrolling row.
-- **Don't:** use for non-interactive labels (use `Tag` or `Badge`).
+- **Don't:** use for non-interactive labels (use `Badge`).
 
 ## Known gaps
 

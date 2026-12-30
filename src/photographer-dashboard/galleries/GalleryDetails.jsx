@@ -1,4 +1,4 @@
-import { Tag } from '../../components/ui'
+import { Badge } from '../../components/ui'
 import { cn, plural } from '../../lib/utils'
 import { genreOf } from '../../data/galleries'
 import { useBrandKits } from '../../data/brandKits'
@@ -21,7 +21,7 @@ export function useGalleryMeta() {
 }
 
 /** Draft / Published, as the gallery cards used to show it. */
-export const StatusTag = ({ published }) => (published ? <Tag size="md" tone="success">Published</Tag> : <Tag size="md" tone="neutral">Draft</Tag>)
+export const StatusTag = ({ published }) => (published ? <Badge size="md" tone="success">Published</Badge> : <Badge size="md" tone="neutral">Draft</Badge>)
 
 const LABELS = {
   catalog: 'Price catalog',

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { BookOpen, Copy, DotsThree, PencilSimple, Plus, Sparkle, SquaresFour, Trash } from '@phosphor-icons/react'
-import { Button, ChoiceCard, ChoiceGroup, IconButton, Menu, Select, Switch, Tabs, Tag, Dialog } from '../../components/ui'
+import { Button, ChoiceCard, ChoiceGroup, IconButton, Menu, Select, Switch, Tabs, Badge, Dialog } from '../../components/ui'
 import { cn, plural } from '../../lib/utils'
 import { COVERS, LIMITS, SIZES, STATUS, openComments, sizeOf, useAlbums } from '../../data/albums'
 import { GalleryProvider, useGalleries } from '../../data/galleries'
@@ -117,8 +117,8 @@ function AlbumCard({ a, gallery, onOpen, onDuplicate, onDelete }) {
           </WithAlbumPhotos>
         </div>
         <div className="absolute left-3 top-3 flex gap-1.5">
-          <Tag size="md" tone={st.tone === 'muted' ? 'neutral' : st.tone}>{st.label}</Tag>
-          {notes > 0 && <Tag size="md" tone="neutral">{plural(notes, 'comment')}</Tag>}
+          <Badge size="md" tone={st.tone === 'muted' ? 'neutral' : st.tone}>{st.label}</Badge>
+          {notes > 0 && <Badge size="md" tone="neutral">{plural(notes, 'comment')}</Badge>}
         </div>
       </Link>
       <div className="mt-3 flex items-start gap-2">

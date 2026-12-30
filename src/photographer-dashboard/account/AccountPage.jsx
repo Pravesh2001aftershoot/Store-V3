@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { CreditCard, DownloadSimple } from '@phosphor-icons/react'
-import { Button, CollapsibleCard, Field, IconButton, Select, Tabs, Tag } from '../../components/ui'
+import { Button, CollapsibleCard, Field, IconButton, Select, Tabs, Badge } from '../../components/ui'
 import { notify } from '../../gallery/lib/actions'
 import { cn, money } from '../../lib/utils'
 import { useDraft } from '../../lib/useDraft'
@@ -54,7 +54,7 @@ export default function AccountPage() {
         <div className="min-w-0">
           <div className="flex min-w-0 items-center gap-2">
             <p className="truncate text-16-sb text-type-0">{profile.name}</p>
-            <Tag>{PLAN.name}</Tag>
+            <Badge size="xs">{PLAN.name}</Badge>
           </div>
           <p className="mt-0.5 truncate text-13-r text-type-2">{email}</p>
         </div>
@@ -196,7 +196,7 @@ function BillingTab() {
         <div className="flex flex-col gap-1 p-4 md:p-6">
           <div className="flex items-center gap-2">
             <h2 className="text-20-m text-type-0">{PLAN.name} plan</h2>
-            <Tag tone={autoRenew ? 'success' : 'neutral'}>{autoRenew ? 'Active' : 'Ends ' + fmtDate(renewal)}</Tag>
+            <Badge size="xs" tone={autoRenew ? 'success' : 'neutral'}>{autoRenew ? 'Active' : 'Ends ' + fmtDate(renewal)}</Badge>
           </div>
           <p className="text-13-r text-type-2">{money(PLAN.price)} / month · billed {PLAN.cycle.toLowerCase()} · member for {PLAN.since} months</p>
         </div>
@@ -299,7 +299,7 @@ function BillingTab() {
 const categoryLabel = (id) => CHARGE_CATEGORIES.find((c) => c.id === id)?.label ?? ''
 
 function Status({ status }) {
-  return status === 'refunded' ? <Tag>Refunded</Tag> : <Tag tone="success">Paid</Tag>
+  return status === 'refunded' ? <Badge size="xs">Refunded</Badge> : <Badge size="xs" tone="success">Paid</Badge>
 }
 
 /** Saves a plain-text receipt for the charge (the prototype has no PDF invoices). */

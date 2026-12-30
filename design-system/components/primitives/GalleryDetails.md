@@ -6,10 +6,10 @@ A gallery's facts as label / value rows: the Galleries card's ⓘ popover and an
 |---|---|
 | Source | `src/photographer-dashboard/galleries/GalleryDetails.jsx` (`GalleryDetails`, `useGalleryMeta`, `StatusTag`, `createdOn`) |
 | Used in | `GalleryCard` popover (every field but `status`), `GalleriesTable` row; `StatusTag` on the `GalleryCard` cover |
-| Built on | `Tag` |
+| Built on | `Badge` |
 
 ## Anatomy
-1. `dl`. 2. Row (label, value). Status value is a `Tag` `md`.
+1. `dl`. 2. Row (label, value). Status value is a `Badge` `md`.
 
 ## API
 | Prop | Type | Default | What it does |
@@ -23,7 +23,7 @@ A gallery's facts as label / value rows: the Galleries card's ⓘ popover and an
 `list`: label `13-R type-2`, value `13-M type-0` right-aligned, 12px between rows. `grid`: label `12-R type-3`, value `13-M type-0`, 24px × 16px gaps. Values truncate; unset ones read `—`.
 
 ## States
-Status: Published `Tag` `success`, Draft `Tag` `neutral`.
+Status: Published `Badge` `success`, Draft `Badge` `neutral`.
 
 ## Tokens
-`type-0`, `type-2`, `type-3` (L1) plus the `Tag` tokens.
+`type-0`, `type-2`, `type-3` (L1) plus the `Badge` tokens.

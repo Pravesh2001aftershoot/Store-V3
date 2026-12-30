@@ -23,7 +23,7 @@ A dropdown that opens a popover list of options on tablet and desktop (never the
 |---|---|---|---|
 | `value` | string or number | | The current value. Should match an option's `value`. |
 | `onChange` | `(value) => void` | | Called with the picked option's value. Receives the value itself, not an event. |
-| `options` | `[{ value, label, disabled? }]` | | The choices, in order. A `disabled` option can't be picked (greyed in the native list, 40% in the sheet). |
+| `options` | `[{ value, label, disabled? }]` | | The choices, in order. A `disabled` option can't be picked (greyed in the native list, `type-3` in the sheet). |
 | `label` | string | | Names the control: `aria-label` on the select and the phone button, the sheet's title and the list's `aria-label`. Always pass one. |
 | `placeholder` | string | | Shown in `type-3` while `value` matches no option (a disabled first option on desktop, the button text on phones). |
 | `size` | `sm` · `md` · `lg` | `md` | Height, type and caret; see Sizes. |
@@ -52,7 +52,7 @@ The right padding leaves room for the caret. Phone option rows are 48px (`h-12`)
 
 ### Tokens (L1)
 
-`--ui--{surface|text|border}-select[-{part}][-{state}]` in `src/index.css`, each pointing at a semantic token. Trigger: `surface-select` → `surface-1`, `surface-select-muted` → `surface-2`, `surface-select-subtle` → `surface-0`; `border-select` → `edge-4`, `border-select-muted` → transparent, `border-select-hover` → `edge-3`, `border-select-focus` → `edge-focus`; `text-select` → `type-0`, `text-select-placeholder` → `type-3`, `text-select-caret` → `type-2`. Phone options: transparent, `surface-2` on hover, press and keyboard focus; `type-1` text, `type-0` when selected. Action row: `surface-select-action` → transparent, `-hover` / `-active` / `-focus` → `surface-2`; `text-select-action` → `type-0`; `border-select-divider` → `edge-4`. The sheet itself uses the `BottomSheet` tokens. Storybook: Foundations/Select › Tokens (L1) and › Sizes, corners and variants.
+`--ui--{surface|text|border}-select[-{part}][-{state}]` in `src/index.css`, each pointing at a semantic token. Trigger: `surface-select` → `surface-1`, `surface-select-muted` → `surface-2`, `surface-select-subtle` → `surface-0`; `border-select` → `edge-4`, `border-select-muted` → transparent, `border-select-hover` → `edge-3`, `border-select-focus` → `edge-focus`; `text-select` → `type-0`, `text-select-placeholder` → `type-3`, `text-select-caret` → `type-2`. Phone options: transparent, `surface-2` on hover, press and keyboard focus; `type-1` text, `type-0` when selected, `type-3` when disabled (`text-select-option-disabled`). Action row: `surface-select-action` → transparent, `-hover` / `-active` / `-focus` → `surface-2`; `text-select-action` → `type-0`; `border-select-divider` → `edge-4`. The sheet itself uses the `BottomSheet` tokens. Storybook: Foundations/Select › Tokens (L1) and › Sizes, corners and variants.
 
 ## States
 
@@ -67,7 +67,7 @@ The right padding leaves room for the caret. Phone option rows are 48px (`h-12`)
 | Selected option (phone) | The row whose `value` equals `value` | Text `type-0` and a 20px `Check` on the right. Other rows are `type-1` (#474747) with no check. `aria-selected` on each row. |
 | Option hover / press / focus (phone) | Pointer, press or keyboard on a row | Row background `surface-2`. |
 | Action row | `action` set; click, tap or Enter on it | Closes the list and calls `action.onClick()`. The value doesn't change. ↑ ↓ reach it with the options. |
-| Disabled option | `disabled: true` | Can't be picked; 40% in the sheet. |
+| Disabled option | `disabled: true` | Can't be picked; `type-3` text in the sheet (no fade). |
 | Pick (phone) | Tap a row | Calls `onChange(value)` and closes the sheet. |
 | Disabled select, loading, error | | Not built in. |
 

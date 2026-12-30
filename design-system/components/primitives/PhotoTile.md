@@ -33,14 +33,14 @@ One photo you pick from a grid: the photo fills a square, and the picked one get
 | State | Trigger | What changes |
 |---|---|---|
 | Default | | |
-| Hover | Pointer over | Photo fades to 85%; a text tile fills `surface-3` |
+| Hover | Pointer over | Photo brightens (`brightness-110`); a text tile fills `surface-3` |
 | Focus-visible | Keyboard | 2px `edge-focus` ring with a 2px offset |
 | Selected | `selected` | 2px `edge-0` ring with a 2px offset, ✓ badge, `aria-pressed="true"` |
 | Badge | `badge` set and not selected | The dark number circle |
 
 ## Motion
 
-Opacity, background and ring: Tailwind default `transition` (150ms).
+Brightness filter, background and ring: Tailwind default `transition` (150ms).
 
 ## Accessibility
 

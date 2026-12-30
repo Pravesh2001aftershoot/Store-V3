@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ArrowSquareOut, Images, Sparkle, SquaresFour } from '@phosphor-icons/react'
-import { Button, Tag } from '../../components/ui'
+import { Button, Badge } from '../../components/ui'
 import { cn } from '../../lib/utils'
 import { ALBUM_STATUS, coverOf } from '../aftershoot/albums'
 import { Empty } from './ui'
@@ -17,7 +17,7 @@ export const photoCount = (n) => `${n.toLocaleString('en-US')} ${n === 1 ? 'phot
 /** Where the album is in Aftershoot: Culling (`muted`), Editing (`warn`) or Edited (`success`). */
 export function AftershootStatusTag({ status, size = 'md', className }) {
   const s = ALBUM_STATUS[status] ?? ALBUM_STATUS.edited
-  return <Tag size={size} tone={s.tone} className={className}>{s.label}</Tag>
+  return <Badge size={size} tone={s.tone} className={className}>{s.label}</Badge>
 }
 
 /** "Open Aftershoot": the Aftershoot site in a new tab. Pass Button props (variant, size, className). */
@@ -37,7 +37,7 @@ export function AftershootAlbumCard({ album, to, className }) {
       <span className="relative block aspect-[3/2] overflow-hidden rounded-2xl bg-(--ui--surface-dash-aftershoot-cover)">
         {photo && <img src={photo.thumb ?? photo.src} alt="" loading="lazy" draggable={false} className="h-full w-full object-cover transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]" />}
         <span className="absolute left-3 top-3"><AftershootStatusTag status={album.status} /></span>
-        {album.galleryId && <span className="absolute right-3 top-3"><Tag size="md" tone="dark">Gallery</Tag></span>}
+        {album.galleryId && <span className="absolute right-3 top-3"><Badge size="md" tone="dark">Gallery</Badge></span>}
       </span>
       <span className="mt-3 block truncate text-14-m text-(--ui--text-dash-aftershoot-title)">{album.name}</span>
       <span className="mt-0.5 block truncate text-12-r text-(--ui--text-dash-aftershoot-detail)">{album.client} · {album.date}</span>

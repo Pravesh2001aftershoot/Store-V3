@@ -18,7 +18,7 @@ export default function ProductCard({ product }) {
         <div className="transition-transform duration-[900ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.05]">
           <ProductImage product={product} />
         </div>
-        {SHOW_BADGE && product.badge && <Badge className="absolute left-3 top-3">{product.badge}</Badge>}
+        {SHOW_BADGE && product.badge && <Badge tone="overlay" className="absolute left-3 top-3">{product.badge}</Badge>}
         <span className="absolute bottom-3 right-3 grid h-10 w-10 translate-y-3 place-items-center rounded-full bg-primary text-primary-foreground opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
           <ArrowUpRight size={16} weight="bold" />
         </span>

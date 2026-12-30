@@ -20,7 +20,7 @@ export function PackageCollage({ pkg, counts = true, className }) {
         return (
           <div key={s.id} className={cn('relative overflow-hidden', i === 0 && 'row-span-2')}>
             <ProductMockup product={product} variant={defaultVariant(product, s.variant)} className="!aspect-auto h-full" />
-            {counts && s.qty > 1 && <Badge className="absolute bottom-2 left-2">× {s.qty}</Badge>}
+            {counts && s.qty > 1 && <Badge tone="overlay" className="absolute bottom-2 left-2">× {s.qty}</Badge>}
           </div>
         )
       })}

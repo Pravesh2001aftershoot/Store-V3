@@ -14,7 +14,7 @@ The sticky gallery nav: the client and photographer names, the collection tabs (
 2. **Names**: client name over the photographer link (to `/portfolio`).
 3. **Divider** (tablet / desktop): a 24px hairline.
 4. **Middle slot**: either the **collection tabs** (collections, a 16px hairline, then the client's **set tabs**), or a **view header** when Favourites, Hidden, Search or a set is open.
-5. **Actions** (right, in order): Search (the [SearchBox](SearchBox.md): the field on desktop, a magnifier on tablet; left out when the photos aren't labelled for words), Find people (face search on), Hidden, Favourites (tablet / desktop only), Download, Account, Shop.
+5. **Actions** (right, in order): Search (the [SearchBox](SearchBox.md): the field on desktop, a magnifier on tablet; left out when the photos aren't labelled for words; with face search on, the faces at the end of its field open Find people), Find people (face search on, only without word search), Hidden, Favourites (tablet / desktop only), Download, Account, Shop.
 6. **Account menu**: a `Menu` (popover on tablet / desktop, sheet on phones) with an identity header and Sign out.
 7. **Phone tab row**: a 44px row under the bar that holds the middle slot on phones.
 8. **Phone dock**: a floating pill at the bottom of the screen, portalled into `document.body`: Search (People when there's only face search), Favourites, Hidden, Select.
@@ -40,9 +40,9 @@ There is no grid layout menu: orientation, thumbnail size and spacing are set by
 | `selecting` | boolean | | Hides the dock while the selection bar shows. |
 | `onSelecting` | `() => void` | | The dock's Select button. |
 | `find` | `{ photos, q, onQ, matches }` | | Word search: the [SearchBox](SearchBox.md) props. `onQ` is called on every keystroke and tag tap and filters the grid at once. Leave it out when the photos aren't labelled. |
-| `onPeople` | `() => void` | | Opens the Find people panel ([FacePane](FacePane.md)): from "Find people" in the search pop-over, or its own "Find people" icon button right of the search (tablet / desktop), or People in the dock when there's no `find`. Leave it out when face search is off. |
-| `peopleOpen` | boolean | `false` | Pressed state of the "Find people" button / People dock button while the panel is open. |
-| `searchFaces` | person id[] | `[]` | Key faces on the pop-over's Find people row. Empty when face search is off. |
+| `onPeople` | `() => void` | | Opens the Find people panel ([FacePane](FacePane.md)): from the faces at the end of the search field (desktop; tablet and phones in the pop-over or sheet), or, when there's no `find`, its own "Find people" icon button (tablet / desktop) or People in the dock. Leave it out when face search is off. |
+| `peopleOpen` | boolean | `false` | Pressed state of the own "Find people" button / People dock button (no word search) while the panel is open. |
+| `searchFaces` | person id[] | `[]` | Key faces on the search field's Find people button while no one is chosen (then the chosen people show). Empty when face search is off. |
 | `search` | `{ q, ids, mode }` | | The search: the people (shown in the header) and the words (shown only as chips in the search field). `mode: 'all'` adds "together". |
 | `onPeopleChange` | `(ids) => void` | | The face chips' ✕ (the ids left) and "Clear all" (`[]`) in the Search header. |
 | `onDownload` | `() => void` | | Opens the Download pane. Leave it out to hide Download. |
@@ -86,7 +86,7 @@ The bar has one look. Its parts:
 
 ### Action buttons (tablet / desktop)
 
-Search comes first, with a 4px right margin. With `find` it's the [SearchBox](SearchBox.md): on desktop the search field itself (`Field size="lg" corner="pill" variant="muted"`, 240px wide, 280px from `xl`), holding the words of the search; on tablet a ghost `IconButton` `lg` with `MagnifyingGlass` ("Search photos"), `active` while its pop-over is open or the Search view shows, with the field inside the pop-over. Right after it, whenever `onPeople` is set (with or without `find`), a `BarButton` "Find people" (`UserFocus`, icon only) that opens the panel: `active` while the panel is open, or in the Search view when the search has people in it (any Search view when there's no `find`). The search pop-over keeps its own "Find people" row too. The other actions are each a `BarButton`, icon only at every width: a ghost `IconButton` `lg` (40px circle, 20px icon), unless it has a count, which is a ghost `Button` `xl` (40px, `text-14-m type-1`, 16px icon) showing the icon and the number. `active` gives it the ghost pressed fill (`surface-2`, `type-0`) while its view, pane or popover is open.
+Search comes first, with a 4px right margin. With `find` it's the [SearchBox](SearchBox.md): on desktop the search field itself (`Field size="lg" corner="pill" variant="muted"`, 240px wide, 280px from `xl`), holding the words of the search; on tablet a ghost `IconButton` `lg` with `MagnifyingGlass` ("Search photos"), `active` while its pop-over is open or the Search view shows, with the field inside the pop-over. With face search on (`onPeople`), the field ends in a **Find people** button showing faces (the chosen people while the search has some, else `searchFaces`), lit while people are chosen; on tablet it's in the field at the top of the pop-over. There's no separate Find people button beside it. Only when there's no `find` (face search without word search) does a `BarButton` "Find people" (`UserFocus`, icon only) sit in Search's place, `active` while the panel is open or the Search view shows. The other actions are each a `BarButton`, icon only at every width: a ghost `IconButton` `lg` (40px circle, 20px icon), unless it has a count, which is a ghost `Button` `xl` (40px, `text-14-m type-1`, 16px icon) showing the icon and the number. `active` gives it the ghost pressed fill (`surface-2`, `type-0`) while its view, pane or popover is open.
 
 | Button | Icon | Label (desktop) | Count | `active` while |
 |---|---|---|---|---|
@@ -169,7 +169,7 @@ None of these is a prop: each part has one fixed size, from the Foundations comp
 |---|---|
 | Phone (< 640) | The bar keeps the names (full width), Download (40px icon), Account and Shop (a 40px icon circle). The tabs or view header move to a 44px row below. Search, Favourites, Hidden and Select move to the dock. The dock shows only while the nav is stuck to the top (its parent's top ≤ 1px) and the grid area still reaches past 60% of the screen height, and never while selecting. The Account menu opens as a sheet. In the Search header "Add faces" and "Change" drop to their icons. |
 | Tablet (640–1023) | One row: names, divider, tabs, then icon buttons with counts (no labels), Download icon only, and Shop as a 40px icon circle. Menus open as popovers. No dock and no Select button: selection starts from a tile's check. |
-| Desktop (≥ 1024) | As tablet, with the search field in place of the magnifier and no labels: Hidden and Favourites stay icon and count; Find people, Download and Shop icon only. |
+| Desktop (≥ 1024) | As tablet, with the search field in place of the magnifier and no labels: Hidden and Favourites stay icon and count; Download and Shop icon only (Find people too, when it has its own button). |
 
 CLAUDE.md phone rules:
 - **Full-width buttons:** Sign out is a full-width menu row in the account sheet. The bar's own buttons are compact header toolbar buttons and the dock's buttons are a shared row of icon buttons, which are both exceptions.
@@ -191,7 +191,7 @@ CLAUDE.md phone rules:
 ## Accessibility
 
 - Collections are a `<nav aria-label="Collections">`; the active tab has `aria-current="true"`.
-- Search: on desktop a `searchbox` "Search photos" with `aria-expanded` and `aria-controls` for its pop-over (a `dialog` named "Search"); on tablet the magnifier has `aria-haspopup="dialog"` and `aria-expanded`. "Find people": `aria-haspopup="dialog"`, `aria-expanded`.
+- Search: on desktop a `searchbox` "Search photos" with `aria-expanded` and `aria-controls` for its pop-over (a `dialog` named "Search"); on tablet the magnifier has `aria-haspopup="dialog"` and `aria-expanded`. "Find people" (the faces in the field, or its own button without word search): `aria-haspopup="dialog"`; the own button also has `aria-expanded`.
 - Hidden / Favourites: `aria-pressed`; labelled "Show hidden photos" / "Show favourites", or "Show all photos" while open, with matching `title`s.
 - Download: `aria-haspopup="dialog"`, `aria-expanded`, `aria-label="Download photos"`.
 - Account: `aria-haspopup="menu"`, `aria-expanded`, `aria-label="Your account"`, tooltip is the email. The list is `role="menu" aria-label="Your account"`; Sign out is a `menuitem`.

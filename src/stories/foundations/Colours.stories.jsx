@@ -272,19 +272,15 @@ const MAP = [
     ['default', 'text type-2', 'text type-0 (hover, focus)'],
     ['selected', 'text type-0 · underline type-0', '—'],
   ] },
-  { component: 'Tag', note: 'Not interactive.', rows: [
-    ['neutral', 'bg surface-1 · text type-1 · ring border', '—'],
-    ['dark', 'bg primary · text primary-foreground', '—'],
+  { component: 'Badge', note: 'Not interactive.', rows: [
+    ['muted', 'bg surface-2 · text type-2', '—'],
+    ['neutral', 'bg surface-1 · text type-1 · ring edge-4', '—'],
+    ['dark', 'bg primary · text type-inverse', '—'],
     ['success', 'bg success-bg · text type-success', '—'],
     ['warn', 'bg warning-bg · text type-warning', '—'],
     ['danger', 'bg destructive-bg · text type-error', '—'],
     ['info', 'bg info-bg · text type-info', '—'],
-  ] },
-  { component: 'Badge', note: 'Not interactive.', rows: [
-    ['default', 'bg surface-1/90 · text type-0 · border border', '—'],
-    ['dark', 'bg primary · text primary-foreground', '—'],
-    ['success', 'bg success-bg · text type-success', '—'],
-    ['muted', 'bg surface-2 · text type-1', '—'],
+    ['overlay', 'bg static-white-90 + blur · text static-black · ring edge-4', '—'],
   ] },
   { component: 'CountBadge', note: '', rows: [
     ['dark', 'bg primary · text primary-foreground', '—'],

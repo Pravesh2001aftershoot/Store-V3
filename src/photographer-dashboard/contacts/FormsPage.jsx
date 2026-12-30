@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowSquareOut, ClipboardText, Copy, DotsThree, PencilSimple, Plus, ShareNetwork, Trash, UsersThree } from '@phosphor-icons/react'
-import { Button, IconButton, Menu, Tag } from '../../components/ui'
+import { Button, IconButton, Menu, Badge } from '../../components/ui'
 import { plural } from '../../lib/utils'
 import { notify } from '../../gallery/lib/actions'
 import { BottomCTA, Empty, PageHeader } from '../components/ui'
@@ -31,8 +31,8 @@ export default function FormsPage() {
   const onPortfolio = usePortfolioFormId()
   const siteTag = (f) => (
     <>
-      {f.id === onSite && <Tag tone="success">On website</Tag>}
-      {f.id === onPortfolio && <Tag tone="success">On portfolio</Tag>}
+      {f.id === onSite && <Badge size="xs" tone="success">On website</Badge>}
+      {f.id === onPortfolio && <Badge size="xs" tone="success">On portfolio</Badge>}
     </>
   )
 

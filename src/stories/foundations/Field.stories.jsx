@@ -79,7 +79,7 @@ function ChipsDemo() {
     />
   )
 }
-/** `chips`: removable selected `Chip`s (sm) before the input, the gallery search's keywords. New ones join on the right; when they don't fit, their row scrolls sideways on its own and typing doesn't move it. Enter adds one, Backspace in an empty field takes the last. */
+/** `chips`: removable selected `Chip`s (sm) before the input, the gallery search's keywords. New ones join on the right; when they don't fit, their row scrolls sideways on its own (an 8px fade on a cut-off edge) and typing doesn't move it. With nothing typed the input folds away (12px for the caret while focused) so the chips run up to the end; once typing, it keeps 64px. Enter adds one, Backspace in an empty field takes the last. */
 export const WithChips = { name: 'With chips (scrolls sideways)', render: () => <ChipsDemo /> }
 /** `trailing`: a 32px control inside the field, e.g. the store editors' remove ✕ (sm, muted, pill). */
 export const WithTrailing = {

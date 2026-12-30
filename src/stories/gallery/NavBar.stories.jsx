@@ -22,7 +22,7 @@ const FACES = people.slice(0, 2).map((p) => p.id)
 /**
  * The nav over a grid of the sample gallery, with GalleryPage's state: the view, favourites, hidden
  * photos, sets, the search (words and people) and selection. The search field filters the grid as you type
- * (Gallery/SearchBox); Find people applies two people here (the panel itself is Gallery/FacePane).
+ * (Gallery/SearchBox); the faces at the end of the search field (Find people) apply two people here (the panel itself is Gallery/FacePane).
  * Args are where each story starts.
  */
 function Demo({ view: startView = 'all', query = '', favourites = 4, hiddenCount = 2, withSets = false, account = null, search: withSearch = true, people: withPeople = true, faceCount = 2, download = true, canFavorite = true, canHide = true, selecting: startSelecting = false }) {
@@ -134,7 +134,7 @@ export default {
     hiddenCount: { control: { type: 'number', min: 0, max: 20 }, description: 'Story only: hidden photos to start with' },
     withSets: { control: 'boolean', description: 'Story only: the client has two sets' },
     faceCount: { control: { type: 'range', min: 0, max: 5 }, description: 'Story only: how many people the Search view starts with' },
-    people: { control: 'boolean', description: 'Story only: face search on (passes onPeople: Find people in the pop-over, or its own button without word search)' },
+    people: { control: 'boolean', description: 'Story only: face search on (passes onPeople: the faces at the end of the search field, or its own button without word search)' },
     download: { control: 'boolean', description: 'Story only: passes onDownload' },
     canFavorite: { control: 'boolean' },
     canHide: { control: 'boolean' },

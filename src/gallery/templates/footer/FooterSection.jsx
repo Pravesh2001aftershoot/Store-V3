@@ -62,7 +62,7 @@ export default function FooterSection({ gallery, coverPhoto, photos, onGallery, 
             }}
           >
             <p className="sticky top-0 z-10 self-start p-3">
-              <Badge>Live preview</Badge>
+              <Badge tone="overlay">Live preview</Badge>
             </p>
             {/* Footer sits at the bottom of the stage, the way it ends the page. */}
             <div className="mt-auto">

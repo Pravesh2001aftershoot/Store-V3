@@ -4,7 +4,7 @@ import {
 } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Checkbox, Field, IconButton, Menu, Switch, Tag, Tooltip } from '../../components/ui'
+import { Checkbox, Field, IconButton, Menu, Switch, Badge, Tooltip } from '../../components/ui'
 import { cn } from '../../lib/utils'
 import { FIELD_KINDS, FORM_LIMITS } from './forms'
 
@@ -38,7 +38,7 @@ export default function FormFieldRow({ field: f, open = false, onToggle, onChang
           <span className="min-w-0 flex-1">
             <span className={cn('flex items-center gap-2 text-14-m', f.hidden ? 'text-type-3' : 'text-type-0')}>
               <span className="truncate">{f.label || k.label}</span>
-              {f.hidden && <Tag tone="muted">Hidden</Tag>}
+              {f.hidden && <Badge size="xs" tone="muted">Hidden</Badge>}
             </span>
             <span className="block truncate text-12-r text-type-3">{[kindLabel, f.required && !f.hidden ? 'Required' : 'Optional'].join(' · ')}</span>
           </span>

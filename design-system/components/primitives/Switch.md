@@ -21,7 +21,7 @@ An on/off toggle: a 40 × 24px track with a knob that slides right when on.
 | `checked` | boolean | | On or off. |
 | `onChange` | `(next: boolean) => void` | | Called with `!checked` on click. |
 | `label` | string | | The `aria-label`. There's no visible label; the row around it shows one. |
-| `disabled` | boolean | | Blocks clicks, fades it to 40%. |
+| `disabled` | boolean | | Blocks clicks; track and knob take their solid `-disabled` tokens. |
 | `className` | string | | Layout only (margin). |
 
 ## Variants
@@ -33,11 +33,11 @@ An on/off toggle: a 40 × 24px track with a knob that slides right when on.
 
 ### Tokens (L1)
 
-`--ui--surface-switch` (track off) → `control-off`, `--ui--surface-switch-checked` (track on) → `primary`, `--ui--surface-switch-thumb-checked` (knob while on) → `static-white`, `--ui--surface-switch-thumb` (knob) → `static-white`, `--ui--border-switch-focus` (keyboard outline) → `edge-focus`, in `src/index.css`. Storybook: Foundations/Switch › Tokens (L1).
+`--ui--surface-switch` (track off) → `control-off`, `--ui--surface-switch-checked` (track on) → `primary`, `--ui--surface-switch-thumb-checked` (knob while on) → `static-white`, `--ui--surface-switch-thumb` (knob) → `static-white`, `--ui--border-switch-focus` (keyboard outline) → `edge-focus`; disabled: `--ui--surface-switch-disabled` → `surface-3`, `--ui--surface-switch-checked-disabled` → `edge-3`, `--ui--surface-switch-thumb-disabled` and `-thumb-checked-disabled` → `static-white`, in `src/index.css`. Storybook: Foundations/Switch › Tokens (L1).
 
 ### Dark theme
 
-Mapped to the dark theme: inside `data-theme="dark"` its tokens resolve against the dark L1 values (DesignSystem.md › L1 · Dark). The knob while on reads its own token, `--ui--surface-switch-thumb-checked` (→ `static-white`, so light is unchanged). In dark the on track is `primary` (`grey-50`), so the dark mapping points the on knob at `primary-foreground` (`grey-900`); off, the track is `control-off` (`grey-700`) with a white knob. Storybook: every story has the **Theme** control.
+Mapped to the dark theme: inside `data-theme="dark"` its tokens resolve against the dark L1 values (DesignSystem.md › L1 · Dark). The knob while on reads its own token, `--ui--surface-switch-thumb-checked` (→ `static-white`, so light is unchanged). In dark the on track is `primary` (`grey-50`), so the dark mapping points the on knob at `primary-foreground` (`grey-900`); off, the track is `control-off` (`grey-700`) with a white knob. Disabled in dark, the off knob greys to `type-3` and the on knob stays `primary-foreground`. Storybook: every story has the **Theme** control.
 
 ## Sizes
 
@@ -56,7 +56,7 @@ One size.
 | Hover | Pointer over | No change | | | |
 | Focus-visible | Keyboard | | | 2px `border-switch-focus` (`edge-focus`) outline, 2px offset, the same as `IconButton` | |
 | Pressed | | No change | | | |
-| Disabled | `disabled` | Unchanged colour | | | 40% opacity, `cursor-not-allowed`, no clicks |
+| Disabled | `disabled` | Track off `surface-3`, on `edge-3`; knob `static-white` | | | `cursor-not-allowed`, no clicks |
 | Loading, error, empty | | | | | Not handled |
 
 ## Spacing and layout

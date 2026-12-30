@@ -71,7 +71,7 @@ export const Phone = {
   globals: { viewport: { value: 'phone' } },
 }
 
-/** The L1 menu tokens: the popover and its items per state. A disabled item fades to 40% as a whole row. */
+/** The L1 menu tokens: the popover and its items per state. A disabled item's label, icon and hint take `text-menu-item-disabled`. */
 export const Tokens = {
   name: 'Tokens (L1)',
   render: () => (
@@ -80,7 +80,7 @@ export const Tokens = {
       <PartTokens
         groups={[
           ['popover', ['surface-menu', 'border-menu', 'surface-menu-divider']],
-          ['item', ['surface-menu-item', 'surface-menu-item-hover', 'surface-menu-item-active', 'surface-menu-item-focus', 'text-menu-item', 'text-menu-item-danger', 'text-menu-hint']],
+          ['item', ['surface-menu-item', 'surface-menu-item-hover', 'surface-menu-item-active', 'surface-menu-item-focus', 'text-menu-item', 'text-menu-item-danger', 'text-menu-hint', 'text-menu-item-disabled']],
           ['item icon', ['text-menu-icon', 'text-menu-icon-active']],
         ]}
       />

@@ -36,7 +36,7 @@ One.
 
 ### Tokens (L1)
 
-`--ui--border-radio[-checked]` and `--ui--surface-radio-dot` in `src/index.css`, each pointing at a semantic token: ring `edge-3`, `edge-0` when checked; dot `primary`. Visual only, like `Checkbox`. Storybook: Foundations/Radio › Tokens (L1).
+`--ui--border-radio[-checked]` and `--ui--surface-radio-dot` in `src/index.css`, each pointing at a semantic token: ring `edge-3`, `edge-0` when checked; dot `primary`. With `disabled`: ring `edge-4` (`--ui--border-radio-disabled`), checked ring and dot `edge-3` (`--ui--border-radio-checked-disabled`, `--ui--surface-radio-dot-disabled`). Visual only, like `Checkbox`. Storybook: Foundations/Radio › Tokens (L1).
 
 ## States
 
@@ -44,7 +44,7 @@ One.
 |---|---|---|
 | Off | `type-3` (#919191) | none |
 | On | `type-0` (#181818) | `type-0` (10px, or 8px at `sm`) |
-| Disabled | The card fades to 50% | |
+| Disabled | `disabled` (a disabled `ChoiceCard` passes it): ring `edge-4`; checked ring and dot `edge-3` | |
 
 A picked card also turns `border-edge-0 bg-surface-2`.
 

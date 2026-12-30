@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Clock, DotsThree } from '@phosphor-icons/react'
-import { IconButton, Menu, Tag } from '../../components/ui'
+import { IconButton, Menu, Badge } from '../../components/ui'
 import { EmailThumb } from './EmailPreview'
 import { purposeLabel } from './templates'
 import { cn } from '../../lib/utils'
@@ -17,7 +17,7 @@ export default function EmailCard({ doc, brand, to, title, detail, trigger, best
         <div className="overflow-hidden rounded-lg bg-surface-1 shadow-[0_10px_30px_-12px_rgba(0,0,0,.35)] transition duration-500 group-hover:scale-[1.02]">
           <EmailThumb doc={doc} brand={brand} />
         </div>
-        {best && <div className="absolute left-3 top-3"><Tag size="md" tone="success">Best match</Tag></div>}
+        {best && <div className="absolute left-3 top-3"><Badge size="md" tone="success">Best match</Badge></div>}
       </Link>
       <div className="mt-3 flex items-start gap-2">
         <Link to={to} className="min-w-0 flex-1">

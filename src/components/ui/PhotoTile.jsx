@@ -8,7 +8,7 @@ import { cn } from '../../lib/utils'
 /**
  * One pickable photo: `src` fills a square (`aspect-square`; pass another size in `className`, e.g. `h-14 w-20`)
  * on its tile colour, `object-cover`. While `selected` it gets a 2px ring 2px out and a ✓ badge top right;
- * otherwise it fades to 85% on hover. `badge` (a short node, e.g. a spot number) shows in a dark circle top right
+ * otherwise it brightens (`brightness-110`) on hover. `badge` (a short node, e.g. a spot number) shows in a dark circle top right
  * when it isn't selected. Without `src`, `children` is centred text on the grey tile (the footer's "Cover photo"
  * choice), which darkens on hover. `label` is its name ("Use {photo}"); `aria-pressed` follows `selected`.
  * `focus` ({ x, y } in %) sets the image's object-position. className is for layout only.
@@ -22,7 +22,7 @@ export function PhotoTile({ src, label, selected = false, onClick, badge, focus,
       aria-label={label}
       className={cn(
         'relative grid aspect-square w-full place-items-center overflow-hidden rounded-lg bg-(--ui--surface-photo-tile) outline-none transition ring-offset-(color:--ui--ring-photo-tile-offset) focus-visible:ring-2 focus-visible:ring-(--ui--border-photo-tile-focus) focus-visible:ring-offset-2',
-        selected ? 'ring-2 ring-(--ui--border-photo-tile-selected) ring-offset-2' : src ? 'hover:opacity-85' : 'hover:bg-(--ui--surface-photo-tile-hover)',
+        selected ? 'ring-2 ring-(--ui--border-photo-tile-selected) ring-offset-2' : src ? 'hover:brightness-110' : 'hover:bg-(--ui--surface-photo-tile-hover)',
         className
       )}
       {...props}
